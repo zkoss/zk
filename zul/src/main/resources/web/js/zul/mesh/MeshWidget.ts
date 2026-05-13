@@ -531,6 +531,12 @@ export abstract class MeshWidget extends zul.Widget {
 	_shallClearTableWidth?: boolean;
 	/** @internal */
 	_shallShowScrollbar?: boolean;
+	/** @internal */
+	_hTouchStartX?: number;
+	/** @internal */
+	_hTouchStartY?: number;
+	/** @internal */
+	_hTouchOwn?: boolean;
 
 	/** @internal */
 	_syncEmpty(): void {
@@ -1016,8 +1022,12 @@ export abstract class MeshWidget extends zul.Widget {
 			this.domListen_(ebody, 'onScroll', '_doScroll');
 			ebody.style.overflow = 'auto';
 
-			if (this.efrozen && !zk.mobile)
+			if (this.efrozen && !zk.mobile) {
 				jq(ebody).css('overflow-x', 'hidden'); // keep non line break
+				ebody.addEventListener('wheel', this.proxy(this._doHWheel), { passive: false });
+				ebody.addEventListener('touchstart', this.proxy(this._doHTouchStart), { passive: true });
+				ebody.addEventListener('touchmove', this.proxy(this._doHTouchMove), { passive: false });
+			}
 		}
 		zWatch.listen({ onSize: this, onResponse: this });
 	}
@@ -1032,7 +1042,7 @@ export abstract class MeshWidget extends zul.Widget {
 		if (this._nativebar && ebody) {
 			this.domUnlisten_(ebody, 'onScroll', '_doScroll');
 			if (this.efrozen)
-				jq(ebody).css('overflow-x', 'auto');
+				this._unbindFrozenBody(ebody);
 		}
 		super.unbind_(skipper, after, keepRod);
 	}
@@ -1345,6 +1355,80 @@ export abstract class MeshWidget extends zul.Widget {
 
 		if (this.frozen && hScrolled)
 			this.frozen.syncScrollByParentBody();
+	}
+
+	/** @internal */
+	_unbindFrozenBody(ebody: HTMLDivElement): void {
+		jq(ebody).css('overflow-x', 'auto');
+		ebody.removeEventListener('wheel', this.proxy(this._doHWheel));
+		ebody.removeEventListener('touchstart', this.proxy(this._doHTouchStart));
+		ebody.removeEventListener('touchmove', this.proxy(this._doHTouchMove));
+	}
+
+	/** @internal */
+	_doHWheel(evt: WheelEvent): void {
+		var scroll = this.frozen?.$n('scrollX');
+		if (!scroll || evt.defaultPrevented) return;
+		var delta = Math.abs(evt.deltaX) > Math.abs(evt.deltaY) ? evt.deltaX
+			: (evt.shiftKey ? evt.deltaY : 0);
+		if (!delta || this._hScrollsInside(evt.target as HTMLElement, delta)) return;
+		if (evt.deltaMode === 1) delta *= 40;
+		else if (evt.deltaMode === 2) delta *= scroll.clientWidth;
+		var oldLeft = scroll.scrollLeft;
+		scroll.scrollLeft += delta;
+		if (scroll.scrollLeft != oldLeft)
+			evt.preventDefault();
+	}
+
+	/** @internal */
+	_doHTouchStart(evt: TouchEvent): void {
+		var touches = evt.touches;
+		this._hTouchStartX = touches.length === 1 ? touches[0].clientX : undefined;
+		this._hTouchStartY = touches.length === 1 ? touches[0].clientY : undefined;
+		this._hTouchOwn = undefined;
+	}
+
+	/** @internal */
+	_doHTouchMove(evt: TouchEvent): void {
+		var scroll = this.frozen?.$n('scrollX'),
+			touches = evt.touches;
+		if (!scroll || evt.defaultPrevented || this._hTouchOwn === false) return;
+		if (touches.length !== 1) {
+			this._hTouchStartX = this._hTouchOwn = undefined;
+			return;
+		}
+		var touch = touches[0];
+		if (this._hTouchStartX == null) {
+			this._hTouchStartX = touch.clientX;
+			this._hTouchStartY = touch.clientY;
+			return;
+		}
+		var dx = this._hTouchStartX - touch.clientX;
+		if (this._hTouchOwn == null) {
+			var dy = this._hTouchStartY! - touch.clientY;
+			if (Math.abs(dx) <= 5 && Math.abs(dy) <= 5) return;
+			if (!evt.cancelable || Math.abs(dx) <= Math.abs(dy)
+				|| this._hScrollsInside(evt.target as HTMLElement, dx)) {
+				this._hTouchOwn = false;
+				return;
+			}
+		}
+		this._hTouchStartX = touch.clientX;
+		var oldLeft = scroll.scrollLeft;
+		scroll.scrollLeft += dx;
+		this._hTouchOwn = this._hTouchOwn || scroll.scrollLeft != oldLeft;
+		if (this._hTouchOwn)
+			evt.preventDefault();
+	}
+
+	/** @internal */
+	_hScrollsInside(target: HTMLElement, delta: number): boolean {
+		for (var n: HTMLElement | undefined = target; n && n != this.ebody; n = n.parentElement ?? undefined) {
+			if (n.scrollWidth > n.clientWidth && /auto|scroll/.test(jq(n).css('overflow-x'))
+				&& (delta < 0 ? n.scrollLeft > 0 : n.scrollLeft < n.scrollWidth - n.clientWidth))
+				return true;
+		}
+		return false;
 	}
 
 	/** @internal */
@@ -1830,8 +1914,11 @@ export abstract class MeshWidget extends zul.Widget {
 			this.heads.$remove(child as zul.mesh.HeadWidget);
 		} else if (child instanceof zul.mesh.Auxhead)
 			this.heads.$remove(child);
-		else if (child instanceof zul.mesh.Frozen)
+		else if (child instanceof zul.mesh.Frozen) {
+			if (this._nativebar && this.ebody && !this.childReplacing_)
+				this._unbindFrozenBody(this.ebody);
 			this.efrozen = undefined;
+		}
 	}
 
 	//bug# 3022669: listbox hflex="min" sizedByContent="true" not work

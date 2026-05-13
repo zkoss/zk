@@ -340,6 +340,7 @@ export class Frozen extends zul.Widget {
 		if (zk.mobile)
 			jq(this.parent?.$n('body')).css('scrollbar-width', '');
 		this._clearColumnBorders();
+		this._clearFrozenCellsPosition();
 
 		var p = this.parent!,
 			body = p.$n('body'),
@@ -363,6 +364,11 @@ export class Frozen extends zul.Widget {
 		if (foot)
 			jq(foot).removeClass('z-word-nowrap');
 		super.unbind_(skipper, after, keepRod);
+	}
+
+	/** @internal */
+	_clearFrozenCellsPosition(): void {
+		this._adjustFrozenCellsPosition(true);
 	}
 
 	// Bug ZK-2264, we should resync the variable of _scrollScale, which do the same as HeadWidget.js
@@ -739,11 +745,16 @@ export class Frozen extends zul.Widget {
 
 	/** @internal */
 	_syncFrozenCellsPosition(meshScrollLeft?: number): void {
+		this._adjustFrozenCellsPosition(false, meshScrollLeft);
+	}
+
+	/** @internal */
+	_adjustFrozenCellsPosition(isClear: boolean, meshScrollLeft?: number): void {
 		const frozenColNum = this._columns;
-		if (!frozenColNum) return;
+		if (!frozenColNum || zk.mobile) return;
 		const mesh = this.parent!,
 			ehead = mesh.ehead;
-		if (meshScrollLeft === undefined) {
+		if (!isClear && meshScrollLeft === undefined) {
 			meshScrollLeft = 0;
 			const ebody = mesh.ebody;
 			//consider head first
@@ -753,8 +764,14 @@ export class Frozen extends zul.Widget {
 				meshScrollLeft = ebody.scrollLeft;
 		}
 
-		if (zk.mobile) return; // in mobile use sticky
-		const tableRows = [mesh.eheadrows, mesh.ebodyrows, mesh.efootrows];
+		const css = isClear ? {
+				'transform': '',
+				'zIndex': ''
+			} : {
+				'transform': `translate3d(${jq.px0(meshScrollLeft)}, 0, 0)`,
+				'zIndex': 1
+			},
+			tableRows = [mesh.eheadrows, mesh.ebodyrows, mesh.efootrows];
 		for (let i = 0; i < tableRows.length; i++) {
 			const tableRow = tableRows[i];
 			if (!tableRow) //skip when no row data
@@ -762,10 +779,7 @@ export class Frozen extends zul.Widget {
 			this._adjustFrozenCols(
 				tableRow.childNodes,
 				frozenColNum,
-				cellNode => jq(cellNode).css({
-					'transform': `translate3d(${jq.px0(meshScrollLeft)}, 0, 0)`,
-					'zIndex': 1
-				})
+				cellNode => jq(cellNode).css(css)
 			);
 		}
 	}
