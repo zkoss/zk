@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F111-ZK-5836.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed May 13 23:58:23 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+    <label multiline="true">
+        Grid has 2 frozen columns; remaining columns are wider than the viewport.
+
+        Steps to verify:
+        1. Hover over the body area (non-frozen part) and scroll the mouse wheel:
+           - Vertically with Shift held, OR horizontally on a trackpad
+        2. On mobile / touch: swipe horizontally on the body area
+
+        Expected:
+        - The non-frozen columns scroll horizontally without needing the bottom scrollbar.
+        - The frozen columns on the left remain pinned.
+        - A vertical swipe that drifts sideways does not scroll the columns.
+        - With the columns at their end, a horizontal swipe is left to the page.
+        - The same holds for the second grid, which uses the legacy (non-smooth) frozen.
+        - Over the Notes cell of Alice, a horizontal wheel scrolls that cell, not the grid.
+        - After "detach the frozen", the grid can still be scrolled horizontally,
+          also when "invalidate the frozen" was clicked first.
+        - In the third grid, a slow swipe over the inner grid scrolls only the inner grid.
+    </label>
+    <button id="invalidate" label="invalidate the frozen" onClick="grid.getFrozen().invalidate()"/>
+    <button id="detach" label="detach the frozen" onClick="grid.getFrozen().detach()"/>
+    <grid id="grid" width="500px" height="200px">
+        <frozen columns="2"/>
+        <columns>
+            <column width="80px">ID</column>
+            <column width="80px">Name</column>
+            <column width="150px">Email</column>
+            <column width="150px">Phone</column>
+            <column width="200px">Address</column>
+            <column width="150px">City</column>
+            <column width="150px">Country</column>
+            <column width="200px">Notes</column>
+        </columns>
+        <rows>
+            <row>
+                <label value="1"/>
+                <label value="Alice"/>
+                <label value="a@example.com"/>
+                <label value="555-0001"/>
+                <label value="1 Main St"/>
+                <label value="Taipei"/>
+                <label value="Taiwan"/>
+                <div id="inner" style="overflow-x: auto; width: 120px; white-space: nowrap">
+                    <label value="VIP, a note far too long for its cell"/>
+                </div>
+            </row>
+            <row>
+                <label value="2"/>
+                <label value="Bob"/>
+                <label value="b@example.com"/>
+                <label value="555-0002"/>
+                <label value="2 Main St"/>
+                <label value="Tokyo"/>
+                <label value="Japan"/>
+                <label value="Reg"/>
+            </row>
+        </rows>
+    </grid>
+    <grid id="grid2" width="500px" height="200px">
+        <custom-attributes org.zkoss.zul.frozen.smooth="false"/>
+        <frozen columns="2"/>
+        <columns>
+            <column width="80px">ID</column>
+            <column width="80px">Name</column>
+            <column width="150px">Email</column>
+            <column width="150px">Phone</column>
+            <column width="200px">Address</column>
+            <column width="150px">City</column>
+            <column width="150px">Country</column>
+            <column width="200px">Notes</column>
+        </columns>
+        <rows>
+            <row>
+                <label value="1"/>
+                <label value="Alice"/>
+                <label value="a@example.com"/>
+                <label value="555-0001"/>
+                <label value="1 Main St"/>
+                <label value="Taipei"/>
+                <label value="Taiwan"/>
+                <label value="VIP"/>
+            </row>
+        </rows>
+    </grid>
+    <grid id="grid3" width="500px" height="200px">
+        <frozen columns="1"/>
+        <columns>
+            <column width="80px">ID</column>
+            <column width="600px">Contacts</column>
+            <column width="200px">Notes</column>
+        </columns>
+        <rows>
+            <row>
+                <label value="1"/>
+                <grid id="inner3" width="300px">
+                    <frozen columns="1"/>
+                    <columns>
+                        <column width="80px">Name</column>
+                        <column width="200px">Email</column>
+                        <column width="200px">Phone</column>
+                    </columns>
+                    <rows>
+                        <row>
+                            <label value="Alice"/>
+                            <label value="a@example.com"/>
+                            <label value="555-0001"/>
+                        </row>
+                    </rows>
+                </grid>
+                <label value="VIP"/>
+            </row>
+        </rows>
+    </grid>
+</zk>
