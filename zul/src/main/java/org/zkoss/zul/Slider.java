@@ -395,8 +395,9 @@ public class Slider extends XulElement {
 	/**
 	 * Returns the step, the amount the position snaps to as the user moves the
 	 * button; -1 if there is no step. Without a step, an "integer" slider moves by
-	 * whole numbers, and a "decimal" slider moves by 0.1, so the position has one
-	 * digit after the decimal point.
+	 * whole numbers, and a "decimal" slider moves by 0.1. A "decimal" position has
+	 * as many digits after the decimal point as the most precise of the step (0.1
+	 * when there is none), minpos and maxpos.
 	 *
 	 * <p>Default: -1.
 	 * @return the step, or -1 if there is none
