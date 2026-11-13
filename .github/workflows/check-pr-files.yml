@@ -1,12 +1,23 @@
 name: Check-PR-Files
 on:
   pull_request_target:
-    types: [opened]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-pr-files-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   check-pr-files:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     steps:
-      - uses: zkoss/check-pr-files-action@v3
+      - uses: zkoss/check-pr-files-action@34cae7904486038491b3daf675dea4ab11752e3f # v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

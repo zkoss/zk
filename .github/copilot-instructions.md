@@ -186,8 +186,9 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 - The zktest test sources are a separate compile target: after adding or renaming a test class, or a composer a page needs, run `cd zktest && ./gradlew compileTestJava`. The root build and CI never compile them, so a file name that does not match its `public class` surfaces only there.
 
 ## CI
-- `zk-build.yml` and `codeql.yml` run on `pull_request_target`: a PR's check builds its base branch (with zkcml `master`), not the PR. A fix for a red check takes effect only once it merges; re-running the check on its own PR stays red.
-- Both run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
+- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`: ESLint runs only locally. Jenkins and the local gate verify the CE+EE pair.
+- `check-pr-files.yml` stays on `pull_request_target` (it reads the PR through the API and writes labels, never checking out PR code), so a PR runs the base branch's copy: a change to it takes effect only once it merges. GitHub blocks `pull_request_target` on a public repository unless an Actions event policy allows it; a blocked run ends as `startup_failure`.
+- `zk-build.yml` and `codeql.yml` run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
 - `codeql.yml` analyses Java and TypeScript with `build-mode: none` (nothing is compiled), and its `init` step runs before that `sed`. Take its code-scanning results, or their absence, as no proof either way; verify locally.
 - `org.seasar.container:s2-framework` resolves only from the jar in `dist/lib/ext/`: `exclusiveContent { … flatDir … }` in `zkplus/build.gradle` excludes every network repository for that group. A `:zkplus:compileJava` resolution failure means that jar or the filter was disturbed; check the diff.
 
