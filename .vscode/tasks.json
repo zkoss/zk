@@ -93,6 +93,7 @@
             "command": "./gradlew",
             "group": "build",
             "args": [
+                "clean",
                 "publishToMavenLocal"
             ],
             "options": {
@@ -114,6 +115,7 @@
             "command": "./gradlew",
             "group": "build",
             "args": [
+                "clean",
                 "publishToMavenLocal"
             ],
             "options": {
