@@ -12,10 +12,12 @@ When modifying a component, check if BOTH sides need changes.
 ## Module Dependency Order
 
 ```
-zcommon -> zel -> zweb -> zweb-dsp -> zk -> zul -> zhtml -> zkbind -> zkplus -> zktest
+zel → zcommon → zweb ─┬→ zk (+ zkwebfragment) → zul ─┬→ zhtml → zkbind (also needs zul)
+                      └→ zweb-dsp                     └→ zkplus
 ```
 
-- `../zkcml/` (enterprise) depends on `zk`, `zul`, `zkbind`
+- `zel` depends on no other ZK module. No CE module depends on `zweb-dsp`; only `zktest`, `zksandbox` and `zkthemelab` use it.
+- `../zkcml/` (enterprise) substitutes `zk`, `zul`, `zhtml`, `zkbind` and `zweb` from this repo (its `settings.gradle`)
 - `zktest` depends on ALL modules — always build upstream first if tests fail
 
 ## Bug Investigation with CaseFoundry

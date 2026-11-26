@@ -99,10 +99,10 @@ cd zktest && ./gradlew testGroupForkJVMTestOnly --tests "org.zkoss.zktest.zats.t
 # IceBlue-only tests (@Tag("IceBlueOnly")) are skipped by test; run them on purpose with
 cd zktest && ./gradlew testIceBlueOnly -PmaxParallelForks=1 --console=plain --no-daemon
 
-# Full test suite (excludes WCAG and ForkJVMTestOnly)
+# Full test suite (excludes WCAG, ForkJVMTestOnly and IceBlueOnly)
 cd zktest && ./gradlew test
 
-# WCAG / accessibility tests (requires Lighthouse)
+# WCAG / accessibility tests (axe-core)
 cd zktest && ./gradlew testWCAGOnly
 ```
 
@@ -110,8 +110,8 @@ cd zktest && ./gradlew testWCAGOnly
 
 ### Location & Naming Convention
 - Path: `zktest/src/test/java/org/zkoss/zktest/zats/test2/`
-- Pattern: `B{majorVersion}_{IssueId}Test.java`
-- Example: `B100_ZK_5529Test.java` → ZK 10.x, issue ZK-5529
+- Pattern: `B{verCode}_{IssueId}Test.java` for a bug, `F{verCode}_{IssueId}Test.java` for a feature; `verCode` is the target branch's `gradle.properties` version (`11.0.0-SNAPSHOT` → `110`)
+- Example: `B100_ZK_5529Test.java` → ZK 10.0.0, issue ZK-5529
 
 ### Test Template
 ```java

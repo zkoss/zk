@@ -6,7 +6,7 @@ description: ZK WebDriver test conventions and API reference
 # Test API Quick Reference (WebDriverTestCase)
 
 ## Lifecycle
-- `connect()` — load ZUL page (MUST call before getDriver())
+- `connect()` — load the ZUL page; returns the `WebDriver`, also held in the protected `driver` field (there is no `getDriver()`)
 - `connect(path)` — load specific path
 - `waitResponse()` — wait for AU round-trip (call after EVERY interaction)
 
