@@ -28,6 +28,7 @@ To update version:
 ## Tech Stack
 - **Frontend:** TypeScript 5.3.3 + JavaScript, Gulp 5 + Webpack 5
 - **Backend:** Java 17, Gradle
+- **Java level:** `jdkVersion` in `gradle.properties` is read by the root `build.gradle`, `javadoc.gradle` and `release.gradle`; zkcml keeps its own in `../zkcml/gradle.properties`, read by `../zkcml/build.gradle`. Everything else carries a literal 17: the standalone Gradle builds (`options.release = 17`), the Maven poms (`<release>17</release>`) and the workflows (`java-version: 17`). A level change updates all of them, in both repos, and the Backend line above and its copy in `../zkcml/.github/copilot-instructions.md`.
 - **CI:** GitHub Actions (`.github/workflows/`)
 
 ## Build Commands
@@ -53,6 +54,13 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what C
 ./gradlew publishToMavenLocal # publish to local Maven so zktest picks up latest changes
 ```
 
+### Pitfalls
+- Never verify a change with `-PgradleFrontendSkip=true`: `compileTypeScript`, `jscheck`, `compileMarbleCss`, `checkMarbleCss` and `tscheck` are each `setOnlyIf { gradleFrontendSkip == 'false' }`, so the flag skips them and the build still ends `BUILD SUCCESSFUL` having checked nothing.
+- `./gradlew :<mod>:jscheck` lints that module's `src/main/resources/web/js` and exits 0 for a module without one (`lint` passes `--no-error-on-unmatched-pattern`); `./gradlew :<mod>:jsfix` applies the autofixes. A module's `check`, and so `build`, depends on `jscheck` only when a sibling `../zkcml` exists: the TS sources refer to EE types.
+- Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs zk's `tsc --noEmit` over zkcml's `tsconfig.json`, which extends `../zk/tsconfig`. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
+- Only `'error'` rules block: `lint` runs `eslint --quiet`, so a `'warn'` rule is never reported and cannot fail CI. Register a new rule as `'error'`.
+- The `*.js` and `*.ts` overrides in `.eslintrc.js` are configured separately: a rule or option set in one does not reach the other (`zk/noMixedHtml` carries its options in both).
+
 ## Code Style
 
 ### TypeScript / JavaScript
@@ -63,6 +71,11 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what C
   (`FlatCompat` cannot load SDL v1.1.0, so the legacy config's SDL entries are filtered out) —
   security patterns are enforced
 - **ESLint errors block CI** — fix all errors before committing
+
+### eslint-plugin-zk
+- Lint loads the plugin's build output (`main: ./dist/src/index.js`; `dist/` is gitignored and there is no `prepare` script). `jscheck` depends only on `npm_install`; only the root `clean` and `classes` depend on `buildESLintPlugin`. Run `./gradlew buildESLintPlugin` on a fresh clone (the error reads `ESLint couldn't find the plugin "eslint-plugin-zk"`; do not follow its `npm install eslint-plugin-zk@latest` advice) and after every edit under `eslint-plugin-zk/src/`, or `jscheck` lints with the previous build and reports green.
+- A new rule is live only after all four: `src/rules/<Name>.ts`; its re-export in `src/rules/index.ts`; a `'zk/<Name>': 'error'` line in the hand-maintained `configs.recommended.rules` in `src/index.ts` (both `.eslintrc.js` overrides extend `plugin:zk/recommended`); and `./gradlew buildESLintPlugin`. Miss the third and the rule runs on nothing while `npm test -w eslint-plugin-zk` (RuleTester imports the rule module directly) and `jscheck` stay green.
+- A rule's `fix()` must stay pure: return fixer operations, never write a file or spawn a process. ESLint calls `fix()` for every report; `--fix` only decides whether the returned ranges are applied. `preferNativeClass` breaks this: its `fix()` runs a `jscodeshift` codemod on the linted file and returns `[]`, so any lint run that reaches the ES5 `zk.$extends` fixtures under `zktest/src/main/webapp/` and `zksandbox/src/main/webapp/` rewrites them. No module `web/js` tree holds one; after any wider run, restore each rewritten file before committing.
 
 ### Java
 - Checkstyle config: `config/checkstyle/`
@@ -131,6 +144,13 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
   - Field 1 — Code Level: `A`=Important, `B`=Unknown, `C`=Unimportant
   - Field 2 — UX Level: `H`=Hard, `M`=Middle, `E`=Easy
   - Field 3+ — affected component names (e.g., `Tree`, `Listbox`, `Grid`)
+- The zktest test sources are a separate compile target: after adding or renaming a test class, or a composer a page needs, run `cd zktest && ./gradlew compileTestJava`. The root build and CI never compile them, so a file name that does not match its `public class` surfaces only there.
+
+## CI
+- `zk-build.yml` and `codeql.yml` run on `pull_request_target`: a PR's check builds its base branch (with zkcml `master`), not the PR. A fix for a red check takes effect only once it merges; re-running the check on its own PR stays red.
+- Both run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
+- `codeql.yml` analyses Java and TypeScript with `build-mode: none` (nothing is compiled), and its `init` step runs before that `sed`. Take its code-scanning results, or their absence, as no proof either way; verify locally.
+- `org.seasar.container:s2-framework` resolves only from the jar in `dist/lib/ext/`: `exclusiveContent { … flatDir … }` in `zkplus/build.gradle` excludes every network repository for that group. A `:zkplus:compileJava` resolution failure means that jar or the filter was disturbed; check the diff.
 
 ## Source Layout
 - TS source: `{module}/src/main/resources/web/js/`
@@ -145,8 +165,8 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 
 ## Workflow for Each Issue
 1. Find or create the issue in tracker
-2. Write the test first in `zktest/` using the issue ID in the filename
-3. Add the corresponding ZUL test page in `zktest/src/main/webapp/test2/`
+2. Write the test first in `zktest/` using the issue ID in the filename, starting from the `java` snippet in `.vscode/potix.code-snippets` (the Potix header)
+3. Add the corresponding ZUL test page in `zktest/src/main/webapp/test2/`, from the `zul` snippet there
 4. Register the ZUL page in `zktest/src/main/webapp/test2/config.properties`
 5. Implement the fix
 6. If ZUL component API changed (attribute/element added or removed), update `zul/src/main/resources/metainfo/xml/zul.xsd`
