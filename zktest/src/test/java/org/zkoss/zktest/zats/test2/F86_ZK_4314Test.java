@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.interactions.Actions;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
 /**
  * @author jameschu
  */
+// the page sets the org.zkoss.zul.drop.allowNullDragged library property and does not restore it
+@ForkJVMTestOnly
 public class F86_ZK_4314Test extends WebDriverTestCase {
 	@Test
 	public void test() {

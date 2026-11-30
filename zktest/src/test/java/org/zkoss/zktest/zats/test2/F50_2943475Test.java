@@ -20,9 +20,12 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
+// the page sets the org.zkoss.zul.progressbox.position library property and does not restore it
+@ForkJVMTestOnly
 public class F50_2943475Test extends WebDriverTestCase {
 	@Test
 	public void test() {

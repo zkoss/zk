@@ -16,8 +16,11 @@ import static org.hamcrest.Matchers.equalToIgnoringCase;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
+// the page sets the org.zkoss.zul.Filedownload.contentTypeAsIs library property and does not restore it
+@ForkJVMTestOnly
 public class F95_ZK_4418Test extends WebDriverTestCase {
 	@Test
 	public void test() {

@@ -22,6 +22,8 @@ public class B70_ZK_3053Test extends WebDriverTestCase {
 		connect();
 
 		click(jq("@button"));
+		// the page sends its last request 2700 ms after the click, and the processing bar shows zk.procDelay (900 ms) after one
+		sleep(3600);
 		waitResponse();
 
 		Assertions.assertFalse(isZKLogAvailable());

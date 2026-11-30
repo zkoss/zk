@@ -52,6 +52,7 @@ public class B102_ZK_5681_2_Test extends WebDriverTestCase {
 		waitResponse();
 		click(jq("@menu .z-menu-content"));
 		waitResponse();
+		sleep(1000);
 		String label6 = jq(".z-menuitem-text").eq(0).text();
 		assertEquals("Slow item", label6);
 	}

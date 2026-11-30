@@ -18,9 +18,12 @@ import static org.hamcrest.Matchers.startsWith;
 
 import org.junit.jupiter.api.Test;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
+// the page sets the JVM default time zone to Canada/Yukon and does not restore it
+@ForkJVMTestOnly
 public class B102_ZK_5614Test extends WebDriverTestCase {
     
     @Test
