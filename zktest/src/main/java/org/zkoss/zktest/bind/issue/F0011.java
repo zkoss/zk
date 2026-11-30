@@ -143,7 +143,6 @@ public class F0011 extends BindComposer {
 				String v3 = (String)ctx.getProperties().get("value3")[0].getValue();;
 				String v4 = (String)ctx.getProperties().get("value4")[0].getValue();;
 				
-				//
 				if(v3==null || "".equals(v3.trim())){
 					setMessage4("value3 is empty");
 					ctx.setInvalid();

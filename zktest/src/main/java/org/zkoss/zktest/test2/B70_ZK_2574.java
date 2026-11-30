@@ -45,7 +45,6 @@ public class B70_ZK_2574 extends SelectorComposer<Div> {
 					throws Exception {
 				if ("onStart".equals(event.getName())) {
 					org.zkoss.lang.Threads.sleep(2000);
-//					eventQueue.unsubscribe(this);
 					eventQueue.publish(new Event("onFinish"));
 				}
 			}

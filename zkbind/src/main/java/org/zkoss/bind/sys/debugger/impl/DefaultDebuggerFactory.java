@@ -27,7 +27,6 @@ public class DefaultDebuggerFactory extends DebuggerFactory {
 
 	private static final String COLLECTOR_KEY = DefaultDebuggerFactory.class.getName() + ".collector";
 	private static final String CHECKER_KEY = DefaultDebuggerFactory.class.getName() + ".checker";
-	//	private static final Log _log = Log.lookup(DefaultDebuggerFactory.class);
 
 	String _type;
 

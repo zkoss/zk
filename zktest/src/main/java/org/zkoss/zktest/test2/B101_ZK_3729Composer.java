@@ -40,7 +40,6 @@ public class B101_ZK_3729Composer extends SelectorComposer {
 	@Listen(Events.ON_CLICK + "=#logout")
 	public void logout() {
 		Sessions.getCurrent().invalidate();
-		//        ((SimpleSession)Sessions.getCurrent()).invalidateNow();
 	}
 
 	@Listen(Events.ON_CLICK + "=#op2")

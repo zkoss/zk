@@ -31,8 +31,6 @@ import org.zkoss.xel.FunctionMapper;
  * @author tomyeh
  */
 class RootNode extends Node implements Interpretation {
-	//	private static final Logger log = LoggerFactory.getLogger(RootNode.class);
-
 	private FunctionMapper _mapper;
 
 	RootNode() {

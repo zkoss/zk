@@ -85,7 +85,6 @@ public class F2{
 
 	class F2Validator implements Validator{
 		public void validate(ValidationContext ctx) {
-//			Map properties = (Map)ctx.getProperty().getValue()
 			Iterator<String> keyIt = ctx.getProperties().keySet().iterator();
 			while (keyIt.hasNext()){
 				String propertyName = keyIt.next();

@@ -96,7 +96,6 @@ public class ResourceCaches {
 				final ExtendletContext extctx = Servlets.getExtendletContext(ctx, ctxpath.substring(1));
 				if (extctx != null) {
 					url = extctx.getResource(path);
-					//					if (log.isDebugEnabled()) log.debug("Resolving "+path0+" to "+url);
 					if (url == null)
 						return null;
 					try {
@@ -112,7 +111,6 @@ public class ResourceCaches {
 
 				ctx = ctx.getContext(ctxpath);
 				if (ctx == null) { //failed
-					//					if (log.isDebugEnabled()) log.debug("Context not found: "+ctxpath);
 					ctx = ctx0;
 					path = path0; //restore
 				}

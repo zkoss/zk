@@ -27,13 +27,11 @@ public class B65_ZK_2420_Composer extends SelectorComposer<Window> {
 	
 	@Listen("onClick = #btn1")
 	public void unload() {
-//		tabbox1.detach();
 		fileList.detach();
 	}
 	
 	@Listen("onClick = #btn2")
 	public void back() {
-//		tabbox1.setParent(win);
 		fileList.setParent(win);
 	}
 }

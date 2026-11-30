@@ -35,7 +35,6 @@ public class B0004Test extends ZATSTestCase {
 
 		ComponentAgent t21 = desktop.query("#t21");
 		t21.type("32");
-		//t21.blur(); // no need to blur?
 		Assertions.assertEquals("0", l11.as(Label.class).getValue());
 		Assertions.assertEquals("", l12.as(Label.class).getValue());
 		Assertions.assertEquals("", msg1.as(Label.class).getValue());

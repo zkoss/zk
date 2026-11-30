@@ -14,7 +14,6 @@ import org.zkoss.zk.ui.select.annotation.Wire;
 import org.zkoss.zul.Label;
 import org.zkoss.zul.Textbox;
 
-//@Wire("vmex")
 public class F00638 extends F00638Base3{
 
 	String value2;
@@ -41,13 +40,9 @@ public class F00638 extends F00638Base3{
 	
 	@AfterCompose
 	public void afterCompose(@ContextParam(ContextType.BINDER) Binder binder){
-//		Component r = ctx.getComponent();
 		Component r = binder.getView();
 		Selectors.wireComponents(r, this,false);
-//		Selectors.wireVariables(r, this, null);
 		Selectors.wireEventListeners(r, this);
-		//to wire vm as vmex
-//		Selectors.wireController(r, this);
 		
 		label.setValue("C");
 		textbox.setValue("D");

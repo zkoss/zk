@@ -43,14 +43,12 @@ import org.zkoss.zk.ui.event.Event;
 	private final Binder _binder;
 	private final InfoProvider _infoProvider;
 
-	//	private Map<Binding,Set<Property>> _collectedPropertyCache;
 	private Map<Binding, Property> _mainPropertyCache;
 
 	public ValidationHelper(Binder binder, InfoProvider infoProvider) {
 		this._binder = binder;
 		this._infoProvider = infoProvider;
 		this._mainPropertyCache = new HashMap<Binding, Property>(2);
-		//		this._collectedPropertyCache = new HashMap<Binding,Set<Property>>(2);
 	}
 
 	// a binder validation information provider, it is related to implementation of BindImpl 

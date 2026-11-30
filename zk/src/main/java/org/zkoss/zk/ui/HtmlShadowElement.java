@@ -407,9 +407,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					seChild._previousInsertion = lastChild;
 				}
 			} else {
-				//throw new IllegalAccessError("not implemented yet");
-				//				if (isAncestor(asShadow(seRefChild.getParent()), seChild)) {
-
 				// sync child's insertion
 				Component previousInsertion = seChild.getPreviousInsertion();
 				Component nextInsertion = seChild.getNextInsertion();
@@ -973,7 +970,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		if (nChild == 0)
 			return subTree; // subTree is the intersection node.
 
-		//		int midIndex = (endIndex - startIndex) >>> 1;
 		BinarySearchIterator bsit = new BinarySearchIterator(subTree, nChild, queryIndex);
 		while (bsit.hasNext()) {
 			Object result = binarySearchSubTree(bsit.next(), queryIndex, indexMap);

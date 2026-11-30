@@ -62,12 +62,4 @@ public class BindContextUtil {
 		ctx.setAttribute(BindContextImpl.VALIDATOR_ARGS,
 				BindEvaluatorXUtil.evalArgs(binder.getEvaluatorX(), comp, binding.getValidatorArgs()));
 	}
-
-	//	public static void setIgnoreTracker(BindContext ctx,boolean b) {
-	//		if(b){
-	//			ctx.setAttribute(BinderImpl.IGNORE_TRACKER, Boolean.TRUE);
-	//		}else{
-	//			ctx.setAttribute(BinderImpl.IGNORE_TRACKER, null);
-	//		}
-	//	}
 }

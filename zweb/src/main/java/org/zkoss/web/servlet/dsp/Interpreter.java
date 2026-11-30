@@ -38,8 +38,6 @@ import org.zkoss.xel.XelException;
  * @author tomyeh
  */
 public class Interpreter {
-	//	private static final Logger log = LoggerFactory.getLogger(Interpreter.class);
-
 	/** Returns the content type by specifying a path, or null
 	 * if no content type is available or path is null.
 	 *

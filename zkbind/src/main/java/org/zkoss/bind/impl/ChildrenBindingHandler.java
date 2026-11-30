@@ -39,26 +39,15 @@ import org.zkoss.zk.ui.Component;
 
 	private final Map<BindingKey, List<InitChildrenBinding>> _initBindings; //comp+_fieldExpr -> bindings (load when init)
 	private final Map<BindingKey, List<LoadChildrenBinding>> _loadPromptBindings; //comp+_fieldExpr -> bindings (load _prompt | load on property change)
-	//	private final Map<BindingKey, List<LoadChildrenBinding>> _loadEventBindings; //comp+evtnm -> bindings (load on event)
 	private final Map<String, List<LoadChildrenBinding>> _loadAfterBindings; //command -> bindings (load after command)
 	private final Map<String, List<LoadChildrenBinding>> _loadBeforeBindings; //command -> bindings (load before command)
 
 	ChildrenBindingHandler() {
 		_initBindings = new HashMap<BindingKey, List<InitChildrenBinding>>();
 		_loadPromptBindings = new HashMap<BindingKey, List<LoadChildrenBinding>>();
-		//		_loadEventBindings = new HashMap<BindingKey, List<LoadChildrenBinding>>();
 		_loadAfterBindings = new HashMap<String, List<LoadChildrenBinding>>();
 		_loadBeforeBindings = new HashMap<String, List<LoadChildrenBinding>>();
 	}
-
-	//	void addLoadEventBinding(Component comp, BindingKey bkey, LoadChildrenBinding binding) {
-	//		List<LoadChildrenBinding> bindings = _loadEventBindings.get(bkey);
-	//		if (bindings == null) {
-	//			bindings = new ArrayList<LoadChildrenBinding>();
-	//			_loadEventBindings.put(bkey, bindings);
-	//		}
-	//		bindings.add(binding);
-	//	}
 
 	void addLoadPromptBinding(Component comp, BindingKey bkey, LoadChildrenBinding binding) {
 		addBinding(_loadPromptBindings, bkey, binding); //ZK-2289
@@ -102,16 +91,6 @@ import org.zkoss.zk.ui.Component;
 		}
 	}
 
-	//	//for event -> prompt only, no command
-	//	void doLoadEvent(BindingKey bkey,Component comp, String evtnm) {
-	//		final List<LoadChildrenBinding> bindings = _loadEventBindings.get(bkey);
-	//		if (bindings != null) {
-	//			for (LoadChildrenBinding binding : bindings) {
-	//				doLoadBinding(comp, binding, null);
-	//			}
-	//		}
-	//	}
-
 	void doLoadBefore(Component comp, String command) {
 		final List<LoadChildrenBinding> bindings = _loadBeforeBindings.get(command);
 		if (bindings != null) {
@@ -138,9 +117,6 @@ import org.zkoss.zk.ui.Component;
 		if ((bindingx = _loadPromptBindings.remove(bkey)) != null) {
 			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
 		}
-		//		if((bindingx = _loadEventBindings.remove(bkey)) !=null){
-		//			removed.addAll(bindingx); //comp+evtnm -> bindings (load on event)
-		//		}
 	}
 
 	void removeBindings(Collection<Binding> removes) {

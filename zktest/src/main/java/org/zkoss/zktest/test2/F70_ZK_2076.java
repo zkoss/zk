@@ -12,9 +12,6 @@ import org.zkoss.zul.Window;
 
 public class F70_ZK_2076 extends SelectorComposer<Window> {
 	
-    /**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 	@Wire
     Textbox t1;

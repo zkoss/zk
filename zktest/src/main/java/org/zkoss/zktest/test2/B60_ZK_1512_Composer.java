@@ -39,7 +39,6 @@ public class B60_ZK_1512_Composer extends SelectorComposer<Window> {
       	ListModelList<Integer> lml = new ListModelList<Integer>(items);
       	lml.setMultiple(true);
       	lb.setModel(lml);
-		//((ListModelList<?>)lb.getModel()).clear();
 	}
 	@Listen("onClick = #btn4")
 	public void show() {

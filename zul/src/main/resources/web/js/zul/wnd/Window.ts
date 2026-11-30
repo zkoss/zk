@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The window related widgets, such as window and panel.
  */
-//zk.$package('zul.wnd');
 
 export type WindowMode = 'embedded' | 'overlapped' | 'popup' | 'modal' | 'highlighted';
 

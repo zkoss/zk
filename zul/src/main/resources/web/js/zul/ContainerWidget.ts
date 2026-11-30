@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The container related widgets, such as window, groupbox, tabpanel, panelchildren.
  */
-//zk.$package('zul');
 
 /**
  * 	A ContainerWidget.

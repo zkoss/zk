@@ -45,7 +45,6 @@ public class B70_ZK_2636VM {
 		
 		public Validator getBeanValidator() {
 			if (validator == null) {
-				//validator = new CascadingFormBeanValidatorService();
 				validator = new Validator() {
 					public void validate(ValidationContext ctx) {
 						String value = (String) ctx.getProperties("letter")[0].getValue();

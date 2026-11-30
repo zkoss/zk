@@ -47,8 +47,6 @@ public class HostTreeRenderer implements TreeitemRenderer {
 		}else if(data instanceof HostTreeModel.FakeProcess){
 			treeitem.getTreerow().appendChild(new Treecell(((HostTreeModel.FakeProcess)data).getName()));
 		}
-		
-		//treeitem.setOpen(false);
 	}
 
 }

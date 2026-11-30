@@ -660,8 +660,6 @@ public class Servlets {
 	 */
 	public static final void forward(ServletContext ctx, ServletRequest request, ServletResponse response, String uri,
 			Map params, int mode) throws IOException, ServletException {
-		//		if (log.isDebugEnabled()) log.debug("Forwarding "+uri);
-
 		//include or foward depending whether this page is included or not
 		if (isIncluded(request)) {
 			include(ctx, request, response, uri, params, mode);
@@ -730,8 +728,6 @@ public class Servlets {
 	 */
 	public static final void include(ServletContext ctx, ServletRequest request, ServletResponse response, String uri,
 			Map params, int mode) throws IOException, ServletException {
-		//		if (log.isDebugEnabled()) log.debug("Including "+uri+" at "+ctx);
-
 		//Note: we don't optimize the include to call ClassWebResource here
 		//since 1) it is too low level (might have some risk)
 		//2) no clean way to access ClassWebResouce here
@@ -1014,7 +1010,6 @@ public class Servlets {
 				throw new SystemException("File not found: " + APP_XML);
 			Element root = null;
 			try {
-				//		if (log.isDebugEnabled()) log.debug("Parsing "+APP_XML);
 				root = new SAXBuilder(false, false, true).build(xmlURL).getRootElement();
 
 			} catch (Exception ex) {
@@ -1023,14 +1018,12 @@ public class Servlets {
 			for (Element e : root.getElements("module")) {
 				final String ctxroot = (String) e.getContent("web/context-root");
 				if (ctxroot == null) {
-					//				if (log.finerable()) log.finer("Skip non-web: "+e.getContent("java"));
 					continue;
 				}
 
 				ctxroots.add(ctxroot.startsWith("/") ? ctxroot : "/" + ctxroot);
 			}
 
-			//		log.info("Context found: "+ctxroots);
 			return new ArrayList<String>(ctxroots);
 		}
 	}
@@ -1176,7 +1169,6 @@ public class Servlets {
 			addHeaderInfo(sb, hreq, "user-agent");
 			addHeaderInfo(sb, hreq, "content-length");
 			addHeaderInfo(sb, hreq, "content-type");
-			//			sb.append(" method: ").append(hreq.getMethod());
 		}
 		sb.append(" ip: ").append(request.getRemoteAddr());
 		return sb.toString();

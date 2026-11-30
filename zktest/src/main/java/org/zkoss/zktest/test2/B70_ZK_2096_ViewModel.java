@@ -55,6 +55,5 @@ public class B70_ZK_2096_ViewModel {
 
 	public boolean isVisible(String name) {
 		return true;
-		// return name.indexOf("_2") == -1;
 	}
 }

@@ -16,7 +16,6 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 */
 /** The date related widgets, such as datebox and calendar.
  */
-//zk.$package('zul.db');
 
 export interface MarkCalOptions {
 	sameMonth?: boolean;

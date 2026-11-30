@@ -17,9 +17,7 @@ public class F80_ZK_2698VM {
 	@Init
 	public void init() {
 		config = new HashMap<String, Object>();
-		//config.put("btns", new JavaScriptValue("['bold', 'italic', '|', 'link']"));
 		config.put("closable", true);
-		//config.put("autogrow", true);
 		value = "this is a demo for <b>trumbowyg</b> editor!!";
 	}
 	

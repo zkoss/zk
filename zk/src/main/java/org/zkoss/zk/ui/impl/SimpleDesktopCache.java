@@ -116,7 +116,6 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 	}
 
 	public void addDesktop(Desktop desktop) {
-		//final boolean added;
 		final Desktop old;
 		synchronized (_desktops) {
 			old = _desktops.put(desktop.getId(), desktop);
@@ -128,7 +127,6 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 						: "Replicated ID: " + desktop + "; already used by " + old);
 			}
 		}
-		//if (log.isDebugEnabled()) log.debug("After added, desktops: "+_desktops);
 	}
 
 	public void removeDesktop(Desktop desktop) {

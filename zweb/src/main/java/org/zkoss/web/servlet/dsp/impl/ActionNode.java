@@ -127,7 +127,6 @@ class ActionNode extends Node {
 			try {
 				if (_value instanceof Expression) {
 					args[0] = ((Expression) _value).evaluate(ic.xelc);
-					//if (log.finerable()) log.finer("attr "+_method.getName()+"="+_value+" to "+args[0]);
 				} else {
 					args[0] = _value;
 				}

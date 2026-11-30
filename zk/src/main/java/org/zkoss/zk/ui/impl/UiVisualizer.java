@@ -62,8 +62,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
  * @author tomyeh
  */
 /*package*/ class UiVisualizer implements Visualizer {
-	//	private static final Logger log = LoggerFactory.getLogger(UiVisualizer.class);
-
 	/** The parent exec info. */
 	private final UiVisualizer _parent;
 
@@ -159,7 +157,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		if (!_1stau)
 			return false;
 
-		//		if (log.finerable()) log.finer("Add to 1st au: "+responses);
 		UiVisualizer root = getRoot();
 		for (AuResponse response : responses)
 			root.addResponse(null, response);
@@ -582,7 +579,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		_pgRemoved.add(page);
 		if (_pgInvalid != null)
 			_pgInvalid.remove(page);
-		//		if (log.isDebugEnabled()) log.debug("Page removed: "+page);
 	}
 
 	/** Clears components if it belongs to invalidated or removed page. */
@@ -618,11 +614,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 	public List<AuResponse> getResponses(Collection<Component> renderedComps) throws IOException {
 		_ending = true; //no more modifying UI (invalidate/addSmartUpdate...)
 
-		/*		if (log.finerable())
-					log.finer("ei: "+this+"\nInvalidated: "+_invalidated+"\nSmart Upd: "+_smartUpdated
-						+"\nAttached: "+_attached+"\nMoved:"+_moved+"\nResponses:"+_responses
-						+"\npgInvalid: "+_pgInvalid	+"\nUuidChanged: "+_idChgd);
-		*/
 		final List<AuResponse> responses = new LinkedList<AuResponse>();
 
 		//0. Correct the UUID at the client first
@@ -691,10 +682,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			}
 		}
 
-		/*		if (log.finerable())
-					log.finer("After removing redundant: invalidated: "+_invalidated
-					+"\nAttached: "+_attached+"\nSmartUpd:"+_smartUpdated);
-		*/
 		//4. process special interfaces
 
 		//5. generate replace for invalidated
@@ -779,8 +766,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		_pgInvalid = _pgRemoved = null;
 		_responses = null;
 
-		//		if (log.isDebugEnabled()) log.debug("Return responses: "+responses);
-		//		System.out.println("Return responses: "+responses);
 		return responses;
 	}
 
@@ -863,7 +848,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		}
 
 		Collection<? extends Component> sibs = parent != null ? getAvailableAtClient(parent, croppingInfos) : null;
-		//		if (log.finerable()) log.finer("All sibs: "+sibs+" newsibs: "+newsibs);
 
 		/* Algorithm: 5.0.7
 		1. Groups newsibs

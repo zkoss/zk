@@ -86,7 +86,6 @@ public class C1{
 
 		public void validate(ValidationContext ctx) {
 			Number maxLength = (Number)ctx.getBindContext().getValidatorArg("length");
-//			String maxLength = (String)ctx.getBindContext().getValidatorArg("length");
 			if (ctx.getProperty().getValue() instanceof String){
 				String value = (String)ctx.getProperty().getValue();
 				if (value.length() > maxLength.longValue()){

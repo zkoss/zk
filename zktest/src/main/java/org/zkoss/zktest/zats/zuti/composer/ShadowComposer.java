@@ -58,8 +58,6 @@ public class ShadowComposer extends SelectorComposer<Div> {
 		log("LastChild: " + se.getLastInsertion());
 	}
 	private void logTree(HtmlShadowElement root) {
-		// log("=================================================");
-		// log0(root, 0);
 		JSONObject rootData = new JSONObject();
 		log1(root, rootData);
 		Clients.evalJavaScript("DrawTree(" + rootData.toJSONString() + ")");

@@ -21,8 +21,6 @@ public class B01795NestedTemplate {
 	}
 	
 	public List getProfileSkillsX(String column,Profile profile) {
-//		System.out.println("XProfile: " + profile);
-//		System.out.println("Xcolumn: " + column);
 		if (Strings.isEmpty(column)) {
 			throw new NullPointerException("column should not be empty");
 		}
@@ -32,8 +30,6 @@ public class B01795NestedTemplate {
 		return profile.getSkills();
 	}
 	public List getProfileSkills(Profile profile,String column) {
-//		System.out.println("Profile: " + profile);
-//		System.out.println("column: " + column);
 		if (Strings.isEmpty(column)) {
 			throw new NullPointerException("column should not be empty");
 		}

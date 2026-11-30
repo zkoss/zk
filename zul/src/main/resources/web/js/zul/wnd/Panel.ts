@@ -1432,7 +1432,6 @@ export class Panel extends zul.Widget {
 				el.style.top = el.offsetTop + 'px';
 		if (el.style.left && el.style.left.includes('%'))
 				el.style.left = el.offsetLeft + 'px';
-		//zkau.closeFloats(cmp, handle);
 	}
 
 	/** @internal */

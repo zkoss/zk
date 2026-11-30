@@ -122,7 +122,6 @@ public class FormWithListTest extends ZATSTestCase {
 		editRow = formGrid.getFirstChild().getFirstChild();
 		save = window.query("#save");
 		checkContent(viewGrid, "Name", "MainTag", "[addAll1, addAll2, addAll3]");
-		//checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, middle, big, addAll1, addAll2, addAll3]");
 		
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("chunfu");
@@ -135,7 +134,6 @@ public class FormWithListTest extends ZATSTestCase {
 		addNewTagBtn.click();
 		save.click();
 		checkContent(viewGrid, "chunfu", "potix", "[first, second, third, NewItem]");
-		//checkContent(viewGrid, "chunfu", "potix", "[first, second, Tags, middle, big, addAll1, addAll2, third, NewItem]");
 
 		if (window.query("#msg").as(Label.class).getValue().startsWith("error :")) {
 			fail("Should not cause any error message");

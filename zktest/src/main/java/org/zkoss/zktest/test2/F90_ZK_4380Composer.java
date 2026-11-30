@@ -103,7 +103,6 @@ public class F90_ZK_4380Composer extends SelectorComposer<Component> {
 	public void handleSetModel() {
 		model = new ListModelList<>(Arrays.asList("1", "2", "3", "4"));
 		myComp.setModel(model);
-		//((Selectable<String>) model).addToSelection("2");
 	}
 
 	@Listen("onClick=#setModelSet")

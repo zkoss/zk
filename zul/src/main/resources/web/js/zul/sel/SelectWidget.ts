@@ -16,7 +16,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * The selectable widgets, such as listbox and tree.
  * @internal
  */
-//zk.$package('zul.sel');
 function _beforeChildKey(wgt: SelectWidget, evt: zk.Event): boolean {
 	return zAu.processing() || wgt._shallIgnore(evt);
 }
@@ -1231,7 +1230,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		var changed = !!row.isSelected() != toSel;
 		if (changed) {
 			row.setSelected(toSel);
-			//row._toggleEffect(true);
 		}
 		return changed;
 	}

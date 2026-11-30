@@ -151,10 +151,6 @@ function _digitFixed(val: string | number, digits?: number): string {
 function _dayInYear(d: DateImpl, ref: DateImpl): number {
 	return Math.round((+Dates.newInstance([d.getFullYear(), d.getMonth(), d.getDate()], d.getTimeZone()) - +ref) / 864e5);
 }
-// Converts milli-second to day.
-//	function _ms2day(t) {
-//		return Math.round(t / 86400000);
-//	}
 // Day in year (starting at 1).
 function dayInYear(d: DateImpl): string {
 	var ref = Dates.newInstance([d.getFullYear(), 0, 1], d.getTimeZone());

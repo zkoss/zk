@@ -83,7 +83,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 
 	/** A stack of args being pushed by {@link #pushArg}. */
 	private List<Map<?, ?>> _args;
-	//private Event _evtInProc;
 	/** Which page is being created, or null if all in update mode. */
 	private final Page _creating;
 	/** The sequence ID of the current request. */

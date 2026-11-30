@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The input related widgets, such as textbox and combobox.
  */
-//zk.$package('zul.inp');
 
 export interface CoerceFromStringResult {
 	server?: boolean;

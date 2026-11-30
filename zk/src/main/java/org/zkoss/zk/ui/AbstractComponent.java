@@ -194,7 +194,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			initAuxInfo().spaceInfo = new SpaceInfo();
 
 		_def.applyAttributes(this);
-		//		if (log.isDebugEnabled()) log.debug("Create comp: "+this);
 	}
 
 	/** Constructs a dummy component that is not associated

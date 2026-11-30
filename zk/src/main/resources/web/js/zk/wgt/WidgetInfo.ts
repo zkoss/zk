@@ -26,7 +26,6 @@ function _load(pkgs: string[], f: (() => void), weave: boolean): void {
 
 /** Utilities to handle widgets, such as the information about widgets.
  */
-//zk.$package('zk.wgt');
 
 /**
  * @class zk.wgt.WidgetInfo

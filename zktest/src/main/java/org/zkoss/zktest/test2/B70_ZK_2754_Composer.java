@@ -29,7 +29,6 @@ import org.zkoss.zul.Label;
 @SuppressWarnings("serial")
 public class B70_ZK_2754_Composer extends SelectorComposer<Component> {
 
-    // public static final String EQ = EventQueues.SESSION;
     public static final String QUEUE_SCOPE = EventQueues.GROUP;
     public static final String EQ_NAME_1 = "eq1";
     public static final String EQ_NAME_2 = "eq2";

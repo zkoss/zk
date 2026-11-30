@@ -16,7 +16,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * The menu related widgets, such as menubar and menuitem.
  * @internal
  */
-//zk.$package('zul.menu');
 function _closeOnOut(menubar: zul.menu.Menubar): void {
 	//1) _noFloatUp: Bug 1852304: Safari/Chrome unable to popup with menuitem
 	//   because popup causes mouseout, and mouseout casues onfloatup

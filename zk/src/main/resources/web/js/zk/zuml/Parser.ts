@@ -14,7 +14,6 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
  * iZUML utilities.
  * @internal
  */
-//zk.$package('zk.zuml');
 function /*safe*/ _innerText(node: HTMLElement): string | undefined {
 	let /*safe*/ txt = node.innerHTML,
 		j = txt.indexOf('<!--');

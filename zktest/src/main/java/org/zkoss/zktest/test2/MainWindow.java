@@ -128,7 +128,6 @@ public class MainWindow extends Window{
 	{
 		ServletContext context = ServletFns.getCurrentServletContext();
 		File file  = new File(context.getRealPath(tempFile));
-//		Files.copy(file, new );
 	}
 	/**
 	 * use to update fileModel, while search condition is changed.

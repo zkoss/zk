@@ -77,8 +77,6 @@ import org.zkoss.zk.ui.util.ThemeURIModifier;
  * @since 5.0.0
  */
 public class HtmlPageRenders {
-	//	private static final Logger log = LoggerFactory.getLogger(HtmlPageRenders.class);
-
 	/** Denotes whether style sheets are generated for this request. */
 	private static final String ATTR_LANG_CSS_GENED = "javax.zkoss.zk.lang.css.generated";
 	//Naming with javax to be able to shared among portlets

@@ -16,9 +16,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-//import org.apache.commons.lang3.StringUtils;
-//import org.slf4j.Logger;
-//import org.slf4j.LoggerFactory;
 import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Path;
 import org.zkoss.zk.ui.event.ClientInfoEvent;
@@ -68,7 +65,6 @@ public class TreeClickComposer extends GenericForwardComposer {
 	public void doAfterCompose(Component comp) throws Exception{
 		super.doAfterCompose(comp);
 		initModel();
-//		tree.setModel(stm2);
 	}
 	
 	public void onClick$btn2(Event event){

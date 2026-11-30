@@ -17,16 +17,12 @@ public class B00992SubModelTest extends ZATSTestCase{
 		ComponentAgent lab = desktop.query("#lab");
 		
 		combobox.as(InputAgent.class).type("9");
-		//System.out.println("*********" + combobox.as(Combobox.class).getValue());
-		//assertEquals("9", lab.as(Label.class).getValue());
 
 		//can't OpenAgent.open()!!!!!! why!!!!
 		combobox.as(InputAgent.class).typing("9");
 		ComponentAgent w = combobox.queryAll("comboitem").get(10);
-		//assertEquals("99", w.as(Comboitem.class).getLabel());
 		
 		w.as(SelectAgent.class).select();
-		//assertEquals("99", lab.as(Label.class).getValue());
 
 	}
 }

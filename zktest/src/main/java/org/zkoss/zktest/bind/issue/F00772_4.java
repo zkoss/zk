@@ -6,7 +6,6 @@ import java.util.Map;
 import org.zkoss.bind.BindUtils;
 import org.zkoss.bind.annotation.BindingParam;
 import org.zkoss.bind.annotation.GlobalCommand;
-//import org.zkoss.bind.annotation.CommandParam;
 import org.zkoss.bind.annotation.NotifyChange;
 
 public class F00772_4 {

@@ -49,9 +49,6 @@ public class DefaultAnnotationInfoChecker implements BindingAnnotationInfoChecke
 	public static final String FORM_ATTR = "form";
 	public static final String CHILDREN_ATTR = "children";
 
-	//	private static final String QUEUE_NAME_ANNO_ATTR = "queueName";
-	//	private static final String QUEUE_SCOPE_ANNO_ATTR = "queueScope";
-
 	BindingExecutionInfoCollector _collector;
 	private Class<?> _viewModelClass;
 

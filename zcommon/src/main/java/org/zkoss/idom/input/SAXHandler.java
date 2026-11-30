@@ -293,8 +293,6 @@ implements LexicalHandler, DeclHandler {
 	//-- org.xml.sax.ext.DeclHandler --//
 	public void externalEntityDecl(String name, String pubId, String sysId)
 	throws SAXException {
-//		if (log.finerable()) log.finer("externalEntityDecl: " + name + " p:" + pubId + " s:" + sysId);
-
 		if (!_inInternSubset)
 			return;
 
@@ -308,8 +306,6 @@ implements LexicalHandler, DeclHandler {
 
 	public void internalEntityDecl(String name, String value)
 	throws SAXException { 
-//		if (log.finerable()) log.finer("internalEntityDecl: " + name + '=' + value);
-
 		if (!_inInternSubset)
 			return;
 
@@ -346,8 +342,6 @@ implements LexicalHandler, DeclHandler {
 	//-- org.xml.sax.ext.LexicalHandler --//
 	public void startDTD(String name, String pubId, String sysId)
 	throws SAXException {
-//		if (log.finerable()) log.finer("start DTD: " + name + " p:" + pubId + " s:" + sysId);
-
 		addToCurrentGroup(_factory.newDocType(name, pubId, sysId));
 		_inDTD = true;
 		_internSubset = new StringBuffer(); //TY: start use it
@@ -356,8 +350,6 @@ implements LexicalHandler, DeclHandler {
 
 	//NOTE: xerces does not invoke endDTD if nothing in there
 	public void endDTD() throws SAXException {
-//		if (log.finerable()) log.finer("end DTD: \"" + _internSubset + '"');
-
 		_doc.getDocType().setInternalSubset(_internSubset.toString());
 		_inDTD = false;
 		_internSubset = null; //TY: no longer used
@@ -365,8 +357,6 @@ implements LexicalHandler, DeclHandler {
 	}
 
 	public void startEntity(String name) throws SAXException {
-//		if (log.finerable()) log.finer("startEntity: " + name);
-
 		//A "[dtd]" entity indicates the beginning of the external subset
 		if (name.equals("[dtd]")) {
 			_inInternSubset = false;
@@ -391,8 +381,6 @@ implements LexicalHandler, DeclHandler {
 	}
 
 	public void endEntity(String name) throws SAXException {
-//		if (log.finerable()) log.finer("endEntity: " + name);
-
 		if (name.equals("[dtd]")) {
 			_inInternSubset = false;
 			return;
@@ -451,8 +439,6 @@ implements LexicalHandler, DeclHandler {
 
 	public void startPrefixMapping(String prefix, String uri)
 	throws SAXException {
-//		if (log.finerable()) log.finer(message("start prefix: " + prefix + ", " + uri, _loc));
-
 		final Namespace ns = Namespace.getSpecial(prefix);
 		if (ns == null || !ns.getURI().equals(uri))
 			_declNamespaces.add(0, new Namespace(prefix, uri));
@@ -460,8 +446,6 @@ implements LexicalHandler, DeclHandler {
 	}
 
 	public void endPrefixMapping(String prefix) throws SAXException {
-//		if (log.finerable()) log.finer(message("end prefix: " + prefix, _loc));
-
 		for (Iterator<Namespace> itr = _declNamespaces.iterator(); itr.hasNext();) {
 			final Namespace ns = itr.next();
 			if (prefix.equals(ns.getPrefix())) {
@@ -477,10 +461,6 @@ implements LexicalHandler, DeclHandler {
 	public void
 	startElement(String nsURI, String lname, String tname, Attributes attrs)
 	throws SAXException {
-//		if (log.finerable())
-//			log.finer(message("start element: nsURI=\"" + nsURI + "\", lname=" + lname + ", tname=" + tname
-//				+ " attr#=" + attrs.getLength(), _loc));
-
 		//create the element
 		if (tname == null || tname.length() == 0) //just in case
 			tname = lname;
@@ -538,13 +518,11 @@ implements LexicalHandler, DeclHandler {
 			if (_declNamespaces.size() > 0) {
 				for (Namespace n: _declNamespaces)
 					if (n.getPrefix().equals(prefix) && n.getURI().equals(nsURI)) {
-//						if (log.finerable()) log.finer("Namespace found in _declNamespaces: "+n);
 						ns = n;
 						break; //found
 					}
 			}
 			if (ns == null && nsURI.length() > 0) {
-//				if (log.finerable()) log.finer("Create namespace: "+prefix+" "+nsURI);
 				ns = new Namespace(prefix, nsURI);
 			}
 		}
@@ -564,8 +542,6 @@ implements LexicalHandler, DeclHandler {
 	}
 	public void endElement
 	(String nsURI, String lname, String tname) throws SAXException {
-//		if (log.finerable()) log.finer("end element: " + nsURI + ", " + lname + ", " + tname);
-
 		popGroup();
 	}
 
@@ -608,8 +584,6 @@ implements LexicalHandler, DeclHandler {
 	public void unparsedEntityDecl
 	(String name, String pubId, String sysId, String notationName)
 	throws SAXException {
-//		if (log.finerable()) log.finer("externalEntityDecl: " + name + " p:" + pubId + " s:" + sysId + " n:" + notationName);
-
 		if (!_inInternSubset)
 			return;
 
@@ -626,8 +600,6 @@ implements LexicalHandler, DeclHandler {
 	//-- org.xml.sax.EntityResolver --//
 	public InputSource resolveEntity(String publicId, String systemId)
 	throws SAXException {
-//		if (log.finerable()) log.finer("resolveEntity public="+publicId+" system="+systemId);
-
 		EntityResolver er = getEntityResolver();
 		if (er != null) {
 			try {
@@ -639,7 +611,6 @@ implements LexicalHandler, DeclHandler {
 			}
 		} else {
 			InputSource is = defaultResolveEntity(publicId, systemId);
-//			if (is == null && log.finerable()) log.finer("Unable to resolve public="+publicId+" system="+systemId);
 			return is;
 		}
 	}
@@ -666,7 +637,6 @@ implements LexicalHandler, DeclHandler {
 			try {
 				final InputSource is = new InputSource(new URL(systemId).openStream());
 				is.setSystemId(systemId);
-//				if (log.finerable()) log.finer("Entity found "+systemId);
 				return is;
 			} catch (Exception ex) {
 //				if (log.finerable()) log.finer("Unable to open "+systemId);
@@ -688,7 +658,6 @@ implements LexicalHandler, DeclHandler {
 			url = loader.getResource(resId);
 		}
 		if (url != null) {
-//			if (log.finerable()) log.finer("Entity resovled to "+url);
 			try {
 				final InputSource is = new InputSource(url.openStream());
 				is.setSystemId(url.toExternalForm());

@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The ZUL widgets and utilities
  */
-//zk.$package('zul');
 
 export interface PopupParams {
 	id?: string;

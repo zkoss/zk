@@ -29,7 +29,6 @@ public class PerformanceVMInner2 {
 			for (int i = 0; i < nodes.length; i++) {
 				nodes[i] = new DefaultTreeNode(new TreePerformanceTestData("dataOne_" + (i)));
 			}
-//			System.out.println(">>>new nodes "+nodes.length);
 			_root = new DefaultTreeNode(null, nodes);
 		}
 		return _root;

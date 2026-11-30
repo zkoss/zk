@@ -37,7 +37,6 @@ public class ForEachRandomChangeTest extends ZutiBasicTestCase {
 		for(iteration = 0; iteration < 1000; iteration++) {
 			button.click();
 			verifyModel(debugListModel, testLabel, result.getChildren());
-			//System.out.println(debugListModel);
 		}
 	}
 

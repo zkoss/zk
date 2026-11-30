@@ -674,12 +674,6 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		}
 	}
 
-	/*private static void write(OutputStream out, StringBuffer sb)
-	throws IOException {
-		final byte[] bs = sb.toString().getBytes("UTF-8");
-		out.write(bs, 0, bs.length);
-		sb.setLength(0);
-	}*/
 	private void writeln(OutputStream out) throws IOException {
 		write(out, '\n');
 	}

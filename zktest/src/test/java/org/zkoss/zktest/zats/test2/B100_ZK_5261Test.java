@@ -56,7 +56,6 @@ public class B100_ZK_5261Test extends WebDriverTestCase {
 		assertTrue(jq(".z-label:eq(3)").text().startsWith("ddd "));
 		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1"); // check extra attribute
 
-		// test
 		click(jq("@button:contains(invalidate)"));
 		waitResponse();
 		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "null"); // check extra attribute

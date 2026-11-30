@@ -23,7 +23,6 @@ public class B85_ZK_3871VM {
         model.add(new InnerModel(true, "item3"));
         model.add(new InnerModel(false, "item4"));
         model.add(new InnerModel(true, "item5"));
-        //model1.add("item1*");
         
     }
     

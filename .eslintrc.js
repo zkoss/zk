@@ -123,7 +123,6 @@ module.exports = {
         'no-multi-spaces': ['error', { 'ignoreEOLComments': true }],
         'brace-style': ['error', '1tbs', { 'allowSingleLine': true }],
         'dot-location': ['error', 'property'],
-        //'operator-linebreak': ['error', 'after', { 'overrides': {'+': 'before', '-': 'before', '*': 'before', '/': 'before', '.': 'before'} }],
         'semi-spacing': 'error',
         'semi-style': 'error',
         'space-unary-ops': 'error',

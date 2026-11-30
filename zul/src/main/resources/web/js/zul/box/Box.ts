@@ -16,7 +16,6 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
  * The box widgets, such as hbox and vbox.
  * @internal
  */
-//zk.$package('zul.box');
 
 // Returns if the spacing is 0.
 function _spacing0(spacing?: string): boolean {

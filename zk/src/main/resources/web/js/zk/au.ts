@@ -181,9 +181,6 @@ function ajaxReqResend2(): void {
 function _exmsg(e: Error): string {
 	var msg = e.message || e, m2 = '';
 	if (e.name) m2 = ' ' + e.name;
-	//		if (e.fileName) m2 += " " +e.fileName;
-	//		if (e.lineNumber) m2 += ":" +e.lineNumber;
-	//		if (e.stack) m2 += " " +e.stack;
 	return msg + (m2 ? ' (' + m2.substring(1) + ')' : m2);
 }
 
@@ -206,7 +203,6 @@ function ajaxSend(dt: zk.Desktop, aureq: zk.Event, timeout?: number): void {
 			dt = zk.Desktop._dt as zk.Desktop;
 		}
 	}
-	////
 	zAu.addAuRequest(dt, aureq);
 
 	ajaxSend2(dt, timeout);
@@ -947,7 +943,6 @@ export namespace au_global {
 					break;
 				}
 			}
-			//Consider XML (Pros: ?, Cons: larger packet)
 			var content: Record<string, unknown> | string | FormData, rtags = {},
 				requri = uri || zk.ajaxURI(undefined, { desktop: dt, au: true }),
 				ws = typeof zWs != 'undefined' && zWs.ready;
@@ -1017,8 +1012,6 @@ export namespace au_global {
 				}
 			}
 
-			//if (zk.portlet2AjaxURI)
-			//requri = zk.portlet2AjaxURI;
 			if (content)
 				ajaxSendNow({
 					sid: zAu.seqId,
@@ -1269,8 +1262,6 @@ export namespace au_global {
 			if (reqInf && !reqInf.ignorable && !zk.unloading) {
 				var msg = _exmsg(e);
 				zAu._errCode = '[Receive] ' + msg;
-				//if (e.fileName) _errCode += ", "+e.fileName;
-				//if (e.lineNumber) _errCode += ", "+e.lineNumber;
 				if (zAu.confirmRetry('FAILED_TO_RESPONSE', (msg && !msg.includes('NOT_AVAILABLE') ? msg : ''))) {
 					zAu.ajaxReqResend(reqInf);
 					return true;

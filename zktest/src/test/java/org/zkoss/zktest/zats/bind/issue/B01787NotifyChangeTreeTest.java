@@ -30,12 +30,6 @@ public class B01787NotifyChangeTreeTest extends ZATSTestCase {
 		btns.add(updateB);
 		btns.add(updateBName);
 
-		/*Array("Item A:0","Item A1:0","Item A2:0","Item B:0","Item B1:0","Item B2:0","Item A:1","Item B:1"),
-	      Array("Item A:1","Item A1:0","Item A2:0","Item B:1","Item B1:0","Item B2:0","Item A:2","Item B:2"),
-	      Array("Item A.*:x:0","Item A1:1","Item A2:1","Item B:1","Item B1:1","Item B2:1","Item A.*:0","Item B:1"),
-	      Array("Item A.name:0","Item A1:0","Item A2:0","Item B:0","Item B1:0","Item B2:0","Item A.name:0","Item B:1"),
-	      Array("Item A:1","Item A1:1","Item A2:1","Item B.*:x:0","Item B1:1","Item B2:1","Item A:1","Item B.*:0"),
-	      Array("Item A:0","Item A1:0","Item A2:0","Item B.name:0","Item B1:0","Item B2:0","Item A:1","Item B.name:0"))*/
 		String[] answer0 = { "Item A:0","Item A1:0","Item A2:0",
 				"Item B:0","Item B1:0","Item B2:0",
 				"Item A:0","Item B:0" };

@@ -330,8 +330,6 @@ public class DefinitionLoaders {
 			if (treeBuilderClass == null) // XulTreeBuilder as default
 				treeBuilderClass = XmlTreeBuilder.class.getName();
 
-			//if (log.isDebugEnabled()) log.debug("Load language: "+lang+", "+ns);
-
 			PageRenderer pageRenderer = (PageRenderer) locateClass(
 					IDOMs.getRequiredElementValue(root, "renderer-class"), PageRenderer.class).newInstance();
 
@@ -816,7 +814,6 @@ public class DefinitionLoaders {
 				reservedAttrs.add(e.getText(true));
 			langdef.setDynamicTagInfo(compnm, reservedAttrs);
 		}
-		//if (log.finerable()) log.finer(el);
 	}
 
 	private static List<String> parseExtensions(Element elm) {
@@ -833,7 +830,6 @@ public class DefinitionLoaders {
 				exts.add(ext);
 			}
 		}
-		///if (log.finerable()) log.finer(exts);
 		return exts;
 	}
 

@@ -825,7 +825,6 @@ public class ConfigParser {
 
 		//client data-attr handlers
 		for (Iterator<Element> it = conf.getElements("data-handler").iterator(); it.hasNext();) {
-			//config.addClientPackage(IDOMs.getRequiredElementValue((Element)it.next(), "package-name"));
 			final Element el = it.next();
 			String dataName = IDOMs.getRequiredElementValue(el, "name");
 			List<Element> elements = el.getElements("script");
@@ -932,7 +931,6 @@ public class ConfigParser {
 					log.error(msg);
 					return null;
 				}
-				//				if (log.debuggable()) log.debug("Using "+clsnm+" for "+cls);
 				return cast(klass);
 			} catch (Throwable ex) {
 				String msg = ex instanceof ClassNotFoundException ? clsnm + " not found" : "Unable to load " + clsnm;

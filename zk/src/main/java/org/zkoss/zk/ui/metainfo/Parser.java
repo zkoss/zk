@@ -115,7 +115,6 @@ public class Parser {
 	 * if not available.
 	 */
 	public PageDefinition parse(File file, String path) throws Exception {
-		//if (log.isDebugEnabled()) log.debug("Parsing "+file);
 		String extension = Servlets.getExtension(file.getName());
 		final PageDefinition pgdef = parse(TreeBuilderFactory.makeBuilder(extension).parse(file), extension);
 		pgdef.setRequestPath(path);
@@ -129,7 +128,6 @@ public class Parser {
 	 * if not available.
 	 */
 	public PageDefinition parse(URL url, String path) throws Exception {
-		//if (log.isDebugEnabled()) log.debug("Parsing "+url);
 		String extension = Servlets.getExtension(url.toExternalForm());
 		final PageDefinition pgdef = parse(TreeBuilderFactory.makeBuilder(extension).parse(url), extension);
 		pgdef.setRequestPath(path);
@@ -144,7 +142,6 @@ public class Parser {
 	 * the language called "xul/html" is assumed.
 	 */
 	public PageDefinition parse(Reader reader, String extension) throws Exception {
-		//if (log.isDebugEnabled()) log.debug("Parsing "+reader);
 		return parse(TreeBuilderFactory.makeBuilder(extension).parse(reader), extension);
 	}
 
@@ -272,7 +269,6 @@ public class Parser {
 				log.warn(message("Ignored unknown attributes: " + params.keySet(), pi));
 			if (uri == null || prefix == null)
 				throw new UiException(message("Both uri and prefix attribute are required", pi));
-			//if (log.isDebugEnabled()) log.debug("taglib: prefix="+prefix+" uri="+uri);
 			noEL("prefix", prefix, pi);
 			noEL("uri", uri, pi); //not support EL (kind of chicken-egg issue)
 			pgdef.addTaglib(new Taglib(prefix, toAbsoluteURI(uri)));
@@ -453,8 +449,6 @@ public class Parser {
 				//Resolve later since might defined in zscript
 			}
 		} else if (macroURI != null) {
-			//if (log.finerable()) log.finer("macro component definition: "+name);
-
 			final String inline = params.remove("inline");
 			noEL("inline", inline, pi);
 			noEL("macroURI", macroURI, pi);
@@ -473,7 +467,6 @@ public class Parser {
 		} else {
 			ComponentDefinition ref = null;
 			if (extds != null) { //extends
-				//if (log.finerable()) log.finer("Override component definition: "+name);
 
 				noEL("extends", extds, pi);
 				ref = langdef.getComponentDefinition(extds);
@@ -499,8 +492,6 @@ public class Parser {
 					//Resolve later since might defined in zscript
 				}
 			} else {
-				//if (log.finerable()) log.finer("Add component definition: name="+name);
-
 				noELnorEmpty("class", clsnm, pi);
 
 				final ComponentDefinitionImpl cdi = new ComponentDefinitionImpl(null, pgdef, name,
@@ -873,7 +864,6 @@ public class Parser {
 					annHelper.setIgnoreAnnotNamespace(false);
 				}
 			} else {
-				//if (log.isDebugEnabled()) log.debug("component: "+nm+", ns:"+ns);
 				if (isZkSwitch(parent))
 					throw new UiException(message("Only <zk> can be used in <zk switch>", el));
 
@@ -1342,9 +1332,6 @@ public class Parser {
 
 	private static void parseCustomAttributes(LanguageDefinition langdef, NodeInfo parent, Element el,
 			AnnotationHelper annHelper) throws Exception {
-		//if (!el.getElements().isEmpty())
-		//	throw new UiException(message("Child elements are not allowed for <custom-attributes>", el));
-
 		if (parent instanceof PageDefinition)
 			throw new UiException(message("<custom-attributes> must be used under a component", el));
 		if (annHelper.clear())
@@ -1383,9 +1370,6 @@ public class Parser {
 
 	private static void parseVariables(LanguageDefinition langdef, NodeInfo parent, Element el,
 			AnnotationHelper annHelper) throws Exception {
-		//if (!el.getElements().isEmpty())
-		//	throw new UiException(message("Child elements are not allowed for <variables> element", el));
-
 		if (annHelper.clear())
 			log.warn(message("Annotations are ignored since <variables> doesn't support them", el)); //old style annotation not supported here
 

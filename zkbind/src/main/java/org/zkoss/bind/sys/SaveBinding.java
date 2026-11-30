@@ -43,7 +43,6 @@ public interface SaveBinding extends Binding {
 	 * @return {@link Property} to be validated.
 	 */
 	public Property getValidate(BindContext ctx);
-	//	public Set<Property> getValidates(BindContext ctx);
 
 	/**
 	 * Returns whether to do validation. which means, if true, than getValidator should not return null

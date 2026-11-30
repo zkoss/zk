@@ -41,7 +41,6 @@ import javax.servlet.ServletResponse;
  * @author tomyeh
  */
 public class CharsetFilter implements Filter {
-	//private static final Logger log = LoggerFactory.getLogger(CharsetFilter.class);
 	private String _charset = "UTF-8";
 
 	//-- Filter --//

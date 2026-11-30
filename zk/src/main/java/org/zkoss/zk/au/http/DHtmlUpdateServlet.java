@@ -557,7 +557,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 
 		((SessionCtrl) sess).notifyClientRequest(keepAlive);
 
-		//		if (log.isDebugEnabled()) log.debug("AU request: "+aureqs);
 		final Execution exec = new ExecutionImpl(getServletContext(), request, response, desktop, null);
 		if (sid != null)
 			((ExecutionCtrl) exec).setRequestId(sid);

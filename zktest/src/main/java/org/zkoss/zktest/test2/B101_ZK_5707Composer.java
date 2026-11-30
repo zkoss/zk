@@ -34,13 +34,11 @@ public class B101_ZK_5707Composer implements Composer {
 			IntStream.range(0, 100).forEach(n -> Events.postEvent("onDummy", comp, null));
 		});
 		comp.addEventListener("onLogout", e -> {
-//			HttpSession session = (HttpSession) Sessions.getCurrent().getNativeSession();
 			SimpleSession simpleSession = ((SimpleSession)Sessions.getCurrent());
 			// simulate session logout/timeout from a different thread (browser tab/background process)
 			System.out.println(">> handle onLogout ");
 			CompletableFuture.runAsync( () ->{
 				System.out.println(">> handle onLogout Now");
-				//                session.invalidate();
 				simpleSession.invalidateNow();
 			});
 		});

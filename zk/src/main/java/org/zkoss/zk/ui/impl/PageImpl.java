@@ -912,13 +912,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 				exec.setResponseHeader("Pragma", "no-cache");
 				exec.addResponseHeader("Cache-Control", "no-cache");
 				exec.addResponseHeader("Cache-Control", "no-store");
-				//exec.addResponseHeader("Cache-Control", "private");
-				//exec.addResponseHeader("Cache-Control", "max-age=0");
-				//exec.addResponseHeader("Cache-Control", "s-maxage=0");
-				//exec.addResponseHeader("Cache-Control", "must-revalidate");
-				//exec.addResponseHeader("Cache-Control", "proxy-revalidate");
-				//exec.addResponseHeader("Cache-Control", "post-check=0");
-				//exec.addResponseHeader("Cache-Control", "pre-check=0");
 				exec.setResponseHeader("Expires", "-1");
 
 				exec.setAttribute(Attributes.NO_CACHE, Boolean.TRUE);
