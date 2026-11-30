@@ -92,7 +92,6 @@ public abstract class AbstractListModelConverter<C extends Component>
 					"Expects java.util.Set, java.util.List, java.util.Map, Object[], Enum Class, GroupsModel, or ListModel only. "
 							+ val.getClass());
 		}
-		//		final Container container = new Container(model);
 
 		final ListModel compModel = getComponentModel(comp);
 		if (compModel instanceof Selectable) {

@@ -27,29 +27,9 @@ public class B01899ComboboxReloadSelectedItemTest extends ZATSTestCase {
 		assertEquals("01", lb31.as(Label.class).getValue());
 		assertEquals("", lb32.as(Label.class).getValue());
 		
-		/*cb3.type("0");
-		assertEquals("0", cb1.as(Combobox.class).getText());
-		assertEquals("Please select an item!!", lb11.as(Label.class).getValue());
-		assertEquals("01", lb12.as(Label.class).getValue());*/
-		
-		/*cb1.type("");
-		assertEquals("", cb1.as(Combobox.class).getText());
-		assertEquals("Please select an item!!", lb11.as(Label.class).getValue());
-		assertEquals("01", lb12.as(Label.class).getValue());*/
-		
 		cb4.type("01");
 		assertEquals("01", cb4.as(Combobox.class).getText());
 		assertEquals("01", lb41.as(Label.class).getValue());
 		assertEquals("", lb42.as(Label.class).getValue());
-		
-		/*cb2.type("0");
-		assertEquals("0", cb2.as(Combobox.class).getText());
-		//assertEquals("Please select an item!!", lb21.as(Label.class).getValue());
-		//assertEquals("0", lb22.as(Label.class).getValue());
-*/		
-		/*cb2.type("");
-		assertEquals("", cb2.as(Combobox.class).getText());
-		//assertEquals("Please select an item!!", lb21.as(Label.class).getValue());
-		//assertEquals("0", lb22.as(Label.class).getValue());
-*/	}
+	}
 }

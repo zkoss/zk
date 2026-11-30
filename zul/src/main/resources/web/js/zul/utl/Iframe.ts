@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The utility widgets, such as iframe and script.
  */
-//zk.$package('zul.utl');
 
 /**
  * Includes an inline frame.

@@ -96,7 +96,6 @@ public class B01017NestedFormPath {
 				String value = (String)ctx.getProperty().getValue();
 				Object base = ctx.getProperty().getBase();
 				String prop = ctx.getProperty().getProperty();
-//				System.out.println(">>validate: base:"+base+",value:"+value+",prop:"+prop);
 				
 				if(!(base instanceof Form)){
 					lab.setValue("base is not a 'Form', is '"+base.getClass()+"'");
@@ -118,7 +117,6 @@ public class B01017NestedFormPath {
 				String value = (String)ctx.getProperty().getValue();
 				Object base = ctx.getProperty().getBase();
 				String prop = ctx.getProperty().getProperty();
-//				System.out.println(">>validate: base:"+base+",value:"+value+",prop:"+prop);
 				
 				if(!(base instanceof Form)){
 					lab.setValue("base is not a 'Form', is '"+base.getClass()+"'");
@@ -140,7 +138,6 @@ public class B01017NestedFormPath {
 				String value = (String)ctx.getProperty().getValue();
 				Object base = ctx.getProperty().getBase();
 				String prop = ctx.getProperty().getProperty();
-//				System.out.println(">>validate: base:"+base+",value:"+value+",prop:"+prop);
 				
 				if(!(base instanceof Form)){
 					lab.setValue("base is not a 'Form', is '"+base.getClass()+"'");

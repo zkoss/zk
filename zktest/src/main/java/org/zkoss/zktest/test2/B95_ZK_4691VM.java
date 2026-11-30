@@ -18,7 +18,6 @@ public class B95_ZK_4691VM {
 	}
 
 	@Command
-//	@NotifyChange({"src", "arg"})
 	@NotifyChange("src")
 	public void switchSrc() {
 		if (src.equals(Sub1ZUL)) {
@@ -26,7 +25,6 @@ public class B95_ZK_4691VM {
 		} else {
 			src = Sub1ZUL;
 		}
-//		BindUtils.postNotifyChange(null, null, this, "src");
 
 		if (change) {
 			changeArg();

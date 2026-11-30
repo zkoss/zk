@@ -13,9 +13,6 @@ import org.zkoss.bind.annotation.Command;
 import org.zkoss.bind.annotation.NotifyChange;
 import org.zkoss.zul.GroupsModelArray;
 
-/**
- *
- */
 public class B00807GroupModelListboxMultiple {
 
 	private MyGroupsModelArray groupsModel;

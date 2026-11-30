@@ -72,7 +72,6 @@ public class B85_ZK_3725 implements Composer<Component> {
 
 				} catch (InterruptedException e) {
 					System.err.println(threadName + " interupted waiting for " + e);
-					//throw new RuntimeException(threadName, e);
 				} finally {
 					Executions.deactivate(desktop);
 					System.out.println(threadName + " deactivated");

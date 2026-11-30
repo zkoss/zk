@@ -268,7 +268,6 @@ public class ClassWebResource {
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		final String pi = Https.getThisPathInfo(request);
-		//		if (log.isDebugEnabled()) log.debug("Path info: "+pi);
 		if (pi != null) {
 
 			// Fix path traversal vulnerabilities
@@ -813,7 +812,6 @@ public class ClassWebResource {
 		}
 
 		public RequestDispatcher getRequestDispatcher(String uri) {
-			//			if (log.isDebugEnabled()) log.debug("getRequestDispatcher: "+uri);
 			return _ctx.getRequestDispatcher(_mappingURI + uri);
 		}
 

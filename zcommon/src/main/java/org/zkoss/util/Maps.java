@@ -467,7 +467,6 @@ public class Maps {
 		for (int j = 0, len = src.length();;) {
 			//handle name
 			Token tk = next(src, delimKey, j, true, parenthesis);
-//			if (log.finerable()) log.finer("name: "+tk.token+" "+tk.cc);
 			j = tk.next;
 			String name = tk.token;
 			if (tk.cc == pairSeparator) {
@@ -501,7 +500,6 @@ public class Maps {
 
 			//handle value
 			tk = next(src, delimValue, j, false, parenthesis);
-//			if (log.finerable()) log.finer("value: "+tk.token+" "+tk.cc);
 			j = tk.next;
 			final String value = tk.token;
 			if (quote != (char)0

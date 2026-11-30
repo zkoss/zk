@@ -42,8 +42,6 @@ function _fixForEmpty(wgt: zul.sel.Listbox): void {
 
 @zk.WrapClass('zul.sel.Listbox')
 export class Listbox extends zul.sel.SelectWidget {
-	// override firstChild!: zul.sel.Listitem | null;
-	// override lastChild!: zul.sel.Listitem | null;
 	/** @internal */
 	_nrows = 0;
 	/**

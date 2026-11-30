@@ -41,8 +41,6 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 	@Wire Button printTree;
 	
 	private void logTree(HtmlShadowElement root) {
-		// log("=================================================");
-		// log0(root, 0);
 		JSONObject rootData = new JSONObject();
 		if (root != null)
 			log1(root, rootData);

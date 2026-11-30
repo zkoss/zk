@@ -17,7 +17,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * Classes in this package is the skeletal implementation that can be used
  * to simplify the implementation of grid, listbox and tree.
  */
-//zk.$package('zul.mesh');
 export interface MeshWidth {
 	width: number;
 	wds: number[];

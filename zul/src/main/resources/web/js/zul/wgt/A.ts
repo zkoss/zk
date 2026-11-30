@@ -14,7 +14,6 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** The basic widgets, such as button and div.
  */
-//zk.$package('zul.wgt');
 /**
  * The same as HTML A tag.
  * @defaultValue {@link getZclass}: z-a.

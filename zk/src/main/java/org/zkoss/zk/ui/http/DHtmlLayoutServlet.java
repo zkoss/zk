@@ -127,7 +127,6 @@ public class DHtmlLayoutServlet extends HttpServlet {
 		final boolean bRichlet = path != null && path.length() > 0;
 		if (!bRichlet)
 			path = Https.getThisServletPath(request);
-		//		if (log.finerable()) log.finer("Creates from "+path);
 
 		final Session sess = WebManager.getSession(getServletContext(), request);
 		if (!SessionsCtrl.requestEnter(sess)) {

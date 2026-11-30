@@ -758,13 +758,6 @@ _zk.$extends = function<S extends typeof ZKObject, D, D2> (superclass: S,
 	// copy static members
 	// Object.setPrototypeOf(jclass, superclass);
 
-	// simulate Class extends.
-	// var _init = function (this: any): void { this.constructor = jclass; };
-	// 	_init.prototype = superclass.prototype;
-	// 	jclass.prototype = new _init();
-	// 	var thispt = jclass.prototype;
-
-
 	Object.assign(jclass, staticMembers);
 	Object.assign(thispt, members);
 

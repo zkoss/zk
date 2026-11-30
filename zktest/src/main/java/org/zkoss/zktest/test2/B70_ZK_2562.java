@@ -44,7 +44,6 @@ public class B70_ZK_2562 extends SelectorComposer<Component> {
 
 	@Listen("onClick = #mybtn")
 	public void onTestInsert(){
-//		level2.add(new DefaultTreeNode("Content added"));
 		level1.setData("4");
 		level2.setData("3");
 	} 

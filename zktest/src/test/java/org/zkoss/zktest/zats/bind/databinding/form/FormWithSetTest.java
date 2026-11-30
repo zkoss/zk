@@ -121,7 +121,6 @@ public class FormWithSetTest extends ZATSTestCase {
 		editRow = formGrid.getFirstChild().getFirstChild();
 		save = window.query("#save");
 		checkContent(viewGrid, "Name", "MainTag", "[addAll1, addAll2, addAll3]");
-		//checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, middle, addAll1, addAll2, addAll3]");
 		
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("chunfu");
@@ -134,7 +133,6 @@ public class FormWithSetTest extends ZATSTestCase {
 		addNewTagBtn.click();
 		save.click();
 		checkContent(viewGrid, "chunfu", "potix", "[first, second, third, NewItem]");
-		//checkContent(viewGrid, "chunfu", "potix", "[first, second, Tags, middle, addAll1, addAll2, third, NewItem]");
 	}
 	
 	private void checkContent(ComponentAgent viewGrid, String val0, String val1, String val2) {

@@ -48,13 +48,8 @@ public class F80_ZK_2944Test extends ZATSTestCase {
 		
 		for(String source : sources) {
 			List<Token> tokens = tokenizer.tokenize(source);
-			//uncomment these system out to see the output
-//			System.out.println("======================");
-//			System.out.println(source);
-//			System.out.println(tokens);
 			// replace [, ], and " that comes from java toString() so that equals() can work
 			String parsed = parser.parse(tokens, source).toString().replaceAll("^\\[", "").replaceAll("\\]$", "").replaceAll("\"", "'");
-//			System.out.println(parsed);
 			Assertions.assertTrue(source.equals(parsed),
 					"Expecting: " + source + ", got: " + parsed);
 		}

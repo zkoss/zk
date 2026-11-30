@@ -60,8 +60,5 @@ public class B86_ZK_3735Composer extends SelectorComposer<Window> {
     public void print() {
         Clients.log("listboxSize : " + listbox.getItemCount());
         Clients.log("visibleItemCount : " + listbox.getVisibleItemCount());
-//        for (Listitem item : listbox.getItems()) {
-//            Clients.log(item + " - " + item.isVisible());
-//        }
     }
 }

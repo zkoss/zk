@@ -18,7 +18,6 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
  * <package name="foo.whatever" language="xul/html" depends="zk.canvas">
  * ```
  */
-//zk.$package('zk.canvas');
 /** @class zk.canvas.Canvas
  * Utilities to create and manipulate the canvas element.
  * @since 5.0.2

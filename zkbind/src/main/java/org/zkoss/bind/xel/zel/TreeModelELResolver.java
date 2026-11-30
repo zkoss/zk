@@ -82,18 +82,6 @@ public class TreeModelELResolver extends ELResolver {
 	}
 
 	public Iterator<FeatureDescriptor> getFeatureDescriptors(ELContext context, Object base) {
-		//        if (base instanceof TreeModel<?>) {
-		//            FeatureDescriptor[] descs = new FeatureDescriptor[1];
-		//            descs[0] = new FeatureDescriptor();
-		//            descs[0].setDisplayName("["+0+"]");
-		//            descs[0].setExpert(false);
-		//            descs[0].setHidden(false);
-		//            descs[0].setName("0");
-		//            descs[0].setPreferred(true);
-		//            descs[0].setValue(RESOLVABLE_AT_DESIGN_TIME, Boolean.FALSE);
-		//            descs[0].setValue(TYPE, _pathClass.getClass());
-		//            return Arrays.asList(descs).iterator();
-		//        }
 		return null;
 	}
 

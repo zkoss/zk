@@ -586,7 +586,6 @@ public class Classes {
 		if (cc != '(') {	
 			//skip the return type
 			returnType = signature.substring(j, k).trim();
-			//
 			j = k;
 			k = signature.indexOf('(', j + 1);
 			if (k < 0)

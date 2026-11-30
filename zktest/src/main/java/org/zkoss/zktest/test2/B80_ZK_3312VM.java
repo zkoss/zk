@@ -44,7 +44,6 @@ public class B80_ZK_3312VM {
 	}
 
 	@Command
-//	@NotifyChange("copiedList")
 	public void refreshCopyList() {
 		BindUtils.postNotifyChange(null, null, copiedList, ".");
 	}

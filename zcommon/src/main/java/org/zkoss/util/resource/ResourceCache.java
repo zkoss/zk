@@ -197,7 +197,6 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 		 * @param src the source
 		 */
 		public Info(K src) throws Exception {
-			//if (log.isDebugEnabled()) log.debug("Loading from "+src);
 			_src = src;
 			load();
 		}
@@ -219,7 +218,6 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 			final boolean valid = lastmod == _lastModified;
 			if (!valid)
 				log.info("Source is changed: "+_src);
-			//else if (log.finerable()) log.finer("Source not changed: "+_src);
 			return valid;
 		}
 		/** Loads the file. */

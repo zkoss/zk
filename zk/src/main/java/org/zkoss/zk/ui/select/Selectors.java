@@ -748,17 +748,4 @@ public class Selectors {
 			return Components.getCurrentPage(_comp);
 		}
 	}
-
-	/*
-	private static <T> T getIthItem(Iterator<T> iter, int index){
-		// shift (index - 1) times
-		for(int i = 1; i < index; i++) {
-			if(!iter.hasNext())
-				return null;
-			iter.next();
-		}
-		return iter.hasNext() ? iter.next() : null;
-	}
-	*/
-
 }

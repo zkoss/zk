@@ -16,7 +16,6 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 */
 /** The tabbox related widgets, such as tabbox and tabpanel.
  */
-//zk.$package('zul.tab');
 
 // TabboxSkipper is only used in this file. No need to export TabboxSkipper.
 class TabboxSkipper extends zk.Skipper {

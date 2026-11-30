@@ -36,7 +36,6 @@ public class Va12{
 		return subtotalA;
 	}
 
-//	@DependsOn("quantityA")
 	public void setSubtotalA(Integer subtotalA) {
 		this.subtotalA =  subtotalA;
 	}

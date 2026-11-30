@@ -281,7 +281,6 @@ import org.zkoss.zk.ui.event.Event;
 	}
 
 	void doSaveAfter(Component comp, String command, Event evt, Set<Property> notifys) {
-		//		final BindEvaluatorX eval = getEvaluatorX();
 		final List<SavePropertyBinding> bindings = _saveAfterBindings.get(command);
 		if (bindings != null) {
 			for (SavePropertyBinding binding : bindings) {

@@ -52,7 +52,6 @@ public class FakeListModel extends AbstractListModel implements Sortable, java.i
 	//AbstractListModel
 	public Object getElementAt(int v) {
 		String value = "Option "+(_asc ? v: _size - v - 1);
-//		System.out.println(value);
 		return value;
 	}
 	

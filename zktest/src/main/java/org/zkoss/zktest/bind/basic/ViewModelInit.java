@@ -40,7 +40,6 @@ public class ViewModelInit implements Initiator {
 		String name;
 		String value1;
 		String value2;
-//		String message;
 
 		public SubViewModel(){
 			this("XX");
@@ -56,32 +55,6 @@ public class ViewModelInit implements Initiator {
 			return name;
 		}
 
-
-
-//		public String getMessage() {
-//			return message;
-//		}
-//
-//		private void setMessage(String message) {
-//			this.message = message;
-//			getBinder().notifyChange(this, "message");
-//		}
-
-//		public Validator getValidator1() {
-//			return new Validator() {
-//				public void validate(ValidationContext ctx) {
-//					if(!name.equals(ctx.getProperty().getValue())){
-//						setMessage("value must equals to '"+name+"' but is "+ctx.getProperty().getValue());
-//						ctx.setInvalid();
-//					}else{
-//						setMessage(null);
-//					}
-//				}
-//			};
-//		}
-		
-		
-		
 		public String getValue1() {
 			return value1;
 		}

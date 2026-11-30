@@ -245,8 +245,6 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	public void desktopDestroyed(Desktop desktop) {
-		//		if (log.isDebugEnabled()) log.debug("destroy "+desktop);
-
 		Execution exec = Executions.getCurrent();
 		if (exec == null) {
 			//Bug 2015878: exec is null if it is caused by session invalidated
@@ -424,7 +422,6 @@ public class UiEngineImpl implements UiEngine {
 				final Component owner = olduv.getOwner();
 				if (owner != null) {
 					((PageCtrl) page).setOwner(owner);
-					//					if (log.finerable()) log.finer("Set owner of "+page+" to "+owner);
 				}
 			}
 
@@ -1359,10 +1356,6 @@ public class UiEngineImpl implements UiEngine {
 			out.writeResponseId(desktopCtrl.getResponseId(true));
 			out.write(mergeResponses(responses));
 
-			//			if (log.isDebugEnabled())
-			//				if (responses.size() < 5 || log.finerable()) log.finer("Responses: "+responses);
-			//				else log.debug("Responses: "+responses.subList(0, 5)+"...");
-
 			final String seqId = ((ExecutionCtrl) exec).getRequestId();
 			if (seqId != null)
 				desktopCtrl.responseSent(seqId, out.complete());
@@ -1663,8 +1656,6 @@ public class UiEngineImpl implements UiEngine {
 
 	/** Processing the event and stores result into UiVisualizer. */
 	private void process(Desktop desktop, Event event) {
-		//		if (log.finable()) log.finer("Processing event: "+event);
-
 		final Component comp;
 		if (event instanceof ProxyEvent) {
 			final ProxyEvent pe = (ProxyEvent) event;
@@ -1696,7 +1687,6 @@ public class UiEngineImpl implements UiEngine {
 		final Thread thd = Thread.currentThread();
 		if (!(thd instanceof EventProcessingThreadImpl))
 			throw new UiException("This method can be called only in an event listener, not in paging loading.");
-		//		if (log.finerable()) log.finer("Suspend "+thd+" on "+mutex);
 
 		final EventProcessingThreadImpl evtthd = (EventProcessingThreadImpl) thd;
 		evtthd.newEventThreadSuspends(mutex);
@@ -1818,8 +1808,6 @@ public class UiEngineImpl implements UiEngine {
 
 	/** Adds to _resumed */
 	private void addResumed(Desktop desktop, EventProcessingThreadImpl evtthd) {
-		//		if (log.finerable()) log.finer("Ready to resume "+evtthd);
-
 		List<EventProcessingThreadImpl> list;
 		synchronized (_resumed) {
 			list = _resumed.get(desktop);
@@ -1850,7 +1838,6 @@ public class UiEngineImpl implements UiEngine {
 					if (uv.isAborting()) {
 						evtthd.ceaseSilently("Resume aborted");
 					} else {
-						//						if (log.finerable()) log.finer("Resume "+evtthd);
 						try {
 							if (evtthd.doResume()) //wait it complete or suspend again
 								recycleEventThread(evtthd); //completed
@@ -1978,7 +1965,6 @@ public class UiEngineImpl implements UiEngine {
 		final Session sess = desktop.getSession();
 		final ExecutionMonitor execmon = desktop.getWebApp().getConfiguration().getExecutionMonitor();
 		final String seqId = resultOfRepeat != null ? ((ExecutionCtrl) exec).getRequestId() : null;
-		//		if (log.finerable()) log.finer("Activating "+desktop);
 
 		//lock desktop
 		final UiVisualizer uv;
@@ -2023,8 +2009,6 @@ public class UiEngineImpl implements UiEngine {
 			desktopCtrl.setVisualizer(uv = new UiVisualizer(exec, asyncupd, recovering));
 			desktopCtrl.setExecution(exec);
 		}
-
-		//		if (log.finerable()) log.finer("Activated "+desktop);
 
 		final ExecutionCtrl execCtrl = (ExecutionCtrl) exec;
 		ExecutionsCtrl.setCurrent(exec);
@@ -2105,8 +2089,6 @@ public class UiEngineImpl implements UiEngine {
 
 	/** Deactivates the execution. */
 	private static final void doDeactivate(Execution exec) {
-		//		if (log.finerable()) log.finer("Deactivating "+desktop);
-
 		final ExecutionCtrl execCtrl = (ExecutionCtrl) exec;
 		final Desktop desktop = exec.getDesktop();
 		final DesktopCtrl desktopCtrl = (DesktopCtrl) desktop;
@@ -2168,7 +2150,6 @@ public class UiEngineImpl implements UiEngine {
 	private static UiVisualizer doReactivate(Execution curExec, UiVisualizer olduv) {
 		final Desktop desktop = curExec.getDesktop();
 		final Session sess = desktop.getSession();
-		//		if (log.finerable()) log.finer("Re-activating "+desktop);
 
 		assert olduv.getExecution().getDesktop() == desktop : "old dt: " + olduv.getExecution().getDesktop() + ", new:"
 				+ desktop;
@@ -2201,7 +2182,6 @@ public class UiEngineImpl implements UiEngine {
 		final Execution oldexec = olduv.getExecution();
 		try {
 			final Desktop desktop = curExec.getDesktop();
-			//		if (log.finerable()) log.finer("Deactivating "+desktop);
 
 			try {
 				curCtrl.onDeactivate();

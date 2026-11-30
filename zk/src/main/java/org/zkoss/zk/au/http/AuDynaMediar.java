@@ -85,7 +85,6 @@ public class AuDynaMediar implements AuExtension {
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response, String pi)
 			throws ServletException, IOException {
-		//		if (log.isDebugEnabled()) log.debug("View "+pi);
 		final Session sess = Sessions.getCurrent(false);
 		if (sess == null) {
 			response.sendError(HttpServletResponse.SC_GONE, Messages.get(MZk.PAGE_NOT_FOUND, pi));

@@ -116,7 +116,6 @@ public class GridDataLoader implements DataLoader, Cropper {
 			if (cnt <= 0) {
 				syncModel(-1, -1); //out of sync, force sync
 				return;
-				//throw new UiException("Adding causes a smaller list?");
 			}
 			if ((oldsz <= 0 || cnt > INVALIDATE_THRESHOLD) && !inPagingMold())
 				rows.invalidate();
@@ -154,7 +153,6 @@ public class GridDataLoader implements DataLoader, Cropper {
 			if (cnt <= 0) {
 				syncModel(-1, -1); //out of sync, force sync
 				return;
-				//throw new UiException("Removal causes a larger list?");
 			}
 			if ((newsz <= 0 || cnt > INVALIDATE_THRESHOLD) && !inPagingMold())
 				rows.invalidate();

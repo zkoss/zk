@@ -147,7 +147,6 @@ public class BindELResolver extends XelELResolver {
 			if (Boolean.TRUE.equals(ignoreRefVal)) {
 				return rbinding;
 			}
-			//			value = rbinding.getValue((BindELContext) ((EvaluationContext)ctx).getELContext());
 			value = rbinding.getValue(bctx);
 			final Object invalidateRef = bctx.getAttribute(BinderCtrl.INVALIDATE_REF_VALUE);
 			if ("true".equalsIgnoreCase(String.valueOf(invalidateRef)))
@@ -181,7 +180,6 @@ public class BindELResolver extends XelELResolver {
 			if (Boolean.TRUE.equals(ignoreRefVal)) {
 				return rbinding;
 			}
-			//			value = rbinding.getValue((BindELContext) ((EvaluationContext)ctx).getELContext());
 			value = rbinding.getValue(bctx);
 			final Object invalidateRef = bctx.getAttribute(BinderCtrl.INVALIDATE_REF_VALUE);
 			if ("true".equalsIgnoreCase(String.valueOf(invalidateRef)))

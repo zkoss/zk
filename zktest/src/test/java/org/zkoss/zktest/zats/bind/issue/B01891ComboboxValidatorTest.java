@@ -40,16 +40,11 @@ public class B01891ComboboxValidatorTest extends ZATSTestCase {
 		cb2.type("01");
 		assertEquals("01", cb2.as(Combobox.class).getText());
 		assertEquals("", lb21.as(Label.class).getValue());
-		//assertEquals("0", lb22.as(Label.class).getValue());
 		
 		cb2.type("0");
 		assertEquals("0", cb2.as(Combobox.class).getText());
-		//assertEquals("Please select an item!!", lb21.as(Label.class).getValue());
-		//assertEquals("0", lb22.as(Label.class).getValue());
 		
 		cb2.type("");
 		assertEquals("", cb2.as(Combobox.class).getText());
-		//assertEquals("Please select an item!!", lb21.as(Label.class).getValue());
-		//assertEquals("0", lb22.as(Label.class).getValue());
 	}
 }

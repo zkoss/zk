@@ -91,7 +91,6 @@ public class ClassLocator implements XMLResourcesLocator {
 			//We overwrite because the order is the parent class loader first
 			//so WEB-INF/lib is placed after
 		}
-//		if (rcmap.isEmpty() && log.isDebugEnabled()) log.debug("No resource is found for "+name);
 
 		final List<Resource> rcs = new LinkedList<Resource>(); //a list of Document
 		final Set<String> resolving = new LinkedHashSet<String>();

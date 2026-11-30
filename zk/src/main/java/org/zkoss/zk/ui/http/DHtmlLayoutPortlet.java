@@ -238,7 +238,6 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 	 */
 	protected boolean process(Session sess, RenderRequest request, RenderResponse response, String path,
 			boolean bRichlet) throws PortletException, IOException {
-		//		if (log.isDebugEnabled()) log.debug("Creates from "+path);
 		final WebManager webman = getWebManager();
 		final WebApp wapp = webman.getWebApp();
 		final WebAppCtrl wappc = (WebAppCtrl) wapp;

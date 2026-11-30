@@ -618,7 +618,6 @@ function _initUM(uplder: Uploader, flnm: string): void {
 		 * @defaultValue file upload manager to manage the uploading files in a panel.
 		 * Users can add/delete the file upon the panel.
 		 */
-		// @zk.WrapClass('zul.UploadManager')
 		class UploadManager extends zul.wgt.Popup {
 			/** @internal */
 			_files: Record<string, zul.wgt.Div>;

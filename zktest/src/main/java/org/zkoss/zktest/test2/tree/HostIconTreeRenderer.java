@@ -47,7 +47,6 @@ public class HostIconTreeRenderer implements TreeitemRenderer {
 		}else if(data instanceof HostTreeModel.FakeHost){
 			HostTreeModel.FakeHost host = ((HostTreeModel.FakeHost)data);
 			Treecell cell = new Treecell(host.getName());
-			//cell.setImage("/test2/img/add.gif");
 			cell.setId(host.getId());
 			treeitem.getTreerow().appendChild(cell);
 		}else if(data instanceof HostTreeModel.FakeProcess){
@@ -57,14 +56,6 @@ public class HostIconTreeRenderer implements TreeitemRenderer {
 			fakelabel.setValue(process.getName());
 			fakelabel.setContext("editPopup");
 			fakelabel.setParent(cell);
-//			if(process.getType().equals("A")){
-//				cell.setImage("/test2/img/caldrbtn.gif");
-//			}else if(process.getType().equals("B")){
-//				cell.setImage("/test2/img/bandbtn.gif");
-//			}else if(process.getType().equals("C")){
-//				cell.setImage("/test2/img/upload.gif");
-//			}
-			//cell.setId(process.getId());
 			treeitem.getTreerow().appendChild(cell);
 		}
 		

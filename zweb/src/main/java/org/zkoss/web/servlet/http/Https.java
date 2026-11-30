@@ -333,7 +333,6 @@ public class Https extends Servlets {
 			String uri, Map params, int mode) throws IOException, ServletException {
 		uri = locate(ctx, request, uri, null);
 		final String encodedUrl = encodeRedirectURL(ctx, request, response, uri, params, mode);
-		//if (log.isDebugEnabled()) log.debug("redirect to " + encodedUrl);
 		response.sendRedirect(encodedUrl);
 	}
 

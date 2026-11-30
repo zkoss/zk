@@ -141,17 +141,6 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 		return condition.length() == 0 ? null : condition.toString();
 	}
 
-	//	private void addConverterDependsOnTrackings(Converter conv, BindContext ctx) {
-	//		final Class<? extends Converter> convClz = conv.getClass();
-	//		if (_doneConverterDependsOn.contains(convClz)) { //avoid to eval converter @DependsOn again if not exists
-	//			return;
-	//		}
-	//		_doneConverterDependsOn.add(convClz);
-	//		final Method m = getConverterMethod(convClz);
-	//		final String srcpath = getPropertyString();
-	//		BindELContext.addDependsOnTrackings(m, srcpath, null, this, ctx);
-	//	}
-
 	private Method getConverterMethod(Class<? extends Converter> cls) {
 		try {
 			return cls.getMethod("coerceToUi", new Class[] { Object.class, Component.class, BindContext.class });

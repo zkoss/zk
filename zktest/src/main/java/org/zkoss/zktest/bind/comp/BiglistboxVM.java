@@ -24,7 +24,6 @@ public class BiglistboxVM {
 		}
 		selected = model.getElementAt(0);
 		selectedIndex = 0;
-//		System.out.println("Total Item "+model.getSize());
 	}
 	
 	public Item getSelected() {
@@ -87,19 +86,16 @@ public class BiglistboxVM {
 
 		
 		public Object getHeadAt(int rowIndex) {
-//			System.out.println("getHeadAt:"+rowIndex);
 			return "Head"+rowIndex;
 		}
 
 		
 		public Field getCellAt(Item rowData, int columnIndex) {
-//			System.out.println("getCellAt:"+rowData+","+columnIndex);
 			return rowData.getFields()[columnIndex];
 		}
 
 		
 		public Object getHeaderAt(Object headData, int columnIndex) {
-//			System.out.println("getHeaderAt:"+headData+","+columnIndex);
 			return headData+":Header"+columnIndex;
 		}
 	}

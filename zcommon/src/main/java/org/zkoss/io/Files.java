@@ -266,7 +266,6 @@ public class Files {
 			try {
 				strm.close();
 			} catch (IOException ex) { //ignore it
-//				System.out.println("Unable to close an input stream");
 			}
 		}
 	}
@@ -277,7 +276,6 @@ public class Files {
 			try {
 				reader.close();
 			} catch (IOException ex) { //ignore it
-//				System.out.println("Unable to close a reader");
 			}
 		}
 	}
@@ -289,7 +287,6 @@ public class Files {
 			try {
 				strm.close();
 			} catch (IOException ex) { //ignore it
-//				System.out.println("Unable to close an output stream");
 			}
 		}
 	}
@@ -301,7 +298,6 @@ public class Files {
 			try {
 				writer.close();
 			} catch (IOException ex) { //ignore it
-//				System.out.println("Unable to close a writer");
 			}
 		}
 	}

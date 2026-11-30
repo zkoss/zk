@@ -52,14 +52,6 @@ public class B70_ZK_2747AsyncController extends SelectorComposer<Window> impleme
 
 		System.out.println("schedule... ");
 		Executions.schedule(desktop, this, new Event("ready"));
-//		try {
-//			Executions.activate(desktop);
-//			Clients.clearBusy();
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		} finally {
-//			Executions.deactivate(desktop);
-//		}
 		
 	}
 

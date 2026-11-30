@@ -8,9 +8,6 @@ import java.util.List;
 
 import org.zkoss.zul.GroupsModelArray;
 
-/**
- *
- */
 public class B00807GroupModel {
 
 	private MyGroupsModelArray groupsModel;

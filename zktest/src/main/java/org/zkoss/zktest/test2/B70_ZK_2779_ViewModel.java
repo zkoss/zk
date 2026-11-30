@@ -29,8 +29,6 @@ public class B70_ZK_2779_ViewModel {
 	@Command
 	public void treeSelect(
 			@ContextParam(ContextType.TRIGGER_EVENT) SelectEvent event) {
-//		Clients.log("selection count before select "
-//				+ treeModel.getSelectionCount());
 		Treeitem item = (Treeitem) event.getReference();
 		DefaultTreeNode<TreeObject> treenode = item.getValue();
 		TreeObject node = treenode.getData();

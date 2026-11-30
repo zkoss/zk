@@ -21,7 +21,6 @@ public class B85_ZK_shadowTestVM {
 		model.add(new InnerModel(true, "item3"));
 		model.add(new InnerModel(false, "item4"));
 		model.add(new InnerModel(false, "item5"));
-		//model1.add("item1*");
 
 	}
 

@@ -2,7 +2,6 @@ package org.zkoss.zktest.bind.issue;
 
 import org.zkoss.bind.annotation.BindingParam;
 import org.zkoss.bind.annotation.GlobalCommand;
-//import org.zkoss.bind.annotation.CommandParam;
 import org.zkoss.bind.annotation.NotifyChange;
 
 public class F00772_2 {

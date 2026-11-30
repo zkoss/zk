@@ -34,7 +34,6 @@ public class B01698TreePerformance {
 				nodes[i] = new DefaultTreeNode(new TreePerformanceTestData("dataOne_" + (i), "dataTwo_"
 						+ r.nextInt(), "dataThree_" + r.nextInt(), this));
 			}
-//			System.out.println(">>>new nodes "+nodes.length);
 			_root = new DefaultTreeNode(null, nodes);
 		}
 		return _root;
@@ -73,12 +72,6 @@ public class B01698TreePerformance {
 
 		public String getDataOne() {
 			_vm.increaseCount();
-//			long x = 0;
-//			t2 = System.currentTimeMillis();
-//			x = t2-t1;
-//			t1 = t2;
-//
-//			System.out.println(">>>get data one "+_dataOne+" "+x);
 			return _dataOne;
 		}
 

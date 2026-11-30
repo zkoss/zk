@@ -90,7 +90,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	private boolean _suspended;
 
 	public EventProcessingThreadImpl() {
-		//		if (log.isDebugEnabled()) log.debug("Starting an event processing thread");
 		Threads.setDaemon(this, true);
 		start();
 	}
@@ -117,7 +116,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	}
 
 	public void sendEvent(final Component comp, Event event) throws Exception {
-		//		if (log.finerable()) log.finer("Process sent event: "+event);
 		if (event == null || comp == null)
 			throw new IllegalArgumentException("Both comp and event must be specified");
 		if (!(Thread.currentThread() instanceof EventProcessingThreadImpl))
@@ -197,7 +195,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	}
 
 	private void doSuspend0(Object mutex) throws InterruptedException {
-		//		if (log.finerable()) log.finer("Suspend event processing; "+_proc);
 		if (mutex == null)
 			throw new IllegalArgumentException("null mutex");
 		if (isIdle())
@@ -282,7 +279,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	public boolean doResume() throws InterruptedException {
 		if (this.equals(Thread.currentThread()))
 			throw new IllegalStateException("A thread cannot resume itself");
-		//		if (log.finerable()) log.finer("Resume event processing; "+_proc);
 		if (isIdle())
 			throw new InternalError("Called without processing event?");
 		if (_suspmutex == null)
@@ -433,7 +429,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 
 	private void checkError() {
 		if (_ex != null) { //failed to process
-			//			if (log.isDebugEnabled()) log.realCause(_ex);
 			final Throwable ex = _ex;
 			_ex = null;
 			throw UiException.Aide.wrap(ex);
@@ -451,8 +446,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 					++_nBusyThd;
 					Execution exec = null;
 					try {
-						//						if (log.finerable()) log.finer("Processing event: "+_proc);
-
 						Locales.setThreadLocal(_locale);
 						TimeZones.setThreadLocal(_timeZone);
 
@@ -478,7 +471,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 						if (!cleaned)
 							newEventThreadCleanups(config, _ex);
 
-						//						if (log.finerable()) log.finer("Real processing is done: "+_proc);
 						if (exec != null && _acted) { //_acted is false if suspended is killed
 							_acted = false;
 							try {
@@ -506,14 +498,12 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 					//wait the main thread to issue another request
 				}
 			}
-			//			System.out.println(Thread.currentThread()+" stopped: "+_ceased);
 		} catch (Throwable ex) {
 			if (_ceased == null)
 				_ceased = Exceptions.getMessage(ex);
 
 			if (Exceptions.findCause(ex, InterruptedException.class) == null)
 				throw UiException.Aide.wrap(ex);
-			//			System.out.println(Thread.currentThread()+" interrupted silently: "+_ceased);
 		} finally {
 			--_nThd;
 			synchronized (_evtmutex) { //just in case
@@ -521,7 +511,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 				if (abnormal)
 					_ceased = "Unknow reason";
 				_evtmutex.notify();
-				//				if (abnormal) System.out.println(Thread.currentThread()+" stopped with unknown cause");
 			}
 		}
 	}
