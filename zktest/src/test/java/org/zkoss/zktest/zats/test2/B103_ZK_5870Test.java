@@ -35,6 +35,7 @@ public class B103_ZK_5870Test extends WebDriverTestCase {
     @AfterAll
     public static void cleanUp() {
         Library.setProperty("org.zkoss.zkmax.au.websocket.WebSocketEndPoint.urlPattern", null);
+        Library.setProperty("org.zkoss.zkmax.au.websocket.WebSocketEndPoint.pingIntervalSecond", null);
     }
 
     @Test
