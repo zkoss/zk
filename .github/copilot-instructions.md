@@ -152,4 +152,19 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 6. If ZUL component API changed (attribute/element added or removed), update `zul/src/main/resources/metainfo/xml/zul.xsd`
 7. Run `npm run lint -- <module>/src/main/resources/web/js && npm run type-check && ./gradlew checkstyleMain` (per module — the repo-wide lint cannot pass on any checkout and rewrites files through zk/preferNativeClass)
 8. Verify the test passes
-9. PR title must reference the issue ID
+9. Add the issue to `zkdoc/release-note` (see Release Note below)
+10. PR title must reference the issue ID
+
+## Release Note
+Each issue adds one line to `zkdoc/release-note`, in the same commit as the fix, under the top (unreleased) version. The Jira issue type picks the section, and the text after `ZK-XXXX: ` is the Jira summary:
+- **New Feature** → `* Features`, as `  ZK-XXXX: <summary>`
+- **Bug** → `* Bugs`, as `  ZK-XXXX: <summary>`
+- **Improvement** → `  * Other Changes`, the last item of `* Upgrade Notes` (add the heading if the version has none yet), with each issue listed below it as `    + ZK-XXXX: <summary>`:
+
+```
+* Upgrade Notes
+  + <upgrade note>
+  * Other Changes
+    + ZK-XXXX: <summary>
+    + ZK-YYYY: <summary>
+```
