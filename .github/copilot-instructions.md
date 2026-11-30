@@ -81,6 +81,38 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what C
 - Checkstyle config: `config/checkstyle/`
 - Violations block CI
 
+### Comments
+
+Write a comment only for what the code cannot show (a decision, a trap, a unit, a reason);
+a comment that cites a ticket is one line, `// ZK-XXXX: reason`.
+
+These rules cover code comments, not API docs: a new `public` / `protected` member gets its
+JavaDoc / TSDoc as usual (what it does, `Default`, `@since`), as many lines as it needs.
+
+Do not write (and delete one you meet):
+- a comment the code already explains: it restates the name, the type, the next line or an
+  obvious step, as a `// super` label above a single override does;
+- a leftover from local development: commented-out code or debug output, `// test`,
+  `// temp`, a note to self;
+- an empty comment (`/** */`, a bare `//`);
+- in a test2 test, a description the test or its ZUL page already shows (the header's
+  Purpose / Description included), or a JavaDoc holding only `@author`.
+
+Never delete (this list wins over the one above):
+- the file header (the comment before `package`, where the copyright notice goes), except
+  a test2 header's Purpose / Description above;
+- a ticket comment, in any past form (`//ZK-1234`, `Bug ZK-1234`, `B65-ZK-1234`,
+  `Bug 1801028`);
+- anything in a third-party file (one carrying a third-party licence notice, a ZK file with
+  copied code included); a change there is marked `// ZK-XXXX: reason`, and an upgrade
+  re-applies every ZK marker;
+- lint and tool directives (`eslint-disable`, `@ts-expect-error`, `@internal`, `/*safe*/`),
+  and a comment that is a block's only content;
+- `public` / `protected` JavaDoc and TSDoc with content outside a test2 test, and
+  `// IceBlue-only: <reason>` in a test2 test;
+- `TODO` / `FIXME`, `/*package*/`, and a section marker: a line heading a run of members
+  (`//-- Object --//`, or `//super` above several overrides).
+
 ## Testing Requirements
 
 **Do NOT use the VS Code IDE's built-in test runner (▶ play button).** It bypasses Gradle's resource processing, leaving `@version@` placeholders unresolved, causing `Language not found: xul/html` errors. Always use the CLI commands below.

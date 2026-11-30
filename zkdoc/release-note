@@ -4,6 +4,8 @@ ZK 11.0.0
 * Bugs
 
 * Upgrade Notes
+  * Other Changes
+    + ZK-6320: Comment rules: which existing comments to keep or delete
 
    --------
 ZK 11.0.0-Beta
