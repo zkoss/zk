@@ -19,7 +19,7 @@ function _updCells(tch: zul.sel.Treechildren | undefined, jcol: number): void {
 			if (tr && jcol < tr.nChildren)
 				tr.getChildAt(jcol)!.rerender();
 
-			_updCells(w.treechildren, jcol); //recursive
+			_updCells(w.treechildren, jcol);
 		}
 }
 

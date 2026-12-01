@@ -43,7 +43,7 @@ export var Utl = {
 			async: boolean;
 			loadXML(text: string): void;
 		}
-		var doc = new ActiveXObject('Microsoft.XMLDOM') as Doc; //IE
+		var doc = new ActiveXObject('Microsoft.XMLDOM') as Doc;
 		doc.async = false;
 		doc.loadXML(text);
 		return doc;
@@ -70,7 +70,7 @@ export var Utl = {
 			suffix = '';
 
 		j = url.lastIndexOf('.');
-		if (j < 0) j = url.length; //no extension at all
+		if (j < 0) j = url.length;
 		var	k = url.lastIndexOf('-'),
 			m = url.lastIndexOf('/'),
 			ext = j <= m ? '' : url.substring(j),

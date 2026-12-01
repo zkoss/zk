@@ -121,12 +121,12 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	}
 
 	//bug #3014664
-	override setVflex(vflex: string): this { //vflex ignored for Listhead/Columns/Treecols
+	override setVflex(vflex: string): this {
 		return super.setVflex(false);
 	}
 
 	//bug #3014664
-	override setHflex(hflex: string): this { //hflex ignored for Listhead/Columns/Treecols
+	override setHflex(hflex: string): this {
 		return super.setHflex(false);
 	}
 
@@ -239,7 +239,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 							$faker.append(/*safe*/ html);
 					}
 
-					// resync var
 					$bar = jq(mesh).find('.' + head.$s('bar'));
 					bar = $bar[0];
 					$hdfakerbar = jq(head.$n_('hdfaker')).find('[id*=hdfaker-bar]');
@@ -271,7 +270,7 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	}
 
 	/** @internal */
-	override beforeChildrenFlex_(hwgt: zul.mesh.HeaderWidget): boolean { //HeaderWidget
+	override beforeChildrenFlex_(hwgt: zul.mesh.HeaderWidget): boolean {
 		if (hwgt && !hwgt._flexFixed) {
 			//bug #3033010
 			//clear associated hdfaker and bdfaker
@@ -294,7 +293,7 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	}
 
 	/** @internal */
-	override afterChildrenFlex_(hwgt?: zul.mesh.HeaderWidget): void { //hflex in HeaderWidget
+	override afterChildrenFlex_(hwgt?: zul.mesh.HeaderWidget): void {
 		var wgt = this.parent!,
 			ebody = wgt.ebody!,
 			ehead = wgt.ehead,
@@ -307,7 +306,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 					isFlex = false,
 					emptyHead = true;
 
-				// reset display
 				ehead!.style.display = '';
 				var tblWidth = 0,
 					sizedByContent = wgt.isSizedByContent();
@@ -336,12 +334,10 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 						if (!isFlex)
 							tblWidth += wd;
 					}
-					//check empty head
 					if (hwgt.getLabel() || hwgt.getImage() || hwgt.nChildren)
 						emptyHead = false;
 				}
 
-				//set table width
 				var hdtbl = wgt.eheadtbl,
 					bdtbl = wgt.ebodytbl,
 					fttbl = wgt.efoottbl,
@@ -354,7 +350,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 						fttbl.style.width = isFlex ? '100%' : tblWidthPx;
 				}
 
-				//set body column/footer column width
 				var bdfaker = wgt.ebdfaker!,
 					ftfaker = wgt.eftfaker,
 					bdcol = bdfaker.firstChild,
@@ -393,7 +388,7 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 					bar.style.display = 'none';
 			} else {
 				wgt._adjFlexWd();
-				wgt._adjSpanWd(); //if there is span and shall span the column width for extra space
+				wgt._adjSpanWd();
 
 				// ZK-2772 Misaligned Grid columns
 				if (wgt.frozen && !wgt._isAllWidths()) {

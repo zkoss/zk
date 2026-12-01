@@ -287,7 +287,7 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/** @internal */
-	_updHeaderCM(bRemove?: boolean): void { //update header's checkmark
+	_updHeaderCM(bRemove?: boolean): void {
 		const box = this.getMeshWidget();
 		if (box?._headercm && box._multiple) {
 			if (bRemove) {
@@ -349,7 +349,7 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 
 	/** @internal */
 	override beforeParentChanged_(newp?: zk.Widget): void {
-		if (!newp) {//remove
+		if (!newp) {
 			const mesh = this.getMeshWidget();
 			if (mesh) mesh._shallSyncCM = true;
 		}
@@ -358,7 +358,7 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 
 	/** @internal */
 	override afterParentChanged_(oldparent?: zk.Widget): void {
-		if (this.parent) {//add
+		if (this.parent) {
 			const mesh = this.getMeshWidget();
 			if (mesh) mesh._shallSyncCM = true;
 		}
@@ -385,7 +385,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	override doKeyDown_(evt: zk.Event<zk.EventKeyData>): void {
 		const mesh = this.getMeshWidget()!;
 
-		// disable item's content selection excluding input box and textarea
 		if (!jq.nodeName(evt.domTarget, 'input', 'textarea')) {
 			this._disableSelection_ = true;
 			zk(mesh.$n()).disableSelection();

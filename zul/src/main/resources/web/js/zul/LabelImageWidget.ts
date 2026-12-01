@@ -289,9 +289,9 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 			if (icon.length > 1) {
 				let html = '<span class="z-icon-stack" aria-hidden="true">';
 				for (let i = 0, icon_length = icon.length; i < icon_length; i++) {
-					if (icon[i]) { // add icon if icon[i] not undefined
+					if (icon[i]) {
 						html += '<i class="' + /*safe*/ zUtl.encodeXMLAttribute(icon[i]) + '"';
-						if (tooltip?.[i]) { // add iconTooltip if iconTooltip[i] not undefined
+						if (tooltip?.[i]) {
 							html += ' title="' + /*safe*/ zUtl.encodeXMLAttribute(tooltip[i]) + '"';
 						}
 						html += '></i>';

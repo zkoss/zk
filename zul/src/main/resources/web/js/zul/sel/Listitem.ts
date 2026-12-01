@@ -19,7 +19,6 @@ function _isPE(): boolean {
 function updateImg(drag: zk.Draggable): void {
 	const dragImg = drag._dragImg as JQuery | undefined;
 	if (dragImg) {
-		// update drag image
 		const allow = jq(drag.node).hasClass('z-drop-allow');
 		// eslint-disable-next-line @typescript-eslint/prefer-for-of
 		for (let len = 0; len < dragImg.length; len++) {
@@ -80,7 +79,6 @@ export class Listitem extends zul.sel.ItemWidget {
 		const old = map.change!;
 		map.change = function (drag, pt, evt) {
 			old(drag, pt, evt);
-			// update drag image after origional function
 			updateImg(drag);
 		};
 		return super.getDragOptions_(map);

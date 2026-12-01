@@ -275,7 +275,6 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 
 	/** @internal */
 	_fixDirection(ascending: boolean): void {
-		//maintain
 		var direction: zul.mesh.SortDirection = ascending ? 'ascending' : 'descending';
 		for (var w = this.parent!.firstChild; w; w = w.nextSibling)
 			w.setSortDirection(w == this ? direction : 'natural');

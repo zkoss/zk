@@ -319,7 +319,7 @@ export class LayoutRegion extends zul.Widget {
 
 		if (o !== open || fromServer?.force) {
 			if (!this.$n() || !this.isCollapsible() || !this.parent || (!fromServer && !this._closable)) {
-				return this; //nothing changed
+				return this;
 			}
 
 			nonAnima = this.parent._animationDisabled || nonAnima;
@@ -501,13 +501,13 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	//bug #3014664
-	override setVflex(vflex?: string): this { //vflex ignored for LayoutRegion
+	override setVflex(vflex?: string): this {
 		if (vflex != 'min') vflex = 'false';
 		return super.setVflex(vflex);
 	}
 
 	//bug #3014664
-	override setHflex(hflex?: string): this { //hflex ignored for LayoutRigion
+	override setHflex(hflex?: string): this {
 		if (hflex != 'min') hflex = 'false';
 		return super.setHflex(hflex);
 	}
@@ -699,7 +699,6 @@ export class LayoutRegion extends zul.Widget {
 		if (this.isFlex())
 			_setFirstChildFlex(this, true, true);
 
-		// reset
 		const n = this.$n('real');
 		if (n)
 			n._lastSize = undefined;
@@ -723,7 +722,6 @@ export class LayoutRegion extends zul.Widget {
 			jq(this.$n_()).removeClass(this.$s('nested'));
 		}
 
-		// reset
 		const n = this.$n('real');
 		if (n)
 			n._lastSize = undefined;
@@ -833,7 +831,6 @@ export class LayoutRegion extends zul.Widget {
 				cave.style[o == 'h' ? 'height' : 'width'] = '';
 			if (real)
 				real.style[o == 'h' ? 'height' : 'width'] = '';
-			// resize again
 			this.parent!.resize();
 		}
 	}
@@ -925,7 +922,6 @@ export class LayoutRegion extends zul.Widget {
 
 	/** @internal */
 	_fireSizedIfChildFlex(): void {
-		// only fire when child has h/vflex
 		for (var w = this.firstChild; w; w = w.nextSibling) {
 			if ((w._nvflex && w._nvflex > 0) || (w._nhflex && w._nhflex > 0)) {
 				zUtl.fireSized(this);
@@ -974,7 +970,7 @@ export class LayoutRegion extends zul.Widget {
 			if (this._closable && (btned == target || btned == target.parentNode)) {
 				this.setSlide(false, undefined, true);
 				this.setOpen(true, undefined, true);
-				this.$n_('real').style.zIndex = ''; //reset
+				this.$n_('real').style.zIndex = '';
 			} else if ((LayoutRegion.uuid(target) != this.uuid) || !zk.animating()) {
 				this.setSlide(false);
 			}
@@ -1101,7 +1097,6 @@ export class LayoutRegion extends zul.Widget {
 			&& this.getPosition() != BL.EAST;
 	}
 
-	// returns the ambit of the specified cmp for region calculation.
 	/** @internal */
 	_ambit(ignoreSplit?: boolean): LayoutRegionAmbit {
 		var ambit: LayoutRegionAmbit, mars = this.getCurrentMargins_(),
@@ -1175,7 +1170,6 @@ export class LayoutRegion extends zul.Widget {
 
 	/** @internal */
 	_reszSp2(ambit: LayoutRegionAmbit, split: { w; h }): Partial<{ left; top; width; height }> {
-		// empty;
 		return {};
 	}
 
@@ -1192,7 +1186,7 @@ export class LayoutRegion extends zul.Widget {
 			case BL.EAST:
 				return collapsed ? 'z-icon-angle-double-left' : 'z-icon-angle-double-right';
 		}
-		return ''; // no icon
+		return '';
 	}
 
 	/** @internal */
@@ -1249,7 +1243,6 @@ export class LayoutRegion extends zul.Widget {
 		this._fixFontIcon();
 	}
 
-	// a callback function after the component slides out.
 	static afterSlideOut(this: LayoutRegion, n: HTMLElement, fireOnOpen?: unknown): void {
 		if (this._open)
 			zk(this.$n('real')).slideIn(this, {
@@ -1287,13 +1280,11 @@ export class LayoutRegion extends zul.Widget {
 		this._fixFontIcon();
 	}
 
-	// a callback function after the collapsed region slides down
 	static afterSlideDown(this: LayoutRegion, _n: HTMLElement): void {
 		jq(document).on('click', this.proxy(this._docClick));
 		this._fixFontIcon();
 	}
 
-	// a callback function after the collapsed region slides up
 	static afterSlideUp(this: LayoutRegion, n: HTMLElement): void {
 		var s = n.style;
 		s.left = this._original![0];

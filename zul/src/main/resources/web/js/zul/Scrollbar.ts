@@ -44,9 +44,9 @@ export interface ScrollbarOptions {
 	onScrollEnd?: (this: zul.Scrollbar) => void;
 	embed?: boolean;
 	step: number; // scrolling pixels
-	wheelAmountStep: number; // wheel amount of step
-	startPositionX: number; // hor-bar start position
-	startPositionY: number; // ver-bar start position
+	wheelAmountStep: number;
+	startPositionX: number;
+	startPositionY: number;
 }
 
 /**
@@ -93,7 +93,6 @@ export class Scrollbar extends zk.Object {
 	 *
 	 * @type Map
 	 */
-		//opts: null,
 	/** @internal */
 	_pos?: zk.Offset = undefined;
 	/** @internal */
@@ -130,19 +129,16 @@ export class Scrollbar extends zk.Object {
 		var cs = cave.style;
 		cs.position = 'relative';
 		cs.overflow = 'hidden';
-		//scrolling content
 		this.scroller = scroller;
-		//default options
 		this.opts = zk.$default(opts, {
 			embed: false,
 			step: 20, //scrolling pixels
-			wheelAmountStep: 3, //wheel amount of step
-			startPositionX: 0, //hor-bar start position
-			startPositionY: 0 //ver-bar start position
+			wheelAmountStep: 3,
+			startPositionX: 0,
+			startPositionY: 0
 		});
 		this.widget = zk.Widget.$(cave)!;
 		this.uid = this.widget.uuid;
-		//initialize scroll-bar position
 		this._pos = [0, 0];
 		this._barPos = [0, 0];
 		this.currentPos = {x: this._pos[0], y: this._pos[1]};
@@ -150,7 +146,6 @@ export class Scrollbar extends zk.Object {
 		jq(cave)
 			//bind scroll event for input tab key scroll
 			.on('scroll', this.proxy(this._fixScroll))
-			//bind mouse enter / mouse leave
 			.on('mouseenter', this.proxy(this._mouseEnter))
 			.on('mouseleave', this.proxy(this._mouseLeave));
 	}
@@ -160,7 +155,6 @@ export class Scrollbar extends zk.Object {
 		jq(cave)
 			//unbind scroll event for input tab scroll
 			.off('scroll', this.proxy(this._fixScroll))
-			//unbind mouse enter / mouse leave
 			.off('mouseenter', this.proxy(this._mouseEnter))
 			.off('mouseleave', this.proxy(this._mouseLeave));
 		this._unbindMouseEvent('hor');
@@ -252,9 +246,7 @@ export class Scrollbar extends zk.Object {
 			indicator.style.width = iwdh + 'px';
 			if (embed)
 				embed.style.width = (iwdh + lwdh + rwdh) + 'px';
-			//sync scroller position limit
 			this.hLimit = swdh - wdh;
-			//sync scroll-bar indicator position limit
 			var limit = wwdh - iwdh;
 			if (limit <= 0) {
 				this.hBarLimit = 0;
@@ -262,7 +254,6 @@ export class Scrollbar extends zk.Object {
 			} else {
 				this.hBarLimit = limit;
 			}
-			//sync indicator/scroller width ratio
 			this.hRatio = Math.abs(this.hLimit / this.hBarLimit);
 
 			hbar.style.display = old; // for calculate size
@@ -307,9 +298,7 @@ export class Scrollbar extends zk.Object {
 			indicator.style.height = ihgh + 'px';
 			if (embed)
 				embed.style.height = (ihgh + uhgh + dhgh) + 'px';
-			//sync scroller position limit
 			this.vLimit = shgh - hgh;
-			//sync scroll-bar indicator position limit
 			var limit = whgh - ihgh;
 			if (limit <= 0) {
 				this.vBarLimit = 0;
@@ -317,13 +306,12 @@ export class Scrollbar extends zk.Object {
 			} else {
 				this.vBarLimit = limit;
 			}
-			//sync indicator/scroller width ratio
 			this.vRatio = Math.abs(this.vLimit / this.vBarLimit);
 
 			vbar.style.display = old; // for calculate size
 		}
 
-		this.scrollTo(this._pos![0], this._pos![1]); //keep scroll position
+		this.scrollTo(this._pos![0], this._pos![1]);
 		if (showScrollbar) {
 			_showScrollbar(this, 'hor', 1);
 			_showScrollbar(this, 'ver', 1);
@@ -345,7 +333,6 @@ export class Scrollbar extends zk.Object {
 			this._syncBarPosition('ver', barPos);
 			this._syncEmbedBarPosition('ver', y + barPos);
 		}
-		//onScrollEnd callback
 		this._onScrollEnd();
 	}
 
@@ -370,7 +357,7 @@ export class Scrollbar extends zk.Object {
 			&& ((domTop >= viewTop && domTop <= viewBottom)
 				|| (domBottom >= viewTop && domBottom <= viewBottom)
 				|| (domTop <= viewTop && domBottom >= viewBottom))) {
-			return; //already in the view port
+			return;
 		}
 
 		if (domTop < viewTop)
@@ -378,7 +365,6 @@ export class Scrollbar extends zk.Object {
 		if (domLeft < viewLeft)
 			scrollLeft = false;
 
-		//calculate scrolling movement
 		var movementY = scrollUp ? domBottom - viewBottom : viewTop - domTop,
 			posY = this._pos![1] + (scrollUp ? movementY : -movementY),
 			movementX = scrollLeft ? domRight - viewRight : viewLeft - domLeft,
@@ -386,24 +372,19 @@ export class Scrollbar extends zk.Object {
 			barPos: number;
 
 		if (this.needV) {
-			//set and check if exceed scrolling limit
 			posY = _setScrollPos(posY, 0, this.vLimit);
 			barPos = posY / this.vRatio;
-			//sync scroll position
 			this._syncPosition('ver', posY);
 			this._syncBarPosition('ver', barPos);
 			this._syncEmbedBarPosition('ver', posY + barPos);
 		}
 		if (this.needH) {
-			//set and check if exceed scrolling limit
 			posX = _setScrollPos(posX, 0, this.hLimit);
 			barPos = posX / this.hRatio;
-			//sync scroll position
 			this._syncPosition('hor', posX);
 			this._syncBarPosition('hor', barPos);
 			this._syncEmbedBarPosition('hor', posX + barPos);
 		}
-		//onScrollEnd callback
 		this._onScrollEnd();
 
 		// Bug ZK-2194
@@ -454,7 +435,6 @@ export class Scrollbar extends zk.Object {
 		var cave = this.cave,
 			scroller = this.scroller,
 			frozen = this.widget.frozen;
-		//check if horizontal scroll-bar required
 		this.needH = frozen ? true : (cave.offsetWidth < scroller.scrollWidth);
 		var hbar = this.$n('hor');
 		if (!this.needH) {
@@ -474,7 +454,6 @@ export class Scrollbar extends zk.Object {
 				this._bindMouseEvent('hor');
 			}
 		}
-		//check if vertical scroll-bar required
 		this.needV = cave.offsetHeight < scroller.offsetHeight;
 		var vbar = this.$n('ver');
 		if (!this.needV) {
@@ -637,9 +616,7 @@ export class Scrollbar extends zk.Object {
 			frozen = this.widget.frozen;
 
 		this.dragging = true;
-		//set and check if exceed scrolling limit
 		barPos = _setScrollPos(barPos, 0, limit);
-		//sync position
 		this._syncBarPosition(orient, barPos);
 		if (frozen && isHor) {
 			var step = limit / frozen._scrollScale;
@@ -649,7 +626,6 @@ export class Scrollbar extends zk.Object {
 			var pos = barPos * ratio;
 			this._syncPosition(orient, pos);
 			this._syncEmbedBarPosition(orient, pos + barPos);
-			//onScrollEnd callback
 			this._onScrollEnd();
 		}
 	}
@@ -662,11 +638,8 @@ export class Scrollbar extends zk.Object {
 
 		if (deltaX) {
 			evt.stop();
-			//left: -step, right: step
 			pos += (deltaX > 0 ? -step : step);
-			//set and check if exceed scrolling limit
 			pos = _setScrollPos(pos + step, 0, this.hLimit);
-			//sync position
 			var frozen = this.widget.frozen,
 				barPos = pos / this.hRatio;
 			if (frozen) {
@@ -679,7 +652,6 @@ export class Scrollbar extends zk.Object {
 				this._syncEmbedBarPosition('hor', pos + barPos);
 			}
 			this._syncBarPosition('hor', barPos);
-			//onScrollEnd callback
 			this._onScrollEnd();
 		}
 	}
@@ -699,16 +671,12 @@ export class Scrollbar extends zk.Object {
 				return;
 
 			evt.stop();
-			//up: -step, down: step
 			pos += (scrollUp ? -step : step);
-			//set and check if exceed scrolling limit
 			pos = _setScrollPos(pos, 0, this.vLimit);
 			barPos = pos / this.vRatio;
-			//sync position
 			this._syncPosition('ver', pos);
 			this._syncBarPosition('ver', barPos);
 			this._syncEmbedBarPosition('ver', pos + barPos);
-			//onScrollEnd callback
 			this._onScrollEnd();
 		}
 	}
@@ -736,7 +704,6 @@ export class Scrollbar extends zk.Object {
 			hBarLimit = this.hBarLimit,
 			step = frozen ? hBarLimit / frozen._scrollScale : this.opts.step;
 
-		//click on rail
 		if (target == hRail || target == vRail) {
 			var isHor = target == hRail,
 				orient = isHor ? 'hor' : 'ver',
@@ -771,23 +738,19 @@ export class Scrollbar extends zk.Object {
 					max = max > limit ? limit : max;
 					//left/down: rstep, right/up: -rstep
 					pos += (isLeftDown ? rstep : -rstep);
-					//set and check if exceed scrolling limit
 					pos = _setScrollPos(pos, min, max);
 					bPos = pos / ratio;
 					if (pos == pointlimit || pos <= min || pos >= max) {
 						clearInterval(this._pressTimer);
 						this._pressTimer = undefined;
 					}
-					//sync position
 					this._syncPosition(orient, pos);
 					this._syncBarPosition(orient, bPos);
 					this._syncEmbedBarPosition(orient, pos + bPos);
-					//onScrollEnd callback
 					this._onScrollEnd();
 				}, 50);
 			}
 		}
-		//click on arrows
 		if (target == left || target == right || target == up || target == down) {
 			var isHor = target == left || target == right,
 				orient = isHor ? 'hor' : 'ver',
@@ -805,19 +768,15 @@ export class Scrollbar extends zk.Object {
 					this._syncEmbedBarPosition(orient, barPos);
 					frozen._doScroll(barPos / step);
 				} else {
-					//horizontal scroll
-					if (isHor) //left: -step, right: step
+					if (isHor)
 						pos += (target == left ? -step : step);
-					else //up: -step, down: step
+					else
 						pos += (target == up ? -step : step);
-					//set and check if exceed scrolling limit
 					pos = _setScrollPos(pos, 0, limit);
 					barPos = pos / ratio;
-					//sync position
 					this._syncPosition(orient, pos);
 					this._syncBarPosition(orient, barPos);
 					this._syncEmbedBarPosition(orient, pos + barPos);
-					//onScrollEnd callback
 					this._onScrollEnd();
 				}
 			}, 50);
@@ -851,7 +810,6 @@ export class Scrollbar extends zk.Object {
 			}
 			cave[isH ? 'scrollLeft' : 'scrollTop'] = pos;
 
-			//onSyncPosition callback
 			var onSyncPosition = this.opts.onSyncPosition;
 			if (onSyncPosition) {
 				this.currentPos = {x: this._pos[0], y: this._pos[1]};

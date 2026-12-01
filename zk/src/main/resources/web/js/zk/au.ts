@@ -60,22 +60,22 @@ export interface AuResponse extends Partial<Pick<XMLHttpRequest,
 }
 
 var _perrURIs: Record<string, string> = {}, //server-push error URI
-	_onErrs: ErrorHandler[] = [], //onError functions
+	_onErrs: ErrorHandler[] = [],
 	cmdsQue: AuCommands[] = [], //response commands in XML
 	sendPending, responseId: string | number,
 	doCmdFns: (() => void)[] = [],
-	idTimeout: undefined | number, //timer ID for automatica timeout
+	idTimeout: undefined | number,
 	pfIndex = 0, //performance meter index
 	_detached: zk.Widget[] & { wgts?: Record<string, zk.Widget> } = [], //used for resolving #stub/#stubs in mount.js (it stores detached widgets in this AU)
-	_portrait: Record<string, boolean> = { '0': true, '180': true }, //default portrait definition
-	_initLandscape = jq.innerWidth() > jq.innerHeight(), // initial orientation is landscape or not
-	_initDefault = _portrait[window.orientation], //default orientation
-	_aftAuResp: (() => void)[] = []; //store callbacks to be triggered when au is back
+	_portrait: Record<string, boolean> = { '0': true, '180': true },
+	_initLandscape = jq.innerWidth() > jq.innerHeight(),
+	_initDefault = _portrait[window.orientation],
+	_aftAuResp: (() => void)[] = [];
 
 // Checks whether to turn off the progress prompt
 function checkProgressing(sid?: string): void {
 	if (!zAu.processing()) {
-		_detached = []; //clean up
+		_detached = [];
 		if (!zk.clientinfo)
 			zk.endProcessing(sid);
 		//setTimeout(zk.endProcessing, 50);
@@ -104,7 +104,7 @@ function pushCmds(cmds: AuCommands, rs: [string, ({ $u?: string } & zk.Widget | 
 function dataNotReady(cmd: string, data: ({ $u?: string } & zk.Widget | undefined)[]): boolean {
 	for (var j = data.length, id: string | undefined, w: zk.Widget | undefined; j--;)
 		if (id = data[j] && data[j]!.$u) {
-			if (!(w = zk.Widget.$(id))) { //not ready
+			if (!(w = zk.Widget.$(id))) {
 				var processFn = function (): void {
 					if (zk._crWgtUuids.includes(id!) && !zk.Widget.$(id)) {
 						zk.afterMount(processFn, 0);
@@ -117,7 +117,7 @@ function dataNotReady(cmd: string, data: ({ $u?: string } & zk.Widget | undefine
 					}
 				};
 				zk.afterMount(processFn, -1);
-				return true; //not ready
+				return true;
 			}
 			data[j] = w;
 		}
@@ -305,7 +305,7 @@ function doCmdsNow(cmds: AuCommands): boolean {
 				zWatch.fire('onCommandReady', undefined!, { timeout: -1, rtags: rtags }); //won't use setTimeout
 				zWatch.fire('onResponse', undefined!, { timeout: 0, rtags: rtags }); //use setTimeout
 				if (rtags.onClientInfo) {
-					setTimeout(zk.endProcessing, 50); // always stop the processing
+					setTimeout(zk.endProcessing, 50);
 					delete zk.clientinfo;
 				}
 			}, -1);
@@ -331,7 +331,6 @@ function sendTimeout(): void {
 	zk.isTimeout = true; //ZK-3304: already timeout
 }
 
-//store all widgets into a map
 function _wgt2map(wgt: zk.Widget, map: Record<string, zk.Widget>): void {
 	map[wgt.uuid] = wgt;
 	for (var child = wgt.firstChild; child; child = child.nextSibling)
@@ -718,7 +717,7 @@ export namespace au_global {
 				if (zk.mounting) return; //wait mount.js mtAU to call
 
 				var cmds = cmdsQue[j];
-				if (rid == cmds.rid || !rid || !cmds.rid //match
+				if (rid == cmds.rid || !rid || !cmds.rid
 					|| zk.Desktop._ndt > 1) { //ignore multi-desktops (risky but...)
 					cmdsQue.splice(j, 1);
 
@@ -730,7 +729,7 @@ export namespace au_global {
 					}
 
 					try {
-						if (doCmdsNow(cmds)) { //done
+						if (doCmdsNow(cmds)) {
 							j = -1; //start over
 							if (zk.pfmeter) {
 								var fnPfDone = function (): void {
@@ -740,8 +739,8 @@ export namespace au_global {
 								else fnPfDone();
 							}
 						} else { //not done yet (=zk.mounting)
-							responseId = oldrid; //restore
-							cmdsQue.splice(j, 0, cmds); //put it back
+							responseId = oldrid;
+							cmdsQue.splice(j, 0, cmds);
 							return; //wait mount.js mtAU to call
 						}
 					} catch (e) {
@@ -888,7 +887,7 @@ export namespace au_global {
 				zk.afterMount(function () {
 					zAu.sendNow(dt);
 				});
-				return true; //wait
+				return true;
 			}
 
 			if (zAu.ajaxReq || zAu.pendingReqInf) { //send ajax request one by one
@@ -903,7 +902,6 @@ export namespace au_global {
 				sendPending = true;
 			}
 
-			//decide implicit (and uri)
 			var implicit = false, uri: string | undefined;
 			for (var j = 0, el = es.length; j < el; ++j) {
 				var aureq = es[j],
@@ -925,7 +923,6 @@ export namespace au_global {
 				zAu.showError('FAILED_TO_SEND', undefined, undefined, e as Error);
 			}
 
-			//decide ignorable
 			var ignorable = true;
 			for (var j = 0, el = es.length; j < el; ++j) {
 				var aureq = es[j],
@@ -1148,7 +1145,6 @@ export namespace au_global {
 			if (msg !== false)
 				jq.alert(msg);
 		}
-		// Called when the response is received from fetch.
 		/** @internal */
 		export function _onResponseReady(response: Response): void {
 			var reqInf = zAu.ajaxReqInf, sid: string | undefined;
@@ -1160,7 +1156,7 @@ export namespace au_global {
 					sid = response.headers.get('ZK-SID')!;
 
 					var rstatus: number;
-					if ((rstatus = response.status) == 200) { //correct
+					if ((rstatus = response.status) == 200) {
 						if (zAu._respSuccess(response, reqInf!, sid)) return;
 					} else if ((!sid || sid == String(zAu.seqId)) //ignore only if out-of-seq (note: 467 w/o sid)
 						&& !zAu.onResponseError(response, zAu._errCode = rstatus)) {
@@ -1275,7 +1271,7 @@ export namespace au_global {
 				rt = response.responseText;
 			if (!rt) {
 				if (zk.pfmeter) zAu._pfdone(dt, zAu.pfGetIds(response));
-				return false; //invalid
+				return false;
 			}
 
 			var cmds: AuCommands = [];
@@ -1300,7 +1296,7 @@ export namespace au_global {
 			}
 			var rid: string | number | undefined = json.rid;
 			if (rid) {
-				rid = parseInt(rid); //response ID
+				rid = parseInt(rid);
 				if (!isNaN(rid)) cmds.rid = rid;
 			}
 
@@ -1312,7 +1308,6 @@ export namespace au_global {
 		export function afterResponse(sid?: string): void {
 			zAu._doCmds(sid); //invokes checkProgressing
 
-			//handle pending ajax send
 			if (sendPending && !zAu.ajaxReq && !zAu.pendingReqInf) {
 				sendPending = false;
 				var dts = zk.Desktop.all;
@@ -1320,8 +1315,6 @@ export namespace au_global {
 					ajaxSend2(dts[dtid], 0);
 			}
 		}
-		/* @param zk.Widget target
-		*/
 		export function toJSON(
 			target: zk.Widget | undefined,
 			data: // `pageX` and `pageY` should co-exist
@@ -1459,7 +1452,7 @@ export namespace au_global {
 		}
 		export function ajaxReqResend(reqInf: AuRequestInfo, timeout?: number): void {
 			if (zAu.seqId == reqInf.sid) {//skip if the response was recived
-				zAu.pendingReqInf = reqInf; //store as a pending request info
+				zAu.pendingReqInf = reqInf;
 				setTimeout(ajaxReqResend2, timeout ?? 0);
 			}
 		}
@@ -1678,7 +1671,6 @@ export namespace au_global {
 						visibilityState: visibilityState
 					}, { implicit: true, ignorable: true }));
 			}
-			// Download queue support for multiple file downloads
 			let downloadQueue: string[] = [],
 				isDownloading = false,
 				downloadDelay = 500; // ms delay between downloads
@@ -1726,26 +1718,21 @@ export namespace au_global {
 				let completed = false,
 					timeoutId: number | undefined;
 
-				// Set up completion handler
 				const onComplete = (): void => {
-					if (completed) return; // Already processed
+					if (completed) return;
 					completed = true;
 
-					// Clear the timeout if it exists
 					if (timeoutId !== undefined) {
 						clearTimeout(timeoutId);
 						timeoutId = undefined;
 					}
 
-					// Clean up event handlers
 					ifr.onload = undefined as never;
 					ifr.onerror = undefined as never;
 
-					// Process next download after delay
 					setTimeout(() => _processNextDownload(), downloadDelay);
 				};
 
-				// Use load event to detect completion
 				ifr.onload = onComplete;
 				ifr.onerror = onComplete;
 
@@ -1875,7 +1862,7 @@ export namespace au_global {
 					});
 				} else {
 					// TODO: provide a hook to customize
-					jq.alert(msg); // fall back to alert when zul is not available
+					jq.alert(msg);
 				}
 			}
 			/**

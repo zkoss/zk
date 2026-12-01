@@ -174,7 +174,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 			else
 				this._cst = constraint;
 			if (this._cst)
-				this._reVald = true; //revalidate required
+				this._reVald = true;
 			// FIXME: never assigned
 			// if (this._pop) {
 			// 	this._pop.setConstraint(this._constraint);
@@ -393,11 +393,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		if (inp.disabled || inp.readOnly)
 			return;
 
-		// control input keys only when no custom unformater is given
 		if (!Timebox._unformater) {
 			var char = (evt.domEvent!.originalEvent as InputEvent).data!;
 			if (char.length <= 1) {
-				if (/\d/.test(char)) { // only accept 0~9
+				if (/\d/.test(char)) {
 					this._doType(parseInt(char));
 				}
 				// ZK-4861, android only IME issue
@@ -420,7 +419,6 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		if (inp.disabled || inp.readOnly)
 			return;
 
-		// control input keys only when no custom unformater is given
 		if (!Timebox._unformater) {
 			var code = evt.keyCode;
 			switch (code) {
@@ -527,7 +525,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 			inp = this.getInputNode()!;
 
 		if (!zk.dragging) {
-			if (this._currentbtn) // just in case
+			if (this._currentbtn)
 				this._ondropbtnup(evt);
 
 			this.domListen_(document.body, 'onZMouseup', '_ondropbtnup')
@@ -871,7 +869,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		for (var shift, i = 0, l = index.length; i < l; i++) {
 			if (index[i].type == AM_PM_FIELD) {
 				shift = index[i].index[1] - index[i].index[0];
-				if (!shift) break; // no need to shift.
+				if (!shift) break;
 			} else if (shift) {
 				index[i].index[0] += shift;
 				index[i].index[1] += shift;
@@ -966,7 +964,6 @@ export class TimeHandler extends zk.Object {
 			val = inp.value,
 			maxLength = TimeHandler._getMaxLen(wgt);
 
-		// clean over text
 		if (val.length > maxLength) {
 			val = inp.value = val.substr(0, maxLength);
 			sel = [Math.min(sel[0], maxLength), Math.min(sel[1], maxLength)];
@@ -1027,7 +1024,6 @@ export class TimeHandler extends zk.Object {
 			maxLength = TimeHandler._getMaxLen(wgt),
 			posOfs = this.isSingleLength();
 
-		// clean over text
 		if (val.length > maxLength) {
 			val = inp.value = val.substr(0, maxLength);
 			sel = [Math.min(sel[0], maxLength), Math.min(sel[1], maxLength)];
@@ -1060,14 +1056,14 @@ export class TimeHandler extends zk.Object {
 			if (posOfs !== false) {
 				var text = this.getText(val);
 				if ((i = zk.parseInt(text + num)) <= this.maxsize) {//allow add number
-					if (i && i < 10) // 1-9
+					if (i && i < 10)
 						pos--;
 					else if (i || posOfs) { // 0 or larger then 10, except zero and non-posOfs
 						val = inp.value = val.substring(0, (pos + (posOfs as number)))
 								+ (posOfs ? '' : '0') + val.substring(pos);
 						if (i) // larger then 10
 							this._doShift(wgt, 1);
-						else { // 0
+						else {
 							zk(inp).setSelectionRange(pos, Math.max(sel[1], pos));
 							if (posOfs)//2 digits zero
 								this._doShift(wgt, posOfs as number);
@@ -1181,7 +1177,7 @@ export class TimeHandler extends zk.Object {
 			//latest one
 			if (hEnd >= selEnd && hdler.type) {
 				ofs = selEnd - hStart;
-				while (ofs-- > 0) //replace by space (after)
+				while (ofs-- > 0)
 					text += ' ';
 				break;
 			}
@@ -1192,7 +1188,7 @@ export class TimeHandler extends zk.Object {
 				continue;
 			}
 			ofs = hStart - prevStart!;
-			while (ofs-- > 0) //replace by space (before)
+			while (ofs-- > 0)
 				text += ' ';
 
 			text += hdler.format();
@@ -1363,7 +1359,6 @@ export class AMPMHandler extends zul.inp.TimeHandler {
 			val = inp.value,
 			text = val.substring(start, end),
 			APM = wgt._localizedSymbols ? wgt._localizedSymbols.APM! : zk.APM;
-		//restore A/PM text
 		if (text != APM[0] && text != APM[1]) {
 			text = APM[0];
 			inp.value = val.substring(0, start) + text + val.substring(end);

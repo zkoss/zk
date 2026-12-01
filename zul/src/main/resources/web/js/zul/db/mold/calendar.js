@@ -24,7 +24,6 @@ function calendar$mold$(out) {
 		outRangeR = this.isOutOfRange() ? ' disabled="disabled" aria-disabled="true"' : '',
 		showTodayLink = this._showTodayLink;
 
-	// header
 	out.push('<div id="', uuid, '"', this.domAttrs_(), '><div id="', uuid,
 			'-a" tabindex="-1" class="z-focus-a"></div><div class="',
 			this.$s('header'), '"><a id="', uuid, '-left" href="javascript:;" class="', /*safe*/ icon, ' ',

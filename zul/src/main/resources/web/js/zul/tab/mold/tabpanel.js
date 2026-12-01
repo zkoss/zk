@@ -18,11 +18,10 @@ function tabpanel$mold$(out) {
 	let w;
 	const uuid = this.uuid,
 		tabbox = this.getTabbox();
-	if (tabbox.inAccordionMold()) {//Accordion
+	if (tabbox.inAccordionMold()) {
 		var tab = this.getLinkedTab();
 
 		out.push('<div class="', this.getZclass(), '" id="', uuid, '" role="none">');
-		// only draw tab if it is not rendered
 		if (tab && !tab.$n())
 			tab.redraw(out);
 		out.push('<div id="', uuid, '-cave"', this.domAttrs_({
@@ -33,7 +32,7 @@ function tabpanel$mold$(out) {
 			w.redraw(out);
 		out.push('</div></div>');
 
-	} else {//Default Mold
+	} else {
 		out.push('<div ', this.domAttrs_(), ' role="tabpanel">');
 		for (w = this.firstChild; w; w = w.nextSibling)
 			w.redraw(out);

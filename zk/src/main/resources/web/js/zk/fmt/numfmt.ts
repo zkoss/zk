@@ -45,7 +45,7 @@ function compareHalf(valStr: string, ri: number): number | undefined {
 		base = 5;
 	for (var j = ri, len = valStr.length; j < len; ++j) {
 		result = parseInt(valStr.charAt(j)) - base;
-		if (j == ri) { //first digit
+		if (j == ri) {
 			base = 0;
 		}
 		if (result != 0)
@@ -78,7 +78,7 @@ export let Number = {
 		var valStr = val.$toString(),
 			indVal = valStr.indexOf('.'),
 			valFixed = indVal >= 0 ? valStr.length - indVal - 1 : 0;
-		if (valFixed <= scale) // no need to do any thing
+		if (valFixed <= scale)
 			return val;
 		else {
 			var ri = indVal + scale + 1;
@@ -98,7 +98,6 @@ export let Number = {
 			fmt = fmtArr[useMinsuFmt ? 1 : 0];
 		}
 		
-		// localized symbols
 		localizedSymbols = localizedSymbols || _defaultSymbols;
 		//calculate number of fixed decimals
 		var efmt = this._escapeQuote(fmt, localizedSymbols);
@@ -114,7 +113,7 @@ export let Number = {
 			
 		if (ei > 0) valStr = valStr.substring(0, ei);
 		if (shift > 0) {
-			if (indVal >= 0) { //with dot
+			if (indVal >= 0) {
 				if (valFixed > shift) {
 					valFixed -= shift;
 				} else {
@@ -165,7 +164,7 @@ export let Number = {
 				//fallthrough
 			default:
 				var r = compareHalf(valStr, ri);
-				if (r == 0) { //half
+				if (r == 0) {
 					var evenChar = preDigit(valStr, ri);
 					valStr = evenChar && (parseInt(evenChar) & 1) ? up(valStr, ri) : down(valStr, ri);
 				} else
@@ -191,7 +190,6 @@ export let Number = {
 			fmt = fmtArr[useMinsuFmt ? 1 : 0];
 		}
 		
-		// localized symbols
 		localizedSymbols = localizedSymbols || _defaultSymbols;
 		//calculate number of fixed decimals
 		var efmt = this._escapeQuote(fmt, localizedSymbols);
@@ -207,7 +205,7 @@ export let Number = {
 			
 		if (ei > 0) valStr = valStr.substring(0, ei);
 		if (shift > 0) {
-			if (indVal >= 0) { //with dot
+			if (indVal >= 0) {
 				if (valFixed > shift) {
 					valStr = valStr.substring(0, indVal) + valStr.substring(indVal + 1, indVal + 1 + shift) + '.' + valStr.substring(indVal + 1 + shift);
 					valFixed -= shift;
@@ -219,7 +217,7 @@ export let Number = {
 					indVal = -1;
 					valFixed = 0;
 				}
-			} else { //without dot
+			} else {
 				for (var len = shift; len-- > 0;)
 					valStr = valStr + '0';
 			}
@@ -248,14 +246,13 @@ export let Number = {
 				valStr += '.';
 			for (var len = fixed - valFixed; len-- > 0;)
 				valStr = valStr + '0';
-		} else { //preprocess for rounding
+		} else {
 			var ri = indVal + fixed + 1;
 			valStr = this.rounding(valStr, ri, rounding, (val != '' && parseFloat(val) < 0));
 		}
 		var indFmt = efmt.jdot,
 			pre = '', suf = '';
 		
-		//pre part
 		indVal = valStr.indexOf('.');
 		if (indVal == -1)
 			indVal = valStr.length;
@@ -271,7 +268,6 @@ export let Number = {
 			for (var len = prefmt; --len >= 0; indFmt++)
 				xfmt += '#';
 		
-			// insert extra format into correct place.
 			var beg = this._extraFmtIndex(fmt);
 			prefmt += beg;
 			fmt = fmt.substring(0, beg) + xfmt + fmt.substring(beg, fmt.length);
@@ -305,7 +301,6 @@ export let Number = {
 		if (j >= 0)
 			pre = valStr.substr(0, j + 1) + pre;
 
-		//sufpart
 		for (var i: number = indFmt + 1, j = indVal + 1, fl = fmt.length, vl = valStr.length; i < fl; i++) {
 			var fmtcc = fmt.charAt(i);
 			if (fmtcc == '#' || fmtcc == '0') {
@@ -324,7 +319,7 @@ export let Number = {
 		for (var m = suf.length, n = fmt.length; m > 0; --m) {
 			var cc = suf.charAt(m - 1),
 				fmtcc = fmt.charAt(--n);
-			if (cc == '0' && fmtcc == '#') { //optional 0
+			if (cc == '0' && fmtcc == '#') {
 				if (e < 0) e = m;
 			} else if (e >= 0 || /[1-9]/.test(cc))
 				break;
@@ -332,7 +327,6 @@ export let Number = {
 		if (e >= 0)
 			suf = suf.substring(0, m) + suf.substring(e);
 		
-		//combine
 		if (pre)
 			pre = fmt.substring(0, efmt.prej) + this._removePrefixSharps(pre, localizedSymbols);
 		if (!pre && fmt.charAt(indFmt + 1) == '#')
@@ -356,13 +350,13 @@ export let Number = {
 			else if (cc == localizedSymbols.PER_MILL && validPercent)
 				shift += 3;
 			
-			if (cc == '\'') { // a single quote
-				if (q >= 0) {//close single quote
+			if (cc == '\'') {
+				if (q >= 0) {
 					ret += q == (j - 1) ? '\'' : fmt.substring(q + 1, j);
 					q = -2;
 				} else
-					q = j; //open single quote
-			} else if (q < 0) { //not in quote
+					q = j;
+			} else if (q < 0) {
 				if (prej < 0
 					&& (cc == '#' || cc == '0' || cc == '.' || cc == '-' || cc == ',' || cc == 'E'))
 					prej = ret.length;
@@ -408,7 +402,6 @@ export let Number = {
 	unformat(fmt: string, val: string, ignoreLocale: boolean, localizedSymbols?: zk.LocalizedSymbols): {raw: string; divscale: number} {
 		if (!val) return {raw: val, divscale: 0};
 
-		// localized symbols
 		localizedSymbols = localizedSymbols || {
 				GROUPING: zk.GROUPING,
 				DECIMAL: zk.DECIMAL,
@@ -476,7 +469,7 @@ export let Number = {
 			if (cc > '0' && cc <= '9') {
 				if (k !== undefined)
 					sb = sb.substring(0, k) + sb.substring(j);
-				break; //done
+				break;
 			} else if (cc == '0') {
 				if (k === undefined)
 					k = j;

@@ -29,13 +29,13 @@ export class Treefoot extends zul.Widget {
 	}
 
 	//bug #3014664
-	override setVflex(vflex?: boolean | string): this { //vflex ignored for Treefoot
+	override setVflex(vflex?: boolean | string): this {
 		const vflex0 = false;
 		return super.setVflex(vflex0);
 	}
 
 	//bug #3014664
-	override setHflex(hflex: boolean | string): this { //hflex ignored for Treefoot
+	override setHflex(hflex: boolean | string): this {
 		const hflex0 = false;
 		return super.setHflex(hflex0);
 	}

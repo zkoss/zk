@@ -25,13 +25,12 @@ function _initUploader(o: Upload, form: HTMLFormElement, val: string): void {
 	if (zul.Upload.start(uplder))
 		o.uploaders[key] = uplder;
 }
-function _start(o: Upload, form: HTMLFormElement, val: string): void { //start upload
+function _start(o: Upload, form: HTMLFormElement, val: string): void {
 	// delete old upload temp file, if it's not uploaded yet.
 	const oldKey = o.getKey(o.sid - 1),
 		oldUploader = o.uploaders[oldKey];
 
 	if (oldUploader && oldUploader.isStart && !zk.processing) {
-		// delete the old file
 		_cancel(o, o.sid - 1, false);
 	}
 
@@ -64,7 +63,7 @@ function _onchange(this: ZKInputElement, _evt): void {
 	_start(n._ctrl, form, fileName);
 }
 
-if (zk.opera) { //opera only
+if (zk.opera) {
 	var _syncQue: Upload[] = [],
 		_syncId: number | undefined,
 		_syncNow = function (): void {
@@ -258,7 +257,7 @@ export class Upload extends zk.Object {
 	 * Cancels the fileupload if the fileupload is progressing.
 	 * @param sid - the sequential number of the uploader
 	 */
-	cancel(sid?: number): void { //cancel upload
+	cancel(sid?: number): void {
 		_cancel(this, sid);
 	}
 

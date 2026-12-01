@@ -20,7 +20,6 @@ function tree$mold$(out) {
 		inPaging = this.inPagingMold(), pgpos;
 
 	out.push('<div', this.domAttrs_({tabindex: 1}), '>');//tabindex attribute will be set in the button
-	//top paging
 	if (inPaging && this.paging) {
 		pgpos = this.getPagingPosition();
 		if (pgpos === 'top' || pgpos === 'both') {
@@ -30,7 +29,6 @@ function tree$mold$(out) {
 		}
 	}
 
-	//head
 	if (this.treecols) {
 		out.push('<div id="', uuid, '-head" class="', this.$s('header'), '">',
 			'<table id="', uuid, '-headtbl"', /*safe*/ width,
@@ -43,7 +41,6 @@ function tree$mold$(out) {
 
 		out.push('</tbody></table></div>');
 	}
-	//body
 	out.push('<div id="', uuid, '-body" class="', this.$s('body'));
 
 	if (this._autopaging)
@@ -89,7 +86,6 @@ function tree$mold$(out) {
 		out.push('</div>');
 	}
 
-	//foot
 	if (this.treefoot) {
 		out.push('<div id="', uuid, '-foot" class="', this.$s('footer'), '">',
 			'<table id="', uuid, '-foottbl"', /*safe*/ width, ' style="table-layout:fixed;', /*safe*/ wdStyle, '">');
@@ -101,7 +97,6 @@ function tree$mold$(out) {
 		out.push('</tbody></table></div>');
 	}
 
-	//bottom paging
 	if (pgpos === 'bottom' || pgpos === 'both') {
 		out.push('<div id="', uuid, '-pgib" class="', this.$s('paging-bottom'), '">');
 		this.paging.redraw(out);

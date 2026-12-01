@@ -33,14 +33,12 @@ function _fireOnOpen(wgt: zul.wgt.Combobutton, opts: zul.wgt.PopupOptions, o: bo
 // called by open method
 function _attachPopup(wgt: zul.wgt.Combobutton, bListen: boolean): void {
 	const pp = wgt.firstChild;
-	// just attach if not attached
 	if (!wgt._oldppclose && pp) {
 		const $pp = jq(pp),
 			wd = jq(wgt).width()!;
 		if ($pp.width()! < wd) {
 			$pp.width(wd - zk(pp).padBorderWidth());
 
-			// If the width of combobutton is larger than that of its popup, resize the popup and its children.
 			zWatch.fireDown('onSize', pp);
 			const openInfo = pp._openInfo;
 			if (openInfo) {
@@ -50,12 +48,10 @@ function _attachPopup(wgt: zul.wgt.Combobutton, bListen: boolean): void {
 			}
 		}
 		wgt._oldppclose = pp.close;
-		// listen to onmouseover and onmouseout events of popup child
 		if (bListen)
 			wgt.domListen_(pp.$n_(), 'onMouseOver')
 				.domListen_(pp.$n_(), 'onMouseOut');
 
-		// override close function of popup widget for clear objects
 		pp.close = function (opts: zul.wgt.PopupOptions) {
 			wgt._oldppclose!.call(pp, opts);
 			_fireOnOpen(wgt, opts, false);
@@ -324,7 +320,7 @@ export class Combobutton extends zul.wgt.Button {
 	}
 
 	/** @internal */
-	override focus_(timeout: number): boolean { //support focus
+	override focus_(timeout: number): boolean {
 		if (this.isDisabled())
 			return false;
 		if (!zk.focusBackFix || !this._upload) {

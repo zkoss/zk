@@ -198,7 +198,6 @@ export class Listcell extends zul.LabelImageWidget<HTMLTableCellElement> {
 				s += '><i class="' + p.$s('icon') + ' '
 					+ (multi ? 'z-icon-check' : 'z-icon-radio') + '"></i></span>';
 			}
-			// insert toggle icon
 			if (_isListgroup(p)) { // For "type predicates" to work, isGrp cannot be used.
 				var cls = p._open ?
 					p.getIconOpenClass_() + ' ' + p.$s('icon-open') :
@@ -213,7 +212,6 @@ export class Listcell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
-		//sync frozen
 		var box = this.getListbox(),
 			frozen = box ? box.frozen : undefined,
 			node = this.$n();

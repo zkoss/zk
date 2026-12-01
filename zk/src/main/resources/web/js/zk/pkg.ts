@@ -12,12 +12,12 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-var _loaded = {'zk': true}, //loaded
+var _loaded = {'zk': true},
 	_xloadings: string[] = [], //loading (exclude loaded)
 	_loadedsemis: string[] = [], //loaded but not inited
 	_afterLoadFronts: CallableFunction[] = [],
 	_afterLoads: CallableFunction[] = [],
-	_afterPkgLoad: Record<string, CallableFunction[]> = {}, //after pkg loaded
+	_afterPkgLoad: Record<string, CallableFunction[]> = {},
 	_pkgdepend: Record<string, string[]> = {},
 	_pkgver: Record<string, string> = {},
 	_pkghosts: Record<string, string[]> = {}/*package host*/,
@@ -27,7 +27,6 @@ var _loaded = {'zk': true}, //loaded
 //We don't use e.onload since Safari doesn't support t
 //See also Bug 1815074
 function markLoading(nm: string): void {
-	//loading
 	_loading[nm] = true;
 
 	_xloadings.push(nm);
@@ -253,7 +252,7 @@ export function setVersion(pkg: string, ver: string): void {
  * @see {@link afterLoad}
  */
 export function depends(a: string, b: string): void {
-	if (a && b) {//a depends on b
+	if (a && b) {
 		if (_loaded[a])
 			zk.load(b);
 		else {
@@ -303,10 +302,10 @@ export function afterLoad(a: string | CallableFunction, b?: CallableFunction, fr
 			if (p && !_loaded[p]) {
 				while (j--) {
 					var p2 = pkgs[j].trim();
-					if (p2 && !_loaded[p2]) { //yes, more
+					if (p2 && !_loaded[p2]) {
 						var a1 = a, b1 = b;
 						b = function () {
-							zk.afterLoad(a1, b1, front); //check again
+							zk.afterLoad(a1, b1, front);
 						};
 						break;
 					}
@@ -318,7 +317,6 @@ export function afterLoad(a: string | CallableFunction, b?: CallableFunction, fr
 			}
 		}
 
-		//all loaded
 		a = b;
 	}
 

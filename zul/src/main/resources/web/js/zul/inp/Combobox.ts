@@ -170,7 +170,7 @@ export class Combobox extends zul.inp.ComboWidget {
 	/** @internal */
 	override fixPopupDimension_(): void {
 		super.fixPopupDimension_();
-		if (this._shallRedoCss) { //fix in case
+		if (this._shallRedoCss) {
 			zk(this.getPopupNode_()).redoCSS(-1);
 			this._shallRedoCss = false;
 		}
@@ -402,7 +402,7 @@ export class Combobox extends zul.inp.ComboWidget {
 			}
 			if (!beg) {
 				evt.stop();
-				return; //ignore it
+				return;
 			}
 
 			//Note: we always assume strict when handling up/dn
@@ -428,8 +428,8 @@ export class Combobox extends zul.inp.ComboWidget {
 
 			if (sel) { //exact match
 				var ofs = zk(inp).getSelectionRange();
-				if (ofs[0] == 0 && ofs[1] == val.length) { //full selected
-					sel = this._next(sel, bUp); //next
+				if (ofs[0] == 0 && ofs[1] == val.length) {
+					sel = this._next(sel, bUp);
 				}
 			} else {
 				sel = this._next(undefined, !bUp);
@@ -555,7 +555,6 @@ export class Combobox extends zul.inp.ComboWidget {
 			return this._hilite2(sel);
 		}
 
-		//autocomplete
 		val = val.toLowerCase();
 		sel = this._sel;
 		if (!sel || sel.parent != this) sel = fchild;

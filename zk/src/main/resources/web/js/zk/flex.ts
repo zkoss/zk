@@ -42,7 +42,6 @@ function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offs
 			return pos;
 		else {
 			zs = $zkc[0].style;
-			// store the old value
 			coldVal = {};
 			poldVal = {};
 			for (let margins = ['marginTop', 'marginBottom', 'marginLeft', 'marginRight'],
@@ -50,7 +49,6 @@ function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offs
 				coldVal[margins[len]] = zs[margins[len]] as string;
 				poldVal[margins[len]] = ps[margins[len]] as string;
 
-				// clean margin
 				zs[margins[len]] = ps[margins[len]] = '0px';
 			}
 
@@ -68,7 +66,6 @@ function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offs
 	pos[0] = offset[0] - pos[0];
 	pos[1] = offset[1] - pos[1];
 
-	// revert the values
 	zk.copy(zs, coldVal!);
 	zk.copy(ps, poldVal!);
 
@@ -116,7 +113,7 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 		contentPos = 'getContentEdgeWidth_';
 	}
 	return function (wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrient, min?: number) {
-		if (wgt[flexsz] === undefined) { //cached?
+		if (wgt[flexsz] === undefined) {
 			let cwgt = wgt.firstChild, //bug #2928109
 				n = wgtn,
 				zkn = zk(n),
@@ -143,7 +140,6 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 						if (!cwgt.ignoreFlexSize_(o)) {
 							let c = cwgt.$n();
 							if (c) { //node might not exist if rod on
-								//Skip absolute or fixed DOM element size
 								const cpos = c.style.position;
 								if (cpos == 'absolute' || cpos == 'fixed')
 									continue;
@@ -175,14 +171,13 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 					}
 				} else {
 					let c = wgtn.firstChild;
-					if (c) { //no child widget, try html element directly
+					if (c) {
 						//feature 3000339: The hflex of the cloumn will calculate by max width
 						let isText = c.nodeType == 3,
 							ignore = wgt.ignoreChildNodeOffset_(o),
 							first = c,
 							refDim: zk.Dimension | undefined;
 						for (; c; c = c.nextSibling) {
-							//Skip absolute or fixed DOM element size
 							isText = c.nodeType == 3; // Bug ZK-2275, we need to update c.nodeType
 							if (!isText) {
 								const cpos = (c as HTMLElement).style.position;
@@ -225,7 +220,7 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 									max = sz;
 							}
 						}
-					} else //no kids at all, use self
+					} else
 						max = (zkn[offsetPos] as (() => number))();
 				}
 				if (vmax)
@@ -318,7 +313,7 @@ function _fixContentSizedFlex(fContainer: HTMLElement, ctl?: zk.ZWatchController
 }
 
 export namespace flex_global {
-	export const zFlex = { //static methods
+	export const zFlex = {
 		/**
 		 * beforeSize for read was created to prevent tremendous forced reflows
 		 * as a result of doing both read and write in beforeSize.
@@ -378,7 +373,7 @@ export namespace flex_global {
 			if (wgt.ignoreFlexSize_('w') && wgt.ignoreFlexSize_('h'))
 				return;
 
-			if (!wgt.parent?.beforeChildrenFlex_(wgt)) { //don't do fixflex if return false
+			if (!wgt.parent?.beforeChildrenFlex_(wgt)) {
 				return;
 			}
 			wgt._flexFixed = true;
@@ -413,20 +408,19 @@ export namespace flex_global {
 			}
 
 			// Bug 3185686, B50-ZK-452
-			if (hasVScroll || meshBodyHasVScroll) //with vertical scrollbar
+			if (hasVScroll || meshBodyHasVScroll)
 				wdh -= scrollbarWidth;
 
 			// B50-3312936.zul
-			if (hasHScroll || meshBodyHasHScroll) //with horizontal scrollbar
+			if (hasHScroll || meshBodyHasHScroll)
 				hgh -= scrollbarWidth;
 
 			for (let zkpOffset: zk.Offset | undefined; c; c = c.nextElementSibling as HTMLElement) {
 				//In ZK, we assume all text node is space (otherwise, it will be span enclosed)
-				if (c.nodeType === 3) { //a text node
+				if (c.nodeType === 3) {
 					pretxt = true;
 					continue;
 				}
-				//Skip absolute or fixed DOM element size
 				const cpos = c.style.position;
 				if (cpos == 'absolute' || cpos == 'fixed')
 					continue;
@@ -447,7 +441,7 @@ export namespace flex_global {
 						&& (cwgt instanceof zul.mesh.HeaderWidget)) {
 						// don't use jq().width() in chrome for performance issue
 						const hdfaker = cwgt.$n('hdfaker');
-						offwdh = hdfaker ? zk.parseInt(hdfaker.style.width) || hdfaker.offsetWidth : 0; //use faker width
+						offwdh = hdfaker ? zk.parseInt(hdfaker.style.width) || hdfaker.offsetWidth : 0;
 					}
 
 					//Bug ZK-1706: should consider all text node size
@@ -460,7 +454,6 @@ export namespace flex_global {
 						if (!cwgt || !cwgt.isExcludedVflex_()) // fixed ZK-1706 sideeffect for B60-ZK-917.zul
 							hgh -= size[1];
 					}
-					//horizontal size
 					if (cwgt && cwgt._nhflex && cwgt.isVisible()) { //Bug ZK-3883: to prevent invisible cwgt
 						if (cwgt !== wgt)
 							cwgt._flexFixed = true; //tell other hflex siblings I have done it.
@@ -478,7 +471,6 @@ export namespace flex_global {
 						wdh -= zkc.marginWidth();
 					}
 
-					//vertical size
 					if (cwgt && cwgt._nvflex && cwgt.isVisible()) { //Bug ZK-3883: to prevent invisible cwgt
 						if (cwgt !== wgt)
 							cwgt._flexFixed = true; //tell other vflex siblings I have done it.
@@ -502,13 +494,12 @@ export namespace flex_global {
 			let setHghForVflexChild = function (vfxs: zk.Widget[], h: number, lsz: number): void {
 					for (let j = vfxs.length - 1; j > 0; --j) {
 						const cwgt = vfxs.shift()!,
-							vsz = cwgt.isExcludedVflex_() ? h : (cwgt._nvflex! * h / vflexsz) | 0; //cast to integer
+							vsz = cwgt.isExcludedVflex_() ? h : (cwgt._nvflex! * h / vflexsz) | 0;
 						cwgt.setFlexSize_({height: vsz});
 						cwgt._vflexsz = vsz;
 						if (!cwgt.isExcludedVflex_())
 							lsz -= vsz;
 					}
-					//last one with vflex
 					if (vfxs.length) {
 						const cwgt = vfxs.shift()!;
 						cwgt.setFlexSize_({height: lsz});
@@ -524,7 +515,7 @@ export namespace flex_global {
 			//3042306: H/Vflex in IE6 can't shrink; others cause scrollbar space
 			//vertical scrollbar might disappear after height was set
 			const newpsz = wgt.getParentSize_(p);
-			if (newpsz.width > psz.width) {//yes, the scrollbar gone!
+			if (newpsz.width > psz.width) {
 				wdh += (newpsz.width - psz.width);
 			} else if (!zkp.hasVScroll() && hasVScroll) { // ZK-3858: Window inside a <center> with autoscroll true doesn't resize itself correctly
 				wdh += scrollbarWidth;
@@ -537,13 +528,12 @@ export namespace flex_global {
 				hflexWgt = hflexs.shift();
 				if (!hflexWgt) break;
 				const cwgt = hflexWgt as zk.Widget, //{n: node, f: hflex}
-					hsz = cwgt.isExcludedHflex_() ? wdh : (cwgt._nhflex! * wdh / hflexsz) | 0; //cast to integer
+					hsz = cwgt.isExcludedHflex_() ? wdh : (cwgt._nhflex! * wdh / hflexsz) | 0;
 				cwgt.setFlexSize_({width: hsz});
 				cwgt._hflexsz = hsz;
 				if (!cwgt.isExcludedHflex_())
 					lastsz -= hsz;
 			}
-			//last one with hflex
 			hflexWgt = hflexs.shift();
 			if (hflexWgt) {
 				const cwgt = hflexWgt as zk.Widget;
@@ -554,7 +544,7 @@ export namespace flex_global {
 			// ZK-3411: height need to be reset if the horizontal scrollbar disappeared
 			const fixForParentHeight = newpsz.height > psz.height,
 				fixForParentHScroll = !zkp.hasHScroll() && hasHScroll;
-			if (fixForParentHeight || fixForParentHScroll) {   //horizontal scrollbar disappeared
+			if (fixForParentHeight || fixForParentHScroll) {
 				if (fixForParentHeight) {
 					hgh += (newpsz.height - psz.height);
 				} else if (fixForParentHScroll) { // ZK-3858: Window inside a <center> with autoscroll true doesn't resize itself correctly
@@ -564,7 +554,6 @@ export namespace flex_global {
 				setHghForVflexChild(vflexsRe, hgh, lastsz);
 			}
 
-			//notify parent widget that all of its children with hflex/vflex is done.
 			wgt.parent.afterChildrenFlex_(wgt);
 			wgt._flexFixed = false;
 		},
@@ -597,7 +586,7 @@ export namespace flex_global {
 
 			if ((cssFlexAppliedInfo && cssFlexAppliedInfo.flexApplied)) { //other vflex/hflex sibling has done it!
 				minFlexInfoList = cssFlexAppliedInfo.minFlexInfoList;
-				if (minFlexInfoList) { //still need to call fixMinFlex
+				if (minFlexInfoList) {
 					for (let i = 0, l = minFlexInfoList.length; i < l; i++) {
 						const info = minFlexInfoList[i];
 						zFlex.fixMinFlex(info.wgt, info.wgtn, info.orient);
@@ -645,10 +634,10 @@ export namespace flex_global {
 					isAllMin = false;
 					jqFcc.addClass(flexItemClass);
 					if (flex != 1 || fcc.style.flexGrow)
-						fcc.style.flexGrow = flex as unknown as string; //update flex
+						fcc.style.flexGrow = flex as unknown as string;
 					if (fcc != c && !c.style[dim]) {
 						let cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
-							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%'; //handle margin issue
+							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%';
 						c.style[dim] = cDimValue;
 					} else
 
@@ -663,11 +652,11 @@ export namespace flex_global {
 				flex = flexs[isRow ? 0 : 1];
 				dim = isRow ? 'height' : 'width';
 				if (flex && flex > 0) {
-					const marginSize = isRow ? zk(jqFcc).marginHeight() : zk(jqFcc).marginWidth(); //handle margin issue
+					const marginSize = isRow ? zk(jqFcc).marginHeight() : zk(jqFcc).marginWidth();
 					fcc.style[dim] = marginSize > 0 ? 'calc(100% - ' + jq.px0(marginSize) + ')' : '100%';
 					if (fcc != c) {
 						let cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
-							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%'; //handle margin issue
+							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%';
 						c.style[dim] = cDimValue;
 					} else
 						sz[dim] = 'auto';
@@ -795,7 +784,7 @@ export namespace flex_global {
 				cwgt = cwgt.nextSibling;
 			}
 
-			if (flexD == null) {//should alter flex-direction
+			if (flexD == null) {
 				isRow = !toColumn;
 				return {
 					isFlexRow: isRow,

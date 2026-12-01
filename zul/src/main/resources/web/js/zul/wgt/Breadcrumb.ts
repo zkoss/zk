@@ -160,7 +160,7 @@ export class Breadcrumb extends zul.Widget {
 		else if (key === 'End') nextIdx = focusable.length - 1;
 		else if (key === 'ArrowRight')
 			nextIdx = currentIdx < 0 ? 0 : Math.min(focusable.length - 1, currentIdx + 1);
-		else // ArrowLeft
+		else
 			nextIdx = currentIdx < 0 ? focusable.length - 1 : Math.max(0, currentIdx - 1);
 		(focusable[nextIdx] as HTMLElement).focus();
 		evt.stop();

@@ -184,10 +184,10 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		// Autodisable should not re-enable when setDisabled(true) is called during onClick
 		if (opts?.adbs)
 			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;	// Start autodisabling
+			this._adbs = true;
 		else if (!opts || opts.adbs === undefined)
 			// called somewhere else (including server-side)
-			this._adbs = false;	// Stop autodisabling
+			this._adbs = false;
 		if (!value) {
 			if (this._adbs) {
 				// autodisable is still active, allow enabling
@@ -472,7 +472,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 }
 
-//handle autodisabled buttons
 @zk.WrapClass('zul.wgt.ADBS')
 export class ADBS extends zk.Object {
 	/** @internal */
@@ -491,9 +490,6 @@ export class ADBS extends zk.Object {
 		zWatch.unlisten({onResponse: this});
 	}
 
-	/* Disable Targets and re-enable after response
-	 * @param zk.Widget wgt
-	 */
 	static autodisable(wgt: zul.LabelImageWidgetWithAutodisable): void {
 		var ads: string[] | string | undefined = wgt._autodisable,
 			aded: zul.LabelImageWidgetWithAutodisable[] | undefined,

@@ -36,7 +36,6 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	 * The width can't be specified in this component.
 	 */
 	override setWidth(width?: string): this {
-		// This function simply does nothing.
 		return this;
 	}
 
@@ -167,7 +166,6 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
-		//sync frozen
 		var tree = this.getTree(),
 			frozen = tree ? tree.frozen : undefined,
 			tbody = tree && tree.treechildren ? tree.treechildren.$n() : undefined;

@@ -372,7 +372,7 @@ export class Tabbox extends zul.Widget {
 
 	/** @internal */
 	_doClick(evt: zk.Event, direction: string): void {
-		if (!this.tabs || !this.tabs.nChildren) return; // nothing to do
+		if (!this.tabs || !this.tabs.nChildren) return;
 
 		var cave = this.tabs.$n_('cave'),
 			allTab = jq(cave).children(),
@@ -398,7 +398,6 @@ export class Tabbox extends zul.Widget {
 		case 'left':
 			for (var i = 0, count = allTab.length; i < count; i++) {
 				if (allTab[i].offsetLeft >= scrollLength) {
-					//if no Sibling tab no scroll
 					var tabli = jq(allTab[i]).prev('li')[0];
 					if (!tabli) return;
 					move = scrollLength - tabli.offsetLeft;
@@ -459,7 +458,7 @@ export class Tabbox extends zul.Widget {
 				this.syncSize();
 		} else if (this._toolbarWidth) { // accordion mold not support toolbar
 			var toolbarWidth = jq(this.getToolbar()!.$n_()).width();
-			if (toolbarWidth != this._toolbarWidth) { // toolbar width changed
+			if (toolbarWidth != this._toolbarWidth) {
 				this._toolbarWidth = toolbarWidth;
 				this.getTabs()!.onSize();
 			}

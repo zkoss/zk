@@ -38,11 +38,10 @@ export interface Checkbox {
 @zk.WrapClass('zul.wgt.Checkbox')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidgetWithDisable {
-	//_tabindex: 0,
 	/** @internal */
 	_checked = false;
 	/** @internal */
-	_disabled?: boolean = false; // disabled by default
+	_disabled?: boolean = false;
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
@@ -69,10 +68,10 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 
 		if (opts?.adbs)
 			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;	// Start autodisabling
+			this._adbs = true;
 		else if (!opts || opts.adbs === undefined)
 			// called somewhere else (including server-side)
-			this._adbs = false;	// Stop autodisabling
+			this._adbs = false;
 		if (!disabled) {
 			if (this._adbs) {
 				// autodisable is still active, allow enabling
@@ -406,7 +405,7 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 			} else {
 				const real = this.$n_<HTMLInputElement>('real'),
 					checked = real.checked;
-				if (checked != this._checked) { //changed
+				if (checked != this._checked) {
 					this.setChecked(checked); //so Radio has a chance to override it
 					this.setIndeterminate(false);
 					this.fireOnCheck_(checked);

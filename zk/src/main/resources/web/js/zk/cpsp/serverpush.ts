@@ -23,7 +23,7 @@ export class SPush extends zk.Object {
 		this.factor = factor > 0 ? factor : 5;
 
 		var freq = this.min / 4;
-		if (freq < 500) freq = 500; //no less than 500
+		if (freq < 500) freq = 500;
 
 		this.intv = setInterval(this.proxy(this._do), freq);
 	}

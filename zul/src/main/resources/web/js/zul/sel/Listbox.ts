@@ -277,7 +277,6 @@ export class Listbox extends zul.sel.SelectWidget {
 				if ($class.shallSyncSelInView) $class.shallSyncSelInView[this.uuid] = false;
 				if (isSetSelectedItemIndexCalled) this._listbox$shallSyncSelInView = false;
 			}
-			// do only once
 			this._shallScrollIntoView = false;
 		}
 	}
@@ -578,7 +577,6 @@ export class Listbox extends zul.sel.SelectWidget {
 			if (this.$n('rows')) {
 				this.replaceCavedChildren_('rows', ws);
 			} else {
-				//remove all listitems
 				var fc: zul.sel.Listitem | undefined;
 				for (var item = this.firstItem; item;) {
 					// B60-ZK-1230: Only removes the first list item
@@ -589,7 +587,6 @@ export class Listbox extends zul.sel.SelectWidget {
 					item = n;
 				}
 
-				//add new items
 				for (var j = 0, len = ws.length; j < len; ++j)
 					this.insertBefore(ws[j], fc, true); //no dom
 			}

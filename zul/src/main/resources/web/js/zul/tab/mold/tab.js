@@ -25,7 +25,7 @@ function tab$mold$(out) {
 		panel = isAccordion ? this.getLinkedPanel() : undefined,
 		n = panel ? panel.$n() : undefined;
 
-	if (isAccordion) { //Accordion
+	if (isAccordion) {
 		var c = n ? n.firstChild : undefined;
 		// Bug ZK-419
 		// no linked panel

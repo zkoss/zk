@@ -12,7 +12,6 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-// fix for the empty message shows up or not.
 function _fixForEmpty(wgt: zul.grid.Grid): void {
 	if (wgt.desktop) {
 		var empty = wgt.$n_<HTMLTableCellElement>('empty'),
@@ -192,7 +191,7 @@ export class Grid extends zul.mesh.MeshWidget {
 		if (!ignoreDom)
 			this.rerender();
 		if (!_noSync) //bug#3301498: we have to sync even if child is rows
-			this._syncSize();  //sync-size required
+			this._syncSize();
 		this._syncFrozenForMobile(); // ZK-5847
 	}
 
@@ -224,7 +223,7 @@ export class Grid extends zul.mesh.MeshWidget {
 			this.frozen = undefined;
 			this.destroyBar_();
 		}
-		if (!isRows && !this.childReplacing_) //not called by onChildReplaced_
+		if (!isRows && !this.childReplacing_)
 			this._syncSize();
 	}
 
@@ -294,7 +293,7 @@ export class Grid extends zul.mesh.MeshWidget {
 	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
-		if (this.childReplacing_) //called by onChildReplaced_
+		if (this.childReplacing_)
 			this._fixOnAdd(child, true); //_syncSize required
 		//else handled by insertBefore/appendChild
 	}

@@ -126,14 +126,12 @@ export class Column extends zul.mesh.SortWidget {
 				return v;
 			});
 
-			// clear all
 			for (;body.firstChild;)
 				body.removeChild(body.firstChild);
 
 			for (var previous: Data | undefined, index = this.getChildIndex(), i = 0, k = d.length; i < k; i++) {
 				const row = d[i];
 				if (!previous || fn(previous.wgt, row.wgt, isNumber) != 0) {
-					//new group
 					let group: zkex.grid.Group,
 						cell = row.wgt.parent!.getChildAt(index);
 					if (cell && cell instanceof zul.wgt.Label) {

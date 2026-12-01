@@ -1,5 +1,5 @@
 export default {};
-import './dom'; // side-effect-only import
+import './dom';
 export * from './Widget'; // jsdoc="true"
 export * from './LabelImageWidget'; // jsdoc="true"
 export * from './ContainerWidget'; // jsdoc="true"

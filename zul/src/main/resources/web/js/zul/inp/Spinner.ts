@@ -246,7 +246,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 			result;
 
 		if (value && (value as zul.inp.CoerceFromStringResult).error)
-			return; //nothing to do if error happens
+			return;
 
 		if (this._noPreviousValue && (this._min! > 0 || this._max! < 0)) {
 			result = value;
@@ -255,7 +255,6 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 			result = is_add ? ((value as number) + this._step) : ((value as number) - this._step);
 		}
 
-		// control overflow
 		if (result > Math.pow(2, 31) - 1)
 			result = Math.pow(2, 31) - 1;
 		else if (result < -Math.pow(2, 31))

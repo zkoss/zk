@@ -30,7 +30,7 @@ declare namespace SplitterDraggable {
 
 function _setOpen(wgt: Splitter, open: boolean, opts?: {sendOnOpen?: boolean}): void {
 	var colps = wgt.getCollapse();
-	if (!colps || 'none' == colps) return; //nothing to do
+	if (!colps || 'none' == colps) return;
 
 	var nd = wgt.$n_('chdex'),
 		vert = wgt.isVertical(),
@@ -345,7 +345,7 @@ export class Splitter extends zul.Widget {
 	static onclick(evt: JQuery.Event): void {
 		var wgt = zk.Widget.$<Splitter>(evt)!,
 			colps = wgt.getCollapse();
-		if (!colps || 'none' == colps) return; //nothing to do
+		if (!colps || 'none' == colps) return;
 		wgt.setOpen(!wgt._open);
 	}
 
@@ -410,7 +410,7 @@ export class Splitter extends zul.Widget {
 			bfcolps = !bfcolps;
 		}
 
-		if (!diff) return; //nothing to do
+		if (!diff) return;
 
 
 		//B70-ZK-2514: assign fd to each block separately and count on clientFd in the end
@@ -494,9 +494,9 @@ export class Splitter extends zul.Widget {
 		var nextClientFd = runNext['client' + upperFd] as number,
 			prevClientFd = totalFd - nextClientFd;
 		if (nextClientFd != s)
-			runNext.style[fd] = nextClientFd + 'px'; //count on clientFd
+			runNext.style[fd] = nextClientFd + 'px';
 		if (prevClientFd != minusS)
-			runPrev.style[fd] = prevClientFd + 'px'; //count on clientFd
+			runPrev.style[fd] = prevClientFd + 'px';
 	}
 
 	/** @internal */

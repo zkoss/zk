@@ -46,7 +46,7 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		hdws: string[] = [],
 		hdcavews: string[] = [];
 
-	if (wgt.eheadtbl && headn) {//clear and backup headers widths
+	if (wgt.eheadtbl && headn) {
 		eheadtblw = wgt.getInnerWidth() || '';
 		wgt.eheadtbl.width = '';
 		wgt.eheadtbl.style.width = '';
@@ -72,7 +72,7 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 	}
 	if (headn)
 		headn.style.width = '';
-	if (wgt.efoottbl) {//clear and backup footers widths
+	if (wgt.efoottbl) {
 		efoottblw = eheadtblw || wgt.efoottbl.width;
 		wgt.efoottbl.width = '';
 		wgt.efoottbl.style.width = '';
@@ -86,14 +86,14 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 				ftcells = ftrows ? ftrows.rows[0].cells : undefined;
 			for (var i = 0; footcol; footcol = footcol.nextSibling) {
 				if (ftcells?.[i])
-					ftcells[i].style.width = ''; // reset it
+					ftcells[i].style.width = '';
 
 				ftfakerws[i++] = (footcol as HTMLElement).style.width;
 				(footcol as HTMLElement).style.width = '';
 			}
 		}
 	}
-	if (wgt.ebodytbl) {//clear and backup body faker widths
+	if (wgt.ebodytbl) {
 		ebodytblw = eheadtblw || wgt.ebodytbl.width;
 		wgt.ebodytbl.width = '';
 		wgt.ebodytbl.style.width = '';
@@ -110,7 +110,6 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		}
 	}
 
-	//calculate widths
 	var wds: number[] = [],
 		width = 0,
 		len = head ? head.nChildren : 0,
@@ -166,7 +165,7 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 			width = emptyWidth;
 	}
 
-	if (wgt.eheadtbl && headn) {//restore headers widths
+	if (wgt.eheadtbl && headn) {
 		if (!eheadtblw!.includes('%')) { // once sized and consider faker bar
 			var $hdfakerbar = jq(wgt.head!.$n_('hdfaker')).find('[id*=hdfaker-bar]'),
 				hdfakerbar = $hdfakerbar[0];
@@ -191,7 +190,7 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 			headcell = headcell!.nextSibling;
 		}
 	}
-	if (wgt.efoottbl) {//restore footers widths
+	if (wgt.efoottbl) {
 		wgt.efoottbl.width = efoottblw ?? '';
 		wgt.efoottbl.style.tableLayout = efoottblfix ?? '';
 		if (zk.chrome)
@@ -202,7 +201,7 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 				(footcol as HTMLElement).style.width = ftfakerws[i++];
 		}
 	}
-	if (wgt.ebodytbl) {//restore body fakers widths
+	if (wgt.ebodytbl) {
 		wgt.ebodytbl.width = ebodytblw ?? '';
 		wgt.ebodytbl.style.tableLayout = ebodytblfix ?? '';
 		if (zk.chrome)
@@ -232,12 +231,11 @@ function _fixBodyMinWd(wgt: MeshWidget, fixMesh?: boolean): void {
 		if (fixMesh && meshmin)
 			wgt.setFlexSize_({ width: wd }, true);
 		if (!(tr.firstChild) || !(tr = tr.firstChild.firstChild))
-			return; // no first tr
+			return;
 		// eslint-disable-next-line zk/noNull
 		for (var c: ChildNode | null = tr.firstChild, i = 0; c && (i < wlen); c = c.nextSibling)
 			(c as HTMLElement).style.width = jq.px(wds[i++]);
 		if (sbc && !meshmin) {
-			// add flex <td> if absent
 			var bdfx = tr.lastChild,
 				bdfxid = wgt.uuid + '-bdflex';
 			if (!bdfx || (bdfx as HTMLElement).id != bdfxid) {
@@ -252,7 +250,7 @@ function _fixPageSize(wgt: MeshWidget, rows: HTMLCollectionOf<HTMLTableRowElemen
 	if (!ebody)
 		return false; //not ready yet
 	var max = ebody.offsetHeight;
-	if (zk(ebody).hasHScroll()) //with horizontal scrollbar
+	if (zk(ebody).hasHScroll())
 		max -= jq.scrollbarWidth();
 	if (max == wgt._prehgh) return false; //same height, avoid fixing page size
 	wgt._prehgh = max;
@@ -272,7 +270,7 @@ function _fixPageSize(wgt: MeshWidget, rows: HTMLCollectionOf<HTMLTableRowElemen
 		}
 		hgh = top;
 	}
-	if (row) { //there is row
+	if (row) {
 		var pgib = wgt.$n('pgib'),
 			pgibHgh = 0;
 		if (pgib)
@@ -289,7 +287,6 @@ function _fixPageSize(wgt: MeshWidget, rows: HTMLCollectionOf<HTMLTableRowElemen
 			else
 				j = j2;
 		}
-		//enforce pageSize change
 		if (j == 0) j = 1; //at least one per page
 		if (j != wgt.getPageSize()) {
 			wgt.fire('onPageSize', { size: j });
@@ -1003,7 +1000,7 @@ export abstract class MeshWidget extends zul.Widget {
 		this._bindDomNode();
 		if (this.frozen)
 			this._cssflex = false; //force to use old flex
-		if (this._cssflex && this.isChildrenFlex()) {//css flex
+		if (this._cssflex && this.isChildrenFlex()) {
 			this.ehdfaker!.style.display = 'none';
 		} else if (this._hflex != 'min')
 			this._fixHeaders();
@@ -1087,7 +1084,6 @@ export abstract class MeshWidget extends zul.Widget {
 	/** @internal */
 	_clearTableWidth(): void {
 		if (this.desktop) {
-			// clear table width
 			var hdtbl = this.eheadtbl,
 				bdtbl = this.ebodytbl,
 				fttbl = this.efoottbl;
@@ -1438,7 +1434,7 @@ export abstract class MeshWidget extends zul.Widget {
 				&& n._lastsz.width == n.offsetWidth
 				&& this._lastDevicePixelRatio == devicePixelRatio) {
 				this.fireOnRender(155); // force to render while using live grouping
-				return; // unchanged
+				return;
 			}
 			this._lastDevicePixelRatio = devicePixelRatio;
 			this._calcSize();// Bug #1813722
@@ -1511,7 +1507,6 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
-	/* set the height. */
 	/** @internal */
 	_setHgh(hgh?: string): void {
 		var n = this.$n_(),
@@ -1560,7 +1555,6 @@ export abstract class MeshWidget extends zul.Widget {
 				_cpCellWd(this);
 		}
 
-		//check if need to span width
 		this._adjSpanWd();
 		// no header case
 		_fixBodyMinWd(this, true);
@@ -1651,7 +1645,6 @@ export abstract class MeshWidget extends zul.Widget {
 			this.$n_().style.height = jq.px0(hgh);
 		}
 		if (isCSSFlex) {
-			//update
 			head!.afterChildrenFlex_();
 			return;
 		}
@@ -1815,7 +1808,7 @@ export abstract class MeshWidget extends zul.Widget {
 			for (var hds = this.heads, j = 0, len = hds.length; j < len; ++j)
 				if (hds[j] == nsib) {
 					hds.splice(j, 0, child);
-					return; //done
+					return;
 				}
 		this.heads.push(child);
 	}
@@ -2178,7 +2171,6 @@ export abstract class MeshWidget extends zul.Widget {
 				bar.scrollTo(0, 0);
 			else
 				bar.scrollTo(currentLeft, currentTop);
-			//sync frozen
 			var frozen = this.frozen,
 				start: number;
 			if (frozen && (start = frozen._start) != 0) {
@@ -2209,7 +2201,6 @@ export abstract class MeshWidget extends zul.Widget {
 				var sz = 0;
 				l_out:
 				for (var h, j = 0, rl = rows.length; j < rl; ++sz, ++j) {
-					//next visible row
 					var r: HTMLTableRowElement;
 					for (; ; ++j) {//no need to check length again
 						if (j >= rl) break l_out;
@@ -2230,7 +2221,7 @@ export abstract class MeshWidget extends zul.Widget {
 				//bug# 3036398: frozen scrollbar disappear when listbox with vflex="1"
 				hgh -= (this.efrozen && this._nativebar ? this.efrozen.offsetHeight : 0);
 				this.ebody!.style.height = `${Math.max(hgh, 0)}px`;
-				return; //done
+				return;
 			}
 		}
 
@@ -2390,7 +2381,6 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
-	//css flex
 	isChildrenFlex(): boolean {
 		if (this.head && this.ehead) {
 			for (var i = this.heads.length; i-- > 0;) {

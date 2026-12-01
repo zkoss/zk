@@ -87,7 +87,7 @@ export let bmk = {
 	onURLChange(): void { //called by mount.js
 		try {
 			const ifr = window.frameElement as HTMLIFrameElement;
-			if (!parent || parent == window || !ifr) //not iframe
+			if (!parent || parent == window || !ifr)
 				return;
 
 			let l0 = parent.location, l1 = location,

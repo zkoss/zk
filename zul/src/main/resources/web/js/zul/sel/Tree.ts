@@ -90,7 +90,6 @@ export class Tree extends zul.sel.SelectWidget {
 				scrollPosition = undefined;
 			}
 
-			//sync frozen
 			var frozen = this.frozen,
 				start: number;
 			if (frozen && (start = frozen._start) != 0) {
@@ -181,14 +180,14 @@ export class Tree extends zul.sel.SelectWidget {
 			this.destroyBar_();
 		}
 
-		if (!this.childReplacing_) //NOT called by onChildReplaced_
+		if (!this.childReplacing_)
 			this._syncSize();
 	}
 
 	/** @internal */
 	override onChildAdded_(child: zul.mesh.HeadWidget): void {
 		super.onChildAdded_(child);
-		if (this.childReplacing_) //called by onChildReplaced_
+		if (this.childReplacing_)
 			this._fixOnAdd(child, true);
 		//else handled by insertBefore/appendChild
 	}
@@ -248,7 +247,7 @@ export class Tree extends zul.sel.SelectWidget {
 				if (this._sel == item) {
 					if (!this._multiple) {
 						this._sel = undefined;
-						return; //done
+						return;
 					}
 					fixSel = true;
 				}
@@ -417,13 +416,13 @@ export class Tree extends zul.sel.SelectWidget {
 	/** @internal */
 	override _addItemToSelection(item: zul.sel.ItemWidget): void {
 		super._addItemToSelection(item);
-		this._sel = this._selItems[0]; // resync
+		this._sel = this._selItems[0];
 	} // Bug ZK-2295
 
 	/** @internal */
 	override _removeItemFromSelection(item: zul.sel.ItemWidget): void {
 		super._removeItemFromSelection(item);
-		this._sel = this._selItems[0]; // resync
+		this._sel = this._selItems[0];
 	} // @Override F70-ZK-2433
 
 	/** @internal */

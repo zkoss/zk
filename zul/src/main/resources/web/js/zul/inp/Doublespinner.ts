@@ -149,7 +149,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 			var len = raw.length,
 				vallen = valstr.length;
 
-			//pre zeros
 			if (valind >= 0 && valind < rawind) {
 				vallen -= valind;
 				len -= rawind;
@@ -157,7 +156,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 					valstr = '0' + valstr;
 			}
 
-			//post zeros
 			if (vallen < len) {
 				for (var zerolen = len - vallen; zerolen-- > 0;)
 					valstr += '0';
@@ -183,7 +181,7 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 			DECIMAL = this._localizedSymbols ? this._localizedSymbols.DECIMAL : zk.DECIMAL;
 
 		// ZK-2084: fix display for different step
-		if (typeof value === 'number' && value % 1 == 0) { // is integer
+		if (typeof value === 'number' && value % 1 == 0) {
 			var precision = 1,
 				decimal: string;
 			if (this._step && (decimal = (this._step + '').split('.')[1])) {
@@ -329,12 +327,11 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 			value = this.coerceFromString_(inp.value);
 
 		if (value && (value as zul.inp.CoerceFromStringResult).error)
-			return; //nothing to do if error happens
+			return;
 
 		var	shiftLen = Math.max(_digitsAfterDecimal(value), this._fixedDigits!),
 			result = _shiftedSum(value as number, this._step, shiftLen, asc); // B50-3301517
 
-		// control overflow
 		if (result > Math.pow(2, 63) - 1)	result = Math.pow(2, 63) - 1;
 		else if (result < -Math.pow(2, 63)) result = -Math.pow(2, 63);
 

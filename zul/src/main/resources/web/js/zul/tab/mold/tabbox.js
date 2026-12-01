@@ -25,7 +25,7 @@ function tabbox$mold$(out) {
 			return '<i class="z-icon-chevron-' + /*safe*/ fontIconCls + '"></i>';
 		};
 	out.push('<div ', this.domAttrs_(), '>');
-	if (this.isHorizontal()) { // horizontal
+	if (this.isHorizontal()) {
 		if (this.isBottom()) {
 			if (tabpanels)
 				tabpanels.redraw(out);

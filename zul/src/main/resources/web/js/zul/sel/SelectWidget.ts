@@ -35,7 +35,7 @@ function _afterChildKey(evt: zk.Event<zk.EventKeyData>): boolean {
 	}
 	return true;
 }
-function _updHeaderCM(box: SelectWidget): void { //update header's checkmark
+function _updHeaderCM(box: SelectWidget): void {
 	if (box.$$selectAll != undefined)
 		return; // update by server's state
 
@@ -318,7 +318,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			j = k + 1;
 		}
 
-		// reset $$selectAll
 		this.$$selectAll = undefined;
 
 		for (var it = this.getBodyWidgetIterator(), w: zul.sel.ItemWidget | undefined; (w = it.next());)
@@ -660,7 +659,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 
 			if (typeof (bSel = this.nonselectableTags) == 'string') {
 				if (!bSel)
-					return false; //not ignore
+					return false;
 				if (bSel == '*')
 					return true;
 
@@ -698,7 +697,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 				&& !(alwaysSelect = alwaysSelect < 0)))))
 			return;
 
-		var skipFocus = _focusable(evt); //skip focus if evt is on a focusable element
+		var skipFocus = _focusable(evt);
 		if (this._checkmark
 			&& !evt.data!.shiftKey && !(evt.data!.ctrlKey || evt.data!.metaKey)
 			&& (!this._cdo || cmClicked)) {
@@ -741,7 +740,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
-	/* Handles keydown sent to the body. */
 	/** @internal */
 	override doKeyDown_(evt: zk.Event<zk.EventKeyData>): void {
 		if (!this._shallIgnore(evt)) {
@@ -772,13 +770,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			}
 		}
 
-		// disable item's content selection excluding input box and textarea
 		if (!jq.nodeName(evt.domTarget, 'input', 'textarea')) {
 			this._disableSelection_ = true;
 			zk(this.$n()).disableSelection();
 		}
 		// Feature #1978624
-		if (evt.target == this) //try to give to the focus item
+		if (evt.target == this)
 			evt.target = this._focusItem ?? this.getSelectedItem() ?? this;
 		super.doKeyDown_(evt);
 	}
@@ -802,7 +799,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			data = evt.data!,
 			shift = data.shiftKey, ctrl = (data.ctrlKey || data.metaKey);
 		if (shift && !this._multiple)
-			shift = false; //OK to
+			shift = false;
 
 		// F85-ZK-3507
 		if (this._startRow && !shift && this._multiple)
@@ -1023,7 +1020,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	/** @internal */
 	_select(row: zul.sel.ItemWidget | undefined, evt: zk.Event<zk.EventMetaData>, skipFocus?: boolean): void {
 		if (this._selectOne(row, skipFocus)) {
-			//notify server
 			this.fireOnSelect(row, evt);
 		}
 	}
@@ -1036,7 +1032,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		if (row.isSelected()) {
 			if (!skipFocus)
 				this._focus0(row);
-			return; //nothing changed
+			return;
 		}
 
 		var focusfound = false, rowfound = false,
@@ -1123,13 +1119,13 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			var changed = this._unsetSelectAllExcept(row);
 			if (!changed && row && selItem == row) {
 				if (!skipFocus) this._setFocus(row, true);
-				return false; //not changed
+				return false;
 			}
 		} else {
 			if (selItem) {
 				if (selItem == row) {
 					if (!skipFocus) this._setFocus(row, true);
-					return false; //not changed
+					return false;
 				}
 				this._changeSelect(selItem, false);
 				if (row)
@@ -1160,7 +1156,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		this._changeSelect(row, toSel);
 		if (!skipFocus) this._focus0(row);
 
-		//notify server
 		this.fireOnSelect(row, evt);
 	}
 
@@ -1213,7 +1208,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			{ rtags: { selectAll: checkSelectAll }, toServer: !!this._model });
 	}
 
-	/* Changes the specified row as focused. */
 	/** @internal */
 	_focus0(row: zul.sel.ItemWidget): void {
 		if (this.canActivate({ checkOnly: true })) {
@@ -1272,8 +1266,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return changed;
 	}
 
-	/* Cleans focus except the specified one.
-	 */
 	/** @internal */
 	_unsetFocusExcept(row: zul.sel.ItemWidget): void {
 		if (this._focusItem && this._focusItem != row) {
@@ -1283,7 +1275,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/** @internal */
-	_updHeaderCM(): void { //update header's checkmark
+	_updHeaderCM(): void {
 		if (this._headercm && this._multiple) {
 			this._nUpdHeaderCM = 1 + Math.max(0, this._nUpdHeaderCM || 0); // in case `_nUpdHeaderCM` is undefined or NaN
 			setTimeout(() => _updHeaderCM(this), 100); //do it in batch

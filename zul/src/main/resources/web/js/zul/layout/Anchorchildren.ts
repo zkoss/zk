@@ -67,7 +67,6 @@ export class Anchorchildren extends zul.Widget {
 	}
 
 	override onSize(): void {
-		//calculate the height and width in pixel based on _anchor
 		var n = this.$n_(),
 			parentn = this.parent!.$n_(),
 			parentwidth = jq(parentn).width()!,

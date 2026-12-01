@@ -43,8 +43,8 @@ function _tt_beforeBegin(ref: zul.Widget): boolean {
 	}
 
 	var overTip = _tt_tip && zUtl.isAncestor(_tt_tip, ref);
-	if (overTip) _tt_clearClosing_(); //not close tip if over tip
-	return !overTip;//disable tip in tip
+	if (overTip) _tt_clearClosing_();
+	return !overTip;
 }
 function _tt_begin(tip: zul.wgt.Popup, ref: zul.Widget, params: PopupParams, event: zk.Event): void {
 	if (_tt_tip != tip || _tt_ref != ref) {
@@ -58,7 +58,7 @@ function _tt_begin(tip: zul.wgt.Popup, ref: zul.Widget, params: PopupParams, eve
 }
 function _tt_end(ref: zul.Widget): void {
 	if (_tt_ref == ref || (_tt_tip as unknown as zul.Widget) == ref) {
-		_tt_clearClosing_(); //just in case
+		_tt_clearClosing_();
 		_tt_tmClosing = setTimeout(_tt_close_, 100);
 		//don't cloes immediate since user might move from ref to toolip
 	} else
@@ -87,7 +87,7 @@ function _tt_open_(event: zk.Event): undefined {
 
 		var n = _tt_ref.$n();
 		// B65-ZK-1934: If reference's dom is null or not visible, then just return.
-		if (!n || !zk(n).isRealVisible()) //gone
+		if (!n || !zk(n).isRealVisible())
 			return _tt_tip = _tt_ref = undefined;
 
 		// `params.x/y` should be `number` throughout except being initialized by Java.
@@ -109,7 +109,7 @@ function _tt_close_(): void {
 	_tt_clearClosing_();
 
 	var tip = _tt_tip;
-	if (tip?.desktop) { //check still attached to desktop
+	if (tip?.desktop) {
 		// Bug ZK-1222, ZK-1594
 		// If the tooltip (popup) and mouse pointer overlapped, a TooltipOut event
 		// will be triggered again that closes the tooltip immediately, then another
@@ -494,7 +494,7 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		var parsed: ParsedCtlKeys = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
 			which = 0;
 		for (var j = 0, len = ctrlKeys.length; j < len; ++j) {
-			var cc = ctrlKeys.charAt(j); //ext
+			var cc = ctrlKeys.charAt(j);
 			switch (cc) {
 				case '^': //ctrl
 				case '@': //alt
@@ -666,7 +666,7 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 							ctx!.open(params.ref || self, xy, zul.Widget._getPopupPosition(params), {focusFirst: true, sendOnOpen: true, type: params.type, which: 3}); //Bug #2870620
 					}, 0);
 				}
-				evt.stop({dom: true}); //prevent default context menu to appear
+				evt.stop({dom: true});
 			}
 		}
 		super.doRightClick_(evt);
@@ -778,7 +778,7 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 				if (commandKey)
 					which |= 8;
 				if (parsed[which][keyCode])
-					break; //found
+					break;
 			}
 		}
 
@@ -801,7 +801,7 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		if (jq.nodeName(evt.domTarget, 'select'))
 			evt.stop({dom: true, revoke: true}); //Bug 1756559: don't stop DOM since it affects IE and Opera's SELECT's closing dropdown
 
-		return true; //handled
+		return true;
 	}
 
 	/**

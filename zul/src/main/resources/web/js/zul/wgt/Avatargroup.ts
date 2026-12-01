@@ -152,7 +152,6 @@ export class Avatargroup extends zul.Widget {
 		var groupNode = this.$n();
 		if (!groupNode) return;
 
-		// Always clean up previous overflow state first
 		this._removeOverflow();
 
 		var max = this._maxItems;
@@ -178,7 +177,6 @@ export class Avatargroup extends zul.Widget {
 		}
 
 		if (hidden > 0) {
-			// Inherit size/shape from group; fall back to medium/circle
 			var ov = document.createElement('span'),
 				sizeClass = 'z-avatar-' + (this._size || 'medium'),
 				shapeClass = 'z-avatar-' + (this._shape || 'circle');

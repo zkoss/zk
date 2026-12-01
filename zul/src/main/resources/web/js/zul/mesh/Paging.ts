@@ -19,7 +19,6 @@ function _rerenderIfBothPaging(wgt: Paging): true | undefined {
 	}
 }
 
-//Returns whether the string is integer or not
 function _isUnsignedInteger(s: string | number): boolean {
 	return s.toString().search(/^[0-9]+$/) == 0;
 }
@@ -372,7 +371,6 @@ export class Paging extends zul.Widget {
 							if (this.desktop) {
 								const n = this.parent?.$n();
 
-								// reset and recalculate
 								if (n?._lastsz) {
 									n._lastsz = undefined;
 									this.parent!.onSize();
@@ -437,7 +435,7 @@ export class Paging extends zul.Widget {
 		}
 		out.push('<ul>');
 		if (acp > 0) {
-			if (begin > 0) //show first
+			if (begin > 0)
 				this.appendAnchor(out, msgzul.FIRST, 0);
 			this.appendAnchor(out, msgzul.PREV, acp - 1);
 		}
@@ -448,7 +446,7 @@ export class Paging extends zul.Widget {
 
 		if (bNext) {
 			this.appendAnchor(out, msgzul.NEXT, acp + 1);
-			if (end < pcount - 1) //show last
+			if (end < pcount - 1)
 				this.appendAnchor(out, msgzul.LAST, pcount - 1);
 		}
 		out.push('</ul>');
@@ -537,7 +535,6 @@ export class Paging extends zul.Widget {
 			zinp.setSelectionRange(pos[0], pos[1]);
 		}
 
-		//remove second id
 		if (this.isBothPaging())
 			jq(this.parent!.$n_('pgib')).find('.' + this.$s())[0].id = '';
 	}

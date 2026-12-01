@@ -130,10 +130,10 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 		// Autodisable should not re-enable when setDisabled(true) is called during onClick
 		if (opts?.adbs)
 			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;	// Start autodisabling
+			this._adbs = true;
 		else if (!opts || opts.adbs === undefined)
 			// called somewhere else (including server-side)
-			this._adbs = false;	// Stop autodisabling
+			this._adbs = false;
 		if (!value) {
 			if (this._adbs)
 				// autodisable is still active, enable allowed

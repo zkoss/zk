@@ -131,13 +131,13 @@ export class Tabs extends zul.Widget {
 	}
 
 	//bug #3014664
-	override setVflex(vflex: boolean | string | undefined): this { //vflex ignored for Tabs
+	override setVflex(vflex: boolean | string | undefined): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
 	//bug #3014664
-	override setHflex(hflex: boolean | string | undefined): this { //hflex ignored for Tabs
+	override setHflex(hflex: boolean | string | undefined): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}
@@ -169,13 +169,13 @@ export class Tabs extends zul.Widget {
 		if (!tabs || !tbx)
 			return;	// tabbox is delete , no need to check scroll
 
-		if (tabbox.isVertical()) { //vertical
+		if (tabbox.isVertical()) {
 			var tabsOffsetHeight = tabs.offsetHeight,
 				tabsScrollTop = tabs.scrollTop,
 				childHeight = this._tabsSize(true);
 			this._checkedTabsSize = childHeight;
 
-			if (tabbox._scrolling) { //already in scrolling status
+			if (tabbox._scrolling) {
 				var btnsize = this._getArrowSize();
 				if (tabs.offsetHeight <= btnsize) return;
 
@@ -235,7 +235,7 @@ export class Tabs extends zul.Widget {
 			if (toolbar && toolbar.desktop)
 				toolbarWidth = toolbar.$n_().offsetWidth;
 
-			if (tabbox._scrolling) { //already in scrolling status
+			if (tabbox._scrolling) {
 				var btnsize = this._getArrowSize();
 				tabbox.$n_('right').style.right = toolbarWidth + 'px';
 
@@ -245,7 +245,6 @@ export class Tabs extends zul.Widget {
 					tabs.style.width = jq.px0(tbx.offsetWidth - toolbarWidth);
 					this._fixTabsScrollLeft(0);
 				}
-				// scroll to specific position
 				switch (way) {
 				case 'end':
 					var d = childWidth - tabsOffsetWidth - tabsScrollLeft;
@@ -253,7 +252,7 @@ export class Tabs extends zul.Widget {
 					break;
 				case 'init':
 				case 'sel':
-					if (nodeOffsetLeft == tabsScrollLeft) // nothing to do
+					if (nodeOffsetLeft == tabsScrollLeft)
 						break;
 
 					if (nodeOffsetLeft < tabsScrollLeft) {
@@ -300,7 +299,6 @@ export class Tabs extends zul.Widget {
 		this._doingScroll[to] = move;
 		//the tab bigger , the scroll speed faster
 		step = move <= 60 ? 5 : (5 * (zk.parseInt(move / 60) + 1));
-		//Use to scroll
 		var goscroll = function (tabs, to: string, step: number): void {
 			switch (to) {
 			case 'right':

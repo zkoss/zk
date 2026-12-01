@@ -87,7 +87,7 @@ export class Popup extends zul.Widget {
 
 	// a delegator for close() in stateless.
 	setClose(close: boolean): this {
-		if (close != this.isOpen()) return this; // do nothing.
+		if (close != this.isOpen()) return this;
 		if (this.desktop || this.z_rod) {
 			this.close();
 		} else {
@@ -368,7 +368,6 @@ export class Popup extends zul.Widget {
 
 		this.closeAnima_(opts);  // Bug ZK-1124: should pass arguments to closeAnima_ function
 
-		// remove visible flag
 		if (!opts || !opts.keepVisible) {
 			this._keepVisible = false;
 			if (this._fakeParent) {
@@ -403,7 +402,6 @@ export class Popup extends zul.Widget {
 		this.setFloating_(false);
 		if (opts && opts.sendOnOpen)
 			this.fire('onOpen', {open: false});
-		//remove extra CSS class
 		jq(node).removeClass(this.$s('open'));
 	}
 

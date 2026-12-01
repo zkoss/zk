@@ -107,7 +107,6 @@ function _storeEventFunction(elem: Element, type: string, data: unknown, fn: Cal
 	var eventFuncs = jq.data(elem, 'zk_eventFuncs') as Record<string, CallableFunction[]>,
 		funcs: CallableFunction[];
 
-	//store functions in jq data
 	if (!eventFuncs) {
 		eventFuncs = {};
 		jq.data(elem, 'zk_eventFuncs', eventFuncs);
@@ -262,7 +261,7 @@ zk.override(zk.Widget.prototype, _xWidget, {
 				}
 			};
 			jq(this.$n()).on('touchstart', this.proxy(this._tapHoldStart))
-				.on('touchmove', this.proxy(this._tapHoldMove)) //cancel hold if moved
+				.on('touchmove', this.proxy(this._tapHoldMove))
 				.on('click', this.proxy(this._tapHoldClick))    //prevent click during hold
 				.on('touchend', this.proxy(this._tapHoldEnd));
 		}
@@ -272,7 +271,7 @@ zk.override(zk.Widget.prototype, _xWidget, {
 		if (this.isListen('onRightClick') || (window.zul && this instanceof zul.Widget && this.getContext())) { //also register context menu to tapHold event
 			this._startHold = this._cancelHold = undefined;
 			jq(this.$n()).off('touchstart', this.proxy(this._tapHoldStart))
-				.off('touchmove', this.proxy(this._tapHoldMove)) //cancel hold if moved
+				.off('touchmove', this.proxy(this._tapHoldMove))
 				.off('click', this.proxy(this._tapHoldClick))    //prevent click during hold
 				.off('touchend', this.proxy(this._tapHoldEnd));
 		}
@@ -310,7 +309,6 @@ zk.override(zk.Widget.prototype, _xWidget, {
 	/** @internal */
 	_tapHoldClick(evt: JQuery.TouchEventBase) {
 		if (this._cancelClick) {
-			//stop click after hold
 			if ((Date.now() - this._cancelClick) < 100) {
 				evt.stopImmediatePropagation();
 				return false;
