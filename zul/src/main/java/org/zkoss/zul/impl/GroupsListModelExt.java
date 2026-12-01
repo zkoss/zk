@@ -20,9 +20,9 @@ import org.zkoss.zul.GroupsModel;
 import org.zkoss.zul.ext.GroupsSortableModel;
 import org.zkoss.zul.ext.Sortable;
 
-/*package*/ class GroupsListModelExt<D, G, F> extends GroupsListModel<D, G, F>
+class GroupsListModelExt<D, G, F> extends GroupsListModel<D, G, F>
 		implements GroupsSortableModel<D>, ComponentCloneListener, Cloneable {
-	/*package*/ GroupsListModelExt(GroupsModel<D, G, F> model) {
+	GroupsListModelExt(GroupsModel<D, G, F> model) {
 		super(model);
 	}
 

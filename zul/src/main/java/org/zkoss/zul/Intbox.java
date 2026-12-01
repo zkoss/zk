@@ -72,7 +72,6 @@ public class Intbox extends NumberInputElement {
 		setRawValue(value);
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-intbox" : _zclass;
 	}
@@ -82,7 +81,6 @@ public class Intbox extends NumberInputElement {
 	 * Example: no positive, no zero
 	 * @since 10.2.0
 	 */
-	// -- super --//
 	public void setConstraint(String constr) {
 		String clsnm = Library.getProperty("org.zkoss.zul.Intbox.constraint.class");
 		if (clsnm != null) {
@@ -117,7 +115,6 @@ public class Intbox extends NumberInputElement {
 		return value != null && getFormat() == null ? value.toString() : formatNumber(value, null);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

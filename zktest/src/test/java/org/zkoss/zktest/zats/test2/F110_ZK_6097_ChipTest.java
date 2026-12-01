@@ -26,8 +26,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 
-	// ----- severity -----
-
 	@Test
 	public void severity_default_is_info() {
 		connect();
@@ -101,16 +99,12 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		assertFalse(jq("$chipDyn").hasClass("z-chip-info"));
 	}
 
-	// ----- label -----
-
 	@Test
 	public void label_renders_in_dom() {
 		connect();
 		waitResponse();
 		assertEquals("INFO", jq("$chip-info").text());
 	}
-
-	// ----- rounded -----
 
 	@Test
 	public void rounded_default_false_no_class() {
@@ -135,8 +129,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		waitResponse();
 		assertTrue(jq("$chipDyn").hasClass("z-chip-rounded"));
 	}
-
-	// ----- closable + onClose -----
 
 	@Test
 	public void closable_default_no_close_button() {
@@ -202,8 +194,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		assertTrue(jq("$chipDyn .z-chip-close").exists());
 	}
 
-	// ----- size -----
-
 	@Test
 	public void size_default_medium_no_class() {
 		connect();
@@ -246,8 +236,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 				"invalid size should throw — got: " + err);
 	}
 
-	// ----- disabled -----
-
 	@Test
 	public void disabled_default_false_no_class() {
 		connect();
@@ -270,8 +258,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		waitResponse();
 		assertTrue(jq("$chipDyn").hasClass("z-chip-disabled"));
 	}
-
-	// ----- custom color via CSS variables -----
 
 	// IceBlue-only: reads IceBlue's --zk-chip-background-color; Marble's chip uses --zk-chip-bg.
 	@Test
@@ -330,8 +316,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		assertTrue(cleared == null || !cleared.contains("--zk-chip-background-color"),
 				"setStyle(null) should drop the CSS-var override — got: " + cleared);
 	}
-
-	// ----- close affordance is a real <button> -----
 
 	@Test
 	public void close_button_is_real_button_element() {

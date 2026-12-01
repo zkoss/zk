@@ -61,7 +61,6 @@ public class C1{
 	public List<String> getListNameList(){
 		return ListPool.getListNameList();
 	}
-	// ------ validator ------------
 	
 	public class NonNegativeValidator implements Validator {
 
@@ -100,7 +99,6 @@ public class C1{
 		return new MaxLengthValidator();
 	}
 	
-	//--------- converter ------------
 	public class NotConverter implements Converter{
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {
@@ -117,7 +115,5 @@ public class C1{
 		return new NotConverter();
 	}
 
-	
-	// -----------command -----------------
 	
 }

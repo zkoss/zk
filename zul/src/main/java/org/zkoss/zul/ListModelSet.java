@@ -124,7 +124,6 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set;
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return _set.size();
 	}
@@ -155,7 +154,6 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return false;
 	}
 
-	//-- Set --//
 	/**
 	 * This implementation optimized on the LinkedHashSet(which guarantees the sequence of the added item). 
 	 * Other implementation needs one more linear search.
@@ -401,7 +399,6 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set.toArray(a);
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * @param cmpr the comparator.

@@ -15,7 +15,7 @@ public class GridmodelTest extends WebDriverTestCase {
 		connect("/bind/basic/gridmodel.zul");
 		JQuery outerbox = jq("$outergrid");
 		Widget outerrows = outerbox.find("@rows").toWidget().firstChild();
-		// =================================delete 2rd row
+		// delete 2nd row
 		Widget outeritem = outerrows.nextSibling();
 		click(jq(outeritem).find("@button").eq(1).toWidget()); // click the delete button on 2nd row
 		waitResponse();
@@ -54,7 +54,7 @@ public class GridmodelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.get("value"));
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add after row
+		// add after row
 		outeritem = outerrows.nextSibling();
 		click(jq(outeritem).find("@button").eq(2).toWidget()); // add after 2nd row
 		waitResponse();
@@ -91,7 +91,7 @@ public class GridmodelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.get("value"));
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add before row
+		// add before row
 		outeritem = outerrows.nextSibling().nextSibling();
 		click(jq(outeritem).find("@button").eq(3).toWidget()); // add before 3nd row
 		waitResponse();

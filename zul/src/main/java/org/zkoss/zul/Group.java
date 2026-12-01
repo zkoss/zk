@@ -252,7 +252,6 @@ public class Group extends Row {
 		return _zclass == null ? "z-group" : _zclass;
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -260,7 +259,6 @@ public class Group extends Row {
 			renderer.render("open", false);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
@@ -338,14 +336,12 @@ public class Group extends Row {
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Group clone = (Group) super.clone();
 		clone.init();
 		return clone;
 	}
 
-	//-- Serializable --//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		init();

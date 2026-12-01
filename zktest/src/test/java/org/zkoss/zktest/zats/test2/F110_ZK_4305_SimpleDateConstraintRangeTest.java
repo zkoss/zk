@@ -56,7 +56,7 @@ public class F110_ZK_4305_SimpleDateConstraintRangeTest {
 		return new GregorianCalendar(y, m, d, hr, min, 0).getTime();
 	}
 
-	// ===== Layer 1: SimpleDateConstraint.validateRange (day-strict) =====
+	// Layer 1: SimpleDateConstraint.validateRange (day-strict)
 
 	@Test
 	public void validateRange_forwardRange_passes() {
@@ -127,7 +127,7 @@ public class F110_ZK_4305_SimpleDateConstraintRangeTest {
 				"end later than the upper bound must be rejected per-endpoint");
 	}
 
-	// ===== Layer 2: Daterangebox.setValue → validateCandidateOrThrow =====
+	// Layer 2: Daterangebox.setValue → validateCandidateOrThrow
 	// (adds the wall-clock check on top when showTime=true)
 
 	@Test
@@ -185,8 +185,6 @@ public class F110_ZK_4305_SimpleDateConstraintRangeTest {
 						date(2026, Calendar.MAY, 5), date(2026, Calendar.MAY, 1))),
 				"calendar-day reversed pair must be rejected regardless of showTime");
 	}
-
-	// ===== minNights / maxNights interaction =====
 
 	@Test
 	public void daterangebox_minNights_overnightCountsAsOneNight() {

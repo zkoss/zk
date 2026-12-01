@@ -63,8 +63,6 @@ public class Va11{
 		this.isOverEighteen = isOverEighteen;
 	}
 
-	// ------ validator ------------
-
 	public class NonNegativeValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -84,8 +82,6 @@ public class Va11{
 		return new NonNegativeValidator();
 	}
 	
-	//--------- converter ------------
-
 	public class MaturityIndicator implements Converter {
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {
@@ -104,7 +100,6 @@ public class Va11{
 		return new MaturityIndicator();
 	}
 
-	// -----------command -----------------
 	@Command 
 	public void classify(){
 //		if (age < 13){

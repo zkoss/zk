@@ -132,7 +132,6 @@ public class Treerow extends XulElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-treerow" : _zclass;
 	}

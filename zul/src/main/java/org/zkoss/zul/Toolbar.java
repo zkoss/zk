@@ -79,11 +79,10 @@ public class Toolbar extends XulElement {
 		}
 	}
 
-	/*package*/ boolean inPanelMold() {
+	boolean inPanelMold() {
 		return "panel".equals(getMold());
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-toolbar" : _zclass;
 	}

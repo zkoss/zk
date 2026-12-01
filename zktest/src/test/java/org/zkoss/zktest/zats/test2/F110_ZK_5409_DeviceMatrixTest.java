@@ -29,7 +29,7 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ── Mobile portrait (360x640): basic grid must stack with card layout ──
+	// Mobile portrait (360x640): basic grid must stack with card layout
 
 	@Test
 	public void testMobilePortraitBasicGrid() {
@@ -59,7 +59,7 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 				"all 6 product rows must surface as cards (got " + cards.length() + ")");
 	}
 
-	// ── Mobile landscape (640x360) — between sm and md ──
+	// Mobile landscape (640x360) — between sm and md
 
 	@Test
 	public void testMobileLandscapeMdGridStacks() {
@@ -72,7 +72,7 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 				"md-breakpoint grid must stack on mobile landscape (640x360)");
 	}
 
-	// ── Tablet (768x1024 portrait) — at md boundary ──
+	// Tablet (768x1024 portrait) — at md boundary
 
 	@Test
 	public void testTabletPortraitMdGridStacksJustBelow() {
@@ -97,7 +97,7 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 				"Top Accounts (md breakpoint) must stack on tablet");
 	}
 
-	// ── Tablet landscape / small desktop (1024x768) ──
+	// Tablet landscape / small desktop (1024x768)
 
 	@Test
 	public void testTabletLandscapeMdGridRestores() {
@@ -129,8 +129,6 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 				"gridActivity in flex column < lg should stack at 1024 viewport");
 	}
 
-	// ── Desktop (1440x900) ──
-
 	/** At desktop width the FULL-WIDTH grid (gridAccounts spans the entire
 	 *  groupbox below the flex split) must be in table mode. The flex-column
 	 *  grids may still be stacking depending on flex layout — that's expected
@@ -147,8 +145,6 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 				"Full-width Accounts grid must be table at desktop");
 	}
 
-	// ── Wide desktop (1920x1080) ──
-
 	@Test
 	public void testWideDesktopFinancialProductTable() {
 		connect("/test2/F110-ZK-5409-responsive-grid-financial-product.zul");
@@ -163,7 +159,7 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 						jq("$productGrid .z-column").length() + ")");
 	}
 
-	// ── Cross-device transition: orient flip ──
+	// Cross-device transition: orient flip
 
 	@Test
 	public void testMobileToTabletTransition() {

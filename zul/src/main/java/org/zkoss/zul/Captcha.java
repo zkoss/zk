@@ -436,7 +436,7 @@ public class Captcha extends org.zkoss.zul.Image {
 		Events.postEvent("onSmartDrawCaptcha", this, null);
 	}
 
-	/*package*/ static int decode(String color) {
+	static int decode(String color) {
 		if (color == null) {
 			return 0;
 		}

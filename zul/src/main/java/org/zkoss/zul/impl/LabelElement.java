@@ -52,7 +52,6 @@ public abstract class LabelElement extends XulElement {
 		}
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -71,7 +70,6 @@ public abstract class LabelElement extends XulElement {
 		org.zkoss.zul.impl.Utils.renderCrawlableText(label);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

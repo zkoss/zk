@@ -28,7 +28,6 @@ export class Bandbox extends zul.inp.ComboWidget {
 	/** @internal */
 	override _iconSclass = 'z-icon-search';
 
-	//super
 	/** @internal */
 	override getPopupSize_(pp: HTMLElement): zul.inp.PopupSize {
 		var bp = this.firstChild, //bandpopup

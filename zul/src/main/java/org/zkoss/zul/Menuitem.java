@@ -267,14 +267,12 @@ public class Menuitem extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		//if desktop is null, it doesn't belong to any execution
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Menupopup) && !(parent instanceof Menubar))
 			throw new UiException("Unsupported parent for menuitem: " + parent);
 		super.beforeParentChanged(parent);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Menuitem clone = (Menuitem) super.clone();
 		if (_auxinf != null)
@@ -287,7 +285,6 @@ public class Menuitem extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		return false;
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -309,7 +306,6 @@ public class Menuitem extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		//does nothing since generated in renderProperties
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},

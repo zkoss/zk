@@ -169,7 +169,6 @@ public class WaferMapModel extends AbstractChartModel {
 		}
 	}
 
-	//-- internal class --//
 	public static class IntPair implements java.io.Serializable {
 		private static final long serialVersionUID = 20091008182635L;
 		private int _x;

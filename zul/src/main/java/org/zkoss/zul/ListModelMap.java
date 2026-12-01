@@ -117,7 +117,6 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return _map;
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return _map.size();
 	}
@@ -214,7 +213,6 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 	}
 
-	//-- Map --//
 	public void clear() {
 		int i2 = _map.size() - 1;
 		if (i2 < 0) {
@@ -401,7 +399,6 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return new Values(_map.values());
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * @param cmpr the comparator.

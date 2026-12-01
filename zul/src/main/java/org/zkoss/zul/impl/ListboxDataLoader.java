@@ -63,7 +63,6 @@ import org.zkoss.zul.impl.GroupsListModel.GroupDataInfo;
 public class ListboxDataLoader implements DataLoader, Cropper { //no need to serialize since Listbox assumes it
 	private Listbox _listbox;
 
-	//--DataLoader--//
 	public void init(Component owner, int offset, int limit) {
 		_listbox = (Listbox) owner;
 	}
@@ -517,7 +516,6 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		// do nothing
 	}
 
-	//--Cropper--//
 	public boolean isCropper() {
 		return _listbox != null && inPagingMold() && _listbox.getPageSize() <= getTotalSize();
 		//Single page is considered as not a cropper.

@@ -89,9 +89,7 @@ public class B110_ZK_6079Test {
 				+ "</zk>\n";
 	}
 
-	// ========================================================================
 	// anyGroup containers — should accept MULTIPLE children
-	// ========================================================================
 
 	@Nested
 	class ToolbarTests {
@@ -147,9 +145,7 @@ public class B110_ZK_6079Test {
 		}
 	}
 
-	// ========================================================================
 	// Other anyGroup containers — should accept MULTIPLE children
-	// ========================================================================
 
 	@Nested
 	class AnyGroupContainerTests {
@@ -218,14 +214,12 @@ public class B110_ZK_6079Test {
 		}
 	}
 
-	// ========================================================================
 	// anyGroupSingle containers — should accept AT MOST ONE main component
-	// ========================================================================
 
 	@Nested
 	class AnyGroupSingleTests {
 
-		// --- borderlayout center (centerType) ---
+		// borderlayout center (centerType)
 
 		@Test
 		public void centerWithSingleChild() {
@@ -296,7 +290,7 @@ public class B110_ZK_6079Test {
 			)), "center should allow multiple baseGroup + one main child");
 		}
 
-		// --- borderlayout east/west/north/south (layoutRegionType) ---
+		// borderlayout east/west/north/south (layoutRegionType)
 
 		@Test
 		public void eastWithSingleChild() {
@@ -392,7 +386,7 @@ public class B110_ZK_6079Test {
 			)), "south should reject two main children");
 		}
 
-		// --- panelchildren (panelchildrenType) ---
+		// panelchildren (panelchildrenType)
 
 		@Test
 		public void panelchildrenWithSingleChild() {
@@ -439,9 +433,7 @@ public class B110_ZK_6079Test {
 		}
 	}
 
-	// ========================================================================
 	// baseGroup — structural/meta elements should be allowed everywhere
-	// ========================================================================
 
 	@Nested
 	class BaseGroupTests {
@@ -490,10 +482,6 @@ public class B110_ZK_6079Test {
 			)), "anyGroupSingle containers should still allow unlimited baseGroup");
 		}
 	}
-
-	// ========================================================================
-	// Edge cases & regression guards
-	// ========================================================================
 
 	@Nested
 	class EdgeCaseTests {

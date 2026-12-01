@@ -42,12 +42,10 @@ import org.zkoss.zk.ui.ext.Disable;
  * @author tomyeh
  */
 public class Menupopup extends Popup {
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-menupopup" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof Menuitem) && !(child instanceof Menuseparator) && !(child instanceof Menu))
 			throw new UiException("Unsupported child for menupopup: " + child);

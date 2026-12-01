@@ -33,7 +33,7 @@ public class F110_ZK_6097_PortalchildrenTest extends WebDriverTestCase {
 		return !Boolean.valueOf(getEval("!!window.za11y"));
 	}
 
-	// ----- author-supplied ca:aria-labelledby -----
+	// author-supplied ca:aria-labelledby
 
 	@Test
 	public void aria_labelledby_author_supplied_survives_bind() {
@@ -67,8 +67,6 @@ public class F110_ZK_6097_PortalchildrenTest extends WebDriverTestCase {
 		assertEquals("myLabel", attrOf("$pcCa", "aria-labelledby"),
 				"clearing the title must not delete the author's ca:aria-labelledby");
 	}
-
-	// ----- default wiring is untouched when the author supplied nothing -----
 
 	@Test
 	public void aria_labelledby_default_wiring_applies_without_ca() {

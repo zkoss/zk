@@ -175,7 +175,6 @@ public class Popup extends XulElement {
 		}
 	}
 
-	//super//
 	/** Not allowed.
 	 * Use {@link #open} to open, and {@link #close} to close.
 	 */
@@ -187,7 +186,6 @@ public class Popup extends XulElement {
 		return _zclass == null ? "z-popup" : _zclass;
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

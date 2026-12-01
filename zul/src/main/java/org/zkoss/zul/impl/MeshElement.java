@@ -243,7 +243,7 @@ public abstract class MeshElement extends XulElement implements Paginated {
 		pgi().setActivePage(pg);
 	}
 
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		// ZK-3311: Native scrollbar is not the default setting for mobile browsers
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}

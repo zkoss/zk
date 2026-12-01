@@ -131,7 +131,6 @@ public class MessageboxDlg extends Window {
 		return _result;
 	}
 
-	//Override//
 	public void onClose() {
 		if (_listener != null) {
 			final ClickEvent evt = new ClickEvent(Events.ON_CLOSE, this, null);

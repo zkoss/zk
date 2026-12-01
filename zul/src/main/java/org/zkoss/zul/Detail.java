@@ -105,12 +105,10 @@ public class Detail extends XulElement {
 		return _open;
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-detail" : _zclass;
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -125,7 +123,6 @@ public class Detail extends XulElement {
 		super.beforeParentChanged(parent);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

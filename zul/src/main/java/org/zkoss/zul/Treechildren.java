@@ -69,7 +69,7 @@ public class Treechildren extends XulElement {
 		return parent instanceof Treeitem ? ((Treeitem) parent).getTreerow() : null;
 	}
 
-	/*package*/ boolean isRealVisible() {
+	boolean isRealVisible() {
 		if (!isVisible())
 			return false;
 		Component comp = getParent();
@@ -159,7 +159,7 @@ public class Treechildren extends XulElement {
 		addVisibleItemCount(-((Treeitem) child).getVisibleItemCount());
 	}
 
-	/*package*/ void addVisibleItemCount(int count) {
+	void addVisibleItemCount(int count) {
 		if (count == 0)
 			return;
 		Component parent = getParent();
@@ -196,7 +196,6 @@ public class Treechildren extends XulElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Tree) && !(parent instanceof Treeitem))
 			throw new UiException("Wrong parent: " + parent);
@@ -228,7 +227,6 @@ public class Treechildren extends XulElement {
 		super.beforeChildAdded(child, refChild);
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-treechildren" : _zclass;
 	}
@@ -300,7 +298,6 @@ public class Treechildren extends XulElement {
 		}
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -309,7 +306,6 @@ public class Treechildren extends XulElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements Cropper {
-		//--Cropper--//
 		public boolean isCropper() {
 			final Tree tree = getTree();
 			return tree != null && tree.inPagingMold();

@@ -248,7 +248,6 @@ public class Button extends LabelImageElement implements org.zkoss.zk.ui.ext.Dis
 		//if desktop is null, it doesn't belong to any execution
 	}
 
-	//-- super --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -278,7 +277,6 @@ public class Button extends LabelImageElement implements org.zkoss.zk.ui.ext.Dis
 		return _zclass != null ? _zclass : "z-button";
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Button clone = (Button) super.clone();
 		if (_auxinf != null)
@@ -286,7 +284,6 @@ public class Button extends LabelImageElement implements org.zkoss.zk.ui.ext.Dis
 		return clone;
 	}
 
-	//Component//
 	/** No child is allowed.
 	 */
 	protected boolean isChildable() {

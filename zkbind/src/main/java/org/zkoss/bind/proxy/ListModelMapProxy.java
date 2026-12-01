@@ -77,7 +77,6 @@ public class ListModelMapProxy<K, V> extends ListModelMap<K, V> implements Proxy
 		return _cache;
 	}
 
-	//-- AbstractListModel --//
 	public void addListDataListener(ListDataListener l) {
 		getCache().addListDataListener(l); //initial setting
 	}
@@ -139,7 +138,7 @@ public class ListModelMapProxy<K, V> extends ListModelMap<K, V> implements Proxy
 		return getCache().getSelectionControl(); //initial setting
 	}
 
-	//For Backward Compatibility//
+	// For Backward Compatibility
 	public void addSelection(Entry<K, V> obj) {
 		addToSelection(obj);
 	}
@@ -178,7 +177,6 @@ public class ListModelMapProxy<K, V> extends ListModelMap<K, V> implements Proxy
 		getCache().removePagingEventListener(l); //initial setting
 	}
 
-	//-- ListModelMap --//
 	public Map<K, V> getInnerMap() {
 		return getCache().getInnerMap();
 	}
@@ -273,7 +271,6 @@ public class ListModelMapProxy<K, V> extends ListModelMap<K, V> implements Proxy
 		return getCache().size();
 	}
 
-	//-- Sortable --//
 	@Override
 	public void sort(Comparator<Map.Entry<K, V>> cmpr, final boolean ascending) {
 		getCache().sort(cmpr, ascending);
@@ -314,7 +311,6 @@ public class ListModelMapProxy<K, V> extends ListModelMap<K, V> implements Proxy
 			onDataChange(this);
 	}
 
-	//-- Proxy --//
 	public void setHandler(MethodHandler mi) {
 		throw new UnsupportedOperationException("Not support!");
 	}

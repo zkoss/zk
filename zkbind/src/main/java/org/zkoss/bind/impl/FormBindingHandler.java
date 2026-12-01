@@ -35,7 +35,7 @@ import org.zkoss.zk.ui.event.Event;
  * @author dennis
  * @since 6.0.0
  */
-/*package*/ class FormBindingHandler extends AbstractBindingHandler {
+class FormBindingHandler extends AbstractBindingHandler {
 
 	private static final long serialVersionUID = 1L;
 

@@ -122,7 +122,6 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		return path;
 	}
 
-	//Selectable//
 	public boolean isSelected(Object child) {
 		return child instanceof TreeNode && super.isSelected(child);
 	}
@@ -131,7 +130,6 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		return child instanceof TreeNode && super.removeFromSelection(child);
 	}
 
-	//Openable//
 	public boolean isObjectOpened(Object child) {
 		return child instanceof TreeNode && super.isObjectOpened(child);
 	}
@@ -140,7 +138,6 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		return child instanceof TreeNode && super.removeOpenObject(child);
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * <p>Notice: it invokes {@link #beforeSort} and {@link #afterSort}

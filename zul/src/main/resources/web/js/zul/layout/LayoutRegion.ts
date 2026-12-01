@@ -575,7 +575,6 @@ export class LayoutRegion extends zul.Widget {
 		return this._zclass == null ? 'z-' + this.getPosition() : this._zclass;
 	}
 
-	//-- super --//
 	/** @internal */
 	override getMarginSize_(attr: string): number {
 		return zk(this.$n('real')).sumStyles(attr == 'h' ? 'tb' : 'lr', jq.margins);

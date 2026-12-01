@@ -93,7 +93,6 @@ public class ListModelListProxy<E> extends ListModelList<E> implements Proxy, Fo
 			onDataChange(this);
 	}
 
-	//-- AbstractListModel --//
 	public void addListDataListener(ListDataListener l) {
 		getCache().addListDataListener(l); //initial setting
 	}
@@ -184,7 +183,6 @@ public class ListModelListProxy<E> extends ListModelList<E> implements Proxy, Fo
 		getCache().removePagingEventListener(l); //initial setting
 	}
 
-	//-- ListModelList --//
 	public void removeRange(int fromIndex, int toIndex) {
 		getCache().removeRange(fromIndex, toIndex);
 		setDirty(true);
@@ -384,7 +382,6 @@ public class ListModelListProxy<E> extends ListModelList<E> implements Proxy, Fo
 		return getCache().toArray(a);
 	}
 
-	//-- Object --//
 	public boolean equals(Object o) {
 		return getCache().equals(o);
 	}
@@ -397,7 +394,6 @@ public class ListModelListProxy<E> extends ListModelList<E> implements Proxy, Fo
 		return getCache().toString();
 	}
 
-	//-- Sortable --//
 	public void sort(Comparator<E> cmpr, final boolean ascending) {
 		((Sortable) getCache()).sort(cmpr, ascending);
 		setDirty(true);
@@ -416,12 +412,10 @@ public class ListModelListProxy<E> extends ListModelList<E> implements Proxy, Fo
 		return getCache().clone();
 	}
 
-	//-- Proxy --//
 	public void setHandler(MethodHandler mi) {
 		throw new UnsupportedOperationException("Not support!");
 	}
 
-	//-- FormProxyObject --//
 	public ListModelList<E> getOriginObject() {
 		return _origin;
 	}

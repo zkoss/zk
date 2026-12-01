@@ -46,7 +46,6 @@ public class Va06{
 
 	
 
-	// ------ validator ------------
 	public class BooleanValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -60,7 +59,6 @@ public class Va06{
 	public Validator getBooleanValidator(){
 		return new BooleanValidator();
 	}	
-	//--------- converter ------------
 	
 	public class AdultConverter implements Converter{
 
@@ -83,7 +81,6 @@ public class Va06{
 		return new AdultConverter();
 	}
 	
-	// -----------command -----------------
 	@Command 
 	public void checkAdult(){
 		out.println("is Adult: "+isAdult);

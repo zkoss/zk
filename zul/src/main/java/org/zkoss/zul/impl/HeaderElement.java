@@ -88,7 +88,6 @@ public abstract class HeaderElement extends LabelImageElement {
 		setHflexDirectly(hflex);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		render(renderer, "valign", _valign);

@@ -89,11 +89,10 @@ public class Groupbox extends XulElement {
 	}
 
 	//ZK-3678: Provide a switch to enable/disable iscroll
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -174,7 +173,6 @@ public class Groupbox extends XulElement {
 		}
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -205,7 +203,6 @@ public class Groupbox extends XulElement {
 		super.onChildRemoved(child);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
@@ -222,7 +219,6 @@ public class Groupbox extends XulElement {
 			super.service(request, everError);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Groupbox clone = (Groupbox) super.clone();
 
@@ -242,7 +238,6 @@ public class Groupbox extends XulElement {
 			}
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		afterUnmarshal();

@@ -290,7 +290,6 @@ public class Carousel extends XulElement {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-carousel" : _zclass;
@@ -326,7 +325,6 @@ public class Carousel extends XulElement {
 			render(renderer, "effect", _effect);
 	}
 
-	//-- Component --//
 	@Override
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof Carouselitem))

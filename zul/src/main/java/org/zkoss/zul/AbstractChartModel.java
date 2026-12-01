@@ -45,7 +45,6 @@ public abstract class AbstractChartModel implements ChartModel, java.io.Serializ
 			l.onChange(evt);
 	}
 
-	//-- ChartModel --//
 	public void addChartDataListener(ChartDataListener l) {
 		if (l == null)
 			throw new NullPointerException();
@@ -56,7 +55,6 @@ public abstract class AbstractChartModel implements ChartModel, java.io.Serializ
 		_listeners.remove(l);
 	}
 
-	//Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 

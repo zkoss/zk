@@ -38,7 +38,7 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 	/** The name. */
 	private String _name;
 	/** Whether it is checked. */
-	/*package*/ boolean _checked;
+	boolean _checked;
 	private boolean _disabled;
 	private String _autodisable;
 	private boolean _indeterminate;
@@ -231,7 +231,6 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	//-- super --//
 	/** Default: not childable.
 	 */
 	protected boolean isChildable() {
@@ -268,7 +267,6 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 			render(renderer, "checked", _checked);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},

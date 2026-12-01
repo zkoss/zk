@@ -245,8 +245,6 @@ public class Themes {
 		}
 	}
 
-	// helper //
-
 	private static String capitalize(String str) {
 		if (Strings.isEmpty(str))
 			return str;

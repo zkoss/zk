@@ -158,7 +158,6 @@ public class Style extends AbstractComponent {
 		}
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -170,7 +169,6 @@ public class Style extends AbstractComponent {
 			render(renderer, "src", getEncodedURL());
 	}
 
-	//Component//
 	/** Not allowed. */
 	public boolean setVisible(boolean visible) {
 		throw new UnsupportedOperationException("style is always invisible");

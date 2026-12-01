@@ -175,20 +175,17 @@ public class Listgroup extends Listitem {
 		return _zclass == null ? "z-listgroup" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Listgroup clone = (Listgroup) super.clone();
 		clone.init();
 		return clone;
 	}
 
-	//-- Serializable --//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		init();
 	}
 
-	//-- ComponentCtrl --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 

@@ -40,8 +40,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ── helpers ───────────────────────────────────────────────
-
 	/** Set the parent div's pixel width and force a layout flush so the
 	 *  ResizeObserver fires synchronously. The ZUL {@code id="container"}
 	 *  is mapped to a uuid at render-time, so we resolve via the widget. */
@@ -81,8 +79,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 	private static String jsString(String s) {
 		return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'";
 	}
-
-	// ── G1: parsing tolerance ─────────────────────────────────
 
 	@Test
 	public void testEmptyTokens() {
@@ -168,8 +164,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(2L, cols(), "Non-numeric dropped; cascade-down inherits md-2 → 2 cols");
 	}
 
-	// ── G2: cascade-up across multiple bp ─────────────────────
-
 	@Test
 	public void testCascadeUpGapJump() {
 		setContainerWidth(800);
@@ -182,7 +176,7 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(3L, cols(), "At lg, cascade-up picks lg-3");
 	}
 
-	// ── G3: zigzag (`{bp}-none` between two stacking bps) ─────
+	// zigzag (`{bp}-none` between two stacking bps)
 
 	/** Zigzag: "sm-1 md-none lg-3" — stacking → table → stacking.
 	 *  Spec allows but warns. Implementation must honour the literal token
@@ -207,8 +201,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(3L, cols());
 	}
 
-	// ── G6: cascade-down to xs / smaller-than-smallest ────────
-
 	@Test
 	public void testCascadeDownToXs() {
 		setContainerWidth(400);
@@ -223,8 +215,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		setTokens("sm-3");
 		assertEquals(3L, cols(), "Cascade-down at xs inherits sm-3 → 3 cols");
 	}
-
-	// ── G7: min-width inclusive boundary ──────────────────────
 
 	/** Boundary: at exactly 768 px container width, currentBp must be 'md'
 	 *  (min-width inclusive). With token "sm-1 md-none", 768 → table.

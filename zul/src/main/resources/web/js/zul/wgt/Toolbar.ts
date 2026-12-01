@@ -283,7 +283,6 @@ export class Toolbar extends zul.Widget {
 		}
 	}
 
-	// super
 	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let /*safe*/ sc = super.domClass_(no);

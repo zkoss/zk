@@ -256,7 +256,6 @@ public class Borderlayout extends XulElement {
 		return _zclass == null ? "z-borderlayout" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Borderlayout clone = (Borderlayout) super.clone();
 		clone.afterUnmarshal();
@@ -280,7 +279,6 @@ public class Borderlayout extends XulElement {
 		}
 	}
 
-	//-- Serializable --//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		afterUnmarshal();

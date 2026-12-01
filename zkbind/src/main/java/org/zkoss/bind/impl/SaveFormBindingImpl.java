@@ -218,7 +218,6 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 		return condition.length() == 0 ? null : condition.toString();
 	}
 
-	//--SaveBinding--//
 	public Property getValidate(BindContext ctx) {
 		//we should not check this binding need to validate or not here,
 		//since other validator may want to know the value of porperty of this binding, so just provide it
@@ -235,7 +234,6 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 		return null;
 	}
 
-	//--SaveFormBinding--//
 	public Set<Property> getValidates(BindContext ctx) {
 		final Set<Property> properties = new HashSet<Property>(2);
 		//we should not check this binding need to validate or not here,

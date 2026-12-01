@@ -168,7 +168,6 @@ export class Image extends zul.Widget<HTMLImageElement> {
 		return this.$n();
 	}
 
-	//super
 	/** @internal */
 	override doMouseOver_(evt: zk.Event): void {
 		var hover = this._hover;

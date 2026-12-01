@@ -89,7 +89,6 @@ public abstract class SimpleNumberInputConstraint<T extends Number & Comparable<
      */
     protected abstract T parseValue(String value);
 
-    // super//
     @Override
     protected int parseConstraint(String constraint) throws UiException {
         int minIndex = constraint.indexOf("min");

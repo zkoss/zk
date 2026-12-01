@@ -42,7 +42,6 @@ public class TreeModelA extends AbstractTreeModel {
 	}
 	
 	
-	//-- TreeModel --//
 	public int getChildCount(Object parent) {
 		if(isLeaf(parent))
 			return -1;
@@ -52,7 +51,6 @@ public class TreeModelA extends AbstractTreeModel {
 		}
 	}
 	
-	//-- TreeModel --//
 	public boolean isLeaf(Object node) {
 		boolean isLeaf =!(node instanceof ArrayList);
 		if(!isLeaf){
@@ -61,13 +59,11 @@ public class TreeModelA extends AbstractTreeModel {
 		return isLeaf;
 	}
 	
-	//-- TreeModel --//
 	public Object getChild(Object parent, int index) {
 		ArrayList al = (ArrayList)parent;
 		return al.get(index);
 	}
 	
-	//-- AbstractTreeModel --//
 	public Object getRoot() {
 		return super.getRoot();
 	}

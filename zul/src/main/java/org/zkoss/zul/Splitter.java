@@ -141,7 +141,6 @@ public class Splitter extends XulElement {
 		}
 	}
 
-	//super//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Box))
 			throw new UiException("Wrong parent: " + parent);
@@ -167,7 +166,6 @@ public class Splitter extends XulElement {
 		return _zclass != null ? _zclass : "z-splitter";
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

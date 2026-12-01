@@ -352,7 +352,6 @@ public abstract class LabelImageElement extends LabelElement {
 				? dt.getExecution().encodeURL((String) _auxinf.hoverimg) : null;
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		//ZK-1638: preload image can also be defined in zk.xml by library property
@@ -365,7 +364,6 @@ public abstract class LabelImageElement extends LabelElement {
 		render(renderer, "iconTooltips", getIconTooltips());
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -374,7 +372,6 @@ public abstract class LabelImageElement extends LabelElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends LabelElement.ExtraCtrl implements DynamicMedia {
-		//-- DynamicMedia --//
 		public Media getMedia(String pathInfo) {
 			if (pathInfo != null) {
 				int j = pathInfo.indexOf('/', 1);
@@ -400,7 +397,6 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(5);
 
 	static {
@@ -499,7 +495,6 @@ public abstract class LabelImageElement extends LabelElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final LabelImageElement clone = (LabelImageElement) super.clone();
 		if (_auxinf != null)

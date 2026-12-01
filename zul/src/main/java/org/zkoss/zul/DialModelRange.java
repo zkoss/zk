@@ -37,7 +37,7 @@ public class DialModelRange implements Serializable {
 	private double _innerRadius;
 	private double _outerRadius;
 
-	/*package*/ DialModelRange(DialModelScale scale) {
+	DialModelRange(DialModelScale scale) {
 		_scale = scale;
 	}
 

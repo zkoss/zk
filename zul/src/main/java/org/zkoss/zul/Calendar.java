@@ -309,12 +309,10 @@ public class Calendar extends XulElement implements Constrainted {
 		return _constraint;
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-calendar" : _zclass;
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

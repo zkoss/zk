@@ -112,7 +112,6 @@ public class Separator extends XulElement {
 		}
 	}
 
-	//super//
 	public String getZclass() {
 		return _zclass == null ? "z-separator" : _zclass;
 	}
@@ -125,7 +124,6 @@ public class Separator extends XulElement {
 		render(renderer, "bar", _bar);
 	}
 
-	//-- Component --//
 	/** Default: not childable.
 	 */
 	public boolean isChildable() {

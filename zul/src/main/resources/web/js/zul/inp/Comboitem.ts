@@ -136,7 +136,6 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 		return this._value;
 	}
 
-	//super
 	/** @internal */
 	override domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel(), {pre: true});

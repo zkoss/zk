@@ -313,7 +313,7 @@ public class ProxyHelper {
 	/**
 	 * Internal use only.
 	 */
-	/* package */static void cacheSavePropertyBinding(ProxyNode node, String property, SavePropertyBinding savePropertyBinding) {
+	static void cacheSavePropertyBinding(ProxyNode node, String property, SavePropertyBinding savePropertyBinding) {
 		while (node != null) {
 			ProxyNode parent = node.getParent();
 			if (parent == null) {
@@ -332,7 +332,7 @@ public class ProxyHelper {
 	/**
 	 * Internal use only.
 	 */
-	/* package */static void callOnDataChange(ProxyNode node, Object value) {
+	static void callOnDataChange(ProxyNode node, Object value) {
 		while (node != null) {
 			ProxyNode parent = node.getParent();
 			if (parent == null && node.getOnDataChangeCallback() != null) {
@@ -347,7 +347,7 @@ public class ProxyHelper {
 	/**
 	 * Internal use only.
 	 */
-	/* package */static void callOnDirtyChange(ProxyNode node) {
+	static void callOnDirtyChange(ProxyNode node) {
 		while (node != null) {
 			ProxyNode parent = node.getParent();
 			if (parent == null && node.getOnDirtyChangeCallback() != null) {

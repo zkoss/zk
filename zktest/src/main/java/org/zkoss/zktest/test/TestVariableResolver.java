@@ -40,7 +40,6 @@ public class TestVariableResolver implements VariableResolver, java.io.Serializa
 			_friends.add(ss[j]);
 	}
 
-	//VariableResolver//
 	public Object resolveVariable(String name) {
 		return "friends".equals(name) ? _friends: null;
 	}

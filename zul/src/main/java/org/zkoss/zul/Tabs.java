@@ -85,7 +85,6 @@ public class Tabs extends XulElement {
 		return _zclass == null ? "z-tabs" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Tabbox))
 			throw new UiException("Wrong parent: " + parent);

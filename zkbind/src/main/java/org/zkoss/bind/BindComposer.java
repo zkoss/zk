@@ -160,7 +160,6 @@ public class BindComposer<T extends Component>
 		_validators.put(name, validator);
 	}
 
-	//--ComposerExt//
 	public ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo) throws Exception {
 		return compInfo;
 	}
@@ -217,7 +216,6 @@ public class BindComposer<T extends Component>
 		ConventionWires.wireController(comp, this);
 	}
 
-	//--Composer--//
 	public void doAfterCompose(final T comp) throws Exception {
 		//ZK-3831
 		if (comp.getPage() == null) {
@@ -508,7 +506,6 @@ public class BindComposer<T extends Component>
 		// ignore
 	}
 
-	//--notifyChange--//
 	public void notifyChange(Object bean, String property) {
 		getBinder().notifyChange(bean, property);
 	}

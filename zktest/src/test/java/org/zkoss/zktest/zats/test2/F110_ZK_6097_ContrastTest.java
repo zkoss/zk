@@ -32,7 +32,7 @@ public class F110_ZK_6097_ContrastTest extends WebDriverTestCase {
 	/** A colour no palette would ever pick, so a stale literal cannot coincide with it. */
 	private static final String PROBE = "rgb(1, 2, 3)";
 
-	// ----- a theme override reaches every consumer of every severity -----
+	// a theme override reaches every consumer of every severity
 
 	// IceBlue-only: depends on IceBlue's --zk-severity-* / WCAG-palette token names (and the Ant palette hex), which Marble does not define.
 	@Test
@@ -82,7 +82,7 @@ public class F110_ZK_6097_ContrastTest extends WebDriverTestCase {
 				"confirmpopup " + SEVERITIES[i] + " ignored the :root override")));
 	}
 
-	// ----- the single-declaration knobs, each read back off its own node -----
+	// the single-declaration knobs, each read back off its own node
 
 	// One token, one consumer, no second declaration to fall back on: revert the
 	// consumer and only a probe override catches it. A computed-colour comparison
@@ -169,7 +169,7 @@ public class F110_ZK_6097_ContrastTest extends WebDriverTestCase {
 						"avatargroup overflow ignored the :root override"));
 	}
 
-	// ----- the documented gap is still the gap -----
+	// the documented gap is still the gap
 
 	// IceBlue-only: depends on IceBlue's --zk-severity-* / WCAG-palette token names (and the Ant palette hex), which Marble does not define.
 	@Test

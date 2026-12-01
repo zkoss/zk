@@ -31,7 +31,6 @@ public class F00718 {
 	    private String _email = "";
 	    private Date _birthDate = new Date();
 	     
-	    // getter, setter //
 	    @NotEmpty(message = "name can not be null")
 	    public String getFirstName() {
 	        return _firstName;

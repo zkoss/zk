@@ -126,7 +126,6 @@ export class Borderlayout extends zul.Widget {
 		return this;
 	}
 
-	//-- super --//
 	/** @internal */
 	override onChildAdded_(child: zul.layout.LayoutRegion): void {
 		super.onChildAdded_(child);
@@ -368,7 +367,6 @@ export class Borderlayout extends zul.Widget {
 		return false;
 	}
 
-	//zWatch//
 	override onSize(): void {
 		this._resize(true);
 	}

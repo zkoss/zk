@@ -561,7 +561,7 @@ public class Listbox extends MeshElement {
 	/**
 	 * Returns whether the HTML's select tag is used.
 	 */
-	/* package */ boolean inSelectMold() {
+	boolean inSelectMold() {
 		return "select".equals(getMold());
 	}
 
@@ -910,7 +910,7 @@ public class Listbox extends MeshElement {
 		return _jsel;
 	}
 
-	/* package */boolean isLoadingModel() {
+	boolean isLoadingModel() {
 		return getAttribute(LOADING_MODEL) != null;
 	}
 
@@ -1234,7 +1234,6 @@ public class Listbox extends MeshElement {
 		return item;
 	}
 
-	// --Paging--//
 	/**
 	 * Returns the paging controller, or null if not available. Note: the paging
 	 * controller is used only if {@link #getMold} is "paging".
@@ -1448,7 +1447,7 @@ public class Listbox extends MeshElement {
 	/**
 	 * Returns whether this listbox is in the paging mold.
 	 */
-	/* package */boolean inPagingMold() {
+	boolean inPagingMold() {
 		return "paging".equals(getMold());
 	}
 
@@ -1461,7 +1460,7 @@ public class Listbox extends MeshElement {
 		return _visibleItemCount;
 	}
 
-	/* package */void addVisibleItemCount(int count) {
+	void addVisibleItemCount(int count) {
 		if (count != 0) {
 			_visibleItemCount += count;
 			if (inPagingMold()) {
@@ -1544,14 +1543,14 @@ public class Listbox extends MeshElement {
 	 * @return original true/false status
 	 * @see Renderer#render
 	 */
-	/* package */boolean setReplacingItem(boolean b) {
+	boolean setReplacingItem(boolean b) {
 		final boolean old = _isReplacingItem;
 		if (_model != null) // B60-ZK-898: only apply when model is used.
 			_isReplacingItem = b;
 		return old;
 	}
 
-	/* package */void fixItemIndices(int j, int to, boolean infront) {
+	void fixItemIndices(int j, int to, boolean infront) {
 		int realj = getRealIndex(j);
 		if (realj < 0) {
 			realj = 0;
@@ -1598,7 +1597,7 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/* package */Listgroup getListgroupAt(int index) {
+	Listgroup getListgroupAt(int index) {
 		if (_groupsInfo.isEmpty())
 			return null;
 		final int[] g = getGroupsInfoAt(index);
@@ -1615,7 +1614,7 @@ public class Listbox extends MeshElement {
 	 *            the list item index
 	 * @return the associated group index of the list item index.
 	 */
-	/* package */int getGroupIndex(int index) {
+	int getGroupIndex(int index) {
 		int j = 0, gindex = -1;
 		int[] g = null;
 		for (Iterator<int[]> it = _groupsInfo.iterator(); it.hasNext(); ++j) {
@@ -1630,7 +1629,7 @@ public class Listbox extends MeshElement {
 						: g != null && index == (g[0] + g[1]) && g[2] == -1 ? (j - 1) : gindex;
 	}
 
-	/* package */int[] getGroupsInfoAt(int index) {
+	int[] getGroupsInfoAt(int index) {
 		return getGroupsInfoAt(index, false);
 	}
 
@@ -1638,7 +1637,7 @@ public class Listbox extends MeshElement {
 	 * Returns an int array that it has two length, one is an index of
 	 * listgroup, and the other is the number of items of listgroup(inclusive).
 	 */
-	/* package */int[] getGroupsInfoAt(int index, boolean isListgroup) {
+	int[] getGroupsInfoAt(int index, boolean isListgroup) {
 		for (int[] g : _groupsInfo) {
 			if (isListgroup) {
 				if (index == g[0])
@@ -1654,7 +1653,7 @@ public class Listbox extends MeshElement {
 	 * dynamically maintain the index of the groups will occur the same index at
 	 * the same time in the loop.
 	 */
-	/* package */int[] getLastGroupsInfoAt(int index) {
+	int[] getLastGroupsInfoAt(int index) {
 		int[] rg = null;
 		for (int[] g : _groupsInfo) {
 			if (index == g[0])
@@ -2275,7 +2274,6 @@ public class Listbox extends MeshElement {
 	}
 
 
-	// -- ListModel dependent codes --//
 	/**
 	 * Returns the model associated with this list box, or null if this list box
 	 * is not associated with any list data model.
@@ -2423,7 +2421,6 @@ public class Listbox extends MeshElement {
 			// repeatedly,
 			// we don't handle it right now until the event processing phase
 			// such that we won't render the same set of data twice
-			// --
 			// For better performance, we shall load the first few row now
 			// (to save a roundtrip)
 		} else if (_model != null) {
@@ -2742,17 +2739,17 @@ public class Listbox extends MeshElement {
 	}
 
 	/** Used to render listitem if _model is specified. */
-	/* package */class Renderer { // use package for easy to call (if override)
+	class Renderer { // use package for easy to call (if override)
 		@SuppressWarnings("rawtypes")
 		private final ListitemRenderer _renderer;
 		private boolean _rendered, _ctrled;
 
-		/* package */@SuppressWarnings("rawtypes")
+		@SuppressWarnings("rawtypes")
 		Renderer() {
 			_renderer = (ListitemRenderer) getDataLoader().getRealRenderer();
 		}
 
-		/* package */@SuppressWarnings({ "unchecked", "rawtypes" })
+		@SuppressWarnings({ "unchecked", "rawtypes" })
 		void render(Listitem item, int index) throws Throwable {
 			if (item.isLoaded()) {
 				return; // nothing to do
@@ -2818,7 +2815,7 @@ public class Listbox extends MeshElement {
 			_rendered = true;
 		}
 
-		/* package */void doCatch(Throwable ex) {
+		void doCatch(Throwable ex) {
 			if (_ctrled) {
 				try {
 					((RendererCtrl) _renderer).doCatch(ex);
@@ -2830,7 +2827,7 @@ public class Listbox extends MeshElement {
 			}
 		}
 
-		/* package */void doFinally() {
+		void doFinally() {
 			if (_ctrled)
 				((RendererCtrl) _renderer).doFinally();
 		}
@@ -3066,7 +3063,7 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/* package */DataLoader getDataLoader() {
+	DataLoader getDataLoader() {
 		if (_dataLoader == null) {
 			_rod = evalRod();
 			final String loadercls = Library.getProperty("org.zkoss.zul.listbox.DataLoader.class");
@@ -3196,7 +3193,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	// Cloneable//
 	@SuppressWarnings("rawtypes")
 	public Object clone() {
 		final Listbox clone = (Listbox) super.clone();
@@ -3261,7 +3257,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	// -- Serializable --//
 	// NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -3335,7 +3330,6 @@ public class Listbox extends MeshElement {
 		didActivate(_renderer);
 	}
 
-	// -- ComponentCtrl --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -3532,7 +3526,7 @@ public class Listbox extends MeshElement {
 	 * fallback chain, else null.
 	 * @since 11.0.0
 	 */
-	/*package*/ String getEffectiveResponsive() {
+	String getEffectiveResponsive() {
 		if (_responsive != null)
 			return _responsive;
 		String v = Utils.getStringAttribute(this, "org.zkoss.zul.listbox.responsive", null, true);
@@ -3548,7 +3542,7 @@ public class Listbox extends MeshElement {
 	 * default cascade {@code "sm-1 md-none"}.
 	 * @since 11.0.0
 	 */
-	/*package*/ String getEffectiveResponsiveColumns() {
+	String getEffectiveResponsiveColumns() {
 		if (_responsiveColumns != null)
 			return _responsiveColumns;
 		return Utils.getStringAttribute(this, "org.zkoss.zul.listbox.responsive.columns", null, true);
@@ -3567,7 +3561,7 @@ public class Listbox extends MeshElement {
 	/** Returns whether to sort all of item when model or sort direction be changed.
 	 * @since 5.0.7
 	 */
-	/*package*/ boolean isAutosort() {
+	boolean isAutosort() {
 		String attr = "org.zkoss.zul.listbox.autoSort";
 		Object val = getAttribute(attr, true);
 		if (val == null)
@@ -4098,7 +4092,6 @@ public class Listbox extends MeshElement {
 	 * component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements Cropper, Padding, Blockable {
-		// --Padding--//
 		public int getHeight() {
 			return _topPad;
 		}
@@ -4107,7 +4100,6 @@ public class Listbox extends MeshElement {
 			_topPad = height;
 		}
 
-		// --Cropper--//
 		public boolean isCropper() {
 			return ((Cropper) getDataLoader()).isCropper();
 		}

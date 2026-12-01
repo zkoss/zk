@@ -110,12 +110,10 @@ public class ListDataEvent implements java.io.Serializable {
 		return _index1;
 	}
 
-	//Object//
 	public String toString() {
 		return "[ListDataEvent type=" + _type + ", index=" + _index0 + ", " + _index1 + ']';
 	}
 
-	//Serializable//
 	private void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 		if (_model instanceof Serializable) {

@@ -35,7 +35,6 @@ public class F00862BeanValidator4Form {
 	    private String _email = "";
 	    private Date _birthDate = new Date();
 	     
-	    // getter, setter //
 	    @NotEmpty(message = "name can not be null")
 	    public String getFirstName() {
 	        return _firstName;

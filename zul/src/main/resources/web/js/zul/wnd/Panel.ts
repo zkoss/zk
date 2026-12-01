@@ -856,7 +856,6 @@ export class Panel extends zul.Widget {
 		return this.appendChild(toolbar);
 	}
 
-	//event handler//
 	onClose(): void {
 		if (!this.inServer || !this.isListen('onClose', {asapOnly: true})) //let server handle if in server
 			this.parent!.removeChild(this);
@@ -938,7 +937,6 @@ export class Panel extends zul.Widget {
 		this.$n_('body').style[orient == 'w' ? 'width' : 'height'] = '';
 	}
 
-	//watch//
 	override onSize(ctl: zk.ZWatchController): void {
 		function syncMaximized(wgt: zul.wnd.Panel): void {
 			if (!wgt._lastSize) return;

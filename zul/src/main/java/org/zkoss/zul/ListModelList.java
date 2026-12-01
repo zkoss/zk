@@ -149,7 +149,6 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list;
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return _list.size();
 	}
@@ -158,7 +157,6 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.get(j);
 	}
 
-	//-- List --//
 	public void add(int index, E element) {
 		_list.add(index, element);
 		fireEvent(ListDataEvent.INTERVAL_ADDED, index, index);
@@ -438,7 +436,6 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.toArray(a);
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * @param cmpr the comparator.

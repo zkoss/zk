@@ -24,7 +24,7 @@ import org.zkoss.zk.ui.util.Callback;
  * @author jameschu
  * @since 8.0.2
  */
-/* package */class ProxyNodeImpl implements ProxyNode {
+class ProxyNodeImpl implements ProxyNode {
 	private String _property;
 	private ProxyNode _parent;
 	private Set<Pair<String, SavePropertyBinding>> _cachedSavePropertyBinding;

@@ -33,7 +33,6 @@ import org.zkoss.zul.Window;
  */
 public class TestRichlet2 extends GenericRichlet {
 
-	//Richlet//
 	public void service(Page page) {
 		page.setTitle("Richlet Test");
 		

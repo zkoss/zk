@@ -282,10 +282,9 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	//utilities for radio//
 	/** Called when a radio is added to this group.
 	 */
-	/*package*/ void fixOnAdd(Radio child, boolean external) {
+	void fixOnAdd(Radio child, boolean external) {
 		if (external && _jsel >= 0 && child.isSelected()) {
 			child.setSelected(false); //it will call fixSelectedIndex
 		} else {
@@ -295,7 +294,7 @@ public class Radiogroup extends XulElement implements Disable {
 
 	/** Called when a radio is removed from this group.
 	 */
-	/*package*/ void fixOnRemove(Radio child) {
+	void fixOnRemove(Radio child) {
 		if (child.isSelected()) {
 			_jsel = -1;
 		} else if (_jsel > 0) { //excluding 0
@@ -306,7 +305,7 @@ public class Radiogroup extends XulElement implements Disable {
 	/** Fix the selected index, _jsel, assuming there are no selected one
 	 * before (and excludes) j-the radio button.
 	 */
-	/*package*/ void fixSelectedIndex() {
+	void fixSelectedIndex() {
 		final MutableInteger cur = new MutableInteger(0);
 		_jsel = fixSelIndex(this, cur);
 
@@ -341,7 +340,7 @@ public class Radiogroup extends XulElement implements Disable {
 	/** Adds an external radio. An external radio is a radio that is NOT a
 	 * descendant of the radio group.
 	 */
-	/*package*/ void addExternal(Radio radio) {
+	void addExternal(Radio radio) {
 		if (_externs == null)
 			_externs = new LinkedList<Radio>();
 		// ZK-5259: prevent duplicate external registration
@@ -356,7 +355,7 @@ public class Radiogroup extends XulElement implements Disable {
 
 	/** Removes an external radio.
 	 */
-	/*package*/ boolean removeExternal(Radio radio) {
+	boolean removeExternal(Radio radio) {
 		if (_externs != null && _externs.remove(radio)) {
 			if (!isRedudant(radio))
 				fixOnRemove(radio);
@@ -411,7 +410,6 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	//-- ListModel dependent codes --//
 	/** Returns the list model associated with this radiogroup, or null
 	 * if this radiogroup is not associated with any list data model.
 	 * @since 6.0.0
@@ -449,7 +447,6 @@ public class Radiogroup extends XulElement implements Disable {
 			//Since user might setModel and setRender separately or repeatedly,
 			//we don't handle it right now until the event processing phase
 			//such that we won't render the same set of data twice
-			//--
 			//For better performance, we shall load the first few row now
 			//(to save a round trip)
 		} else if (_model != null) {
@@ -555,7 +552,7 @@ public class Radiogroup extends XulElement implements Disable {
 	 * We need to sync model selection to keep select status .
 	 * @see Radio#service(org.zkoss.zk.au.AuRequest, boolean)
 	 */
-	/*package*/ void syncSelectionToModel() {
+	void syncSelectionToModel() {
 		if (_model != null) {
 			List<Object> selObjs = new ArrayList<Object>();
 			if (_jsel >= 0)
@@ -731,7 +728,6 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Radiogroup clone = (Radiogroup) super.clone();
 		fixClone(clone);
@@ -752,7 +748,6 @@ public class Radiogroup extends XulElement implements Disable {
 			clone._name = clone.genGroupName();
 	}
 
-	//	Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
@@ -760,7 +755,6 @@ public class Radiogroup extends XulElement implements Disable {
 			initDataListener();
 		}
 	}
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 * @since 10.0.0
 	 */

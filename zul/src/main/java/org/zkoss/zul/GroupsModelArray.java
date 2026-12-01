@@ -390,7 +390,6 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		return clone();
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

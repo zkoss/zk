@@ -39,8 +39,6 @@ import org.zkoss.zk.ui.WrongValueException;
 
 public class F110_ZK_4305_DaterangeboxTest {
 
-	// ===== A2: defaults =====
-
 	@Test
 	public void testDefaults() {
 		Daterangebox d = new Daterangebox();
@@ -65,8 +63,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		// numberOfMonths is resolved lazily; default lib fallback is 2.
 		assertEquals(2, d.getNumberOfMonths(), "numberOfMonths default = 2");
 	}
-
-	// ===== A1: round-trip on simple typed setters =====
 
 	@Test
 	public void testBooleanSettersRoundTrip() {
@@ -143,8 +139,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		}
 	}
 
-	// ===== A3: validation =====
-
 	@Test
 	public void testNumberOfMonthsValidation() {
 		Daterangebox d = new Daterangebox();
@@ -186,8 +180,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		d.setAllowEmpty(null);
 		assertEquals("both", d.getAllowEmpty());
 	}
-
-	// ===== A4: stringified overloads =====
 
 	@Test
 	public void testLocaleStringOverloadEquivalentToTypedOverload() {
@@ -250,8 +242,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		assertEquals("yyyy-MM-dd", noTime.getRealFormat());
 	}
 
-	// ===== Value setters across types =====
-
 	@Test
 	public void testBeginEndValueSetters() {
 		Daterangebox d = new Daterangebox();
@@ -307,8 +297,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		assertEquals(e, d.getEndValueInZonedDateTime());
 	}
 
-	// ===== Construct-with-range convenience =====
-
 	@Test
 	public void testConstructorWithRangePopulatesBeginAndEnd() {
 		Date b = new Date(0L);
@@ -317,8 +305,6 @@ public class F110_ZK_4305_DaterangeboxTest {
 		assertEquals(b, d.getBeginValue());
 		assertEquals(e, d.getEndValue());
 	}
-
-	// ===== Setter chain (E from the matrix) =====
 
 	@Test
 	public void testSetterChainFinalStateWins() {

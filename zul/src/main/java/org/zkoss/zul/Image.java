@@ -246,7 +246,6 @@ public class Image extends XulElement {
 		}
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		//ZK-1638: preload image can also defined in zk.xml by library property
@@ -256,14 +255,12 @@ public class Image extends XulElement {
 			render(renderer, "hover", getEncodedHoverURL());
 	}
 
-	//-- Component --//
 	/** Default: not childable.
 	 */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -272,7 +269,6 @@ public class Image extends XulElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements DynamicMedia {
-		//-- DynamicMedia --//
 		public Media getMedia(String pathInfo) {
 			if (pathInfo != null) {
 				int j = pathInfo.indexOf('/', 1);

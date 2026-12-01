@@ -29,8 +29,6 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ─── Dashboard ──────────────────────────────────────────────────
-
 	/** Dashboard has 3 grids: 2 in flex columns (~50% width each on wide
 	 *  viewport) and gridAccounts in a full-width groupbox. The full-width
 	 *  grid reliably toggles based on viewport; the flex-column ones depend
@@ -56,7 +54,7 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 				"gridActivity: stacking at mobile");
 	}
 
-	// ─── Financial Product (image-style toolbar + 12-col grid) ──────
+	// Financial Product (image-style toolbar + 12-col grid)
 
 	@Test
 	public void testFinancialProductToolbarAndGrid() {
@@ -101,8 +99,6 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 		}
 	}
 
-	// ─── Master-Detail (linked grids) ───────────────────────────────
-
 	@Test
 	public void testMasterDetailRendersBothGrids() {
 		connect("/test2/F110-ZK-5409-responsive-grid-master-detail.zul");
@@ -135,7 +131,7 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 				"detail grid: stacking on mobile");
 	}
 
-	// ─── Nested (outer grid → inner line-items grids) ───────────────
+	// Nested (outer grid → inner line-items grids)
 
 	@Test
 	public void testNestedOuterAndInnerStack() {
@@ -175,8 +171,6 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 				"orderGrid: 3 outer order cards (got " + outerCards.length() + ")");
 	}
 	*/
-
-	// ─── Search Form (form-grid + result-grid) ──────────────────────
 
 	@Test
 	public void testSearchFormFormAndResultBothStack() {

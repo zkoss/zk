@@ -56,7 +56,7 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		return getEval("String(zk.Widget.$('" + zid + "')._cm.state.tabSize)");
 	}
 
-	// ===== B: per-language syntax highlighting (one test per grammar) =====
+	// per-language syntax highlighting (one test per grammar)
 	private void assertHighlights(String editor) {
 		connect(PAGE);
 		waitResponse();
@@ -111,7 +111,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertEquals(0, tokenSpans("$ceLangPlain"), "plain text is not tokenized");
 	}
 
-	// ===== A/D: mount + value =====
 	@Test
 	public void everyEditorMounts() {
 		connect(PAGE);
@@ -134,7 +133,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertTrue(jq("$ceUnicode .cm-content").text().contains("世界"), "unicode round-trips to the DOM");
 	}
 
-	// ===== D: readonly =====
 	@Test
 	public void readonlyEditorNotEditable() {
 		connect(PAGE);
@@ -170,7 +168,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertEquals("false", contentEditable("$ceDyn"), "setReadonly(true) reconfigured the live editor");
 	}
 
-	// ===== D: disabled =====
 	@Test
 	public void disabledEditorNotEditableAndDimmed() {
 		connect(PAGE);
@@ -205,7 +202,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 				"setDisabled(true) removes the live editor from the tab order");
 	}
 
-	// ===== D: focus / blur events =====
 	@Test
 	public void focusAndBlurFireEvents() {
 		connect(PAGE);
@@ -218,7 +214,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertEquals("blurred", jq("$focusState").text(), "onBlur fired");
 	}
 
-	// ===== D: line numbers =====
 	@Test
 	public void lineNumbersGutterShownByDefault() {
 		connect(PAGE);
@@ -246,7 +241,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertFalse(hasGutter("$ceDyn"), "setLineNumbers(false) removed the gutter");
 	}
 
-	// ===== C: color scheme / appearance =====
 	@Test
 	public void darkColorSchemeAppliesDarkStateClass() {
 		connect(PAGE);
@@ -292,7 +286,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertNotEquals(before, after, "setColorScheme(dark) changed the editor surface live");
 	}
 
-	// ===== C: tabSize display width =====
 	@Test
 	public void tabSizeAttributeSetsDisplayWidth() {
 		connect(PAGE);
@@ -312,7 +305,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertEquals("111px", h);
 	}
 
-	// ===== D: dynamic language =====
 	@Test
 	public void dynamicLanguageReconfiguresAndHighlights() {
 		connect(PAGE);
@@ -324,7 +316,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertTrue(tokenSpans("$ceDyn") > 0, "switching to sql produced highlight tokens");
 	}
 
-	// ===== D: events / typing =====
 	@Test
 	public void typingFiresOnChanging() {
 		connect(PAGE);
@@ -356,7 +347,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertNoAnyError();
 	}
 
-	// ===== E: two-way binding =====
 	@Test
 	public void twoWayBindingInitialLoad() {
 		connect(PAGE);
@@ -374,7 +364,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		assertTrue(jq("$bound").text().contains("BOUND6086"), "onChange saved into the view model");
 	}
 
-	// ===== G: lifecycle =====
 	@Test
 	public void rerenderKeepsSingleEditorAndValue() {
 		connect(PAGE);

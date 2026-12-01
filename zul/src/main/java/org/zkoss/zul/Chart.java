@@ -965,8 +965,7 @@ public class Chart extends Imagemap {
 		Events.postEvent("onSmartDrawChart", this, null);
 	}
 
-	//-- utilities --//
-	/*package*/ static void decode(String color, int[] rgb) {
+	static void decode(String color, int[] rgb) {
 		if (color == null) {
 			return;
 		}
@@ -978,7 +977,7 @@ public class Chart extends Imagemap {
 		rgb[2] = Integer.parseInt(color.substring(5, 7), 16);
 	}
 
-	/*package*/ static int stringToInt(String str) {
+	static int stringToInt(String str) {
 		int j = str.lastIndexOf("px");
 		if (j > 0) {
 			final String num = str.substring(0, j);
@@ -1006,7 +1005,6 @@ public class Chart extends Imagemap {
 		return ret;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Chart clone = (Chart) super.clone();
 

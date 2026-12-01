@@ -34,7 +34,6 @@ public class Foot extends XulElement {
 		return (Grid) getParent();
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Grid))
 			throw new UiException("Wrong parent: " + parent);

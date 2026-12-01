@@ -140,7 +140,6 @@ public class Area extends AbstractComponent {
 		return false;
 	}
 
-	//-- super --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Imagemap))
 			throw new UiException("Area's parent must be imagemap, not " + parent);

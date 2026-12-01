@@ -25,8 +25,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 
-	// ----- visibility lifecycle -----
-
 	@Test
 	public void hidden_until_opened() {
 		connect();
@@ -49,8 +47,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		assertTrue(jq("$cp1").find(".z-confirmpopup-ok").exists());
 		assertTrue(jq("$cp1").find(".z-confirmpopup-cancel").exists());
 	}
-
-	// ----- onOK / onCancel events -----
 
 	@Test
 	public void onOK_fires_and_closes_popup() {
@@ -76,8 +72,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		assertFalse(jq("$cp1").isVisible(), "popup closes after Cancel");
 	}
 
-	// ----- message -----
-
 	@Test
 	public void message_empty_does_not_render_message_node() {
 		connect();
@@ -99,8 +93,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("Updated message", jq("$cp1").find(".z-confirmpopup-message").text());
 	}
-
-	// ----- iconSclass -----
 
 	@Test
 	public void iconSclass_empty_does_not_render_icon() {
@@ -127,8 +119,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"setIconSclass should update the rendered icon class");
 	}
 
-	// ----- button labels (default OK / Cancel) -----
-
 	@Test
 	public void labels_default_to_OK_Cancel() {
 		connect();
@@ -138,8 +128,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		assertEquals("OK", jq("$cp1").find(".z-confirmpopup-ok").text());
 		assertEquals("Cancel", jq("$cp1").find(".z-confirmpopup-cancel").text());
 	}
-
-	// ----- severity -----
 
 	@Test
 	public void severity_classes_applied_for_each_value() {
@@ -171,8 +159,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		assertTrue(err.contains("severity must be"),
 				"invalid severity should surface a WrongValueException — got: " + err);
 	}
-
-	// ----- placement -----
 
 	@Test
 	public void placement_top_class_applied() {
@@ -221,7 +207,7 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"invalid placement should surface a WrongValueException — got: " + err);
 	}
 
-	// ----- placement-derived anchor (popup vs trigger geometry) -----
+	// placement-derived anchor (popup vs trigger geometry)
 
 	@Test
 	public void placement_anchors_popup_to_trigger_not_pointer() {
@@ -251,8 +237,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"placement=top must anchor popup adjacent to (or overlapping) the trigger, "
 				+ "not at the click pointer");
 	}
-
-	// ----- title row -----
 
 	@Test
 	public void title_renders_when_set() {
@@ -285,8 +269,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 		assertTrue(jq("$cp1 .z-confirmpopup-header").exists());
 		assertEquals("Heads up", jq("$cp1 .z-confirmpopup-header").text());
 	}
-
-	// ----- accessibility -----
 
 	@Test
 	public void aria_role_alertdialog() {
@@ -323,8 +305,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"a confirmpopup with no ca:aria-* is still named from its title row");
 	}
 
-	// ----- defaultFocus -----
-
 	@Test
 	public void default_focus_ok_focuses_ok_button() {
 		connect();
@@ -352,8 +332,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"defaultFocus=cancel must focus the Cancel button, got activeElement id: " + activeId);
 	}
 
-	// ----- keyboard: Enter activates OK -----
-
 	@Test
 	public void enter_key_activates_ok() {
 		connect();
@@ -371,7 +349,7 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"Enter on confirmpopup must fire onOK");
 	}
 
-	// ----- arrow tip aligns with trigger center (viewport-edge case) -----
+	// arrow tip aligns with trigger center (viewport-edge case)
 
 	@Test
 	public void arrow_left_offset_is_set_after_open() {
@@ -391,7 +369,7 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"arrow must be repositioned to a px offset on open — got: " + arrowLeft);
 	}
 
-	// ----- setPlacement while open re-anchors the box (not just the arrow class) -----
+	// setPlacement while open re-anchors the box (not just the arrow class)
 
 	@Test
 	public void set_placement_while_open_reanchors_box() {
@@ -418,7 +396,7 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"arrow-side class must flip to bottom");
 	}
 
-	// ----- live severity change must not wash the open-state class -----
+	// live severity change must not wash the open-state class
 
 	@Test
 	public void set_severity_while_open_keeps_open_class() {
@@ -441,7 +419,7 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 				"the new severity class must be applied");
 	}
 
-	// ----- coordinate open (no trigger ref) hides the arrow -----
+	// coordinate open (no trigger ref) hides the arrow
 
 	@Test
 	public void coordinate_open_hides_arrow() {

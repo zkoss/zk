@@ -28,7 +28,6 @@ public class C2{
 	}
 
 	
-	// -----------command -----------------
 	@Command @NotifyChange("fruitList")
 	public void delete(@BindingParam("index") Integer index){
 		out.println(index);

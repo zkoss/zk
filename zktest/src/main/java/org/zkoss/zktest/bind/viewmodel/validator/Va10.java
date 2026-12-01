@@ -96,8 +96,6 @@ public class Va10{
 		this.limit = limit;
 	}
 
-	// ------ validator ------------
-	
 	public class NonNegativeValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -151,7 +149,6 @@ public class Va10{
 	public Validator getDurationValidator(){
 		return new DurationValidator();
 	}	
-	//--------- converter ------------
 	public class MaturityIndicator implements Converter {
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {
@@ -211,7 +208,6 @@ public class Va10{
 		return new AdultConverter();
 	}
 	
-	// -----------command -----------------
 	@Command 
 	public void submit(){
 		out.println("current age is "+age);

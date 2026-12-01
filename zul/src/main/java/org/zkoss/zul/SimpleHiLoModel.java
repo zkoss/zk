@@ -36,7 +36,6 @@ public class SimpleHiLoModel extends AbstractChartModel implements HiLoModel {
 	private Comparable<?> _series; //the only series
 	private List<HiLoTuple> _hlTuples = new ArrayList<HiLoTuple>(31);
 
-	//-- HiLoModel --//
 	public Comparable<?> getSeries() {
 		return _series;
 	}
@@ -113,7 +112,6 @@ public class SimpleHiLoModel extends AbstractChartModel implements HiLoModel {
 		fireEvent(ChartDataEvent.REMOVED, null, null, -1, -1, null);
 	}
 
-	//-- internal class --//
 	private static class HiLoTuple implements java.io.Serializable {
 		private static final long serialVersionUID = 20091008182814L;
 		private Date _date;

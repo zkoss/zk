@@ -220,7 +220,6 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 		return _byval;
 	}
 
-	//Comparator//
 	public int compare(Object o1, Object o2) {
 		final int index = _index < 0 && _header != null ? _header.getColumnIndex() : _index;
 

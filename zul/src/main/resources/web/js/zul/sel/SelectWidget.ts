@@ -533,7 +533,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
-	//super
 	/** @internal */
 	override focus_(timeout?: number): boolean {
 		var btn = this.$n<HTMLAnchorElement>('a');

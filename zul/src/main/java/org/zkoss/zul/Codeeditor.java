@@ -266,7 +266,6 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 			render(renderer, "colorScheme", _colorScheme);
 	}
 
-	//-- ComponentCtrl --//
 	public void service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
 		if (cmd.equals(Events.ON_CHANGE) || cmd.equals(Events.ON_CHANGING)) {

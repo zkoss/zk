@@ -27,7 +27,6 @@ public class B0020 {
 	}
 
 	// FIXME can NOT remove last 2 items
-	// -----------command -----------------
 	@Command @NotifyChange("fruitList")
 	public void delete(@BindingParam("index") Integer index) {
 		out.println(index);

@@ -14,7 +14,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 	public void test() {
 		connect("/bind/basic/listboxmodel.zul");
 		JQuery outerbox = jq("$outerbox");
-		// =================================delete 2rd row
+		// delete 2nd row
 		Widget outeritems = outerbox.toWidget().firstChild();// include header
 		outeritems = outeritems.nextSibling(); // don't care header
 		Widget outeritem = outeritems.nextSibling();
@@ -54,7 +54,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.toWidget().get("value"));
 			outeritem = outeritem.nextSibling();
 		}
-		// ===============================add after row
+		// add after row
 		outeritems = outerbox.toWidget().firstChild(); // include header
 		outeritems = outeritems.nextSibling(); // don't care header
 		outeritem = outeritems.nextSibling();
@@ -95,7 +95,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.toWidget().get("value"));
 			outeritem = outeritem.nextSibling();
 		}
-		// ===============================add add before row
+		// add before row
 		outeritems = outerbox.toWidget().firstChild(); // include header
 		outeritems = outeritems.nextSibling(); // don't care header
 		outeritem = outeritems.nextSibling().nextSibling();

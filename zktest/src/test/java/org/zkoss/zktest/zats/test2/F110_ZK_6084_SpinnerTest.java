@@ -59,7 +59,7 @@ public class F110_ZK_6084_SpinnerTest extends WebDriverTestCase {
 		pressAndHoldUpArrow(id, TIMEBOX, holdMillis);
 	}
 
-	// ----- one gesture per widget: inert while held, one step on release -----
+	// one gesture per widget: inert while held, one step on release
 
 	@Test
 	public void spinnerInertWhileHeldThenStepsOnceOnRelease() {
@@ -114,7 +114,7 @@ public class F110_ZK_6084_SpinnerTest extends WebDriverTestCase {
 				"release over the arrow steps the caret's field exactly once");
 	}
 
-	// ----- pressing the wrong arrow can be abandoned by releasing elsewhere -----
+	// pressing the wrong arrow can be abandoned by releasing elsewhere
 
 	@Test
 	public void releaseOffButtonDoesNotStep() {
@@ -131,7 +131,7 @@ public class F110_ZK_6084_SpinnerTest extends WebDriverTestCase {
 				"pressing the arrow then releasing elsewhere must leave the value untouched");
 	}
 
-	// ----- a release over the arrow steps only if the press started on it -----
+	// a release over the arrow steps only if the press started on it
 
 	private void pressInInputThenReleaseOverUpArrow(String id, String zcls) {
 		getActions().moveToElement(toElement(jq("$" + id + " ." + zcls + "-input")))

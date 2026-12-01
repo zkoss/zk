@@ -369,7 +369,6 @@ export class Combobox extends zul.inp.ComboWidget {
 		return !!strict?._flags?.STRICT;
 	}
 
-	//super
 	override open(opts?: zul.inp.OpenOptions): void {
 		super.open(opts);
 		this._hilite(); //after _open is set

@@ -129,7 +129,6 @@ public class Listhead extends HeadersElement {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -178,7 +177,6 @@ public class Listhead extends HeadersElement {
 		// Don't need to remove this method, it's used to override super.setHflex();
 	}
 
-	//super//
 	public String getZclass() {
 		return _zclass == null ? "z-listhead" : _zclass;
 	}

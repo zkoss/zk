@@ -106,12 +106,10 @@ public class Cell extends XulElement {
 		}
 	}
 
-	//super//
 	public String getZclass() {
 		return _zclass == null ? "z-cell" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Cell clone = (Cell) super.clone();
 		if (_auxinf != null)

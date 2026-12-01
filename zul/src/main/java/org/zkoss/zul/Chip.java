@@ -147,7 +147,6 @@ public class Chip extends LabelImageElement implements Disable {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-chip" : _zclass;

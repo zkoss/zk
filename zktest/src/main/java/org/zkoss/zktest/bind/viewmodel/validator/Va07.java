@@ -29,8 +29,6 @@ public class Va07{
 	}
 	
 
-	// ------ validator ------------
-	
 	public class NonNegativeValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {

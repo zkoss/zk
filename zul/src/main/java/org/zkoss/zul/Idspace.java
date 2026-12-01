@@ -32,7 +32,6 @@ public class Idspace extends Div implements org.zkoss.zk.ui.IdSpace {
 		setAttribute("z$is", Boolean.TRUE); //optional but optimized to mean no need to generate z$is since client handles it
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		if ("nodom".equals(this.getMold())) {

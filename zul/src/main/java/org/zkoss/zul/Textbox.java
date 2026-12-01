@@ -64,7 +64,6 @@ public class Textbox extends InputElement {
 		setText(value);
 	}
 
-	//-- super --//
 	/** Coerces the value passed to {@link #setValue}.
 	 *
 	 * <p>Default: convert null to an empty string.
@@ -217,7 +216,6 @@ public class Textbox extends InputElement {
 		super.setHeight(height);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Textbox clone = (Textbox) super.clone();
 		if (_auxinf != null)
@@ -225,7 +223,6 @@ public class Textbox extends InputElement {
 		return clone;
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(5);
 
 	static {
@@ -292,7 +289,6 @@ public class Textbox extends InputElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	//-- super --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 

@@ -103,7 +103,6 @@ public class Tab extends LabelImageElement {
 		return _caption;
 	}
 
-	//-- super --//
 	public void setWidth(String width) {
 		Tabbox tb = getTabbox();
 		if (tb != null && tb.isVertical())
@@ -281,7 +280,7 @@ public class Tab extends LabelImageElement {
 	/**
 	 * Updates _selected directly without updating the client.
 	 */
-	/* package */void setSelectedDirectly(boolean selected) {
+	void setSelectedDirectly(boolean selected) {
 		_selected = selected;
 	}
 
@@ -298,12 +297,10 @@ public class Tab extends LabelImageElement {
 				return j;
 	}
 
-	// -- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-tab" : _zclass;
 	}
 
-	// -- Component --//
 	/**
 	 * Child is allowed, {@link Caption} only.
 	 * @since 6.5.0
@@ -370,7 +367,6 @@ public class Tab extends LabelImageElement {
 		super.beforeParentChanged(parent);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Tab clone = (Tab) super.clone();
 		if (clone._caption != null)
@@ -388,13 +384,11 @@ public class Tab extends LabelImageElement {
 		}
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		afterUnmarshal();
 	}
 
-	// -- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},

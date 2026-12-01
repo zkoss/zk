@@ -67,8 +67,6 @@ public class Va12{
 		this.total = total;
 	}
 
-	// ------ validator ------------
-
 	public class UpperBoundValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -89,7 +87,6 @@ public class Va12{
 	
 
 
-	// -----------command -----------------
 	@Command
 	public void compute(@BindingParam("off") Object offObject){
 		total = (subtotalA+subtotalB);

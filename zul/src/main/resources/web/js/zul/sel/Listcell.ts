@@ -249,7 +249,6 @@ export class Listcell extends zul.LabelImageWidget<HTMLTableCellElement> {
 			+ (this._span > 1 ? ` colspan="${this._span}"` : '');
 	}
 
-	//-- super --//
 	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '',

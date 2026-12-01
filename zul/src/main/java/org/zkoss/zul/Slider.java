@@ -69,15 +69,14 @@ public class Slider extends XulElement {
 		setCurpos(curpos);
 	}
 
-	/*package*/ boolean inScaleMold() {
+	boolean inScaleMold() {
 		return "scale".equals(getMold());
 	}
 
-	/*package*/ boolean inSphereMold() {
+	boolean inSphereMold() {
 		return "sphere".equals(getMold());
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-slider" : _zclass;
 	}
@@ -526,15 +525,11 @@ public class Slider extends XulElement {
 		return _scaleInput;
 	}
 
-	//-- super --//
-
-	//-- Component --//
 	/** Not childable. */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

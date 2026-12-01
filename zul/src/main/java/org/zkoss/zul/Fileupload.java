@@ -80,7 +80,6 @@ public class Fileupload extends Button { //not XulElement since not applicable
 		setImage(image);
 	}
 
-	/////Open as a Modal Dialog/////
 	/** Opens a modal dialog with the default message and title,
 	 * and let user upload a file.
 	 *

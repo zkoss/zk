@@ -152,7 +152,7 @@ public class Row extends XulElement {
 	/** Internal Use only. Sets whether the content of this row is loaded; used if
 	 * the grid owning this row is using a list model.
 	 */
-	/*package*/ void setLoaded(boolean loaded) {
+	void setLoaded(boolean loaded) {
 		if (loaded != _loaded) {
 			_loaded = loaded;
 
@@ -165,7 +165,7 @@ public class Row extends XulElement {
 	/** Internal Use Only. Returns whether the content of this row is loaded; used if
 	 * the grid owning this row is using a list model.
 	 */
-	/*package*/ boolean isLoaded() {
+	boolean isLoaded() {
 		return _loaded;
 	}
 
@@ -178,7 +178,7 @@ public class Row extends XulElement {
 		return _index;
 	}
 
-	/*package*/ void setIndexDirectly(int index) {
+	void setIndexDirectly(int index) {
 		_index = index;
 	}
 
@@ -211,7 +211,6 @@ public class Row extends XulElement {
 		// Don't remove this method, it's override super.setHflex().
 	}
 
-	//-- super --//
 	/** Returns the style class.
 	 * By default, it is the same as grid's stye class, unless
 	 * {@link #setSclass} is called with non-empty value.
@@ -241,7 +240,6 @@ public class Row extends XulElement {
 		super.setStubonly(stubonly);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -284,7 +282,6 @@ public class Row extends XulElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Rows))
 			throw new UiException("Unsupported parent for row: " + parent);
@@ -323,7 +320,6 @@ public class Row extends XulElement {
 			_detail = null;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Row clone = (Row) super.clone();
 		if (_detail != null)
@@ -341,7 +337,6 @@ public class Row extends XulElement {
 		}
 	}
 
-	// -- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -362,7 +357,6 @@ public class Row extends XulElement {
 		afterUnmarshal();
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -371,7 +365,6 @@ public class Row extends XulElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements LoadStatus {
-		//-- LoadStatus --//
 		public boolean isLoaded() {
 			return Row.this.isLoaded();
 		}

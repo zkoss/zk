@@ -895,7 +895,6 @@ public class Datebox extends DateTimeFormatInputElement {
 	 * @param constr a list of constraints separated by comma.
 	 * Example: "between 20071012 and 20071223", "before 20080103"
 	 */
-	// -- super --//
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? new SimpleDateConstraint(constr) : null); // Bug 2564298
 	}
@@ -1075,7 +1074,6 @@ public class Datebox extends DateTimeFormatInputElement {
 		}
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(2);
 
 	static {

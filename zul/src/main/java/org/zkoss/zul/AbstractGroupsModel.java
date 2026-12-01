@@ -80,7 +80,6 @@ public abstract class AbstractGroupsModel<D, H, F, E>
 		return _ctrl;
 	}
 
-	//-- GroupsModel --//
 	public void addGroupsDataListener(GroupsDataListener l) {
 		if (l == null)
 			throw new NullPointerException();
@@ -91,7 +90,6 @@ public abstract class AbstractGroupsModel<D, H, F, E>
 		_listeners.remove(l);
 	}
 
-	//Selectable//
 	/** {@inheritDoc} */
 	public Set<E> getSelection() {
 		return Collections.unmodifiableSet(_selection);
@@ -327,7 +325,6 @@ public abstract class AbstractGroupsModel<D, H, F, E>
 		}
 	}
 
-	//Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 

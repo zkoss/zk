@@ -366,8 +366,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Popup root must be a direct child of document.body to escape overflow:hidden ancestors");
 	}
 
-	// ===== Batch A: state preservation across panel navigation =====
-
 	/** S1: a complete begin..end range stays visible after navigating
 	 *  panel 0 forward and back. Calendar wipes its inner DOM on month
 	 *  shift, so the popup must reapply z-cell-range-* on the fresh grid. */

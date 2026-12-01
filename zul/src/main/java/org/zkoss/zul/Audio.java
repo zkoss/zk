@@ -354,7 +354,6 @@ public class Audio extends XulElement implements MediaElement {
 		return Utils.getDynamicMediaURI(this, _audver, _audio.getName(), _audio.getFormat());
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -373,7 +372,6 @@ public class Audio extends XulElement implements MediaElement {
 		super.beforeChildAdded(child, insertBefore);
 	}
 
-	// ComponentCtrl
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -382,7 +380,6 @@ public class Audio extends XulElement implements MediaElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements DynamicMedia {
-		//-- DynamicMedia --//
 		public Media getMedia(String pathInfo) {
 			return _audio;
 		}

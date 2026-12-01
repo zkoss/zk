@@ -32,10 +32,8 @@ const FULL_RUN_TEST_FRACTION = 2 / 3;
 // UPDATE_FONT_BASELINE=1 / FOCUS_SCAN_UPDATE=1 is set, and the commands printed here never set them.
 const UNSAFE_PARALLEL_SPECS = new Map(); // spec file -> why it cannot run fully parallel
 
-// ---------------------------------------------------------------------------------------------
 // Path classification (README-select-tests.md, "How a path is resolved"). Each rule maps a repo-relative path to a handling kind.
 // First match wins; a path that matches nothing is "unknown" and forces a full run.
-// ---------------------------------------------------------------------------------------------
 
 const COMPONENT_CSS = /^(?:zul|zkmax|zkex)\/src\/main\/resources\/web\/js\/(?:zul|zkmax|zkex)\/[^/]+\/css\/([^/]+)\.css$/;
 const TABLET_CSS = /^zkmax\/src\/main\/resources\/web\/zkmax\/css\/tablet\/([^/]+)\.css$/;
@@ -69,10 +67,6 @@ const NO_TEST_PATHS = [
   [/^zkthemelab\/doc\/class-index\.json$/, 'class index (selector data)'],
   [REVIEW_ARTIFACT_PNG, 'forced-colors review artifact (written by a spec, not compared)'],
 ];
-
-// ---------------------------------------------------------------------------------------------
-// Argument parsing and changed-file discovery
-// ---------------------------------------------------------------------------------------------
 
 function parseArgs(argv) {
   const opts = { json: false, base: null, zkcmlBase: null, only: false, threshold: FULL_RUN_TEST_FRACTION, paths: [] };
@@ -133,10 +127,6 @@ function collectChanges(opts) {
   return changes.filter(c => (!opts.only || keep.has(`${c.repo}:${c.rel}`))
     && !seen.has(`${c.repo}:${c.rel}`) && seen.add(`${c.repo}:${c.rel}`));
 }
-
-// ---------------------------------------------------------------------------------------------
-// Class index (index B) and CSS parsing (index A)
-// ---------------------------------------------------------------------------------------------
 
 /**
  * Page keys are URL paths without `.zul` (`button`, `pv/input-invalid-guard`). Aggregate pages are left out of
@@ -275,9 +265,7 @@ function readCssClasses(change) {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
 // Class -> pages (README-select-tests.md, "How a path is resolved")
-// ---------------------------------------------------------------------------------------------
 
 function classResolver({ pageKeys, pagesByClass }) {
   const pagesWithClass = c => pagesByClass.get(c) ?? new Set();
@@ -338,9 +326,7 @@ function classResolver({ pageKeys, pagesByClass }) {
   return { resolve, pagesOfFileComponent };
 }
 
-// ---------------------------------------------------------------------------------------------
 // Test inventory: Playwright's own --list is the source of truth for projects, files and titles
-// ---------------------------------------------------------------------------------------------
 
 /** `npx playwright test <args> --list` through the grep-titles reporter: the tests Playwright would run, as the reporter prints them. */
 function listWithPlaywright(args) {
@@ -379,11 +365,9 @@ function noteChildLine(ancestors, line) {
   ancestors.forEach(a => { a.firstChildLine = Math.min(a.firstChildLine, line); });
 }
 
-// ---------------------------------------------------------------------------------------------
 // Page -> tests. KEEP ALL OF THE "WHICH TEST OPENS WHICH PAGE" KNOWLEDGE IN THIS SECTION.
-// Sectioned gallery baselines (`<page>-<NN>-<slug>.png`, session zk-e3) keep the test titles, so only
+// Sectioned gallery baselines (`<page>-<NN>-<slug>.png`) keep the test titles, so only
 // `galleryPageOfBaseline` and `isGalleryTest` know about them; if the titles change, adjust those and `titleNamesPage`.
-// ---------------------------------------------------------------------------------------------
 
 const ZUL_REFERENCE = /((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)\.zul(?![A-Za-z0-9_])(?!\.[A-Za-z])/g; // not `org.zkoss.zul.theme`
 const DATA_ROW = /name:\s*['"]([^'"]+)['"].*?url:\s*['"]\/?((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)\.zul/;
@@ -542,10 +526,6 @@ function buildTestsForPage(tests, pageKeys) {
   return testsForPage;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Preview .zul changes and pv/ templates
-// ---------------------------------------------------------------------------------------------
-
 function allZulKeys() {
   const keys = [];
   const walk = (dir, prefix) => {
@@ -581,9 +561,7 @@ function zulWithDependants(changedKey, zuls) {
   return affected;
 }
 
-// ---------------------------------------------------------------------------------------------
 // Resolution of each changed file into: full-run reasons, pages, tests, uncovered, no-test notes
-// ---------------------------------------------------------------------------------------------
 
 function createSelection(aggregatePages) {
   return {
@@ -751,9 +729,7 @@ function resolveBaselinePng(where, name, ctx, sel) {
   addPagesAndTests(sel, [owner], ctx.testsForPage, [owner]);
 }
 
-// ---------------------------------------------------------------------------------------------
 // Command: every selected test in ONE Playwright invocation
-// ---------------------------------------------------------------------------------------------
 
 const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const shellQuote = s => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -824,10 +800,6 @@ function assertCommandSelectsIntended(args, intended) {
   throw new Error(`the printed command does not select what was intended (intended ${expected.length}, \`playwright test --list\` selects ${listed.length}); `
     + `intended but not selected: ${missing.length}${sample(missing)}\n  selected but not intended: ${unexpected.length}${sample(unexpected)}`);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Result and output
-// ---------------------------------------------------------------------------------------------
 
 // A partial run is worth it up to this many tests; rounded up so that 2/3 of 1,345 is 897 (README-select-tests.md, "How a path is resolved").
 const maxPartialTests = (total, fraction) => Math.ceil(total * fraction);

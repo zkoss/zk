@@ -36,8 +36,6 @@ public class Va04{
 	}
 	
 
-	// ------ validator ------------
-	
 	public class UpperBoundValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -55,7 +53,6 @@ public class Va04{
 	public Validator getUpperBoundValidator(){
 		return new UpperBoundValidator();
 	}
-	//--------- converter ------------
 
 	public class MaturityIndicator implements Converter {
 
@@ -76,7 +73,6 @@ public class Va04{
 	}
 	
 	
-	// -----------command -----------------
 	@Command 
 	public void add(@BindingParam("increment") Long increment){
 		age += increment.intValue();

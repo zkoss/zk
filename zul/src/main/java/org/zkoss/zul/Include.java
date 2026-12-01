@@ -463,7 +463,6 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 		_comment = comment;
 	}
 
-	//Includer//
 	public Page getChildPage() {
 		return _childpg;
 	}
@@ -492,7 +491,6 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 			afterCompose();
 	}
 
-	//AfterCompose//
 	public void afterCompose() {
 		_afterComposed = true;
 		fixModeOnly();
@@ -533,7 +531,6 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 		return desktop != null ? desktop.getExecution() : Executions.getCurrent();
 	}
 
-	//DynamicPropertied//
 	/** Returns whether a dynamic property is defined.
 	 */
 	public boolean hasDynamicProperty(String name) {
@@ -576,7 +573,6 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 		_dynams = null;
 	}
 
-	//-- Component --//
 	/** Invalidates this component.
 	 * It works for both the instant and defer mode.
 	 * Notice that all children will be detached (the instant mode) and

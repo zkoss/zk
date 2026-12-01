@@ -39,7 +39,6 @@ public class Carouselitem extends LabelImageElement {
 		super(label, image);
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-carouselitem" : _zclass;

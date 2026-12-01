@@ -170,7 +170,6 @@ public class GroupsDataEvent {
 		return _index1;
 	}
 
-	//Object//
 	public String toString() {
 		return "[GroupsDataEvent type=" + _type + ", index=" + _index0 + ", " + _index1 + ']';
 	}

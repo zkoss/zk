@@ -49,7 +49,6 @@ public class Treecols extends HeadersElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//super//
 	public String getZclass() {
 		return _zclass == null ? "z-treecols" : _zclass;
 	}

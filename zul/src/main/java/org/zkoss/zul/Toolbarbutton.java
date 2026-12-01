@@ -111,7 +111,6 @@ public class Toolbarbutton extends Button {
 		}
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-toolbarbutton" : _zclass;
 	}

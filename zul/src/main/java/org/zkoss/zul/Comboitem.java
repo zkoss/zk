@@ -171,11 +171,10 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return _index;
 	}
 
-	/*package*/ void setIndexDirectly(int index) { //called by Combobox
+	void setIndexDirectly(int index) { //called by Combobox
 		_index = index;
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-comboitem" : _zclass;
 	}
@@ -223,7 +222,6 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return false;
 	}
 
-	// -- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -241,7 +239,6 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 			_value = s.readObject();
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Comboitem clone = (Comboitem) super.clone();
 		clone._index = 0;

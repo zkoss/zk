@@ -29,7 +29,6 @@ import org.zkoss.zul.Codeeditor;
  */
 public class F110_ZK_6086CodeeditorUnitTest {
 
-	// ---- value ----
 	@Test
 	public void valueDefaultEmpty() {
 		assertEquals("", new Codeeditor().getValue());
@@ -68,7 +67,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertEquals("", new Codeeditor(null).getValue());
 	}
 
-	// ---- language ----
 	@Test
 	public void languageDefaultPlain() {
 		assertEquals("plain", new Codeeditor().getLanguage());
@@ -126,7 +124,7 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertEquals("plain", c.getLanguage());
 	}
 
-	// ---- language: invalid tokens rejected ----
+	// language: invalid tokens rejected
 	@Test
 	public void languageRejectsWrongCase() {
 		assertThrows(WrongValueException.class, () -> new Codeeditor().setLanguage("Java"));
@@ -152,7 +150,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertThrows(WrongValueException.class, () -> new Codeeditor().setLanguage(" "));
 	}
 
-	// ---- readonly ----
 	@Test
 	public void readonlyDefaultFalse() {
 		assertFalse(new Codeeditor().isReadonly());
@@ -178,7 +175,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertTrue(new Codeeditor() instanceof Readonly, "should use the framework Readonly facility");
 	}
 
-	// ---- disabled ----
 	@Test
 	public void disabledDefaultFalse() {
 		assertFalse(new Codeeditor().isDisabled());
@@ -204,7 +200,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertTrue(new Codeeditor() instanceof Disable, "should use the framework Disable facility");
 	}
 
-	// ---- lineNumbers ----
 	@Test
 	public void lineNumbersDefaultTrue() {
 		assertTrue(new Codeeditor().isLineNumbers());
@@ -225,7 +220,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertTrue(c.isLineNumbers());
 	}
 
-	// ---- colorScheme ----
 	@Test
 	public void colorSchemeDefaultLight() {
 		assertEquals("light", new Codeeditor().getColorScheme(), "default color scheme is light");
@@ -268,7 +262,6 @@ public class F110_ZK_6086CodeeditorUnitTest {
 		assertThrows(WrongValueException.class, () -> new Codeeditor().setColorScheme(""));
 	}
 
-	// ---- tabSize ----
 	@Test
 	public void tabSizeDefault4() {
 		assertEquals(4, new Codeeditor().getTabSize());

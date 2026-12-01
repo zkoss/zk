@@ -138,7 +138,6 @@ public class Decimalbox extends NumberInputElement {
 		}
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-decimalbox" : _zclass;
 	}
@@ -164,7 +163,6 @@ public class Decimalbox extends NumberInputElement {
 	 * Example: no positive, no zero
 	 * @since 10.2.0   
 	 */
-	// -- super --//
 	public void setConstraint(String constr) {
 		String clsnm = Library.getProperty("org.zkoss.zul.Decimalbox.constraint.class");
 		if (clsnm != null) {
@@ -219,7 +217,6 @@ public class Decimalbox extends NumberInputElement {
 			renderer.render("scale", _scale);
 	}
 
-	//--ComponentCtrl--//
 	private static Map<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

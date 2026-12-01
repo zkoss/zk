@@ -29,8 +29,6 @@ public class Va09{
 	}
 	
 
-	// ------ validator ------------
-	
 	public class MaxLengthValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {

@@ -99,12 +99,10 @@ public class F2{
 		}
 	}
 	
-	// ------ validator ------------
 	public Validator getF2Validator(){
 		return new F2Validator();
 	}
 	
-	// -----------command -----------------
 	@Command @NotifyChange("order")
 	public void compute(@BindingParam("off") Object offObject){
 		if (offObject !=null){

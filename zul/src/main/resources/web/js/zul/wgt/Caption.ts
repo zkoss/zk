@@ -86,7 +86,6 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		super.doClick_(evt, popupOnly);
 	}
 
-	//private//
 	/** @internal */
 	_getBlank(): string {
 		return '&nbsp;';

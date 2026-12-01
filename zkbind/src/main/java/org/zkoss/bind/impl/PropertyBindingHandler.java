@@ -41,7 +41,7 @@ import org.zkoss.zk.ui.event.Event;
  * @author dennis
  * @since 6.0.0
  */
-/*package*/ class PropertyBindingHandler extends AbstractBindingHandler {
+class PropertyBindingHandler extends AbstractBindingHandler {
 	private static final long serialVersionUID = 1L;
 
 	private static final Logger _log = LoggerFactory.getLogger(PropertyBindingHandler.class);

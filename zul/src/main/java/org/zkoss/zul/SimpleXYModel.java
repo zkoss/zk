@@ -38,7 +38,6 @@ public class SimpleXYModel extends AbstractChartModel implements XYModel {
 	protected List<Comparable<?>> _seriesList = new ArrayList<Comparable<?>>();
 	private boolean _autoSort = true;
 
-	//-- XYModel --//
 	public Comparable<?> getSeries(int index) {
 		return _seriesList.get(index);
 	}
@@ -139,7 +138,6 @@ public class SimpleXYModel extends AbstractChartModel implements XYModel {
 		fireEvent(ChartDataEvent.REMOVED, null, null, -1, -1, null);
 	}
 
-	//-- internal class --//
 	protected static class XYPair implements java.io.Serializable {
 		private static final long serialVersionUID = 20091008182941L;
 		private Number _x;

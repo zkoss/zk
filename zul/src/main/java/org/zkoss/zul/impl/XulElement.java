@@ -410,7 +410,6 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -421,7 +420,6 @@ public abstract class XulElement extends HtmlBasedComponent {
 		render(renderer, "ctrlKeys", getCtrlKeys());
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(5);
 
 	static {
@@ -481,7 +479,6 @@ public abstract class XulElement extends HtmlBasedComponent {
 		return super.getPropertyAccess(prop);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final XulElement clone = (XulElement) super.clone();
 		if (_auxinf != null)

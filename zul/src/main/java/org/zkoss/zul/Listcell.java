@@ -56,7 +56,6 @@ public class Listcell extends LabelImageElement {
 		return _zclass == null ? "z-listcell" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Listcell clone = (Listcell) super.clone();
 		if (_auxinf != null)
@@ -153,12 +152,10 @@ public class Listcell extends LabelImageElement {
 		// Don't need to remove this method, it's used to override super.setHflex().
 	}
 
-	//-- super --//
 	public void setWidth(String width) {
 		throw new UnsupportedOperationException("Set listheader's width instead");
 	}
 
-	//-- Component --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
