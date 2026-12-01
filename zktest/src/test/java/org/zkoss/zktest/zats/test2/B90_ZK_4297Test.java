@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 // IceBlue-only: it reads the row state from the listcell background, as IceBlue paints it; Marble paints it on the listitem and leaves the cells transparent.
 @Tag("IceBlueOnly")
 public class B90_ZK_4297Test extends WebDriverTestCase {

@@ -20,9 +20,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
 public class B95_ZK_4765Test extends WebDriverTestCase {
 	@Test
 	public void test() {

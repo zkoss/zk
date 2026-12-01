@@ -22,10 +22,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Tab;
 
-/**
- * 
- * @author Sefi
- */
 public class B80_ZK_2715Test extends ZATSTestCase{
     @Test
     public void test() {

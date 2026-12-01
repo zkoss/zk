@@ -21,9 +21,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jameschu
- */
 @ForkJVMTestOnly
 public class B101_ZK_5764Test extends ZATSTestCase {
 	@RegisterExtension

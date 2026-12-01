@@ -18,11 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-
-
-/**
- * @author katherinelin
- */
 public class B95_ZK_4505Test extends WebDriverTestCase {
 	@Test
 	public void test() throws InterruptedException {

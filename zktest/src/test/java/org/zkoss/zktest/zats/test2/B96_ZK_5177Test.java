@@ -28,9 +28,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.zkoss.test.webdriver.ChromiumHeadlessDriver;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 public class B96_ZK_5177Test extends WebDriverTestCase {
 	// https://github.com/SeleniumHQ/selenium/issues/11637, noticed that there is still a bug in viewport (using --headless=new)
 	protected WebDriver getWebDriver() {

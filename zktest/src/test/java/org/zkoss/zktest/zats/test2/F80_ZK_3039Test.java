@@ -20,10 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- *
- * @author Chris
- */
 public class F80_ZK_3039Test extends WebDriverTestCase {
 	@Test
 	public void test() {

@@ -23,9 +23,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.TouchWebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Element;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B70_ZK_2351Test extends TouchWebDriverTestCase {
 	@RegisterExtension

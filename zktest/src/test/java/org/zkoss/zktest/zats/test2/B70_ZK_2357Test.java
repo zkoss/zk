@@ -18,9 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 // IceBlue-only: it reads the hover state from the element's background, as IceBlue paints it; Marble paints hover as a ::before state layer.
 @Tag("IceBlueOnly")
 public class B70_ZK_2357Test extends WebDriverTestCase {

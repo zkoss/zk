@@ -19,9 +19,6 @@ import org.openqa.selenium.Keys;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 @Tag("WcagTestOnly")
 public class F96_ZK_4273Test extends WebDriverTestCase {
 	@Test

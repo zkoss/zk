@@ -22,9 +22,6 @@ import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.JQuery;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author jameschu
- */
 public class F102_ZK_5392Test extends WebDriverTestCase {
 	@Test
 	public void test() {

@@ -54,9 +54,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.PrototypeServer;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B90_ZK_4381Test extends BaseTestCase {
 	@RegisterExtension

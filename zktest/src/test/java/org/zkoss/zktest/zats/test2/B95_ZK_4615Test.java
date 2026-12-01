@@ -23,9 +23,6 @@ import org.zkoss.test.webdriver.ExternalZkXml;
 import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jameschu
- */
 @ForkJVMTestOnly
 public class B95_ZK_4615Test extends WebDriverTestCase {
 	@RegisterExtension

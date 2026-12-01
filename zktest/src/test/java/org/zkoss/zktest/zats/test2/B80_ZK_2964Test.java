@@ -24,9 +24,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author jumperchen
- */
 public class B80_ZK_2964Test extends WebDriverTestCase {
 	private static final DateTimeFormatter formatter = new DateTimeFormatterBuilder()
 			.appendPattern("[h:mm:ss a]")

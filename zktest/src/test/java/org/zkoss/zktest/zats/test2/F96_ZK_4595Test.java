@@ -22,9 +22,6 @@ import org.zkoss.lang.Strings;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
 public class F96_ZK_4595Test extends WebDriverTestCase {
 	@Test
 	public void test() {

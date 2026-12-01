@@ -20,9 +20,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.ClientWidget;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F85_ZK_3329Test extends WebDriverTestCase {
 	@Test
 	public void testSlidable() {

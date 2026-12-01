@@ -19,9 +19,6 @@ import org.openqa.selenium.Keys;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
 public class B95_ZK_4664Test extends WebDriverTestCase {
 	@Test
 	public void test() throws Exception {

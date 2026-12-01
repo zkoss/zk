@@ -28,9 +28,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/**
- * @author jameschu
- */
 public class B80_ZK_3123Test {
 	private static Server server;
 	private static int port;

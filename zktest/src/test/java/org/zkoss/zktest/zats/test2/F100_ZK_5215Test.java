@@ -17,9 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
-/**
- * @author jumperchen
- */
+
 public class F100_ZK_5215Test extends WebDriverTestCase {
 
 	@Test

@@ -18,9 +18,6 @@ import org.zkoss.lang.Threads;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F86_ZK_4184Test extends WebDriverTestCase {
 	@Test
 	public void test() {

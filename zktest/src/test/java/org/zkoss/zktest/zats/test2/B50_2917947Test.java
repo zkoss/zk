@@ -20,9 +20,6 @@ import org.openqa.selenium.interactions.Actions;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class B50_2917947Test extends WebDriverTestCase {
 	private static final int DRAG_THRESHOLD = 3;
 

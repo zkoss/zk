@@ -19,9 +19,6 @@ import org.openqa.selenium.WebDriver;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jameschu
- */
 public class F90_ZK_4474Test extends WebDriverTestCase {
 	@Test
 	public void test() {

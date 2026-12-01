@@ -22,9 +22,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author cherrylee
- */
 public class B102_ZK_5615_FR_Test extends WebDriverTestCase {
 
     private final String locale = "fr-FR";

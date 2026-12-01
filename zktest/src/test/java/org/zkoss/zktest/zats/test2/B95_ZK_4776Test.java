@@ -19,9 +19,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zkmax.zul.GoldenLayout;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jameschu
- */
 public class B95_ZK_4776Test extends ZATSTestCase {
 	@Test
 	public void test() {

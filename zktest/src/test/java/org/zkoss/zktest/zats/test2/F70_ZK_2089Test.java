@@ -22,9 +22,6 @@ import org.openqa.selenium.support.ui.Select;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F70_ZK_2089Test extends WebDriverTestCase {
 	@Test
 	public void test() {

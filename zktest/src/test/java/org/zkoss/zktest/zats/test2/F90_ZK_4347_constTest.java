@@ -21,9 +21,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class F90_ZK_4347_constTest extends WebDriverTestCase {
 

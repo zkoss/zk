@@ -19,9 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.bind.proxy.ProxyHelper;
 
-/**
- * @author jumperchen
- */
 public class B80_ZK_2984Test {
 
 	@Test

@@ -18,10 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
-
 @Tag("WcagTestOnly")
 public class B95_ZK_4766Test extends WebDriverTestCase {
 

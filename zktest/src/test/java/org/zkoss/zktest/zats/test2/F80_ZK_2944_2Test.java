@@ -27,10 +27,6 @@ import org.zkoss.zul.Div;
 import org.zkoss.zul.Label;
 import org.zkoss.zuti.zul.If;
 
-/**
- * 
- * @author Christopher
- */
 public class F80_ZK_2944_2Test extends ZATSTestCase {
 	/*
 	 *  init page structure

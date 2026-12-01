@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F85_ZK_3711_1Test extends ZATSTestCase {
 	@Test
 	public void testHistoryPopStateMoreThanOne() throws Exception {

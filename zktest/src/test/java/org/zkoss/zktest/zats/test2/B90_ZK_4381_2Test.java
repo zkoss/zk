@@ -35,9 +35,6 @@ import org.zkoss.zk.ui.Execution;
 import org.zkoss.zk.ui.sys.ExecutionCtrl;
 import org.zkoss.zk.ui.sys.ExecutionsCtrl;
 
-/**
- * @author rudyhuang
- */
 public class B90_ZK_4381_2Test {
 	@BeforeEach
 	public void setUp() {

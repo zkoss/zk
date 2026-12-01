@@ -20,9 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.bind.proxy.ProxyHelper;
 import org.zkoss.zktest.zats.zuti.ZutiBasicTestCase;
 
-/**
- * @author jameschu
- */
 public class F80_ZK_3134Test extends ZutiBasicTestCase {
 
 	@Test

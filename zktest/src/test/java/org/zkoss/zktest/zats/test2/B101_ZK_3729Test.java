@@ -16,9 +16,6 @@ import org.openqa.selenium.WindowType;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 public class B101_ZK_3729Test extends WebDriverTestCase {
 
 	@Test

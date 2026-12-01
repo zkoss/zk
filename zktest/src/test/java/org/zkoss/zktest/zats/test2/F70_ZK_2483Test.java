@@ -24,9 +24,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 
-/**
- * @author rudyhuang
- */
 public class F70_ZK_2483Test extends ZATSTestCase {
 	@Test
 	public void test() {

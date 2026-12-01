@@ -36,9 +36,6 @@ import org.zkoss.zul.Listcell;
 import org.zkoss.zul.Popup;
 import org.zkoss.zul.Timebox;
 
-/**
- * @author Sefi
- */
 public class B80_ZK_3044Test extends ZATSTestCase {
     @Test
 	public void testXulElement() {

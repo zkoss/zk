@@ -22,9 +22,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Textbox;
 
-/**
- * @author jameschu
- */
 public class B80_ZK_3149Test extends ZATSTestCase {
 	@Test
 	public void test() {

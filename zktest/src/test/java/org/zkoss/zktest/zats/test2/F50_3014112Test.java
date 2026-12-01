@@ -19,9 +19,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F50_3014112Test extends WebDriverTestCase {
 	@Test
 	public void test() {

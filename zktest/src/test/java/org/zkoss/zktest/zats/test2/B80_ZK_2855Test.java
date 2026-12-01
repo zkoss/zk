@@ -23,10 +23,6 @@ import org.zkoss.zktest.zats.zuti.ZutiBasicTestCase;
 import org.zkoss.zktest.zats.zuti.verifier.HierarchyVerifier;
 import org.zkoss.zul.Label;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_2855Test extends ZutiBasicTestCase {
 	@Test
 	public void test() {

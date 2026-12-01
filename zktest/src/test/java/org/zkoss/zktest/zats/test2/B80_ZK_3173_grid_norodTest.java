@@ -25,10 +25,6 @@ import org.zkoss.zul.Grid;
 import org.zkoss.zul.ListModel;
 import org.zkoss.zul.ext.Pageable;
 
-/**
- *
- * @author Christopher
- */
 public class B80_ZK_3173_grid_norodTest extends ZATSTestCase {
 	
 	/**

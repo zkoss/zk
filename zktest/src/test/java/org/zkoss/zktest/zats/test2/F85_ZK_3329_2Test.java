@@ -18,9 +18,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Center;
 import org.zkoss.zul.LayoutRegion;
 
-/**
- * @author rudyhuang
- */
 public class F85_ZK_3329_2Test extends ZATSTestCase {
 	private LayoutRegion center = new Center();
 

@@ -26,11 +26,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.zk.ui.Component;
 import org.zkoss.zkmax.zul.Chosenbox;
 import org.zkoss.zktest.zats.ZATSTestCase;
-/**
- * 
- * @author Sefi
- */
-
 
 public class B80_ZK_3282Test extends ZATSTestCase{
 

@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jameschu
- */
 public class B85_ZK_3707Test extends WebDriverTestCase {
 	@Test
 	public void testOverrideAuOnResp() throws Exception {

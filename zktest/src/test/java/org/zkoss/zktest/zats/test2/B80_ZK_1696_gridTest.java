@@ -26,10 +26,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Grid;
 import org.zkoss.zul.Row;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_1696_gridTest extends ZATSTestCase {
 	@Test
 	public void test(){

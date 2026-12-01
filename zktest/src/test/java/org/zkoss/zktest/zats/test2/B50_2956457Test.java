@@ -17,9 +17,6 @@ import org.openqa.selenium.By;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2956457Test extends WebDriverTestCase {
 	@Test
 	public void testCombobox() {

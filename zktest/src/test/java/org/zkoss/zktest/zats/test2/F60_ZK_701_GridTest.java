@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F60_ZK_701_GridTest extends WebDriverTestCase {
 	@Test
 	public void testClone() {

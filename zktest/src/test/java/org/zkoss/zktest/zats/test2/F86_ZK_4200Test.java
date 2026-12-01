@@ -18,9 +18,6 @@ import org.junit.jupiter.api.Timeout;
 
 import org.zkoss.zel.ImportHandler;
 
-/**
- * @author rudyhuang
- */
 public class F86_ZK_4200Test {
 	@Test
 	@Timeout(2)

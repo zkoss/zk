@@ -19,9 +19,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Hbox;
 import org.zkoss.zul.Textbox;
 
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3585Test extends ZATSTestCase {
 	@Test
 	public void test() throws Exception {

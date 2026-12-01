@@ -28,9 +28,6 @@ import org.zkoss.zk.ui.impl.Attributes;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4271Test extends ZATSTestCase {
 	@Test
 	public void test() {

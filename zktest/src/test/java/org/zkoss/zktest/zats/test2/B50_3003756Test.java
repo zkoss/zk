@@ -19,9 +19,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 
 import org.zkoss.test.webdriver.DockerWebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_3003756Test extends DockerWebDriverTestCase {
 	private ThreadLocal<String> acceptLang = new ThreadLocal<>();
 

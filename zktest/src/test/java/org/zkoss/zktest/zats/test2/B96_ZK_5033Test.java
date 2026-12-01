@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Timeout;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 public class B96_ZK_5033Test extends WebDriverTestCase {
 	@Test
 	@Timeout(value = 10)

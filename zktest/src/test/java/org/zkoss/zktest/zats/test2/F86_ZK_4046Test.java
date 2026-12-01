@@ -22,9 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F86_ZK_4046Test extends WebDriverTestCase {
 	private Path lbl = Paths.get("./src/main/webapp/WEB-INF/zk-label.properties");
 	private Path lblBak = Paths.get("./src/main/webapp/WEB-INF/zk-label.properties.bak");

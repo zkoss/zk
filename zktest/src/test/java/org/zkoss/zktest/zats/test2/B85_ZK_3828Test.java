@@ -21,9 +21,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 import org.zkoss.zul.Textbox;
 
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3828Test extends ZATSTestCase {
 	@Test
 	public void test() {

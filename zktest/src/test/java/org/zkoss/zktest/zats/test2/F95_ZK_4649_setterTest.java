@@ -18,9 +18,6 @@ import org.zkoss.zats.ZatsException;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F95_ZK_4649_setterTest extends ZATSTestCase {
 	@Test
 	public void testShouldErrorIfSrclangIsEmpty() {

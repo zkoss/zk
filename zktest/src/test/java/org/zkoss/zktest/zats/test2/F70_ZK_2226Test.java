@@ -20,9 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F70_ZK_2226Test extends WebDriverTestCase {
 	private static final int RESIZE_THRESHOLD = 3;
 

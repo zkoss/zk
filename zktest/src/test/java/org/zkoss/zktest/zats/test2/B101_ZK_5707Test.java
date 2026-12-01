@@ -31,9 +31,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zk.ui.AbstractComponent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jumperchen
- */
 @ForkJVMTestOnly
 public class B101_ZK_5707Test extends ZATSTestCase {
 	// ZK-6167: the logger is static final, so capture its records through JUL (slf4j-jdk14)

@@ -30,9 +30,6 @@ import org.zkoss.zk.ui.sys.UiFactory;
 import org.zkoss.zk.ui.sys.WebAppCtrl;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F96_ZK_4751Test extends ZATSTestCase {
 	@Test
 	public void test() {

@@ -46,9 +46,6 @@ import org.zkoss.test.webdriver.ExternalZkXml;
 import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.PrototypeServer;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B86_ZK_4288Test extends BaseTestCase {
 	@RegisterExtension

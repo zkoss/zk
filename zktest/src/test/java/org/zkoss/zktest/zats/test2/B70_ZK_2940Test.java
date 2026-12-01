@@ -17,9 +17,6 @@ import org.openqa.selenium.Keys;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B70_ZK_2940Test extends WebDriverTestCase {
 	@Test
 	public void test() {

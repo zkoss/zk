@@ -26,10 +26,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Listbox;
 import org.zkoss.zul.Listcell;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_1696_listTest extends ZATSTestCase {
 	@Test
 	public void test(){

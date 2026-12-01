@@ -16,9 +16,6 @@ import org.openqa.selenium.Point;
 
 import org.zkoss.test.webdriver.TouchWebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B70_ZK_2374Test extends TouchWebDriverTestCase {
 
 	@Test

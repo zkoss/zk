@@ -24,9 +24,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class F96_ZK_4918Test extends WebDriverTestCase {
 	@RegisterExtension

@@ -28,9 +28,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Combobox;
 import org.zkoss.zul.Label;
 
-/**
- * @author rudyhuang
- */
 public class B80_ZK_1987_1Test extends ZATSTestCase {
 	@Test
 	public void test() {

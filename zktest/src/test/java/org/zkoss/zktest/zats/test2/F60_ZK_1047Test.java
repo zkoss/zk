@@ -28,9 +28,6 @@ import org.zkoss.zul.Doublebox;
 import org.zkoss.zul.Intbox;
 import org.zkoss.zul.Label;
 
-/**
- * @author rudyhuang
- */
 public class F60_ZK_1047Test extends ZATSTestCase {
 	@Test
 	public void test() {

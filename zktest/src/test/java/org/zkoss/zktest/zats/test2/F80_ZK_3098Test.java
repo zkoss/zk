@@ -20,10 +20,6 @@ import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.JQuery;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author jameschu
- *
- */
 public class F80_ZK_3098Test extends WebDriverTestCase{
 
     @Test

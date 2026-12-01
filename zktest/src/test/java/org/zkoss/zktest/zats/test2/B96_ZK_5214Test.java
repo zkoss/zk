@@ -19,9 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.util.Locales;
 
-/**
- * @author jumperchen
- */
 public class B96_ZK_5214Test {
 	@Test
 	public void test() {

@@ -19,9 +19,6 @@ import org.openqa.selenium.logging.LogType;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_3022161Test extends WebDriverTestCase {
 	@Test
 	public void test() {
