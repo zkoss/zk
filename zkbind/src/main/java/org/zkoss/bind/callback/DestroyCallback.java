@@ -27,12 +27,10 @@ import org.zkoss.zk.ui.util.Callback;
  */
 
 public class DestroyCallback implements Callback<Component> {
-	// The method to implements the callback interface 
 	public void call(Component comp) {
 		destroyBinder(comp);
 	}
 
-	// A method to invoke @Destroy method in viewModel bound to a component or its children 
 	private static void destroyBinder(Component comp) {
 		if (!((AbstractComponent) comp).getAnnotations("viewModel").isEmpty()) {
 			Binder binder = BinderUtil.getBinder(comp);

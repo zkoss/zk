@@ -116,7 +116,6 @@ public class Combobox extends Textbox {
 	private ComboitemRenderer<?> _renderer;
 	private transient ListDataListener _dataListener;
 	private transient EventListener<InputEvent> _eventListener;
-	/**Used to detect whether to sync Comboitem's index later. */
 	private boolean _syncItemIndicesLater;
 	private String _popupWidth;
 	private String _emptySearchMessage;
@@ -270,12 +269,12 @@ public class Combobox extends Textbox {
 						doSelectionChanged();
 						return; //nothing changed so need to rerender
 					case ListDataEvent.MULTIPLE_CHANGED:
-						return; //nothing to do
+						return;
 					case ListDataEvent.INTERVAL_ADDED:
 						cnt = newsz - oldsz;
 						if (cnt < 0)
 							throw new UiException("Adding causes a smaller list?");
-						if (cnt == 0) //no change, nothing to do here
+						if (cnt == 0)
 							return;
 						if ((oldsz <= 0 || cnt > INVALIDATE_THRESHOLD) && !isOpen())//ZK-2704: don't invalidate when the combobox is open
 							invalidate();
@@ -327,7 +326,7 @@ public class Combobox extends Textbox {
 						cnt = oldsz - newsz;
 						if (cnt < 0)
 							throw new UiException("Removal causes a larger list?");
-						if (cnt == 0) //no change, nothing to do here
+						if (cnt == 0)
 							return;
 						if (min >= 0)
 							max = min + cnt - 1;
@@ -402,7 +401,7 @@ public class Combobox extends Textbox {
 		}
 
 		if (_selItem != null && smodel.isSelected(getElementAt(_selItem.getIndex())))
-			return; //nothing changed
+			return;
 
 		int j = 0;
 		for (final Comboitem item : getItems()) {
@@ -474,8 +473,6 @@ public class Combobox extends Textbox {
 			setItemRenderer((ComboitemRenderer) Classes.newInstanceByThread(clsnm));
 	}
 
-	/** Synchronizes the combobox to be consistent with the specified model.
-	 */
 	private ListModel<?> syncModel(Object index) {
 		ComboitemRenderer<?> renderer = null;
 		final ListModel<?> subset = _model instanceof ListSubModel ? ((ListSubModel<?>) _model).getSubModel(index, -1)
@@ -493,7 +490,6 @@ public class Combobox extends Textbox {
 		return subset;
 	}
 
-	/** Creates an new and unloaded Comboitem. */
 	private Comboitem newUnloadedItem(ComboitemRenderer<?> renderer) {
 		Comboitem item = null;
 		if (renderer instanceof ComboitemRendererExt)
@@ -513,7 +509,7 @@ public class Combobox extends Textbox {
 	@SuppressWarnings("rawtypes")
 	public void onInitRender(Event data) {
 		//Bug #2010389
-		removeAttribute(ATTR_ON_INIT_RENDER); //clear syncModel flag
+		removeAttribute(ATTR_ON_INIT_RENDER);
 		final Renderer renderer = new Renderer();
 		final List<Object> subModel = _model instanceof ListSubModel ? new ArrayList<Object>() : null;
 		final ListModel subset = syncModel(data.getData() != null ? data.getData() : getRawText());
@@ -536,7 +532,7 @@ public class Combobox extends Textbox {
 			renderer.doFinally();
 		}
 		Events.postEvent("onInitRenderLater", this, null); // notify databinding load-when.
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the combobox when items have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 		removeAttribute(Attributes.BEFORE_MODEL_ITEMS_RENDERED);
 	}
 
@@ -624,8 +620,6 @@ public class Combobox extends Textbox {
 		}
 	};
 
-	/** Returns the renderer used to render items.
-	 */
 	@SuppressWarnings("unchecked")
 	private <T> ComboitemRenderer<T> getRealRenderer() {
 		return _renderer != null ? (ComboitemRenderer<T>) _renderer : _defRend;

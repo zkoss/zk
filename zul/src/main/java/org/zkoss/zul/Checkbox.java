@@ -35,9 +35,7 @@ import org.zkoss.zul.impl.LabelImageElement;
  */
 public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable {
 	private Object _value;
-	/** The name. */
 	private String _name;
-	/** Whether it is checked. */
 	boolean _checked;
 	private boolean _disabled;
 	private String _autodisable;

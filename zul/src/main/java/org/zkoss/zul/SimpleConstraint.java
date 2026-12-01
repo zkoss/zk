@@ -189,14 +189,14 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		for (int j = 0, k = 0, len = constraint.length(); k >= 0; j = k + 1) {
 			for (; ; ++j) {
 				if (j >= len)
-					break l_out; //done
+					break l_out;
 
 				char cc = constraint.charAt(j);
 				switch (cc) {
 					case '/':
 						boolean hasEndingSlash = false;
-						for (k = ++j; ; ++k) { //look for ending /
-							if (k >= len) { //no ending /
+						for (k = ++j; ; ++k) {
+							if (k >= len) {
 								k = -1;
 								break;
 							}
@@ -204,10 +204,10 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 							cc = constraint.charAt(k);
 							if (cc == '/') {
 								hasEndingSlash = true;
-								break; //ending / found
+								break;
 							}
 							if (cc == '\\')
-								++k; //skip one
+								++k;
 						}
 						if (hasEndingSlash) {
 							String restCst = constraint.substring(k + 1);
@@ -219,11 +219,11 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 						}
 						regex = k >= 0 ? constraint.substring(j, k) : constraint.substring(j);
 						if (regexFlags.length() > 0)
-							k += regexFlags.length(); // skip regex flags
+							k += regexFlags.length();
 						continue l_out;
 					case ':':
 						errmsg = constraint.substring(j + 1).trim();
-						break l_out; //done
+						break l_out;
 				}
 				if (!Character.isWhitespace(cc))
 					break;
@@ -367,7 +367,7 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 				throw wrongValue(comp, MZul.EMPTY_NOT_ALLOWED);
 		} else if (value instanceof Number) {
 			if ((_flags & (NO_POSITIVE | NO_NEGATIVE | NO_ZERO)) == 0)
-				return; //nothing to check
+				return;
 
 			final int cmp = compareTo((Comparable) value, Classes.coerce(value.getClass(), null, false)); //compare to zero
 			if (cmp > 0) {

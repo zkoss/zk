@@ -590,8 +590,6 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 		checkProgressing();
 	}
 
-	/** Checks if _progressingg is defined.
-	 */
 	private void checkProgressing() {
 		if (_progressing && _progressStatus == 0) {
 			_progressStatus = 1;
@@ -654,7 +652,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 						cwout.write("</div>");
 
 						renderer.render("_xcnt", new JavaScriptValue("zk('" + getUuid() + "').detachChildren()"));
-						return; //done
+						return;
 					}
 				}
 
@@ -692,7 +690,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 					exec.setAttribute("javax.servlet.error.exception_type", err.getClass());
 					exec.setAttribute("javax.servlet.error.status_code", new Integer(500));
 					exec.include(out, errpg, null, 0);
-					return; //done
+					return;
 				} catch (IOException ex) { //eat it (connection off)
 				} catch (Throwable ex) {
 					log.warn("Failed to load the error page: " + errpg, ex);

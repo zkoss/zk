@@ -275,7 +275,7 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 			if (cmd.equals(Events.ON_CHANGE)) {
 				if (Objects.equals(_value, evt.getValue()))
 					return; //Bug 1881557: don't post onChange when the value wasn't modified
-				_value = evt.getValue(); // keep the server-side value in sync on commit
+				_value = evt.getValue();
 			}
 			Events.postEvent(evt);
 		} else

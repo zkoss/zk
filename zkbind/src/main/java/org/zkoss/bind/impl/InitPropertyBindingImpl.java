@@ -50,14 +50,12 @@ public class InitPropertyBindingImpl extends PropertyBindingImpl implements Init
 	}
 
 	public void load(BindContext ctx) {
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		final BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
 
-		//get data from property
 		Object value = eval.getValue(ctx, comp, _accessInfo.getProperty());
 
-		//use _converter to convert type if any
 		@SuppressWarnings("unchecked")
 		final Converter<Object, Object, Component> conv = getConverter();
 		if (conv != null) {
@@ -72,7 +70,6 @@ public class InitPropertyBindingImpl extends PropertyBindingImpl implements Init
 			}
 		}
 		value = Classes.coerce(_attrType, value);
-		//set data into component attribute
 		eval.setValue(null, comp, _fieldExpr, value);
 
 		if (collector != null) {

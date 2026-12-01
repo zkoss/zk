@@ -57,13 +57,13 @@ public class BindChildRenderer extends AbstractRenderer {
 			return;
 		}
 		
-		final ForEachStatus iterStatus = new ChildrenBindingForEachStatus(index, data, size); //provide iteration status in this context
+		final ForEachStatus iterStatus = new ChildrenBindingForEachStatus(index, data, size);
 		
 		final String var = (String) tm.getParameters().get("var");
-		final String varnm = var == null ? EACH_VAR : var; //var is not specified, default to "each"
+		final String varnm = var == null ? EACH_VAR : var;
 		
 		final String itervar = (String) tm.getParameters().get(STATUS_ATTR);
-		final String itervarnm = itervar == null ? (var == null ? EACH_STATUS_VAR : varnm + STATUS_POST_VAR) : itervar; //provide default value if not specified
+		final String itervarnm = itervar == null ? (var == null ? EACH_STATUS_VAR : varnm + STATUS_POST_VAR) : itervar;
 		
 		//bug 1188, EL when nested var and itervar
 		Object oldVar = owner.getAttribute(varnm);
@@ -144,7 +144,6 @@ public class BindChildRenderer extends AbstractRenderer {
 			addItemReference(owner, comp, index, varnm); //kept the reference to the data, before ON_BIND_INIT
 			comp.setAttribute(itervarnm, iterStatus);
 			
-			//add template dependency
 			if (!templateTracked) {
 				//ZK-1787 When the viewModel tell binder to reload a list, the other component that bind a bean in the list will reload again
 				//move TEMPLATE_OBJECT (was set in resoloveTemplate) to current for check in addTemplateTracking

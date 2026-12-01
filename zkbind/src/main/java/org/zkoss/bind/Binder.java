@@ -28,45 +28,45 @@ public interface Binder {
 	/**
 	 * Component annotation of ZKBind
 	 */
-	public static final String ZKBIND = "ZKBIND"; //system binding annotation name
+	public static final String ZKBIND = "ZKBIND";
 
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the special renderer for binding 
 	 */
-	public static final String RENDERER = "RENDERER"; //system renderer for binding
+	public static final String RENDERER = "RENDERER";
 
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the load trigger event; meaningful only when ACCESS is "both" or "load" or not found(default to "load").
 	 */
-	public static final String LOAD_EVENT = "LOAD_EVENT"; //load trigger event
+	public static final String LOAD_EVENT = "LOAD_EVENT";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the save trigger event; meaningful only when ACCESS is "both" or "save".
 	 */
-	public static final String SAVE_EVENT = "SAVE_EVENT"; //save trigger event
+	public static final String SAVE_EVENT = "SAVE_EVENT";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the access direction: can be "both", "save", "load"; default to "load" if not found
 	 */
-	public static final String ACCESS = "ACCESS"; //access type (load|save|both), load is default
+	public static final String ACCESS = "ACCESS";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the system converter for special properties. e.g. SelectedItem in listbox. see SelectedListitemConverter.java
 	 */
-	public static final String CONVERTER = "CONVERTER"; //system converter for binding
+	public static final String CONVERTER = "CONVERTER";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the system validator for special properties.
 	 */
-	public static final String VALIDATOR = "VALIDATOR"; //system validator for binding
+	public static final String VALIDATOR = "VALIDATOR";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the load replacement ; e.g. value of textbox, it loads to rawValue
 	 */
-	public static final String LOAD_REPLACEMENT = "LOAD_REPLACEMENT"; //loadreplacement of attribute
+	public static final String LOAD_REPLACEMENT = "LOAD_REPLACEMENT";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the type of attribute for loading; e.g. rawValue of textbox is java.lang.String
 	 */
-	public static final String LOAD_TYPE = "LOAD_TYPE"; //expected type of attribute
+	public static final String LOAD_TYPE = "LOAD_TYPE";
 	/**
 	 * Attribute of {@link Binder#ZKBIND} annotation, the save replacement ; e.g. selectedItem of selectbox, it save the value selectedIndex (via converter) to bean
 	 */
-	public static final String SAVE_REPLACEMENT = "SAVE_REPLACEMENT"; //loadreplacement of attribute
+	public static final String SAVE_REPLACEMENT = "SAVE_REPLACEMENT";
 
 	/**
 	 * Indicates the doing command is successful.

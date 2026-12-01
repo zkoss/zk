@@ -244,7 +244,7 @@ public abstract class AbstractListModel<E>
 				List<E> all = new LinkedList<>();
 				for (int i = 0, j = model.getSize(); i < j; i++) {
 					E o = model.getElementAt(i);
-					if (isSelectable(o)) // check whether it can be selectable or not
+					if (isSelectable(o))
 						all.add(o);
 				}
 
@@ -344,7 +344,7 @@ public abstract class AbstractListModel<E>
 			throw new WrongValueException("page size should >= 0");
 		}
 		
-		if (_pageSize == size) return; //no change
+		if (_pageSize == size) return;
 		
 		int oldPageSize = _pageSize;
 		_pageSize = size;
@@ -390,10 +390,10 @@ public abstract class AbstractListModel<E>
 			throw new WrongValueException("active page index should >= 0");
 		}
 		if (pg >= getPageCount()) {
-			pg = getPageCount() - 1; //set to last valid page
+			pg = getPageCount() - 1;
 		}
 		
-		if (_activePage == pg) return; //no change
+		if (_activePage == pg) return;
 		
 		_activePage = pg;
 		for (PagingListener p : _pagingListeners) {

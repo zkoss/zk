@@ -34,9 +34,6 @@ public class ClientBinderPhaseListener implements PhaseListener {
 	public void prePhase(Phase phase, BindContext ctx) {
 	}
 
-	/* (non-Javadoc)
-	 * @see org.zkoss.bind.PhaseListener#postPhase(org.zkoss.bind.Phase, org.zkoss.bind.BindContext)
-	 */
 	public void postPhase(Phase phase, BindContext ctx) {
 		switch (phase) {
 		case COMMAND:

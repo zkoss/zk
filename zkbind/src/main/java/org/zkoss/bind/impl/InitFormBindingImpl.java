@@ -48,7 +48,6 @@ public class InitFormBindingImpl extends FormBindingImpl implements InitFormBind
 		final Component comp = getComponent();
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		final Binder binder = getBinder();
-		//get data from property
 		Object value = eval.getValue(ctx, comp, _accessInfo.getProperty());
 		if (!(value instanceof Form)) {
 			initFormBean(value, (Class<Object>) (value != null ? value.getClass()

@@ -54,10 +54,8 @@ public abstract class AbstractSelectedIndexConverter<C extends Component>
 			} else {
 				return val;
 			}
-			//not in the item list
 		}
 
-		//nothing matched, clean the old selection
 		if (model != null) {
 			Set<Object> sels = ((Selectable<Object>) model).getSelection();
 			if (sels != null && sels.size() > 0)

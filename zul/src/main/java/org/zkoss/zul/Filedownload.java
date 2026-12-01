@@ -255,7 +255,6 @@ public class Filedownload {
 					filename = media.getName();
 				}
 
-				// Ensure filename has extension
 				if (filename != null && filename.lastIndexOf('.') < 0) {
 					String format = media.getFormat();
 					if (format != null && !format.isEmpty()) {
@@ -263,11 +262,9 @@ public class Filedownload {
 					}
 				}
 
-				// Add entry to ZIP
 				ZipEntry zipEntry = new ZipEntry(filename != null ? filename : "file");
 				zos.putNextEntry(zipEntry);
 
-				// Write media content
 				if (media.isBinary()) {
 					if (media.inMemory()) {
 						zos.write(media.getByteData());
@@ -281,7 +278,6 @@ public class Filedownload {
 						zos.write(media.getStringData().getBytes("UTF-8"));
 					} else {
 						try (Reader reader = media.getReaderData()) {
-							// Convert Reader content to bytes
 							char[] buffer = new char[8192];
 							int len;
 							while ((len = reader.read(buffer)) > 0) {
@@ -296,14 +292,12 @@ public class Filedownload {
 
 			zos.close();
 
-			// Ensure ZIP filename
 			if (zipFilename == null || zipFilename.isEmpty()) {
 				zipFilename = "download.zip";
 			} else if (!zipFilename.toLowerCase().endsWith(".zip")) {
 				zipFilename = zipFilename + ".zip";
 			}
 
-			// Create ZIP media and download
 			byte[] zipData = baos.toByteArray();
 			AMedia zipMedia = new AMedia(zipFilename, "zip", "application/zip", zipData);
 			save(zipMedia, zipFilename);

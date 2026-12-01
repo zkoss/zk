@@ -357,7 +357,6 @@ public class GridDataLoader implements DataLoader, Cropper {
 
 				final Row nr = (Row) items[0];
 
-				//sync open state
 				if (nr instanceof Group && row instanceof Group) {
 					((Group) nr).setOpen(((Group) row).isOpen());
 				}
@@ -426,18 +425,18 @@ public class GridDataLoader implements DataLoader, Cropper {
 						comp.detach();
 						comp = p;
 					}
-				} else { //ListModel
+				} else {
 					int addcnt = 0;
 					Component row = rows.getChildren().get(min);
 					while (--cnt >= 0) {
 						next = row.getNextSibling();
 
 						if (cnt < -newcnt) { //if shrink, -newcnt > 0
-							row.detach(); //remove extra
+							row.detach();
 						} else if (((LoadStatus) ((Row) row).getExtraCtrl()).isLoaded()) {
 							if (renderer == null)
 								renderer = (RowRenderer) getRealRenderer();
-							row.detach(); //always detach
+							row.detach();
 							rows.insertBefore(newUnloadedItem(renderer, min), next);
 							++addcnt;
 						}

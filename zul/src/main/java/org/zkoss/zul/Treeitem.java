@@ -100,7 +100,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		if (_selectable != selectable) {
 			_selectable = selectable;
 
-			// non-checkable cannot be selected
 			if (!_selectable)
 				setSelected(false);
 			smartUpdate("selectable", selectable);
@@ -116,10 +115,8 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 */
 	public void unload() {
 		if (isLoaded()) {
-			//Clean its children
 			if (getTreechildren() != null)
 				getTreechildren().getChildren().clear();
-			//Set the load status to unloaded
 			setLoaded(false);
 			//Change the "+/-" sign icon
 			setOpen(false);
@@ -359,8 +356,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		}
 	}
 
-	/** Updates _selected directly and invalidate getTreerow if necessary.
-	 */
 	void setSelectedDirectly(boolean selected) {
 		_selected = selected;
 	}
@@ -518,7 +513,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	public void setParent(Component parent) {
 		final Component oldp = getParent();
 		if (oldp == parent)
-			return; //nothing changed
+			return;
 
 		final Tree oldtree = oldp != null ? getTree() : null;
 		super.setParent(parent);
@@ -581,7 +576,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		super.onChildRemoved(child);
 	}
 
-	// Returns whether the treeitem should be visited.
 	private static boolean shallVisitTree(Tree tree, Component child) {
 		final Treeitem item = (Treeitem) child;
 		int count = item.isOpen() && item.getTreechildren() != null ? item.getTreechildren().getVisibleItemCount() : 0;
@@ -605,13 +599,11 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return shoulbBeVisited;
 	}
 
-	// Returns whether the specified should be rendered.
 	private static boolean shallRenderTree(Tree tree) {
 		Integer visited = (Integer) tree.getAttribute(Attributes.VISITED_ITEM_COUNT);
 		final Paginal pgi = tree.getPaginal();
 		final int ofs = pgi.getActivePage() * pgi.getPageSize();
 		if (ofs < visited.intValue()) {
-			// count the rendered item
 			Integer renderedCount = (Integer) tree.getAttribute(Attributes.RENDERED_ITEM_COUNT);
 			if (renderedCount == null)
 				renderedCount = new Integer(1);

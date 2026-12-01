@@ -41,7 +41,7 @@ public class ListModelELResolver extends ELResolver {
 		if (base instanceof ListModel<?>) {
 			ListModel<?> listmodel = (ListModel<?>) base;
 			Integer idx = coerce(property);
-			if (idx == null) { // property is not a legal number format
+			if (idx == null) {
 				return null; // unresolved null
 			}
 			context.setPropertyResolved(true);
@@ -85,7 +85,7 @@ public class ListModelELResolver extends ELResolver {
 		if (base instanceof ListModel<?>) {
 			ListModel<?> listmodel = (ListModel<?>) base;
 			Integer idx = coerce(property);
-			if (idx == null) { // property is not a legal number format
+			if (idx == null) {
 				return; // unresolved null
 			}
 			context.setPropertyResolved(true);
@@ -130,7 +130,7 @@ public class ListModelELResolver extends ELResolver {
 	}
 
 	public Class<?> getCommonPropertyType(ELContext context, Object base) {
-		if (base instanceof ListModel<?>) { // implies base != null
+		if (base instanceof ListModel<?>) {
 			return Integer.class;
 		}
 		return null;

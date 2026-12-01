@@ -77,8 +77,7 @@ public class AnnotateBinderHelper {
 
 	private void processAllComponentsBindings(Component comp) {
 		final Binder selfBinder = BinderUtil.getBinder(comp);
-		//check if a component was binded already(by any binder)
-		if (selfBinder != null) //this component already binded ! skip all of its children
+		if (selfBinder != null)
 			return;
 
 		BindingAnnotationInfoChecker checker = ((BinderCtrl) _binder).getBindingAnnotationInfoChecker();
@@ -92,7 +91,7 @@ public class AnnotateBinderHelper {
 
 			// it may be a nested binder.
 			if (!kid.hasAttribute(BindComposer.BINDER_ID)) {
-				processAllComponentsBindings(kid); //recursive to each child
+				processAllComponentsBindings(kid);
 			} else if (kid.hasAttribute(BinderCtrl.REMOVE_BINDINGS)) { // for nested binder
 				kid.removeAttribute(BinderCtrl.REMOVE_BINDINGS);
 				final Binder nestedBinder = (Binder) kid
@@ -105,7 +104,6 @@ public class AnnotateBinderHelper {
 			}
 		}
 
-		// support shadow element
 		if (comp instanceof ComponentCtrl) {
 			for (ShadowElement se : ((ComponentCtrl) comp).getShadowRoots()) {
 				processAllComponentsBindings((Component) se);
@@ -114,7 +112,7 @@ public class AnnotateBinderHelper {
 	}
 
 	private void processComponentBindings0(Component comp) {
-		final List<String> props = AnnotationUtil.getNonSystemProperties(comp); // look every property has annotation
+		final List<String> props = AnnotationUtil.getNonSystemProperties(comp);
 		for (final Iterator<?> it = props.iterator(); it.hasNext();) {
 			final String propName = (String) it.next();
 			if (isEventProperty(propName)) {
@@ -166,7 +164,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				cmdExprs.add(AnnotationUtil.testString(tagExpr, ann));
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new LinkedHashMap<String, String[]>();
 				}
@@ -206,7 +204,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				cmdExprs.add(AnnotationUtil.testString(tagExpr, ann));
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new LinkedHashMap<String, String[]>();
 				}
@@ -238,14 +236,12 @@ public class AnnotateBinderHelper {
 	private void processPropertyBindings(Component comp, String propName) {
 		final ComponentCtrl compCtrl = (ComponentCtrl) comp;
 
-		//validator and converter information
 		ExpressionAnnoInfo validatorInfo = parseValidator(comp, propName);
 		ExpressionAnnoInfo converterInfo = parseConverter(comp, propName);
 
 		BindContext ctx = null;
 		try {
 
-			//scan init
 			Collection<Annotation> initannos = compCtrl.getAnnotations(propName, INIT_ANNO);
 			if (initannos.size() > 1) {
 				throw new IllegalSyntaxException(MiscUtil.formatLocationMessage(
@@ -301,7 +297,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				loadExpr = AnnotationUtil.testString(tagExpr, ann);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -330,7 +326,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				initExpr = AnnotationUtil.testString(tagExpr, ann);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -370,7 +366,7 @@ public class AnnotateBinderHelper {
 						"@bind is for prompt binding only, doesn't support after commands, check property " + propName
 								+ " of " + comp,
 						ann));
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -432,7 +428,7 @@ public class AnnotateBinderHelper {
 				addCommand(comp, beforeCmds, tagExpr);
 			} else if ("after".equals(tag)) {
 				addCommand(comp, afterCmds, tagExpr);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -470,7 +466,7 @@ public class AnnotateBinderHelper {
 				addCommand(comp, beforeCmds, tagExpr);
 			} else if ("after".equals(tag)) {
 				addCommand(comp, afterCmds, tagExpr);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -496,7 +492,6 @@ public class AnnotateBinderHelper {
 	private void processFormBindings(Component comp) {
 		final ComponentCtrl compCtrl = (ComponentCtrl) comp;
 		final BindEvaluatorX eval = _binder.getEvaluatorX();
-		//validator information
 		ExpressionAnnoInfo validatorInfo = parseValidator(comp, FORM_ATTR);
 
 		String formId = null;
@@ -525,7 +520,6 @@ public class AnnotateBinderHelper {
 					idanno));
 		}
 
-		//scan init first
 		Collection<Annotation> initannos = compCtrl.getAnnotations(FORM_ATTR, INIT_ANNO);
 		if (initannos.size() > 1) {
 			throw new IllegalSyntaxException(MiscUtil.formatLocationMessage(
@@ -555,7 +549,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				initExpr = AnnotationUtil.testString(tagExpr, ann);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -588,7 +582,7 @@ public class AnnotateBinderHelper {
 				addCommand(comp, beforeCmds, tagExpr);
 			} else if ("after".equals(tag)) {
 				addCommand(comp, afterCmds, tagExpr);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -624,7 +618,7 @@ public class AnnotateBinderHelper {
 				addCommand(comp, beforeCmds, tagExpr);
 			} else if ("after".equals(tag)) {
 				addCommand(comp, afterCmds, tagExpr);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -648,7 +642,6 @@ public class AnnotateBinderHelper {
 	private void processChildrenBindings(Component comp) {
 		final ComponentCtrl compCtrl = (ComponentCtrl) comp;
 		ExpressionAnnoInfo converterInfo = parseConverter(comp, CHILDREN_ATTR);
-		//scan init first
 		Collection<Annotation> initannos = compCtrl.getAnnotations(CHILDREN_ATTR, INIT_ANNO);
 		if (initannos.size() > 1) {
 			throw new IllegalSyntaxException(MiscUtil.formatLocationMessage(
@@ -684,7 +677,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				initExpr = AnnotationUtil.testString(tagExpr, ann);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -729,7 +722,7 @@ public class AnnotateBinderHelper {
 						"@bind is for prompt binding only, doesn't support after commands, check property "
 								+ CHILDREN_ATTR + " of " + comp,
 						comp));
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -765,7 +758,7 @@ public class AnnotateBinderHelper {
 				addCommand(comp, beforeCmds, tagExpr);
 			} else if ("after".equals(tag)) {
 				addCommand(comp, afterCmds, tagExpr);
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -804,7 +797,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				info.expr = AnnotationUtil.testString(tagExpr, ann);
-			} else { // other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -836,7 +829,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				info.expr = AnnotationUtil.testString(tagExpr, ann);
-			} else { // other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -868,7 +861,7 @@ public class AnnotateBinderHelper {
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				info.expr = AnnotationUtil.testString(tagExpr, ann);
-			} else { // other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}

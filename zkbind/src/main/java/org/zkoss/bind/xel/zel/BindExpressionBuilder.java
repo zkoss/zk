@@ -138,7 +138,6 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 				}
 			}
 
-			//initialize Tracker per the series
 			String[] props = properties(series);
 			if (dotracker) {
 				if (srcprops == null) {
@@ -159,7 +158,6 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 			return; //no need to build tracker, we are not in binding expression
 
 		final List<String> path = new ArrayList<String>();
-		//find the path from AST value node or AST identifier node
 		if (node instanceof AstValue) {
 			for (int j = 0, len = node.jjtGetNumChildren(); j < len; ++j) {
 				final Node kid = node.jjtGetChild(j);
@@ -174,7 +172,6 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 		}
 	}
 
-	//remove prefix '.' for properties
 	private String[] properties(List<String> series) {
 		final String[] props = new String[series.size()];
 		int j = 0;
@@ -187,7 +184,6 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 		return props;
 	}
 
-	//append rest field into form field name
 	private String fieldName(Iterator<String> it) {
 		final StringBuffer sb = new StringBuffer();
 		while (it.hasNext()) {

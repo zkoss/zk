@@ -33,9 +33,7 @@ public class SystemValidators {
 	private static boolean _init = false;
 
 	static void initBuiltinValidators() {
-		//built in
 		synchronized (_validators) {
-			//built in
 			set0("beanValidator", new DeferredValidator("org.zkoss.bind.validator.BeanValidator")); //defer the init of validator.(user might not use this validator)
 			_init = true;
 		}

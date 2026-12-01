@@ -97,8 +97,6 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 		if (_validator == null)
 			return null;
 
-		//		final BindContext ctx = BindContextUtil.newBindContext(getBinder(), this, false, null, getComponent(), null);
-		//		ctx.setAttribute(BinderImpl.IGNORE_TRACKER, Boolean.TRUE);//ignore tracker when doing el, we don't need to trace validator
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		Object obj = eval.getValue(/*ctx*/null, getComponent(), _validator);
 
@@ -128,12 +126,11 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 
 	public void save(BindContext ctx) {
 		final Binder binder = getBinder();
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final Form form = getFormBean(ctx);
 
 		BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
 
-		//update form field into backing bean
 		if (form instanceof FormLegacy) {
 			if (form instanceof FormLegacyExt) {
 				final BindEvaluatorX eval = binder.getEvaluatorX();
@@ -142,7 +139,7 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 					if (expr != null) {
 						//ZK-911. Load from Form bean via expression(so will use form's AccessFieldName)
 						final ExpressionX formExpr = getFormExpression(eval, field);
-						final Object value = eval.getValue(null, comp, formExpr); //form.getField(field);
+						final Object value = eval.getValue(null, comp, formExpr);
 						eval.setValue(ctx, comp, expr, value);
 					}
 					//TODO should we clear form dirty and notify formStatus?
@@ -223,7 +220,7 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 		//since other validator may want to know the value of porperty of this binding, so just provide it
 		final Binder binder = getBinder();
 		final BindEvaluatorX eval = binder.getEvaluatorX();
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final Form form = getFormBean(ctx);
 
 		final ExpressionX expr = getBaseExpression(eval);
@@ -240,7 +237,7 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 		//since other validator may want to know the value of porperty of this binding, so just provide it
 		final Binder binder = getBinder();
 		final BindEvaluatorX eval = binder.getEvaluatorX();
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final Form form = getFormBean(ctx);
 
 		//remember base and form field
@@ -252,7 +249,7 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 				if (expr != null) {
 					//ZK-911. Load from Form bean via expression(so will use form's AccessFieldName)
 					final ExpressionX formExpr = getFormExpression(eval, field);
-					final Object value = eval.getValue(null, comp, formExpr); //form.getField(field);
+					final Object value = eval.getValue(null, comp, formExpr);
 					ValueReference valref = null;
 					try {
 						valref = eval.getValueReference(ctx, comp, expr);
@@ -302,7 +299,7 @@ public class SaveFormBindingImpl extends FormBindingImpl implements SaveFormBind
 	private ValueReference getValueReference(BindContext ctx) {
 		ValueReference valref = (ValueReference) getAttribute(ctx, VALUEREF);
 		if (valref == null) {
-			final Component comp = getComponent(); //ctx.getComponent();
+			final Component comp = getComponent();
 			final BindEvaluatorX eval = getBinder().getEvaluatorX();
 			valref = eval.getValueReference(ctx, comp, _accessInfo.getProperty());
 			if (valref == null) {

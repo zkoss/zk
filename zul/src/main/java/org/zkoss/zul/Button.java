@@ -236,7 +236,6 @@ public class Button extends LabelImageElement implements org.zkoss.zk.ui.ext.Dis
 		}
 	}
 
-	/** Called when the upload attribute is modified. */
 	private void onUploadChanged(String upload) {
 		if (upload != null && !"trendy".equals(getMold()) && getDefinition().getMoldNames().contains("trendy")) //Toolbarbutton doesn't support trendy
 			setMold("trendy");
@@ -245,7 +244,6 @@ public class Button extends LabelImageElement implements org.zkoss.zk.ui.ext.Dis
 	private String getEncodedHref() {
 		final Desktop dt = getDesktop();
 		return _auxinf != null && _auxinf.href != null && dt != null ? dt.getExecution().encodeURL(_auxinf.href) : null;
-		//if desktop is null, it doesn't belong to any execution
 	}
 
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {

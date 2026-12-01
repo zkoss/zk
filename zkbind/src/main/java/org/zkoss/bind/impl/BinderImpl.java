@@ -221,7 +221,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	private Tracker _tracker;
 	private final Component _dummyTarget = new AbstractComponent(); //a dummy target for post command
 
-	/* holds all binding in this binder */
 	private final Map<Component, Map<String, List<Binding>>> _bindings; //comp -> (evtnm | _fieldExpr | formid) -> bindings
 
 	private final FormBindingHandler _formBindingHandler;
@@ -239,20 +238,16 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	private final QueueListener _queueListener;
 
 	private ValidationMessages _validationMessages;
-	private Set<BindingKey> _hasValidators; //the key to mark they have validator
+	private Set<BindingKey> _hasValidators;
 
 	private final Map<Component, Map<String, TemplateResolver>> _templateResolvers; //comp,<attr,resolver>
 
-	//flag to keep info of current vm has converter method or not
 	private boolean _hasGetConverterMethod = true;
 
-	//flag to keep info of current vm has validator method or not
 	private boolean _hasGetValidatorMethod = true;
 
-	//flag to keep info of the binding is initialized or not.
 	private boolean _init = false;
 
-	//flag to keep info that binder is in activating state
 	private boolean _activating = false;
 	//to help deferred activation when first execution
 	private transient DeferredActivator _deferredActivator;
@@ -331,15 +326,13 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		_init = true;
 
 		_rootComp = comp;
-		//initial associated view model
 		setViewModel(viewModel);
 		_dummyTarget.addEventListener(ON_POST_COMMAND, new PostCommandListener());
 		_dummyTarget.addEventListener(ON_VMSGS_CHANGED, new VMsgsChangedListener());
 
 		initQueue();
 
-		if (viewModel instanceof Composer<?> && !(viewModel instanceof BindComposer<?>)) { //do we need to warn this?
-			//show a warn only
+		if (viewModel instanceof Composer<?> && !(viewModel instanceof BindComposer<?>)) {
 			_log.warn("you are using a composer [{}] as a view model", viewModel);
 		}
 		new AbstractAnnotatedMethodInvoker<Init>(Init.class, _initMethodCache) {
@@ -420,7 +413,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		private static final long serialVersionUID = 1L;
 
 		public void onEvent(Event event) throws Exception {
-			//only when a event in queue is our event
 			if (event instanceof PropertyChangeEvent) {
 				final PropertyChangeEvent evt = (PropertyChangeEvent) event;
 				BinderImpl.this.doPropertyChange(evt.getBase(), evt.getProperty());
@@ -461,7 +453,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			Execution execution = Executions.getCurrent();
 			Set<Pair<Object, String>> zkProxyNotified = execution != null ? (Set<Pair<Object, String>>) execution.getAttribute(ZKFORMPROXYNOTIFIEDKEY) : null;
 			if (zkProxyNotified != null)
-				zkProxyNotified.remove(new Pair<>(base, prop)); //try to remove flag
+				zkProxyNotified.remove(new Pair<>(base, prop));
 		}
 
 		final Tracker tracker = getTracker();
@@ -473,7 +465,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 				collector.addInfo(new NotifyChangeInfo(_rootComp, base, prop, "Size=" + bindings.size()));
 			}
 			doPropertyChange0(base, prop, bindings);
-			// kid bases bindings
 			Set<LoadBinding> afterBindings = tracker.getKidBaseLoadBindings(base, prop);
 			Set<LoadBinding> intersection = new HashSet<>(afterBindings);
 			intersection.retainAll(bindings);
@@ -551,8 +542,8 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	public void setViewModel(Object vm) {
 		checkInit();
 		_rootComp.setAttribute(BinderCtrl.VM, vm);
-		_hasGetConverterMethod = true; //reset to true
-		_hasGetValidatorMethod = true; //reset to true
+		_hasGetConverterMethod = true;
+		_hasGetValidatorMethod = true;
 		collectNotifyCommands(vm);
 	}
 
@@ -714,7 +705,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		if (oldForm == form)
 			return;
 
-		comp.setAttribute(FORM_ID, id); //mark it is a form component with the form id;
+		comp.setAttribute(FORM_ID, id);
 		comp.setAttribute(id, form); //after setAttribute, we can access fx in el.
 
 		if (form instanceof FormLegacyExt) {
@@ -750,7 +741,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	public Form getForm(Component comp, String id) {
 		String oldid = (String) comp.getAttribute(FORM_ID, Component.COMPONENT_SCOPE);
 		if (oldid == null || !oldid.equals(id)) {
-			//return null if the id is not correct
 			return null;
 		}
 		return (Form) comp.getAttribute(id);
@@ -1017,9 +1007,9 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		Class<?> attrType = null; //default is any class
 		if (ann != null) {
 			final Map<String, String[]> attrs = ann.getAttributes(); //(tag, tagExpr)
-			loadrep = AnnotationUtil.testString(attrs.get(Binder.LOAD_REPLACEMENT), ann); //check replacement of attr when loading
+			loadrep = AnnotationUtil.testString(attrs.get(Binder.LOAD_REPLACEMENT), ann);
 
-			final String type = AnnotationUtil.testString(attrs.get(Binder.LOAD_TYPE), ann); //check type of attr when loading
+			final String type = AnnotationUtil.testString(attrs.get(Binder.LOAD_TYPE), ann);
 			if (type != null) {
 				try {
 					attrType = Classes.forNameByThread(type);
@@ -1054,7 +1044,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		final Annotation ann = AnnotationUtil.getSystemAnnotation(compCtrl, attr);
 		if (ann != null) {
 			final Map<String, String[]> attrs = ann.getAttributes(); //(tag, tagExpr)
-			return AnnotationUtil.testString(attrs.get(Binder.CONVERTER), ann); //system converter if exists
+			return AnnotationUtil.testString(attrs.get(Binder.CONVERTER), ann);
 		}
 		return null;
 	}
@@ -1064,14 +1054,14 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		final Annotation ann = AnnotationUtil.getSystemAnnotation(compCtrl, attr);
 		if (ann != null) {
 			final Map<String, String[]> attrs = ann.getAttributes(); //(tag, tagExpr)
-			return AnnotationUtil.testString(attrs.get(Binder.VALIDATOR), ann); //system validator if exists
+			return AnnotationUtil.testString(attrs.get(Binder.VALIDATOR), ann);
 		}
 		return null;
 	}
 
 	private void initRendererIfAny(Component comp, String attr) {
 		final Object installed = comp.getAttribute(BinderCtrl.RENDERER_INSTALLED);
-		if (installed != null) { //renderer was set already init
+		if (installed != null) {
 			return;
 		}
 
@@ -1082,9 +1072,8 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		//only set up renderer when has model binding. (or will get error in no-model + selectedTab case
 		final String installAttr = "model"; //TODO make it configurable in lang-addon.xml
 		if (attrs != null && installAttr.equals(attr)) {
-			final String rendererName = AnnotationUtil.testString(attrs.get(Binder.RENDERER), ann); //renderer if any
-			//setup renderer
-			if (rendererName != null) { //there was system renderer
+			final String rendererName = AnnotationUtil.testString(attrs.get(Binder.RENDERER), ann);
+			if (rendererName != null) {
 				String[] values = null;
 				if (rendererName.indexOf("=") != -1) {
 					values = rendererName.split("=", 2); //zk 6.0.0
@@ -1113,7 +1102,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 						}
 					}
 
-					comp.setAttribute(BinderCtrl.RENDERER_INSTALLED, ""); //mark installed
+					comp.setAttribute(BinderCtrl.RENDERER_INSTALLED, "");
 				}
 			}
 		}
@@ -1217,14 +1206,14 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		if (ann != null) {
 			final Map<String, String[]> attrs = ann.getAttributes(); //(tag, tagExpr)
 			final String rw = AnnotationUtil.testString(attrs.get(Binder.ACCESS), ann); //_accessInfo right, "both|save|load", default to load
-			if (rw != null && !"both".equals(rw) && !"load".equals(rw)) { //save only, skip
+			if (rw != null && !"both".equals(rw) && !"load".equals(rw)) {
 				return;
 			}
-			evtnm = AnnotationUtil.testString(attrs.get(Binder.LOAD_EVENT), ann); //check trigger event for loading
+			evtnm = AnnotationUtil.testString(attrs.get(Binder.LOAD_EVENT), ann);
 
-			loadRep = AnnotationUtil.testString(attrs.get(Binder.LOAD_REPLACEMENT), ann); //check replacement of attr when loading
+			loadRep = AnnotationUtil.testString(attrs.get(Binder.LOAD_REPLACEMENT), ann);
 
-			final String type = AnnotationUtil.testString(attrs.get(Binder.LOAD_TYPE), ann); //check type of attr when loading
+			final String type = AnnotationUtil.testString(attrs.get(Binder.LOAD_TYPE), ann);
 			if (type != null) {
 				try {
 					attrType = Classes.forNameByThread(type);
@@ -1314,7 +1303,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		if (ann != null) {
 			final Map<String, String[]> attrs = ann.getAttributes(); //(tag, tagExpr)
 			final String rw = AnnotationUtil.testString(attrs.get(Binder.ACCESS), ann); //_accessInfo right, "both|save|load", default to load
-			if (!"both".equals(rw) && !"save".equals(rw)) { //load only, skip
+			if (!"both".equals(rw) && !"save".equals(rw)) {
 				if (BinderUtil.hasContext() && BinderUtil.getContext().isIgnoreAccessCreationWarn()) {
 					return;
 				}
@@ -1322,9 +1311,9 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 						"component " + comp + " doesn't support to save attribute " + attr, comp));
 				return;
 			}
-			evtnm = AnnotationUtil.testString(attrs.get(Binder.SAVE_EVENT), ann); //check trigger event for saving
+			evtnm = AnnotationUtil.testString(attrs.get(Binder.SAVE_EVENT), ann);
 
-			saveRep = AnnotationUtil.testString(attrs.get(Binder.SAVE_REPLACEMENT), ann); //check replacement of attr when saving
+			saveRep = AnnotationUtil.testString(attrs.get(Binder.SAVE_REPLACEMENT), ann);
 		}
 		if (evtnm == null) {
 			//no trigger event, since the value never change of component, so both prompt and command are useless
@@ -1565,7 +1554,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		}
 	}
 
-	//associate event to CommandBinding
 	private void registerCommandEventListener(Component comp, String evtnm, CommandBinding command, boolean global) {
 		final CommandEventListener listener = getCommandEventListener(comp, evtnm);
 		if (global) {
@@ -1602,7 +1590,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 
 	private class CommandEventListener implements EventListener<Event>, Serializable, Deferrable {
 		private static final long serialVersionUID = 1L;
-		//event used to trigger command
 		private boolean _prompt = false;
 		private CommandBinding _commandBinding;
 		private CommandBinding _globalCommandBinding;
@@ -1652,7 +1639,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			final String evtnm = event.getName();
 			final Set<Property> notifys = new LinkedHashSet<Property>();
 
-			int cmdResult = COMMAND_SUCCESS; //command execution result, default to success
+			int cmdResult = COMMAND_SUCCESS;
 			boolean promptResult = true;
 			String command = null;
 			if (_log.isDebugEnabled()) {
@@ -1663,7 +1650,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			//For a prompt binding that also binds with a command, that should not be mixed with command
 			//If user concern the timing of prompt save and validation with command, they should use condition not prompt
 			if (_prompt) {
-				promptResult = BinderImpl.this.doSaveEvent(comp, event, notifys); //save on event
+				promptResult = BinderImpl.this.doSaveEvent(comp, event, notifys);
 			}
 
 			if (_commandBinding != null) {
@@ -1682,12 +1669,11 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 				}
 			}
 
-			//load prompt only when prompt result is success
 			if (_prompt && promptResult) {
 				if (_log.isDebugEnabled()) {
 					_log.debug("This is a prompt command");
 				}
-				BinderImpl.this.doLoadEvent(comp, event); //load on event
+				BinderImpl.this.doLoadEvent(comp, event);
 			}
 
 			notifyVMsgsChanged(); //always, no better way to know which properties of validation are changed
@@ -1698,7 +1684,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			}
 			fireNotifyChanges(notifys);
 
-			//post global command only when command success
 			if (cmdResult == COMMAND_SUCCESS && _globalCommandBinding != null) {
 				final BindEvaluatorX eval = getEvaluatorX();
 				command = (String) eval.getValue(null, comp, ((CommandBindingImpl) _globalCommandBinding).getCommand());
@@ -1713,7 +1698,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 
 					final Map<String, Object> args = BindEvaluatorXUtil.evalArgs(eval, comp,
 							_globalCommandBinding.getArgs(), implicit);
-					//post global command
 					postGlobalCommand(comp, _globalCommandBinding, command, event, args);
 				}
 			}
@@ -1812,7 +1796,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		BindContext ctx = BindContextUtil.newBindContext(this, commandBinding, false, command, comp, evt);
 		BindContextUtil.setCommandArgs(this, comp, ctx, commandArgs);
 		try {
-			doPrePhase(Phase.COMMAND, ctx); //begin of Command
+			doPrePhase(Phase.COMMAND, ctx);
 			boolean success = true;
 
 			final BindingExecutionInfoCollector collector = getBindingExecutionInfoCollector();
@@ -1824,25 +1808,19 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 						command, commandArgs, null));
 			}
 
-			//validate
 			success = doValidate(comp, command, evt, ctx, notifys);
 			if (!success) {
 				return COMMAND_FAIL_VALIDATE;
 			}
 
-			//save before command bindings
 			doSaveBefore(comp, command, evt, ctx, notifys);
 
-			//load before command bindings
 			doLoadBefore(comp, command, ctx);
 
-			//execute command
 			doExecute(comp, command, commandArgs, ctx, notifys);
 
-			//save after command bindings
 			doSaveAfter(comp, command, evt, ctx, notifys);
 
-			//load after command bindings
 			doLoadAfter(comp, command, ctx);
 			if (_log.isDebugEnabled()) {
 				_log.debug("End doCommand");
@@ -1852,7 +1830,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			_log.error("doCommand comp=[{}],command=[{}],evtnm=[{}]", comp, command, evtnm, ex);
 			throw ex;
 		} finally {
-			doPostPhase(Phase.COMMAND, ctx); //end of Command
+			doPostPhase(Phase.COMMAND, ctx);
 		}
 
 	}
@@ -1866,7 +1844,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		BindContext ctx = BindContextUtil.newBindContext(this, null, false, command, comp, evt);
 		BindContextUtil.setCommandArgs(this, comp, ctx, commandArgs);
 		try {
-			doPrePhase(Phase.GLOBAL_COMMAND, ctx); //begin of Command
+			doPrePhase(Phase.GLOBAL_COMMAND, ctx);
 
 			final BindingExecutionInfoCollector collector = getBindingExecutionInfoCollector();
 			if (collector != null) {
@@ -1874,13 +1852,12 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 						new CommandInfo(CommandInfo.ON_GLOBAL_COMMAND, comp, null, null, command, commandArgs, null));
 			}
 
-			//execute command
 			doGlobalCommandExecute(comp, command, commandArgs, ctx, notifys);
 		} catch (Exception ex) {
 			_log.error("doGlobalCommand comp=[{}],command=[{}]", comp, command, ex);
 			throw ex;
 		} finally {
-			doPostPhase(Phase.GLOBAL_COMMAND, ctx); //end of Command
+			doPostPhase(Phase.GLOBAL_COMMAND, ctx);
 		}
 	}
 
@@ -1912,7 +1889,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 				}
 				handleNotifyChange(ctx, viewModel, method, parCall, notifys);
 			} else {
-				//do nothing
 				if (_log.isDebugEnabled()) {
 					_log.debug("no global command method in [{}]", viewModel);
 				}
@@ -1935,7 +1911,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		Object originViewModel = getOriginViewModel(viewModel);
 		if (sannt != null) {
 			Set<Property> properties = new LinkedHashSet<Property>(5);
-			properties.addAll(BindELContext.getNotifys(method, originViewModel, (String) null, (Object) null, ctx)); // collect notifyChange
+			properties.addAll(BindELContext.getNotifys(method, originViewModel, (String) null, (Object) null, ctx));
 
 			parCall.call(viewModel, method);
 
@@ -1953,7 +1929,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 			notifys.addAll(properties);
 		} else {
 			parCall.call(viewModel, method);
-			notifys.addAll(BindELContext.getNotifys(method, originViewModel, (String) null, (Object) null, ctx)); // collect notifyChange
+			notifys.addAll(BindELContext.getNotifys(method, originViewModel, (String) null, (Object) null, ctx));
 		}
 	}
 
@@ -2032,7 +2008,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 				}
 			});
 
-			//collect Property of special command for validation in validates
 			vHelper.collectSaveBefore(comp, command, evt, validates);
 			vHelper.collectSaveAfter(comp, command, evt, validates);
 
@@ -2173,13 +2148,11 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 					k -> new HashMap<>());
 			method = methods.get(command);
 			boolean inited = false;
-			if (method != null) { //quick check and return
+			if (method != null) {
 				return method.value;
 			} else if (methods.get(COMMAND_METHOD_MAP_INIT) != null) {
-				//map is already initialized
 				inited = true;
 			}
-			//scan
 			for (Method m : clz.getMethods()) {
 				if (m.isBridge()) continue;
 				String mName = m.getName();
@@ -2197,7 +2170,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 				if (vals == null)
 					continue;
 				if (vals.length == 0) {
-					vals = new String[] {mName}; //command name from method.
+					vals = new String[] {mName};
 				}
 				for (String val : vals) {
 					val = val.trim();
@@ -2216,7 +2189,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 						methods.put(entry.getKey(), new CachedItem<Method>(entry.getValue()));
 					}
 				}
-				methods.put(COMMAND_METHOD_MAP_INIT, NULL_METHOD); //mark this map has been initialized.
+				methods.put(COMMAND_METHOD_MAP_INIT, NULL_METHOD);
 			}
 
 			// ZK-4552
@@ -2226,7 +2199,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 					method = new CachedItem<Method>(matchedMethodWithoutAnno);
 					methods.put(command, method);
 				} else {
-					method = methods.get(COMMAND_METHOD_DEFAULT); //get default
+					method = methods.get(COMMAND_METHOD_DEFAULT);
 					if (method != null)
 						methods.put(command, method);
 				}
@@ -2308,7 +2281,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		for (Component comp : comps) {
 			removeBindings0(comp);
 		}
-		//remove tracking batchly
 		TrackerImpl tracker = (TrackerImpl) getTracker();
 		tracker.removeTrackings(comps);
 	}
@@ -2319,7 +2291,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	 */
 	public void removeBindings(Component comp) {
 		removeBindings0(comp);
-		//remove tracking
 		TrackerImpl tracker = (TrackerImpl) getTracker();
 		tracker.removeTrackings(comp);
 	}
@@ -2496,7 +2467,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	public void loadComponent(Component comp, boolean loadinit) {
 		loadComponent0(comp, loadinit);
 		if (comp == getView() && _notifyCommands != null) {
-			// init notifyCommands here
 			initNotifyCommands(comp);
 		}
 	}
@@ -2564,13 +2534,13 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		final Map<String, List<Binding>> compBindings = _bindings.get(comp);
 		if (_activating || compBindings == null || !compBindings.keySet().contains(CHILDREN_ATTR)) {
 			for (Component kid = comp.getFirstChild(); kid != null; kid = kid.getNextSibling()) {
-				loadComponent0(kid, loadinit); //recursive
+				loadComponent0(kid, loadinit);
 			}
 
 			// Bug ZK-3046, we handle it in ShadowElementsCtrl.filterOutShadows() when invoked by BindChildRenderer.java
 			if (comp instanceof ComponentCtrl) {
 				for (ShadowElement se : ((ComponentCtrl) comp).getShadowRoots()) {
-					loadComponent0((Component) se, loadinit); //recursive
+					loadComponent0((Component) se, loadinit);
 				}
 			}
 		}
@@ -2579,7 +2549,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	private void loadComponentProperties0(Component comp, boolean loadinit) {
 
 		final Map<String, List<Binding>> compBindings = _bindings.get(comp);
-		if (compBindings != null) { // if component is not registered in this binder, do nothing.
+		if (compBindings != null) {
 			for (String key : compBindings.keySet()) {
 				final BindingKey bkey = getBindingKey(comp, key);
 				if (loadinit) {
@@ -2712,7 +2682,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	public void addFormAssociatedSaveBinding(Component associatedComp, String formId, SaveBinding saveBinding,
 			String fieldName) {
 		checkInit();
-		//find the form component by form id and a associated/nested component
 		Component formComp = lookupAssociatedFormComponent(formId, associatedComp);
 		if (formComp == null) {
 			throw new UiException("cannot find any form " + formId + " with " + associatedComp);
@@ -2807,9 +2776,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		_validationMessages = messages;
 	}
 
-	/**
-	 * did activate when the session is activating
-	 */
 	private void didActivate() {
 		_activating = true;
 		try {
@@ -2950,7 +2916,6 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 	 * Check and init queue
 	 */
 	public void initQueue() {
-		//subscribe queue
 		if (!isSubscribed(_quename, _quescope, _queueListener))
 			subscribeQueue(_quename, _quescope, _queueListener);
 	}

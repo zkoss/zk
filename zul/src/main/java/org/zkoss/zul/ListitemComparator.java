@@ -26,13 +26,9 @@ import java.util.List;
  * @author tomyeh
  */
 public class ListitemComparator implements Comparator, java.io.Serializable {
-	/** The listheader (optinal). */
 	private final Listheader _header;
-	/** Column index. */
 	private int _index;
-	/** Ascending. */
 	private final boolean _asc;
-	/** Ignore case. */
 	private boolean _igcase;
 	/** Compares by value (instead of label) */
 	private boolean _byval;

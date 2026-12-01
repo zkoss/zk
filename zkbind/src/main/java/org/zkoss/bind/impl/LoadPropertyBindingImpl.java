@@ -50,16 +50,14 @@ public class LoadPropertyBindingImpl extends PropertyBindingImpl implements Load
 	}
 
 	public void load(BindContext ctx) {
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		final BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
 
-		//get data from property
 		Object value = eval.getValue(ctx, comp, _accessInfo.getProperty());
 
 		final boolean activating = ((BinderCtrl) getBinder()).isActivating();
 
-		//use _converter to convert type if any
 		@SuppressWarnings("unchecked")
 		final Converter<Object, Object, Component> conv = getConverter();
 		if (conv != null) {
@@ -70,7 +68,7 @@ public class LoadPropertyBindingImpl extends PropertyBindingImpl implements Load
 			//			addConverterDependsOnTrackings(conv, ctx);
 
 			if (activating)
-				return; //don't load to component if activating
+				return;
 			Object old;
 			value = conv.coerceToUi(old = value, comp, ctx);
 			if (value == Converter.IGNORED_VALUE) {
@@ -82,10 +80,9 @@ public class LoadPropertyBindingImpl extends PropertyBindingImpl implements Load
 			}
 		}
 		if (activating)
-			return; //don't load to component if activating
+			return;
 
 		value = Classes.coerce(_attrType, value);
-		//set data into component attribute
 		if (_fieldExpr instanceof PropertyExpression) {
 			_fieldExpr.setValue(null, value);
 		} else
@@ -124,7 +121,7 @@ public class LoadPropertyBindingImpl extends PropertyBindingImpl implements Load
 	public void addDependsOnTrackings(List<String> srcpath, String basepath, String[] props) {
 		if (srcpath != null) {
 			final String src = BindELContext.pathToString(srcpath);
-			if (_doneDependsOn != null && _doneDependsOn.contains(src)) { //this method has already done @DependsOn in this binding
+			if (_doneDependsOn != null && _doneDependsOn.contains(src)) {
 				return;
 			}
 			_doneDependsOn = AllocUtil.inst.addSet(_doneDependsOn, src); //mark method as done @DependsOn; ZK-2289

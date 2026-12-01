@@ -250,9 +250,7 @@ public class Grid extends MeshElement {
 	 */
 	private transient Paging _paging;
 	private EventListener<Event> _pgListener, _pgImpListener, _modelInitListener;
-	/** The style class of the odd row. */
 	private String _scOddRow = null;
-	/** the # of rows to preload. */
 	private int _preloadsz = 50;
 	private String _innerWidth = "100%";
 	private int _currentTop = 0; //since 5.0.0 scroll position
@@ -261,7 +259,6 @@ public class Grid extends MeshElement {
 	private boolean _renderAll; //since 5.0.0
 
 	private transient boolean _rod;
-	/** the message to display when there are no items */
 	private String _emptyMessage;
 	private int _visibleRows; //since 8.5.0
 
@@ -384,7 +381,7 @@ public class Grid extends MeshElement {
 						resetDataLoader(); //enforce recreate dataloader, must after getRows().getChildren().clear()
 						initModel();
 					} else {
-						resetDataLoader(); //enforce recreate dataloader
+						resetDataLoader();
 
 						// Bug ZK-1895
 						//The attribute shall be removed, otherwise DataLoader will not syncModel when setModel
@@ -400,13 +397,11 @@ public class Grid extends MeshElement {
 			}
 			final DataLoader loader = getDataLoader();
 
-			//initialize paginal if any
 			Paginal pgi = getPaginal();
 			if (pgi != null)
 				pgi.setTotalSize(loader.getTotalSize());
 		}
 
-		//reinit the model
 		private void initModel() {
 			Executions.getCurrent().removeAttribute("zkoss.Grid.deferInitModel_" + getUuid());
 			setModel(_model);
@@ -577,7 +572,7 @@ public class Grid extends MeshElement {
 						_pgi = _paging;
 					} else
 						newInternalPaging();
-				} else { //_pgi != null
+				} else {
 					if (_pgi != _paging) {
 						if (_paging != null)
 							_paging.detach();
@@ -597,8 +592,6 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Creates the internal paging component.
-	 */
 	private void newInternalPaging() {
 		final Paging paging = new InternalPaging();
 		paging.setDetailed(true);
@@ -681,7 +674,6 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Adds the event listener for the onPaging event. */
 	private void addPagingListener(Paginal pgi) {
 		if (_pgListener == null)
 			_pgListener = new PGListener();
@@ -695,7 +687,6 @@ public class Grid extends MeshElement {
 		pgi.addEventListener("onPagingImpl", _pgImpListener);
 	}
 
-	/** Removes the event listener for the onPaging event. */
 	private void removePagingListener(Paginal pgi) {
 		if (_model instanceof PageableModel) {
 			((PageableModel) _model).removePagingEventListener((PagingListener) _pgListener);
@@ -719,8 +710,6 @@ public class Grid extends MeshElement {
 		return _pgi;
 	}
 
-	/** Returns whether this grid is in the paging mold.
-	 */
 	boolean inPagingMold() {
 		return "paging".equals(getMold());
 	}
@@ -1089,7 +1078,7 @@ public class Grid extends MeshElement {
 		} finally {
 			renderer.doFinally();
 		}
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the grid when all of the row have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 		removeAttribute(Attributes.BEFORE_MODEL_ITEMS_RENDERED);
 	}
 
@@ -1113,15 +1102,12 @@ public class Grid extends MeshElement {
 		getDataLoader().doGroupsDataChange(event);
 	}
 
-	/** Handles when the list model's content changed.
-	 */
 	private void onListDataChange(ListDataEvent event) {
 		int type = event.getType();
 		// ZK-4549: should ignore before handling sorting
 		if (getAttribute(Attributes.BEFORE_MODEL_ITEMS_RENDERED) != null
 				&& (type == ListDataEvent.INTERVAL_ADDED || type == ListDataEvent.INTERVAL_REMOVED))
 			return;
-		//sort when add
 		if ((type == ListDataEvent.INTERVAL_ADDED || type == ListDataEvent.CONTENTS_CHANGED)
 				&& !isIgnoreSortWhenChanged()) {
 			if (doSort(this)) {
@@ -1180,7 +1166,7 @@ public class Grid extends MeshElement {
 		@SuppressWarnings("unchecked")
 		void render(Row row, int index) throws Throwable {
 			if (row.isLoaded())
-				return; //nothing to do
+				return;
 
 			if (!_rendered && (_renderer instanceof RendererCtrl)) {
 				((RendererCtrl) _renderer).doTry();
@@ -1306,7 +1292,7 @@ public class Grid extends MeshElement {
 		}
 
 		if (rows.isEmpty())
-			return; //nothing to do
+			return;
 
 		final Renderer renderer = new Renderer();
 		try {
@@ -1357,7 +1343,7 @@ public class Grid extends MeshElement {
 			//we have to change model before detaching paging,
 			//since removeChild assumes it
 
-			if ("paging".equals(old)) { //change from paging
+			if ("paging".equals(old)) {
 				if (_paging != null) {
 					removePagingListener(_paging);
 					_paging.detach();
@@ -1368,8 +1354,8 @@ public class Grid extends MeshElement {
 					getDataLoader().syncModel(0, initRodSize()); //change offset back to 0
 					postOnInitRender();
 				}
-				invalidate(); //paging mold -> non-paging mold
-			} else if (inPagingMold()) { //change to paging
+				invalidate();
+			} else if (inPagingMold()) {
 				if (_pgi != null)
 					addPagingListener(_pgi);
 				else
@@ -1380,7 +1366,7 @@ public class Grid extends MeshElement {
 				//enforce a page loading
 				// B50-ZK-345: speed up onPagingImpl to surpass onInitRender
 				Events.postEvent(10001, new PagingEvent("onPagingImpl", (Component) _pgi, _pgi.getActivePage()));
-				invalidate(); //non-paging mold -> paging mold
+				invalidate();
 			}
 		}
 	}
@@ -1558,11 +1544,9 @@ public class Grid extends MeshElement {
 		final Grid clone = (Grid) super.clone();
 		clone.init();
 
-		// remove cached listeners
 		clone._pgListener = null;
 		clone._pgImpListener = null;
 
-		//recreate the DataLoader
 		final int offset = clone.getDataLoader().getOffset();
 
 		int cnt = 0;
@@ -1800,7 +1784,6 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Accepts only null, "stacking", or "none". */
 	private static boolean isValidResponsive(String v) {
 		return v == null || "stacking".equals(v) || "none".equals(v);
 	}
@@ -2006,7 +1989,7 @@ public class Grid extends MeshElement {
 
 			int cnt = items.size();
 			if (cnt == 0)
-				return; //nothing to do
+				return;
 
 			cnt = 20 - cnt;
 			if (cnt > 0 && _preloadsz > 0) { //Feature 1740072: pre-load
@@ -2018,7 +2001,7 @@ public class Grid extends MeshElement {
 				Iterator<Component> it = getRows().getChildren().iterator();
 				while (it.hasNext()) {
 					final Row row = (Row) it.next();
-					if (items.contains(row)) //found
+					if (items.contains(row))
 						break;
 					if (!row.isLoaded())
 						toload.add(0, row); //reverse order

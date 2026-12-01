@@ -39,7 +39,6 @@ import org.zkoss.zul.impl.XulElement;
 public class Listitem extends XulElement {
 
 	private transient Object _value;
-	/** The index in the parent (only for implementation purpose). */
 	private int _index = -1; //no parent at beginning
 	private boolean _selected, _disabled, _selectable = true;
 	/** whether the content of this item is loaded; used if
@@ -101,7 +100,6 @@ public class Listitem extends XulElement {
 		if (_selectable != selectable) {
 			_selectable = selectable;
 
-			// non-checkable cannot be selected
 			if (!_selectable)
 				setSelected(false);
 			smartUpdate("selectable", selectable);

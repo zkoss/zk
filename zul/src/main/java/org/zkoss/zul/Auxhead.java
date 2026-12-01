@@ -47,7 +47,6 @@ public class Auxhead extends XulElement {
 	public void beforeParentChanged(Component parent) {
 		super.beforeParentChanged(parent);
 		String cssFlexAutoDisabledCountAttr = MeshElement.CSS_FLEX_AUTO_DISABLED_COUNT;
-		//handle new parent
 		if (parent != null) {
 			Integer cssFlexAutoDisabledCount = (Integer) parent.getAttribute(cssFlexAutoDisabledCountAttr);
 			if (cssFlexAutoDisabledCount == null) {
@@ -57,7 +56,6 @@ public class Auxhead extends XulElement {
 				parent.setAttribute(cssFlexAutoDisabledCountAttr, ++cssFlexAutoDisabledCount);
 			}
 		}
-		//handle old parent
 		Component oldParent = this.getParent();
 		if (oldParent != null) {
 			Integer oldParentCssFlexAutoDisabledCount = (Integer) oldParent.getAttribute(cssFlexAutoDisabledCountAttr);

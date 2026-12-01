@@ -41,7 +41,6 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
  * @author tomyeh
  */
 public abstract class NumberInputElement extends FormatInputElement {
-	/** The rounding mode. */
 	private int _rounding = BigDecimal.ROUND_HALF_EVEN;
 	private Locale _locale;
 
@@ -314,7 +313,6 @@ public abstract class NumberInputElement extends FormatInputElement {
 			}
 		}
 
-		//handle '%'
 		if (fmt != null && divscale > 0) {
 			l_out: for (int j = 0, k, len = fmt.length(); (k = fmt.indexOf('\'', j)) >= 0;) {
 				while (++k < len) {

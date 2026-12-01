@@ -29,7 +29,6 @@ import org.zkoss.zk.ui.sys.StringPropertyAccess;
  * @author tomyeh
  */
 public abstract class LabelElement extends XulElement {
-	/** The label. */
 	private String _label = "";
 
 	/** Returns the label (never null).

@@ -133,7 +133,6 @@ public class Tabbox extends XulElement {
 			_engine = engine;
 		}
 
-		//Always redraw, if any
 		postOnInitRender();
 	}
 
@@ -288,7 +287,7 @@ public class Tabbox extends XulElement {
 		if (disableFeature())
 			throw new IllegalAccessError("ZK EE version only!");
 		getEngine().doInitRenderer(this);
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the tabbox when items have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 
 	}
 
@@ -312,9 +311,6 @@ public class Tabbox extends XulElement {
 		return (ListModel<T>) _model;
 	}
 
-	/**
-	 * Returns whether it is in the accordion mold.
-	 */
 	boolean inAccordionMold() {
 		return getMold().startsWith("accordion");
 	}
@@ -427,7 +423,7 @@ public class Tabbox extends XulElement {
 		if (j >= 0)
 			setSelectedTab((Tab) tabs.getChildren().get(j));
 		else
-			setSelectedTab((Tab) tabs.getFirstChild()); // keep the first one selected.
+			setSelectedTab((Tab) tabs.getFirstChild());
 	}
 
 	/**
@@ -464,8 +460,7 @@ public class Tabbox extends XulElement {
 		selectTabDirectly(tab, false);
 	}
 
-	/** Sets the selected tab. */
-	/* packge */void selectTabDirectly(Tab tab, boolean byClient) {
+	void selectTabDirectly(Tab tab, boolean byClient) {
 		if (tab == null)
 			throw new IllegalArgumentException("null tab");
 		if (tab.getTabbox() != this)
@@ -679,7 +674,6 @@ public class Tabbox extends XulElement {
 		super.onChildRemoved(child);
 	}
 
-	/** Removes _listener from all {@link Tab} instances. */
 	private void removeTabsListeners() {
 		if (_tabs != null) {
 			for (Iterator<Component> it = _tabs.getChildren().iterator(); it.hasNext();) {
@@ -689,7 +683,6 @@ public class Tabbox extends XulElement {
 		}
 	}
 
-	/** Adds _listener to all {@link Tab} instances. */
 	private void addTabsListeners() {
 		if (_tabs != null) {
 			for (Iterator<Component> it = _tabs.getChildren().iterator(); it.hasNext();) {

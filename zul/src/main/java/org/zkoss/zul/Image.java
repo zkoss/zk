@@ -64,13 +64,9 @@ public class Image extends XulElement {
 	private String _src;
 	/** The image. _src and _image cannot be nonnull at the same time.  */
 	private org.zkoss.image.Image _image;
-	/** The hover image's src. */
 	private String _hoversrc;
-	/** The hover image. */
 	private org.zkoss.image.Image _hoverimg;
-	/** Count the version of {@link #_image}. */
 	private byte _imgver;
-	/** Count the version of {@link #_hoverimg}. */
 	private byte _hoverimgver;
 
 	public Image() {
@@ -164,7 +160,7 @@ public class Image extends XulElement {
 		if (_src == null)
 			return Images.BASE64SPACERIMAGE;
 
-		final Desktop dt = getDesktop(); //it might not belong to any desktop
+		final Desktop dt = getDesktop();
 		return dt != null ? dt.getExecution().encodeURL(_src) : "";
 	}
 
@@ -174,7 +170,7 @@ public class Image extends XulElement {
 		if (_hoverimg != null)
 			return Utils.getDynamicMediaURI(this, _hoverimgver, "h/" + _hoverimg.getName(), _hoverimg.getFormat());
 
-		final Desktop dt = getDesktop(); //it might not belong to any desktop
+		final Desktop dt = getDesktop();
 		return dt != null && _hoversrc != null ? dt.getExecution().encodeURL(_hoversrc) : null;
 	}
 

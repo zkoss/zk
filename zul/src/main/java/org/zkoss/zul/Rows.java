@@ -511,7 +511,7 @@ public class Rows extends XulElement {
 			}
 		}
 
-		if (hasGroupsModel() && getChildren().size() <= 0) { //remove to empty, reset _groupsInfo
+		if (hasGroupsModel() && getChildren().size() <= 0) {
 			_groupsInfo = new LinkedList<int[]>();
 		}
 	}
@@ -597,7 +597,7 @@ public class Rows extends XulElement {
 
 			for (ListIterator<Component> it = children.listIterator(sz); --n >= 0 && it.hasPrevious();)
 				if (it.previous() == child)
-					return; //no need to invalidate
+					return;
 
 			invalidate();
 		}
@@ -720,9 +720,6 @@ public class Rows extends XulElement {
 		}
 	}
 
-	/**
-	 * An iterator used by _groups.
-	 */
 	private class IterGroups implements Iterator<Group> {
 		private final Iterator<int[]> _it = _groupsInfo.iterator();
 		private int _j;

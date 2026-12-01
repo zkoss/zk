@@ -24,12 +24,8 @@ public class BindingKey implements java.io.Serializable {
 	private static final long serialVersionUID = 1L;
 
 	//remove the WeakReference , http://tracker.zkoss.org/browse/ZK-869
-	/** 
-	 * The first key. 
-	 **/
 	private final Component x;
 
-	/** The second key. */
 	private final String y;
 
 	public BindingKey(Component x, String y) {

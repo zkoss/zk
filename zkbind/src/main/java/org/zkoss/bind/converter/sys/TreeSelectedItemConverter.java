@@ -41,7 +41,7 @@ public class TreeSelectedItemConverter implements Converter, java.io.Serializabl
 			throw new UiException("model doesn't implement TreeSelectableModel");
 		}
 		final TreeSelectableModel smodel = (TreeSelectableModel) model;
-		if (smodel != null && !smodel.isSelectionEmpty()) { //clear the selection first
+		if (smodel != null && !smodel.isSelectionEmpty()) {
 			smodel.clearSelection();
 		}
 
@@ -54,7 +54,6 @@ public class TreeSelectedItemConverter implements Converter, java.io.Serializabl
 				}
 				//what if a model is not a tree selection model, there has same issue if a treeitem is not rendered yet as zk-766
 			}
-			//no model case
 			//if user want better performance, he should get the selection from model directly
 			for (final Iterator<?> it = tree.getItems().iterator(); it.hasNext();) {
 				final Treeitem ti = (Treeitem) it.next();
@@ -63,8 +62,6 @@ public class TreeSelectedItemConverter implements Converter, java.io.Serializabl
 					return ti;
 				}
 			}
-
-			//not in the item list
 		}
 
 		if (smodel != null) {

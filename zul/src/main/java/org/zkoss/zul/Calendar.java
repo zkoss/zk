@@ -66,11 +66,8 @@ public class Calendar extends XulElement implements Constrainted {
 	private String _todayLinkLabel = Messages.get(MZul.CALENDAR_TODAY);
 	private SimpleDateConstraint _constraint;
 
-	/** The name. */
 	private String _name;
 
-	/** Constructs a calendar whose value is default to today.
-	 */
 	static {
 		addClientEvent(Calendar.class, Events.ON_CHANGE, CE_IMPORTANT | CE_REPEAT_IGNORE);
 		addClientEvent(Calendar.class, Events.ON_WEEK_CLICK, CE_REPEAT_IGNORE);
@@ -326,7 +323,7 @@ public class Calendar extends XulElement implements Constrainted {
 			final Date value = (Date) data.get("value");
 			final ZonedDateTime zonedValue = ZonedDateTime.ofInstant(value.toInstant(), _value.getZone());
 			if (Objects.equals(_value, zonedValue))
-				return; //nothing happen
+				return;
 
 			_value = zonedValue;
 			final InputEvent evt = new InputEvent(cmd, this, getDateFormat().format(value), value,

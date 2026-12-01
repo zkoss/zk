@@ -31,19 +31,14 @@ import org.zkoss.zul.impl.XulElement;
  * @author tomyeh
  */
 public class Paging extends XulElement implements Paginal {
-	/** # of items per page. */
 	private int _pgsz = 20;
-	/** total # of items. */
 	private int _ttsz = 0;
-	/** # of pages. */
 	private int _npg = 1;
-	/** the active page. */
 	private int _actpg = 0;
 	/** # of page anchors are visible */
 	private int _pginc = 10;
 	/** Whether to hide automatically if only one page is available. */
 	private boolean _autohide;
-	/** Whether to show detailed info. */
 	private boolean _detailed;
 
 	private boolean _disabled;

@@ -72,7 +72,6 @@ public class BindUiLifeCycle implements UiLifeCycle {
 		//if yes, then post and do processing later
 		boolean removeMark = Boolean.TRUE.equals(comp.getAttribute(REMOVE_MARK));
 		if (removeMark) {
-			//handle later
 			comp.addEventListener(10000, ON_ZKBIND_LATER, new EventListener<Event>() {
 				public void onEvent(Event event) throws Exception {
 					final Component comp = event.getTarget();
@@ -102,7 +101,6 @@ public class BindUiLifeCycle implements UiLifeCycle {
 					reInitBinder(comp);
 				}
 			});
-			//post ON_BIND_INIT event
 			Events.postEvent(new Event(BinderImpl.ON_BIND_INIT, comp));
 		}
 	}
@@ -274,12 +272,12 @@ public class BindUiLifeCycle implements UiLifeCycle {
 		for (final Iterator<Component> it = comp.getChildren().iterator(); it.hasNext();) {
 			final Component kid = it.next();
 			if (kid != null) {
-				removeBindingsRecursively(kid, batchRemove); //recursive
+				removeBindingsRecursively(kid, batchRemove);
 			}
 		}
 		if (comp instanceof ComponentCtrl) {
 			for (ShadowElement se : ((ComponentCtrl) comp).getShadowRoots()) {
-				removeBindingsRecursively((Component) se, batchRemove); //recursive
+				removeBindingsRecursively((Component) se, batchRemove);
 			}
 		}
 	}

@@ -172,7 +172,6 @@ public class Radio extends Checkbox {
 		}
 	}
 
-	/** Make sure only one of them is checked. */
 	private void fixSiblings(boolean checked, boolean byclient) {
 		final Radiogroup group = getRadiogroup();
 		if (group != null) {

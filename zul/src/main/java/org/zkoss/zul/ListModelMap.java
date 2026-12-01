@@ -265,7 +265,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		final V ret;
 		if (_map.containsKey(key)) {
 			if (Objects.equals(o, _map.get(key))) {
-				return o; //nothing changed
+				return o;
 			}
 			int index = indexOfKey(key);
 			ret = _map.put(key, o);
@@ -320,7 +320,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 	}
 
 	public void putAll(Map<? extends K, ? extends V> c) {
-		if (c == _map) //special case
+		if (c == _map)
 			return;
 
 		if (_map instanceof LinkedHashMap) {
@@ -560,7 +560,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		protected abstract int indexOf(Object o);
 
 		public boolean removeAll(Collection<?> c) {
-			if (_set == c || this == c) { //special case
+			if (_set == c || this == c) {
 				clear();
 				return true;
 			}
@@ -579,7 +579,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 
 		public boolean retainAll(Collection<?> c) {
-			if (_set == c || this == c) { //special case
+			if (_set == c || this == c) {
 				return false;
 			}
 			//bug #1819318 Problem while using SortedSet with Databinding
@@ -647,8 +647,6 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 	}
 
-	/** Represents the key set.
-	 */
 	private class Keys extends MySet<K> {
 		public Keys(Set<K> inner) {
 			super(inner, true);
@@ -779,7 +777,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 
 		public boolean removeAll(Collection<?> c) {
-			if (_col == c || this == c) { //special case
+			if (_col == c || this == c) {
 				clearSelection();
 				clear();
 				return true;
@@ -798,7 +796,7 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 
 		public boolean retainAll(Collection<?> c) {
-			if (_col == c || this == c) { //special case
+			if (_col == c || this == c) {
 				return false;
 			}
 			//bug #1819318 Problem while using SortedSet with Databinding

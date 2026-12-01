@@ -35,9 +35,7 @@ import org.zkoss.zul.impl.XulElement;
  */
 public class Groupbox extends XulElement {
 	private transient Caption _caption;
-	/** The style used for the content block. */
 	private String _cntStyle;
-	/** The style class used for the content block. */
 	private String _cntSclass;
 	private String _title = "";
 	private boolean _open = true, _closable = true;
@@ -186,7 +184,6 @@ public class Groupbox extends XulElement {
 	public boolean insertBefore(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			refChild = getFirstChild();
-			//always makes caption as the first child
 			if (super.insertBefore(child, refChild)) {
 				_caption = (Caption) child;
 				return true;
@@ -227,14 +224,11 @@ public class Groupbox extends XulElement {
 		return clone;
 	}
 
-	/** @param cnt # of children that need special handling (used for optimization).
-	 * -1 means process all of them
-	 */
 	private void afterUnmarshal() {
 		for (Component child : getChildren())
 			if (child instanceof Caption) {
 				_caption = (Caption) child;
-				break; //done
+				break;
 			}
 	}
 

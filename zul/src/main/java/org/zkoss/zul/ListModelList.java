@@ -357,7 +357,7 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	public boolean removeAll(Collection<?> c) {
-		if (_list == c || this == c) { // special case
+		if (_list == c || this == c) {
 			clearSelection();
 			clear();
 			return true;
@@ -366,7 +366,7 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	public boolean retainAll(Collection<?> c) {
-		if (_list == c || this == c) { //special case
+		if (_list == c || this == c) {
 			return false;
 		}
 		return removePartial(c, false);

@@ -49,7 +49,6 @@ public class DefaultBinder extends BinderImpl {
 
 	public void init(Component comp, Object vm, Map<String, Object> initArgs) {
 		super.init(comp, vm, initArgs);
-		//mark this component was handled by binder after init
 		BinderUtil.markHandling(comp, this);
 	}
 }

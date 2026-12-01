@@ -67,7 +67,7 @@ public abstract class AbstractRenderer implements TemplateRendererCtrl, Serializ
 		//a detached component(ex,grid.onInitRender) will still call the render, see test case collection-template-grid.zul
 		//TODO need to check is this a zk bug and report it
 		if (comp.getPage() == null)
-			return null; //no template
+			return null;
 
 		final Binder binder = BinderUtil.getBinder(comp, true);
 		final TemplateResolver resolver = ((BinderCtrl) binder).getTemplateResolver(templateComp, _attributeName);
@@ -124,15 +124,15 @@ public abstract class AbstractRenderer implements TemplateRendererCtrl, Serializ
 			final int index, final int size) {
 		final Binder binder = BinderUtil.getBinder(eachComp, true);
 		if (binder == null)
-			return; //no binder
+			return;
 		final TemplateResolver resolver = ((BinderCtrl) binder).getTemplateResolver(templateComp, _attributeName);
 		if (resolver == null)
-			return; //no resolver
+			return;
 		Object old = null;
 		Object oldStatus = null;
 		try {
 			old = eachComp.setAttribute(EACH_VAR, data); //kept the value for template resolving
-			oldStatus = eachComp.setAttribute(EACH_STATUS_VAR, new AbstractForEachStatus() { //provide iteration status in this context
+			oldStatus = eachComp.setAttribute(EACH_STATUS_VAR, new AbstractForEachStatus() {
 				private static final long serialVersionUID = 1L;
 
 				public int getIndex() {
@@ -167,7 +167,7 @@ public abstract class AbstractRenderer implements TemplateRendererCtrl, Serializ
 		} else {
 			final Binder binder = BinderUtil.getBinder(comp, true);
 			if (binder == null)
-				return; //no binder
+				return;
 			// ZK-2552: use an expression instead of solid number to represent index
 			final String expression;
 			if (comp.hasAttribute(IS_TEMPLATE_MODEL_ENABLED_ATTR)) {
@@ -177,7 +177,7 @@ public abstract class AbstractRenderer implements TemplateRendererCtrl, Serializ
 			}
 			//should not use binder.addReferenceBinding(comp, varnm, expression, null); here, it will mark comp bound.
 			//it is safe that we set to comp attr here since the component is created by renderer/binder. 
-			comp.setAttribute(varnm, new ReferenceBindingImpl(binder, comp, varnm, expression)); //reference
+			comp.setAttribute(varnm, new ReferenceBindingImpl(binder, comp, varnm, expression));
 		}
 	}
 }

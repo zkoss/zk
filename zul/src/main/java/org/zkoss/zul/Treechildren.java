@@ -205,7 +205,7 @@ public class Treechildren extends XulElement {
 	public void setParent(Component parent) {
 		final Component oldp = getParent();
 		if (oldp == parent)
-			return; //nothing changed
+			return;
 
 		final Tree oldtree = oldp != null ? getTree() : null;
 
@@ -262,9 +262,6 @@ public class Treechildren extends XulElement {
 		}
 	}
 
-	/**
-	 * An iterator used by visible children.
-	 */
 	private class VisibleChildrenIterator implements Iterator {
 		private final Iterator _it = getChildren().iterator();
 		private Tree _tree = getTree();

@@ -439,7 +439,6 @@ public abstract class LayoutRegion extends XulElement {
 	public boolean insertBefore(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			refChild = getFirstChild();
-			//always makes caption as the first child
 			if (super.insertBefore(child, refChild)) {
 				_caption = (Caption) child;
 				invalidate();

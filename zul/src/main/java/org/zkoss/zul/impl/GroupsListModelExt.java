@@ -54,7 +54,7 @@ class GroupsListModelExt<D, G, F> extends GroupsListModel<D, G, F>
 			GroupsModel m = (GroupsModel) ((ComponentCloneListener) _model).willClone(comp);
 			if (m != null)
 				clone._model = m;
-			clone.init(); // reset grouping info
+			clone.init();
 			return clone;
 		}
 		return null; // no need to clone

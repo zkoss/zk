@@ -486,10 +486,6 @@ public class DialModelScale implements Serializable {
 		return _needleRadius;
 	}
 
-	/**
-	 * Utility method to delegate event to {@link DialModel}
-	 * @param evt the {@link ChartDataEvent}.
-	 */
 	void fireEvent(int evt, String propertyKey, Object data) {
 		if (_model != null)
 			_model.fireEvent(evt, propertyKey, data);

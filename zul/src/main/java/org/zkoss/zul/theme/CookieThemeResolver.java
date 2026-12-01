@@ -56,7 +56,6 @@ public class CookieThemeResolver implements ThemeResolver {
 		for (int j = 0, len = themeName.length(); j < len; ++j) {
 			char cc = themeName.charAt(j);
 
-			// check if it is a valid character for a theme name
 			if (cc == '/' || cc == '\\' || cc == '.' || cc == ':' || cc == '?' || cc == '&' || cc == '=' || cc == '%' || cc == '#' || cc == ' ')
 				return false;
 		}

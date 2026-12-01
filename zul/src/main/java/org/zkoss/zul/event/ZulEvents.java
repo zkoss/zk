@@ -23,7 +23,7 @@ package org.zkoss.zul.event;
  */
 public class ZulEvents {
 	private ZulEvents() {
-	} //prevent from creation
+	}
 
 	/** The onPaging event used with {@link PagingEvent}.
 	 */

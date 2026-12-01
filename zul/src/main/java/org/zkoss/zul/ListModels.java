@@ -247,7 +247,7 @@ public class ListModels {
 						selection.add(o);
 					}
 					if (--nRows <= 0)
-						break; // done
+						break;
 				}
 			}
 			final Selectable<E> subm = new ListModelList<E>(data, true);

@@ -47,7 +47,7 @@ public class TreeSelectedItemsConverter implements Converter, java.io.Serializab
 		final Set<Treeitem> items = new LinkedHashSet<Treeitem>();
 		Set<Object> vals = val == null ? null : (Set<Object>) Classes.coerce(LinkedHashSet.class, val);
 
-		if (smodel != null && !smodel.isSelectionEmpty()) { //clear the selection first
+		if (smodel != null && !smodel.isSelectionEmpty()) {
 			smodel.clearSelection();
 		}
 
@@ -62,7 +62,6 @@ public class TreeSelectedItemsConverter implements Converter, java.io.Serializab
 				}
 				return IGNORED_VALUE;
 			}
-			//no model case
 			//and if user want better performance, he should get the selection from model directly
 			for (final Iterator<?> it = tree.getItems().iterator(); it.hasNext();) {
 				final Treeitem ti = (Treeitem) it.next();

@@ -69,7 +69,6 @@ class ChildrenBindingHandler extends AbstractBindingHandler {
 		return _loadPromptBindings.get(bkey); //ZK-2289
 	}
 
-	//generic operation to load a property binding
 	private void doLoadBinding(Component comp, LoadChildrenBinding binding, String command) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, false, command, binding.getComponent(),
 				null);
@@ -112,19 +111,19 @@ class ChildrenBindingHandler extends AbstractBindingHandler {
 	void removeBindings(BindingKey bkey, Set<Binding> removed) {
 		List<? extends Binding> bindingx;
 		if ((bindingx = _initBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
+			removed.addAll(bindingx);
 		}
 		if ((bindingx = _loadPromptBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
+			removed.addAll(bindingx);
 		}
 	}
 
 	void removeBindings(Collection<Binding> removes) {
 		for (List<LoadChildrenBinding> bindings : _loadAfterBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load after command)
+			bindings.removeAll(removes);
 		}
 		for (List<LoadChildrenBinding> bindings : _loadBeforeBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load before command)
+			bindings.removeAll(removes);
 		}
 	}
 

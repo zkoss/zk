@@ -36,10 +36,10 @@ public class TrackerNodeImpl implements TrackerNode, Serializable {
 	private final Object _script; //script of this node (e.g. firstname or ['firstname'])
 	private final Map<Object, TrackerNode> _dependents; //kid script -> kid TrackerNode
 	private final Map<Object, TrackerNode> _brackets; //property -> bracket script
-	private final Set<LoadBinding> _bindings; //associated bindings
-	private final Set<ReferenceBinding> _refBindings; //associated ReferenceBindings
+	private final Set<LoadBinding> _bindings;
+	private final Set<ReferenceBinding> _refBindings;
 	private final Set<TrackerNode> _associates; //dependent nodes of this node (e.g. fullname node is dependent node of this firstname node) 
-	private transient WeakReference<Object> _bean; //associated bean value
+	private transient WeakReference<Object> _bean;
 
 	public TrackerNodeImpl(Object property) {
 		_script = property;
@@ -56,7 +56,7 @@ public class TrackerNodeImpl implements TrackerNode, Serializable {
 
 	public TrackerNode getDependent(Object property) {
 		TrackerNode kid = getDependent0(property);
-		if (kid == null) { //try bracket
+		if (kid == null) {
 			kid = _brackets.get(property);
 		}
 		return kid;
@@ -113,9 +113,6 @@ public class TrackerNodeImpl implements TrackerNode, Serializable {
 		}
 	}
 
-	/* (non-Javadoc)
-	 * @see org.zkoss.bind.tracker.TrackerNode#removeDependent(java.lang.String)
-	 */
 	public TrackerNode removeDependent(Object script) {
 		// TODO Auto-generated method stub
 		return null;
@@ -150,12 +147,12 @@ public class TrackerNodeImpl implements TrackerNode, Serializable {
 		final Set<TrackerNode> kids = getDirectDependents();
 		nodes.addAll(kids);
 		for (TrackerNode kid : kids) {
-			((TrackerNodeImpl) kid).collectDependents0(nodes); //recursive
+			((TrackerNodeImpl) kid).collectDependents0(nodes);
 		}
 		for (TrackerNode associate : _associates) {
 			if (!nodes.contains(associate)) { //avoid endless loop
 				nodes.add(associate);
-				((TrackerNodeImpl) associate).collectDependents0(nodes); //recursive
+				((TrackerNodeImpl) associate).collectDependents0(nodes);
 			}
 		}
 		return nodes;

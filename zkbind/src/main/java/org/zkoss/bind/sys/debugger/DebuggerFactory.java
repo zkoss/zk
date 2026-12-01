@@ -52,7 +52,7 @@ public abstract class DebuggerFactory {
 			return _factory;
 		}
 		synchronized (DebuggerFactory.class) {
-			if (_instanceSet) { //check again
+			if (_instanceSet) {
 				return _factory;
 			}
 			_instanceSet = true;

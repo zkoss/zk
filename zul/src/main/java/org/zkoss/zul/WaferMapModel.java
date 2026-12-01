@@ -36,7 +36,7 @@ public class WaferMapModel extends AbstractChartModel {
 	private int _xsize = 100;
 	private int _ysize = 100;
 	private double _space = 1d;
-	private Map<IntPair, Number> _values; //(IntPair, Number)
+	private Map<IntPair, Number> _values;
 
 	/**
 	 * data model to be used with wafermap chart.

@@ -40,7 +40,7 @@ public class BindSelectboxRenderer extends AbstractRenderer implements ItemRende
 			return Objects.toString(data);
 		} else {
 
-			final ForEachStatus iterStatus = new AbstractForEachStatus() { //provide iteration status in this context
+			final ForEachStatus iterStatus = new AbstractForEachStatus() {
 				private static final long serialVersionUID = 1L;
 
 				public int getIndex() {
@@ -57,10 +57,10 @@ public class BindSelectboxRenderer extends AbstractRenderer implements ItemRende
 			};
 
 			final String var = (String) tm.getParameters().get(EACH_ATTR);
-			final String varnm = var == null ? EACH_VAR : var; //var is not specified, default to "each"
+			final String varnm = var == null ? EACH_VAR : var;
 			final String itervar = (String) tm.getParameters().get(STATUS_ATTR);
 			final String itervarnm = itervar == null ? (var == null ? EACH_STATUS_VAR : varnm + STATUS_POST_VAR)
-					: itervar; //provide default value if not specified
+					: itervar;
 
 			//bug 1188, EL when nested var and itervar
 			Object oldVar = owner.getAttribute(varnm);
@@ -95,7 +95,6 @@ public class BindSelectboxRenderer extends AbstractRenderer implements ItemRende
 			//selectbox doesn't support 1787 because it attaching comp is always detached after render
 			//			//lbl.setAttribute(TemplateResolver.TEMPLATE_OBJECT, owner.removeAttribute(TemplateResolver.TEMPLATE_OBJECT));
 
-			//add template dependency
 			addTemplateTracking(owner, lbl, data, index, size);
 
 			//to force init and load

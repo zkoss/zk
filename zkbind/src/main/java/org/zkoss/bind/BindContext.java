@@ -60,13 +60,13 @@ public interface BindContext {
 	 * Returns whether currently is doing save operation.
 	 * @return whether currently is doing save operation.
 	 */
-	public boolean isSave(); //is doing a save
+	public boolean isSave();
 
 	/**
 	 * Returns associated command name of this Bind Context; null if not involved.
 	 * @return associated command name of this Bind Context; null if not involved.
 	 */
-	public String getCommandName(); //the command that trigger the binding process
+	public String getCommandName();
 
 	/**
 	 * Returns the associated component context.

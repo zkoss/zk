@@ -87,7 +87,7 @@ public abstract class AbstractAnnotatedMethodInvoker<T extends Annotation> {
 		final Class<?> vmClz = BindUtils.getViewModelClass(viewModel);
 		List<Method> methods = getAnnotateMethods(binder, annoClass, vmClz);
 		if (methods.size() == 0)
-			return; //no annotated method
+			return;
 
 		if (bindingArgs != null) {
 			bindingArgs = BindEvaluatorXUtil.evalArgs(binder.getEvaluatorX(), rootComp, bindingArgs);
@@ -168,7 +168,6 @@ public abstract class AbstractAnnotatedMethodInvoker<T extends Annotation> {
 				}
 
 				if (currm != null) {
-					//check if overrode the same annotated method
 					sign = MiscUtil.toSimpleMethodSignature(currm);
 					if (signs.contains(sign)) {
 						_log.warn("more than one {} method that has same signature '{}' "
@@ -186,7 +185,6 @@ public abstract class AbstractAnnotatedMethodInvoker<T extends Annotation> {
 						methods.add(0, currm);
 					}
 				}
-				//check if we should take care super's annotated methods also.
 				curr = (annotation != null && shouldLookupSuperclass(annotation)) ? curr.getSuperclass() : null;
 			}
 			methods = Collections.unmodifiableList(methods);

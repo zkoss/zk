@@ -51,7 +51,6 @@ public class ComboboxSelectedItemConverter implements Converter, java.io.Seriali
 				((Selectable<Object>) model).addToSelection(val);
 				return IGNORED_VALUE;
 			} else {
-				//no model case
 				for (final Iterator<?> it = cbx.getItems().iterator(); it.hasNext();) {
 					final Comboitem ci = (Comboitem) it.next();
 
@@ -62,10 +61,8 @@ public class ComboboxSelectedItemConverter implements Converter, java.io.Seriali
 					}
 				}
 			}
-			//not in the item list
 		}
 
-		//nothing matched, clean the old selection
 		if (model != null) {
 			Set<Object> sels = ((Selectable<Object>) model).getSelection();
 			if (sels != null && sels.size() > 0)
@@ -87,7 +84,7 @@ public class ComboboxSelectedItemConverter implements Converter, java.io.Seriali
 				if (selection == null || selection.size() == 0)
 					return null;
 				return selection.iterator().next();
-			} else { //no model
+			} else {
 				return ((Comboitem) val).getValue();
 			}
 		}

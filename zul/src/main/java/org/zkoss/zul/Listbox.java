@@ -298,7 +298,6 @@ public class Listbox extends MeshElement {
 	private transient List<Listitem> _items;
 	private transient List<int[]> _groupsInfo;
 	private transient List<Listgroup> _groups;
-	/** A list of selected items. */
 	private transient Set<Listitem> _selItems;
 	/** A readonly copy of {@link #_selItems}. */
 	private transient Set<Listitem> _roSelItems;
@@ -314,7 +313,6 @@ public class Listbox extends MeshElement {
 	private transient Collection<Component> _heads;
 	private int _hdcnt;
 	private String _innerWidth = "100%";
-	/** The name. */
 	private String _name;
 	/** The paging controller, used only if mold = "paging". */
 	private transient Paginal _pgi;
@@ -328,9 +326,7 @@ public class Listbox extends MeshElement {
 	 */
 	private transient Paging _paging;
 	private EventListener<Event> _pgListener, _pgImpListener, _modelInitListener;
-	/** The style class of the odd row. */
 	private String _scOddRow = null;
-	/** the # of rows to preload. */
 	private int _preloadsz = 50;
 	/** maintain the number of the visible item in Paging mold. */
 	private int _visibleItemCount;
@@ -356,7 +352,6 @@ public class Listbox extends MeshElement {
 	private transient boolean _rod;
 	/** whether to ignore ListDataEvent.SELECTION_CHANGED */
 	private transient boolean _ignoreDataSelectionEvent;
-	/** the message to display when there are no items */
 	private String _emptyMessage;
 	//ZK-3103: if setSelectedIndex is called, should force scroll into view
 	private boolean _shallSyncSelInView = false;
@@ -498,9 +493,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * Initializes _dataListener and register the listener to the model
-	 */
 	private void initDataListener() {
 		if (_dataListener == null)
 			_dataListener = new ListDataListener() {
@@ -558,9 +550,6 @@ public class Listbox extends MeshElement {
 		return _heads;
 	}
 
-	/**
-	 * Returns whether the HTML's select tag is used.
-	 */
 	boolean inSelectMold() {
 		return "select".equals(getMold());
 	}
@@ -927,7 +916,7 @@ public class Listbox extends MeshElement {
 
 		if (jsel < -1)
 			jsel = -1;
-		if (jsel < 0) { // unselect all
+		if (jsel < 0) {
 			clearSelection();
 		} else if (jsel != _jsel || (_multiple && _selItems.size() > 1) || !_selItems.contains(getItemAtIndex(_jsel))) {
 			for (Listitem item : _selItems) {
@@ -937,7 +926,7 @@ public class Listbox extends MeshElement {
 			_jsel = jsel;
 			Listitem item = getItemAtIndex(_jsel);
 
-			if (item == null) { // to be selected item is not there
+			if (item == null) {
 				if (inPagingMold()) {
 					final int offset = _jsel - _jsel % getPageSize();
 					final int limit = getPageSize();
@@ -1044,9 +1033,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * Checks whether the given item is on the current page.
-	 */
 	private boolean isItemOnCurrentPage(Listitem item) {
 		if (!inPagingMold())
 			return true;
@@ -1277,7 +1263,7 @@ public class Listbox extends MeshElement {
 						_pgi = _paging;
 					} else
 						newInternalPaging();
-				} else { // _pgi != null
+				} else {
 					if (_pgi != _paging) {
 						if (_paging != null)
 							_paging.detach();
@@ -1297,9 +1283,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * Creates the internal paging component.
-	 */
 	private void newInternalPaging() {
 		final Paging paging = new InternalPaging();
 		paging.setDetailed(true);
@@ -1377,7 +1360,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/** Adds the event listener for the onPaging event. */
 	private void addPagingListener(Paginal pgi) {
 		if (_pgListener == null)
 			_pgListener = new PGListener();
@@ -1391,7 +1373,6 @@ public class Listbox extends MeshElement {
 		pgi.addEventListener("onPagingImpl", _pgImpListener);
 	}
 
-	/** Removes the event listener for the onPaging event. */
 	private void removePagingListener(Paginal pgi) {
 		if (_model instanceof PageableModel) {
 			((PageableModel) _model).removePagingEventListener((PagingListener) _pgListener);
@@ -1444,9 +1425,6 @@ public class Listbox extends MeshElement {
 		super.setActivePage(pg);
 	}
 
-	/**
-	 * Returns whether this listbox is in the paging mold.
-	 */
 	boolean inPagingMold() {
 		return "paging".equals(getMold());
 	}
@@ -1607,13 +1585,6 @@ public class Listbox extends MeshElement {
 		return null;
 	}
 
-	/**
-	 * Returns the group index which matches with the ListModel index.
-	 *
-	 * @param index
-	 *            the list item index
-	 * @return the associated group index of the list item index.
-	 */
 	int getGroupIndex(int index) {
 		int j = 0, gindex = -1;
 		int[] g = null;
@@ -1724,7 +1695,6 @@ public class Listbox extends MeshElement {
 			final int jfrom = newItem.getParent() == this ? newItem.getIndex() : -1;
 
 			if (super.insertBefore(newChild, refChild)) {
-				// Maintain _items
 				final int jto = refChild instanceof Listitem ? ((Listitem) refChild).getIndex() : -1,
 						fixFrom = jfrom < 0 || (jto >= 0 && jfrom > jto) ? jto : jfrom;
 				// jfrom < 0: use jto
@@ -1735,7 +1705,6 @@ public class Listbox extends MeshElement {
 				else
 					fixItemIndices(fixFrom, jfrom >= 0 && jto >= 0 ? jfrom > jto ? jfrom : jto : -1, !isReorder);
 
-				// Maintain selected
 				final int newIndex = newItem.getIndex();
 				if (newItem.isSelected()) {
 					if (_jsel < 0) {
@@ -1748,7 +1717,7 @@ public class Listbox extends MeshElement {
 						}
 						_selItems.add(newItem);
 						smartUpdateSelection();
-					} else { // deselect
+					} else {
 						newItem.setSelectedDirectly(false);
 					}
 				} else {
@@ -1774,7 +1743,7 @@ public class Listbox extends MeshElement {
 				}
 
 				return true;
-			} // insert
+			}
 		} else if (newChild instanceof Listhead) {
 			final boolean added = _listhead == null;
 			refChild = fixRefChildForHeader(refChild);
@@ -1875,12 +1844,10 @@ public class Listbox extends MeshElement {
 		} else if (_frozen == child) {
 			_frozen = null;
 		} else if (child instanceof Listitem) {
-			// maintain items
 			final Listitem item = (Listitem) child;
 			final int index = item.getIndex();
 			item.setIndexDirectly(-1); // mark
 
-			// Maintain selected
 			if (item.isSelected()) {
 				_selItems.remove(item);
 				if (_jsel == index) {
@@ -2035,9 +2002,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * An iterator used by visible children.
-	 */
 	@SuppressWarnings("rawtypes")
 	private class VisibleChildrenIterator implements Iterator {
 		private final ListIterator<Listitem> _it = getItems().listIterator();
@@ -2264,8 +2228,7 @@ public class Listbox extends MeshElement {
 				fixItemIndices(index, -1);
 		}
 
-		if (hasGroupsModel() && getItemCount() <= 0) { // remove to empty,
-			// reset _groupsInfo
+		if (hasGroupsModel() && getItemCount() <= 0) {
 			_groupsInfo = new LinkedList<int[]>();
 		}
 		//bug 3057288
@@ -2556,7 +2519,6 @@ public class Listbox extends MeshElement {
 	private void doInitRenderer() {
 		if (getPage() == null)
 			return;
-		// sync the multiple status from model
 		if (_model != null)
 			setMultiple(((Selectable) _model).isMultiple());
 
@@ -2601,7 +2563,7 @@ public class Listbox extends MeshElement {
 		} finally {
 			renderer.doFinally();
 		}
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the listbox when items have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 		removeAttribute(Attributes.BEFORE_MODEL_ITEMS_RENDERED);
 	}
 
@@ -2633,9 +2595,6 @@ public class Listbox extends MeshElement {
 		getDataLoader().doGroupsDataChange(event);
 	}
 
-	/**
-	 * Handles when the list model's content changed.
-	 */
 	@SuppressWarnings("rawtypes")
 	private void onListDataChange(ListDataEvent event) {
 		int type = event.getType();
@@ -2643,7 +2602,6 @@ public class Listbox extends MeshElement {
 		if (getAttribute(Attributes.BEFORE_MODEL_ITEMS_RENDERED) != null
 				&& (type == ListDataEvent.INTERVAL_ADDED || type == ListDataEvent.INTERVAL_REMOVED))
 			return;
-		//sort when add
 		if ((type == ListDataEvent.INTERVAL_ADDED || type == ListDataEvent.CONTENTS_CHANGED)
 				&& !isIgnoreSortWhenChanged()) {
 			if (doSort(this)) {
@@ -2699,7 +2657,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/** Called when SELECTION_CHANGED is received. */
 	private void doSelectionChanged() {
 		final Selectable<Object> smodel = getSelectableModel();
 		final Set<Object> selObjs = smodel.getSelection();
@@ -2712,7 +2669,7 @@ public class Listbox extends MeshElement {
 		//Optimize the single-selection case
 		if (!_multiple && _jsel >= 0) {
 			if (smodel.isSelected(_model.getElementAt(_jsel)))
-				return; //nothing changed
+				return;
 			getSelectedItem().setSelected(false);
 		}
 
@@ -2729,7 +2686,7 @@ public class Listbox extends MeshElement {
 				item.setSelected(sel);
 			}
 			if (selCnt == expSelCnt && selCnt >= _selItems.size())
-				break; //done (all selected items are sync)
+				break;
 		}
 	}
 
@@ -2752,7 +2709,7 @@ public class Listbox extends MeshElement {
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		void render(Listitem item, int index) throws Throwable {
 			if (item.isLoaded()) {
-				return; // nothing to do
+				return;
 			}
 
 			if (!_rendered && (_renderer instanceof RendererCtrl)) {
@@ -2896,7 +2853,7 @@ public class Listbox extends MeshElement {
 			return;
 
 		if (items.isEmpty())
-			return; // nothing to do
+			return;
 
 		final Renderer renderer = new Renderer();
 		try {
@@ -2922,7 +2879,7 @@ public class Listbox extends MeshElement {
 			// we have to change model before detaching paging,
 			// since removeChild assumes it
 
-			if ("paging".equals(old)) { // change from paging
+			if ("paging".equals(old)) {
 				if (_paging != null) {
 					removePagingListener(_paging);
 					_paging.detach();
@@ -2933,8 +2890,8 @@ public class Listbox extends MeshElement {
 					getDataLoader().syncModel(0, initRodSize()); // change offset back to 0
 					postOnInitRender();
 				}
-				invalidate(); // paging mold -> non-paging mold
-			} else if (inPagingMold()) { // change to paging
+				invalidate();
+			} else if (inPagingMold()) {
 				if (_pgi != null)
 					addPagingListener(_pgi);
 				else
@@ -2945,7 +2902,7 @@ public class Listbox extends MeshElement {
 				// enforce a page loading
 				// B50-ZK-345: speed up onPagingImpl to surpass onInitRender
 				Events.postEvent(10001, new PagingEvent("onPagingImpl", (Component) _pgi, _pgi.getActivePage()));
-				invalidate(); // non-paging mold -> paging mold
+				invalidate();
 			}
 		}
 	}
@@ -3155,14 +3112,12 @@ public class Listbox extends MeshElement {
 			if (_dataLoader != null) {
 				final boolean rod = evalRod();
 				if (_rod != rod || getItems().isEmpty()) {
-					if (_model != null) { // so has to recreate
-						// list items
+					if (_model != null) {
 						getItems().clear();
-						resetDataLoader(); // enforce recreate the dataloader
-						initModel(); //init the model
+						resetDataLoader();
+						initModel();
 					} else {
-						resetDataLoader(); // enforce recreate the dataloader
-						// dataloader
+						resetDataLoader();
 
 						// Bug ZK-1895
 						//The attribute shall be removed, otherwise DataLoader will not syncModel when setModel
@@ -3170,14 +3125,13 @@ public class Listbox extends MeshElement {
 					}
 				}
 			} else if (_model != null) { //items in model not init yet
-				initModel(); //init the model
+				initModel();
 			} else {
 				//The attribute shall be removed, otherwise DataLoader will not syncModel when setModel
 				Executions.getCurrent().removeAttribute("zkoss.Listbox.deferInitModel_" + getUuid());
 			}
 			final DataLoader loader = getDataLoader();
 
-			// initialize paginal if any
 			Paginal pgi = getPaginal();
 			if (pgi != null)
 				pgi.setTotalSize(loader.getTotalSize());
@@ -3185,7 +3139,7 @@ public class Listbox extends MeshElement {
 
 		private void initModel() {
 			Executions.getCurrent().removeAttribute("zkoss.Listbox.deferInitModel_" + getUuid());
-			setModel(_model); //init the model
+			setModel(_model);
 		}
 
 		public Object willClone(Component comp) {
@@ -3198,7 +3152,6 @@ public class Listbox extends MeshElement {
 		final Listbox clone = (Listbox) super.clone();
 		clone.init();
 
-		// remove cached listeners
 		clone._pgListener = null;
 		clone._pgImpListener = null;
 
@@ -3548,8 +3501,6 @@ public class Listbox extends MeshElement {
 		return Utils.getStringAttribute(this, "org.zkoss.zul.listbox.responsive.columns", null, true);
 	}
 
-	/** Returns whether to toggle a list item selection on right click
-	 */
 	private boolean isRightSelect() {
 		return Utils.testAttribute(this, "org.zkoss.zul.listbox.rightSelect", true, true);
 	}
@@ -3618,9 +3569,6 @@ public class Listbox extends MeshElement {
 		return val == null ? true : "ignore.change".equals(val);
 	}
 
-	/** Returns whether to toggle the selection if clicking on a list item
-	 * with a checkmark.
-	 */
 	private boolean isCheckmarkDeselectOther() {
 		if (_ckDeselectOther == null) //ok to race
 			_ckDeselectOther = Boolean
@@ -3630,9 +3578,6 @@ public class Listbox extends MeshElement {
 
 	private static Boolean _ckDeselectOther;
 
-	/**
-	 * Returns whether Listgroup is selectable.
-	 */
 	private boolean isListgroupSelectable() {
 		return Utils.testAttribute(this, "org.zkoss.zul.listbox.groupSelect", false, true);
 	}
@@ -3755,7 +3700,7 @@ public class Listbox extends MeshElement {
 				int end = begin + oldsize;
 				end = Math.min(getPaginal().getTotalSize(), end);
 				int sel = getSelectedIndex();
-				if (sel < 0 || sel < begin || sel >= end) { //not in selection range
+				if (sel < 0 || sel < begin || sel >= end) {
 					sel = size > oldsize ? (end - 1) : begin;
 				}
 				int newpg = sel / size;
@@ -3814,7 +3759,6 @@ public class Listbox extends MeshElement {
 				to = 0;
 			}
 
-			// remove the selection in other page
 			if (paging && (!isCheckmarkDeselectOther() || selectAll)) {
 				// use toArray() to prevent java.util.ConcurrentModificationException
 				for (Object item : realPrevSeldItems.toArray()) {
@@ -3959,7 +3903,7 @@ public class Listbox extends MeshElement {
 			final Set<Listitem> items = AuRequests.convertToItems(request.getDesktop(), getRequestData(request));
 			int cnt = items.size();
 			if (cnt == 0)
-				return; // nothing to do
+				return;
 
 			// B85-ZK-3572 get size using preloadSize()
 			int size = preloadSize();
@@ -3973,7 +3917,7 @@ public class Listbox extends MeshElement {
 				Iterator<Listitem> it = _items.iterator();
 				while (it.hasNext()) {
 					final Listitem li = it.next();
-					if (items.contains(li)) // found
+					if (items.contains(li))
 						break;
 					if (!li.isLoaded())
 						toload.add(0, li); // reverse order
@@ -4007,9 +3951,8 @@ public class Listbox extends MeshElement {
 			int from = shift < 0 ? index + shift : index;
 			int to = shift > 0 ? index + shift : index;
 
-			//Update UI
 			final int tsz = getItemCount();
-			final int toUI = Math.min(to, tsz - 1); // capped by size
+			final int toUI = Math.min(to, tsz - 1);
 			if (!isMultiple() || shift == 0) {
 
 				// B65-ZK-1969 and B65-1715
@@ -4026,12 +3969,11 @@ public class Listbox extends MeshElement {
 				setFocusIndex(offset);
 			}
 
-			//Update Model
 			if (_model != null) {
 				final boolean oldIDSE = _ignoreDataSelectionEvent;
 				_ignoreDataSelectionEvent = true;
 				try {
-					to = Math.min(to, _model.getSize() - 1); // capped by size
+					to = Math.min(to, _model.getSize() - 1);
 					final Selectable<Object> smodel = getSelectableModel();
 					if (!smodel.isMultiple() || shift == 0) {
 						if (!smodel.isMultiple())
@@ -4117,9 +4059,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * An iterator used by _heads.
-	 */
 	private class Iter implements Iterator<Component> {
 		private final Iterator<Component> _it = getChildren().iterator();
 		private int _j;
@@ -4139,9 +4078,6 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/**
-	 * An iterator used by _groups.
-	 */
 	private class IterGroups implements Iterator<Listgroup> {
 		private final Iterator<int[]> _it = _groupsInfo.iterator();
 		private int _j;

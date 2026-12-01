@@ -60,7 +60,7 @@ public class BeanProxyHandler<T> implements MethodHandler, Serializable {
 	protected T _origin;
 
 	protected Map<String, Object> _cache;
-	protected Set<String> _dirtyFieldNames; // field name that is dirty
+	protected Set<String> _dirtyFieldNames;
 
 	//ZK-3185: Enable form validation with reference and collection binding
 	protected ProxyNode _node;

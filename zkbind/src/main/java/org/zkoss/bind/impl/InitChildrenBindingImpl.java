@@ -50,14 +50,12 @@ public class InitChildrenBindingImpl extends ChildrenBindingImpl implements Init
 
 	@SuppressWarnings("unchecked")
 	public void load(BindContext ctx) {
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		final BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
 
-		//get data from property
 		Object value = eval.getValue(ctx, comp, _accessInfo.getProperty());
 
-		//use _converter to convert type if any
 		final Converter conv = getConverter();
 		Object old = value;
 		if (conv != null) {

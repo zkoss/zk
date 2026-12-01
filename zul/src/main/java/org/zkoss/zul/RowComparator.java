@@ -26,13 +26,9 @@ import java.util.List;
  */
 public class RowComparator implements Comparator<Object>, java.io.Serializable {
 
-	/** The column (optinal). */
 	private final Column _column;
-	/** Column index. */
 	private int _index;
-	/** Ascending. */
 	private final boolean _asc;
-	/** Ignore case. */
 	private boolean _igcase;
 	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
@@ -145,7 +141,7 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 	}
 
 	public int compare(Object o1, Object o2) {
-		if (_index < 0 && _column != null) //decide the index
+		if (_index < 0 && _column != null)
 			_index = _column.getParent().getChildren().indexOf(_column);
 
 		Object v1, v2;

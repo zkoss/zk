@@ -34,14 +34,12 @@ public class ValidationMessagesImpl implements ValidationMessages, Collection<Ob
 	//this class implement collection to support empty expression in EL
 	private static final long serialVersionUID = 1L;
 
-	// null objects
 	private static final String[] EMPTY_STRING_ARRAY = new String[0];
 	private static final Object[] EMPTY_OBJECT_ARRAY = new Object[0];
 	private static final Component[] EMPTY_COMPONENT_ARRAY = new Component[0];
 
-	private final List<Message> _messages; //all the messages
+	private final List<Message> _messages;
 
-	//messages for special comp and key
 	private final Map<Component, List<Message>> _compMsgsMap; //component, <messages>
 	private final Map<String, List<Message>> _keyMsgsMap; //key,<messages>
 
@@ -51,7 +49,6 @@ public class ValidationMessagesImpl implements ValidationMessages, Collection<Ob
 		_keyMsgsMap = new LinkedHashMap<String, List<Message>>();
 	}
 
-	//a message that related to a attr and key
 	static class Message implements Serializable {
 		private static final long serialVersionUID = 1L;
 		final Component comp;

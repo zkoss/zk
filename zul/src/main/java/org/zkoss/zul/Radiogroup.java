@@ -121,7 +121,7 @@ public class Radiogroup extends XulElement implements Disable {
 		for (Component child : comp.getChildren()) {
 			if (child instanceof Radio)
 				items.add((Radio) child);
-			else if (!(child instanceof Radiogroup)) //skip nested radiogroup
+			else if (!(child instanceof Radiogroup))
 				getItems0(child, items);
 		}
 	}
@@ -150,7 +150,7 @@ public class Radiogroup extends XulElement implements Disable {
 			if (child instanceof Radio) {
 				if (cur.value++ == index)
 					return (Radio) child;
-			} else if (!(child instanceof Radiogroup)) { //skip nested radiogroup
+			} else if (!(child instanceof Radiogroup)) {
 				Radio r = getAt(child, cur, index);
 				if (r != null)
 					return r;
@@ -184,7 +184,7 @@ public class Radiogroup extends XulElement implements Disable {
 			final Component child = (Component) it.next();
 			if (child instanceof Radio)
 				++sum;
-			else if (!(child instanceof Radiogroup)) //skip nested radiogroup
+			else if (!(child instanceof Radiogroup))
 				sum += countItems(child);
 		}
 		return sum;
@@ -282,8 +282,6 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Called when a radio is added to this group.
-	 */
 	void fixOnAdd(Radio child, boolean external) {
 		if (external && _jsel >= 0 && child.isSelected()) {
 			child.setSelected(false); //it will call fixSelectedIndex
@@ -292,8 +290,6 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Called when a radio is removed from this group.
-	 */
 	void fixOnRemove(Radio child) {
 		if (child.isSelected()) {
 			_jsel = -1;
@@ -314,7 +310,7 @@ public class Radiogroup extends XulElement implements Disable {
 				if (!isRedudant(radio)) {
 					if (radio.isSelected()) {
 						_jsel = cur.value;
-						break; //found
+						break;
 					}
 					++cur.value;
 				}
@@ -328,7 +324,7 @@ public class Radiogroup extends XulElement implements Disable {
 				if (((Radio) child).isSelected())
 					return cur.value;
 				++cur.value;
-			} else if (!(child instanceof Radiogroup)) { //skip nested radiogroup
+			} else if (!(child instanceof Radiogroup)) {
 				int jsel = fixSelIndex(child, cur);
 				if (jsel >= 0)
 					return jsel;
@@ -353,8 +349,6 @@ public class Radiogroup extends XulElement implements Disable {
 			fixOnAdd(radio, true);
 	}
 
-	/** Removes an external radio.
-	 */
 	boolean removeExternal(Radio radio) {
 		if (_externs != null && _externs.remove(radio)) {
 			if (!isRedudant(radio))
@@ -364,8 +358,6 @@ public class Radiogroup extends XulElement implements Disable {
 		return false;
 	}
 
-	/** Generates the group name for child radio buttons.
-	 */
 	private String genGroupName() {
 		return Strings.encode(new StringBuffer(16).append("_pg"), System.identityHashCode(this)).toString();
 	}
@@ -467,7 +459,7 @@ public class Radiogroup extends XulElement implements Disable {
 						doSelectionChanged();
 						return; //nothing changed so need to rerender
 					case ListDataEvent.MULTIPLE_CHANGED:
-						return; //nothing to do
+						return;
 					}
 					postOnInitRender(null);
 				}
@@ -486,7 +478,7 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 
 		if (_jsel >= 0 && smodel.isSelected(_model.getElementAt(_jsel)))
-			return; //nothing changed
+			return;
 
 		int j = 0;
 		for (final Radio item : getItems()) {
@@ -519,7 +511,7 @@ public class Radiogroup extends XulElement implements Disable {
 	@SuppressWarnings("rawtypes")
 	public void onInitRender(Event data) {
 		//Bug #2010389
-		removeAttribute(ZUL_RADIOGROUP_ON_INITRENDER); //clear syncModel flag
+		removeAttribute(ZUL_RADIOGROUP_ON_INITRENDER);
 		final Renderer renderer = new Renderer();
 		final ListModel subset = _model;
 		try {
@@ -545,7 +537,7 @@ public class Radiogroup extends XulElement implements Disable {
 			renderer.doFinally();
 		}
 		Events.postEvent("onInitRenderLater", this, null); // notify databinding load-when.
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the combobox when items have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 	}
 
 	/**
@@ -561,8 +553,6 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Returns the renderer used to render items.
-	 */
 	@SuppressWarnings("unchecked")
 	private <T> RadioRenderer<T> getRealRenderer() {
 		return _renderer != null ? (RadioRenderer<T>) _renderer : _defRend;
@@ -602,9 +592,6 @@ public class Radiogroup extends XulElement implements Disable {
 			setRadioRenderer((RadioRenderer) Classes.newInstanceByThread(clsnm));
 	}
 
-	/**
-	 * The default Renderer for model rendering.
-	 */
 	@SuppressWarnings("rawtypes")
 	private static final RadioRenderer _defRend = new RadioRenderer() {
 		public void render(final Radio item, final Object data, final int index) throws Exception {

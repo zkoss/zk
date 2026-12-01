@@ -53,7 +53,6 @@ public class TabboxSelectedTabConverter implements Converter, java.io.Serializab
 				((Selectable<Object>) model).addToSelection(val);
 				return IGNORED_VALUE;
 			} else {
-				//no model case, //iterate to find the selected tab via the value
 				Tabs tabs = ((Tabbox) comp).getTabs();
 				if (tabs != null) {
 					for (Iterator<Component> it = tabs.getChildren().iterator(); it.hasNext();) {
@@ -66,10 +65,8 @@ public class TabboxSelectedTabConverter implements Converter, java.io.Serializab
 					}
 				}
 			}
-			//not in the item list
 		}
 
-		//nothing matched, clean the old selection
 		if (model != null) {
 			Set<Object> sels = ((Selectable<Object>) model).getSelection();
 			if (sels != null && sels.size() > 0)
@@ -91,7 +88,7 @@ public class TabboxSelectedTabConverter implements Converter, java.io.Serializab
 				if (selection == null || selection.size() == 0)
 					return null;
 				return selection.iterator().next();
-			} else { //no model
+			} else {
 				return ((Tab) val).getLabel();
 			}
 		}

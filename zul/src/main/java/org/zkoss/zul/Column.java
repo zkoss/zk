@@ -410,7 +410,7 @@ public class Column extends HeaderElement {
 			final ListModel<?> model = grid.getModel();
 			boolean isPagingMold = grid.inPagingMold();
 			int activePg = isPagingMold ? grid.getPaginal().getActivePage() : 0;
-			if (model != null) { //live data
+			if (model != null) {
 				if (model instanceof GroupsSortableModel) {
 					sortGroupsModel(grid, (GroupsSortableModel) model, cmpr, ascending);
 				} else {
@@ -418,7 +418,7 @@ public class Column extends HeaderElement {
 						throw new UiException("Sortable must be implemented in " + model.getClass());
 					sortListModel((Sortable) model, cmpr, ascending);
 				}
-			} else { //not live data
+			} else {
 				sort0(grid, cmpr);
 			}
 			if (isPagingMold)
@@ -462,7 +462,6 @@ public class Column extends HeaderElement {
 
 	private void fixDirection(Grid grid, boolean ascending) {
 		_ignoreSort = true;
-		//maintain
 		for (Iterator it = grid.getColumns().getChildren().iterator(); it.hasNext();) {
 			final Column hd = (Column) it.next();
 			hd.setSortDirection(hd != this ? "natural" : ascending ? "ascending" : "descending");
@@ -504,12 +503,12 @@ public class Column extends HeaderElement {
 		try {
 			final ListModel model = grid.getModel();
 			int index = grid.getColumns().getChildren().indexOf(this);
-			if (model != null) { //live data
+			if (model != null) {
 				if (!(model instanceof GroupsSortableModel))
 					throw new UiException(
 							GroupsSortableModel.class + " must be implemented in " + model.getClass().getName());
 				groupGroupsModel((GroupsSortableModel) model, cmpr, ascending, index);
-			} else { // not live data
+			} else {
 				final Rows rows = grid.getRows();
 				if (rows == null)
 					return false; //Avoid grid with null group		
@@ -534,7 +533,6 @@ public class Column extends HeaderElement {
 					final Row row = (Row) it.next();
 					it.remove();
 					if (previous == null || compare(cmprx, previous, row) != 0) {
-						//new group
 						final List<Component> cells = row.getChildren();
 						if (cells.size() < index)
 							throw new IndexOutOfBoundsException("Index: " + index + " but size: " + cells.size());
