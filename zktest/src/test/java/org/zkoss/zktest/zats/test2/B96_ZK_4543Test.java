@@ -34,11 +34,9 @@ public class B96_ZK_4543Test extends WebDriverTestCase {
 		JQuery leftBtn = c1.find(".z-calendar-left");
 		String lastMonth = LocalDate.now().minusMonths(1).getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
 
-		//go to next month
 		click(rightBtn);
 		waitResponse();
 
-		//go to previous month
 		click(cell);
 		click(leftBtn);
 		waitResponse();
@@ -49,7 +47,6 @@ public class B96_ZK_4543Test extends WebDriverTestCase {
 		Assertions.assertFalse(c1.find(".z-calendar-selected").exists());
 		Assertions.assertFalse(jq("$lb1").text().contains(lastMonth));
 
-		//go to next month
 		click(rightBtn);
 		waitResponse();
 		click(rightBtn);
@@ -88,12 +85,10 @@ public class B96_ZK_4543Test extends WebDriverTestCase {
 		JQuery leftBtn = c3.find(".z-calendar-left");
 		String nextMonth = LocalDate.now().plusMonths(1).getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
 
-		//go to previous month
 		click(leftBtn);
 		waitResponse();
 		click(cell);
 
-		//go to next month
 		click(rightBtn);
 		waitResponse();
 		click(rightBtn);
@@ -103,7 +98,6 @@ public class B96_ZK_4543Test extends WebDriverTestCase {
 		waitResponse();
 		Assertions.assertFalse(jq("$lb3").text().contains(nextMonth));
 
-		//go to previous month
 		click(leftBtn);
 		waitResponse();
 		click(leftBtn);

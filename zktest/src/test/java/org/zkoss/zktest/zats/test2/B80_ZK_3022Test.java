@@ -31,11 +31,9 @@ public class B80_ZK_3022Test extends ZATSTestCase{
 	public void test() {
 		DesktopAgent desktop = connect();
 		ComponentAgent parent = desktop.query("#window");
-		//collapsed tree at init, with one item visible
 		Assertions.assertEquals(1, parent.queryAll("treeitem").size());
 		ComponentAgent btn = parent.query("#btn");
 		btn.click();
-		//expand all nodes, three nodes should be visible
 		Assertions.assertEquals(3, parent.queryAll("treeitem").size());
 	}
 }

@@ -28,10 +28,8 @@ public class B80_ZK_2970Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		// click the textbox, which is inside a listitem
 		click(jq(".z-textbox:eq(0)"));
 		waitResponse(true);
-		// make sure the focus is still on the textbox, not on the listitem
 		assertTrue(jq(".z-textbox:eq(0):focus").exists());
 	}
 }

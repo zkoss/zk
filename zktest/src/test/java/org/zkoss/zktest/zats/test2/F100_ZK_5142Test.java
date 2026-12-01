@@ -32,7 +32,6 @@ public class F100_ZK_5142Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// should have JS error about Failed to load resource: the server responded with a status of 404 (Not Found)
 		driver.manage().logs().get(LogType.BROWSER).getAll().stream()
 				.filter(entry -> entry.getLevel().intValue() >= Level.SEVERE.intValue()).findFirst()
 				.ifPresent(log -> assertThat(log.toString(), CoreMatchers.containsString("Failed to load resource: the server responded with a status of 404")));

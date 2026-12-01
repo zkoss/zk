@@ -28,7 +28,7 @@ public class B80_ZK_2601Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		click(jq(".z-spinner-icon.z-spinner-down")); //change the value in the timebox
+		click(jq(".z-spinner-icon.z-spinner-down"));
 		waitResponse(true);
 		click(jq(".z-label")); //click on whatever to blur and force onChange on the timebox
 		waitResponse(true);

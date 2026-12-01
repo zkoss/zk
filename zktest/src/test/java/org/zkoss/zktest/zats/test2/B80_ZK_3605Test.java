@@ -26,7 +26,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		// click the 1st row of buttons in order
 		click(jq("$btnA1"));
 		waitResponse();
 		click(jq("$btnB1"));
@@ -34,7 +33,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		click(jq("$btnC1"));
 		waitResponse();
 
-		// trigger event
 		click(jq("$fire"));
 		waitResponse();
 
@@ -44,7 +42,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		closeZKLog();
 		waitResponse();
 
-		// click the 2nd row of buttons in order
 		click(jq("$btnA2"));
 		waitResponse();
 		click(jq("$btnB2"));
@@ -52,11 +49,9 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		click(jq("$btnC2"));
 		waitResponse();
 
-		// trigger the event
 		click(jq("$fire"));
 		waitResponse();
 
-		// should not see anything in zklog
 		assertEquals(true, !isZKLogAvailable() || getZKLog().length() == 0,
 				"should not see any message in zk log");
 	}
@@ -64,7 +59,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 	@Test
 	public void testReverse() {
 		connect();
-		// click the 1st row of buttons in order
 		click(jq("$btnA1"));
 		waitResponse();
 		click(jq("$btnB1"));
@@ -72,7 +66,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		click(jq("$btnC1"));
 		waitResponse();
 
-		// trigger event
 		click(jq("$fire"));
 		waitResponse();
 
@@ -82,7 +75,6 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		closeZKLog();
 		waitResponse();
 
-		// click the 2nd row of buttons in REVERSE order
 		click(jq("$btnC2"));
 		waitResponse();
 		click(jq("$btnB2"));
@@ -90,11 +82,9 @@ public class B80_ZK_3605Test extends WebDriverTestCase {
 		click(jq("$btnA2"));
 		waitResponse();
 
-		// trigger the event
 		click(jq("$fire"));
 		waitResponse();
 
-		// should not see anything in zklog
 		assertEquals(true, !isZKLogAvailable() || getZKLog().length() == 0,
 				"should not see any message in zk log");
 	}

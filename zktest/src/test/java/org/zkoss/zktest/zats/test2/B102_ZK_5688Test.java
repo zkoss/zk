@@ -42,31 +42,26 @@ public class B102_ZK_5688Test extends WebDriverTestCase {
     @Test
     public void test() throws FileNotFoundException {
         connect();
-        // 1. no negative, no zero
         click(jq("button:contains(\"set value to 0\")"));
         waitResponse();
         assertTrue(getErrorMessage().contains("Nur positive Zahlen sind erlaubt"));
 
-        // 2. only blank allowed
         driver.findElement(By.className("z-errorbox-close")).click();
         click(jq("button:contains(\"set value to 3\")"));
         waitResponse();
         assertTrue(getErrorMessage().contains("Nur leer"));
 
-        // 3. only today allowed
         driver.findElement(By.className("z-errorbox-close")).click();
         eval("jq('.z-errorbox-close').click()");
         click(jq("button:contains(\"set to Tomorrow\")"));
         waitResponse();
         assertTrue(getErrorMessage().contains("Nur das heutige Datum ist erlaubt"));
 
-        // 4. today not allowed
         driver.findElement(By.className("z-errorbox-close")).click();
         click(jq("button:contains(\"set to today\")"));
         waitResponse();
         assertTrue(getErrorMessage().contains("Heute ist nicht erlaubt"));
 
-        // 5. upload file with wrong format
         dropUploadFile(jq("@dropupload"), Paths.get("src/main/webapp/test2/img/sun.jpg"));
         waitResponse();
         List<WebElement> labels = driver.findElements(By.cssSelector(".z-window-modal .z-window-content .z-label"));

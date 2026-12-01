@@ -29,7 +29,7 @@ public class B96_ZK_5260Test extends WebDriverTestCase {
 
 		// `click(chosenOption);` is flaky. Selenium might fail with "Other element would receive the click".
 		// Thus, I click the element by evaluating the following JS snippet.
-		eval("jq('.z-chosenbox-option:eq(3)')[0].click()"); // Equivalent to `click(chosenOption);`.
+		eval("jq('.z-chosenbox-option:eq(3)')[0].click()");
 		waitResponse();
 		assertEquals(textContent, jq(".z-chosenbox-item-content").text());
 	}

@@ -29,7 +29,6 @@ public class B80_ZK_3111Test extends WebDriverTestCase {
 		// this case cannot work with A11Y as the fixed ZK-5213: Improve accessibility by add tooltips on icons
 		if (!Boolean.valueOf(getEval("!!window.za11y"))) {
 
-			// initial test
 			Assertions.assertEquals("Collapse", jq(".z-panel-expand:eq(0)").attr("title"));
 			Assertions.assertEquals("Collapse", jq(".z-panel-expand:eq(1)").attr("title"));
 
@@ -50,7 +49,6 @@ public class B80_ZK_3111Test extends WebDriverTestCase {
 			Assertions.assertEquals("Close", jq(".z-window-close:eq(0)").attr("title"));
 			Assertions.assertEquals("Close", jq(".z-window-close:eq(1)").attr("title"));
 
-			// click test
 			click(jq(".z-panel-expand:eq(0)"));
 			waitResponse();
 			Assertions.assertEquals("Expand", jq(".z-panel-expand:eq(0)").attr("title"));
@@ -86,7 +84,6 @@ public class B80_ZK_3111Test extends WebDriverTestCase {
 			waitResponse();
 			Assertions.assertEquals("Restore", jq(".z-window-maximize:eq(1)").attr("title"));
 
-			// change locale test
 			type(jq("@textbox"), "zh");
 			waitResponse();
 			click(jq("@button"));

@@ -78,7 +78,6 @@ public class B110_ZK_6079Test {
 
 	private static void validate(String zulContent) throws Exception {
 		Validator validator = _schema.newValidator();
-		// Use strict handler during document validation
 		validator.setErrorHandler(new StrictValidationErrorHandler());
 		validator.validate(new StreamSource(new StringReader(zulContent)));
 	}

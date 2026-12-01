@@ -31,7 +31,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		waitResponse();
 		JQuery searchbox = jq(".z-searchbox");
 		JQuery showBtn = jq("$showBtn");
-		//1. Change search text by enter any value and click "show searchText". You should see value shown in the log.
 		click(showBtn);
 		waitResponse();
 		assertEquals("A", getZKLog());
@@ -47,7 +46,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		assertEquals("B", getZKLog());
 		closeZKLog();
 
-		//2. Click "clear searchText" and click "show searchText". You should see the search text become empty -> empty result and empty the log.
 		click(jq("$clearBtn"));
 		click(searchbox);
 		waitResponse();
@@ -58,7 +56,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		assertEquals("", getZKLog());
 		closeZKLog();
 
-		//3. Click "set searchText 'A'" and click "show searchText". You should see the search text become "A" -> result appear and "A" shown in the log.
 		click(jq("$changeBtn"));
 		click(searchbox);
 		waitResponse();
@@ -74,7 +71,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		waitResponse();
 		JQuery searchbox = jq(".z-searchbox");
 		JQuery searchTextLabel = jq("$searchTextLabel");
-		//1. change search text by enter any value, you should see last label change to the same value.
 		assertEquals("A", searchTextLabel.text());
 		click(searchbox);
 		waitResponse();
@@ -84,7 +80,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("B", searchTextLabel.text());
 
-		//2. Click "clear searchText" and click "show searchText". You should see the search text become empty -> empty result and empty the log.
 		click(jq("$clearBtn"));
 		click(searchbox);
 		waitResponse();
@@ -92,7 +87,6 @@ public class F102_ZK_5136Test extends WebDriverTestCase {
 		assertEquals("", searchField.val());
 		assertEquals("", searchTextLabel.text());
 
-		//3. Click "set searchText 'A'" and click "show searchText". You should see the search text become "A" -> result appear and "A" shown in the log.
 		click(jq("$changeBtn"));
 		click(searchbox);
 		waitResponse();

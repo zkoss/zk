@@ -20,7 +20,6 @@ public class F100_ZK_3853_3Test extends F100_ZK_3853_1Test {
 	public void test() {
 		connect();
 
-		/* Test check a close tag will update all its descendants to checked state */
 		clickCm(2); // click (4)
 		clickOpen(1, 2); // open (4, 5)
 		assertCm(1, 2, 3, 4);
@@ -32,7 +31,6 @@ public class F100_ZK_3853_3Test extends F100_ZK_3853_1Test {
 		nextPage();
 		assertCm(1, 0, 1);
 
-		/* Test un-checked a cm inside a all-selected cm will show partial state */
 		prevPage();
 		clickCm(3); // un-check (10)
 		assertCm(2, 1);
@@ -48,14 +46,12 @@ public class F100_ZK_3853_3Test extends F100_ZK_3853_1Test {
 		assertCm(1, 4);
 		assertCm(0, 0, 1);
 
-		/* Test another cm shows partial state in its ancestors */
 		clickOpen(0); // open (0)
 		clickCm(1); // check (1)
 		assertCm(2, 0, 4);
 		assertCm(1, 1);
 		assertCm(0, 2, 3);
 
-		/* Test all select-all cm work correctly */
 		clickCm(0, 3, 4); // check (0, 3, 4)
 		assertCm(1, 0, 1, 2, 3, 4);
 
@@ -68,7 +64,6 @@ public class F100_ZK_3853_3Test extends F100_ZK_3853_1Test {
 		prevPage();
 		prevPage();
 
-		/* Test all un-select-all cm work correctly */
 		clickCm(0, 3, 4); // un-check (0, 3, 4)
 		assertCm(0, 0, 1, 2, 3, 4);
 

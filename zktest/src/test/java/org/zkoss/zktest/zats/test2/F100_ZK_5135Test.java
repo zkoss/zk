@@ -58,10 +58,8 @@ public class F100_ZK_5135Test extends WebDriverTestCase {
 			connect();
 			waitResponse();
 			assertTrue(jq(".z-error").text().contains("custom error message"));
-			// check browser log
 			driver.manage().logs().get(LogType.BROWSER).getAll().stream().findFirst().ifPresent(log ->
 					assertTrue(log.getMessage().contains("SimpleConstraint._init")));
-			// check server log
 			assertTrue(records.stream().anyMatch(r -> r.getLevel() == Level.SEVERE
 					&& r.getMessage().contains("F100-ZK-5135.zul") && r.getMessage().contains("SimpleConstraint._init")));
 		} finally {

@@ -71,7 +71,6 @@ public class B110_ZK_6185Test extends WebDriverTestCase {
 		clickBox("cb");
 		assertLook("cb", DEFAULT, "off");
 
-		// its onCheck calls cb.setChecked(false); cb.setIndeterminate(true)
 		clickBox("other");
 		assertLook("cb", DEFAULT, "indeterminate");
 		assertServerState("INDETERMINATE,UNCHECKED");

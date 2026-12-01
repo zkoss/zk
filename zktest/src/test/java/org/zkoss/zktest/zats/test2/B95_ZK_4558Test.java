@@ -38,7 +38,6 @@ public class B95_ZK_4558Test extends WebDriverTestCase {
 		click(jq("$btn1"));
 		waitResponse();
 		Assertions.assertTrue(jq("$l1_header1").width() >= 1);
-		// second listbox
 		h2 = jq("$l2_header2");
 		h2Width = h2.outerWidth();
 		getActions().moveToElement(toElement(h2), h2Width - DRAG_THRESHOLD, 15)

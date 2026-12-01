@@ -39,7 +39,7 @@ public class B103_ZK_5254Test extends WebDriverTestCase {
         click(clearTreeSelectionBtn);
         waitResponse();
 
-        String scrollTopStr = getEval("jq('.z-tree-body')[0].scrollTop"); // the scroll position
+        String scrollTopStr = getEval("jq('.z-tree-body')[0].scrollTop");
         String rowHeightStr = getEval("jq('.z-treerow').first().outerHeight()");
 
         int scrollTop = (int) Double.parseDouble(scrollTopStr);

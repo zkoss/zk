@@ -32,7 +32,6 @@ public class B110_ZK_6076Test extends WebDriverTestCase {
 		waitResponse();
 		assertNoJSError();
 
-		// expected order: 1 -> init close -> second (document coordinates)
 		int gb1Top = jq("$gb1").offsetTop();
 		int gbInnerTop = jq("$gbInner").offsetTop();
 		int gb2Top = jq("$gb2").offsetTop();

@@ -26,7 +26,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class B110_ZK_6193Test extends WebDriverTestCase {
 
-	/** Clicks the middle of the field, which toggles the popup. */
 	private void clickField() {
 		click(jq("$cas"));
 		waitResponse(true);
@@ -68,12 +67,10 @@ public class B110_ZK_6193Test extends WebDriverTestCase {
 		assertEquals(2, jq(".z-cascader-cave").length(), "clicking Japan must open its children column");
 	}
 
-	/** The field, the server and the reopened popup all still show an empty selection. */
 	private void assertNothingCommitted() {
 		assertNothingCommitted("0");
 	}
 
-	/** The same, after the given number of onSelect events. */
 	private void assertNothingCommitted(String onSelectCount) {
 		assertFalse(isOpen(), "the popup must be closed");
 		JQuery icon = fieldIcon();
@@ -163,7 +160,6 @@ public class B110_ZK_6193Test extends WebDriverTestCase {
 		assertEquals(2, jq(".z-cascader-cave").length());
 	}
 
-	/** A selection the server pushes while a parent is expanded becomes the one a later close keeps. */
 	@Test
 	public void testServerSelectionReplacesTheNavigation() {
 		expandJapanFromEmpty();
@@ -179,7 +175,6 @@ public class B110_ZK_6193Test extends WebDriverTestCase {
 		assertEquals(List.of("USA", "New York"), highlighted(), "reopening must highlight the server's selection");
 	}
 
-	/** Clearing with × commits the empty selection, so a later close does not restore Japan/Tokyo. */
 	@Test
 	public void testClearedSelectionStaysClearedAfterClose() {
 		connect();
@@ -210,7 +205,6 @@ public class B110_ZK_6193Test extends WebDriverTestCase {
 		assertEquals("none", jq("$sel").text());
 	}
 
-	/** Backspace on a disabled field must not blank a selection the server still holds. */
 	@Test
 	public void testBackspaceOnADisabledFieldKeepsTheSelection() {
 		connect();

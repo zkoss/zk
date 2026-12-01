@@ -71,7 +71,6 @@ public class B110_ZK_6112_BadgeForcedColorsTest extends WebDriverTestCase {
 				+ ".querySelector('.z-badge-indicator'))." + property);
 	}
 
-	/** The colour a system colour keyword resolves to right now. */
 	private static String systemColor(String keyword) {
 		return getEval("(function () {"
 				+ " var probe = document.body.appendChild(document.createElement('i'));"

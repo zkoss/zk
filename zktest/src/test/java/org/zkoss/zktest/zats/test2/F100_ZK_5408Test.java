@@ -18,8 +18,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 
 public class F100_ZK_5408Test extends ZATSTestCase {
 
-    // Enable InaccessibleWidgetBlockService by default
-
     @Test
     public void test() {
         Assertions.assertFalse(InaccessibleWidgetBlockService.isDisable());

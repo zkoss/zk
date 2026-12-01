@@ -46,11 +46,9 @@ public class B80_ZK_2837Test extends ZutiBasicTestCase {
 						"Detail: new detail", "After"});
 			}
 
-			// check shadow foreach
 			checkVerifier(next.getNextSibling().getOwner(),
 					HierarchyVerifier.class);
 
-			// check shadow if
 			checkVerifier(host.getOwner(), HierarchyVerifier.class);
 
 
@@ -58,7 +56,6 @@ public class B80_ZK_2837Test extends ZutiBasicTestCase {
 
 			checkMessage(next, new String[] {"Before", "After"});
 
-			// check shadow if
 			checkVerifier(host.getOwner(), HierarchyVerifier.class);
 
 			buttons.get(0).click();
@@ -66,11 +63,9 @@ public class B80_ZK_2837Test extends ZutiBasicTestCase {
 					new String[] {"Before", "Details:", "Detail: new detail",
 							"After"});
 
-			// check shadow foreach
 			checkVerifier(next.getNextSibling().getOwner(),
 					HierarchyVerifier.class);
 
-			// check shadow if
 			checkVerifier(host.getOwner(), HierarchyVerifier.class);
 		} catch (Exception e) {
 			fail("No exception here\n" + e.getCause());
@@ -92,7 +87,6 @@ public class B80_ZK_2837Test extends ZutiBasicTestCase {
 			assertEquals(messages[1],
 					next.getFirstChild().as(Label.class).getValue().trim());
 
-			// nested component
 			next = next.getLastChild();
 			assertEquals(messages[2],
 					next.getFirstChild().as(Label.class).getValue().trim());

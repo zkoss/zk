@@ -30,11 +30,10 @@ public class F102_ZK_5640_1Test extends F102_ZK_5640Test {
     }
 
     @Test
-    public void test() { // test same version
+    public void test() {
         StringBuilder sb = new StringBuilder();
         for (String log : _handler.getLogs())
             sb.append(log);
-        // if 2 version are the same, shouldn't log warning
         Assertions.assertEquals("", sb.toString());
     }
 }

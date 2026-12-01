@@ -87,7 +87,6 @@ public class B110_ZK_6164Test extends WebDriverTestCase {
 				"focused OK must take its fill from --zk-button-focus-background-color");
 	}
 
-	/** Same tokens in, same geometry out as a plain button on the page. */
 	@Test
 	public void testButtonsMatchThePlainButtonGeometry() {
 		connect();

@@ -44,7 +44,6 @@ public class B80_ZK_2859Test extends WebDriverTestCase {
 		waitResponse(true);
 		click(jq(".z-paging-button.z-paging-next"));
 		waitResponse(true);
-		// go to previous page
 		click(jq(".z-paging-button.z-paging-previous"));
 		waitResponse(true);
 		Assertions.assertFalse(jq(".z-messagebox").exists(), "Not expecting to see exception here");

@@ -46,7 +46,6 @@ public class B80_ZK_3044Test extends ZATSTestCase {
         Popup popup = new Popup();
         String uuidstr = "uuid(" + popup.getUuid() + ")";
 
-        // test context
         d.getPropertyAccess("context").setValue(d, "test");
         assertEquals("test", d.getContext());
         assertEquals("test", d.getPropertyAccess("context").getValue(d));
@@ -55,7 +54,6 @@ public class B80_ZK_3044Test extends ZATSTestCase {
         assertEquals(uuidstr, d.getContext());
         assertEquals(uuidstr, d.getPropertyAccess("context").getValue(d));
 
-        // test popup
         d.getPropertyAccess("popup").setValue(d, "test");
         assertEquals("test", d.getPopup());
         assertEquals("test", d.getPropertyAccess("popup").getValue(d));
@@ -64,7 +62,6 @@ public class B80_ZK_3044Test extends ZATSTestCase {
         assertEquals(uuidstr, d.getPopup());
         assertEquals(uuidstr, d.getPropertyAccess("popup").getValue(d));
 
-        // test tooltip
         d.getPropertyAccess("tooltip").setValue(d, "test");
         assertEquals("test", d.getTooltip());
         assertEquals("test", d.getPropertyAccess("tooltip").getValue(d));
@@ -78,7 +75,6 @@ public class B80_ZK_3044Test extends ZATSTestCase {
     @Test public void testLabelImageElement() throws IOException{
         Listcell d = new Listcell();
 
-        // test imageContent
         Image image = new Image() {
             public boolean isBinary() {
                 return false;
@@ -133,12 +129,10 @@ public class B80_ZK_3044Test extends ZATSTestCase {
             }
         };
 
-        //test imageContent
         d.getPropertyAccess("imageContent").setValue(d, image);
         assertEquals(image, d.getImageContent());
         assertEquals(image, d.getPropertyAccess("imageContent").getValue(d));
 
-        //test hoverImageContent
         d.getPropertyAccess("hoverImageContent").setValue(d, image);
         assertEquals(image, d.getHoverImageContent());
         assertEquals(image, d.getPropertyAccess("hoverImageContent").getValue(d));
@@ -200,7 +194,6 @@ public class B80_ZK_3044Test extends ZATSTestCase {
     public void testNumberInputElement() {
         Intbox d = new Intbox();
 
-        // test locale
         d.getPropertyAccess("locale").setValue(d, "zh_TW");
         assertEquals("zh_TW", d.getLocale().toString());
         assertEquals("zh_TW", d.getPropertyAccess("locale").getValue(d));

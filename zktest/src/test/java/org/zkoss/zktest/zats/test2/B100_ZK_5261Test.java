@@ -27,38 +27,33 @@ public class B100_ZK_5261Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 		assertEquals(jq(".z-label").length(), 5);
-		jq(".z-label:eq(0)").toElement().set("test", "label1"); // add extra attribute;
+		jq(".z-label:eq(0)").toElement().set("test", "label1");
 
-		// test add
 		click(jq("@button:contains(add)"));
 		waitResponse();
 		assertEquals(jq(".z-label").length(), 6);
 		assertTrue(jq(".z-label:eq(5)").text().startsWith("ddd "));
-		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1"); // check extra attribute
+		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1");
 
-		// test insertBefore
 		click(jq("@button:contains(insertBefore)"));
 		waitResponse();
 		assertEquals(jq(".z-label").length(), 7);
 		assertTrue(jq(".z-label:eq(0)").text().startsWith("ddd "));
-		assertEquals(jq(".z-label:eq(1)").toElement().get("test"), "label1"); // check extra attribute
+		assertEquals(jq(".z-label:eq(1)").toElement().get("test"), "label1");
 
-		// test remove
 		click(jq("@button:contains(remove)"));
 		waitResponse();
 		assertEquals(jq(".z-label").length(), 6);
-		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1"); // check extra attribute
+		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1");
 
-		// test insert middle
 		click(jq("@button:contains(insert middle)"));
 		waitResponse();
 		assertEquals(jq(".z-label").length(), 7);
 		assertTrue(jq(".z-label:eq(3)").text().startsWith("ddd "));
-		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1"); // check extra attribute
+		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "label1");
 
-		// test
 		click(jq("@button:contains(invalidate)"));
 		waitResponse();
-		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "null"); // check extra attribute
+		assertEquals(jq(".z-label:eq(0)").toElement().get("test"), "null");
 	}
 }

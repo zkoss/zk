@@ -29,7 +29,7 @@ public class B95_ZK_4628Test extends WebDriverTestCase {
 	private void testTogglePopup(Integer buttonIndex, boolean haveOnOpenListener) {
 		JQuery button = jq("@button").eq(buttonIndex);
 
-		click(button); // open popup
+		click(button);
 		waitResponse();
 		Assertions.assertTrue(jq(".z-popup").isVisible(),
 				"should see popop opened");
@@ -39,7 +39,7 @@ public class B95_ZK_4628Test extends WebDriverTestCase {
 			closeZKLog();
 		}
 
-		click(button); // click again to toggle(close) popup
+		click(button);
 		waitResponse();
 		Assertions.assertFalse(jq(".z-popup").isVisible(),
 				"should see popop closed");
@@ -48,7 +48,7 @@ public class B95_ZK_4628Test extends WebDriverTestCase {
 			closeZKLog();
 		}
 
-		click(button); // click again to toggle(open) popup
+		click(button);
 		waitResponse();
 		Assertions.assertTrue(jq(".z-popup").isVisible(),
 				"should see popop opened");

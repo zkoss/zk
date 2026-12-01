@@ -18,21 +18,17 @@ public class B85_ZK_3818Test extends WebDriverTestCase {
 			JQuery btnAdd = jq("$btnAdd" + i);
 			JQuery btnDelete = jq("$btnDelete" + i);
 
-			// click add button
 			click(btnAdd);
 			waitResponse();
 
-			// select radio
 			click(jq("$win" + i + " [type=radio]:eq(0)"));
 			waitResponse();
 
-			// click add button
 			for (int j = 0; j < 2; j++) {
 				click(btnAdd);
 				waitResponse();
 			}
 
-			// click delete button
 			for (int j = 0; j < 2; j++) {
 				click(btnDelete);
 				waitResponse();

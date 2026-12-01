@@ -31,11 +31,6 @@ import org.zkoss.zul.ext.Pageable;
  */
 public class B80_ZK_3173_gridTest extends ZATSTestCase {
 	
-	/**
-	 * Add items, go to last page, clear all.
-	 * 
-	 * Check the grid and model have the same active page number and page count at every step
-	 */
 	@Test
 	public void testClear() {
 		DesktopAgent desktop = connect();
@@ -58,11 +53,6 @@ public class B80_ZK_3173_gridTest extends ZATSTestCase {
 		assertEquals(grid.getPageCount(), ((Pageable) model).getPageCount(), "page count out of sync");
 	}
 
-	/**
-	 * Add items, go to last page, remove one item.
-	 * 
-	 * Check the grid and model have the same active page number and page count at every step
-	 */
 	@Test
 	public void testRemoveOne() {
 		DesktopAgent desktop = connect();
@@ -85,11 +75,6 @@ public class B80_ZK_3173_gridTest extends ZATSTestCase {
 		assertEquals(grid.getPageCount(), ((Pageable) model).getPageCount(), "page count out of sync");
 	}
 
-	/**
-	 * Add items, go to last page, increase page size (will reduce page count).
-	 * 
-	 * Check the grid and model have the same active page number and page count at every step
-	 */
 	@Test
 	public void testChangePageSize() {
 		DesktopAgent desktop = connect();

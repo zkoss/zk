@@ -28,7 +28,6 @@ public class B95_ZK_4765Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 		waitResponse();
-		//test splitter
 		JQuery jqSplitter = jq("@splitter");
 		Element splitterBtn = jqSplitter.toWidget().$n("btn");
 		int btnPosLeft = jq(splitterBtn).offsetLeft();
@@ -40,9 +39,8 @@ public class B95_ZK_4765Test extends WebDriverTestCase {
 				.release()
 				.perform();
 		waitResponse();
-		assertThat(jq(splitterBtn).offsetLeft(), greaterThan(btnPosLeft + 10)); //should move apparently
+		assertThat(jq(splitterBtn).offsetLeft(), greaterThan(btnPosLeft + 10));
 
-		//test splitlayout
 		JQuery jqSplitlayout = jq("@splitlayout");
 		splitterBtn = jqSplitlayout.toWidget().$n("splitter-btn");
 		btnPosLeft = jq(splitterBtn).offsetLeft();
@@ -54,6 +52,6 @@ public class B95_ZK_4765Test extends WebDriverTestCase {
 				.release()
 				.perform();
 		waitResponse();
-		assertThat(jq(splitterBtn).offsetLeft(), greaterThan(btnPosLeft + 10)); //should move apparently
+		assertThat(jq(splitterBtn).offsetLeft(), greaterThan(btnPosLeft + 10));
 	}
 }

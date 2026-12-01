@@ -40,7 +40,6 @@ public class B110_ZK_6150Test extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	/** Escape aimed at the calendar must still close it. */
 	@Test
 	public void testEscapeInsidePopupStillClosesIt() {
 		connect("/test2/B110-ZK-6150.zul");
@@ -318,7 +317,6 @@ public class B110_ZK_6150Test extends WebDriverTestCase {
 
 	// ----- Escape with the popup stacked over a modal -----
 
-	/** The inline z-index the float stack wrote on a float root, as a number. */
 	private long floatZIndexOf(String nodeExpression) {
 		String zIndex = getEval("String((" + nodeExpression + ").style.zIndex || '')");
 		assertNotEquals("", zIndex,

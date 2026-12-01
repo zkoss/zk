@@ -43,7 +43,6 @@ public class B96_ZK_5040Test extends WebDriverTestCase {
 		clickAt(jq(".z-paging-icon.z-icon-angle-right"), 0, 0);
 		waitResponse();
 
-		// second page
 		iterator = jq(".z-treerow").iterator();
 		count = 0;
 		while (iterator.hasNext()) {
@@ -52,7 +51,6 @@ public class B96_ZK_5040Test extends WebDriverTestCase {
 		}
 		assertEquals(5, count);
 
-		// first page
 		clickAt(jq(".z-paging-icon.z-icon-angle-left"), 0, 0);
 		waitResponse();
 

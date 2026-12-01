@@ -58,7 +58,7 @@ public class B95_ZK_4068Test extends WebDriverTestCase {
 
 		type(jq("$ovd2 input"), "Jan002018");
 		waitResponse();
-		Assertions.assertTrue(hasError() && !isZKLogAvailable()); // should see error and no zklog
+		Assertions.assertTrue(hasError() && !isZKLogAvailable());
 	}
 
 	private void changDateboxTime(int index) {

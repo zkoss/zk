@@ -49,9 +49,6 @@ public class F102_ZK_5640Test {
     protected static TestLogHandler _handler = null;
     protected static final String tempFileName = "F102-ZK-5640-temp-tzdb-version.json";
 
-    /**
-     * Init server and all needed variables.
-     */
     protected static void beforeAll0() throws Exception {
         _logger = Logger.getLogger("org.zkoss.zk.au.http.TimeZoneDataBaseVersionChecker");
         _handler = new TestLogHandler();
@@ -92,10 +89,6 @@ public class F102_ZK_5640Test {
         Library.setProperty("org.zkoss.zk.moment.timezone.path", "/test2/data/" + tempFileName);
     }
 
-    /**
-     * Delete temp tzdb version json file,
-     * and set library property "org.zkoss.zk.moment.timezone.path" to null.
-     */
     protected static void afterAll0() throws Exception {
         try {
             Files.delete(new File("src/main/webapp/test2/data/" + tempFileName).toPath());

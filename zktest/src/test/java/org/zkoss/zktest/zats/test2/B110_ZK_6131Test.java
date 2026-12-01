@@ -161,7 +161,6 @@ public class B110_ZK_6131Test extends WebDriverTestCase {
 				"a second click on the trigger must close the calendar, not reopen it");
 	}
 
-	/** A pick in a readonly box must still commit and reach the server. */
 	@Test
 	public void testReadonlyPickCommitsTheRange() {
 		connect();
@@ -223,7 +222,6 @@ public class B110_ZK_6131Test extends WebDriverTestCase {
 				"turning readonly on must not close the open calendar");
 	}
 
-	/** disabled is still a hard gate. */
 	@Test
 	public void testDisabledStillBlocksThePopup() {
 		connect();

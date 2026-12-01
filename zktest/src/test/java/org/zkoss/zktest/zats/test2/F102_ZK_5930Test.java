@@ -25,7 +25,7 @@ public class F102_ZK_5930Test extends WebDriverTestCase {
     @Test
     public void test() {
         connect();
-        assertFocusedCell(-1, -1); // no focused cell
+        assertFocusedCell(-1, -1);
         getActions().sendKeys(Keys.TAB).perform();
         assertFocusedCell(0, 0);
         getActions().sendKeys(Keys.ARROW_RIGHT).perform();

@@ -73,7 +73,6 @@ public class B110_ZK_5928Test extends WebDriverTestCase {
             sleep(300);
         }
 
-        // Second fallback if still visible
         if (arrowDown.isVisible() || arrowUp.isVisible()) {
             action.clickAndHold(toElement(splitter))
                 .moveByOffset(0, -150)

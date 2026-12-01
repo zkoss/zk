@@ -31,7 +31,6 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 	@Test
 	public void testNonPaging() {
 		connect();
-		// check to select all and compare messages
 		click(jq(".z-listheader-checkable").eq(0));
 		waitResponse(true);
 		String msg = getZKLog();
@@ -39,10 +38,8 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 		String onCheckSelectAllMsg = msg.substring(msg.lastIndexOf(":") + 1).trim();
 		Assertions.assertEquals(onSelectMsg, onCheckSelectAllMsg);
 		
-		// clears the message
 		closeZKLog();
 		
-		// check again to un-select all and compare messages
 		click(jq(".z-listheader-checkable").eq(0));
 		waitResponse(true);
 		msg = getZKLog();
@@ -50,7 +47,6 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 		onCheckSelectAllMsg = msg.substring(msg.lastIndexOf(":") + 1).trim();
 		Assertions.assertEquals(onSelectMsg, onCheckSelectAllMsg);
 		
-		// check to select all and un-select item 2, then compare selected items from both listbox
 		click(jq(".z-listheader-checkable").eq(0));
 		click(jq(".z-listbox").eq(0).find(".z-listitem-checkable").eq(1));
 		// it jumped to the last page since item 12 was the last checked item. We need jump back to page 1 first.
@@ -74,7 +70,6 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 	public void testPaging() {
 		connect();
 		
-		// check to select all and compare messages
 		click(jq(".z-listheader-checkable").eq(1));
 		waitResponse(true);
 		String msg = getZKLog();
@@ -82,10 +77,8 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 		String onCheckSelectAllMsg = msg.substring(msg.lastIndexOf(":") + 1).trim();
 		Assertions.assertEquals(onSelectMsg, onCheckSelectAllMsg);
 		
-		// clears the message
 		closeZKLog();
 		
-		// check again to un-select all and compare messages
 		click(jq(".z-listheader-checkable").eq(1));
 		waitResponse(true);
 		msg = getZKLog();
@@ -93,7 +86,6 @@ public class B80_ZK_2969Test extends WebDriverTestCase {
 		onCheckSelectAllMsg = msg.substring(msg.lastIndexOf(":") + 1).trim();
 		Assertions.assertEquals(onSelectMsg, onCheckSelectAllMsg);
 		
-		// check to select all and un-select item 2, then compare selected items from both listbox
 		click(jq(".z-listheader-checkable").eq(1));
 		click(jq(".z-listbox").eq(1).find(".z-listitem-checkable").eq(1));
 		waitResponse(true);

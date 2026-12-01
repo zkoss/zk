@@ -1,9 +1,9 @@
 /* F103_ZK_5908Test.java
 
 	Purpose:
-		Test for multiple file download functionality
+		
 	Description:
-		Tests Filedownload.saveMultiple() and saveAsZip() APIs with actual file download verification
+		
 	History:
 		12:28 PM 2025/12/17, Created by jumperchen
 
@@ -40,12 +40,10 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	protected ChromeOptions getWebDriverOptions() {
 		ChromeOptions options = super.getWebDriverOptions();
 
-		// Create temporary download directory
 		try {
 			downloadDir = Files.createTempDirectory("zk-download-test-");
 			System.out.println("Download directory: " + downloadDir.toAbsolutePath());
 
-			// Configure Chrome to auto-download files to our temp directory
 			Map<String, Object> prefs = new HashMap<>();
 			prefs.put("download.default_directory", downloadDir.toAbsolutePath().toString());
 			prefs.put("download.prompt_for_download", false);
@@ -68,7 +66,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 
 	@AfterEach
 	public void cleanup() {
-		// Clean up download directory
 		if (downloadDir != null && Files.exists(downloadDir)) {
 			try (var stream = Files.walk(downloadDir)) {
 				stream.sorted(Comparator.reverseOrder())
@@ -146,9 +143,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 		return false;
 	}
 
-	/**
-	 * Get count of downloaded files
-	 */
 	private int getDownloadedFileCount() {
 		if (downloadDir == null) return 0;
 
@@ -161,9 +155,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 		}
 	}
 
-	/**
-	 * Check if file exists in download directory
-	 */
 	private boolean fileExists(String fileName) {
 		if (downloadDir == null) return false;
 		return Files.exists(downloadDir.resolve(fileName));
@@ -173,11 +164,9 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testMultipleDownloadSimple() {
 		connect();
 
-		// Test 1: Simple multiple download with varargs
 		click(jq("$btnDownloadMultipleSimple"));
 		waitResponse();
 
-		// Verify download iframe exists
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
@@ -185,7 +174,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 		// Wait a bit for downloads to process
 		sleep(2000);
 
-		// Check if files were downloaded (optional verification)
 		boolean hasDownloads = waitForMultipleFiles(3, 3);
 		if (hasDownloads) {
 			System.out.println("Successfully verified 3 files downloaded");
@@ -204,14 +192,12 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testMultipleDownloadWithMap() {
 		connect();
 
-		// Test 2: Download with custom filenames using Map
 		click(jq("$btnDownloadMultipleMap"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify files (optional)
 		sleep(2000);
 		boolean hasDownloads = waitForMultipleFiles(3, 3);
 		if (hasDownloads) {
@@ -231,14 +217,12 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testMultipleDownloadWithItems() {
 		connect();
 
-		// Test 3: Download using DownloadItem
 		click(jq("$btnDownloadMultipleItems"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify files (optional)
 		sleep(2000);
 		boolean hasDownloads = waitForMultipleFiles(3, 3);
 		if (hasDownloads) {
@@ -258,26 +242,22 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testDownloadAsZip() {
 		connect();
 
-		// Test 4: Download as ZIP (simple)
 		click(jq("$btnDownloadAsZip"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify ZIP file (optional)
 		sleep(2000);
 		boolean hasZip = waitForFileDownload("AllFiles-2024.zip", 3);
 		if (hasZip && fileExists("AllFiles-2024.zip")) {
 			System.out.println("Successfully verified ZIP file");
-			// Verify ZIP contains 3 files
 			try {
 				Path zipPath = downloadDir.resolve("AllFiles-2024.zip");
 				try (ZipFile zipFile = new ZipFile(zipPath.toFile())) {
 					Assertions.assertEquals(3, zipFile.size(),
 						"ZIP should contain 3 files");
 
-					// Verify file names inside ZIP
 					Assertions.assertNotNull(zipFile.getEntry("Report.pdf"),
 						"ZIP should contain Report.pdf");
 					Assertions.assertNotNull(zipFile.getEntry("Notes.txt"),
@@ -300,14 +280,12 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testDownloadAsZipWithCustomNames() {
 		connect();
 
-		// Test 5: Download as ZIP with custom names
 		click(jq("$btnDownloadAsZipMap"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify ZIP file (optional)
 		sleep(2000);
 		boolean hasZip = waitForMultipleFiles(1, 5);
 		if (hasZip && getDownloadedFileCount() >= 1) {
@@ -324,14 +302,12 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testDownloadManyFiles() {
 		connect();
 
-		// Test 6: Stress test - 10 files separately
 		click(jq("$btnDownloadMany"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify 10 files (optional)
 		sleep(2000);
 		boolean hasFiles = waitForMultipleFiles(10, 8);
 		if (hasFiles) {
@@ -351,19 +327,16 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testDownloadManyAsZip() {
 		connect();
 
-		// Test 7: Many files as ZIP
 		click(jq("$btnDownloadManyAsZip"));
 		waitResponse();
 
 		Assertions.assertTrue(jq("#zk_download").exists(),
 			"Download iframe should be created");
 
-		// Try to verify ZIP file (optional)
 		sleep(2000);
 		boolean hasZip = waitForMultipleFiles(1, 5);
 		if (hasZip) {
 			System.out.println("Successfully verified ZIP file");
-			// Try to find and verify the ZIP file
 			try (var stream = Files.list(downloadDir)) {
 				Path zipFile = stream
 					.filter(p -> p.getFileName().toString().endsWith(".zip"))
@@ -391,7 +364,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testAllDownloadButtons() {
 		connect();
 
-		// Verify all buttons are present and visible
 		Assertions.assertTrue(jq("$btnDownloadMultipleSimple").exists(),
 			"Simple download button should exist");
 		Assertions.assertTrue(jq("$btnDownloadMultipleMap").exists(),
@@ -412,17 +384,14 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testNoErrorsOnPageLoad() {
 		connect();
 
-		// Verify page loads without errors
 		Assertions.assertTrue(jq("@window").exists(),
 			"Window component should be loaded");
 		Assertions.assertFalse(isZKLogAvailable(),
 			"No ZK errors should occur on page load");
 
-		// Verify main label exists (checking content is present)
 		Assertions.assertTrue(jq("@label").exists(),
 			"Labels should be loaded");
 
-		// Verify at least one button exists
 		Assertions.assertTrue(jq("@button").exists(),
 			"Buttons should be loaded");
 	}
@@ -431,8 +400,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 	public void testDownloadQueueSequential() {
 		connect();
 
-		// Click multiple download buttons in quick succession
-		// This tests that the queue mechanism prevents conflicts
 		click(jq("$btnDownloadMultipleSimple"));
 		waitResponse();
 
@@ -449,7 +416,6 @@ public class F103_ZK_5908Test extends WebDriverTestCase {
 		// Wait for queue to process
 		sleep(2000);
 
-		// Verify no errors occurred during rapid sequential downloads
 		Assertions.assertFalse(isZKLogAvailable(),
 			"No ZK errors should occur during rapid sequential downloads");
 	}

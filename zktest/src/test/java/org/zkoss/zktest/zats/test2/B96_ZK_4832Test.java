@@ -37,7 +37,6 @@ public class B96_ZK_4832Test extends ZATSTestCase {
 		String label2Value = label2.getValue();
 		String label3Value = label3.getValue();
 		for (int i = 0; i < 5; i++) {
-			//test label 1 & label 3
 			updBtn1.click();
 			String val1 = label1.getValue();
 			assertNotEquals(label1Value, val1);
@@ -46,13 +45,11 @@ public class B96_ZK_4832Test extends ZATSTestCase {
 			label1Value = val1;
 			label3Value = val3;
 
-			//test label 2
 			updBtn2.click();
 			String val2 = label2.getValue();
 			assertNotEquals(label2Value, val2);
 			label2Value = val2;
 
-			//test label 3 & label 1
 			updBtn3.click();
 			val1 = label1.getValue();
 			assertNotEquals(label1Value, val1);

@@ -43,19 +43,14 @@ public class B30_1898094Test extends WebDriverTestCase {
 
 		sleep(1000);
 
-		//Look for a textbox focused
 		JQuery b = jq("@textbox:focus");
 
-		//Look for a button focused
 		JQuery r = jq("@button:focus");
 
-		//Textbox focused Exists?
 		boolean bb = b.exists();
 
-		//Button focused Exists?
 		boolean br = r.exists();
 
-		//Assert
 		assertTrue(bb);
 		assertFalse(br);
 	}

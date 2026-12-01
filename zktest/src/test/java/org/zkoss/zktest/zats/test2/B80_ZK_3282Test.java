@@ -44,12 +44,10 @@ public class B80_ZK_3282Test extends ZATSTestCase{
 	}
 
 	private Component writeAndReadBack(Component component) throws IOException, ClassNotFoundException {
-		//serialize
 		ByteArrayOutputStream dataOut = new ByteArrayOutputStream();
 		ObjectOutputStream serOut = new ObjectOutputStream(dataOut);
 		serOut.writeObject(component);
 		
-		//deserialize
 		ObjectInputStream serIn = new ObjectInputStream(new ByteArrayInputStream(dataOut.toByteArray()));
 		return (Component) serIn.readObject();
 	}

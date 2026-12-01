@@ -35,7 +35,7 @@ public class B101_ZK_5716Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10)); // 10 seconds timeout
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
 		click(jq(".z-error .button:eq(1)"));
 		assertNoJSError();

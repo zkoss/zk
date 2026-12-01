@@ -27,7 +27,6 @@ public class B96_ZK_4937Test {
 
 	@Test
 	public void test() {
-		// getContentType shall return the type correctly
 		MatcherAssert.assertThat(ContentTypes.getContentType("svg"),
 				new StringStartsWith(true, "image/svg+xml"));
 		MatcherAssert.assertThat(ContentTypes.getContentType("ttf"),

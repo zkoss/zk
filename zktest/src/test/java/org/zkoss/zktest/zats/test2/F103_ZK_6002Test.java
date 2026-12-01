@@ -29,13 +29,11 @@ public class F103_ZK_6002Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 
-		// Click Start button to initiate server push
 		click(jq("@button:contains(Start)"));
 		waitResponse();
 
 		// Wait for server push to execute at least one XHR request
 		// This ensures _createXHR is called and our override is triggered
-		// Verify server push is working
 		JQuery cnt = jq("$cnt");
 		String t1 = cnt.text();
 		sleep(2000);
@@ -43,7 +41,6 @@ public class F103_ZK_6002Test extends WebDriverTestCase {
 		assertTrue(Integer.parseInt(t2) > Integer.parseInt(t1),
 			"Server push should increment counter");
 
-		// Verify modern event handling is enabled (opt-in)
 		String modernResult = (String) getEval(
 			"zk.Desktop.$()._cmsp && zk.Desktop.$()._cmsp._modernEvent ? 'modern' : 'legacy'"
 		);
@@ -70,7 +67,6 @@ public class F103_ZK_6002Test extends WebDriverTestCase {
 		assertTrue("true".equals(String.valueOf(hasModernHandlers)),
 			"Should have dedicated handlers for load, error, timeout, and abort events");
 
-		// Verify _createXHR is an independent, overridable function
 		Object createXHRResult = getEval(
 			"typeof zk.Desktop.$()._cmsp._createXHR === 'function'"
 		);

@@ -24,7 +24,7 @@ public class B95_ZK_4550Test extends WebDriverTestCase {
 		connect();
 		JQuery orientButtons = jq("@button");
 		
-		for (int i = 0; i < 4; i++) { // test different orient
+		for (int i = 0; i < 4; i++) {
 			click(orientButtons.eq(i));
 			waitResponse();
 			try {

@@ -1,8 +1,7 @@
 /* B110_ZK_6112_MenubarVerticalHflexTest.java
 
 	Purpose:
-		Marble: a vertical Menubar with hflex="min" is as wide as its widest item.
-
+		
 	Description:
 		Marble laid the vertical menubar out as a block-level flex box that stretches its items, so
 		hflex="min", which measures the children at width:auto, measured the whole row.

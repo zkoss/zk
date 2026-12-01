@@ -50,7 +50,7 @@ public class B86_ZK_4332Test extends WebDriverTestCase {
 		waitResponse(true);
 		click(cal.$n("m0")); // ม.ค.
 		waitResponse(true);
-		click(jq(cal.$n("w0")).find(".z-calendar-cell:contains(1)")); // 1
+		click(jq(cal.$n("w0")).find(".z-calendar-cell:contains(1)"));
 		waitResponse();
 
 		click(db.$n("btn"));

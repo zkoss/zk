@@ -10,7 +10,6 @@ public class B80_ZK_2880Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		//click the button
 		click(jq("button"));
 		waitResponse();
 		//check there are no comboitems outside combobox

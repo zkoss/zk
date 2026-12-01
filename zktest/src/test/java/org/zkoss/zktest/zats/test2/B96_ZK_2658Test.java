@@ -31,18 +31,14 @@ public class B96_ZK_2658Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// Check more than 1 list items nearby at the very top.
 		top3Listitems.forEach(this::click);
 		waitResponse();
 
-		// Scroll to the bottom then scroll back.
 		scrollToBottom();
 		scrollToTop();
 
-		// Should find those list items still checked.
 		top3Listitems.forEach(this::assertSelected);
 
-		// Scroll to the very bottom and check the last list item.
 		scrollToBottom();
 		click(lastListitem);
 		waitResponse();

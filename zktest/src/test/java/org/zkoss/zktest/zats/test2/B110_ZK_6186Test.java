@@ -94,7 +94,6 @@ public class B110_ZK_6186Test extends WebDriverTestCase {
 		assertRadios(true, "$initial");
 	}
 
-	// a group rendered disabled, enabled in the request that appends a radio: both radios end enabled
 	@Test
 	public void testUpdateAfterADisabledRender() {
 		connect();
@@ -104,7 +103,6 @@ public class B110_ZK_6186Test extends WebDriverTestCase {
 		assertSameAsServer(false, "initial", "late");
 	}
 
-	// the group's update must not overwrite the state of a radio attached in the same request
 	@Test
 	public void testRadioEnabledInTheSameRequestStaysEnabled() {
 		connect();
@@ -127,7 +125,6 @@ public class B110_ZK_6186Test extends WebDriverTestCase {
 		assertSameAsServer(false, "cash", "credit", "ext");
 	}
 
-	// joining a disabled group on the client must not override the state the server rendered
 	@Test
 	public void testRadioEnabledInALaterRequestStaysEnabled() {
 		connect();

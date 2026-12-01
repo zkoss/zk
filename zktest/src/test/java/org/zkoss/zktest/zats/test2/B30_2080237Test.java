@@ -17,7 +17,6 @@ public class B30_2080237Test extends WebDriverTestCase {
 		connect();
 		click(jq("@menuitem"));
 		getWebDriver().manage().timeouts().implicitlyWait(Duration.ofSeconds(5000));
-		// Verify that the zkoss page is opened by verifying the existence of the "Demo" button
 		assertFalse(getWebDriver().getCurrentUrl().equals("http://www.zkoss.org"));
 	}
 }

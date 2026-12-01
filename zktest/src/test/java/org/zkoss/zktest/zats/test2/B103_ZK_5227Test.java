@@ -26,7 +26,6 @@ public class B103_ZK_5227Test extends WebDriverTestCase {
         JQuery comboboxWithAutodrop = jq(".z-combobox-input").eq(1);
         JQuery dropdown = jq(".z-combobox-popup.z-combobox-open");
 
-        // check if the up arrow key opens the dropdown
         click(comboboxWithAutodrop);
         getActions().sendKeys(Keys.ARROW_UP).perform();
         waitResponse();
@@ -35,7 +34,6 @@ public class B103_ZK_5227Test extends WebDriverTestCase {
         click(combobox);
         waitResponse();
 
-        // check if the down arrow key opens the dropdown
         click(comboboxWithAutodrop);
         getActions().sendKeys(Keys.ARROW_DOWN).perform();
         waitResponse();

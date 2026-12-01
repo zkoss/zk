@@ -39,9 +39,9 @@ public class B86_ZK_4300Test extends WebDriverTestCase {
 
 		JQuery cal = jq("@calendar:visible");
 
-		click(cal.find(".z-calendar-title")); // year
+		click(cal.find(".z-calendar-title"));
 		waitResponse(true);
-		click(cal.find(".z-calendar-title")); // decade
+		click(cal.find(".z-calendar-title"));
 		waitResponse(true);
 		click(cal.find(".z-calendar-left"));
 		waitResponse(true);
@@ -50,11 +50,11 @@ public class B86_ZK_4300Test extends WebDriverTestCase {
 
 		click(cal.find(".z-calendar-cell[data-value=1900]")); // 1900-1909
 		waitResponse(true);
-		click(cal.find(".z-calendar-cell[data-value=1900]")); // 1900
+		click(cal.find(".z-calendar-cell[data-value=1900]"));
 		waitResponse(true);
 		click(cal.find(".z-calendar-cell[data-value=0]")); // Jan
 		waitResponse(true);
-		click(cal.find(".z-calendar-cell:contains(1):first")); // 1
+		click(cal.find(".z-calendar-cell:contains(1):first"));
 		waitResponse();
 
 		click(datebox.$n("btn"));

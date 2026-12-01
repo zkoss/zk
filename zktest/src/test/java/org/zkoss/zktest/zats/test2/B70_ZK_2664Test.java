@@ -10,8 +10,8 @@ public class B70_ZK_2664Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		click(jq("button").eq(1)); //click second button
+		click(jq("button").eq(1));
 		waitResponse();
-		assertFalse(jq("input").eq(0).is(":focus")); //check the first input widget should NOT have focus
+		assertFalse(jq("input").eq(0).is(":focus"));
 	}
 }

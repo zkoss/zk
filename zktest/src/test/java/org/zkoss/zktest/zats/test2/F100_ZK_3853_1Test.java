@@ -24,35 +24,29 @@ public class F100_ZK_3853_1Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		/*  all `open` tags are initially close */
 
-		/* Test hdcm turn to partial state */
 		clickCm(2); // check (4)
 
 		assertHdcm(2);
 		assertCm(0, 0, 1);
 		assertCm(1, 2);
 
-		/* Test hdcm turn to checked state */
 		clickCm(0, 1); // check (0, 3)
 
 		assertHdcm(1);
 		assertCm(1, 0, 1, 2);
 
-		/* Test hdcm turn to un-checked state */
 		clickCm(0, 1, 2); // un-check (0, 3, 4)
 
 		assertHdcm(0);
 		assertCm(0, 0, 1, 2);
 
-		/* Test check a close tag will update all its descendants to checked state */
 		clickOpen(0, 1, 2, 3); // open (0, 4, 5, 8)
 		clickCm(4); // check (4)
 
 		assertHdcm(2);
 		for (int i = 4; i <= 13; ++i) assertCm(1, i);
 
-		/* Test un-checked a cm inside a all-selected cm will show partial state */
 		clickCm(10); // un-check (10)
 
 		assertHdcm(2);
@@ -60,7 +54,6 @@ public class F100_ZK_3853_1Test extends WebDriverTestCase {
 		assertCm(1, 6, 7, 9, 11, 12, 13);
 		assertCm(0, 0, 1, 2, 3, 10);
 
-		/* Test another cm shows partial state in its ancestors */
 		clickCm(1); // check (1)
 
 		assertHdcm(2);
@@ -68,19 +61,16 @@ public class F100_ZK_3853_1Test extends WebDriverTestCase {
 		assertCm(1, 1, 6, 7, 9, 11, 12, 13);
 		assertCm(0, 2, 3, 10);
 
-		/* Test head cm check-all and clear all partial states */
 		clickHdcm();
 
 		assertHdcm(1);
 		for (int i = 0; i <= 13; ++i) assertCm(1, i);
 
-		/* Test head cm un-check-all */
 		clickHdcm();
 
 		assertHdcm(0);
 		for (int i = 0; i <= 13; ++i) assertCm(0, i);
 
-		/* Test head cm update correctly when check cm from deep to shallow */
 		clickCm(10, 7, 3);
 
 		assertHdcm(2);
@@ -98,7 +88,6 @@ public class F100_ZK_3853_1Test extends WebDriverTestCase {
 		assertHdcm(0);
 		for (int i = 0; i <= 13; ++i) assertCm(0, i);
 
-		/* Test head cm update correctly when check cm from shallow to deep */
 		clickCm(3, 7, 10);
 
 		assertHdcm(2);
@@ -120,14 +109,11 @@ public class F100_ZK_3853_1Test extends WebDriverTestCase {
 
 		test_();
 
-		/* unbind model */
 		click(jq("@button"));
 		waitResponse();
 
-		/* when model is unbinded, header cm should be empty */
 		assertHdcm(0);
 
-		/* rebind model */
 		click(jq("@button"));
 		waitResponse();
 

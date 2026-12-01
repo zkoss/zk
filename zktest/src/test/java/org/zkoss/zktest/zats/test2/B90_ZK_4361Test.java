@@ -27,7 +27,6 @@ public class B90_ZK_4361Test extends WebDriverTestCase {
 		JQuery col = jq(".z-south-collapsed");
 		JQuery showBtn = jq("$sBtn");
 		JQuery hideBtn = jq("$hBtn");
-		//case 1
 		click(jq(".z-borderlayout-icon"));
 		waitResponse();
 		click(hideBtn);
@@ -36,7 +35,6 @@ public class B90_ZK_4361Test extends WebDriverTestCase {
 		waitResponse();
 		Assertions.assertFalse(jq("@window").isVisible());
 
-		//case 2
 		click(showBtn);
 		waitResponse();
 		click(hideBtn);
