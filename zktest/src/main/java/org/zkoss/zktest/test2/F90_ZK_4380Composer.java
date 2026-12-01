@@ -159,9 +159,8 @@ public class F90_ZK_4380Composer extends SelectorComposer<Component> {
 		ois.close();
 		bais.close();
 		parent.insertBefore(newComp, ref);
-		//for load component back.
 		((ComponentCtrl) newComp).sessionDidActivate(newComp.getPage()); // simulate
-		myComp = (Searchbox<String>) newComp; // replace the old one
+		myComp = (Searchbox<String>) newComp;
 		Clients.log("done deserialize: " + _bytes.length);
 	}
 }

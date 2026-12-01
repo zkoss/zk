@@ -97,7 +97,6 @@ public class B02737Test {
 		public void setAreal(long d) {
 			
 		}
-		//readonly (or transient) field
 		@Transient
 		public long getAreal() {
 			return (long)getWidth() * getHeight();

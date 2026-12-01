@@ -42,7 +42,6 @@ public class Teststeps extends org.zkoss.zul.Label {
 			lineStr = lineStr.replaceAll("jq\\([^\\)]*\\)", "");
 			//remove ( and )
 			lineStr = lineStr.replaceAll("[\\(\\)]", "");
-			//remove `xxx`
 			lineStr = lineStr.replaceAll("`.*`", "");
 
 			if (_autoIncrementLineNumber && !noPattern.matcher(lineStr).matches()) {

@@ -31,10 +31,6 @@ public class B70_ZK_2747AsyncController extends SelectorComposer<Window> impleme
 		Clients.showBusy("I am busy");
 	}
 
-	/**
-	 * Second thread, do nothing only wait 100ms and report the a result.
-	 *
-	 */
 	private class Runner implements Runnable {
 		public void run() {
 			try {
@@ -45,9 +41,6 @@ public class B70_ZK_2747AsyncController extends SelectorComposer<Window> impleme
 		}
 	}
 
-	/**
-	 * Report a result called by creating an event by worker-thread.
-	 */
 	private void reportResult() {
 
 		System.out.println("schedule... ");

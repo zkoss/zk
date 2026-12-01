@@ -28,7 +28,6 @@ public class WireEventListenersVM {
 
 	@Listen("onClick=#mybutton")
 	public void submit(MouseEvent event) {
-		//handle events
 		Clients.log(event.getName());
 	}
 }

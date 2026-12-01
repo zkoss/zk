@@ -150,7 +150,6 @@ public class F96_ZK_4394_ListModelSetVM implements Serializable {
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newwin, ref);
-		//for load component back.
 		((ComponentCtrl) newwin).sessionDidActivate(newwin.getPage());//simulate
 		((Label) newwin.getFellow("msg")).setValue("done deserialize: " + _bytes.length);
 	}

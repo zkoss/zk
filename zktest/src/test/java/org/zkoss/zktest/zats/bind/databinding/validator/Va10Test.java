@@ -42,7 +42,6 @@ public class Va10Test extends ZATSTestCase {
 
 		startAgent.type("2011/11/02");
 		endAgent.type("2011/11/03");
-		//check input is correct
 		assertEquals("2011/11/02", start.getText());
 		assertEquals("2011/11/03", end.getText());
 		okButtonAgent.click();

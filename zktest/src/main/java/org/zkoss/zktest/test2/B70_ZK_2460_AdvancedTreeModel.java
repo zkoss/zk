@@ -40,7 +40,6 @@ public class B70_ZK_2460_AdvancedTreeModel extends DefaultTreeModel<B70_ZK_2460_
 	public void remove(DefaultTreeNode<B70_ZK_2460_Contact> target) throws IndexOutOfBoundsException {
 		int index = 0;
 		DefaultTreeNode<B70_ZK_2460_Contact> parent = null;
-		// find the parent and index of target
 		parent = dfSearchParent(_root, target);
 		for (index = 0; index < parent.getChildCount(); index++) {
 			if (parent.getChildAt(index).equals(target)) {

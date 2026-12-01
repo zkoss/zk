@@ -30,7 +30,7 @@ public class DirectoryTreeitemRenderer implements TreeitemRenderer {
 	public void render(Treeitem treeItem, Object node, int index) throws Exception {
         final DirectoryTreeNode dtn = (DirectoryTreeNode) node;
         final PackageDataUnit pkgData = (PackageDataUnit) dtn.getData();
-        treeItem.setOpen(dtn.isOpen());// Whether open the node
+        treeItem.setOpen(dtn.isOpen());
         Treerow treeRow = new Treerow();
         treeItem.appendChild(treeRow);
         treeRow.appendChild(new Treecell(pkgData.getPath()));

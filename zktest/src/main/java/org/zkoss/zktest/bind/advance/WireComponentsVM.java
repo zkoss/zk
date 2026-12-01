@@ -25,7 +25,6 @@ import org.zkoss.zul.Label;
 import org.zkoss.zul.Popup;
 
 public class WireComponentsVM {
-	//UI component
 	@Wire("#msgPopup")
 	Popup popup;
 	@Wire("#msg")

@@ -33,7 +33,6 @@ public class B102_ZK_5889Pojo {
 		this.age = age;
 	}
 
-	//	@Immutable
 	public B102_ZK_5889ChildPojo getChild() {
 		return child;
 	}

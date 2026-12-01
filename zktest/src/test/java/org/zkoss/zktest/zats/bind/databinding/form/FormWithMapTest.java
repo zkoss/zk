@@ -36,7 +36,6 @@ public class FormWithMapTest extends ZATSTestCase {
 		ComponentAgent newTagValue = listbox.query("#newTagValue");
 		ComponentAgent addNewTagBtn = newTagValue.getNextSibling();
 		ComponentAgent editRow = formGrid.getFirstChild().getFirstChild();
-		//buttons
 		ComponentAgent addAll = window.query("#addAll");
 		ComponentAgent removeAll = window.query("#removeAll");
 		ComponentAgent serialize = window.query("#serialize");
@@ -45,7 +44,6 @@ public class FormWithMapTest extends ZATSTestCase {
 		
 		checkContent(viewGrid, "screw", "tool", "{metal=metal, construction=construction, small=small}");
 		
-		//click cancel to discard all changes
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
 		editRow.getLastChild().type("MainTag");
@@ -57,7 +55,6 @@ public class FormWithMapTest extends ZATSTestCase {
 		cancel.click();
 		checkContent(viewGrid, "screw", "tool", "{metal=metal, construction=construction, small=small}");
 		
-		//add tag and save
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
@@ -70,19 +67,16 @@ public class FormWithMapTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		
-		//remove tags and cancel
 		listbox.getLastChild().query("textbox").getNextSibling().click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		cancel.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		
-		//remove tags and save
 		listbox.getLastChild().query("textbox").getNextSibling().click();;
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags}");
 		
-		//add multiple tags and save
 		newTagValue.type("big");
 		addNewTagBtn.click();
 		newTagValue.type("middle");
@@ -97,20 +91,18 @@ public class FormWithMapTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle}");
 		
-		//click addAll
 		addAll.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle}");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle, addAll1=addAll1, addAll2=addAll2, addAll3=addAll3}");
 		
-		//click removeAll
 		removeAll.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle, addAll1=addAll1, addAll2=addAll2, addAll3=addAll3}");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{}");
 		
 		// do serialize and deserialize, need to use the new component reference
-		serialize.click(); // do serialization
+		serialize.click();
 		window = desktop.query("#win");
 		viewGrid = window.query("#view");
 		formGrid = window.query("#form");

@@ -41,7 +41,7 @@ public class HostOpenCtrl implements EventListener{
 
 	public void onEvent(Event event) throws Exception {
 		if(((OpenEvent)event).isOpen()){
-			List hostitems = treeitem.getParent().getChildren();// find all host node.
+			List hostitems = treeitem.getParent().getChildren();
 			int size = hostitems.size();
 			for(int i=0;i<size;i++){
 				Treeitem item = (Treeitem)hostitems.get(i);

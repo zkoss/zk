@@ -31,7 +31,7 @@ public class MVP2MVVMComposer extends GenericForwardComposer<Component> {
 		Binder binder = (Binder)mvvmcomp.getAttribute("binder");//it stored in component's attribute with default name 'binder'
 		
 		model.toggleWriteProtected();
-		binder.notifyChange(model, "writeProtected");//notify the viewmodel.writeProtected was changed.
+		binder.notifyChange(model, "writeProtected");
 		
 	}
 

@@ -88,7 +88,7 @@ public class FormValidationTest extends ZutiBasicTestCase {
 					String cmd = Events.ON_CHANGE;
 					InputEvent event = new InputEvent(cmd, (Component) target.getDelegatee(), value, null);
 					Map<String, Object> data = EventDataManager.getInstance().build(event);
-					putValue(target, value, data); // parse value and put into data collection
+					putValue(target, value, data);
 					String desktopId = target.getDesktop().getId();
 					cctrl.postUpdate(desktopId, target.getUuid(), cmd, data, false);
 					

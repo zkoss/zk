@@ -65,7 +65,7 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 					switch(HtmlShadowElement.inRange(seNext, next)) {
 					case AFTER_NEXT:
 					case NEXT:
-						cit.previous(); // go back
+						cit.previous();
 						childrenArray.add(fillShadowElement(seNext));
 						if (sit.hasNext())
 							seNext = sit.next();
@@ -88,7 +88,7 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 						else {
 							seNext = null; // not in the range
 						}
-						cit.previous(); // go back
+						cit.previous();
 						break;
 					default:
 						childrenArray.add(fillComponent(next));
@@ -136,7 +136,7 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 					case NEXT:
 					case AFTER_NEXT:
 						childrenArray.add(fillShadowElement(seNext));
-						cit.previous(); // go back
+						cit.previous();
 						if (sit.hasNext())
 							seNext = sit.next();
 						else {
@@ -162,7 +162,7 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 						else {
 							seNext = null; // not in the range
 						}
-						cit.previous(); // go back
+						cit.previous();
 						break;
 					default:
 						childrenArray.add(fillComponent(next));
@@ -176,14 +176,14 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 						}
 					}
 				} else {
-					switch(HtmlShadowElement.inRange(se, next)) { // in parent range
+					switch(HtmlShadowElement.inRange(se, next)) {
 					case IN_RANGE:
 					case FIRST:
 					case LAST:
 						childrenArray.add(fillComponent(next));
 						break;
 					default:
-						cit.previous(); // go back
+						cit.previous();
 
 						return data; // out of parent range;
 					}
@@ -198,14 +198,14 @@ public class DebuggerComposer extends SelectorComposer<Div> {
 			cit.previous();
 			do {
 				next = cit.next();
-				switch(HtmlShadowElement.inRange(se, next)) { // in parent range
+				switch(HtmlShadowElement.inRange(se, next)) {
 				case IN_RANGE:
 				case FIRST:
 				case LAST:
 					childrenArray.add(fillComponent(next));
 					break;
 				default:
-					cit.previous(); // go back
+					cit.previous();
 
 					return data; // out of parent range;
 				}

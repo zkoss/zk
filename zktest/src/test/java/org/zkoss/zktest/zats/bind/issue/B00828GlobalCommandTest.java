@@ -22,7 +22,6 @@ public class B00828GlobalCommandTest extends ZATSTestCase {
 				assertEquals(String.valueOf(i + 1), msg.as(Label.class).getValue());
 			}
 		} catch (Exception e) {
-			// should never come here
 			assertTrue(false);
 		}
 	}

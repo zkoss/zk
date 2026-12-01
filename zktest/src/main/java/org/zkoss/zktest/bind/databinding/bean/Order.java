@@ -41,7 +41,6 @@ public class Order {
 		this.price = price;
 		this.quantity = quantity;
 		this.creationDate = creationDate;
-		// default shipping date is 3 day after.
 		Calendar cal = Calendar.getInstance();
 		cal.add(Calendar.DATE, 3);
 		shippingDate = cal.getTime();

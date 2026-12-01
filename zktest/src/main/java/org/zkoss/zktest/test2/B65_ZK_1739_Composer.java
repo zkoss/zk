@@ -150,7 +150,6 @@ public class B65_ZK_1739_Composer extends GenericForwardComposer<Window> {
 	        }
 	    }
 
-//		@Override
 		public void onEvent(Event arg0) throws Exception {
 			if (arg0.getName().equals("onCol1")) {
 				updateCol((String)arg0.getData(), 1);

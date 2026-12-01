@@ -152,7 +152,6 @@ public class CompositionTest extends ZutiBasicTestCase {
 			assertEquals(x + " Template", xChild.getFirstChild().as(Label.class).getValue().trim());
 			
 			if (x >= 6) {
-				// button
 				xChild = xit.next();
 				assertTrue(xChild.getOwner() instanceof Button);
 				try {

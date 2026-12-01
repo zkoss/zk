@@ -32,7 +32,7 @@ public class Collection_template_comboboxTest extends WebDriverTestCase {
 				}
 				assertEquals(itemLabel[i] + " " + j, comboitem.get("description"));
 			}
-			Widget btn = jq(outerrow).find("@button").toWidget();// index button
+			Widget btn = jq(outerrow).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse(true);

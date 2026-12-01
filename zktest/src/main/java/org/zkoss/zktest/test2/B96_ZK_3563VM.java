@@ -105,7 +105,6 @@ public class B96_ZK_3563VM implements Serializable {
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newComp, ref);
-		//for load component back.
 		((ComponentCtrl) newComp).sessionDidActivate(newComp.getPage()); //simulate
 		Clients.log("done deserialize: " + _bytes.length);
 	}

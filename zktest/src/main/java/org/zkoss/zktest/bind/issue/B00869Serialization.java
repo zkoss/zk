@@ -137,7 +137,6 @@ public class B00869Serialization implements Serializable{
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newwin, ref);
-		//for load component back.
 		((ComponentCtrl)newwin).sessionDidActivate(newwin.getPage());//simulate
 		msg.setValue("done deserialize: "+_bytes.length);	
 	}

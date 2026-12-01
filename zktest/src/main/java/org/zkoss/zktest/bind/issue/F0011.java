@@ -74,7 +74,6 @@ public class F0011 extends BindComposer {
 				Property p = ctx.getProperty();
 				Date d = (Date)p.getValue();
 				if(d==null){
-					//allow empty
 					return;
 				}
 				String today = sdf.format(new Date());

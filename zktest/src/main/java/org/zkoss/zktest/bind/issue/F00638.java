@@ -25,7 +25,6 @@ public class F00638 extends F00638Base3{
 		this.value2 = value2;
 	}
 
-	//component
 	@Wire("#l31")
 	Label label;
 	@Wire("#t31")

@@ -135,7 +135,7 @@ public class LoadComposer extends BindComposer {
 		for(int j = 0; j < 4; ++j) {
 			_persons.add(new Person("First"+j , "Last"+j));
 		}
-		_selected = _persons.get(1); //2nd person
+		_selected = _persons.get(1);
 		Address addr = new Address("87 Zhengzhou Road #11F-2 Taipei", "103");
 		_selected.setAddress(addr);
 	}

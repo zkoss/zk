@@ -28,9 +28,9 @@ public class GridmodelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			Widget innergrid = rowkid.nextSibling();
 			assertTrue(innergrid.exists());
 			JQuery innerrows = jq(innergrid).find("@row");
@@ -47,7 +47,7 @@ public class GridmodelTest extends WebDriverTestCase {
 				assertEquals(innerl, rowkid.get("value"));
 			}
 			rowkid = outerrow.lastChild();
-			Widget btn = jq(rowkid).find("@button").toWidget();// index button
+			Widget btn = jq(rowkid).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
@@ -66,9 +66,9 @@ public class GridmodelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			Widget innergrid = rowkid.nextSibling();
 			assertTrue(innergrid.exists());
 			JQuery innerrows = jq(innergrid).find("@row");
@@ -84,7 +84,7 @@ public class GridmodelTest extends WebDriverTestCase {
 				assertEquals(innerl, rowkid.get("value"));
 			}
 			rowkid = outerrow.lastChild();
-			Widget btn = jq(rowkid).find("@button").toWidget();// index button
+			Widget btn = jq(rowkid).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
@@ -103,9 +103,9 @@ public class GridmodelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			Widget innergrid = rowkid.nextSibling();
 			assertTrue(innergrid.exists());
 			JQuery innerrows = jq(innergrid).find("@row");
@@ -121,7 +121,7 @@ public class GridmodelTest extends WebDriverTestCase {
 				assertEquals(innerl, rowkid.get("value"));
 			}
 			rowkid = outerrow.lastChild();
-			Widget btn = jq(rowkid).find("@button").toWidget();// index button
+			Widget btn = jq(rowkid).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();

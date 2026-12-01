@@ -39,7 +39,7 @@ public class NotifyChangeAutoSysPropVM {
 	}
 
 	@NotifyChange("lastname")
-	@SmartNotifyChange("fullname") // @NotifyChange + @SmartNotifyChange
+	@SmartNotifyChange("fullname")
 	public void setLastname(String lastname) {
 		this.lastname = lastname;
 	}

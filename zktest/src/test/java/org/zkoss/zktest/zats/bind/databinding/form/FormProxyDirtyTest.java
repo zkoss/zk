@@ -33,7 +33,6 @@ public class FormProxyDirtyTest extends ZATSTestCase {
 		ComponentAgent edit_btn = desktop.query("#w #panel #edit_btn");
 		edit_btn.click();
 		
-		//add
 		ComponentAgent currentdata = desktop.query("#w #panel #currentdata");
 		ComponentAgent categories = currentdata.getLastChild().getLastChild().getLastChild();
 		ComponentAgent categoryAddPanel = categories.getLastChild();
@@ -46,22 +45,18 @@ public class FormProxyDirtyTest extends ZATSTestCase {
 		categoriesList.getChild(2).getFirstChild().getFirstChild().getLastChild().click();
 		assertEquals("New Category", categoriesList.getChild(2).getFirstChild().getFirstChild().getFirstChild().as(Textbox.class).getValue());
 		
-		//cancel
 		ComponentAgent cancel_btn = desktop.query("#w #panel #cancel_btn");
 		cancel_btn.click();
 		
-		//add again
 		categoryTextBox.type("New Category");
 		categoryAddBtn.click();
 		assertEquals("New Category", categoriesList.getChild(3).getFirstChild().getFirstChild().getFirstChild().as(Textbox.class).getValue());
 		categoriesList.getChild(2).getFirstChild().getFirstChild().getLastChild().click();
 		assertEquals("New Category", categoriesList.getChild(2).getFirstChild().getFirstChild().getFirstChild().as(Textbox.class).getValue());
 		
-		//save
 		ComponentAgent save_btn = desktop.query("#w #panel #save_btn");
 		save_btn.click();
 		
-		//check
 		currentdata = desktop.query("#w #panel #currentdata");
 		categories = currentdata.getLastChild().getLastChild().getLastChild();
 		assertEquals("Children", categories.getChild(1).getFirstChild().as(Label.class).getValue());

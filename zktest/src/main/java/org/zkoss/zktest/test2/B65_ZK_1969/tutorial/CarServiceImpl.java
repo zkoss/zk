@@ -5,10 +5,8 @@ import java.util.List;
 
 public class CarServiceImpl implements CarService{
 
-	//data model
 	private List<Car> carList= new LinkedList<Car>();
 	private int id = 1;
-	//initialize book data
 	public CarServiceImpl() {
 		carList.add(
 				new Car(id++, 

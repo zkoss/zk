@@ -47,9 +47,6 @@ public class B96_ZK_4509Combobox extends Combobox implements AfterCompose {
 		categoryListsize++;
 	}
 
-	/**
-	 * Listener to handle the OnOpen events.
-	 */
 	class OnOpenEventListener implements EventListener<Event> {
 		@Override
 		public void onEvent(final Event evt) throws Exception {

@@ -51,7 +51,6 @@ public class B70_ZK_2827  extends SelectorComposer<Component> {
 							public void run() {
 								try {
 									Executions.activate(desktop);
-									//an asynch operation leading to invalidate
 									container.invalidate();
 									Executions.deactivate(desktop);
 								} catch (Exception e) {

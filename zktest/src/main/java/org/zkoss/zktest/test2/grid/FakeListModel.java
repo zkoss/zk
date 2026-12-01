@@ -40,7 +40,6 @@ public class FakeListModel extends AbstractListModel implements Sortable, java.i
 		_size = size;
 	}
 
-	// Sortable
 	public void sort(Comparator cmpr, boolean asc) {
 		_asc = asc;
 		invalidate();
@@ -49,18 +48,15 @@ public class FakeListModel extends AbstractListModel implements Sortable, java.i
 		fireEvent(ListDataEvent.CONTENTS_CHANGED, -1, -1);
 	}
 
-	//AbstractListModel
 	public Object getElementAt(int v) {
 		String value = "Option "+(_asc ? v: _size - v - 1);
 		return value;
 	}
 	
-	//AbstractListModel
 	public int getSize() {
 		return _size;
 	}
 	
-	//AbstractListModel
 	public void setSize(int size){
 		_size = size;
 	}

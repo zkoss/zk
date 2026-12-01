@@ -20,7 +20,6 @@ import org.zkoss.zk.ui.util.Clients;
 public class B95_ZK_4628VM {
 	@Command
 	public void handleOpenEvent(@ContextParam(ContextType.TRIGGER_EVENT) OpenEvent event) {
-		//some event handling
 		Clients.log(event.getName());
 	}
 }

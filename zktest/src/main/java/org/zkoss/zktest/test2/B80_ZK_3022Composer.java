@@ -45,7 +45,6 @@ public class B80_ZK_3022Composer extends SelectorComposer<Window>{
 	public void doAfterCompose(Window comp) throws Exception {
 		super.doAfterCompose(comp);
 		
-		// build tree when init page
 		DefaultTreeNode<String> rootNode = new DefaultTreeNode<String>("root", new ArrayList<DefaultTreeNode<String>>());
 
 		addChildNode(rootNode, 1, 1);
@@ -70,7 +69,6 @@ public class B80_ZK_3022Composer extends SelectorComposer<Window>{
 		collapseTree(expandAllTree, true);
 	}
 	
-	// function add child node
 	public void addChildNode(TreeNode<String> node, int level, int num) {
 		for (int i = 0; i < num; i++) {
 			DefaultTreeNode<String> child = new DefaultTreeNode<String>(String.valueOf(level) + "_" + String.valueOf(i),
@@ -79,7 +77,6 @@ public class B80_ZK_3022Composer extends SelectorComposer<Window>{
 		}
 	}
 
-	// function to expand tree
 	protected void collapseTree(Component treeObject, boolean isOpen) {
 		if (treeObject instanceof Treeitem) {
 			Treeitem treeitem = (Treeitem) treeObject;

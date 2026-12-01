@@ -29,9 +29,9 @@ public class ListboxModelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
+			assertEquals(outerl, cell.get("label"));
 			JQuery innerbox = jq(outeritem).find("@listbox");
 			assertTrue(innerbox.toWidget().exists());
 			JQuery inneritems = jq(innerbox).find("@listitem");
@@ -47,7 +47,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 				assertEquals(innerl, cell.get("label"));
 			}
 			cell = outeritem.lastChild();
-			JQuery btn = jq(cell).find("@button");// index button
+			JQuery btn = jq(cell).find("@button");
 			click(btn.toWidget());
 			waitResponse();
 			JQuery msg = jq("$msg");
@@ -69,9 +69,9 @@ public class ListboxModelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
+			assertEquals(outerl, cell.get("label"));
 			JQuery innerbox = jq(outeritem).find("@listbox");
 			assertTrue(innerbox.toWidget().exists());
 			JQuery inneritems = jq(innerbox).find("@listitem");
@@ -88,7 +88,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 				assertEquals(innerl, cell.get("label"));
 			}
 			cell = outeritem.lastChild();
-			JQuery btn = jq(cell).find("@button");// index button
+			JQuery btn = jq(cell).find("@button");
 			click(btn.toWidget());
 			waitResponse();
 			JQuery msg = jq("$msg");
@@ -110,9 +110,9 @@ public class ListboxModelTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
+			assertEquals(outerl, cell.get("label"));
 			JQuery innerbox = jq(outeritem).find("@listbox");
 			assertTrue(innerbox.toWidget().exists());
 			JQuery inneritems = jq(innerbox).find("@listitem");
@@ -128,7 +128,7 @@ public class ListboxModelTest extends WebDriverTestCase {
 				assertEquals(innerl, cell.get("label"));
 			}
 			cell = outeritem.lastChild();
-			JQuery btn = jq(cell).find("@button");// index button
+			JQuery btn = jq(cell).find("@button");
 			click(btn.toWidget());
 			waitResponse();
 			JQuery msg = jq("$msg");

@@ -12,7 +12,6 @@ public class B0020Test extends ZATSTestCase {
 	public void test() {
 		DesktopAgent desktop = connect();
         
-		//test property init
 		assertEquals(5, desktop.queryAll("button").size());
 		
 		desktop.queryAll("button").get(0).click();

@@ -32,7 +32,6 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		desktop = connect();
 		queryComponents();
 
-		/* initial test */
 		assertEquals(list_init.getChildren().size(), 5);
 		assertEquals(list_load.getChildren().size(), 5);
 		assertEquals(array_1d.getChildren().size(), 3);
@@ -44,73 +43,58 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		checkArray(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
 		
-		/* event - serialization */
 		btn_serialization.click();
 		queryComponents();
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
 		
-		/* event - change model */
 		btn_change_model.click();
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
 		
-		/* event - serialization */
 		btn_serialization.click();
 		queryComponents();
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
@@ -124,7 +108,6 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		List<ComponentAgent> lb_load = desktop.query("#w #list #oml").queryAll("listitem");
 		ComponentAgent list_load = desktop.query("#w #list #cbml");
 		
-		//size
 		assertEquals(lb_init.size(), list_init.getChildren().size());
 		assertEquals(lb_load.size(), list_load.getChildren().size());
 		
@@ -153,7 +136,6 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		ComponentAgent array_1d = desktop.query("#w #array #cbml_a1d");
 		ComponentAgent array_2d = desktop.query("#w #array #cbml_a2d");
 		
-		//size
 		assertEquals(lb_1d.size(), array_1d.getChildren().size());
 		assertEquals(lb_2d.size(), array_2d.getChildren().size());
 		
@@ -177,7 +159,6 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		List<ComponentAgent> lb_map = desktop.query("#w #map_set #oml_m").queryAll("listitem");
 		ComponentAgent map = desktop.query("#w #map_set #cbml_m");
 		
-		//size
 		assertEquals(lb_map.size(), map.getChildren().size());
 		
 		for (int i = 0; i < lb_map.size(); i++) {
@@ -194,7 +175,6 @@ public class F02545ChildrenBindingSupportListModelTest extends ZATSTestCase {
 		List<ComponentAgent> lb_set = desktop.query("#w #map_set #oml_s").queryAll("listitem");
 		ComponentAgent set = desktop.query("#w #map_set #cbml_s");
 		
-		//size
 		assertEquals(lb_set.size(), set.getChildren().size());
 		
 		for (int i = 0; i < lb_set.size(); i++) {

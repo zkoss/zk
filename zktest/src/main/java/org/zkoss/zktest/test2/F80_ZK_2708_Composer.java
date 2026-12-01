@@ -24,7 +24,6 @@ public class F80_ZK_2708_Composer extends SelectorComposer<Window> {
 	// available space in the current row
 	private int _avail = 0;
 	
-	// current row
 	private Rowlayout _curRow = null;
 
 	@Listen("onClick = #add")

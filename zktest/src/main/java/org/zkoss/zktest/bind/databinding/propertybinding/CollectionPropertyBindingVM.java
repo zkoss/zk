@@ -24,10 +24,8 @@ import org.zkoss.zul.ListModelList;
  * @author jameschu
  */
 public class CollectionPropertyBindingVM {
-	//the order list
 	List<Order> orders;
 
-	//the selected order
 	private Order selected;
 
 	@Init
@@ -35,13 +33,12 @@ public class CollectionPropertyBindingVM {
 		orders = new ListModelList<>(getService().list());
 	}
 
-	//action command
 	@NotifyChange({"selected", "orders"})
 	@Command
 	public void newOrder() {
 		Order order = new Order();
 		getOrders().add(order);
-		selected = order;//select the new one
+		selected = order;
 	}
 
 	@NotifyChange("selected")
@@ -54,9 +51,9 @@ public class CollectionPropertyBindingVM {
 	@NotifyChange({"selected", "orders"})
 	@Command
 	public void deleteOrder() {
-		getService().delete(selected);//delete selected
+		getService().delete(selected);
 		getOrders().remove(selected);
-		selected = null; //clean the selected
+		selected = null;
 	}
 
 	@NotifyChange("selected")

@@ -66,7 +66,7 @@ public class B70_ZK_2460_DemoComposer extends SelectorComposer<Component> {
 			dataRow.setParent(treeItem);
 			treeItem.setValue(ctn);
 			treeItem.setOpen(ctn.isOpen());
-			if (!isCategory(B70_ZK_2460_Contact)) { // B70_ZK_2460_Contact Row
+			if (!isCategory(B70_ZK_2460_Contact)) {
 				Hlayout hl = new Hlayout();
 				hl.appendChild(new Image("/test2/img/" + B70_ZK_2460_Contact.getProfilepic()));
 				hl.appendChild(new Label(B70_ZK_2460_Contact.getName()));
@@ -75,7 +75,7 @@ public class B70_ZK_2460_DemoComposer extends SelectorComposer<Component> {
 				treeCell.appendChild(hl);
 				dataRow.setDraggable("true");
 				dataRow.appendChild(treeCell);
-			} else { // Category Row
+			} else {
 				dataRow.appendChild(new Treecell(B70_ZK_2460_Contact.getCategory()));
 			}
 			// Both category row and B70_ZK_2460_Contact row can be item dropped

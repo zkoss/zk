@@ -52,7 +52,6 @@ public class F103_ZK_5908_MultipleFileDownloadComposer extends SelectorComposer<
 		Media chart = createSampleText("original.txt", "Chart Data");
 		Media summary = createSampleText("original.txt", "Executive Summary");
 
-		// Using Map to specify custom filenames
 		Map<Media, String> files = new LinkedHashMap<>();
 		files.put(report, "Annual-Report-2024.pdf");
 		files.put(chart, "Sales-Chart-Q4.txt");
@@ -70,11 +69,10 @@ public class F103_ZK_5908_MultipleFileDownloadComposer extends SelectorComposer<
 		Media pdf2 = createSamplePDF("doc2.pdf", "Document 2");
 		Media pdf3 = createSamplePDF("doc3.pdf", "Document 3");
 
-		// Using DownloadItem for mixed usage (some custom, some original)
 		Filedownload.saveMultiple(
 			new DownloadItem(pdf1, "Custom-Doc-1.pdf"),
 			new DownloadItem(pdf2), // uses original name
-			DownloadItem.of(pdf3, "Custom-Doc-3.pdf") // using static factory
+			DownloadItem.of(pdf3, "Custom-Doc-3.pdf")
 		);
 	}
 
@@ -87,7 +85,6 @@ public class F103_ZK_5908_MultipleFileDownloadComposer extends SelectorComposer<
 		Media txt = createSampleText("Notes.txt", "Meeting Notes");
 		Media csv = createSampleCSV("Data.csv", "Sales Data");
 
-		// Download all files as a single ZIP
 		Filedownload.saveAsZip(
 			new Media[] { pdf, txt, csv },
 			"AllFiles-2024.zip"
