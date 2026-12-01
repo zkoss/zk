@@ -1,3 +1,14 @@
+/* TimeboxInp.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Mon Jun 20 18:17:29 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 // Everything exported from this file must either be a "declared value" or a "type".
 // They must be bundled in `zul/db` not `zul/inp`. The effect of this should be like
 // the following commented piece of code except that values are "declared" not

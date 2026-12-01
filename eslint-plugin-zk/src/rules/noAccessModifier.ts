@@ -1,3 +1,14 @@
+/* noAccessModifier.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Wed Jul 20 16:53:42 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 import { AST_TOKEN_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils';
 import { createRule } from '../util';
 

@@ -1,3 +1,14 @@
+/* index.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Fri May 27 00:39:11 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 export * from './numfmt';
 export * from './msgfmt';
 export default {};

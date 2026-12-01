@@ -1,3 +1,14 @@
+/* index.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Fri Jun 10 18:41:06 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 export default {};
 export * from './InputWidget'; // jsdoc="true"
 export * from './Errorbox';

@@ -1,3 +1,14 @@
+/* javaStyleSetterSignature.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Fri Jul 22 11:54:33 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 import { AST_NODE_TYPES, AST_TOKEN_TYPES, TSESTree } from '@typescript-eslint/utils';
 import { createRule } from '../util';
 

@@ -1,3 +1,14 @@
+/* ImplicitObjectContributorImpl.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Wed Dec 26 14:32:32 CST 2012, Created by Dennis
+
+Copyright (C) 2012 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.bind.impl;
 
 import java.io.Serializable;
