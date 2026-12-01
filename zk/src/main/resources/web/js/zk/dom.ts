@@ -255,7 +255,6 @@ function _addOfsToDim($this: JQZK, dim: Partial<zk.Dimension>, revised?: boolean
 	return dim as zk.Dimension;
 }
 
-//redoCSS
 var _rdcss: HTMLElement[] = [];
 function _redoCSS0(): void {
 	if (_rdcss.length) {
@@ -831,7 +830,7 @@ export class JQZK {
 			y2 = zk.parseInt(el.style.top);
 		ofs1 = [x - ofs1[0] + x2, y - ofs1[1] + y2];
 
-		el.style.left = oldx; el.style.top = oldy; //restore
+		el.style.left = oldx; el.style.top = oldy;
 		return ofs1;
 	}
 	/**
@@ -954,7 +953,7 @@ export class JQZK {
 			};
 		}
 
-		if (dim instanceof Element) //DOM element
+		if (dim instanceof Element)
 			dim = zk(dim).dimension(true);
 		var x = dim.left, y = dim.top,
 			wd = this.dimension(), hgh = wd.height, //only width and height
@@ -1073,10 +1072,8 @@ export class JQZK {
 		if (opts && opts.dodgeRef) {
 			var dl = dim.left, dt = dim.top,
 				dr = dl + dim.width, db = dt + dim.height;
-			// overlap test
 			if (x + wdh > dl && x < dr && y + hgh > dt && y < db) {
 				if (opts.overflow) {
-					// overflow allowed: try to dodge to the right
 					x = dr;
 				} else {
 					var scX = jq.innerX(),
@@ -1155,7 +1152,6 @@ export class JQZK {
 		if (e) {
 			const target = e[zk.Widget._TARGET] as T;
 			if (target) {
-				// reset all query targets, if any
 				let len = this.jq.length;
 				while (--len) {
 					delete this.jq[len][zk.Widget._TARGET];
@@ -1407,7 +1403,7 @@ export class JQZK {
 			_txtSizDiv.style.display = '';
 			result = _cache[key] = [_txtSizDiv.offsetWidth, _txtSizDiv.offsetHeight];
 			_txtSizDiv.style.display = 'none';
-			_txtSizDiv.innerHTML = ''; //reset
+			_txtSizDiv.innerHTML = '';
 		}
 		return result;
 	}
@@ -2208,7 +2204,7 @@ Object.assign(jq, {
 
 				// `mode` must be `'open'` so that its children can be access externally via `_sbwDiv.shadowRoot`
 				const shadow = _sbwDiv.attachShadow({mode: 'open'});
-				// Append `div` before `style`
+				// Append `div` before `style`: the width below is measured from firstChild
 				shadow.appendChild(document.createElement('div'));
 				const style = document.createElement('style');
 				style.textContent =
@@ -2611,7 +2607,7 @@ Object.assign(jq, {
 		for (var id in sync) {
 			sync[id].doResizeScroll_();
 		}
-		this._syncScroll = {}; // reset
+		this._syncScroll = {};
 	},
 	/**
 	 * To unregister one object for the `doSyncScroll` invocation.
@@ -2824,9 +2820,9 @@ export function delayFunction(uuid: string, func: () => void, opts?: Partial<{ t
 		if (!opts)
 			opts = {};
 		var timeout = opts.timeout,
-			urgent = opts.urgent, //indicate the func should be executed as soon as possible
+			urgent = opts.urgent,
 			idQue = zk.delayQue[uuid];
-		if (!idQue || !idQue.length) { //execute directly
+		if (!idQue || !idQue.length) {
 			zk.delayQue[uuid] = idQue = [func];
 			setTimeout(function () {
 				var pendFunc = idQue.shift();
@@ -2835,7 +2831,7 @@ export function delayFunction(uuid: string, func: () => void, opts?: Partial<{ t
 					pendFunc = idQue.shift();
 				}
 			}, Number(timeout) >= 0 ? timeout : 50);
-		} else { //put func to queue
+		} else {
 			if (urgent)
 				idQue.splice(0, 0, func);
 			else

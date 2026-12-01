@@ -96,7 +96,6 @@ export class Layout extends zul.Widget {
 	syncSize(): void {
 		this._shallSize = false;
 		if (this.desktop) {
-			// only fire when child has h/vflex
 			for (var w = this.firstChild; w; w = w.nextSibling) {
 				if (w._nvflex || w._nhflex) {
 					zUtl.fireSized(this);
@@ -317,16 +316,16 @@ export class Layout extends zul.Widget {
 			xc = this.firstChild,
 			scrWdh;
 
-		if (!zk.mounting) { // ignore for the loading time
+		if (!zk.mounting) {
 			this._resetBoxSize(vert);
 		}
 
 		// Bug 3185686, B50-ZK-452
-		if (zkp.hasVScroll()) //with vertical scrollbar
+		if (zkp.hasVScroll())
 			wdh -= (scrWdh = jq.scrollbarWidth());
 
 		// B50-3312936.zul
-		if (zkp.hasHScroll()) //with horizontal scrollbar
+		if (zkp.hasHScroll())
 			hgh -= scrWdh || jq.scrollbarWidth();
 
 		for (; xc; xc = xc.nextSibling) {
@@ -349,7 +348,6 @@ export class Layout extends zul.Widget {
 					c = cwgt.$n()!,
 					cp = c.parentNode as HTMLElement,
 					zkxc = zk(cp);
-				//vertical size
 				if (xc && xc._nvflex) {
 					if (cwgt !== child)
 						cwgt._flexFixed = true; //tell other vflex siblings I have done it.
@@ -374,7 +372,6 @@ export class Layout extends zul.Widget {
 					hgh -= zkxc.offsetHeightDoubleValue() + zkxc.marginHeight();
 				}
 
-				//horizontal size
 				if (cwgt && cwgt._nhflex) {
 					if (cwgt !== child)
 						cwgt._flexFixed = true; //tell other hflex siblings I have done it.
@@ -405,7 +402,7 @@ export class Layout extends zul.Widget {
 		var lastsz = hgh > 0 ? hgh : 0;
 		while (vflexs.length > 1) {
 			var cwgt = vflexs.shift()!,
-				vsz = (vert ? (cwgt._nvflex! * hgh / vflexsz) : hgh) | 0, //cast to integer
+				vsz = (vert ? (cwgt._nvflex! * hgh / vflexsz) : hgh) | 0,
 				isz = vsz,
 				chdex = cwgt.$n('chdex')!,
 				minus = zk(chdex).padBorderHeight();
@@ -418,7 +415,6 @@ export class Layout extends zul.Widget {
 			chdex.style.height = jq.px0(vsz);
 			if (vert) lastsz -= vsz;
 		}
-		//last one with vflex
 		if (vflexs.length) {
 			var cwgt = vflexs.shift()!,
 				isz = lastsz,
@@ -437,7 +433,7 @@ export class Layout extends zul.Widget {
 		lastsz = wdh > 0 ? wdh : 0;
 		while (hflexs.length > 1) {
 			var cwgt = hflexs.shift()!, //{n: node, f: hflex}
-				hsz = (vert ? wdh : (cwgt._nhflex! * wdh / hflexsz)) | 0, //cast to integer
+				hsz = (vert ? wdh : (cwgt._nhflex! * wdh / hflexsz)) | 0,
 				chdex = cwgt.$n('chdex')!,
 				minus = zk(chdex).padBorderWidth();
 
@@ -450,7 +446,6 @@ export class Layout extends zul.Widget {
 
 			if (!vert) lastsz -= hsz;
 		}
-		//last one with hflex
 		if (hflexs.length) {
 			var cwgt = hflexs.shift()!,
 				chdex = cwgt.$n('chdex')!,
@@ -464,7 +459,6 @@ export class Layout extends zul.Widget {
 			chdex.style.width = jq.px0(lastsz);
 		}
 
-		//notify all of children with xflex is done.
 		child.parent!.afterChildrenFlex_(child);
 		child._flexFixed = false;
 

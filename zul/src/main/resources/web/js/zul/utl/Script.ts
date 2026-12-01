@@ -141,7 +141,7 @@ export class Script extends zk.Widget {
 			});
 		}
 		if (this._src && !this._srcrun) {
-			this._srcrun = true; //run only once
+			this._srcrun = true;
 			var e = document.createElement('script');
 			e.id = this.uuid;
 			e.type = 'text/javascript';
@@ -160,7 +160,6 @@ export class Script extends zk.Widget {
 			else
 				document.body.appendChild(e);
 		}
-		//update node
 		this._node = jq(this.uuid, zk)[0];
 		this._nodeSolved = true;
 	}

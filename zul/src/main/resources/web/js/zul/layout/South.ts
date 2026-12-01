@@ -28,7 +28,7 @@ export class South extends zul.layout.LayoutRegion {
 	 * The width can't be specified in this component because its width is
 	 * determined by other region components ({@link West} or {@link East}).
 	 */
-	override setWidth(width: string): this { // readonly
+	override setWidth(width: string): this {
 		return this;
 	}
 

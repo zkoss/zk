@@ -196,7 +196,7 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 			else
 				this._cst = constraint;
 			if (this._cst)
-				this._reVald = true; //revalidate required
+				this._reVald = true;
 			if (this._pop) {
 				this._pop.setConstraint(this._constraint);
 				this._pop.rerender();
@@ -732,7 +732,7 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 		var keyCode = evt.keyCode,
 			bOpen = this._pop.isOpen();
-		if (!evt.shiftKey && keyCode == 9 && evt.domTarget == this.$n('real') && bOpen) { // Tab focus to popup
+		if (!evt.shiftKey && keyCode == 9 && evt.domTarget == this.$n('real') && bOpen) {
 			this._pop.focus();
 			evt.stop();
 			return;
@@ -1002,7 +1002,6 @@ export class CalendarPop extends zul.db.Calendar {
 				if (db.desktop) jq(db.$n_()).addClass(db.getInplaceCSS());
 			}, db._inplaceTimeout);
 		}
-		// firefox and safari only
 		try {
 			if ((zk.ff || zk.safari) && zk.currentFocus) {
 				var n = zk.currentFocus.getInputNode ?
@@ -1029,7 +1028,6 @@ export class CalendarPop extends zul.db.Calendar {
 			db.updateChange_();
 		else if (zul.db.DateboxCtrl.isPreservedFocus(this))
 			zk(db.getInputNode()).focus();
-		//remove extra CSS class
 		var openClass = db.$s('open');
 		jq(db.$n_()).removeClass(openClass);
 		jq(pp).removeClass(openClass);
@@ -1046,7 +1044,7 @@ export class CalendarPop extends zul.db.Calendar {
 			return;
 		if (db._inplace) db._inplaceIgnore = true;
 		db.setFloating_(true, { node: pp });
-		zWatch.fire('onFloatUp', db); //notify all
+		zWatch.fire('onFloatUp', db);
 		var topZIndex = this.setTopmost();
 		this._setView(db._selectLevel);
 		var /*safe*/ zcls = db.getZclass();
@@ -1054,7 +1052,7 @@ export class CalendarPop extends zul.db.Calendar {
 		pp.className = dbn.className + ' ' + pp.className;
 		jq(pp).removeClass(zcls);
 
-		pp.style.width = 'auto'; //reset
+		pp.style.width = 'auto';
 		pp.style.display = 'block';
 		pp.style.zIndex = (topZIndex > 0 ? topZIndex : 1) as unknown as string;
 		this.setDomVisible_(pp, true, { visibility: true });
@@ -1265,7 +1263,6 @@ export class CalendarPop extends zul.db.Calendar {
 					this._setView('month');
 					break;
 				case 'decade':
-					//Decade mode Set Year Also
 					this._setTime(val);
 					this._setView('year');
 					break;

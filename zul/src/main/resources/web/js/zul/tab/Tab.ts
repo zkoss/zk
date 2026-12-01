@@ -283,13 +283,13 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	}
 
 	//bug #3014664
-	override setVflex(vflex: boolean | string | undefined): this { //vflex ignored for Tab
+	override setVflex(vflex: boolean | string | undefined): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
 	//bug #3014664
-	override setHflex(hflex: boolean | string | undefined): this { //hflex ignored for Tab
+	override setHflex(hflex: boolean | string | undefined): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}

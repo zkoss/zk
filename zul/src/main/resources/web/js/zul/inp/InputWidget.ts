@@ -94,7 +94,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	_maxlength = 0;
 	/** @internal */
 	_cols = 0;
-	//_tabindex: 0,
 	/** @internal */
 	_type = 'text';
 	/** @internal */
@@ -690,7 +689,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		else
 			this._cst = constraint as zul.inp.SimpleConstraint | undefined;
 		if (this._cst)
-			this._reVald = true; //revalidate required
+			this._reVald = true;
 		return this;
 	}
 
@@ -863,7 +862,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 		}
 		if (revalidate)
-			this._reVald = true; //revalidate required
+			this._reVald = true;
 	}
 
 	/**
@@ -1052,7 +1051,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		var inp = this.getInputNode()!,
 			value = inp.value;
 		if (!this._reVald && value == this._defRawVal /* ZK-658 */)
-			return false; //not changed
+			return false;
 
 		var wasErr = this._errmsg,
 			vi = this._validate(value);
@@ -1185,7 +1184,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		//in IE, current focus changes after onInput event
 		setTimeout(function () {
 			if (wgt && !zk.chrome && !wgt._lastKeyDown && zk.currentFocus != wgt)
-				wgt.doBlur_(evt); //fire onBlur again
+				wgt.doBlur_(evt);
 		}, 10);
 		// ZK-4938: fire an onChanging event when users enter a predictive text
 		this._updateValue();

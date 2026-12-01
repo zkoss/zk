@@ -280,7 +280,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 				return p;
 
 			if (!(p instanceof zul.menu.Menupopup || p instanceof zul.menu.Menu))
-				break; // not found
+				break;
 		}
 		return undefined;
 	}
@@ -344,11 +344,9 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	/** @internal */
 	override doKeyDown_(evt: zk.Event): void {
 
-		// only support for the topmost menu
 		if (this.isTopmost()) {
 			var keyCode = evt.keyCode;
 
-			// switch the navigation key when in vertical view
 			if (this.isVertical_()) {
 				switch (keyCode) {
 				case 38: //UP
@@ -374,7 +372,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 					jq(this.$n_()).removeClass(this.$s('hover')).removeClass(this.$s('selected'));
 					pp.close();
 				}
-				(this.$class as typeof Menu)._addActive(this, 'focus'); // keep the focus
+				(this.$class as typeof Menu)._addActive(this, 'focus');
 				evt.stop();
 				break;
 			case 40: //DOWN
@@ -416,7 +414,6 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			var menubar = this.getMenubar(),
 				$menu = this.$class as typeof Menu;
 
-			// clear the previous active target, if any.
 			if (menubar && menubar._lastTarget)
 				$menu._rmActive(menubar._lastTarget);
 			if (!this._ignoreActive)
@@ -492,7 +489,6 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			if (this.menupopup) {
 				if (this.isTopmost())
 					this.getMenubar()!._lastTarget = this;
-				// toggle the open/close status of menupopup/contenthandler
 				_doClick(this, evt);
 			} else {
 				this._showContentHandler();
@@ -511,7 +507,6 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 
 	/** @internal */
 	_togglePopup(byKeyboard?: boolean): void {
-		// show the content handler
 		if (!this.menupopup && this._contentHandler) {
 			this._showContentHandler();
 		} else {
@@ -522,7 +517,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			} else if (this.isTopmost())
 				this.menupopup!.close({sendOnOpen: true});
 			else
-				zk(this.menupopup!.$n('a')).focus(); // force to get a focus
+				zk(this.menupopup!.$n('a')).focus();
 		}
 	}
 
@@ -540,7 +535,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		if (this.menupopup)
 			this.menupopup._shallClose = false;
 		if (!topmost) {
-			zWatch.fire('onFloatUp', this); //notify all
+			zWatch.fire('onFloatUp', this);
 			if (this.menupopup && !this.menupopup.isOpen()) this.menupopup.open();
 			// FIXME: Only Menupopup defines `removeActive_`, but shouldn't the parent be a Menubar?
 			(this.parent as unknown as zul.menu.Menupopup).removeActive_();
@@ -549,7 +544,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			// i.e., if `topmost` holds, but menubar is tested for nullity in the beginning of this
 			// function, i.e., `if (menubar) { menubar._noFloatUp = false; }`. Is this intended?
 			if (this.menupopup && menubar!._autodrop) {
-				zWatch.fire('onFloatUp', this); //notify all
+				zWatch.fire('onFloatUp', this);
 				if (!this.menupopup.isOpen()) this.menupopup.open();
 			} else {
 				var target = menubar!._lastTarget;
@@ -568,7 +563,7 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	/** @internal */
 	_doMouseLeave(evt: zk.Widget): void { //not zk.Widget.doMouseOut_
 		var menubar = this.getMenubar();
-		this._updateHoverImage(); // remove hover image if any
+		this._updateHoverImage();
 		if (this._disabled) return;
 		var topmost = this.isTopmost(),
 			menupopup = this.menupopup;

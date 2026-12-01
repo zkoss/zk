@@ -161,14 +161,12 @@ export class Listheader extends zul.mesh.SortWidget {
 				return v;
 			});
 
-			// clear all items
 			for (var item = body.firstItem; item; item = body.nextItem(item))
 				body.removeChild(item);
 
 			for (var previous: Data | undefined, row: Data, index = this.getChildIndex(), i = 0, k = d.length; i < k; i++) {
 				row = d[i];
 				if (!previous || fn(previous.wgt, row.wgt, isNumber) != 0) {
-					//new group
 					let group!: zkex.sel.Listgroup,
 						cell = row.wgt.parent!.getChildAt<zul.sel.Listcell>(index);
 					if (cell) {

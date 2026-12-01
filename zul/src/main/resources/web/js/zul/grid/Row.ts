@@ -368,7 +368,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
-		//sync frozen
 		var grid = this.getGrid(),
 			frozen = grid?.frozen,
 			tbody = grid?.rows?.$n();

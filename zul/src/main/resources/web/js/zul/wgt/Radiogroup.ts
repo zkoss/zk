@@ -22,7 +22,7 @@ function _concatItem0(cmp: zk.Widget): zul.wgt.Radio[] {
 	for (var wgt = cmp.firstChild; wgt; wgt = wgt.nextSibling) {
 		if (wgt instanceof zul.wgt.Radio)
 			sum.push(wgt);
-		else if (!(wgt instanceof zul.wgt.Radiogroup)) //skip nested radiogroup
+		else if (!(wgt instanceof zul.wgt.Radiogroup))
 			sum = sum.concat(_concatItem0(wgt));
 	}
 	return sum;

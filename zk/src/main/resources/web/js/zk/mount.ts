@@ -106,9 +106,9 @@ var Widget = zk.Widget,
 	_wgt_$ = Widget.$, //the original zk.Widget.$
 	_crInfBL0: InfoBeforeLoad[] = [], _crInfBL1: [zk.Desktop, zk.Widget, boolean | undefined, ExtraInfo?][] = [], //create info for BL
 	_crInfAU0: InfoBeforeLoad[] = [], //create info for AU
-	_aftMounts: (() => void)[] = [], //afterMount
-	_aftResizes: (() => void)[] = [], //afterResize
-	_mntctx: Partial<MountContext> = {}, //the context
+	_aftMounts: (() => void)[] = [],
+	_aftResizes: (() => void)[] = [],
+	_mntctx: Partial<MountContext> = {},
 	_paci: Pcai | undefined = {s: 0, e: -1, f0: [], f1: []}, //for handling page's AU responses
 	_t0 = Date.now();
 
@@ -132,7 +132,7 @@ jq(function () {
 	_paci.i = window.setInterval(function () {
 		var stateless;
 		if (_paci != undefined && ((zk.booted && !zk.mounting) || (stateless = _stateless())))
-			if (stateless || _paci.s == _paci.e) { //done
+			if (stateless || _paci.s == _paci.e) {
 				clearInterval(_paci.i);
 				var fs = _paci.f0.concat(_paci.f1);
 				_paci = undefined;
@@ -176,12 +176,12 @@ export function afterMount(fn?: () => void, delay?: number): boolean { //part of
 				zk.afterMount(fn);
 			}); //B3278524
 		else if (zk.mounting)
-			_aftMounts.push(fn); //normal
+			_aftMounts.push(fn);
 		else if (zk.loading)
 			zk.afterLoad(fn);
 		else if (delay !== undefined && delay < 0) {
 			fn();
-			return true; //called
+			return true;
 		} else
 			setTimeout(fn, delay);
 	}
@@ -218,7 +218,6 @@ function _curdt(): zk.Desktop {
 	return _mntctx.curdt ?? (_mntctx.curdt = zk.Desktop.$());
 }
 
-//Load all required packages
 function mountpkg(infs: InfoBeforeLoad[]): void {
 	var types: Record<string, zk.Desktop> = {};
 	for (var j = infs.length; j--;) {
@@ -255,13 +254,13 @@ function getTypes(types: Record<string, zk.Desktop>, dt: zk.Desktop, wi: WidgetI
 function mtBL(): void {
 	for (; ;) {
 		if (zk.loading) {
-			zk.afterLoad(mtBL); //later
+			zk.afterLoad(mtBL);
 			return;
 		}
 
 		var inf = _crInfBL0.shift();
 		if (!inf)
-			break; //done
+			break;
 
 		_crInfBL1.push([inf[0], create(inf[3] || inf[0], inf[1] as never, true), inf[2], inf[4]]);
 		//inf[0]: desktop used as default parent if no owner
@@ -306,7 +305,7 @@ function mtBL0(): void {
 			wgt.replaceHTML('#' + wgt.uuid, inf[0]);
 		}
 
-		doAuCmds(inf[3] as AuCmds); //aucmds
+		doAuCmds(inf[3] as AuCmds);
 	}
 
 	mtBL1();
@@ -345,7 +344,7 @@ function mtAU(): void {
 		var inf = _crInfAU0.shift(), filter, wgt;
 		zk._crWgtUuids.shift(); //sync to _crInfAU0
 		if (!inf)
-			break; //done
+			break;
 
 			if (filter = inf[4]![1]) {//inf[4] is extra if AU
 				_wgt_$ = Widget.$; // update the latest one, if somewhere else override it already.
@@ -379,7 +378,7 @@ function doAfterMount(fnext: CallableFunction): boolean {
 		fn();
 		if (zk.loading) {
 			zk.afterLoad(fnext); //fn might load packages
-			return true; //wait
+			return true;
 		}
 	}
 	return false;
@@ -392,8 +391,6 @@ function doAuCmds(cmds?: AuCmds): void {
 				zAu.process(cmds[j], cmds[j + 1]);
 		}, 'f0');
 }
-
-/* create the widget tree. */
 
 function create(parent: zk.Widget | undefined, wi: WidgetInfo, ignoreDom?: boolean): zk.Widget {
 	let nm;
@@ -502,7 +499,7 @@ function breathe(fn: CallableFunction): boolean {
 	if (dt > 2500) { //huge page (the shorter the longer to load; but no loading icon)
 		_t0 = t;
 		dt >>= 6;
-		setTimeout(fn, dt < 10 ? dt : 10); //breathe
+		setTimeout(fn, dt < 10 ? dt : 10);
 		//IE optimize the display if delay is too short
 		return true;
 	}
@@ -699,7 +696,7 @@ jq(function () {
 		}
 
 		// eslint-disable-next-line @typescript-eslint/dot-notation
-		_reszInf['time'] = undefined; //handled
+		_reszInf['time'] = undefined;
 		// eslint-disable-next-line @typescript-eslint/dot-notation
 		_reszInf['lastTime'] = now + 1000;
 		//ignore following for a while if processing (in slow machine)
@@ -710,11 +707,11 @@ jq(function () {
 		_reszInf['inResize'] = true;
 		try {
 			const dt = zk.Desktop._dt!;
-			zWatch.fire('_beforeSizeForRead', dt); //notify all
-			zWatch.fire('beforeSize', dt); //notify all
-			zWatch.fire('onFitSize', dt, {reverse: true}); //notify all
-			zWatch.fire('onSize', dt); //notify all
-			zWatch.fire('afterSize', dt); //notify all
+			zWatch.fire('_beforeSizeForRead', dt);
+			zWatch.fire('beforeSize', dt);
+			zWatch.fire('onFitSize', dt, {reverse: true});
+			zWatch.fire('onSize', dt);
+			zWatch.fire('afterSize', dt);
 			// eslint-disable-next-line @typescript-eslint/dot-notation
 			_reszInf['lastTime'] = Date.now() + 8;
 		} finally {
@@ -734,13 +731,13 @@ jq(function () {
 						if (_afterKD(w, wevt))
 							return;
 				} else if (_afterKD(wgt, wevt))
-					return; //handled
+					return;
 	}
 
 	/** @internal */
 	function _afterKD(wgt: zk.Widget | zul.Widget, wevt: zk.Event): boolean {
 		if (!zk.isLoaded('zul') || !(wgt instanceof zul.Widget))
-			return false; //handled
+			return false;
 		wevt.target = wgt; //mimic as keydown directly sent to wgt
 		return wgt.afterKeyDown_(wevt, true);
 	}
@@ -810,7 +807,7 @@ jq(function () {
 		.on('zmouseup', function (evt: JQuery.MouseUpEvent) {
 			var e = zk.Draggable.ignoreMouseUp(), wgt;
 			if (e === true)
-				return; //ignore
+				return;
 
 			if (e != null) {
 				_docMouseDown(e as zk.Event, undefined, true); //simulate mousedown
@@ -913,7 +910,7 @@ jq(function () {
 
 		var delay = zk.android ? 250 : 50;
 		// eslint-disable-next-line @typescript-eslint/dot-notation
-		_reszInf['time'] = now + delay - 1; //handle it later
+		_reszInf['time'] = now + delay - 1;
 		setTimeout(_docResize, delay);
 
 		if (zk.mobile && zAu._cInfoReg) {
@@ -946,7 +943,7 @@ jq(function () {
 	});
 
 	jq(window).scroll(function () {
-		zWatch.fire('onScroll', zk.Desktop._dt!); //notify all
+		zWatch.fire('onScroll', zk.Desktop._dt!);
 	});
 	// beforeunload misses a removed iframe (ZK-6149) and, on iOS, a navigation (ZK-2697)
 	window.addEventListener('pagehide', function () {
@@ -1016,6 +1013,6 @@ jq(function () {
 	});
 	//clean up the runonce script. otherwise, it might be run again if
 	//the script element is moved
-}); //jq()
+});
 
 zk.copy(window, mount_global);

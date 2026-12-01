@@ -72,7 +72,6 @@ export class Include extends zul.Widget {
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var styleHTML = super.domStyle_(no);
 		if (!this.previousSibling && !this.nextSibling) {
-		//if it is only child, the default is 100%
 			if ((!no || !no.width) && !this.getWidth())
 				styleHTML += 'width:100%;';
 			if ((!no || !no.height) && !this.getHeight())

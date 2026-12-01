@@ -26,7 +26,6 @@ function _onSizeLater(wgt: Frozen): void {
 
 		//B70-ZK-2553: one may specify frozen without any real column
 		if (totalcols <= 0) {
-			//no need to do the following computation since there is no any column
 			return;
 		}
 
@@ -452,7 +451,7 @@ export class Frozen extends zul.Widget {
 			let leftWidth = 0,
 				rightWidth = 0;
 
-			if (!cells || cellsSize <= 0) { //no need to do the following computation since there is no any column
+			if (!cells || cellsSize <= 0) {
 				return;
 			}
 
@@ -473,7 +472,6 @@ export class Frozen extends zul.Widget {
 
 			scroll.style.width = jq.px0(width);
 
-			//check body
 			let meshTotalScrollWidth = width,
 				bufferWidth = 0;
 			if (ebody)
@@ -492,7 +490,6 @@ export class Frozen extends zul.Widget {
 			// legacy
 			var head = evt.domTarget,
 				num = Math.ceil(head.scrollLeft / 50);
-			// ignore scrollLeft is 0
 			if (!head.scrollLeft || this._lastScale == num)
 				return;
 			evt.data = head.scrollLeft;
@@ -554,7 +551,6 @@ export class Frozen extends zul.Widget {
 				hasVScroll = zk(mesh.ebody).hasVScroll(),
 				scrollbarWidth = hasVScroll ? jq.scrollbarWidth() : 0;
 			if (mesh.head) {
-				// set fixed size
 				var totalCols = mesh.head.nChildren,
 					// B70-ZK-2071: Use mesh.head to get columns.
 					hdcells = mesh.head.$n_().cells,
@@ -592,7 +588,7 @@ export class Frozen extends zul.Widget {
 
 					//ZK-2776, once a column is hidden, there is an additional style
 					if (!hdWgt.isVisible())
-						continue; //skip column which is hide
+						continue;
 
 					if (cnt-- <= 0) { //show
 						var wd = isVisible ?
@@ -642,7 +638,6 @@ export class Frozen extends zul.Widget {
 						faker.style.width = cellWidth;
 					// ZK-2071: display causes wrong in colspan case
 					hdcells[i].style.width = cellWidth;
-					// foot
 					if (ftcells) {
 						// ZK-2071: display causes wrong in colspan case
 						if (ftcells.length > i)
@@ -702,7 +697,6 @@ export class Frozen extends zul.Widget {
 		this._syncStart(meshScrollLeft!);
 		this._scrolled = true;
 		mesh._restoreFocus();
-		//scrollPos sync
 		this._currentLeft = meshScrollLeft;
 		this.fire('onScrollPos', {
 			left: meshScrollLeft
@@ -757,7 +751,7 @@ export class Frozen extends zul.Widget {
 		const tableRows = [mesh.eheadrows, mesh.ebodyrows, mesh.efootrows];
 		for (let i = 0; i < tableRows.length; i++) {
 			const tableRow = tableRows[i];
-			if (!tableRow) //skip when no row data
+			if (!tableRow)
 				continue;
 			this._adjustFrozenCols(
 				tableRow.childNodes,
@@ -898,7 +892,7 @@ export class Frozen extends zul.Widget {
 	_adjustFrozenCols(rowNodes: NodeListOf<ChildNode>, frozenColNum: number, adjustFrozenFunction: (cellNode: HTMLElement, cssLeft: number) => void, isHeadInit?: boolean): void {
 		if (!rowNodes) return;
 		if (isHeadInit)
-			this._firstNotFrozenCols = []; //reset
+			this._firstNotFrozenCols = [];
 		const spanLookup = {},
 			rowsLength = rowNodes.length;
 		for (let rowIndex = 0; rowIndex < rowsLength; rowIndex++) {
@@ -953,7 +947,7 @@ export class Frozen extends zul.Widget {
 			};
 
 		for (let i = 0; i < tableRows.length; i++) {
-			if (!tableRows[i]) //skip when no row data
+			if (!tableRows[i])
 				continue;
 			this._adjustFrozenCols(tableRows[i].childNodes, frozenColNum, adjustFrozenFunction);
 		}
@@ -970,7 +964,7 @@ export class Frozen extends zul.Widget {
 		const n = group.$n()!,
 			cells = n.cells,
 			cellsLength = cells.length;
-		if (cellsLength == 0) //no cell, no need to count
+		if (cellsLength == 0)
 			return;
 		let span = 0;
 		for (let col = colgroup.firstChild; col; col = col.nextSibling)
@@ -982,7 +976,7 @@ export class Frozen extends zul.Widget {
 				cellColSpan = cell.colSpan;
 			span -= cellColSpan;
 			frozenColumns -= cellColSpan;
-			if (!lastFrozenCell && frozenColumns <= 0) //try to find the last frozen cell
+			if (!lastFrozenCell && frozenColumns <= 0)
 				lastFrozenCell = cell;
 		}
 		if (span > 0) {
@@ -994,7 +988,7 @@ export class Frozen extends zul.Widget {
 					span -= frozenColumns;
 				}
 				const emptyCell = document.createElement('td');
-				emptyCell.className = lastFrozenCell.className; //copy css class for style
+				emptyCell.className = lastFrozenCell.className;
 				n.appendChild(emptyCell);
 				span -= 1;
 			}

@@ -92,13 +92,13 @@ export class SimpleConstraint extends zk.Object {
 		l_out:
 		for (var j = 0, k = 0, len = cst.length; k >= 0; j = k + 1) {
 			for (;; ++j) {
-				if (j >= len) return; //done
+				if (j >= len) return;
 
 				var cc = cst.charAt(j);
 				if (cc == '/') {
 					var hasEndingSlash = false;
-					for (k = ++j; ; ++k) { //look for ending /
-						if (k >= len) { //no ending /
+					for (k = ++j; ; ++k) {
+						if (k >= len) {
 							k = -1;
 							break;
 						}
@@ -106,9 +106,9 @@ export class SimpleConstraint extends zk.Object {
 						cc = cst.charAt(k);
 						if (cc == '/') {
 							hasEndingSlash = true;
-							break; //ending / found
+							break;
 						}
-						if (cc == '\\') ++k; //skip one
+						if (cc == '\\') ++k;
 					}
 
 					if (hasEndingSlash) {
@@ -119,7 +119,7 @@ export class SimpleConstraint extends zk.Object {
 							if (regexFlags.includes('d') || regexFlags.includes('y'))
 								zk.error('unsupported regex flags in constraint: ' + cst);
 							if (!regexFlags.includes('g'))
-								regexFlags += 'g'; // always use global match
+								regexFlags += 'g';
 						}
 					}
 
@@ -134,8 +134,8 @@ export class SimpleConstraint extends zk.Object {
 				}
 				if (cc == ':') {
 					var leftBraceIdx = 0, rightBraceIdx = len;
-					for (k = ++j; ; ++k) { //look for ending
-						if (k >= len) { //no ending
+					for (k = ++j; ; ++k) {
+						if (k >= len) {
 							k = -1;
 							break;
 						}
@@ -144,12 +144,12 @@ export class SimpleConstraint extends zk.Object {
 						if (cc == '{') { // ZK-2641: in order to support comma, enclose with curly braces
 							leftBraceIdx = k + 1;
 							for (++k; ; ++k) {
-								if (cst.charAt(k) == '}') { //find enclosing '}'
+								if (cst.charAt(k) == '}') {
 									rightBraceIdx = k;
 									break;
 								}
 							}
-						} else if (cc == ',') break; //msg ending found
+						} else if (cc == ',') break;
 					}
 					this._errmsg[this._cstArr[this._cstArr.length - 1]] = leftBraceIdx ?
 							cst.substring(leftBraceIdx, rightBraceIdx).trim() : k >= 0 ?

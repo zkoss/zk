@@ -228,7 +228,6 @@ export class Borderlayout extends zul.Widget {
 		this._isOnSize = isOnSize;
 		if (!zk(this.$n()).isRealVisible()) return; //ZK-2686: incorrect borderlayout resizing to 0px in tabbox
 
-		//make sure all regions size is resolved
 		var rs: ['north', 'south', 'west', 'east'] = ['north', 'south', 'west', 'east'], k = rs.length;
 		for (var region: zul.layout.LayoutRegion | undefined, j = 0; j < k; ++j) {
 			region = this[rs[j]] as zul.layout.LayoutRegion | undefined;
@@ -276,7 +275,7 @@ export class Borderlayout extends zul.Widget {
 			center.h -= mars.height;
 			this._resizeWgt(this.center, center); //might recursive back
 		}
-		this._isOnSize = false; // reset
+		this._isOnSize = false;
 	}
 
 	/** @internal */
@@ -366,7 +365,6 @@ export class Borderlayout extends zul.Widget {
 			return true;
 		}
 
-		// store fot next time to check
 		el._lastSize = { width: w, height: h };
 		return false;
 	}

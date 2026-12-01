@@ -326,12 +326,12 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		if (!pp) return;
 
 		this.setFloating_(true, {node: pp});
-		zWatch.fire('onFloatUp', this); //notify all
+		zWatch.fire('onFloatUp', this);
 		var topZIndex = this.setTopmost(),
 			/*safe*/ sclass = this.getSclass();
 		pp.className = this.$s('popup') + (sclass ? ' ' + sclass : ''); // ZK-4234: updated sclass on combobox doesn't update popup
 
-		pp.style.zIndex = (topZIndex > 0 ? topZIndex : 1) as unknown as string; //on-top of everything
+		pp.style.zIndex = (topZIndex > 0 ? topZIndex : 1) as unknown as string;
 		pp.style.position = 'absolute'; //just in case
 		pp.style.display = 'block';
 
@@ -467,7 +467,7 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 			inpDim = zk(inp).dimension(true),
 			ppBottom = ppDim.top + ppDim.height,
 			ppRight = ppDim.left + ppDim.width,
-			ppRelativeBottom = ppBottom - $pp.scrollOffset()[1], //minus scroll offset
+			ppRelativeBottom = ppBottom - $pp.scrollOffset()[1],
 			inpBottom = inpDim.top + inpDim.height,
 			inpRight = inpDim.left + inpDim.width;
 
@@ -585,7 +585,6 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		if (opts && opts.sendOnOpen)
 			this.fire('onOpen', {open: false, value: this.getInputNode()!.value}, {rtags: {onOpen: 1}});
 
-		//remove extra CSS class
 		var openClass = this.$s('open');
 		jq(this.$n()).removeClass(openClass);
 		jq(pp).removeClass(openClass);

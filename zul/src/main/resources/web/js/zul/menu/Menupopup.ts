@@ -36,7 +36,7 @@ function _prevChild(popup: zul.menu.Menupopup, child: zk.Widget | undefined): zk
 	//return the last
 	popup._curIndex = -1;
 	for (var w = popup.firstChild; w; w = w.nextSibling)
-		if ($menubar._isActiveItem(w)) { //return the first one
+		if ($menubar._isActiveItem(w)) {
 			child = w;
 			popup._curIndex++;
 		}
@@ -52,9 +52,8 @@ function _nextChild(popup: zul.menu.Menupopup, child: zk.Widget | undefined): zk
 				return child;
 			}
 
-	//return the first
 	for (var w = popup.firstChild; w; w = w.nextSibling)
-		if ($menubar._isActiveItem(w)) { //return the first one
+		if ($menubar._isActiveItem(w)) {
 			popup._curIndex = 0;
 			return w;
 		}
@@ -82,7 +81,7 @@ function _activateNextMenu(menu: zul.menu.Menu): void {
 		}
 	}
 	(menu.$class as typeof zul.menu.Menu)._addActive(menu, 'focus');
-	zWatch.fire('onFloatUp', menu); //notify all
+	zWatch.fire('onFloatUp', menu);
 }
 
 /**
@@ -149,7 +148,6 @@ export class Menupopup extends zul.wgt.Popup {
 			// once expected position exceed the border, reverse open direction.
 			if (mp) {
 				if (mp._reverseDirection) {
-					// calculateToLeft
 					var expectedLeft = mol - nwd,
 						leftBorderExceeded = expectedLeft < 0,
 						expectedLeft = leftBorderExceeded ? mol + mwd : expectedLeft,
@@ -193,7 +191,7 @@ export class Menupopup extends zul.wgt.Popup {
 			zul.menu._nOpen = (zul.menu._nOpen || 0) - 1;
 
 		super.close(opts);
-		jq(this.$n_()).hide(); // force to hide the element
+		jq(this.$n_()).hide();
 		this._hideShadow();
 		var menu: zul.menu.Menu | undefined;
 		if ((menu = _getMenu(this)) && menu.isTopmost())
@@ -222,7 +220,6 @@ export class Menupopup extends zul.wgt.Popup {
 			//open will fire onShow which invoke this.zsync()
 
 		this._syncPos(); //ZK-1248: re-sync position if sub-menu is overlapped on parent menu
-		// focus on the first menuitem
 		if (opts && opts.focusFirst) {
 			this.doKeyDown_(new zk.Event(this, 'onKeyDown', {keyCode: 40, key: 'ArrowDown'}));
 		}
@@ -414,7 +411,7 @@ export class Menupopup extends zul.wgt.Popup {
 			if (w && w instanceof zul.menu.Menuitem) {
 				//{} for emulate as onClick, escape the checking data == null at serverside
 				w.doClick_(new zk.Event(w, 'onClick', {}, {}, evt.domEvent)); // ZK-5895: domEvent is required
-				zWatch.fire('onFloatUp', w); //notify all
+				zWatch.fire('onFloatUp', w);
 				this.close({sendOnOpen: true});
 			} else if (w && w instanceof zul.menu.Menu) {
 				w._togglePopup(true);
@@ -533,7 +530,6 @@ export class Menupopup extends zul.wgt.Popup {
 			if (menubar._autodrop)
 				menubar._closeOnOut();
 		}
-		// Don't remove if current active is menu (with a menupopup)
 		if (!(this._currentChild() instanceof zul.menu.Menu))
 			this.removeActive_();
 	}
@@ -567,7 +563,6 @@ export class Menupopup extends zul.wgt.Popup {
 		return this;
 	}
 
-	// internal use only.
 	/** @internal */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');

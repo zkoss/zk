@@ -580,7 +580,6 @@ export class Panel extends zul.Widget {
 					s.top = '0';
 					s.left = '0';
 
-					// resync
 					w = s.width;
 					h = s.height;
 				} else {
@@ -852,7 +851,7 @@ export class Panel extends zul.Widget {
 			case 'fbar':
 				this.fbar = toolbar;
 				break;
-			default: return false; // not match
+			default: return false;
 		}
 		return this.appendChild(toolbar);
 	}
@@ -860,7 +859,7 @@ export class Panel extends zul.Widget {
 	//event handler//
 	onClose(): void {
 		if (!this.inServer || !this.isListen('onClose', {asapOnly: true})) //let server handle if in server
-			this.parent!.removeChild(this); //default: remove
+			this.parent!.removeChild(this);
 	}
 
 	onMove(evt: zk.Event & zul.wnd.Dimension): void {
@@ -1010,10 +1009,9 @@ export class Panel extends zul.Widget {
 		}
 	}
 
-	//whether rounded border is required
 	/** @internal */
 	_rounded(): boolean {
-		return this._border.startsWith('rounded'); //rounded
+		return this._border.startsWith('rounded');
 	}
 
 	//backward compatible with 5.0.6
@@ -1021,7 +1019,6 @@ export class Panel extends zul.Widget {
 		return this._rounded();
 	}
 
-	//whether inner border is required
 	/** @internal */
 	_bordered(): boolean {
 		const v = this._border;

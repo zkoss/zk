@@ -113,7 +113,6 @@ function _setterName(name: string): {name: string; func: SetterFunc} {
 	return setter as never;
 }
 
-//Check if el is a prolog
 function _isProlog(el: Node | null): boolean { // eslint-disable-line zk/noNull
 	return !!el && el.nodeType == 3 //textnode
 		&& !el.nodeValue?.trim().length;
@@ -151,7 +150,7 @@ function _domEvtProxy0(wgt: Widget, f: CallableFunction, keyword?: unknown): JQu
 	return function (evt, ...rest) {
 		var devt = evt, //make a copy since we will change evt (and arguments) in the following line
 			zkevt = jq.Event.zk(devt, wgt);
-		arguments[0] = zkevt; // change arguments[0]
+		arguments[0] = zkevt;
 
 		switch (devt.type) {
 			case 'focus':
@@ -159,10 +158,10 @@ function _domEvtProxy0(wgt: Widget, f: CallableFunction, keyword?: unknown): JQu
 				if (wgt.canActivate()) {
 					zk.currentFocus = wgt;
 					//add triggerByFocus option for notification
-					zWatch.fire('onFloatUp', wgt, {triggerByFocus: true}); //notify all
+					zWatch.fire('onFloatUp', wgt, {triggerByFocus: true});
 					break;
 				}
-				return; //ignore it
+				return;
 			case 'blur':
 				//due to mimicMouseDown_ called, zk.currentFocus already corrected,
 				//so we clear it only if caused by other case
@@ -308,7 +307,6 @@ function _dragCtl(wgt: zk.Widget, invoke?: boolean): boolean {
 	return !!(wgt && (p = wgt.parent) && p.dragControl && (!invoke || p.dragControl(wgt)));
 }
 
-//backup current focus
 type CurrentFocusInfo = {focus: zk.Widget; range?: zk.Offset} | undefined;
 function _bkFocus(wgt: zk.Widget): CurrentFocusInfo {
 	var cf = zk.currentFocus;
@@ -322,7 +320,6 @@ function _bkRange(wgt: zk.Widget): zk.Offset | undefined {
 	const input = wgt.getInputNode && wgt.getInputNode();
 	return input ? zk(input).getSelectionRange() : undefined;
 }
-//restore focus
 function _rsFocus(cfi?: CurrentFocusInfo): void {
 	var cf: undefined | zk.Widget | HTMLInputElement;
 	if (cfi && (cf = cfi.focus) && cf.desktop && !zk.currentFocus) {
@@ -491,7 +488,7 @@ function DD_dragging(drag: zk.Draggable & {control: zk.Widget}, pt: zk.Offset, e
 	var dropw = zk.DnD.getDrop(drag, pt, evt),
 		found = dropw && dropw == drag._lastDrop;
 	if (!found) {
-		DD_cleanLastDrop(drag); //clean _lastDrop
+		DD_cleanLastDrop(drag);
 		if (dropw) {
 			drag._lastDrop = dropw;
 			dropw.dropEffect_(true);
@@ -556,7 +553,6 @@ function _getFirstNodeDown(wgt: zk.Widget): HTMLElement | undefined {
 	}
 	return undefined;
 }
-//Returns if the specified widget's visibility depends the self widget.
 function _floatVisibleDependent(self: zk.Widget, wgt: zk.Widget): boolean {
 	for (let w: zk.Widget | undefined = wgt; w; w = w.parent) {
 		if (w == self) return true;
@@ -584,7 +580,6 @@ function _fullScreenZIndex(zi: number): number {
 	return zi;
 }
 
-//Returns the topmost z-index for this widget
 function _topZIndex(wgt: zk.Widget): number {
 	var zi = 1800; // we have to start from 1800 depended on all the css files.
 
@@ -642,9 +637,9 @@ function _rerender0(): void {
 
 		for (var j = _rdque.length; j--;) {
 			if (zUtl.isAncestor(wgt, _rdque[j])) {
-				_rdque.splice(j, 1); //skip _rdque[j]
+				_rdque.splice(j, 1);
 			} else if (zUtl.isAncestor(_rdque[j], wgt)) {
-				continue l_out; //skip wgt
+				continue l_out;
 			}
 		}
 
@@ -673,9 +668,9 @@ function _rerenderNow(wgt: zk.Widget, skipper?: Skipper | undefined): void {
 
 		for (var j = rdque.length; j--;) {
 			if (zUtl.isAncestor(w, rdque[j]))
-				rdque.splice(j, 1); //skip rdque[j]
+				rdque.splice(j, 1);
 			else if (zUtl.isAncestor(rdque[j], w))
-				continue l_out2; //skip wgt
+				continue l_out2;
 		}
 
 		w.rerender(-1);
@@ -1177,7 +1172,7 @@ new zul.wnd.Window({
 	setZclass(zclass: string): this {
 		if (this._zclass != zclass) {
 			this._zclass = zclass;
-			this._subzcls = {}; // reset
+			this._subzcls = {};
 			this.rerender();
 		}
 		return this;
@@ -1414,7 +1409,7 @@ new zul.wnd.Window({
 			this.setHflex_(hflex);
 
 			var p: zk.Widget | undefined;
-			if (this.desktop/*if already bind*/
+			if (this.desktop
 				&& (p = this.parent) && !p.isBinding()/*ZK-307*/)
 				zUtl.fireSized(p, -1); //no beforeSize
 		}
@@ -1585,7 +1580,7 @@ new zul.wnd.Window({
 
 			if (!this._nhflex) {
 				if (!this._cssflex)
-					this.setFlexSize_({width: 'auto'}); //clear the width
+					this.setFlexSize_({width: 'auto'});
 				delete this._hflexsz;
 				this._hflex = undefined;
 				if (!this._nvflex)
@@ -1787,7 +1782,7 @@ new zul.wnd.Window({
 	set(name: string, value: string & {$u?: string}, extra?: unknown): zk.Widget {
 		var cc: string | undefined, ref: string & {$u?} | zk.Widget | undefined = value;
 		if ((cc = ref && ref.$u as string | undefined) //ref.$u is UUID
-			&& !(ref = Widget.$(cc))) { //not created yet
+			&& !(ref = Widget.$(cc))) {
 			var self = this;
 			zk.afterMount(function () {
 				var v = Widget.$(cc);
@@ -2236,7 +2231,7 @@ new zul.wnd.Window({
 	 * @see zAu#createWidgets
 	 */
 	replaceCavedChildren_(subId: string, wgts: zk.Widget[], tagBeg?: string, tagEnd?: string): void {
-		_noChildCallback = true; //no callback
+		_noChildCallback = true;
 		try {
 			//1. remove (but don't update DOM)
 			var cave = this.$n(subId), fc: zk.Widget | zk.Desktop | undefined, oldwgts: zk.Widget[] = [];
@@ -2358,7 +2353,7 @@ new zul.wnd.Window({
 			let p: HTMLElement | undefined, n: HTMLElement | undefined;
 			if (wp && wp._visible && (n = wgt.$n()) && (p = zk(n).vparentNode(true)))
 				while (p && p != n) {
-					if (p.style && p.style.display == 'none') //hidden by parent
+					if (p.style && p.style.display == 'none')
 						return _markCache(cache as never, visited, false);
 					p = zk(p).vparentNode(true);
 				}
@@ -4596,7 +4591,7 @@ new zul.wnd.Window({
 				for (var j = 0; j < len; j++) {
 					var inf = lsnsCopy[j], o = inf[0] as zk.Widget;
 					(inf[1] as CallableFunction || o[evtnm]).bind(o)(evt);
-					if (evt.stopped) return evt; //no more processing
+					if (evt.stopped) return evt;
 				}
 			}
 
@@ -4901,7 +4896,7 @@ new zul.wnd.Window({
 		var bklsns = this._bklsns,
 			oldfn = bklsns[listener],
 			inf = {};
-		if (oldfn) { //unlisten first
+		if (oldfn) {
 			delete bklsns[listener];
 			inf[listener] = oldfn;
 			this.unlisten(inf);
@@ -4945,7 +4940,7 @@ new zul.wnd.Window({
 			//use eval, since complete func decl
 		} else {
 			var oldnm = '$' + override;
-			this[override] = this[oldnm] as never; //restore
+			this[override] = this[oldnm] as never;
 			delete this[oldnm];
 		}
 		return this;
@@ -5703,10 +5698,10 @@ this.domListen_(fn, 'onBlur', 'doBlur_');
 			}
 		}
 		if (wgt) // F70-ZK-2007: Add the button number information.
-			zWatch.fire('onFloatUp', wgt, {triggerByClick: which}); //notify all
+			zWatch.fire('onFloatUp', wgt, {triggerByClick: which});
 		else
 			for (var dtid in zk.Desktop.all)
-				zWatch.fire('onFloatUp', zk.Desktop.all[dtid]); //notify all
+				zWatch.fire('onFloatUp', zk.Desktop.all[dtid]);
 	}
 
 	/**
@@ -5780,7 +5775,6 @@ this.domListen_(fn, 'onBlur', 'doBlur_');
 				const ele = els[i];
 				ele.n[zk.Widget._TARGET] = ele.w;
 
-				// clear up
 				delete ele.n[zk.Widget._CURRENT_TARGET];
 				tmp.unshift(ele.n);
 			}
@@ -6276,7 +6270,7 @@ export var _wgtutl = class { //internal utilities
 				var n = ns[j] as HTMLElement, $n = zk(n), visi;
 				if ((!(visi = $n.isVisible(true)) && !_hidden.includes(n))
 					|| (!i && !n.getAttribute('z_autohide') && !n.getAttribute('z.autohide'))) //check z_autohide (5.0) and z.autohide (3.6) if iframe
-					continue; //ignore
+					continue;
 
 				var tc = _topnode(n),
 					hide = function (f: HTMLElement): boolean {
@@ -6430,7 +6424,7 @@ export class Native extends Widget {
 				var j = 0, len = s.length, cond, cc: string;
 				for (cond = {whitespace: 1}; j < len; ++j) {
 					if ((cc = s.charAt(j)) == '<')
-						break; //found
+						break;
 					if (!zUtl.isChar(cc, cond as never)) {
 						j = len; //not recognized => don't handle
 						break;
@@ -6967,7 +6961,6 @@ export var NoDOM = class NoDOM {
 
 			var oldwgt = this.getOldWidget_(n);
 			if (oldwgt) {
-				//remove end and children
 				for (var child = oldwgt.firstChild; child; child = child.nextSibling)
 					oldwgt.removeChildHTML_(child, false);
 				//unbind (w/o removal)

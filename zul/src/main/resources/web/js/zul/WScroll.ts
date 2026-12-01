@@ -25,7 +25,7 @@ function snap(dg: zk.Draggable, pointer: zk.Offset): zk.Offset {
 			move = pointer[1] = dg._end;
 		}
 
-		if (dg._lastPos) { // optimized
+		if (dg._lastPos) {
 			if (Math.abs(dg._lastPos - move) < 3)
 				return pointer;
 		}
@@ -40,7 +40,7 @@ function snap(dg: zk.Draggable, pointer: zk.Offset): zk.Offset {
 			move = pointer[0] = dg._end;
 		}
 
-		if (dg._lastPos) { // optimized
+		if (dg._lastPos) {
 			if (Math.abs(dg._lastPos - move) < 3)
 				return pointer;
 		}
@@ -103,7 +103,7 @@ function starteffect(dg: zk.Draggable): void {
 					dg._timer = setTimeout(function () {running(orient);}, 100);
 					return;
 				}
-			} else t = 10; // reset
+			} else t = 10;
 
 			lastP = norient;
 
@@ -275,7 +275,6 @@ export class WScroll extends zk.Object {
 	 * will start at 2.
 	 * @defaultValue `0`
 	 */
-	//opts: null,
 	opts: WScrollOptions;
 	/** @internal */
 	_gap = 0;
@@ -359,7 +358,7 @@ export class WScroll extends zk.Object {
 					height = Math.max(edragHeight * rate, 5);
 				this.epos.style.height = height + 'px';
 				this._scale = rate;
-				this.eend.style.display = 'none'; // no end point
+				this.eend.style.display = 'none';
 				if (vsize < 10)
 					this.edrag.style.display = 'none';
 			}
@@ -395,7 +394,7 @@ export class WScroll extends zk.Object {
 					width = Math.max(edragWidth * rate, 5);
 				this.epos.style.width = width + 'px';
 				this._scale = rate;
-				this.eend.style.display = 'none'; // no end point
+				this.eend.style.display = 'none';
 				if (vsize < 10)
 					this.edrag.style.display = 'none';
 			}
@@ -492,7 +491,7 @@ export class WScroll extends zk.Object {
 			key = cls.substring(index + 1),
 			$drag = jq(this.edrag);
 		if (!$drag.hasClass(cls + '-over') && !zk.mobile) //no mouse over for mobile
-			return;// disable
+			return;
 
 		$drag.addClass(cls + '-clk');
 
@@ -652,13 +651,13 @@ export class WScroll extends zk.Object {
 				opts.startStep -= Math.max(Math.round(wgt._cols! / 5), 1);
 				if (opts.startStep < 0)
 					opts.startStep = 0;
-			} else { // down
+			} else {
 				opts.startStep += Math.max(Math.round(wgt._cols! / 5), 1);
 				if (opts.startStep > endStep)
 					opts.startStep = endStep;
 			}
 			if (steps == opts.startStep)
-				return;// nothing changed
+				return;
 
 			var moving = opts.startPosition + (opts.startStep * scale),
 				end = zk(this.eend).isVisible() ? this.eend.offsetTop - (this.edrag.offsetHeight - this._gap)
@@ -688,13 +687,13 @@ export class WScroll extends zk.Object {
 				opts.startStep -= Math.max(Math.round(wgt._cols! / 5), 1);
 				if (opts.startStep < 0)
 					opts.startStep = 0;
-			} else { // down
+			} else {
 				opts.startStep += Math.max(Math.round(wgt._cols! / 5), 1);
 				if (opts.startStep > endStep)
 					opts.startStep = endStep;
 			}
 			if (steps == opts.startStep)
-				return;// nothing changed
+				return;
 
 			var moving = opts.startPosition + (opts.startStep * scale),
 				end = zk(this.eend).isVisible() ? this.eend.offsetLeft - (this.edrag.offsetWidth - this._gap)
@@ -721,7 +720,6 @@ export class WScroll extends zk.Object {
 		this.epos = this.edrag.nextSibling as HTMLElement;
 		this.eend = this.node.lastChild as HTMLElement;
 
-		// sync the gap between edrag and epos
 		var s = this.epos.style,
 			old = s.display;
 		s.display = 'block';

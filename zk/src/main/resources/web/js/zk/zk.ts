@@ -161,10 +161,8 @@ function newClass<T>(superclass: { $oid?: number }): T {
 		// for example in B50-ZK-441.zul
 		if (!hasDescendant) {
 
-			// If $init() has invoked, don't need to call it again.
 			if (!_this['__$inited']) {
 				this.$init.call(_this, ...(args as []));
-				// call afterCreated_() for ES6 class here
 				this.afterCreated_.call(_this, ...(args as []));
 			}
 
@@ -1395,7 +1393,7 @@ _zk.ajaxURI = function (uri: string | undefined, opts?: Partial<AjaxURIOptions>)
 	var abs = uri.startsWith('/');
 	if (au && !abs) {
 		abs = true;
-		if (uri && !uri.startsWith('?')) // ignore url starts with '?....'
+		if (uri && !uri.startsWith('?'))
 			uri = '/' + uri; //non-au supports relative path
 	}
 
@@ -1565,7 +1563,6 @@ _zk.$intercepts = function (targetClass: typeof zk.Object, interceptor: Record<s
 	var targetpt = targetClass.prototype;
 	for (var nm in interceptor) {
 		if (targetpt[nm]) {
-			//init interceptor function
 			if (!targetpt['$getInterceptorContext$']) {
 				targetpt['_$$interceptorContext'] = [];
 				targetpt['$getInterceptorContext$'] = function (this: zk.Widget & {_$$interceptorContext: []}) {
@@ -1640,9 +1637,8 @@ _zk.ff = _zk.gecko = browser.mozilla
 _zk.linux = agent.includes('linux');
 _zk.webkit = browser.webkit;
 _zk.chrome = browser.chrome;
-_zk.safari = browser.webkit && !_zk.chrome; // safari only
+_zk.safari = browser.webkit && !_zk.chrome;
 
-// support W$'s Edge
 _zk.edge_legacy = _zk.webkit && _zk.chrome && ((iosver = agent.indexOf('edge')) >= 0 && _ver(agent.substring(iosver + 5)));
 _zk.edge = _zk.webkit && _zk.chrome && ((iosver = agent.indexOf('edg/')) >= 0 && agent.substring(iosver + 4));
 
@@ -1962,19 +1958,18 @@ export abstract class ZKObject {
 		if (typeof nm != 'string') { //zk.Class assumed
 			let method: Function, // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
 				old = supers[args as string], //args is method's name
-				p: object; //args is method's name
+				p: object;
 			if (!(p = nm.prototype._$super as never || Object.getPrototypeOf(nm.prototype)) || !(method = p[args as string] as never)) //nm is zk.Class
-				throw args + ' not in superclass'; //args is the method name
+				throw args + ' not in superclass';
 
 			supers[args as string] = p;
 			try {
 				return method.apply(this, argx) as unknown;
 			} finally {
-				supers[args as string] = old; //restore
+				supers[args as string] = old;
 			}
 		}
 
-		//locate method
 		var old = supers[nm],
 			m: undefined | Function, // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
 			p: object & { _$super?: object },
@@ -2005,7 +2000,7 @@ export abstract class ZKObject {
 		try {
 			return m.apply(this, args) as unknown;
 		} finally {
-			supers[nm] = old; //restore
+			supers[nm] = old;
 		}
 	}
 

@@ -402,7 +402,6 @@ function _invoke(name: string, infs: (zk.Widget | [zk.Widget, CallableFunction])
 			after.call(o, ...(args as []));
 	}
 }
-//Returns if c is visible
 function _visible(name: string, c: zk.Widget): boolean {
 	return !!(c.isWatchable_ && c.isWatchable_(name)); //in future, c might not be a widget
 }
@@ -425,9 +424,9 @@ function _visiChildSubset(name: string, xinfs: WatchInfo[], p: zk.Object & {bind
 			if (diff) //neither ancestor, nor this (nor sibling)
 				break;
 
-			if (!pvisible && cache) { //not cached yet
+			if (!pvisible && cache) {
 				if (!(pvisible = _visible(name, p as never))) //check p first (since _visibleChild checks only o)
-					break; //p is NOT visible
+					break;
 				cache[p.uuid] = true; //cache result to speed up _visiChild
 			}
 
@@ -487,7 +486,6 @@ export function _zsyncFns(name: string, org: zk.Object): void {
 }
 zk._zsyncFns = _zsyncFns;
 
-//invoke fns in the reverse order
 function _reversefns(fns: undefined | [CallableFunction, zk.Widget][], args: unknown[]): void {
 	if (fns)
 		//we group methods together if their parents are the same

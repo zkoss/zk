@@ -113,7 +113,6 @@ export class Swipe extends zk.Object {
 			coords: [data.pageX, data.pageY]
 		};
 
-		// prevent scrolling when displacement is larger than scrollThreshold
 		var dispX = Math.abs(start.coords[0] - stop.coords[0]),
 			dispY = Math.abs(start.coords[1] - stop.coords[1]),
 			scrollThreshold = this.opts!.scrollThreshold;

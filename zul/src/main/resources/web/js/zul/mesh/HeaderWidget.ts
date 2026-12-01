@@ -134,7 +134,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 
-		//sync frozen
 		var box: zul.mesh.MeshWidget | undefined,
 			node: HTMLTableCellElement | undefined;
 		if ((box = this.getMeshWidget()) && box.efrozen
@@ -213,7 +212,7 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '';
-		if (this._hflexWidth) { //handle hflex
+		if (this._hflexWidth) {
 			style = `width: ${this._hflexWidth}px;`;
 
 			if (no) no.width = true;
@@ -342,7 +341,7 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 				faker = owner[('e' + fs[i]) as MethodName]; // internal element
 				if (faker && !this.$n(fs[i])) {
 					faker[faker.childNodes.length > index ? 'insertBefore' : 'appendChild'](this._createFaker(n, fs[i]), faker.childNodes[index]);
-					this._subnodes[fs[i]] = undefined; // clear inner cache
+					this._subnodes[fs[i]] = undefined;
 				}
 			}
 		}
@@ -519,7 +518,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	//@Override to get width/height of MeshWidget
 	/** @internal */
 	override getParentSize_(): { height: number; width: number } {
-		//to be overridden
 		var mw = this.getMeshWidget()!,
 			p = mw.$n(),
 			zkp = p ? zk(p) : undefined;
@@ -650,7 +648,7 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 			} else {
 				wds[i] = isFixedWidth ? stylew : jq.px0(w.$n_().offsetWidth);
 				if (w.isVisible()) w._width = wds[i];
-				else if (!w._width && !w._hflex) //invisible and no width
+				else if (!w._width && !w._hflex)
 					w._width = '-1';
 			}
 			if (!isFixedWidth) {
@@ -696,7 +694,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		if (ftcols) //ZK-2769: Listfooter is not aligned with listhead on changing width
 			ftcols[cidx].style.width = wd;
 
-		// resync
 		while (shallResyncColumns.length) {
 			const ci = shallResyncColumns.shift()!;
 			hdcols[ci].style.width = bdcols[ci].style.width = wds[ci];
@@ -708,8 +705,8 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		if (mesh.efoottbl)
 			mesh.efoottbl.width = '';
 
-		delete mesh._span; //no span!
-		delete mesh._sizedByContent; //no sizedByContent!
+		delete mesh._span;
+		delete mesh._sizedByContent;
 		for (var w = mesh.head!.firstChild; w; w = w.nextSibling)
 			w.setHflex_(); //has side effect of setting w.$n().style.width of w._width
 

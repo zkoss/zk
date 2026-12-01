@@ -18,7 +18,6 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
  */
 //zk.$package('zul.box');
 
-// Returns if the spacing is 0.
 function _spacing0(spacing?: string): boolean {
 	return !!spacing && spacing.startsWith('0') && !zk.parseInt(spacing);
 }
@@ -417,7 +416,7 @@ export class Box extends zul.Widget {
 		jq(child.uuid + '-chdex', zk).remove();
 		jq(child.uuid + '-chdex2', zk).remove();
 		var sib: zk.Widget | undefined;
-		if (this.lastChild == child && (sib = child.previousSibling)) //child is last
+		if (this.lastChild == child && (sib = child.previousSibling))
 			jq(sib.uuid + '-chdex2', zk).remove();
 	}
 
@@ -482,7 +481,7 @@ export class Box extends zul.Widget {
 			k = -1,
 			szes = this._sizes;
 
-		if (!zk.mounting) {// ignore for the loading time
+		if (!zk.mounting) {
 			if (vert) {
 				for (var kid = this.firstChild; kid; kid = kid.nextSibling) {
 					if (szes && !(kid instanceof zul.box.Splitter) && !(kid instanceof zul.wgt.Cell))
@@ -617,16 +616,16 @@ export class Box extends zul.Widget {
 			szes = this._sizes,
 			scrWdh;
 
-		if (!zk.mounting) { // ignore for the loading time
+		if (!zk.mounting) {
 			this._resetBoxSize(vert);
 		}
 
 		// Bug 3185686, B50-ZK-452
-		if (zkp.hasVScroll()) //with vertical scrollbar
+		if (zkp.hasVScroll())
 			wdh -= (scrWdh = jq.scrollbarWidth());
 
 		// B50-3312936.zul
-		if (zkp.hasHScroll()) //with horizontal scrollbar
+		if (zkp.hasHScroll())
 			hgh -= scrWdh || jq.scrollbarWidth();
 
 		for (; xc; xc = xc.nextSibling) {
@@ -636,7 +635,7 @@ export class Box extends zul.Widget {
 
 			// B70-ZK-2390
 			for (; c; c = c.nextSibling)
-				if (c.nodeType == 1) break; //until a element node
+				if (c.nodeType == 1) break;
 
 			var zkc = zk(c),
 				fixedSize = false;
@@ -664,7 +663,6 @@ export class Box extends zul.Widget {
 
 				if (clearWidth)
 					n.style.width = jq.px0(boxFlexSize);
-				//vertical size
 				if (cwgt && cwgt._nvflex) {
 					if (cwgt !== child)
 						cwgt._flexFixed = true; //tell other vflex siblings I have done it.
@@ -677,7 +675,6 @@ export class Box extends zul.Widget {
 					}
 				} else if (vert) hgh -= chgh;
 
-				//horizontal size
 				if (cwgt && cwgt._nhflex) {
 					if (cwgt !== child)
 						cwgt._flexFixed = true; //tell other hflex siblings I have done it.
@@ -697,7 +694,7 @@ export class Box extends zul.Widget {
 		var lastsz = hgh > 0 ? hgh : 0;
 		for (var j = vflexs.length - 1; j > 0; --j) {
 			let cwgt = vflexs.shift()!,
-				vsz = (cwgt._nvflex! * hgh / vflexsz) | 0, //cast to integer
+				vsz = (cwgt._nvflex! * hgh / vflexsz) | 0,
 				//B50-3014664.zul offtop = cwgt.$n().offsetTop,
 				isz = vsz,
 				chdex = cwgt.$n('chdex')!,
@@ -715,7 +712,6 @@ export class Box extends zul.Widget {
 
 			if (vert) lastsz -= vsz;
 		}
-		//last one with vflex
 		if (vflexs.length) {
 			let cwgt = vflexs.shift()!,
 				// B50-3014664.zul offtop = cwgt.$n().offsetTop,
@@ -739,7 +735,7 @@ export class Box extends zul.Widget {
 		lastsz = wdh > 0 ? wdh : 0;
 		for (var j = hflexs.length - 1; j > 0; --j) {
 			let cwgt = hflexs.shift()!, //{n: node, f: hflex}
-				hsz = (cwgt._nhflex! * wdh / hflexsz) | 0, //cast to integer
+				hsz = (cwgt._nhflex! * wdh / hflexsz) | 0,
 				chdex = cwgt.$n('chdex')!,
 				$chdex = zk(chdex),
 				minus = $chdex.padBorderWidth();
@@ -754,7 +750,6 @@ export class Box extends zul.Widget {
 			}
 			if (!vert) lastsz -= hsz;
 		}
-		//last one with hflex
 		if (hflexs.length) {
 			let cwgt = hflexs.shift()!,
 				chdex = cwgt.$n('chdex')!,
@@ -771,7 +766,6 @@ export class Box extends zul.Widget {
 			}
 		}
 
-		//notify all of children with xflex is done.
 		child.parent!.afterChildrenFlex_(child);
 		child._flexFixed = false;
 
@@ -945,10 +939,10 @@ export class Box extends zul.Widget {
 
 	//watch//
 	override onSize(): void {
-		if (!this._splitterKid) return; //only when there are splitter kids
+		if (!this._splitterKid) return;
 		// eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
 		var vert = this.isVertical(), real = this.$n('real') as HTMLTableElement;
-		real.style.height = real.style.width = '100%'; //there are splitter kids
+		real.style.height = real.style.width = '100%';
 
 		//Note: we have to assign width/height first
 		//Otherwise, the first time dragging the splitter won't be moved
@@ -969,7 +963,7 @@ export class Box extends zul.Widget {
 						if ((d as HTMLTableRowElement).cells.length) {
 							var c = (d as HTMLTableRowElement).cells[0];
 							c.style.height = zk(c).revisedHeight(i ? diff : total) + 'px';
-							d.style.height = ''; //just-in-case
+							d.style.height = '';
 						} else {
 							d.style.height = zk(d).revisedHeight(i ? diff : total) + 'px';
 						}

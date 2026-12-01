@@ -33,7 +33,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	_adbs?: boolean;
 	/** @internal */
 	_autodisable?: string;
-	//_tabindex: 0,
 
 	/**
 	 * @returns whether it is disabled.
@@ -57,10 +56,10 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		// Autodisable should not re-enable when setDisabled(true) is called during onClick
 		if (opts?.adbs)
 			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;	// Start autodisabling
+			this._adbs = true;
 		else if (!opts || opts.adbs === undefined)
 			// called somewhere else (including server-side)
-			this._adbs = false;	// Stop autodisabling
+			this._adbs = false;
 		if (!value) {
 			if (this._adbs) {
 				// autodisable is still active, allow enabling
@@ -288,7 +287,7 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 			evt.stop({propagation: true}); // ZK-5785: mailto link doesn't work
 		}
 		if (this._disabled)
-			evt.stop(); // Prevent browser default
+			evt.stop();
 		else {
 			this.fireX(evt);
 			zul.wgt.ADBS.autodisable(this);

@@ -108,10 +108,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		// Autodisable should not re-enable when setDisabled(true) is called during onClick
 		if (opts?.adbs)
 			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;	// Start autodisabling
+			this._adbs = true;
 		else if (!opts || opts.adbs === undefined)
 			// called somewhere else (including server-side)
-			this._adbs = false;	// Stop autodisabling
+			this._adbs = false;
 		if (!value) {
 			if (this._adbs)
 				// autodisable is still active, enable allowed
@@ -470,15 +470,14 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 						// if close the popup before choosing a file, the file chooser can't be triggered.
 						if (!p.isOpen() || this._uplder || p._keepOpen /*Bug #2911385 && !this._popup*/)
 							break;
-						this._updateHoverImage(); // remove hover image
+						this._updateHoverImage();
 						ref = p._fakeParent;
 						p.close({ sendOnOpen: true });
 					} else if (!(p instanceof zul.menu.Menu)) //either menubar or non-menu*
 						break;
 					else
-						p._updateHoverImage(); // remove parent Menu hover image
+						p._updateHoverImage();
 				}
-				// regain the focus on the root menu
 				if (!this.isRealVisible()) {
 					var rootMenu = this._getRootMenu();
 					if (rootMenu) rootMenu.focus();
@@ -539,7 +538,7 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	_doMouseEnter(evt: MouseEvent): void {
 		var isTopmost = this.isTopmost();
 		if (zul.menu._nOpen || isTopmost)
-			zWatch.fire('onFloatUp', this); //notify all
+			zWatch.fire('onFloatUp', this);
 		if (!isTopmost && !this._disabled) {
 			if (this.parent instanceof zul.menu.Menupopup)
 				this.parent.removeAllChildrenActive_();
@@ -571,7 +570,6 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return this._eimg;
 	}
 
-	// internal use only.
 	/** @internal */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');

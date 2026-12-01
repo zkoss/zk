@@ -26,25 +26,22 @@ function _parseTextToArray(txt: string, fmt: string): string[] | undefined {
 		'E', 'u', 'a', 'H', 'k', 'K', 'h', 'm', 's',
 		'S', 'z', 'Z', 'X'
 		]),
-	//Remove duplicates
 	allSeparators = new Set<string>();
 
 	let i: number = 0;
 	while (i < fmt.length) {
-		// Handle separators that are wrapped in quotes
 		if (fmt[i] === '\'') {
-			i++; // skip opening quote
+			i++;
 			let literal = '';
 			while (i < fmt.length && fmt[i] !== '\'') {
 				literal += fmt[i];
 				i++;
 			}
-			i++; // skip closing quote
+			i++;
 			if (literal) {
 				allSeparators.add(literal);
 			}
 		} else {
-			// Handle single-word separators
 			const char = fmt[i];
 			if (!formatTokens.has(char)) {
 				 allSeparators.add(char);
@@ -106,7 +103,6 @@ function _isLetter(char: string | undefined): boolean {
 	return !!char && /[a-zA-Z\u00C0-\u017F]/.test(char);
 }
 
-// Interface definition used by _buildTrie() and _parseTextToArray()
 interface TrieNode {
 	children?: Record<string, TrieNode>;
 	isEnd?: boolean;
@@ -160,18 +156,15 @@ function dayInYear(d: DateImpl): string {
 	var ref = Dates.newInstance([d.getFullYear(), 0, 1], d.getTimeZone());
 	return _digitFixed(1 + _dayInYear(d, ref));
 }
-//Day in month (starting at 1).
 function dayInMonth(d: DateImpl): number {
 	return d.getDate();
 }
-//Week in month (starting at 1).
 function weekInMonth(d: DateImpl, firstDayOfWeek: number): string {
 	var ref = Dates.newInstance([d.getFullYear(), d.getMonth(), 1], d.getTimeZone()),
 		day = ref.getDay(),
 		shift = (firstDayOfWeek > day ? day + 7 : day) - firstDayOfWeek;
 	return _digitFixed(1 + Math.floor((_dayInYear(d, ref) + shift) / 7));
 }
-//Day of week in month.
 function dayOfWeekInMonth(d: DateImpl): string {
 	var ref = Dates.newInstance([d.getFullYear(), d.getMonth(), 1], d.getTimeZone());
 	return _digitFixed(1 + Math.floor(_dayInYear(d, ref) / 7));
@@ -333,7 +326,7 @@ var DateFmt = {
 					if (fmt.charAt(k) != cc)
 						break;
 
-				var nosep, nv: number; //no separator
+				var nosep, nv: number;
 				if (k < fl) {
 					var c2 = fmt.charAt(k);
 					nosep = 'yuMdEmsShHkKaAG'.includes(c2);
@@ -384,7 +377,6 @@ var DateFmt = {
 							isNumber0 = !isNaN(token as unknown as number) || len <= 2; // could be MM with nosep token
 						if (!mon) break;
 						if (!isNumber0 && token) {
-							// MMM or MMMM
 							var symbols: string[];
 							if (len == 3)
 								symbols = localizedSymbols.SMON!;
@@ -426,7 +418,7 @@ var DateFmt = {
 							m = nv - 1;
 						} else {
 							for (var l = 0; ; ++l) {
-								if (l == 12) return; //failed
+								if (l == 12) return;
 								if (len == 3) {
 									if (localizedSymbols.SMON![l] == token) {
 										m = l;
@@ -441,7 +433,7 @@ var DateFmt = {
 							}
 						}
 						if (m > 11 /*|| m < 0 accept 0 since it is a common-yet-acceptable error*/) //restrict since user might input year for month
-							return;//failed
+							return;
 						break;
 					case 'E':
 						if (nosep)
@@ -465,7 +457,7 @@ var DateFmt = {
 						d = nv;
 						dFound = true;
 						if (d < 0 || d > 31) //restrict since user might input year for day (ok to allow 0 and 31 for easy entry)
-							return; //failed
+							return;
 						break;
 					case 'H':
 					case 'h':
@@ -513,7 +505,7 @@ var DateFmt = {
 							break;
 						if (nosep)
 							token = _parseToken(token, ts, --i, len);
-						if (!token) return; //failed
+						if (!token) return;
 						var tokenUpperCase = token.toUpperCase(),
 							apmText = localizedSymbols.APM![0].toUpperCase();
 						if (tokenUpperCase.startsWith(apmText)) {
@@ -527,7 +519,7 @@ var DateFmt = {
 						break;
 					case 'G':
 						if (nosep && eras) {
-							if (!eraName) return; // no era match
+							if (!eraName) return;
 							token = _parseToken(token, ts, --i, eraName.length);
 						}
 						if (eraName && token != eraName && eraName.length > token.length) { // there is space in eraName
@@ -555,13 +547,13 @@ var DateFmt = {
 		if (nonLenient || strictDate)
 			if (dt.getFullYear() != y || dt.getMonth() != m || dt.getDate() != d
 				|| dt.getHours() != hr || dt.getMinutes() != min || dt.getSeconds() != sec) //ignore msec (safer though not accurate)
-				return; //failed
+				return;
 		if (nonLenient) {
 			txt = ts.reduce((txt, t) => txt.replace(t, ''), txt.trim());
 			for (var k = txt.length; k--;) {
 				var cc = txt.charAt(k);
 				if ((cc > '9' || cc < '0') && !fmt.includes(cc))
-					return; //failed
+					return;
 			}
 		}
 		return +dt == +refval ? refval : dt as DateImpl;

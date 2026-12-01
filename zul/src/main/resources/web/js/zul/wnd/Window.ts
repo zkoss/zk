@@ -45,7 +45,7 @@ function _startmove(dg: zk.Draggable): void {
 	//ZK-1309: Add a flag to identify is dragging or not in onFloatUp()
 	//ZK-1662: refix ZK-1309
 	//dg.control._isDragging = true;
-	zWatch.fire('onFloatUp', dg.control!); //notify all
+	zWatch.fire('onFloatUp', dg.control!);
 }
 function _ghostmove(dg: zk.Draggable, ofs: zk.Offset, evt: zk.Event): HTMLElement {
 	var wnd = dg.control as zul.wnd.Window,
@@ -295,7 +295,7 @@ function _updDomPos(wgt: zul.wnd.Window, force?: boolean, posParent?: boolean, m
 			st.top = jq.px(t - opts.bottom);
 	}
 
-	if (minTop && !pos) { //adjust y (to upper location)
+	if (minTop && !pos) {
 		var top = zk.parseInt(n.style.top), y = jq.innerY();
 		if (y) {
 			var y1 = top - y;
@@ -718,7 +718,6 @@ export class Window extends zul.ContainerWidget {
 					s.top = '0';
 					s.left = '0';
 
-					// resync
 					w = s.width;
 					h = s.height;
 				} else {
@@ -1062,13 +1061,13 @@ export class Window extends zul.ContainerWidget {
 	//event handler//
 	onClose(): void {
 		if (!this.inServer) //let server handle if in server
-			this.parent!.removeChild(this); //default: remove
+			this.parent!.removeChild(this);
 	}
 
 	onMove(evt: zk.Event & zul.wnd.Dimension): void {
 		this._left = evt.left;
 		this._top = evt.top;
-		if (this._visible) //notify children onMove
+		if (this._visible)
 			zWatch.fireDown('onMove', this);
 	}
 
@@ -1582,8 +1581,6 @@ export class Window extends zul.ContainerWidget {
 	/** @internal */
 	override getContentEdgeWidth_(width: number): number {
 		if (this.caption && (width == this.caption.$n_().offsetWidth)) {
-			// use caption's edge width
-
 			var p = this.$n_(),
 				fc = this.caption,
 				// eslint-disable-next-line zk/noNull
@@ -1645,7 +1642,7 @@ export class Window extends zul.ContainerWidget {
 	/** @internal */
 	static _startsizing(dg: zk.Draggable, evt?: zk.Event): void {
 		_hideShadow(dg.control as zul.wnd.Window); //ZK-3877: startsizing is the better event to hideShadow
-		zWatch.fire('onFloatUp', dg.control!); //notify all
+		zWatch.fire('onFloatUp', dg.control!);
 	}
 
 	/** @internal */
@@ -1676,7 +1673,7 @@ export class Window extends zul.ContainerWidget {
 
 	/** @internal */
 	static _endghostsizing(dg: zk.Draggable, origin: HTMLElement): void {
-		var el = dg.node!; //ghostvar org = zkau.getGhostOrgin(dg);
+		var el = dg.node!;
 		if (origin) {
 			var offset = zk(origin).cmOffset(),
 				s = origin.style,

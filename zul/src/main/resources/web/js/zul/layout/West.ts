@@ -32,7 +32,7 @@ export class West extends zul.layout.LayoutRegion {
 	 * The height can't be specified in this component because its height is
 	 * determined by other region components ({@link North} or {@link South}).
 	 */
-	override setHeight(height: string): this { // readonly
+	override setHeight(height: string): this {
 		return this;
 	}
 

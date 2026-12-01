@@ -11,13 +11,13 @@
 Copyright (C) 2022 Potix Corporation. All Rights Reserved.
 */
 export default {};
-import './crashmsg';  // side-effect-only import
-require('./ext/jquery'); // side-effect-only import
+import './crashmsg';
+require('./ext/jquery');
 // workaround for FileUpload with fetch() API.
 require('./ext/fetch.js'); // before ./au
 require('./ext/purify.js');
 export * from './zk';
-import './js'; // side-effect-only import
+import './js';
 export * from './dom';
 export * from './evt';
 export * from './anima';
@@ -89,5 +89,4 @@ require('./ext/focus-options-polyfill.js');
 zk.mm = require('./ext/moment.js');
 require('./ext/moment-timezone-with-data.js');
 
-// register Widgets
 zkreg('zk.Page', true);

@@ -39,7 +39,7 @@ export class Menuseparator extends zul.Widget {
 	/** @internal */
 	override doMouseOver_(evt: zk.Event): void {
 		if (zul.menu._nOpen)
-			zWatch.fire('onFloatUp', this); //notify all
+			zWatch.fire('onFloatUp', this);
 		super.doMouseOver_(evt);
 	}
 }

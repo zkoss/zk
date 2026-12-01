@@ -43,7 +43,6 @@ export class Doublebox extends zul.inp.NumberInputWidget<number> {
 			var len = raw.length,
 				vallen = valstr.length;
 
-			//pre zeros
 			if (valind >= 0 && valind < rawind) {
 				vallen -= valind;
 				len -= rawind;
@@ -51,7 +50,6 @@ export class Doublebox extends zul.inp.NumberInputWidget<number> {
 					valstr = '0' + valstr;
 			}
 
-			//post zeros
 			if (vallen < len) {
 				for (var zerolen = len - vallen; zerolen-- > 0;)
 					valstr += '0';

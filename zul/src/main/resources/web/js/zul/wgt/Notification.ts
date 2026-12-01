@@ -70,7 +70,7 @@ export class Notification extends zul.wgt.Popup {
 		var uuidHTML = this.uuid,
 			iconHTML = this.$s('icon');
 		out.push('<div', this.domAttrs_(), '>');
-		if (this._ref) //output arrow if reference exist
+		if (this._ref)
 			out.push('<div id="', uuidHTML, '-p" class="', this.$s('pointer'), '"></div>');
 		out.push('<i id="', uuidHTML, '-icon" class="', iconHTML, ' ', (/*safe*/ _iconMap[this._type!]), '"></i>');
 		out.push('<div id="', uuidHTML, '-cave" class="', this.$s('content'), '">',
@@ -213,7 +213,6 @@ export class Notification extends zul.wgt.Popup {
 			arrXOffset = (refn.offsetWidth - pw) / 2,
 			arrYOffset = (refn.offsetHeight - ph) / 2;
 		if (dir != 'n') {
-			// positioning
 			if (dir == 'u' || dir == 'd') {
 				var b = dir == 'u',
 					l1 = (n.offsetWidth - pw) / 2 || 0,
@@ -310,7 +309,6 @@ export class Notification extends zul.wgt.Popup {
 		ntf._nftPos = pos;
 		ntf.open(ref!, off, pos);
 
-		// auto dismiss
 		if (dur! > 0)
 			setTimeout(function () {
 				if (ntf.desktop)

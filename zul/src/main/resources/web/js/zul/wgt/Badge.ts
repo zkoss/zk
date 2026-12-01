@@ -201,8 +201,6 @@ export class Badge extends zul.Widget {
 		if (!this.desktop) return;
 		var n = this.$n();
 		if (!n) return;
-		// Find the indicator span by scanning the badge root's direct
-		// children for the indicator class.
 		var indicatorCls = this.$s('indicator'),
 			indicator: HTMLElement | undefined;
 		for (var c = n.firstElementChild; c; c = c.nextElementSibling) {

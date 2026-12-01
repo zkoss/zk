@@ -79,14 +79,14 @@ export class Imagemap extends zul.wgt.Image {
 	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
-		if (this.desktop && this.firstChild == this.lastChild) //first child
+		if (this.desktop && this.firstChild == this.lastChild)
 			this._fixchd(true);
 	}
 
 	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
-		if (this.desktop && !this.firstChild) //remove last
+		if (this.desktop && !this.firstChild)
 			this._fixchd(false);
 	}
 

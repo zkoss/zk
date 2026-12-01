@@ -27,13 +27,13 @@ export class Foot extends zul.Widget {
 	}
 
 	//bug #3014664
-	override setVflex(vflex: boolean | string | undefined): this { //vflex ignored for grid Foot
+	override setVflex(vflex: boolean | string | undefined): this {
 		const vflex0 = false;
 		return super.setVflex(vflex0);
 	}
 
 	//bug #3014664
-	override setHflex(hflex: boolean | string | undefined): this { //hflex ignored for grid Foot
+	override setHflex(hflex: boolean | string | undefined): this {
 		const hflex0 = false;
 		return super.setHflex(hflex0);
 	}

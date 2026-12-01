@@ -12,7 +12,6 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-//test if a treexxx is closed or any parent treeitem is closed
 function _closed(treechildren: zul.sel.Treechildren | undefined): boolean {
 	interface WidgetWithOpen extends zk.Widget {
 		isOpen?(): boolean;
@@ -338,7 +337,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 			return false;
 		if (p instanceof zul.sel.Tree)
 			return true;
-		// Treeitem
 		return p._isVisibleInTree(); // timing issue, does not concern open state
 	}
 
@@ -407,7 +405,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 			this.treerow = undefined;
 		} else if (child == this.treechildren) {
 			this.treechildren = undefined;
-			if (!this.childReplacing_) //NOT called by onChildReplaced_
+			if (!this.childReplacing_)
 				this._syncIcon(true); // remove the icon
 		}
 	}
@@ -415,7 +413,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
-		if (this.childReplacing_) //called by onChildReplaced_
+		if (this.childReplacing_)
 			this._fixOnAdd(child, true);
 		else if (this.desktop)
 			this._fixOnAdd(child, true); // fixed dynamically change treerow. B65-ZK-1608
@@ -451,7 +449,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 		var tree = this.getTree()!,
 			erows = tree.ebodyrows;
 
-		// has children
 		if (erows && erows.childNodes.length) {
 			// do binary search for the insertion point
 			var low = 0,
@@ -477,7 +474,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 			if (mid >= 0)
 				jq(children[mid]).after(/*safe*/ childHTML);
-			else if (erows.firstChild) // the first one
+			else if (erows.firstChild)
 				jq(erows.firstChild).before(/*safe*/ childHTML);
 			else
 				jq(erows).append(/*safe*/ childHTML);

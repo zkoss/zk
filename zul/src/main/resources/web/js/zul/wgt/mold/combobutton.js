@@ -29,7 +29,6 @@ function combobutton$mold$(out) {
 		'<span id="', uuid, '-btn" class="', this.$s('button'), '" role="none">',
 		'<i id="', uuid, '-icon" class="', this.$s('icon'), ' z-icon-caret-down" aria-hidden="true"></i>',
 		'</span></span>');
-	// pp
 	if (this.firstChild)
 		this.firstChild.redraw(out);
 

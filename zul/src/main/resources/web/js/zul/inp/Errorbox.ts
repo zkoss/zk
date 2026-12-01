@@ -127,7 +127,7 @@ export class Errorbox extends zul.wgt.Notification {
 
 	onMove(): void {
 		if (this.isOpen()) {
-			this.reposition(); //call reposition in super
+			this.reposition();
 			this._fixarrow();
 		}
 	}
@@ -250,7 +250,6 @@ export class Errorbox extends zul.wgt.Notification {
 			pw = 2 + (zk(pointer).borderWidth() / 2) || 0,
 			ph = 2 + (zk(pointer).borderHeight() / 2) || 0;
 
-		// conditions of direction
 		if (dx >= parent.offsetWidth - pw)
 			dir = dy < ph - node.offsetHeight ? 'ld' : dy >= parent.offsetHeight - ph ? 'lu' : 'l';
 		else if (dx < pw - node.offsetWidth)
@@ -262,7 +261,6 @@ export class Errorbox extends zul.wgt.Notification {
 		var ps = pointer.style;
 		// ZK-6188: clear with '', assigning undefined is ignored and the previous direction's side would win
 		ps.left = ps.top = ps.right = ps.bottom = '';
-		// for setting the pointer position
 		if (dir == 'd' || dir == 'u') {
 			var md = (Math.max(dx, 0) + Math.min(node.offsetWidth + dx, parent.offsetWidth)) / 2 - dx - 6,
 				mx = node.offsetWidth - 11;

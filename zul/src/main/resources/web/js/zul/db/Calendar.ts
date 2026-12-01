@@ -237,7 +237,7 @@ export var Renderer = {
 			out.push('<th class="', (j == sun || j == sat) ? /*safe*/ wkend : /*safe*/ wkday,
 					'" aria-label="', /*safe*/ localizedSymbols.FDOW![j], '">', /*safe*/ localizedSymbols.S2DOW![j], '</th>');
 		out.push('</tr></thead><tbody>');
-		for (var j = 0; j < 6; ++j) { //at most 7 rows
+		for (var j = 0; j < 6; ++j) {
 			out.push('<tr id="', uuidHTML, '-w', j as unknown as string, '">');
 			for (var k = 0; k < 7; ++k)
 				out.push('<td id="', uuidHTML, '-w', j as unknown as string, '-p', k as unknown as string, '" class="', /*safe*/ cell, ' ', (k == sun || k == sat) ? /*safe*/ wkend : /*safe*/ wkday,
@@ -396,7 +396,7 @@ export class Calendar extends zul.Widget {
 	/** @internal */
 	_view = 'day';
 	/** @internal */
-	_minyear = 1900; //"day", "month", "year", "decade",
+	_minyear = 1900;
 	/** @internal */
 	_maxyear = 2099;
 	/** @internal */
@@ -697,11 +697,9 @@ export class Calendar extends zul.Widget {
 
 		const currentView = this._view;
 		if (evt.key === 'PageUp') {
-			// PageUp: prev month ; Shift + PageUp: prev year
 			this._setView(evt.shiftKey ? 'year' : 'month');
 			this._shift(-1);
 		} else if (evt.key === 'PageDown') {
-			// PageDown: next month ; Shift + PageDown: next year
 			this._setView(evt.shiftKey ? 'year' : 'month');
 			this._shift(1);
 		}
@@ -782,7 +780,7 @@ export class Calendar extends zul.Widget {
 		//Bug B96-ZK-4543: Calendar should respect the constraint while Month changing
 		if (shiftTime.getTime() < minTime.getTime() || shiftTime.getTime() > maxTime.getTime() ||
 			Renderer.disabled(this, shiftTime.getFullYear(), shiftTime.getMonth(), shiftTime.getDate(), today))
-			return; // out of range
+			return;
 
 		this._shiftDate(this._view, ofs);
 
@@ -966,7 +964,7 @@ export class Calendar extends zul.Widget {
 
 	/** @internal */
 	_clickArrow(evt: zk.Event): void {
-		if (zk.animating()) return; // ignore
+		if (zk.animating()) return;
 		var node = jq.nodeName(evt.domTarget, 'a') ? evt.domTarget
 					: jq(evt.domTarget).parent('a')[0];
 		if (jq(node).attr('disabled'))
@@ -1050,7 +1048,7 @@ export class Calendar extends zul.Widget {
 					break;
 				}
 			} catch (e) {
-				continue; //skip
+				continue;
 			}
 		this._chooseDate(target, val!);
 		var anc: HTMLAnchorElement | undefined;
@@ -1088,7 +1086,6 @@ export class Calendar extends zul.Widget {
 				this._setView('month');
 				break;
 			case 'decade':
-				//Decade mode Set Year Also
 				this._setTime(val);
 				this._setView('year');
 				break;
@@ -1155,7 +1152,6 @@ export class Calendar extends zul.Widget {
 
 	/** @internal */
 	_setView(view: string, force?: number): this {
-		// check whether to disable the arrow
 		/** @internal */
 		function _updateArrow(wgt: zul.db.Calendar): void {
 			if (wgt.isOutOfRange(true)) {
@@ -1182,12 +1178,10 @@ export class Calendar extends zul.Widget {
 			jq(this.$n('mid')).after(out.join('')).remove();
 
 			var after = [];
-			// unlisten event
 			this.unbind_(undefined, after);
-			// listen event
 			this.bind_(this.desktop, undefined, after);
 
-			out = []; // reset
+			out = [];
 			Renderer.titleHTML(this, out, localizedSymbols);
 			// eslint-disable-next-line @microsoft/sdl/no-html-method
 			jq(this.$n('title')).html(DOMPurify.sanitize(out.join('')));
@@ -1249,7 +1243,7 @@ export class Calendar extends zul.Widget {
 					self.domUnlisten_(oldMid, 'onClick', '_clickDate');
 					jq(animaInner.parentNode!).after(newMid).remove();
 					self.domListen_(newMid, 'onClick', '_clickDate');
-					var out = []; // reset
+					var out = [];
 					Renderer.titleHTML(self, out, localizedSymbols);
 					// eslint-disable-next-line @microsoft/sdl/no-html-method
 					jq(self.$n('title')).html(DOMPurify.sanitize(out.join('')));
@@ -1399,7 +1393,6 @@ export class Calendar extends zul.Widget {
 							}
 
 
-							//not same month
 							if (!opts || !opts.sameMonth) { // optimize
 								if (monofs) {
 									$cell.addClass(outsideClass);

@@ -35,7 +35,7 @@ export class Panelchildren extends zul.ContainerWidget {
 	/**
 	 * This method is unsupported. Please use {@link zul.wnd.Panel.setWidth} instead.
 	 */
-	override setWidth(width?: string): this { // readonly
+	override setWidth(width?: string): this {
 		// Empty on purpose. Shoudn't do anything.
 		return this;
 	}

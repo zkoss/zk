@@ -31,15 +31,15 @@ export class Center extends zul.layout.LayoutRegion {
 	/** @internal */
 	_maxFlexHeight = true;  //indicate shall check if the maximum flex height for borderlayout. @See _fixMinFlex in widget.js
 	/** @internal */
-	override _slidable = false; //Center region can't be slided
+	override _slidable = false;
 	/** @internal */
-	override _closable = false; //Center region can't be closed
+	override _closable = false;
 
 	/**
 	 * The height can't be specified in this component because its height is
 	 * determined by other region components ({@link North} or {@link South}).
 	 */
-	override setHeight(height: string): this { // readonly
+	override setHeight(height: string): this {
 		return this;
 	}
 
@@ -47,96 +47,96 @@ export class Center extends zul.layout.LayoutRegion {
 	 * The width can't be specified in this component because its width is
 	 * determined by other region components ({@link West} or {@link East}).
 	 */
-	override setWidth(width: string): this { // readonly
+	override setWidth(width: string): this {
 		return this;
 	}
 
 	/**
 	 * This component can't be hidden.
 	 */
-	override setVisible(visible: boolean): this { // readonly
+	override setVisible(visible: boolean): this {
 		return this;
 	}
 
 	/**
 	 * The size can't be returned in this component.
 	 */
-	getSizegetSize(): string | undefined { return; } // readonly
+	getSizegetSize(): string | undefined { return; }
 
 	/**
 	 * The size can't be specified in this component.
 	 */
-	setSize(size: string): this { return this;} // readonly
+	setSize(size: string): this { return this;}
 
 	/**
 	 * Center region can't be enabled the collapsed margin functionality.
 	 */
-	override setCmargins(cmargins: string): this {        // readonly
+	override setCmargins(cmargins: string): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be enabled the split functionality.
 	 */
-	override setSplittable(splittable: boolean, opts?: Record<string, boolean>): this {// readonly
+	override setSplittable(splittable: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be closed.
 	 */
-	override setOpen(open: boolean, opts?: Record<string, boolean>): this {// readonly
+	override setOpen(open: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be enabled the collapse functionality.
 	 */
-	override setCollapsible(collapsible: boolean, opts?: Record<string, boolean>): this { // readonly
+	override setCollapsible(collapsible: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be enabled the maxsize.
 	 */
-	override setMaxsize(maxsize: number): this {// readonly
+	override setMaxsize(maxsize: number): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be enabled the minsize.
 	 */
-	override setMinsize(minsize: number): this { // readonly
+	override setMinsize(minsize: number): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be slided.
 	 */
-	override setSlide(slide: boolean, opts?: Record<string, boolean>): this { // readonly
+	override setSlide(slide: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be slided.
 	 */
-	override setSlidable(slidable: boolean): this { // readonly
+	override setSlidable(slidable: boolean): this {
 		return this;
 	}
 
 	/**
 	 * Center region can't be closed.
 	 */
-	override setClosable(closable: boolean, opts?: Record<string, boolean>): this { // readonly
+	override setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/** @internal */
-	override doMouseOver_(evt: zk.Event): void { return; }    // do nothing.
+	override doMouseOver_(evt: zk.Event): void { return; }
 	/** @internal */
-	override doMouseOut_(evt: zk.Event): void { return; }     // do nothing.
+	override doMouseOut_(evt: zk.Event): void { return; }
 	/** @internal */
-	override doClick_(evt: zk.Event): void { return; }        // do nothing.
+	override doClick_(evt: zk.Event): void { return; }
 
 	/**
 	 * @returns The value {@link zul.layout.Borderlayout.CENTER}.

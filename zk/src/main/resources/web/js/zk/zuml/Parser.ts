@@ -62,7 +62,7 @@ function _getPkgs(e: HTMLElement): string {
 function _getPkgs0(e: HTMLElement, pkgmap: Record<string, unknown>): void {
 	var tn = e.tagName;
 	if ('zk' != tn && 'attribute' != tn) {
-		if (!zk.Widget.getClass(tn)) { //not register?
+		if (!zk.Widget.getClass(tn)) {
 			var clsnm = zk.wgt.WidgetInfo.getClassName(tn);
 			if (!clsnm)
 				throw 'Unknown tag: ' + tn;
@@ -165,7 +165,7 @@ function _eval(wgt: zk.Widget, s: string | null, args: unknown): string | null {
 			}
 
 			s2 = s2 ? s2 + t : t;
-			t = s.substring(k + 2, l); //EL
+			t = s.substring(k + 2, l);
 
 			try {
 				// eslint-disable-next-line no-new-func

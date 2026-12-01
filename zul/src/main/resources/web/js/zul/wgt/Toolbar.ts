@@ -263,7 +263,6 @@ export class Toolbar extends zul.Widget {
 		if (!popupChildrenDiff)
 			return;
 
-		// Start to move children
 		const overflowpopupOn = this.$s('overflowpopup-on'),
 			overflowpopupOff = this.$s('overflowpopup-off');
 		if (newPopupChildrenAmount) {

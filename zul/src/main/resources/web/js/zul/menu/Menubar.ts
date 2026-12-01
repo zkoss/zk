@@ -23,7 +23,7 @@ function _closeOnOut(menubar: zul.menu.Menubar): void {
 	//2) _bOver: indicates whether it is over some part of menubar
 	//3) Test also Bug 3052208
 	if (!menubar._noFloatUp && !menubar._bOver && zul.menu._nOpen)
-		zWatch.fire('onFloatUp', menubar); //notify all
+		zWatch.fire('onFloatUp', menubar);
 }
 
 /**
@@ -374,7 +374,6 @@ export class Menubar extends zul.Widget {
 		if (!opts.out) return out.join('');
 	}
 
-	//Closes all menupopup when mouse is moved out
 	/** @internal */
 	_closeOnOut(): void {
 		if (this._autodrop && !zul.Widget.getOpenTooltip()) //dirty fix: don't auto close if tooltip shown
