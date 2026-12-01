@@ -121,7 +121,6 @@ public class Textarea extends Input implements AfterCompose {
 		return "value".equals(name) ? _value : super.getDynamicProperty(name);
 	}
 
-	// -- Component --//
 	/**
 	 * Returns the widget class, "zhtml.Input".
 	 * 

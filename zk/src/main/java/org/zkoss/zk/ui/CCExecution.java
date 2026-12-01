@@ -27,10 +27,10 @@ import org.zkoss.zk.ui.impl.DesktopImpl;
  * Used for create components and other temporary tasks.
  * @author tomyeh
  */
-/*package*/ class CCExecution extends org.zkoss.zk.ui.http.ExecutionImpl {
+class CCExecution extends org.zkoss.zk.ui.http.ExecutionImpl {
 	private Map<String, Object> _attrs;
 
-	/*package*/ static CCExecution newInstance(WebApp wapp) {
+	static CCExecution newInstance(WebApp wapp) {
 		final ServletContext ctx = wapp.getServletContext();
 		WebManager webm = WebManager.getWebManager(ctx);
 		final String updateURI = webm.getUpdateURI();

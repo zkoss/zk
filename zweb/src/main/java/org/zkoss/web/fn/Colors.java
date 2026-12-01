@@ -20,7 +20,6 @@ package org.zkoss.web.fn;
  *
  * @author simonpai
  */
-/**package*/
 class Colors {
 
 	public static Color parseCSS(String code) {

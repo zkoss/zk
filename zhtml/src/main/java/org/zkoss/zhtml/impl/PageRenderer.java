@@ -54,7 +54,6 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		return exec != null ? (TagRenderContext) exec.getAttribute(ATTR_RENDER_CONTEXT) : null;
 	}
 
-	// PageRenderer//
 	public void render(Page page, Writer out) throws IOException {
 		final Execution exec = Executions.getCurrent();
 		final String ctl = ExecutionsCtrl.getPageRedrawControl(exec);

@@ -100,7 +100,6 @@ public class ResourceHttpServletRequest implements HttpServletRequest {
 		}
 	}
 
-	//-- ServletRequest --//
 	public Object getAttribute(String name) {
 		final String val = _attrs.get(name);
 		return val != null ? val : _req.getAttribute(name);
@@ -278,7 +277,6 @@ public class ResourceHttpServletRequest implements HttpServletRequest {
 		_enc = enc;
 	}
 
-	//-- HttpServletRequest --//
 	public String getAuthType() {
 		return _req.getAuthType();
 	}
@@ -448,7 +446,6 @@ public class ResourceHttpServletRequest implements HttpServletRequest {
 		return _hreq != null ? _hreq.getDispatcherType() : null;
 	}
 
-	//Object//
 	public int hashCode() {
 		return _req.hashCode();
 	}

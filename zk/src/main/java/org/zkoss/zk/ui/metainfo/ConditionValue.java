@@ -24,14 +24,14 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ abstract class ConditionValue implements Condition, java.io.Serializable {
-	/*package*/ EvaluatorRef _evalr;
-	/*package*/ ConditionImpl _cond;
+abstract class ConditionValue implements Condition, java.io.Serializable {
+	EvaluatorRef _evalr;
+	ConditionImpl _cond;
 
 	/**
 	 * @throws IllegalArgumentException if evalr is null but cond is not.
 	 */
-	/*package*/ ConditionValue(EvaluatorRef evalr, ConditionImpl cond) {
+	ConditionValue(EvaluatorRef evalr, ConditionImpl cond) {
 		if (evalr == null && cond != null)
 			throw new IllegalArgumentException();
 		_evalr = evalr;
@@ -62,7 +62,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 		return _cond != null;
 	}
 
-	//Condition//
 	public boolean isEffective(Component comp) {
 		return _cond == null || _cond.isEffective(_evalr, comp);
 	}

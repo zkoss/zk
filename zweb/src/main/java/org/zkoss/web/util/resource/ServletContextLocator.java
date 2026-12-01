@@ -143,7 +143,6 @@ public class ServletContextLocator implements Locator {
 		return prefix && _prefix != null ? _prefix + name : (_externalPrefix == null ?  "" : _externalPrefix) + name;
 	}
 
-	//-- Locator --//
 	public String getDirectory() {
 		return _dir;
 	}
@@ -180,7 +179,6 @@ public class ServletContextLocator implements Locator {
 		return _acceptURL ? Servlets.getResourceAsStream(_ctx, path) : _ctx.getResourceAsStream(Https.sanitizePath(path));
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		return _ctx.hashCode();
 	}

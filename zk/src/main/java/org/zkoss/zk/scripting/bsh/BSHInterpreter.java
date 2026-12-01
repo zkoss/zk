@@ -85,7 +85,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * @author tomyeh
  */
 public class BSHInterpreter extends GenericInterpreter implements SerializableAware, HierarchicalAware {
-	/*package*/ static final Logger log = LoggerFactory.getLogger(BSHInterpreter.class);
+	static final Logger log = LoggerFactory.getLogger(BSHInterpreter.class);
 
 	/** A variable in {@link Scope}. The value is an instance of
 	 * BeanShell's NameSpace.
@@ -105,7 +105,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 	public BSHInterpreter() {
 	}
 
-	//Deriving to override//
 	/** Called when the top-level BeanShell scope is created.
 	 * By default, it does nothing.
 	 *
@@ -124,7 +123,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 	protected void loadDefaultImports(NameSpace bshns) {
 	}
 
-	//GenericInterpreter//
 	protected void exec(String script) {
 		try {
 			final Scope scope = getCurrent();
@@ -241,7 +239,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		unset(name);
 	}
 
-	//-- Interpreter --//
 	public void init(Page owner, String zslang) {
 		super.init(owner, zslang);
 
@@ -326,7 +323,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		return bshns;
 	}
 
-	/*package*/ NS newNS(Scope scope) {
+	NS newNS(Scope scope) {
 		scope = getIdSpace(scope);
 		Scope p = getParentIdSpace(scope);
 		return new NS(p != null ? prepareNS(p) : _bshns, _ip.getClassManager(), scope);
@@ -349,7 +346,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		return bshns;
 	}
 
-	/*package*/ static BSHInterpreter getInterpreter(Scope scope) {
+	static BSHInterpreter getInterpreter(Scope scope) {
 		Page owner = getPage(scope);
 		if (owner != null) {
 			for (Iterator it = owner.getLoadedInterpreters().iterator(); it.hasNext();) {
@@ -386,7 +383,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 				: scope instanceof Page ? ((Page) scope) : null;
 	}
 
-	//supporting classes//
 	private abstract static class AbstractNS extends NameSpace {
 		private boolean _inGet;
 		protected boolean _firstGet;
@@ -398,7 +394,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		/** Deriver has to override this method. */
 		protected abstract Object getFromScope(String name);
 
-		//super//
 		protected Variable getVariableImpl(String name, boolean recurse) throws UtilEvalError {
 			//Note: getVariableImpl returns null if not defined,
 			//while getVariable return Primitive.VOID if not defined
@@ -496,7 +491,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		}
 	}
 
-	/*package*/ static class NS extends AbstractNS {
+	static class NS extends AbstractNS {
 		private Scope _scope;
 
 		private NS(NameSpace parent, BshClassManager classManager, Scope scope) {
@@ -505,7 +500,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			_scope.addScopeListener(new NSCListener(this));
 		}
 
-		//super//
 		/** Search _scope instead. */
 		protected Object getFromScope(String name) {
 			final BSHInterpreter ip = getInterpreter(_scope);
@@ -575,12 +569,11 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		}
 	}
 
-	//SerializableAware//
 	public void write(ObjectOutputStream s, Filter filter) throws IOException {
 		write(_bshns, s, filter);
 	}
 
-	/*package*/ static void write(NameSpace ns, ObjectOutputStream s, Filter filter) throws IOException {
+	static void write(NameSpace ns, ObjectOutputStream s, Filter filter) throws IOException {
 		//1. variables
 		final String[] vars = ns.getVariableNames();
 		for (int j = vars != null ? vars.length : 0; --j >= 0;) {
@@ -688,7 +681,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		read(_bshns, s);
 	}
 
-	/*package*/ static void read(NameSpace ns, ObjectInputStream s) throws IOException {
+	static void read(NameSpace ns, ObjectInputStream s) throws IOException {
 		for (;;) {
 			try {
 				final String nm = (String) s.readObject();
@@ -788,7 +781,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			_method = method;
 		}
 
-		//-- Function --//
 		public Class[] getParameterTypes() {
 			return _method.getParameterTypes();
 		}

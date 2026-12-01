@@ -81,7 +81,6 @@ public class CommonException extends Exception implements Messageable {
 		_code = code;
 	}
 
-	//-- Messageable --//
 	public final int getCode() {
 		return _code;
 	}

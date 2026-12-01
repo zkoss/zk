@@ -21,7 +21,7 @@ import java.util.LinkedList;
  * A co-modifiable iterator. Used internally.
  * @author tomyeh
  */
-/*package*/ class ComodifiableIterator<F, T> implements Iterator<T> {
+class ComodifiableIterator<F, T> implements Iterator<T> {
 	private final List<F> _visited = new LinkedList<F>();
 	private List<F> _lastVisited;
 	private final Collection<F> _col;
@@ -31,7 +31,7 @@ import java.util.LinkedList;
 	private boolean _nextAvail;
 
 	@SuppressWarnings("unchecked")
-	/*package*/ ComodifiableIterator(Collection<F> col, Converter<F, T> converter) {
+	ComodifiableIterator(Collection<F> col, Converter<F, T> converter) {
 		_col = col;
 		_it = col.iterator();
 		_converter = converter != null ? converter: _identityConverter;

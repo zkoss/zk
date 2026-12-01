@@ -57,7 +57,6 @@ public class DHtmlResourceServlet extends HttpServlet {
 	private static final Logger log = LoggerFactory.getLogger(DHtmlResourceServlet.class);
 	private final AtomicLong _lastModified = new AtomicLong();
 
-	//-- super --//
 	protected long getLastModified(HttpServletRequest request) {
 		final String pi = Https.getThisPathInfo(request);
 		if (pi != null && pi.startsWith(ClassWebResource.PATH_PREFIX) && pi.indexOf('*') < 0 //language independent

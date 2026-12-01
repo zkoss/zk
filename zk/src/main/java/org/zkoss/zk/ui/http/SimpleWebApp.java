@@ -49,7 +49,6 @@ public class SimpleWebApp extends AbstractWebApp {
 	public SimpleWebApp() {
 	}
 
-	//super//
 	public void init(Object context, Configuration config) {
 		if (context == null)
 			throw new IllegalArgumentException("context");
@@ -108,7 +107,7 @@ public class SimpleWebApp extends AbstractWebApp {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/*package*/ ScopeListeners getScopeListeners() {
+	ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}
 

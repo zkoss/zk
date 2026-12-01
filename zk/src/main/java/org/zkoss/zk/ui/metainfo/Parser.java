@@ -313,7 +313,6 @@ public class Parser {
 		return ims.toArray(new String[ims.size()]);
 	}
 
-	//-- derive to override --//
 	/** returns locator for locating resources. */
 	public Locator getLocator() {
 		return _locator;
@@ -758,7 +757,7 @@ public class Parser {
 		}
 	}
 
-	/*package*/ static boolean isNativeText(ComponentInfo pi) { //also called by ComponentInfo
+	static boolean isNativeText(ComponentInfo pi) { //also called by ComponentInfo
 		if (pi instanceof NativeInfo)
 			return true;
 

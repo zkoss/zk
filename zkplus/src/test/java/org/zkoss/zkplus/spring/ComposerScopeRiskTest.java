@@ -57,9 +57,7 @@ public class ComposerScopeRiskTest {
 		}
 	}
 
-	// =========================================================================
 	// Group 1 — Utils.newComposer instantiation behaviour
-	// =========================================================================
 
 	@Nested
 	@DisplayName("Utils.newComposer instantiation behaviour")
@@ -105,9 +103,7 @@ public class ComposerScopeRiskTest {
 		}
 	}
 
-	// =========================================================================
 	// Group 2 — Composer is Component-scoped
-	// =========================================================================
 
 	@Nested
 	@DisplayName("Composer scope: Component-scoped (not Desktop-scoped)")

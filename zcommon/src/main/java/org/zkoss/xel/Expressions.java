@@ -182,7 +182,6 @@ public class Expressions {
 
 	private static class EmptyMapper
 	implements FunctionMapper, java.io.Serializable {
-		//-- FunctionMapper --//
 		public Function resolveFunction(String prefix, String name) {
 			return null;
 		}

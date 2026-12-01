@@ -663,7 +663,6 @@ public class Input extends AbstractTag {
 		setDynamicProperty("capture", capture);
 	}
 
-	// -- Component --//
 	/**
 	 * Returns the widget class, "zhtml.Input".
 	 * 
@@ -673,7 +672,6 @@ public class Input extends AbstractTag {
 		return "zhtml.Input";
 	}
 
-	// super//
 	protected void smartUpdate(String attr, java.lang.Object value) {
 		if (!_byClient)
 			super.smartUpdate(attr, value);

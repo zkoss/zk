@@ -77,7 +77,6 @@ public abstract class GenericInterpreter implements Interpreter {
 	protected GenericInterpreter() {
 	}
 
-	//interface to override//
 	/** Executes the specified script.
 	 * Deriving class shall provide an implementation of this method, rather
 	 * than overriding {@link #interpret}.
@@ -223,7 +222,6 @@ public abstract class GenericInterpreter implements Interpreter {
 	protected void afterExec() {
 	}
 
-	//utilities//
 	/** Returns the variable through scopes and variable resolvers,
 	 * or {@link #UNDEFINED} if the variable not defined.
 	 *
@@ -309,7 +307,6 @@ public abstract class GenericInterpreter implements Interpreter {
 		return Scopes.getImplicit(name, UNDEFINED);
 	}
 
-	//Interpreter//
 	public void init(Page owner, String zslang) {
 		_owner = owner;
 		_zslang = zslang;

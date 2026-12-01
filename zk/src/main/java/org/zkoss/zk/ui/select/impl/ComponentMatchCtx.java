@@ -27,18 +27,18 @@ public class ComponentMatchCtx {
 	// ::shadow support
 	private boolean _isShadowHost = false;
 
-	/*package*/ ComponentMatchCtx _lastChild; //for sibling to use
-	/*package*/ ComponentMatchCtx _lastShadowRoot; //for sibling to use
-	/*package*/ ComponentMatchCtx _shadowOwner; //shadow owner of non-shadow component
+	ComponentMatchCtx _lastChild; //for sibling to use
+	ComponentMatchCtx _lastShadowRoot; //for sibling to use
+	ComponentMatchCtx _shadowOwner; //shadow owner of non-shadow component
 
-	/*package*/ ComponentMatchCtx(Component component) { // used by root jumping
+	ComponentMatchCtx(Component component) { // used by root jumping
 		_comp = component;
 		_qualified = new boolean[0][0];
 		_compChildIndex = getComponentIndex();
 		_isShadowHost = !((ComponentCtrl) component).getShadowRoots().isEmpty();
 	}
 
-	/*package*/ ComponentMatchCtx(Component component, List<Selector> selectorList) { // root
+	ComponentMatchCtx(Component component, List<Selector> selectorList) { // root
 		_comp = component;
 		_qualified = new boolean[selectorList.size()][];
 
@@ -50,7 +50,7 @@ public class ComponentMatchCtx {
 		_isShadowHost = !((ComponentCtrl) component).getShadowRoots().isEmpty();
 	}
 
-	/*package*/ ComponentMatchCtx(Component component, ComponentMatchCtx parent) { // first child
+	ComponentMatchCtx(Component component, ComponentMatchCtx parent) { // first child
 		_comp = component;
 		int selectorListSize = parent._qualified.length;
 		_qualified = new boolean[selectorListSize][];
@@ -62,8 +62,7 @@ public class ComponentMatchCtx {
 		_isShadowHost = !((ComponentCtrl) component).getShadowRoots().isEmpty();
 	}
 
-	// operation //
-	/*package*/ void moveToNextSibling() {
+	void moveToNextSibling() {
 		_comp = _comp.getNextSibling();
 		_compChildIndex++;
 		// ZK-2944: status clearing is conditional, let the caller handle it
@@ -74,13 +73,12 @@ public class ComponentMatchCtx {
 		_shadowOwner = null;
 	}
 
-	/*package*/ void moveToNextShadowSibling(Component next) {
+	void moveToNextShadowSibling(Component next) {
 		_comp = next;
 		_compChildIndex++;
 		_lastChild = null;
 	}
 
-	// getter //
 	/**
 	 * Return the parent context
 	 */
@@ -114,7 +112,6 @@ public class ComponentMatchCtx {
 		return parent == null ? _comp.getPage().getRoots().size() : parent.getChildren().size();
 	}
 
-	// match position //
 	/**
 	 * Return true if the component matched the given position of the given 
 	 * selector.
@@ -128,11 +125,11 @@ public class ComponentMatchCtx {
 		return position > -1 && position < posq.length && posq[position];
 	}
 
-	/*package*/ void setQualified(int selectorIndex, int position) {
+	void setQualified(int selectorIndex, int position) {
 		setQualified(selectorIndex, position, true);
 	}
 
-	/*package*/ void setQualified(int selectorIndex, int position, boolean qualified) {
+	void setQualified(int selectorIndex, int position, boolean qualified) {
 		_qualified[selectorIndex][position] = qualified;
 	}
 
@@ -159,7 +156,6 @@ public class ComponentMatchCtx {
 		return quals[quals.length - 1];
 	}
 
-	// match local property //
 	/**
 	 * Return true if the component qualifies the local properties of a given
 	 * SimpleSelectorSequence.
@@ -177,7 +173,6 @@ public class ComponentMatchCtx {
 		return this._isShadowHost;
 	}
 
-	// helper //
 	private int getComponentIndex() {
 		Component curr = _comp;
 		int index = -1;

@@ -38,7 +38,6 @@ implements org.w3c.dom.EntityReference {
 	protected EntityReference() {
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return _name;
 	}
@@ -49,12 +48,10 @@ implements org.w3c.dom.EntityReference {
 		}
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return ENTITY_REFERENCE_NODE;
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[EntityReference: &" + _name + ";]";
 	}

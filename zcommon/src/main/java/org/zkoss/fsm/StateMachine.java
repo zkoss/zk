@@ -33,7 +33,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// system //
 	/**
 	 * Set debug mode, where {@link #onDebug(String)} is called at certain timing to
 	 * assist user develop the state machine
@@ -45,7 +44,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// definition //
 	/**
 	 * Set the state by token
 	 * @return the state
@@ -100,7 +98,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// event handler //
 	/**
 	 * This method is called at constructor and when reseting the machine.
 	 */
@@ -142,7 +139,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// operation //
 	/**
 	 * Feed the machine a stream of characters
 	 */
@@ -246,7 +242,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// status query //
 	// TODO: enhance
 	/**
 	 * Return the current state
@@ -271,7 +266,6 @@ public abstract class StateMachine<E, C, IN> {
 	
 	
 	
-	// default internal operation //
 	/**
 	 * Suspend the machine
 	 */
@@ -305,14 +299,13 @@ public abstract class StateMachine<E, C, IN> {
 		onReset();
 	}
 	
-	/*package*/ final void terminateAt(IN input) {
+	final void terminateAt(IN input) {
 		getState(_current).onLeave(input, null, null);
 		reset();
 	}
 	
 	
 	
-	// exception //
 	public static class StateMachineException extends RuntimeException {
 		private static final long serialVersionUID = -6580348498729948101L;
 		

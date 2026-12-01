@@ -130,7 +130,6 @@ public class ComponentIterator implements Iterator<Component> {
 		return false;
 	}
 
-	// custom pseudo class definition //
 	/**
 	 * Add or set pseudo class definition.
 	 * @param name the pseudo class name
@@ -156,7 +155,6 @@ public class ComponentIterator implements Iterator<Component> {
 		_localDefs.clear();
 	}
 
-	// iterator //
 	private boolean _ready = false;
 	private Component _next;
 	private int _index = -1;
@@ -203,7 +201,6 @@ public class ComponentIterator implements Iterator<Component> {
 		return _ready ? _index : _index + 1;
 	}
 
-	// helper //
 	private void loadNext() {
 		if (_ready)
 			return;

@@ -49,7 +49,7 @@ import org.zkoss.zk.ui.WebApp;
  * @author tomyeh
  * @since 5.0.0
  */
-/*package*/ abstract class AbstractExtendlet<V> implements Extendlet {
+abstract class AbstractExtendlet<V> implements Extendlet {
 	static final Logger log = LoggerFactory.getLogger(AbstractExtendlet.class);
 	static final ClassResolver CLASS_RESOLVER = clsnm -> {
 		switch (clsnm) {
@@ -107,7 +107,7 @@ import org.zkoss.zk.ui.WebApp;
 	}
 
 	/** Returns the static method defined in an element, or null if failed. */
-	/*package*/ static MethodInfo getMethodInfo(Element el) {
+	static MethodInfo getMethodInfo(Element el) {
 		final String clsnm = IDOMs.getRequiredAttributeValue(el, "class");
 		final String sig = IDOMs.getRequiredAttributeValue(el, "signature");
 		final Class cls;
@@ -138,7 +138,7 @@ import org.zkoss.zk.ui.WebApp;
 		return null;
 	}
 
-	/*package*/ String invoke(RequestContext reqctx, MethodInfo mi) {
+	String invoke(RequestContext reqctx, MethodInfo mi) {
 		final Class[] argTypes = mi.method.getParameterTypes();
 		final Object[] args = mi.arguments.clone(); // ZK-4312: leaking request/response into wpd cache
 		if (reqctx != null) {
@@ -191,7 +191,7 @@ import org.zkoss.zk.ui.WebApp;
 		return _webctx.getResource(path);
 	}
 
-	/*package*/ static class MethodInfo {
+	static class MethodInfo {
 		final Method method;
 		final Object[] arguments;
 
@@ -201,12 +201,12 @@ import org.zkoss.zk.ui.WebApp;
 		}
 	}
 
-	/*package*/ static class RequestContext { //don't use private since WpdContent needs it
+	static class RequestContext { //don't use private since WpdContent needs it
 		private AbstractExtendlet _extlet;
-		/*package*/ final HttpServletRequest request;
-		/*package*/ final HttpServletResponse response;
+		final HttpServletRequest request;
+		final HttpServletResponse response;
 
-		/*package*/ RequestContext(AbstractExtendlet extlet, HttpServletRequest request, HttpServletResponse response) {
+		RequestContext(AbstractExtendlet extlet, HttpServletRequest request, HttpServletResponse response) {
 			_extlet = extlet;
 			this.request = request;
 			this.response = response;

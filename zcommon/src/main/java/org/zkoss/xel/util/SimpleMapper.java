@@ -50,13 +50,11 @@ public class SimpleMapper extends TaglibMapper {
 		_parent = parent;
 	}
 
-	//-- FunctionMapper --//
 	public Function resolveFunction(String prefix, String name) {
 		Function m = super.resolveFunction(prefix, name);
 		return m != null ? m:
 			_parent != null ? _parent.resolveFunction(prefix, name): null;
 	}
-	//-- FunctionMapperExt --//
 	public Collection<String> getClassNames() {
 		return combine(super.getClassNames(),
 			_parent instanceof FunctionMapperExt ?

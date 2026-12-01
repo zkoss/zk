@@ -55,7 +55,6 @@ import org.zkoss.xel.util.TaglibMapper;
 public class Taglibs {
 	private static final Logger log = LoggerFactory.getLogger(Taglibs.class);
 
-	//Loading of TLD files//
 	private static final ResourceCache<URL, TaglibDefinition> _reces;
 
 	/** Returns the function mapper representing a list of {@link Taglib}
@@ -282,7 +281,6 @@ public class Taglibs {
 	}
 
 	private static class TaglibLoader extends AbstractLoader<URL, TaglibDefinition> {
-		//-- Loader --//
 		public TaglibDefinition load(URL src) throws Exception {
 			final Element root =
 				new SAXBuilder(true, false, true).build(src).getRootElement();
@@ -290,8 +288,6 @@ public class Taglibs {
 		}
 	}
 
-//----------------------------------//
-	//Mapping of URI to TLD files//
 	private static final AtomicReference<Map<String, URL>> _defURLsRef = new AtomicReference<>();
 
 	/** Returns the URL associated with the specified taglib URI,

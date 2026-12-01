@@ -68,7 +68,6 @@ public interface UiEngine {
 	 */
 	public void desktopDestroyed(Desktop desktop);
 
-	//-- update (draw) --//
 	/** Called before a component redraws itself if the component might
 	 * include another page.
 	 *
@@ -198,7 +197,6 @@ public interface UiEngine {
 	 */
 	public void addUuidChanged(Component comp);
 
-	//-- execution --//
 	/** Creates components specified in the given page definition.
 	 * Called when a new page is creates.
 	 */
@@ -325,7 +323,6 @@ public interface UiEngine {
 	 */
 	public void setAbortingReason(AbortingReason aborting);
 
-	//-- wait/notify --//
 	/** Suspends the current processing of an event and wait until the
 	 * other thread invokes {@link #notify(Object)}, {@link #notifyAll(Object)},
 	 * {@link #notify(Desktop, Object)} or {@link #notifyAll(Desktop, Object)}

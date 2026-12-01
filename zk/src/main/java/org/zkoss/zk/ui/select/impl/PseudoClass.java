@@ -38,7 +38,6 @@ public class PseudoClass {
 		return ":" + _name + (_parameters.isEmpty() ? "" : "(" + join(_parameters, ",") + ")");
 	}
 
-	// helper //
 	private static String join(List<? extends Object> objs, String joiner) {
 		if (objs == null || objs.isEmpty())
 			return "";

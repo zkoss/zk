@@ -43,7 +43,6 @@ import javax.servlet.ServletResponse;
 public class CharsetFilter implements Filter {
 	private String _charset = "UTF-8";
 
-	//-- Filter --//
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 		final Object old = Charsets.setup(request, response, _charset);

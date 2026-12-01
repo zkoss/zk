@@ -271,7 +271,6 @@ public class ForEachImpl implements ForEach {
 		return value == null ? null : _comp != null ? value.getValue(_evalr, _comp) : value.getValue(_evalr, _page);
 	}
 
-	//-- ForEach --//
 	public boolean next() {
 		if (_done)
 			throw new IllegalStateException("Iterate twice not allowed");

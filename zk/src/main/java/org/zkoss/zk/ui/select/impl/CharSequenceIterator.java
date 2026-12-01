@@ -95,7 +95,6 @@ public class CharSequenceIterator implements Iterator<Character> {
 		_ready = false;
 	}
 
-	// helper //
 	private void seekNext() {
 		if (_ready)
 			return;

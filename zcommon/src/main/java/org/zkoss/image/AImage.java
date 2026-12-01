@@ -159,7 +159,6 @@ public class AImage implements Image, java.io.Serializable {
 		return null;
 	}
 
-	//-- Media --//
 	public final boolean isBinary() {
 		return true;
 	}
@@ -197,7 +196,6 @@ public class AImage implements Image, java.io.Serializable {
 		return _ctype;
 	}
 
-	//-- Image --//
 	/** Returns the width.
 	 */
 	public final int getWidth() {
@@ -217,7 +215,6 @@ public class AImage implements Image, java.io.Serializable {
 		return true;
 	}
 
-	//-- Object --//
 	/* 20041014: Tom Yeh: Due to performance and usability, it is no sense
 		to compare by content.
 	public int hashCode() {

@@ -30,7 +30,7 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
  * @author tomyeh
  * @since 3.0.0
  */
-/*package*/ class PageEvalRef extends AbstractEvalRef implements java.io.Serializable {
+class PageEvalRef extends AbstractEvalRef implements java.io.Serializable {
 	private transient PageDefinition _pagedef;
 	/** Used only if _pagedef == null. */
 	private transient Evaluator _eval;
@@ -43,11 +43,10 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
 	 */
 	private FunctionMapper _mapper;
 
-	/*package*/ PageEvalRef(PageDefinition pagedef) {
+	PageEvalRef(PageDefinition pagedef) {
 		_pagedef = pagedef;
 	}
 
-	//EvaluatorRef//
 	public Evaluator getEvaluator() {
 		if (_pagedef != null)
 			return _pagedef.getEvaluator();
@@ -60,7 +59,6 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
 		return _pagedef;
 	}
 
-	//Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 		s.writeObject(_pagedef != null ? _pagedef.getExpressionFactoryClass() : _expfcls);

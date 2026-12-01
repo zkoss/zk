@@ -59,7 +59,6 @@ public class PortletServletContext implements ServletContext {
 		_ctx = ctx;
 	}
 
-	//-- ServletContext --//
 	public Object getAttribute(String name) {
 		return _ctx.getAttribute(name);
 	}

@@ -30,12 +30,12 @@ public class Choose extends AbstractAction {
 	private boolean _matched, _trim;
 
 	/** Returns whether any child {@link When} is evaluated to true. */
-	/*package*/ boolean isMatched() {
+	boolean isMatched() {
 		return _matched;
 	}
 
 	/** Sets whether any child {@link When} is evaluated to true. */
-	/*package*/ void setMatched(boolean matched) {
+	void setMatched(boolean matched) {
 		_matched = matched;
 	}
 
@@ -51,7 +51,6 @@ public class Choose extends AbstractAction {
 		_trim = trim;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (nested && isEffective()) {
 			final StringWriter out = getFragmentOut(ac, _trim);
@@ -61,7 +60,6 @@ public class Choose extends AbstractAction {
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "choose";
 	}

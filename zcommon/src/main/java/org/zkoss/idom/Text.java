@@ -34,7 +34,6 @@ public class Text extends AbstractTextual implements org.w3c.dom.Text {
 	public Text() {
 	}
 
-	//-- AbstractTextual --//
 	/**
 	 * Always returns true to denote it allows to be coalesced
 	 * with its siblings with the same type (class).
@@ -43,12 +42,10 @@ public class Text extends AbstractTextual implements org.w3c.dom.Text {
 		return true;
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return "#text";
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return TEXT_NODE;
 	}

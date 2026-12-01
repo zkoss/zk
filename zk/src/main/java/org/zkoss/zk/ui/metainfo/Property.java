@@ -400,7 +400,6 @@ public class Property extends ConditionValue {
 		return "[" + _name + (_navval != null ? "" + _navval : "=" + _value) + ']';
 	}
 
-	//static utilities//
 	/** Resolves the method for the specified property, or null
 	 * if {@link DynamicPropertied#setDynamicProperty} shall be used instead.
 	 *

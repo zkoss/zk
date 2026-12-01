@@ -32,7 +32,6 @@ public class ServletRequestResolver implements VariableResolver, java.io.Seriali
 	public ServletRequestResolver() {
 	}
 
-	//VariableResolver//
 	public Object resolveVariable(String name) throws XelException {
 		final RequestContext jc = RequestContexts.getCurrent();
 		if (jc != null) {

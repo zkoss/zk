@@ -82,7 +82,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		_ns = Namespace.NO_NAMESPACE;
 	}
 
-	//-- Attribute extra --//
 	/**
 	 * Gets the value of this attribute.
 	 */
@@ -146,7 +145,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		return ns;
 	}
 
-	//-- Namespaceable --//
 	/** Sets the namespace.
 	 */
 	public final void setNamespace(String prefix, String nsURI) {
@@ -212,7 +210,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		}
 	}		
 
-	//-- Item --//
 	public final String getName() {
 		return getTagName();
 	}
@@ -252,7 +249,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 			"Attributes do not have parent", getLocator());
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return ATTRIBUTE_NODE;
 	}
@@ -283,7 +279,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		throw new UnsupportedOperationException("DOM Level 3");
 	}
 
-	//-- Attr --//
 	public final boolean getSpecified() {
 		return false; //TODO
 	}
@@ -291,7 +286,6 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		return (org.w3c.dom.Element)getOwner();
 	}
 
-	//-- Object --//
 	public final String toString() {
 		return "[Attribute: " + getTagName() + "=\"" + _value + "\"]";
 	}

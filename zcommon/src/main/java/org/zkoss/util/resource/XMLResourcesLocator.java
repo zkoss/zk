@@ -65,7 +65,6 @@ public interface XMLResourcesLocator extends Locator {
 			this.url = url;
 			this.document = document;
 		}
-		//Object//
 		public int hashCode() {
 			return url.hashCode() ^ document.hashCode();
 		}

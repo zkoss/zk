@@ -42,7 +42,6 @@ class ActionContextImpl implements ActionContext {
 		_current = current;
 	}
 
-	//-- ActionContext --//
 	public Object getAttribute(String name, int scope) {
 		return _ic.resolver.getAttributes(scope).get(name);
 	}

@@ -308,7 +308,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		return ((WebAppCtrl) _desktop.getWebApp()).getUiEngine();
 	}
 
-	//-- Page --//
 	private final Execution getExecution() {
 		return _desktop != null ? _desktop.getExecution() : Executions.getCurrent();
 	}
@@ -741,7 +740,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		_complete = complete;
 	}
 
-	//-- PageCtrl --//
 	public void preInit() {
 		if (_desktop != null)
 			throw new IllegalStateException("init twice");
@@ -1198,7 +1196,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		return _templates != null ? _templates.get(name) : null;
 	}
 
-	//-- Serializable --//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -1311,7 +1308,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 			((PageSerializationListener) o).didDeserialize(this);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[Page " + (_id.length() > 0 ? _id : _uuid) + ']';
 	}

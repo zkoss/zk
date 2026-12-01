@@ -20,7 +20,6 @@ package org.zkoss.fsm;
  */
 public class MacroStateCtx<E, C, IN, E2, C2> extends StateCtx<E, C, IN> {
 	
-	// sub machine //
 	protected final StateMachine<E2, C2, IN> _submachine;
 	
 	/**
@@ -32,8 +31,6 @@ public class MacroStateCtx<E, C, IN, E2, C2> extends StateCtx<E, C, IN> {
 	}
 	
 	
-	
-	// event handler //
 	
 	protected void onLand(IN input, C inputClass, E origin) {
 		_submachine.start(input);

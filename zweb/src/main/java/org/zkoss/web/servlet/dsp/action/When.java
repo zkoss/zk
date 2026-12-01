@@ -38,7 +38,6 @@ public class When extends AbstractAction {
 		_cond = cond;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -55,7 +54,6 @@ public class When extends AbstractAction {
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "otherwise";
 	}

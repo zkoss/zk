@@ -36,7 +36,6 @@ public class AbortByRemoveDesktop implements AbortingReason {
 	public AbortByRemoveDesktop() {
 	}
 
-	//-- AbortingReason --//
 	public boolean isAborting() {
 		return true;
 	}

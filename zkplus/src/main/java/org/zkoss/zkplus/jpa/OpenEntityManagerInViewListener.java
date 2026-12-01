@@ -44,7 +44,6 @@ import org.zkoss.zk.ui.util.ExecutionInit;
 public class OpenEntityManagerInViewListener implements ExecutionCleanup, ExecutionInit {
 	private static final Logger log = LoggerFactory.getLogger(OpenEntityManagerInViewListener.class);
 
-	//-- ExecutionCleanup --//
 	public void cleanup(Execution exec, Execution parent, List errs) throws Exception {
 		if (parent == null) {
 			try {
@@ -76,7 +75,6 @@ public class OpenEntityManagerInViewListener implements ExecutionCleanup, Execut
 		}
 	}
 
-	//-- ExecutionInit --//
 	public void init(Execution exec, Execution parent) throws Exception {
 
 		if (parent == null) {

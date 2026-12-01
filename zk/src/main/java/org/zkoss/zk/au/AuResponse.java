@@ -211,7 +211,6 @@ public class AuResponse {
 		return null;
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		int hash = 1;
 		if (_data != null) {

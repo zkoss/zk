@@ -41,7 +41,6 @@ public class BinaryTreeModel<T> extends AbstractTreeModel<T> {
 		_tree = tree;
 	}
 	
-	// TreeModel //
 	public T getChild(T parent, int index) {
 		int i = _tree.indexOf(parent) * 2 + 1 + index;
 		if (i >= _tree.size())

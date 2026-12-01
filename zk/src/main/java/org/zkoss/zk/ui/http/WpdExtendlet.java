@@ -831,7 +831,6 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		private WpdLoader() {
 		}
 
-		//-- super --//
 		protected Object parse(InputStream is, String path, String orgpath) throws Exception {
 			return new Content(new SourceInfo(is, path));
 		}

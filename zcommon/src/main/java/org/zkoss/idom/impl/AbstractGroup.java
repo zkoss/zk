@@ -73,7 +73,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		_children = newChildren();
 	}
 
-	//-- deriving to override --//
 	/** Creates a list to hold child vertices.
 	 * Note: the list must be able to protect itself from adding
 	 * unexpected child -- read-only, wrong type, undetached...
@@ -88,7 +87,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		return new ChildArray();
 	}
 
-	//-- Group --//
 	public final List<Item> getChildren() {
 		return _children;
 	}
@@ -263,7 +261,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		return count;
 	}
 
-	//-- Node --//
 	@Override
 	public final NodeList getChildNodes() {
 		return new FacadeNodeList(_children);
@@ -319,7 +316,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		return newChild;
 	}
 
-	//Cloneable//
 	@Override
 	public Object clone() {
 		AbstractGroup group = (AbstractGroup)super.clone();
@@ -333,7 +329,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		return group;
 	}
 
-	//-- Serializable --//
 	//NOTE: they must be declared as private
 	private void readObject(java.io.ObjectInputStream s)
 	throws java.io.IOException, ClassNotFoundException {
@@ -343,7 +338,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 			((ChildArray)_children).afterUnmarshal();
 	}
 
-	//-- ElementMap
 	/** Stores a 'cached' map of child elements to speed up the access.
 	 */
 	protected static class ElementMap {
@@ -421,7 +415,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 		}
 	}
 	
-	//-- ChildArray --//
 	/** The array to hold children.
 	 */
 	protected class ChildArray extends NotableLinkedList<Item> {
@@ -446,7 +439,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 			afterUnmarshal();
 		}
 
-		//-- CheckableTreeArray --//
 		@Override
 		protected void onAdd(Item newElement, Item followingElement) {
 			checkAdd(newElement, followingElement, false);

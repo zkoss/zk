@@ -151,7 +151,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return list;
 	}
 
-	//Modification API//
 	/** Adds all annotations of the specified map to this map.
 	 */
 	public void addAll(AnnotationMap src) {
@@ -209,7 +208,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 			_annots = new LinkedHashMap<String, Map<String, List<Annotation>>>(4);
 	}
 
-	//Cloneable//
 	/** Clones this annotation map.
 	 */
 	public Object clone() {
@@ -252,7 +250,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 			addAttributes(attrs);
 		}
 
-		//Extra//
 		/** Adds the specified attribute to the annotation.
 		 *
 		 * @param name the attribute name. "value" is assumed if name is null or empty.

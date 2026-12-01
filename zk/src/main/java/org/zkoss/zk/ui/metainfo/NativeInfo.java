@@ -180,7 +180,6 @@ public class NativeInfo extends ComponentInfo {
 		_splitkid = child;
 	}
 
-	//super//
 	public Component newInstance(Page page, Component parent) {
 		final Component comp = super.newInstance(page, parent);
 

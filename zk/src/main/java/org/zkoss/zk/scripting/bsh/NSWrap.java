@@ -21,10 +21,10 @@ import org.zkoss.zk.ui.ext.Scope;
  * 
  * @author tomyeh
  */
-/*package*/ class NSWrap {
+class NSWrap {
 	protected NameSpace _bshns;
 
-	/*package*/ static NSWrap getInstance(NameSpace ns) {
+	static NSWrap getInstance(NameSpace ns) {
 		if (ns instanceof BSHInterpreter.NS)
 			return new NSWrapSR(ns);
 		return new NSWrap(ns);

@@ -66,7 +66,6 @@ public class DocType extends AbstractItem implements DocumentType {
 		_pubId = _sysId = "";
 	}
 
-	//-- DocType extrs --//
 	/**
 	 * Gets the public ID of an externally referenced DTD, or an empty
 	 * String if none is referenced.
@@ -123,7 +122,6 @@ public class DocType extends AbstractItem implements DocumentType {
 		_intSubset = newData;
 	}
 
-	//-- Item --//
 	/**
 	 * Gets the element name being constrained. Never null.
 	 */
@@ -139,12 +137,10 @@ public class DocType extends AbstractItem implements DocumentType {
 		_name = elementName;
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return DOCUMENT_TYPE_NODE;
 	}
 
-	//-- DocumentType --//
 	public final NamedNodeMap getEntities() {
 		throw new DOMException(DOMException.NOT_SUPPORTED_ERR, getLocator()); //NOT YET
 	}
@@ -152,7 +148,6 @@ public class DocType extends AbstractItem implements DocumentType {
 		throw new DOMException(DOMException.NOT_SUPPORTED_ERR, getLocator()); //NOT YET
 	}
 
-	//-- Object --//
 	public String toString() {
 		StringBuffer sb = new StringBuffer(64).append("[DocType: ").append(_name);
 		if (_pubId.length() > 0)

@@ -152,7 +152,6 @@ public class VariableResolverInfo extends ArgumentInfo { //directive
 		return (VariableResolver) newInstance(cls, eval, page);
 	}
 
-	//Object//
 	public String toString() {
 		return "[variable-resolver " + _resolver + "]";
 	}

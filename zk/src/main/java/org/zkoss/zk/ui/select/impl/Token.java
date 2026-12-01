@@ -33,28 +33,20 @@ public class Token {
 	}
 
 	public static enum Type {
-		// selector body //
 		IDENTIFIER, UNIVERSAL,
 
-		// white space //
 		WHITESPACE, MINOR_WHITESPACE,
 
-		// comma //
 		SELECTOR_SEPARATOR, PARAM_SEPARATOR,
 
-		// combinator //
 		CBN_CHILD, CBN_ADJACENT_SIBLING, CBN_GENERAL_SIBLING,
 
-		// selector notation //
 		NTN_ID, NTN_CLASS, NTN_PSDOCLS, NTN_PSDOELEM,
 
-		// attribute boolean operator //
 		OP_EQUAL, OP_BEGIN_WITH, OP_END_WITH, OP_CONTAIN,
 
-		// pairwise //
 		SINGLE_QUOTE, DOUBLE_QUOTE, OPEN_BRACKET, CLOSE_BRACKET, OPEN_PAREN, CLOSE_PAREN,
 
-		// unknown //
 		UNKNOWN_CHAR;
 	}
 

@@ -560,7 +560,6 @@ public class ClassWebResource {
 		_mappingURI = mappingURI + PATH_PREFIX;
 	}
 
-	//-- Work with CWC --//
 	/** Works with {@link CWC} to
 	 * load resources from class path (thru this servlet).
 	 */
@@ -749,7 +748,6 @@ public class ClassWebResource {
 			return ClassWebResource.this;
 		}
 
-		//-- ExtendletContext --//
 		public ServletContext getServletContext() {
 			return _ctx;
 		}

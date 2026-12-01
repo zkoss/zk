@@ -23,14 +23,14 @@ import org.zkoss.zk.ui.util.Composer;
 import org.zkoss.zk.ui.util.ComposerExt;
 import org.zkoss.zk.ui.util.FullComposer;
 
-/*package*/ class CreateInfo {
-	/*package*/ final Execution exec;
-	/*package*/ final Page page;
-	/*package*/ final UiFactory uf;
+class CreateInfo {
+	final Execution exec;
+	final Page page;
+	final UiFactory uf;
 	private List<Composer> _composers, _composerExts;
 	private Composer _syscomposer;
 
-	/*package*/ CreateInfo(UiFactory uf, Execution exec, Page page, Composer composer) {
+	CreateInfo(UiFactory uf, Execution exec, Page page, Composer composer) {
 		this.exec = exec;
 		this.page = page;
 		this.uf = uf;
@@ -40,7 +40,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 			_syscomposer = composer;
 	}
 
-	/*package*/ void pushFullComposer(Composer composer) {
+	void pushFullComposer(Composer composer) {
 		assert composer instanceof FullComposer; //illegal state
 		if (_composers == null)
 			_composers = new LinkedList<Composer>();
@@ -52,7 +52,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 		}
 	}
 
-	/*package*/ void popFullComposer() {
+	void popFullComposer() {
 		Composer o = _composers.remove(0);
 		if (_composers.isEmpty())
 			_composers = null;
@@ -77,7 +77,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 	}
 
 	@SuppressWarnings("unchecked")
-	/*package*/ void doAfterCompose(Component comp, boolean bRoot) throws Exception {
+	void doAfterCompose(Component comp, boolean bRoot) throws Exception {
 		if (_composers != null)
 			for (Composer composer : _composers) {
 				final boolean old = beforeInvoke(composer, bRoot);
@@ -91,7 +91,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 			_syscomposer.doAfterCompose(comp);
 	}
 
-	/*package*/ ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo, boolean bRoot)
+	ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo, boolean bRoot)
 			throws Exception {
 		if (_composerExts != null)
 			for (Composer composer : _composerExts) {
@@ -109,7 +109,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 		return compInfo;
 	}
 
-	/*package*/ void doBeforeComposeChildren(Component comp, boolean bRoot) throws Exception {
+	void doBeforeComposeChildren(Component comp, boolean bRoot) throws Exception {
 		if (_composerExts != null)
 			for (Composer composer : _composerExts) {
 				final boolean old = beforeInvoke(composer, bRoot);
@@ -121,7 +121,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 			UiEngineImpl.doBeforeComposeChildren((ComposerExt) _syscomposer, comp);
 	}
 
-	/*package*/ boolean doCatch(Throwable ex, boolean bRoot) {
+	boolean doCatch(Throwable ex, boolean bRoot) {
 		if (_composerExts != null)
 			for (Composer composer : _composerExts) {
 				final boolean old = beforeInvoke(composer, bRoot);
@@ -144,7 +144,7 @@ import org.zkoss.zk.ui.util.FullComposer;
 		return false;
 	}
 
-	/*package*/ void doFinally(boolean bRoot) throws Exception {
+	void doFinally(boolean bRoot) throws Exception {
 		if (_composerExts != null)
 			for (Composer composer : _composerExts) {
 				final boolean old = beforeInvoke(composer, bRoot);

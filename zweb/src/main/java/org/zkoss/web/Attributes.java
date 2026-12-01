@@ -84,7 +84,6 @@ public class Attributes {
 	 */
 	public static final String ARG = "arg";
 
-	//-- Standard constants --//
 	/** The included context path; set by the servlet container.
 	 * @see org.zkoss.web.servlet.http.Https#getThisContextPath
 	 * @see org.zkoss.web.servlet.http.Https#getOriginContextPath

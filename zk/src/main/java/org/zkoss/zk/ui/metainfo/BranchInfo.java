@@ -27,21 +27,21 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ abstract class BranchInfo extends LeafInfo implements Condition {
+abstract class BranchInfo extends LeafInfo implements Condition {
 	private List<NodeInfo> _children = new LinkedList<NodeInfo>();
 	private ConditionImpl _cond;
 
-	/*package*/ BranchInfo() {
+	BranchInfo() {
 	}
 
-	/*package*/ BranchInfo(NodeInfo parent, ConditionImpl cond) {
+	BranchInfo(NodeInfo parent, ConditionImpl cond) {
 		super(parent);
 		_cond = cond;
 	}
 
 	/** Used only by {@link ComponentInfo#duplicate} to make a virtual copy.
 	 */
-	/*package*/ BranchInfo(BranchInfo from) {
+	BranchInfo(BranchInfo from) {
 		_children = from._children; //direct copy since it is 'virtual'
 		_cond = from._cond;
 	}
@@ -64,7 +64,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 		return _cond != null;
 	}
 
-	//NodeInfo//
 	public void appendChild(NodeInfo child) {
 		NodeInfo oldp = child.getParent();
 		if (oldp != null)
@@ -75,7 +74,7 @@ import org.zkoss.zk.xel.EvaluatorRef;
 		fixEvaluatorRefDown(child, _evalr);
 	}
 
-	/*package*/ static final void fixEvaluatorRefDown(NodeInfo child, EvaluatorRef evalr) {
+	static final void fixEvaluatorRefDown(NodeInfo child, EvaluatorRef evalr) {
 		if (child instanceof LeafInfo)
 			((LeafInfo) child)._evalr = evalr;
 
@@ -98,7 +97,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 		return _children;
 	}
 
-	//Condition//
 	public boolean isEffective(Component comp) {
 		return _cond == null || _cond.isEffective(_evalr, comp);
 	}
@@ -107,7 +105,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 		return _cond == null || _cond.isEffective(_evalr, page);
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 

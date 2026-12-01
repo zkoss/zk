@@ -297,7 +297,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return _tagnm;
 	}
 
-	// -- DynamicPropertys --//
 	public boolean hasDynamicProperty(String name) {
 		return ComponentsCtrl.isReservedAttribute(name);
 	}
@@ -398,7 +397,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return false;
 	}
 
-	// -- Component --//
 	/**
 	 * Changes the visibility of this component.
 	 * <p>
@@ -539,7 +537,7 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return false;
 	}
 
-	/* package */ String getPrologHalf(boolean hideUuidIfNoId) {
+	String getPrologHalf(boolean hideUuidIfNoId) {
 		final StringBuilder sb = new StringBuilder(128).append('<').append(_tagnm);
 
 //		Do this at client side for ZK-5270
@@ -574,7 +572,7 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return sb.toString();
 	}
 
-	/* package */ String getEpilogHalf() {
+	String getEpilogHalf() {
 		return isOrphanTag() ? "</" + _tagnm + '>' : "";
 	}
 
@@ -591,7 +589,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return !HTMLs.isOrphanTag(_tagnm);
 	}
 
-	// --ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(
 			5);
 
@@ -641,7 +638,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return super.getPropertyAccess(prop);
 	}
 
-	// Cloneable//
 	public Object clone() {
 		final AbstractTag clone = (AbstractTag) super.clone();
 		if (clone._props != null)
@@ -649,7 +645,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return clone;
 	}
 
-	// Object//
 	public String toString() {
 		return "[" + _tagnm + ' ' + super.toString() + ']';
 	}

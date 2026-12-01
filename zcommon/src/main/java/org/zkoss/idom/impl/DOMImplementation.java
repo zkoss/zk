@@ -32,7 +32,6 @@ public class DOMImplementation implements org.w3c.dom.DOMImplementation {
 	protected DOMImplementation() {
 	}
 
-	//-- DOMImplementation --//
 	public boolean hasFeature(String feature, String version) {
 		return "XML".equalsIgnoreCase(feature) &&
 			(version==null || "2.0".equals(version) || "1.0".equals(version));

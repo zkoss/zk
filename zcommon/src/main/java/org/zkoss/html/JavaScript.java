@@ -68,7 +68,6 @@ public class JavaScript {
 		return _content;
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[src: "+_src+" charset="+_charset+']';
 	}

@@ -33,7 +33,6 @@ public class Comment extends AbstractTextual implements org.w3c.dom.Comment {
 	public Comment() {
 	}
 
-	//-- AbstractTextual --//
 	/**
 	 * Returns false to denote it is not part of parent's text,
 	 */
@@ -44,12 +43,10 @@ public class Comment extends AbstractTextual implements org.w3c.dom.Comment {
 		Verifier.checkCommentData(text, getLocator());
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return "#comment";
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return COMMENT_NODE;
 	}

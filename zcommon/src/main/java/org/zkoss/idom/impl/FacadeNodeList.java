@@ -36,7 +36,6 @@ public class FacadeNodeList implements NodeList {
 		_list = list;
 	}
 
-	//-- NodeList --//
 	public final int getLength() {
 		return _list.size();
 	}

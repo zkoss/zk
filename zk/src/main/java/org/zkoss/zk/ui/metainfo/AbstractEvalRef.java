@@ -27,13 +27,11 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @author tomyeh
  * @since 3.0.0
  */
-abstract /*package*/ class AbstractEvalRef implements EvaluatorRef {
-	//EvaluatorRef//
+abstract class AbstractEvalRef implements EvaluatorRef {
 	public PageDefinition getPageDefinition() {
 		return null;
 	}
 
-	//Evaluator//
 	public Expression parseExpression(String expression, Class<?> expectedType) throws XelException {
 		return getEvaluator().parseExpression(expression, expectedType);
 	}

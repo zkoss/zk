@@ -795,7 +795,6 @@ public interface Component extends Scope, java.io.Serializable, Cloneable {
 	 */
 	public void setMold(String mold);
 
-	//-- event listener --//
 	/** Adds an event listener to specified event name for this component
 	 * with the given priority.
 	 *
@@ -991,7 +990,6 @@ public interface Component extends Scope, java.io.Serializable, Cloneable {
 	 */
 	public boolean removeForward(String originalEvent, String targetPath, String targetEvent);
 
-	//-- drawing --//
 	/** Returns if this component needs to be redrawn at the client.
 	 * <p>Application developers rarely need to call this method.
 	 * <p>Note:

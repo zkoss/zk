@@ -45,7 +45,7 @@ import org.zkoss.zk.ui.UiException;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ class ConventionWire {
+class ConventionWire {
 	private final Object _controller;
 	private final Set<String> _injected;
 	private final Map<String, Field> _fldMaps;

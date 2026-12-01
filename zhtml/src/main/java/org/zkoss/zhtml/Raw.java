@@ -33,7 +33,6 @@ public class Raw extends AbstractTag implements DynamicTag {
 	public Raw() {
 	}
 
-	// -- DynamicTag --//
 	public boolean hasTag(String tagname) {
 		return tagname != null && !"zscript".equals(tagname) && !"attribute".equals(tagname);
 	}

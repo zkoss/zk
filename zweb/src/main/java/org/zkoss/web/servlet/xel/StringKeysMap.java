@@ -29,7 +29,6 @@ import java.util.Map;
  * @since 3.0.0
  */
 public abstract class StringKeysMap<V> extends AbstractMap<String, V> {
-	//-- Map --//
 	public boolean containsKey(Object key) {
 		return (key instanceof String) && getValue((String) key) != null;
 	}

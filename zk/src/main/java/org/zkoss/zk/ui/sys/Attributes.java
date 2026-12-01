@@ -20,9 +20,6 @@ package org.zkoss.zk.ui.sys;
  * @since 5.0.0
  */
 public class Attributes {
-	//Desktop//
-
-	//Component/Page//
 	/** A component or page attribute to indicate if the client ROD
 	 * (render-on-demand) shall be applied.
 	 * <p>Default: true.
@@ -31,7 +28,6 @@ public class Attributes {
 	 */
 	public static final String CLIENT_ROD = "org.zkoss.zul.client.rod";
 
-	//Execution/request//
 	/** The execution attribute used to control how to redraw
 	 * a page ({@link org.zkoss.zk.ui.sys.PageCtrl#redraw}).
 	 * There are three different values: <code>destkop</code>,
@@ -105,7 +101,6 @@ public class Attributes {
 	 */
 	public static final String NO_CACHE = "org.zkoss.zk.desktop.nocache";
 
-	//Session//
 	/** A session attribute used to denote that
 	 * the invalidation of a native session (such as HttpSession and
 	 * PortletSession) does not invalidate ZK session.
@@ -121,7 +116,6 @@ public class Attributes {
 	 */
 	public static final String RENEW_NATIVE_SESSION = "org.zkoss.zk.ui.renewNativeSession";
 
-	//Library//
 	/** A library property to specify the class used to patch the rendering
 	 * result of a portlet.
 	 * <p>Default: null (means no need of patch).
@@ -153,7 +147,6 @@ public class Attributes {
 	 */
 	public static final String ACTIVATE_RETRY_ABORT = "org.zkoss.zk.ui.activate.wait.retry.abort";
 
-	//URI//
 	/** A special prefix that is used if you want to inject a special
 	 * fragment into the URI of a class Web resource (CWR).
 	 * The fragment is ignored with retrieving the file, so it can be anything

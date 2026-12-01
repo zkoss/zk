@@ -92,7 +92,6 @@ public class ZkInfo extends ForEachBranchInfo {
 		return ary;
 	}
 
-	//Object//
 	public String toString() {
 		return "[ZkInfo@" + System.identityHashCode(this) + ']';
 	}

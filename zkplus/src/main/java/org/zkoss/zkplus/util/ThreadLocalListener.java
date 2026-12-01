@@ -122,7 +122,6 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 		_threadLocalsMap = new HashMap<String, Object[]>(_fieldsMap.size());
 	}
 
-	//-- EventThreadInit --//
 	public void prepare(Component comp, Event evt) {
 		if (_enabled) {
 			getThreadLocals(); //get from servlet thread's ThreadLocal
@@ -136,7 +135,6 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 		return true;
 	}
 
-	//-- EventThreadCleanup --//
 	public void cleanup(Component comp, Event evt, List errs) {
 		if (_enabled) {
 			getThreadLocals(); //get from event thread's ThreadLocal
@@ -150,7 +148,6 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 		}
 	}
 
-	//-- EventThreadResume --//
 	public void beforeResume(Component comp, Event evt) {
 		if (_enabled) {
 			getThreadLocals(); //get from servlet thread's ThreadLocal
@@ -167,7 +164,6 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 		//do nothing
 	}
 
-	//-- utilities --//
 	private void getThreadLocals() {
 		for (Entry<String, String[]> me : _fieldsMap.entrySet()) {
 			final String clsName = me.getKey();

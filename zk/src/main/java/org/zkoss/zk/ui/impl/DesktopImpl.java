@@ -420,7 +420,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 		return new RequestQueueImpl();
 	}
 
-	//-- Desktop --//
 	public String getDeviceType() {
 		return _devType;
 	}
@@ -775,7 +774,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 		_dir = dir;
 	}
 
-	//-- DesktopCtrl --//
 	public RequestQueue getRequestQueue() {
 		housekeep();
 		return _rque;
@@ -967,7 +965,7 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 	 * You could use this method to minimize the bytes to be sent to
 	 * the client if the information is required only once per desktop.
 	 */
-	/*package*/ boolean markClientInfoPerDesktop(String key) {
+	boolean markClientInfoPerDesktop(String key) {
 		if (_clientPerDesktops == null)
 			_clientPerDesktops = new HashSet<String>(32);
 		return _clientPerDesktops.add(key);
@@ -1034,7 +1032,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 		return ((WebAppCtrl) _wapp).getUiEngine().ceaseSuspendedThread(this, evtthd, cause);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[Desktop " + _id + ':' + _path + ']';
 	}
@@ -1153,7 +1150,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 			((DesktopActivationListener) o).didActivate(this);
 	}
 
-	//-- Serializable --//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -1484,7 +1480,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 		}
 	}
 
-	//Server Push//
 	public boolean enableServerPush(boolean enable) {
 		return enableServerPush(enable, null);
 	}
@@ -1698,7 +1693,6 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 
 	private static final String ATTR_PIGGYBACK_POSTED = "org.zkoss.zk.ui.impl.piggyback.posted";
 
-	//AU Response//
 	public void responseSent(String reqId, Object response) {
 		if (reqId != null)
 			_lastRes = new ReqResult(reqId, response);

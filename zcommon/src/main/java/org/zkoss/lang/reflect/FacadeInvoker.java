@@ -76,7 +76,6 @@ public class FacadeInvoker implements InvocationHandler {
 		_target = target;
 	}
 
-	//-- InvocationInvoker --//
 	public Object invoke(Object proxy, Method method, Object[] args)
 	throws Throwable {
 		Class cls = _target.getClass();

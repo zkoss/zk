@@ -1025,7 +1025,6 @@ public class PageDefinition implements NodeInfo {
 		page.setComplete(_complete);
 	}
 
-	//NodeInfo//
 	/** Returns the parent (always null).
 	 */
 	public NodeInfo getParent() {
@@ -1062,7 +1061,6 @@ public class PageDefinition implements NodeInfo {
 		return _children;
 	}
 
-	//Object//
 	public String toString() {
 		return "[PageDefinition: " + (_id != null ? _id : _title != null ? _title : "" + System.identityHashCode(this))
 				+ ", path=" + _path + ']';

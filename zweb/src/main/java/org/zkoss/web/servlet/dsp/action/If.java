@@ -52,7 +52,6 @@ public class If extends AbstractAction {
 		_trim = trim;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (nested && _cond && isEffective()) {
 			final StringWriter out = getFragmentOut(ac, _trim);
@@ -62,7 +61,6 @@ public class If extends AbstractAction {
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "if";
 	}

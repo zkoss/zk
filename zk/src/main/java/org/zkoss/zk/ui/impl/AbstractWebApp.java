@@ -119,7 +119,6 @@ public abstract class AbstractWebApp implements WebApp, WebAppCtrl {
 		return removeAttribute(name);
 	}
 
-	//WebAppCtrl//
 	public void init(Object context, Configuration config) {
 		if (_config != null)
 			throw new IllegalStateException("Cannot be initialized twice");

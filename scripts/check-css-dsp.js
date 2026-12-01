@@ -215,7 +215,6 @@ function main() {
     const extra = built.filter(p => !required.has(p));
     const unexpectedExtra = extra.filter(p => !EXPECTED_EXTRAS.has(p));
 
-    // ---- report ----
     console.log(`\nCSS.DSP coverage check  (--module ${moduleName}, ZK_ROOT=${ZK_ROOT})`);
     console.log(`  required by ZK : ${required.size}  (lang css-uri + ${GLOBAL_BUNDLES.length} global bundles)`);
     console.log(`  present (real) : ${present.length}`);

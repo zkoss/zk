@@ -288,7 +288,6 @@ public class AMedia implements Media, java.io.Serializable {
 		_cntDisposition = cntDisposition;
 	}
 
-	//-- Media --//
 	public boolean isBinary() {
 		return _bindata != null || _isdata != null;
 	}
@@ -374,7 +373,6 @@ public class AMedia implements Media, java.io.Serializable {
 		return _cntDisposition;
 	}
 
-	//-- Object --//
 	public String toString() {
 		return _name != null ? _name: "Media "+_format;
 	}

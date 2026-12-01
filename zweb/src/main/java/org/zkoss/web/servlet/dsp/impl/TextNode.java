@@ -39,7 +39,6 @@ class TextNode extends Node {
 		return _text;
 	}
 
-	//-- super --//
 	void interpret(InterpretContext ic) throws DspException, IOException {
 		ic.dc.getOut().write(_text);
 	}

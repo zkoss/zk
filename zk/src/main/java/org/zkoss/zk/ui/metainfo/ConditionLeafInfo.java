@@ -22,13 +22,13 @@ import org.zkoss.zk.ui.util.ConditionImpl;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ abstract class ConditionLeafInfo extends LeafInfo implements Condition {
-	/*package*/ ConditionImpl _cond;
+abstract class ConditionLeafInfo extends LeafInfo implements Condition {
+	ConditionImpl _cond;
 
-	/*package*/ ConditionLeafInfo() {
+	ConditionLeafInfo() {
 	}
 
-	/*package*/ ConditionLeafInfo(NodeInfo parent, ConditionImpl cond) {
+	ConditionLeafInfo(NodeInfo parent, ConditionImpl cond) {
 		parent.appendChild(this);
 		_cond = cond;
 	}
@@ -45,7 +45,6 @@ import org.zkoss.zk.ui.util.ConditionImpl;
 		return _cond != null;
 	}
 
-	//Condition//
 	public boolean isEffective(Component comp) {
 		return _cond == null || _cond.isEffective(_evalr, comp);
 	}

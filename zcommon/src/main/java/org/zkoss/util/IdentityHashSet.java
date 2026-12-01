@@ -67,7 +67,6 @@ implements Set<T>, Cloneable, java.io.Serializable {
 		_map = new IdentityHashMap<T, Object>(expectedMaxSize);
 	}
 
-	//-- Set --//
 	public Iterator<T> iterator() {
 		return _map.keySet().iterator();
 	}
@@ -101,7 +100,6 @@ implements Set<T>, Cloneable, java.io.Serializable {
 		}
 	}
 
-	//-- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s)
 	throws java.io.IOException {
 		// Write out any hidden serialization magic

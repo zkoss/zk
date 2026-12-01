@@ -124,7 +124,6 @@ public final class Namespace implements Serializable, Cloneable {
 		return false;
 	}
 
-	//-- Cloneable --//
 	public Object clone() {
 		try {
 			return super.clone();
@@ -133,7 +132,6 @@ public final class Namespace implements Serializable, Cloneable {
 		}
 	}
 
-	//-- Object --//
 	/** Note: equals() is based on URI only. */
 	public boolean equals(Object o) {
 		return this == o

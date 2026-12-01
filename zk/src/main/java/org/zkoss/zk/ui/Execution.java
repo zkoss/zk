@@ -513,7 +513,6 @@ public interface Execution extends Scope {
 	 */
 	public String getContextPath();
 
-	//-- page utilities --//
 	/** Returns the page definition from the page file specified by an URI.
 	 *
 	 * <p>Implementation Notes: this method must invoke

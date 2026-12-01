@@ -127,7 +127,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		}
 	}
 
-	//-- Macro --//
 	/** Creates the child components after apply dynamic properties
 	 * {@link #setDynamicProperty}.
 	 *
@@ -241,7 +240,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		return getDefinition().isInlineMacro();
 	}
 
-	//Component//
 	/** Changes the parent.
 	 *
 	 * <p>Note: if this is an inline macro ({@link #isInline}),
@@ -305,7 +303,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		return !isInline();
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -321,7 +318,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		Serializables.smartRead(s, _props);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final HtmlMacroComponent clone = (HtmlMacroComponent) super.clone();
 		clone.init();
@@ -336,7 +332,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		return clone;
 	}
 
-	//-- DynamicPropertied --//
 	public boolean hasDynamicProperty(String name) {
 		return _props.containsKey(name);
 	}
@@ -353,7 +348,6 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		_props.put(name, value);
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		// B70-ZK-2065: Replace span with div, because block-level element inside an inline element is not valid.

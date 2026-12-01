@@ -167,7 +167,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 		return new NativeDefinition(langdef, name, cls);
 	}
 
-	//extra//
 	/** Adds a custom attribute.
 	 */
 	public void addCustomAttribute(String name, String value) {
@@ -261,7 +260,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 		_declURL = url;
 	}
 
-	//ComponentDefinition//
 	public LanguageDefinition getLanguageDefinition() {
 		return _langdef;
 	}
@@ -511,7 +509,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 		return false;
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -527,7 +524,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 			_langdef = LanguageDefinition.lookup(langnm);
 	}
 
-	//Object//
 	public String toString() {
 		return "[ComponentDefinition: " + _name + ']';
 	}

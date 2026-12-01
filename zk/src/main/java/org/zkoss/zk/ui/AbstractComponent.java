@@ -126,16 +126,16 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private static int _anonymousId;
 	private static final String AUTO_REMOVE_NULL = "org.zkoss.zk.ui.component.autoRemoveNullAttribute.enabled";
 
-	/*package*/ transient Page _page;
+	transient Page _page;
 	private String _id = "";
 	private String _uuid;
 	private transient ComponentDefinition _def;
 
-	/*package*/ transient AbstractComponent _parent; //called by HtmlShadowElement
-	/*package*/ transient AbstractComponent _next;
-	/*package*/ transient AbstractComponent _prev;
+	transient AbstractComponent _parent; //called by HtmlShadowElement
+	transient AbstractComponent _next;
+	transient AbstractComponent _prev;
 	/** ChildInfo: use a class (rather than multiple member) to save footprint */
-	/*package*/ transient ChildInfo _chdinf;
+	transient ChildInfo _chdinf;
 	/** AuxInfo: use a class (rather than multiple member) to save footprint */
 	private AuxInfo _auxinf;
 
@@ -282,7 +282,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
-	/*package*/ static boolean isAutoId(String compId) {
+	static boolean isAutoId(String compId) {
 		return compId.length() == 0;
 	}
 
@@ -362,7 +362,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		_auxinf.spaceInfo.fellows.remove(compId);
 	}
 
-	//-- Extra utilities --//
 	/** Returns the UI engine based on {@link #_page}'s getDesktop().
 	 * Don't call this method when _page is null.
 	 */
@@ -378,7 +377,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return exec != null ? ((WebAppCtrl) exec.getDesktop().getWebApp()).getUiEngine() : null;
 	}
 
-	//-- Component --//
 	public Page getPage() {
 		return _page;
 	}
@@ -752,13 +750,13 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	@SuppressWarnings("checkstyle:MethodName")
-	/*package*/ final int nChild() { //called by HtmlNativeComponent
+	final int nChild() { //called by HtmlNativeComponent
 		return _chdinf != null ? _chdinf.nChild : 0;
 	}
 
 	/** Returns the number of children. It assumes _chdinf not null. */
 	@SuppressWarnings("checkstyle:MethodName")
-	/*package*/ final void nChild(AbstractComponent first, AbstractComponent last, int nChild) {
+	final void nChild(AbstractComponent first, AbstractComponent last, int nChild) {
 		_chdinf.first = first;
 		_chdinf.last = last;
 		_chdinf.nChild = nChild;
@@ -767,7 +765,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			first._parent = this;
 	}
 
-	/*package*/ int modCntChd() { // called by HtmlShadowElement
+	int modCntChd() { // called by HtmlShadowElement
 		return _chdinf != null ? _chdinf.modCntChd : 0;
 	}
 
@@ -1404,7 +1402,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Set the next sibling of the given child. (this is a parent of comp). */
-	/*package*/ final void setNext(AbstractComponent comp, AbstractComponent next) {
+	final void setNext(AbstractComponent comp, AbstractComponent next) {
 		if (comp != null)
 			comp._next = next;
 		else
@@ -1412,7 +1410,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Set the previous sibling of the given child. (this is a parent of comp). */
-	/*package*/ final void setPrev(AbstractComponent comp, AbstractComponent prev) {
+	final void setPrev(AbstractComponent comp, AbstractComponent prev) {
 		if (comp != null)
 			comp._prev = prev;
 		else
@@ -1420,7 +1418,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Increases the number of children. It assumes _chdinf not null. */
-	/*package*/ final void incNChild(int diff) {
+	final void incNChild(int diff) {
 		_chdinf.nChild += diff;
 	}
 
@@ -2135,7 +2133,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return Collections.emptyList();
 	}
 
-	//-- in the redrawing phase --//
 	/** Redraws this component and all its descendants.
 	 * <p>Default: It uses {@link JsContentRenderer} to render all information
 	 * in JavaScript codes. For devices that don't support JavaScript,
@@ -2451,7 +2448,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		events.put(evtnm, new Integer(flags));
 	}
 
-	//Event//
 	public boolean addEventListener(String evtnm, EventListener<? extends Event> listener) {
 		return addEventListener(0, evtnm, listener);
 	}
@@ -2679,7 +2675,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return _def;
 	}
 
-	//-- ComponentCtrl --//
 	public void setDefinition(ComponentDefinition compdef) {
 		if (compdef == null)
 			throw new IllegalArgumentException("null");
@@ -3069,7 +3064,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			service(event, scope, null, null, mtd, false);
 	}
 
-	/*package*/ void service(Event event, Scope scope, final List<EventListenerInfo> listeners,
+	void service(Event event, Scope scope, final List<EventListenerInfo> listeners,
 			final EventHandler evthd, final Method mtd, boolean skipPageListener) throws Exception {
 		final Execution exec = Executions.getCurrent();
 		final Desktop desktop = exec.getDesktop();
@@ -3228,7 +3223,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		final String clsnm = getClass().getName();
 		final int j = clsnm.lastIndexOf('.');
@@ -3343,7 +3337,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		// remove first.
 		Collection<Callback> callbacks = new ArrayList<>(getCallback(AFTER_CLONED));
@@ -3393,7 +3386,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			addToIdSpacesDown(p, (IdSpace) this);
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		//No need to unshare annots and evthds, since stored as an independent copy
@@ -3593,7 +3585,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				}
 		}
 
-		//ComponentCloneListener//
 		public Object willClone(Component comp) {
 			return null; //handle by AbstractComponent.clone
 		}
@@ -3815,10 +3806,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return _chdinf;
 	}
 
-	/*package*/ static class ChildInfo implements Cloneable/* not java.io.Serializable*/ {
-		/*package*/ AbstractComponent first;
-		/*package*/ AbstractComponent last;
-		/*package*/ int nChild;
+	static class ChildInfo implements Cloneable/* not java.io.Serializable*/ {
+		AbstractComponent first;
+		AbstractComponent last;
+		int nChild;
 		/** Set of components that are being added or removed.
 		 * _aring[0]: add, _aring[1]: remove
 		 * It is used to prevent dead-loop between {@link #removeChild}
@@ -3827,7 +3818,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		private Set<Component>[] _aring; //use an array to save memory
 		/** The modification count used to avoid co-modification of _next, _prev..
 		 */
-		/*package*/ int modCntChd;
+		int modCntChd;
 		/** The virtual ID space used when this component is a root component,
 		 * but not attached to a page, nor implement IdSpace.
 		 */

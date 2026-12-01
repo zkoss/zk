@@ -158,7 +158,6 @@ public class Servlets {
 		return _svl23;
 	}
 
-	//-- resource locator --//
 	/** Locates a page based on the current Locale. It never returns null.
 	 *
 	 * <p>Notice that it cannot resolve a path starting with '~', and containing

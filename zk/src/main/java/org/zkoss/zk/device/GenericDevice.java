@@ -30,7 +30,6 @@ public abstract class GenericDevice implements Device {
 	private Class _spushcls;
 	private String _embed;
 
-	//Device//
 	public boolean isSupported(int func) {
 		return false;
 	}

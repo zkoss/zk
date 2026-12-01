@@ -31,7 +31,6 @@ import org.zkoss.zk.ui.Executions;
  * @author tomyeh
  */
 public class HttpSessionListener extends HttpSessionListener23 implements ServletRequestAttributeListener {
-	// ServletRequestAttributeListener//
 	public void attributeAdded(ServletRequestAttributeEvent evt) {
 		final String name = evt.getName();
 		if (!shallIgnore(name)) {

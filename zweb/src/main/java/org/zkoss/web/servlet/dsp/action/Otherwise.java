@@ -26,7 +26,6 @@ import org.zkoss.web.servlet.dsp.DspException;
  * @author tomyeh
  */
 public class Otherwise extends AbstractAction {
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!nested && !isEffective())
 			return;
@@ -39,7 +38,6 @@ public class Otherwise extends AbstractAction {
 			ac.renderFragment(null);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "otherwise";
 	}

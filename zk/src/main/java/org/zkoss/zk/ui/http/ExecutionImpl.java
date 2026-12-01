@@ -132,7 +132,6 @@ public class ExecutionImpl extends AbstractExecution {
 		super.onDeactivate();
 	}
 
-	//-- Execution --//
 	public String[] getParameterValues(String name) {
 		return _request.getParameterValues(name);
 	}
@@ -475,7 +474,7 @@ public class ExecutionImpl extends AbstractExecution {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/*package*/ ScopeListeners getScopeListeners() {
+	ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}
 
@@ -597,7 +596,6 @@ public class ExecutionImpl extends AbstractExecution {
 			this.page = page;
 		}
 
-		//super//
 		public FunctionMapper getFunctionMapper(Object ref) {
 			return page != null ? page.getFunctionMapper() : null;
 		}

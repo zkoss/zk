@@ -66,12 +66,10 @@ public class ExecutionResolver implements VariableResolverX {
 		return _self;
 	}
 
-	//-- VariableResolver --//
 	public Object resolveVariable(String name) throws XelException {
 		return resolveVariable(null, null, name);
 	}
 
-	//-- VariableResolverX --//
 	public Object resolveVariable(XelContext ctx, Object base, Object onm) {
 		return resolveVariable0(_self, ctx, base, onm);
 	}
@@ -239,7 +237,6 @@ public class ExecutionResolver implements VariableResolverX {
 		return null;
 	}
 
-	//Object//
 	public String toString() {
 		return "[ExecutionResolver: " + _self + ']';
 	}

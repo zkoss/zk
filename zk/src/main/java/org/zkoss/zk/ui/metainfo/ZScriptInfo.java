@@ -128,7 +128,6 @@ public class ZScriptInfo extends ConditionLeafInfo {
 		_deferred = deferred;
 	}
 
-	//Object//
 	public String toString() {
 		return "[zscript: " + _zs + ']';
 	}

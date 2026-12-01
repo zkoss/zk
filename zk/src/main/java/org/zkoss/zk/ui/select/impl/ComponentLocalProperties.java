@@ -52,7 +52,7 @@ public class ComponentLocalProperties {
 		return false;
 	}
 
-	/*package*/ static boolean match(ComponentMatchCtx context, SimpleSelectorSequence seq,
+	static boolean match(ComponentMatchCtx context, SimpleSelectorSequence seq,
 			Map<String, PseudoClassDef> defs) {
 		Component comp = context.getComponent();
 		return matchType(comp, seq.getType()) && matchID(comp, seq.getId()) && matchClasses(comp, seq.getClasses())
@@ -61,20 +61,20 @@ public class ComponentLocalProperties {
 				&& matchPseudoElements(comp, seq.getPseudoElements());
 	}
 
-	/*package*/ static boolean matchID(Component component, String id) {
+	static boolean matchID(Component component, String id) {
 		if (id == null)
 			return true;
 		return id.equals(component.getId());
 	}
 
-	/*package*/ static boolean matchType(Component component, String type) {
+	static boolean matchType(Component component, String type) {
 		if (type == null)
 			return true;
 		return component.getDefinition().getName().toLowerCase(java.util.Locale.ENGLISH)
 				.equals(type.toLowerCase(java.util.Locale.ENGLISH));
 	}
 
-	/*package*/ static boolean matchClasses(Component component, Set<String> classes) {
+	static boolean matchClasses(Component component, Set<String> classes) {
 		if (classes == null || classes.isEmpty())
 			return true;
 
@@ -90,7 +90,7 @@ public class ComponentLocalProperties {
 		return true;
 	}
 
-	/*package*/ static boolean matchAttributes(Component component, List<Attribute> attributes) {
+	static boolean matchAttributes(Component component, List<Attribute> attributes) {
 		if (attributes == null || attributes.isEmpty())
 			return true;
 
@@ -101,14 +101,14 @@ public class ComponentLocalProperties {
 		return true;
 	}
 
-	/*package*/ static boolean matchPseudoClasses(Component component, List<PseudoClass> pseudoClasses,
+	static boolean matchPseudoClasses(Component component, List<PseudoClass> pseudoClasses,
 			Map<String, PseudoClassDef> defs) {
 		if (pseudoClasses == null || pseudoClasses.isEmpty())
 			return true;
 		return matchPseudoClasses(new ComponentMatchCtx(component), pseudoClasses, defs);
 	}
 
-	/*package*/ static boolean matchPseudoClasses(ComponentMatchCtx context, List<PseudoClass> pseudoClasses,
+	static boolean matchPseudoClasses(ComponentMatchCtx context, List<PseudoClass> pseudoClasses,
 			Map<String, PseudoClassDef> defs) {
 		if (pseudoClasses == null || pseudoClasses.isEmpty())
 			return true;
@@ -144,7 +144,6 @@ public class ComponentLocalProperties {
 		return false;
 	}
 
-	// helper //
 	private static Object getValue(Component component, String name) {
 		try {
 			return component.getClass().getMethod("get" + capitalize(name)).invoke(component);

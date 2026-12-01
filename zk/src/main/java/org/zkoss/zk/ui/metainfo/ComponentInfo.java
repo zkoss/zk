@@ -100,7 +100,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	/** Constructs the info without a parent.
 	 * Used only by {@link NativeInfo}.
 	 */
-	/*package*/ ComponentInfo(EvaluatorRef evalr, ComponentDefinition compdef, String tag) {
+	ComponentInfo(EvaluatorRef evalr, ComponentDefinition compdef, String tag) {
 		if (compdef == null || evalr == null)
 			throw new IllegalArgumentException();
 		_evalr = evalr;
@@ -826,7 +826,6 @@ public class ComponentInfo extends ForEachBranchInfo {
 		return new DupComponentInfo(this);
 	}
 
-	//Object//
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(64).append('[')
 				.append(this instanceof NativeInfo ? "NativeInfo" : "ComponentInfo");
@@ -837,7 +836,6 @@ public class ComponentInfo extends ForEachBranchInfo {
 		return sb.append(']').toString();
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

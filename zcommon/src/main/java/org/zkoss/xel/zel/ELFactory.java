@@ -32,7 +32,6 @@ public class ELFactory implements ExpressionFactory {
 		_expf = newExpressionFactory();
 	}
 
-	//ExpressionFactory//
 	public boolean isSupported(int feature) {
 		return feature == FEATURE_FUNCTION;
 	}

@@ -62,7 +62,6 @@ class InterpretResolver implements VariableResolver {
 		return attrs != null ? attrs : Collections.EMPTY_MAP;
 	}
 
-	//-- VariableResolver --//
 	public Object resolveVariable(String name) throws XelException {
 		if ("pageScope".equals(name))
 			return _attrs;

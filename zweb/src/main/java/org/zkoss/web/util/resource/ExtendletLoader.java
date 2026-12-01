@@ -66,7 +66,6 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 		return path;
 	}
 
-	//Loader//
 	public boolean shallCheck(String src, long expiredMillis) {
 		return expiredMillis > 0;
 	}
@@ -136,7 +135,6 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 		}
 	}
 
-	//Derive to override//
 	/** It is called to parse the resource into an intermediate format
 	 * depending on {@link Extendlet}.
 	 *

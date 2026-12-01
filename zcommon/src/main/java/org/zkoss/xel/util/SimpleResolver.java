@@ -75,7 +75,6 @@ public class SimpleResolver implements VariableResolver, java.io.Serializable {
 		_parent = parent;
 	}
 
-	//-- VariableResolver --//
 	public Object resolveVariable(String name) throws XelException {
 		if (_vars != null) {
 			final Object o = _vars.get(name);

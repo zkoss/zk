@@ -54,7 +54,7 @@ public class AuAppendChild extends AuResponse {
 		super("addChd", page, toArray(page.getUuid(), contents));
 	}
 
-	/*package*/ static Object[] toArray(String uuid, Collection<String> contents) {
+	static Object[] toArray(String uuid, Collection<String> contents) {
 		final List<Object> list = new LinkedList<Object>();
 		list.add(uuid);
 		stringToJS(contents, list);

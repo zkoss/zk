@@ -58,7 +58,6 @@ implements org.w3c.dom.ProcessingInstruction {
 	protected ProcessingInstruction() {
 	}
 
-	//-- ProcessingInstruction extras --//
 	public final String getTarget() {
 		return _target;
 	}
@@ -176,7 +175,6 @@ implements org.w3c.dom.ProcessingInstruction {
 		return map;
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return getTarget();
 	}
@@ -190,14 +188,10 @@ implements org.w3c.dom.ProcessingInstruction {
 		setData(text);
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return PROCESSING_INSTRUCTION_NODE;
 	}
 
-	//-- org.w3c.dom.ProcessingInstruction --//
-
-	//-- Object --//
 	public String toString() {
 		StringBuffer sb = new StringBuffer(64)
 			.append("[PI: ").append(_target);

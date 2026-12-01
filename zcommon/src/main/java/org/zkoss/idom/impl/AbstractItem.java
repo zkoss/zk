@@ -79,7 +79,6 @@ implements Item, Node, Serializable, Cloneable {
 	protected AbstractItem() {
 	}
 
-	//-- utilities --//
 	/** Tests whether a namespaceable item matches the criteria.
 	 * If mode don't contain FIND_BY_REGEX, ptn is ignored.
 	 */
@@ -109,7 +108,6 @@ implements Item, Node, Serializable, Cloneable {
 		return true;
 	}
 
-	//-- Item --//
 	public void setName(String name) {
 		throw new DOMException(DOMException.INVALID_ACCESS_ERR, _loc);
 	}
@@ -148,7 +146,6 @@ implements Item, Node, Serializable, Cloneable {
 		_loc = loc;
 	}
 
-	//-- Node --//
 	public String getNodeName() {
 		return getName();
 	}
@@ -283,7 +280,6 @@ implements Item, Node, Serializable, Cloneable {
 		return _usrdta != null ? _usrdta.get(key): null;
 	}
 
-	//-- Object --//
 	/** Overriding this method is prohibited.
 	 */
 	public final boolean equals(Object o) {
@@ -295,7 +291,6 @@ implements Item, Node, Serializable, Cloneable {
 		return super.hashCode();
 	}
 
-	//-- Cloneable --//
 	/**
 	 * Clones this object (a deep cloning not including contents contained
 	 * in Textual nodes).

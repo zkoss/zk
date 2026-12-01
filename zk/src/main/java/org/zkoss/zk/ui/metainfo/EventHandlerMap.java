@@ -136,7 +136,6 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 		}
 	}
 
-	//Cloneable//
 	/** Clones this event handler map.
 	 */
 	public Object clone() {
@@ -145,7 +144,6 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 		return clone;
 	}
 
-	//Object//
 	public String toString() {
 		return "[evthd:" + _evthds + ']';
 	}

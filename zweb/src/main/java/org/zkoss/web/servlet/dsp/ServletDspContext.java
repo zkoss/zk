@@ -45,9 +45,9 @@ import org.zkoss.xel.VariableResolver;
 public class ServletDspContext implements DspContext {
 	private final Locator _locator;
 	private final ServletContext _ctx;
-	/*package*/ final HttpServletRequest _request;
-	/*package*/ final HttpServletResponse _response;
-	/*package*/ Writer _out;
+	final HttpServletRequest _request;
+	final HttpServletResponse _response;
+	Writer _out;
 	private VariableResolver _resolver;
 	private ExpressionFactory _expf;
 
@@ -83,7 +83,6 @@ public class ServletDspContext implements DspContext {
 		_out = out;
 	}
 
-	//-- DspContext --//
 	public Locator getLocator() {
 		return _locator;
 	}

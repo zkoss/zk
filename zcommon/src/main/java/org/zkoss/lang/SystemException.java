@@ -143,7 +143,6 @@ public class SystemException extends RuntimeException implements Messageable {
 		_code = code;
 	}
 
-	//-- Messageable --//
 	public final int getCode() {
 		return _code;
 	}

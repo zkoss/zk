@@ -61,7 +61,6 @@ public class Set extends AbstractAction {
 		_val = val;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -74,7 +73,6 @@ public class Set extends AbstractAction {
 		ac.setAttribute(_var, _val, _scope);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "set";
 	}

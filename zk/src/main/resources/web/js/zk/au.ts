@@ -321,7 +321,6 @@ function _asBodyChild(child: zk.Widget): void {
 	jq(document.body).append(child);
 }
 
-//misc//
 function fireClientInfo(): void {
 	zAu.cmd0.clientInfo();
 }
@@ -439,7 +438,6 @@ export namespace au_global {
 			if (wgt)
 				_detached.push(wgt);
 		}
-		//Error Handling//
 		/**
 		 * Register a listener that will be called when the Ajax request failed.
 		 * The listener shall be `function (response, errCode)`
@@ -548,7 +546,6 @@ export namespace au_global {
 			_perrURIs['' + String(code)] = uri!;
 		}
 
-		////Ajax Send////
 		/**
 		 * @returns whether ZK Client Engine is busy for processing something,
 		 * such as mounting the widgets, processing the AU responses and on.
@@ -678,7 +675,6 @@ export namespace au_global {
 			}, zAu.ajaxSettings));
 		}
 
-		////Ajax////
 		/**
 		 * Processes the AU response sent from the server.
 		 * <p>Don't call it directly at the client.
@@ -1433,7 +1429,6 @@ export namespace au_global {
 		export let _errCode: string | number | undefined;
 		/** @internal */
 		export const _errURIs: Record<string, string> = {};
-		//Perfomance Meter//
 		// Returns request IDs sent from the server separated by space.
 		// eslint-disable-next-line zk/noNull
 		export function pfGetIds(response: AuResponse): string | null {
@@ -1464,7 +1459,6 @@ export namespace au_global {
 			return false;
 		}
 
-		//Commands//
 		/**
 		 * @class zk.AuCmd0
 		 * The AU command handler for processes commands not related to widgets,

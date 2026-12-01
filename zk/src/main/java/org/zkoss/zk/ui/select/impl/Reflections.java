@@ -20,7 +20,6 @@ import java.util.Collection;
  */
 public class Reflections {
 
-	// field scanner //
 	/**
 	 * Traverse through all fields with a certain annotation in a class and 
 	 * it super classes. Subclass first.
@@ -40,7 +39,6 @@ public class Reflections {
 		}
 	}
 
-	// method scanner //
 	/**
 	 * Traverse through all methods with a certain annotation in a class, 
 	 * including ones inherited from its super class.
@@ -56,7 +54,6 @@ public class Reflections {
 		}
 	}
 
-	// field information //
 	/**
 	 * Return true if field is of Collection type, and an object of type clazz
 	 * can be added into the Collection.
@@ -75,7 +72,6 @@ public class Reflections {
 		return type instanceof Class<?>;
 	}
 
-	// method information //
 	/**
 	 * Return true if the given arguments can be passed as the arguments of 
 	 * the method.
@@ -92,7 +88,6 @@ public class Reflections {
 		return true;
 	}
 
-	// field operation //
 	/**
 	 * Set a value to a field of the object.
 	 */
@@ -153,7 +148,6 @@ public class Reflections {
 		}
 	}
 
-	// interface //
 	public interface FieldRunner<A extends Annotation> {
 		public void onField(Class<?> clazz, Field field, A annotation);
 	}

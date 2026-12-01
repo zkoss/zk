@@ -42,7 +42,6 @@ public class HttpSessionListener23 implements javax.servlet.http.HttpSessionList
 	private WebManager _webman;
 	private boolean _webmanCreated;
 
-	//HttpSessionListener//
 	public void sessionCreated(HttpSessionEvent evt) {
 	}
 
@@ -55,7 +54,6 @@ public class HttpSessionListener23 implements javax.servlet.http.HttpSessionList
 			WebManager.sessionDestroyed(hsess);
 	}
 
-	//HttpSessionAttributeListener//
 	public void attributeAdded(HttpSessionBindingEvent evt) {
 		final String name = evt.getName();
 		if (!shallIgnore(name)) {
@@ -110,10 +108,9 @@ public class HttpSessionListener23 implements javax.servlet.http.HttpSessionList
 		}
 	}
 
-	/*package*/ static boolean shallIgnore(String name) {
+	static boolean shallIgnore(String name) {
 		return name.startsWith("javax.zkoss") || name.startsWith("org.zkoss");
 	}
-	//ServletContextListener//
 
 	public void contextDestroyed(ServletContextEvent arg0) {
 		if (_webman != null) {

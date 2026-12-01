@@ -21,12 +21,12 @@ import org.zkoss.zk.ui.metainfo.LanguageDefinition;
  *
  * @author tomyeh
  */
-/*package*/ class WcsInfo {
-	/*package*/ final LanguageDefinition langdef;
+class WcsInfo {
+	final LanguageDefinition langdef;
 	/** A list of URI or static method. */
-	/*package*/ final Object[] items;
+	final Object[] items;
 
-	/*package*/ WcsInfo(String lang, List<Object> items) {
+	WcsInfo(String lang, List<Object> items) {
 		this.langdef = LanguageDefinition.lookup(lang);
 		this.items = items.toArray(new Object[items.size()]);
 	}

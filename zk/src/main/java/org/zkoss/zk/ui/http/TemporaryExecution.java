@@ -33,8 +33,8 @@ import org.zkoss.zk.ui.sys.ExecutionsCtrl;
  *
  * @author tomyeh
  */
-/*package*/ class TemporaryExecution extends ExecutionImpl {
-	/*package*/ TemporaryExecution(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
+class TemporaryExecution extends ExecutionImpl {
+	TemporaryExecution(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
 			Desktop desktop) {
 		super(ctx, request, response, desktop, null);
 	}

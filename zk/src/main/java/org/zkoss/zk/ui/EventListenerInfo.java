@@ -30,22 +30,21 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ class EventListenerInfo
+class EventListenerInfo
 		implements ComponentSerializationListener, ComponentActivationListener, java.io.Serializable {
-	/*package*/ final int priority;
-	/*package*/ final EventListener<? extends Event> listener;
+	final int priority;
+	final EventListener<? extends Event> listener;
 
-	/*package*/ EventListenerInfo(int priority, EventListener<? extends Event> listener) {
+	EventListenerInfo(int priority, EventListener<? extends Event> listener) {
 		this.priority = priority;
 		this.listener = listener;
 	}
 
-	//Utilities//
 	/**
 	 * @param comp the component used to invoke ComponentSerializationListener.
 	 * Ignored if null.
 	 */
-	/*package*/ static final void write(java.io.ObjectOutputStream s, AbstractComponent comp,
+	static final void write(java.io.ObjectOutputStream s, AbstractComponent comp,
 			Map<String, List<EventListenerInfo>> listeners) throws IOException {
 		if (listeners != null) {
 			final Logger logio = Serializables.logio;
@@ -87,7 +86,7 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
 	 * @param comp the component used to invoke ComponentSerializationListener.
 	 * Ignored if null.
 	 */
-	/*package*/ static final Map<String, List<EventListenerInfo>> read(java.io.ObjectInputStream s,
+	static final Map<String, List<EventListenerInfo>> read(java.io.ObjectInputStream s,
 			AbstractComponent comp) throws IOException, ClassNotFoundException {
 		Map<String, List<EventListenerInfo>> listeners = null;
 		for (;;) {
@@ -111,7 +110,6 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
 		return listeners;
 	}
 
-	//ComponentSerializationListener//
 	public void willSerialize(Component comp) {
 		((AbstractComponent) comp).willSerialize(this.listener);
 	}
@@ -120,7 +118,6 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
 		((AbstractComponent) comp).didDeserialize(this.listener);
 	}
 
-	//ComponentActivationListener//
 	public void didActivate(Component comp) {
 		((AbstractComponent) comp).didActivate(this.listener);
 	}

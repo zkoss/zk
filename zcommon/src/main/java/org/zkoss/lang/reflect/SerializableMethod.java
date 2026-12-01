@@ -43,7 +43,6 @@ public class SerializableMethod implements Serializable, Cloneable {
 		return _m;
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(ObjectOutputStream s)
 	throws IOException {
@@ -80,7 +79,6 @@ public class SerializableMethod implements Serializable, Cloneable {
 		}
 	}
 
-	//-- cloneable --//
 	public Object clone() {
 		try {
 			return super.clone();
@@ -89,7 +87,6 @@ public class SerializableMethod implements Serializable, Cloneable {
 		}
 	}
 
-	//Object//
 	public int hashCode() {
 		return Objects.hashCode(_m);
 	}

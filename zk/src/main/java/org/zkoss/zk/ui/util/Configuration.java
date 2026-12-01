@@ -3133,7 +3133,6 @@ public class Configuration {
 			return o.getClass().equals(_klass) ? 0 : 1;
 		}
 
-		//Object//
 		public String toString() {
 			return Objects.toString(_klass);
 		}

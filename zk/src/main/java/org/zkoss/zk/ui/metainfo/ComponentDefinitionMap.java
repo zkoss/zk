@@ -132,7 +132,6 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 		return null;
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -161,7 +160,6 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 			add((ComponentDefinition) s.readObject());
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final ComponentDefinitionMap clone;
 		try {

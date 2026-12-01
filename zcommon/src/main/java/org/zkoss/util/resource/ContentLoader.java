@@ -33,7 +33,6 @@ import org.zkoss.util.URLs;
  * @author tomyeh
  */
 public class ContentLoader extends AbstractLoader<Object, String> {
-	//-- Loader --//
 	public String load(Object src) throws Exception {
 		final InputStream is;
 		if (src instanceof URL) {

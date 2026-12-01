@@ -138,7 +138,6 @@ public class DspExtendlet implements Extendlet {
 		private DspLoader() {
 		}
 
-		//-- super --//
 		protected Interpretation parse(InputStream is, String path, String orgpath) throws Exception {
 			final String content = Files.readAll(new InputStreamReader(is, "UTF-8")).toString();
 

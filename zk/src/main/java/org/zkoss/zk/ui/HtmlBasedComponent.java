@@ -814,7 +814,6 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		return Utils.testAttribute(this, "org.zkoss.zul.css.flex", true, true);
 	}
 
-	//-- rendering --//
 	/** Renders the content of this component, excluding the enclosing
 	 * tags and children.
 	 *
@@ -858,7 +857,6 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 			renderer.render("cssflex", false);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(20);
 
 	static {
@@ -1092,13 +1090,11 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * this class.
 	 */
 	protected class ExtraCtrl implements PrologAllowed {
-		//-- PrologAware --//
 		public void setPrologContent(String prolog) {
 			_prolog = prolog;
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final HtmlBasedComponent clone = (HtmlBasedComponent) super.clone();
 		if (_auxinf != null)

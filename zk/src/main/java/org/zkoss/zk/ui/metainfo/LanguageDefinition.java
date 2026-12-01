@@ -58,7 +58,6 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
  */
 public class LanguageDefinition {
 	private static final Logger log = LoggerFactory.getLogger(LanguageDefinition.class);
-	//static//
 	/** A map of (String name or namespace, LanguageDefinition). */
 	private static final Map<String, LanguageDefinition> _ldefByName = new HashMap<String, LanguageDefinition>();
 	/** A map of (String ext, LanguageDefinition). */
@@ -1102,7 +1101,6 @@ public class LanguageDefinition {
 		return _cssURIs;
 	}
 
-	//Object//
 	public String toString() {
 		return "[LanguageDefinition: " + _name + ']';
 	}

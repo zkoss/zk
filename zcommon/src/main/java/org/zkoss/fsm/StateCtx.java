@@ -19,7 +19,6 @@ public class StateCtx<E, C, IN> {
 	
 	protected StateMachine<E, C, IN> _machine;
 	
-	// local properties //
 	protected boolean _returnAll = false;
 	protected final Set<C> _returners = new HashSet<C>();
 	protected final Set<IN> _minorReturners = new HashSet<IN>();
@@ -47,13 +46,11 @@ public class StateCtx<E, C, IN> {
 	
 	
 	
-	// definition //
 	/**
 	 * Initialization method called at the constructor
 	 */
 	protected void init(){}
 	
-	// returning //
 	/**
 	 * Add an input class for returning to this state
 	 * @return this state
@@ -99,7 +96,6 @@ public class StateCtx<E, C, IN> {
 		return this;
 	}
 	
-	// transition //
 	/**
 	 * Add a transition rule
 	 * @return this state
@@ -141,7 +137,6 @@ public class StateCtx<E, C, IN> {
 		return this;
 	}
 	
-	// route //
 	/**
 	 * Add a transition. Same as {@link #addTransition(Object, Object)}, 
 	 * and only differs in return value.
@@ -185,7 +180,6 @@ public class StateCtx<E, C, IN> {
 		return _machine.getState(destination);
 	}
 	
-	// minor transition //
 	/**
 	 * Add a transition for a character.
 	 * @return this state
@@ -227,7 +221,6 @@ public class StateCtx<E, C, IN> {
 		return this;
 	}
 	
-	// minor route //
 	/**
 	 * Add a transition for a character. 
 	 * Same as {@link #addMinorRoute(Object, Object)}, 
@@ -274,7 +267,6 @@ public class StateCtx<E, C, IN> {
 	
 	
 	
-	// query //
 	/**
 	 * Returns true if this state returns to itself by default, unless meeting
 	 * specified characters or classes.
@@ -311,7 +303,6 @@ public class StateCtx<E, C, IN> {
 	
 	
 	
-	// event handler //
 	/**
 	 * This method is called when the machine enters this state
 	 */
@@ -343,8 +334,7 @@ public class StateCtx<E, C, IN> {
 	
 	
 	
-	// default operation //
-	/*package*/ void doTransit(IN input, C inputClass) {
+	void doTransit(IN input, C inputClass) {
 		TransitionListener<IN, C> c = _transitionListeners.get(inputClass);
 		if(c != null) c.onTransit(input, inputClass);
 		c = _minorTransitionListeners.get(input);

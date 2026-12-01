@@ -57,7 +57,6 @@ import org.zkoss.zk.ui.util.Composer;
  */
 public abstract class AbstractUiFactory implements UiFactory {
 	private static final Logger log = LoggerFactory.getLogger(AbstractUiFactory.class);
-	//-- UiFactory --//
 	public void start(WebApp wapp) {
 	}
 

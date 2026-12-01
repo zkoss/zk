@@ -219,7 +219,7 @@ public class Selectors {
 		});
 	}
 
-	/*package*/ static void rewireEventListeners(final Component component, final Object controller) {
+	static void rewireEventListeners(final Component component, final Object controller) {
 		wireEventListeners0(component, controller, true);
 	}
 
@@ -261,7 +261,6 @@ public class Selectors {
 		return resolvers;
 	}
 
-	// helper //
 	private static String[][] splitListenAnnotationValues(String str) {
 		List<String[]> result = new ArrayList<String[]>();
 		int len = str.length();
@@ -328,7 +327,7 @@ public class Selectors {
 		return result;
 	}
 
-	// helper: auto wire //
+	// helper: auto wire
 	private static class Wirer {
 
 		private final Object _controller;
@@ -656,7 +655,7 @@ public class Selectors {
 		}
 	}
 
-	// helper: functor //
+	// helper: functor
 	private interface PsdoCompFunctor {
 		public Iterable<Component> iterable(String selector);
 

@@ -154,7 +154,7 @@ public class DefinitionLoaders {
 	 * <p>Remember to call {@link #addAddon}, if necessary, before
 	 * calling this method.
 	 */
-	/*package*/ static void load() throws java.io.IOException {
+	static void load() throws java.io.IOException {
 		if (!_loaded) {
 			synchronized (DefinitionLoaders.class) {
 				if (!_loaded && !_loading) {

@@ -89,7 +89,6 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 		return this;
 	}
 	
-	//-- Map --//
 	/** Returns the resource, or null if not found.
 	 */
 	@SuppressWarnings("unchecked")
@@ -180,7 +179,6 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 		}
 	}
 
-	//-- private --//
 	private class Info {
 		private final K _src;
 		private V _resource;

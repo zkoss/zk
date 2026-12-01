@@ -49,7 +49,6 @@ public class RequestQueueImpl implements RequestQueue {
 	/** A list of request ID for performance measurement. */
 	private List<String> _pfreqIds;
 
-	//-- RequestQueue --//
 	public void addPerfRequestId(String requestId) {
 		if (_pfreqIds == null)
 			_pfreqIds = new LinkedList<String>();

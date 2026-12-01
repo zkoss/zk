@@ -57,7 +57,6 @@ public class SimpleEvaluator implements Evaluator {
 		_mapper = mapper;
 	}
 
-	//Evaluator//
 	public Expression parseExpression(String expression, Class expectedType) throws XelException {
 		return getExpressionFactory().parseExpression(newXelContext(null), expression, expectedType);
 	}

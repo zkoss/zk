@@ -27,11 +27,11 @@ import org.zkoss.zk.ui.ext.ScopeListener;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ class VirtualIdSpace implements IdSpace {
+class VirtualIdSpace implements IdSpace {
 	private final Component _owner;
 	private final Map<String, Component> _fellows = new HashMap<String, Component>(2);
 
-	/*package*/ VirtualIdSpace(Component owner) {
+	VirtualIdSpace(Component owner) {
 		if (owner instanceof IdSpace || owner.getParent() != null || owner.getPage() != null)
 			throw new InternalError("wrong! " + owner + ":" + owner.getParent() + ":" + owner.getPage());
 		init(_fellows, _owner = owner);
@@ -47,8 +47,6 @@ import org.zkoss.zk.ui.ext.ScopeListener;
 			for (Component child = comp.getFirstChild(); child != null; child = child.getNextSibling())
 				init(fellows, child);
 	}
-
-	//IdSpace//
 
 	public Component getFellow(String id) throws ComponentNotFoundException {
 		final Component comp = getFellowIfAny(id);
@@ -80,8 +78,6 @@ import org.zkoss.zk.ui.ext.ScopeListener;
 	public boolean hasFellow(String id, boolean recurse) {
 		return hasFellow(id);
 	}
-
-	//Scope//
 
 	public Map<String, Object> getAttributes() {
 		return _owner.getAttributes();

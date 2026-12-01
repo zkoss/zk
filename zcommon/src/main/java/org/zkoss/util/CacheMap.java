@@ -93,7 +93,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			this.access = System.currentTimeMillis();
 		}
 
-		//-- utilities--//
 		/** Returns the value. */
 		public final V getValue() {
 			return this.value;
@@ -103,7 +102,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return this.access;
 		}
 
-		//-- Cloneable --//
 		public Object clone() {
 			try {
 				return super.clone();
@@ -111,13 +109,11 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 				throw new InternalError();
 			}
 		}
-		//-- Object --//
 		public final String toString() {
 			return "(" + this.value + '@' + this.access + ')';
 		}
 	}
 
-	//-- deriving to override --//
 	/**
 	 * Called when a pair of key and value having been expunged.
 	 * This method is called after it is removed, so you could
@@ -193,7 +189,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		if (shallExpunge())
 			doExpunge();
 	}
-	/*package*/ void doExpunge() { //FastReadCache overrides it
+	void doExpunge() { //FastReadCache overrides it
 		if (_inExpunge)
 			throw new IllegalStateException("expunge in expunge?");
 		try {
@@ -235,7 +231,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		}
 	}
 	//for FastReadCache to override (not sure worth to be protected)
-	/*package*/ void removeInExpunge(Iterator<Map.Entry<K, Value<V>>> it, K k) {
+	void removeInExpunge(Iterator<Map.Entry<K, Value<V>>> it, K k) {
 		it.remove();
 	}
 	/** Re-create the reference so we can detect if GC was activated.
@@ -245,7 +241,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			_ref = new WeakReference<X>(new X(), _que);
 	}
 
-	//-- constructors --//
 	/** Constructs a cache map with the specified max size and lifetime.
 	 * Unlike LinkedHashMap, the default order is the access order,
 	 * i.e., the order is changed once accessed, including get().
@@ -309,7 +304,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		newRef();
 	}
 
-	//-- extra api --//
 	/**
 	 * Gets the minimal lifetime, unit=milliseconds.
 	 * An mapping won't be removed by GC unless the minimal lifetime
@@ -348,7 +342,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		_maxsize = maxsize;
 	}
 
-	//-- Map --//
 	public boolean isEmpty() {
 		tryExpunge();
 		return _map.isEmpty();
@@ -449,7 +442,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return old;
 		}
 
-		//-- Object --//
 		public int hashCode() {
 			return _me.hashCode();
 		}
@@ -485,7 +477,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	private class EntrySet extends AbstractSet {
 		private EntrySet() {
 		}
-		//-- Set --//
 		public Iterator iterator() {
 			tryExpunge();
 			return new EntryIter(_map.entrySet().iterator());
@@ -514,7 +505,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	private class KeySet extends AbstractSet {
 		private KeySet() {
 		}
-		//-- Set --//
 		public Iterator iterator() {
 			tryExpunge();
 			return new KeyIter(_map.keySet().iterator());
@@ -567,7 +557,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return new Values();
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		tryExpunge();
 		return _map.hashCode();
@@ -594,7 +583,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return sb.append('}').toString();
 	}
 
-	//Cloneable//
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		final CacheMap<K,V> clone;
@@ -614,7 +602,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return clone;
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s)
 	throws java.io.IOException {

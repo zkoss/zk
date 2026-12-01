@@ -54,7 +54,6 @@ implements Textual, CharacterData {
 		_text = "";
 	}
 
-	//-- Textual --//
 	/**
 	 * Returns true if this text object is part of the parent's text.
 	 * Default: true.
@@ -94,7 +93,6 @@ implements Textual, CharacterData {
 		return vtx;
 	}
 
-	//-- utilities --//
 	/**
 	 * Checks whether the text is valid.
 	 * It is usually overridden by the deriving classes to check
@@ -104,7 +102,6 @@ implements Textual, CharacterData {
 		Verifier.checkCharacterData(text, getLocator());
 	}
 
-	//-- Item --//
 	public String getText() {
 		return _text;
 	}
@@ -118,7 +115,6 @@ implements Textual, CharacterData {
 		}
 	}
 
-	//-- CharacterData --//
 	public final int getLength() {
 		return getText().length(); //not use _text since it might be overred
 	}
@@ -150,7 +146,7 @@ implements Textual, CharacterData {
 			.replace(offset, offset + count, arg).toString());
 	}
 
-	//-- Text if implemented by derived class --//
+	// Text if implemented by derived class
 	public final org.w3c.dom.Text splitText(int offset) {
 		return (org.w3c.dom.Text)split(offset);
 	}
@@ -166,12 +162,10 @@ implements Textual, CharacterData {
 		throw new UnsupportedOperationException("DOM Level 3");
 	}
 
-	//Node//
 	public String getTextContent() {
 		return getText();
 	}
 
-	//-- Object --//
 	/**
 	 * Gets the textual representation for debug.
 	 */

@@ -140,7 +140,6 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		}
 	}
 
-	//-- FunctionMapper --//
 	public Function resolveFunction(String prefix, String name) {
 		return _mtds != null ? _mtds.get(prefix+":"+name): null;
 	}
@@ -153,7 +152,6 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		return _clses != null ? (Class)_clses.get(name): null;
 	}
 
-	//-- Cloneable --//
 	public Object clone() {
 		final TaglibMapper clone;
 		try {
@@ -169,7 +167,6 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		return clone;
 	}
 
-	//Object//
 	public int hashCode() {
 		return Objects.hashCode(_mtds) ^ Objects.hashCode(_clses);
 	}

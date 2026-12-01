@@ -31,14 +31,14 @@ import org.zkoss.zk.ui.ext.Scope;
  * 
  * @author tomyeh
  */
-/*package*/ class NSWrapSR extends NSWrap implements Serializable {
+class NSWrapSR extends NSWrap implements Serializable {
 	private static final Logger log = BSHInterpreter.log;
 	private Map<String, Object> _vars;
 	private List<BshMethod> _mtds;
 	private List<String> _clses;
 	private List<String> _pkgs;
 
-	/*package*/ NSWrapSR(NameSpace ns) {
+	NSWrapSR(NameSpace ns) {
 		super(ns);
 	}
 

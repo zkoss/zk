@@ -42,7 +42,6 @@ public class RichletConfigImpl implements RichletConfig {
 		_params = params == null || params.isEmpty() ? null : params;
 	}
 
-	//RichletConfig//
 	public WebApp getWebApp() {
 		return _wapp;
 	}
