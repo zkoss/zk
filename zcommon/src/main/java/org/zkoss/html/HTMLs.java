@@ -116,8 +116,8 @@ public class HTMLs {
 			int k = -1, l = j;
 			for (; l < len; ++l) {
 				final char cc = style.charAt(l);
-				if (k < 0  && cc == ':') k = l; //colon found
-				else if (cc == ';') break; //done
+				if (k < 0  && cc == ':') k = l;
+				else if (cc == ';') break;
 			}
 
 			final String nm =
@@ -139,8 +139,8 @@ public class HTMLs {
 		int k = -1, l = j;
 		for (; l < len; ++l) {
 			final char cc = style.charAt(l);
-			if (k < 0  && cc == ':') k = l; //colon found
-			else if (cc == ';') break; //done
+			if (k < 0  && cc == ':') k = l;
+			else if (cc == ';') break;
 		}
 
 		return k < 0 ? "": style.substring(k + 1, l).trim();
@@ -163,8 +163,8 @@ public class HTMLs {
 			int k = -1, l = j;
 			for (; l < len; ++l) {
 				final char cc = style.charAt(l);
-				if (k < 0  && cc == ':') k = l; //colon found
-				else if (cc == ';') break; //done
+				if (k < 0  && cc == ':') k = l;
+				else if (cc == ';') break;
 			}
 
 			final String nm =

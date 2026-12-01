@@ -236,12 +236,12 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 			return _nobuf ? null: (_out = new StringWriter());
 				//it is possible _membufsz <= 0, but OK to use memory first
 
-		if (_cntsz >= _bufmaxsz) { //too large to buffer
+		if (_cntsz >= _bufmaxsz) {
 			disableBuffering();
 			return null;
 		}
 
-		if (_f == null && _cntsz >= _memmaxsz) { //memory to file
+		if (_f == null && _cntsz >= _memmaxsz) {
 			try {
 				final File f =
 					new File(System.getProperty("java.io.tmpdir"), "zk");

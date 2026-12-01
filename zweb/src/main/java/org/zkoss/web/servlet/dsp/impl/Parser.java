@@ -100,7 +100,7 @@ public class Parser {
 					char c2 = ctx.content.charAt(j + 1);
 					if (c2 == '\\') {
 						if (j + 2 < to && ctx.content.charAt(j + 2) == '%')
-							++j; //skip '\\'
+							++j;
 					} else if (c2 == '%') {
 						addText(parent, sb);
 						j = parseControl(ctx, parent, j, to);
@@ -130,7 +130,7 @@ public class Parser {
 					char c2 = ctx.content.charAt(j + 1);
 					if (c2 == '\\') {
 						if (j + 2 < to && ctx.content.charAt(j + 2) == '{')
-							++j; //skip '\\'
+							++j;
 					} else if (c2 == '{') {
 						addText(parent, sb);
 						j = parseEL(ctx, parent, j, to);
@@ -157,7 +157,7 @@ public class Parser {
 
 		//0. comment
 		char cc = ctx.content.charAt(j);
-		if (cc == '-' && ctx.content.charAt(j + 1) == '-') { //comment
+		if (cc == '-' && ctx.content.charAt(j + 1) == '-') {
 			for (int end = to - 4;; ++j) {
 				if (j > end)
 					throw new DspException(MWeb.DSP_COMMENT_NOT_TERMINATED, new Integer(ctx.nLines));
@@ -281,26 +281,26 @@ public class Parser {
 					int l = nextSeparator(ctx, k, to);
 					if (l >= to || ctx.content.charAt(l) != ':' || !prefix.equals(ctx.content.substring(k, l))) {
 						ctx.nLines = oldLines;
-						continue; //bypass
+						continue;
 					}
 
 					k = skipWhitespaces(ctx, l + 1, to);
 					l = nextSeparator(ctx, k, to);
 					if (l >= to || !actnm.equals(ctx.content.substring(k, l))) {
 						ctx.nLines = oldLines;
-						continue; //bypass
+						continue;
 					}
 					l = skipWhitespaces(ctx, l, to);
 					if (l >= to || (ended && ctx.content.charAt(l) != '>')) {
 						ctx.nLines = oldLines;
-						continue; //bypass
+						continue;
 					}
 
 					if (ended) {
 						if (--depth < 0) {
 							nestedTo = j;
 							j = l;
-							break; //done
+							break;
 						}
 					} else {
 						++depth;
@@ -316,7 +316,7 @@ public class Parser {
 				++ctx.nLines;
 		}
 
-		parse0(ctx, action, nestedFrom, nestedTo); //recursive
+		parse0(ctx, action, nestedFrom, nestedTo);
 		return j;
 	}
 
@@ -349,8 +349,6 @@ public class Parser {
 		return from;
 	}
 
-	/** Parses the attributes.
-	 */
 	private static int parseAttrs(Context ctx, Map<String, String> attrs, String actnm, int from, int to)
 			throws DspException {
 		for (int j, k = from;;) {
@@ -385,7 +383,7 @@ public class Parser {
 
 				if (cc == quot) {
 					++k;
-					break; //found
+					break;
 				}
 
 				sbval.append(cc);
@@ -397,8 +395,6 @@ public class Parser {
 		}
 	}
 
-	/** Applies attributes.
-	 */
 	private static final void applyAttrs(String actnm, ActionNode action, Map<String, String> attrs, ParseContext ctx)
 			throws DspException, XelException {
 		for (Map.Entry<String, String> me : attrs.entrySet()) {
@@ -451,7 +447,6 @@ public class Parser {
 		}
 	}
 
-	/** Adds a text node. */
 	private static void addText(Node parent, StringBuffer sb) {
 		if (sb.length() > 0) {
 			parent.addChild(new TextNode(sb.toString()));
@@ -459,7 +454,6 @@ public class Parser {
 		}
 	}
 
-	/** Context used for parsing. */
 	private static class Context implements ParseContext {
 		private final String content;
 		/** (String prefix, Map(String name, Class class)). */
@@ -470,7 +464,6 @@ public class Parser {
 		private final VariableResolver _resolver;
 		private Map<String, Object> _attrs;
 		private int nLines;
-		/** Whether the page action is defined. */
 		private boolean pageDefined;
 
 		//ParseContext//

@@ -49,7 +49,6 @@ public final class StandardTheme extends Theme {
 	 */
 	public static final ThemeOrigin DEFAULT_ORIGIN = ThemeOrigin.JAR;
 
-	// Name used to display the theme
 	private String _displayName;
 	// Used in theme selection process
 	private int _priority;

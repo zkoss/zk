@@ -105,9 +105,7 @@ public class HtmlTreeBuilder implements TreeBuilder {
 
 	private void initNamespaceMap(String filePath, Elements elements) {
 		final String xmlns = "xmlns";
-		// bind "xml" prefix to the XML uri
 		_nsMap.put("xml", new Pair<>(null, Namespace.getSpecial("xml")));
-		// bind "xmlns" prefix to the XMLNS uri
 		_nsMap.put(xmlns, new Pair<>(null, Namespace.getSpecial(xmlns)));
 
 		for (Element ele : elements) {
@@ -252,7 +250,6 @@ public class HtmlTreeBuilder implements TreeBuilder {
 		return name;
 	}
 
-	// merge attribute
 	private void mergeAttr(org.w3c.dom.Node node, Node n) {
 		if (node instanceof org.zkoss.idom.Element) {
 			org.zkoss.idom.Element ie = (org.zkoss.idom.Element) node;

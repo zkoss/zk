@@ -35,9 +35,6 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
  * @since 5.0.0
  */
 public class TagRenderContext {
-	/**
-	 * The writer to output JavaScript codes.
-	 */
 	private final StringBuffer _jsout = new StringBuffer();
 	/**
 	 * Used to decide if the component, which {@link #renderBegin} is called against, is not a first
@@ -46,7 +43,7 @@ public class TagRenderContext {
 	private final List<Boolean> _2ndChild = new LinkedList<Boolean>();
 
 	public TagRenderContext() {
-		HtmlPageRenders.setDirectContent(Executions.getCurrent(), true); // default: true
+		HtmlPageRenders.setDirectContent(Executions.getCurrent(), true);
 	}
 
 	/**
@@ -61,7 +58,7 @@ public class TagRenderContext {
 					"<script class=\"z-runonce\" type=\"text/javascript\">") + "\nzkmb(true);try{");
 			_jsout.append("\n}finally{zkme();}</script>");
 			final String txt = _jsout.toString();
-			_jsout.setLength(0); // reset
+			_jsout.setLength(0);
 			return txt;
 		}
 		return "";

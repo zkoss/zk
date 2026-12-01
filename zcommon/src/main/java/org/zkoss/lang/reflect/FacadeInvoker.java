@@ -46,7 +46,6 @@ import org.zkoss.lang.Classes;
  * @author tomyeh
  */
 public class FacadeInvoker implements InvocationHandler {
-	/** The target that really implements the interfaces. */
 	private Object _target;
 
 	/**

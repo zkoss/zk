@@ -61,17 +61,12 @@ implements LexicalHandler, DeclHandler {
 	protected IDOMFactory _factory;
 
 	//-- options --//
-	/** Whether to ignore ignorable whitespace */
 	private boolean _ignoreWhitespaces = false;
-	/** Whether expansion of entities should occur */
 	private boolean _expandEntities = true;
 	/** Whether to convert CDATA to Text and coalesce them. */
 	private boolean _coalescing = false;
-	/** Whether to ignore comments. */
 	private boolean _ignoreComments = false;
-	/** The error handler. */
 	private ErrorHandler _errHandler = null;
-	/** The entity resolver. */
 	private EntityResolver _resolver = null;
 
 	/** The Document being created. */
@@ -86,9 +81,7 @@ implements LexicalHandler, DeclHandler {
 	protected Stack<Group> _stack = null;
 	/** The namespaces in between startPrefixMapping and endPrefixMapping. */
 	protected List<Namespace> _declNamespaces = null;
-	/** Temporary holder for the internal subset. */
 	private StringBuffer _internSubset = null;
-	/** Whether it is in internal subset. */
 	private boolean _inInternSubset = false;
 
 	/**
@@ -344,7 +337,7 @@ implements LexicalHandler, DeclHandler {
 	throws SAXException {
 		addToCurrentGroup(_factory.newDocType(name, pubId, sysId));
 		_inDTD = true;
-		_internSubset = new StringBuffer(); //TY: start use it
+		_internSubset = new StringBuffer();
 		_inInternSubset = true;
 	}
 
@@ -352,7 +345,7 @@ implements LexicalHandler, DeclHandler {
 	public void endDTD() throws SAXException {
 		_doc.getDocType().setInternalSubset(_internSubset.toString());
 		_inDTD = false;
-		_internSubset = null; //TY: no longer used
+		_internSubset = null;
 		_inInternSubset = false;
 	}
 
@@ -400,7 +393,7 @@ implements LexicalHandler, DeclHandler {
 
 	public void comment(char[] ch, int start, int length) throws SAXException {
 		if (length == 0 || isIgnoringComments())
-			return; //ignore zero length
+			return;
 
 		String data = new String(ch, start, length);
 		if (_inDTD && _inInternSubset && !isExpandEntityReferences()) {
@@ -461,18 +454,16 @@ implements LexicalHandler, DeclHandler {
 	public void
 	startElement(String nsURI, String lname, String tname, Attributes attrs)
 	throws SAXException {
-		//create the element
-		if (tname == null || tname.length() == 0) //just in case
+		if (tname == null || tname.length() == 0)
 			tname = lname;
 		final Element element = newElement(nsURI, tname);
 			//note: in crimson, lname might be empty, so...
 
-		//Handle attributes
 		for (int j=0, len=attrs.getLength(); j<len; j++) {
 			String attQname = attrs.getQName(j);
 			String attLname = attrs.getLocalName(j);
 
-			if (attQname == null || attQname.length() == 0) //just in case
+			if (attQname == null || attQname.length() == 0)
 				attQname = attLname;
 
 			final Attribute attr;
@@ -519,7 +510,7 @@ implements LexicalHandler, DeclHandler {
 				for (Namespace n: _declNamespaces)
 					if (n.getPrefix().equals(prefix) && n.getURI().equals(nsURI)) {
 						ns = n;
-						break; //found
+						break;
 					}
 			}
 			if (ns == null && nsURI.length() > 0) {
@@ -530,7 +521,6 @@ implements LexicalHandler, DeclHandler {
 		final Element element = ns != null ?
 			_factory.newElement(ns, lname): _factory.newElement(lname);
 
-		//add to element's add. namespaces
 		if (_declNamespaces.size() > 0) {
 			for (Namespace n: _declNamespaces)
 				element.addDeclaredNamespace(n);
@@ -547,7 +537,7 @@ implements LexicalHandler, DeclHandler {
 
 	public void characters(char[] ch, int start, int length)
 	throws SAXException {
-		if (length == 0) return; //ignore zero length
+		if (length == 0) return;
 
 		//Note: Element's add will coalesce consecutive CDATA or Text
 		final String data = new String(ch, start, length);

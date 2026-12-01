@@ -50,7 +50,6 @@ public abstract class RequestXelResolver implements VariableResolver {
 	private Map<String, Object> _reqScope, _sessScope, _appScope;
 	/** A fake page context implementation. */
 	private PageContext _pc;
-	/** cached cookies. */
 	private Map<String, Cookie> _cookies;
 
 	/** Request-based resolver.
@@ -293,7 +292,6 @@ public abstract class RequestXelResolver implements VariableResolver {
 		};
 	}
 
-	/** An implementation of PageContext. */
 	private class PageContextImpl implements PageContext {
 		public ServletRequest getRequest() {
 			return _request;

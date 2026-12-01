@@ -50,11 +50,11 @@ import java.util.LinkedList;
 			} catch (java.util.NoSuchElementException ex) {
 				return false;
 			} catch (java.util.ConcurrentModificationException ex) {
-				_lastVisited = new LinkedList<F>(_visited); //make a copy
+				_lastVisited = new LinkedList<F>(_visited);
 				_it = _col.iterator();
-				continue; //do it again
+				continue;
 			}
-			if (!removeFromLastVisited(o)) { //not visited before
+			if (!removeFromLastVisited(o)) {
 				_visited.add(o);
 				_next = o;
 				return _nextAvail = true;
@@ -72,11 +72,11 @@ import java.util.LinkedList;
 			try {
 				o = _it.next();
 			} catch (java.util.ConcurrentModificationException ex) {
-				_lastVisited = new LinkedList<F>(_visited); //make a copy
+				_lastVisited = new LinkedList<F>(_visited);
 				_it = _col.iterator();
-				continue; //do it again
+				continue;
 			}
-			if (!removeFromLastVisited(o)) { //not visited before
+			if (!removeFromLastVisited(o)) {
 				_visited.add(o);
 				return _converter.convert(o);
 			}

@@ -38,7 +38,7 @@ import org.zkoss.xel.VariableResolver;
  */
 public class Labels {
 	private static final Logger log = LoggerFactory.getLogger(Labels.class);
-	private Labels() {} //prevent form misuse
+	private Labels() {}
 
 	private static LabelLoader _loader;
 

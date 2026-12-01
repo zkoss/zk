@@ -94,6 +94,6 @@ public class WaitLock {
 	 */
 	synchronized public void unlock() {
 		_unlocked = true;
-		this.notifyAll(); //wake up all pending
+		this.notifyAll();
 	}
 }

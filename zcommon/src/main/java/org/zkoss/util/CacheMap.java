@@ -67,15 +67,10 @@ import org.zkoss.lang.Objects;
 public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable, Cloneable {
 	private static final long serialVersionUID = 20070907L;
 
-	/** The map to store the mappings. */
 	private Map<K, Value<V>> _map; //it is OK to serialized
-	/** The minimal lifetime. */
 	private int _lifetime = DEFAULT_LIFETIME;
-	/** The maximal allowed size. */
 	private int _maxsize = DEFAULT_MAX_SIZE;
-	/** The reference queue. */
 	private transient ReferenceQueue<X> _que;
-	/** The reference. */
 	private transient WeakReference<X> _ref;
 	/** A flag used for debug purpose. */
 	private transient boolean _inExpunge;
@@ -87,9 +82,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	/** The class to hold key/value. */
 	protected static final class Value<V> implements java.io.Serializable, Cloneable {
 		private V value;
-		private long access; //when the mapping is accessed
+		private long access;
 
-		/** Creates an instance to store in the map. */
 		private Value(V value) {
 			this.value = value;
 			updateAccessTime();
@@ -195,7 +189,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			|| (System.currentTimeMillis() - v.access) > getLifetime() ?
 			(EXPUNGE_YES|EXPUNGE_CONTINUE): (EXPUNGE_NO|EXPUNGE_STOP);
 	}
-	/** Expunges if {@link #shallExpunge} is true. */
 	private void tryExpunge() {
 		if (shallExpunge())
 			doExpunge();
@@ -216,7 +209,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * @since 3.6.1
 	 */
 	public int expunge() {
-		if (_inExpunge || _map.isEmpty()) return _map.size(); //nothing to do
+		if (_inExpunge || _map.isEmpty()) return _map.size();
 
 		_inExpunge = true;
 		try {
@@ -229,12 +222,12 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 				final int result = canExpunge(size, v);
 				if ((result & EXPUNGE_YES) != 0) {
 					--size;
-					removeInExpunge(it, entry.getKey()); //remove it
+					removeInExpunge(it, entry.getKey());
 					onExpunge(v);
 				}
 
 				if ((result & EXPUNGE_STOP) != 0)
-					break; //stop
+					break;
 			}
 			return size;
 		} finally {
@@ -465,7 +458,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return (o instanceof Entry) && _me.equals(((Entry)o)._me);
 		}
 	}
-	/** Abstract iterator. */
 	private static class KeyIter implements Iterator {
 		private Iterator _it;
 		private KeyIter(Iterator it) {
@@ -475,7 +467,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return _it.hasNext();
 		}
 		public void remove() {
-			_it.remove(); //remove from map
+			_it.remove();
 		}
 		public Object next() {
 			return _it.next();
@@ -490,7 +482,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return new Entry((Map.Entry)super.next());
 		}
 	}
-	/** The entry set. */
 	private class EntrySet extends AbstractSet {
 		private EntrySet() {
 		}
@@ -520,7 +511,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return new EntrySet();
 	}
 
-	/** The entry set. */
 	private class KeySet extends AbstractSet {
 		private KeySet() {
 		}
@@ -557,7 +547,6 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			return ((Value)super.next()).value;
 		}
 	}
-	/** The value collection. */
 	private class Values extends AbstractCollection {
 		public Iterator iterator() {
 			return new ValueIter(_map.values().iterator());
@@ -599,7 +588,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 				sb.append(me.getKey()).append('=')
 					.append(Objects.toString(((Value)me.getValue()).value));
 				if (it.hasNext()) sb.append(", ");
-				else break; //done
+				else break;
 			}
 		}
 		return sb.append('}').toString();

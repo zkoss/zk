@@ -101,19 +101,18 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 				Object o = super.get(src);
 				if (o instanceof WaitLock) {
 					lock = (WaitLock)o;
-				} else if (o != null) { //was loaded
+				} else if (o != null) {
 					ri = (Info)o;
 				} else {
 					super.put(src, lock = new WaitLock());
-					break; //then, load it
+					break;
 				}
-			} //sync(this)
+			}
 
-			//check whether cached is valid
 			if (ri != null) {
 				synchronized (ri) {
 					if (ri.isValid())
-						return ri.getResource(); //reuse cached
+						return ri.getResource();
 				}
 				//invalid, so remove it (if not updated by others)
 				synchronized (this) {
@@ -126,9 +125,8 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 				log.warn("", ex); //very rare, possibly a bug
 				throw ex;
 			}
-		} //for (;;)
+		}
 
-		//load it
 		try {
 			boolean cache;
 			final Info ri = new Info((K)src);
@@ -183,11 +181,8 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 	}
 
 	//-- private --//
-	/** Providing info about a resource. */
 	private class Info {
-		/** The source. */
 		private final K _src;
-		/** The result resource. */
 		private V _resource;
 		private long _lastModified;
 		/* When to check lastModified again. */
@@ -213,7 +208,7 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 
 			final long lastmod = _loader.getLastModified(_src);
 			if (lastmod == -1) //removed or not support last-modified
-				return false; //reload is required
+				return false;
 
 			final boolean valid = lastmod == _lastModified;
 			if (!valid)

@@ -53,15 +53,12 @@ public class AMedia implements Media, java.io.Serializable {
 	 */
 	protected static final Reader DYNAMIC_READER = new NullReader();
 
-	/** The binary data, {@link #getByteData}. */
 	private byte[] _bindata;
-	/** The text data, {@link #getStringData}. */
 	private String _strdata;
 	/** The input stream, {@link #getStreamData} */
 	protected transient InputStream _isdata;
 	/** The input stream, {@link #getReaderData} */
 	protected transient Reader _rddata;
-	/** The content type. */
 	private String _ctype;
 	/** The format (e.g., pdf). */
 	private String _format;

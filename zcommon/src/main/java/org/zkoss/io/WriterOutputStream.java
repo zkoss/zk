@@ -56,15 +56,15 @@ public class WriterOutputStream extends OutputStream {
 		if (_type != 0) {
 			if (!"UTF-8".equals(_charset) || (b & 0xc0) == 0x80) {
 				_bs[_cnt ++] = (byte)b;
-				if (_cnt == _type) { //complete
+				if (_cnt == _type) {
 					_writer.write(new String(_bs, 0, _type, _charset));
-					_type = 0; //reset
+					_type = 0;
 				}
 				return;
 			} else { //failed
 				for (int j = 0; j < _cnt; ++j)
 					_writer.write(_bs[j]);
-				_type = 0; //reset
+				_type = 0;
 			}
 		} else {
 			if ("UTF-8".equals(_charset)) {
@@ -89,7 +89,7 @@ public class WriterOutputStream extends OutputStream {
 	public void flush() throws IOException {
 		if (_type != 0) {
 			for (int j = 0; j < _cnt; ++j)
-				_writer.write(_bs[j]); //reset
+				_writer.write(_bs[j]);
 			_type = 0;
 		}
 		_writer.flush();

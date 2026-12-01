@@ -199,10 +199,6 @@ public class ArraysX {
 		}
 		return sb.toString();
 	}
-	/**
-	 * Returns the octal digit String buffer representation of a byte.
-	 * @param byte the byte
-	 */
 	private final static StringBuffer appendOctalDigits(StringBuffer sb, byte b) {
 		// b will be promote to integer first, mask with 0x07 is a must.
 		return sb.append(Character.forDigit(b >>> 6 & 0x07, 8))
@@ -321,7 +317,7 @@ public class ArraysX {
 	 */
 	public static final Object shrink(Object ary, int jb, int je) {
 		if (jb == 0 && je == Array.getLength(ary))
-			return ary; //nothing changed
+			return ary;
 		return duplicate(ary, jb, je);
 	}
 	/**

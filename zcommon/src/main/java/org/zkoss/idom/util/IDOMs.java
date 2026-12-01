@@ -140,12 +140,11 @@ public class IDOMs {
 	 * adding white spaces.
 	 */
 	public static void format(Element e) {
-		//add proper spacing between consecutive elements
 		boolean elemFound = true;
 		for (final ListIterator<Item> it = e.getChildren().listIterator(); it.hasNext();) {
 			final Object o = it.next();
 			if (o instanceof Element) {
-				if (elemFound) { //insert space
+				if (elemFound) {
 					it.previous();
 					it.add(new Text("\n\t"));
 					it.next();
@@ -153,7 +152,7 @@ public class IDOMs {
 					elemFound = true;
 				}
 
-				format((Element)o); //recursive
+				format((Element)o);
 			} else {
 				elemFound = false;
 			}
@@ -172,7 +171,7 @@ public class IDOMs {
 			Collection rets = new LinkedList();
 			for (Iterator it = c.iterator(); it.hasNext();) {
 				Object o = it.next();
-				Object o2 = toContents(o); //recursive
+				Object o2 = toContents(o);
 				if (o != o2)
 					cvted = true;
 				rets.add(o2);
@@ -185,7 +184,7 @@ public class IDOMs {
 			boolean cvted = false;
 			Object[] rets = new Object[ary.length];
 			for (int j = 0; j < ary.length; ++j) {
-				Object o2 = toContents(ary[j]); //recursive
+				Object o2 = toContents(ary[j]);
 				if (ary[j] != o2)
 					cvted = true;
 				rets[j] = o2;

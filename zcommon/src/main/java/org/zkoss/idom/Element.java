@@ -228,7 +228,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	public final Object setContent(Object obj) {
 		if (obj instanceof Item) {
 			getChildren().add((Item)obj);
-			return null; //done
+			return null;
 		}
 		if (obj instanceof Collection) {
 			final Collection c = (Collection)obj;
@@ -236,14 +236,14 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 			if (it.hasNext() && (it.next() instanceof Item)) {
 				final Collection<Item> ci = cast(c);
 				getChildren().addAll(ci);
-				return null; //done
+				return null;
 			}
 		} else if (obj instanceof Object[]) {
 			Object[] ary = (Object[])obj;
 			if (ary.length > 0 && (ary[0] instanceof Item)) {
 				for (int j = 0; j < ary.length; ++j)
 					getChildren().add((Item)ary[j]);
-				return null; //done
+				return null;
 			}
 		}
 
@@ -471,14 +471,14 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	public final void setNamespace(Namespace ns) {
 		if (ns == null) {
 			if (_ns != null && _ns.getPrefix().length() == 0)
-				return; //nothing to do
+				return;
 			ns = getNamespace("");
 			if (ns == null)
 				ns = Namespace.NO_NAMESPACE;
 		}
 		final Namespace old = getNamespace(ns.getPrefix());
 		if (old != null && old.equals(ns))
-			ns = old; //re-use if already defined
+			ns = old;
 		_ns = ns;
 	}
 	/** Sets the namespace.
@@ -731,7 +731,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		String lname  = kp >= 0 ? tname.substring(kp + 1): tname;
 		Attribute attr = getAttributeItem(nsURI, lname, 0);
 		if (attr != null) {
-			attr.setPrefix(prefix); //also change prefix
+			attr.setPrefix(prefix);
 			attr.setValue(value);
 		} else {
 			getAttributeItems().add(new Attribute(nsURI, tname, value));
@@ -845,7 +845,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 				if (replace) {
 					Attribute attrRep = other;
 					if (attrRep.getOwner() == null)
-						attrRep.setOwner(Element.this); //restore it
+						attrRep.setOwner(Element.this);
 				}
 				throw ex;
 			}

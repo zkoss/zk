@@ -95,7 +95,7 @@ implements org.w3c.dom.ProcessingInstruction {
 		for (final Iterator it = data.keySet().iterator(); it.hasNext();) {
 			final String key = (String)it.next();
 			final int j = Strings.anyOf(key, notAllowed, 0);
-			if (j < key.length()) { //found
+			if (j < key.length()) {
 				final char cc = key.charAt(j);
 				throw new SystemException(MCommon.ILLEGAL_CHAR,
 						cc + " (0x" + Integer.toHexString(cc) + ')');
@@ -161,7 +161,7 @@ implements org.w3c.dom.ProcessingInstruction {
 					} else {
 						//TODO: handle &#nnn; and more
 						j = l + 1;
-						continue; //ignore it
+						continue;
 					}
 
 					if (sb == null) sb = new StringBuffer(len);

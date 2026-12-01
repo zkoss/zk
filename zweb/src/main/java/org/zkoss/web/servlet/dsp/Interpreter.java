@@ -56,13 +56,13 @@ public class Interpreter {
 		String ext = (k >= 0 ? path.substring(j + 1, k) : path.substring(j + 1)).toLowerCase(java.util.Locale.ENGLISH);
 		if ("dsp".equals(ext)) {
 			if (j == 0)
-				return null; //unknown
+				return null;
 			k = path.lastIndexOf('.', j - 1);
 			if (k < 0)
-				return null; //unknown
+				return null;
 			ext = path.substring(k + 1, j);
 			if (ext.indexOf('/') >= 0)
-				return null; //unknown
+				return null;
 		}
 		return ContentTypes.getContentType(ext);
 	}

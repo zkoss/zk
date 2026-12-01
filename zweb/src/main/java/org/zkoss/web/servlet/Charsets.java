@@ -47,7 +47,7 @@ public class Charsets {
 	static {
 		String cs = Library.getProperty("org.zkoss.web.uri.charset");
 		if (cs == null || cs.length() == 0)
-			cs = "UTF-8"; //Default: UTF-8
+			cs = "UTF-8";
 		_uriCharset = cs;
 	}
 
@@ -85,7 +85,7 @@ public class Charsets {
 	 */
 	public static final Object setup(HttpSession sess, ServletRequest request, ServletResponse response,
 			String charset) {
-		if (hasSetup(request)) //processed before?
+		if (hasSetup(request))
 			return Objects.UNKNOWN;
 
 		final Locale locale = getPreferredLocale(sess, request);
@@ -157,7 +157,7 @@ public class Charsets {
 	 * automatically by {@link #setup}.
 	 */
 	public static final boolean hasSetup(ServletRequest request) {
-		return request.getAttribute(ATTR_SETUP) != null; //processed before?
+		return request.getAttribute(ATTR_SETUP) != null;
 	}
 
 	/** Marks the specified request whether it has been set up, i.e.,

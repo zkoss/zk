@@ -39,9 +39,8 @@ import java.util.List;
  */
 public class RequestContexts {
 	protected RequestContexts() {
-	} //prevent from instantiated
+	}
 
-	/** A list of RequestContext. */
 	private static final ThreadLocal<List<RequestContext>> _elCtxs = new ThreadLocal<>();
 
 	/** Returns the current page context if this thread is evaluating a page,

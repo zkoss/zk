@@ -40,10 +40,8 @@ public class ThemeSelectionCtrl extends GenericForwardComposer<Component> {
 	private Listbox themeSelectListbox;
 	
 	public void onSelect$themeSelectListbox(Event event){
-		// get current theme
 		String currentTheme = Themes.getCurrentTheme();
 		
-		// get selected theme from listbox
 		Listitem seldItem = themeSelectListbox.getSelectedItem();
 		if (seldItem == null)
 			return;
@@ -52,7 +50,6 @@ public class ThemeSelectionCtrl extends GenericForwardComposer<Component> {
 		if(selectedTheme.equals(currentTheme)) 
 			return;
 		
-		// write cookie, redirect
 		Themes.setTheme(execution, selectedTheme);
 		Executions.sendRedirect(null);
 	}

@@ -28,7 +28,6 @@ import org.zkoss.lang.SystemException;
  * @since 3.0.7
  */
 public class ImageEncoders {
-	/** Map(String format, Class encoder). */
 	private final static Map<String, Class> _encoders;
 
 	static {

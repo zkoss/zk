@@ -125,7 +125,7 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 					Object next = _e.nextElement();
 					if (!_attrs.containsKey(next)) {
 						_next = next;
-						return; //done
+						return;
 					}
 				}
 				if (_it.hasNext())

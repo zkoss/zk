@@ -102,17 +102,10 @@ public class OpenEntityManagerInViewListener implements ExecutionCleanup, Execut
 	 * @param ex the Throwable which is not handled during the execution
 	 */
 	protected void handleException(Execution exec, Throwable ex) {
-		// Rollback only
 		log.error("Exception occurred during execution cleanup", ex);
 		rollback(exec, ex);
 	}
 
-	/**
-	 * rollback the current entityManager.
-	 *
-	 * @param exec the execution to clean up.
-	 * @param ex the Exception being thrown (and not handled) during the execution
-	 */
 	private void rollback(Execution exec, Throwable ex) {
 		try {
 			if (JpaUtil.getEntityManager().getTransaction().isActive()) {

@@ -31,7 +31,6 @@ import org.zkoss.idom.impl.AbstractTextual;
  */
 public class Binary extends AbstractTextual
 implements org.w3c.dom.Text, Binable {
-	/** The value. */
 	Object _value;
 
 	/** Constructor.

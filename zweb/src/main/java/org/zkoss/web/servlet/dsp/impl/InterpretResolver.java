@@ -40,8 +40,6 @@ class InterpretResolver implements VariableResolver {
 		_parent = parent;
 	}
 
-	/** Returns the attributes of the given scope.
-	 */
 	@SuppressWarnings("unchecked")
 	Map<String, Object> getAttributes(int scope) throws XelException {
 		if (scope == ActionContext.PAGE_SCOPE)

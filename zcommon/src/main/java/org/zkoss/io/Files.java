@@ -217,7 +217,7 @@ public class Files {
 		if ((flags & CP_OVERWRITE) == 0) {
 			if ((flags & CP_UPDATE) != 0) {
 				if (dst.lastModified() >= src.lastModified())
-					return; //nothing to do
+					return;
 			} else if (dst.exists()) {
 				throw new IOException("The destination already exists, "+dst);
 			}
@@ -238,11 +238,11 @@ public class Files {
 	private static final void copyDir(File dst, File src, int flags)
 	throws IOException {
 		if ((flags & CP_SKIP_SVN) != 0 && ".svn".equals(src.getName()))
-			return; //skip
+			return;
 
 		final File[] srcs = src.listFiles();
 		for (int j = 0; j < srcs.length; ++j) {
-			copy(new File(dst, srcs[j].getName()), srcs[j], flags); //recursive
+			copy(new File(dst, srcs[j].getName()), srcs[j], flags);
 		}
 	}
 	/** Deletes all files under the specified path.
@@ -334,7 +334,6 @@ public class Files {
 		if (path == null)
 			return "";
 
-		//remove consecutive slashes
 		final StringBuffer sb = new StringBuffer(path);
 		boolean slash = false;
 		for (int j = 0, len = sb.length(); j < len; ++j) {
@@ -349,25 +348,20 @@ public class Files {
 		if (sb.length() > 1 && slash) //remove ending slash except "/"
 			sb.setLength(sb.length() - 1);
 
-		//remove ./
 		while (sb.length() >= 2 && sb.charAt(0) == '.' && sb.charAt(1) == '/')
 			sb.delete(0, 2); // "./" -> ""
 
-		//remove /./
 		for (int j = 0; (j = sb.indexOf( "/./", j)) >= 0;)
 			sb.delete(j + 1, j + 3); // "/./" -> "/"
 
-		//ends with "/."
 		int len = sb.length();
 		if (len >= 2 && sb.charAt(len - 1) == '.' && sb.charAt(len - 2) == '/')
 			if (len == 2) return "/";
 			else sb.delete(len - 2, len);
 
-		//remove /../
 		for (int j = 0; (j = sb.indexOf("/../", j)) >= 0;)
 			j = removeDotDot(sb, j);
 
-		// ends with "/.."
 		len = sb.length();
 		if (len >= 3 && sb.charAt(len - 1) == '.' && sb.charAt(len - 2) == '.'
 		&& sb.charAt(len - 3) == '/') 

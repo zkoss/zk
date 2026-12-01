@@ -35,8 +35,6 @@ class InterpretContext {
 	/** The action being processing, or null if no such action. */
 	Action action;
 
-	/** Constructs an interpret context.
-	 */
 	InterpretContext(DspContext dc) {
 		this.dc = dc;
 		this.resolver = new InterpretResolver(dc.getVariableResolver());

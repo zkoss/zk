@@ -60,7 +60,7 @@ public class ThreadLocals {
 			throw SystemException.Aide.wrap(ex);
 		} finally {
 			if (fld != null)
-				Fields.setAccessible(fld, acs); //restore
+				Fields.setAccessible(fld, acs);
 		}
 	}
 }

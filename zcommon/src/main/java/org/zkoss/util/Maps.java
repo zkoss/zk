@@ -131,12 +131,12 @@ public class Maps {
 
 				final int from = Strings.skipWhitespaces(line, 0);
 				if (from < len && line.charAt(from) == '#')
-					continue; //comment, ignore rest of line
+					continue;
 
 				final Strings.Result res =
 					Strings.nextToken(line, from, new char[] {'=', '{', '}'}, true, false);
 				if (res == null)
-					continue; //nothing found
+					continue;
 				if (res.separator == (char)0) {
 					if (res.token.length() > 0)
 						log.warn(">>Igored: a key, "+res.token+", without value, line "+lno);
@@ -144,18 +144,18 @@ public class Maps {
 				}
 				if (res.separator == '{') {
 					//res.token.length() could be zero
-					if (Strings.skipWhitespaces(line, res.next) < len) //non-space following '{'
+					if (Strings.skipWhitespaces(line, res.next) < len)
 						throw new IllegalSyntaxException("Invalid nest: '{' must be the last character, line "+lno);
 					prefixes.add(new Integer(res.token.length()));
 					prefix = prefix != null ? prefix + res.token: res.token;
 					continue;
 				}
 				if (res.separator == '}' ) {
-					if (Strings.skipWhitespaces(line, res.next) < len) //non-space following '}'
+					if (Strings.skipWhitespaces(line, res.next) < len)
 						throw new IllegalSyntaxException("Invalid nesting: '}' must be the last character, line "+lno);
 					if (prefixes.isEmpty())
 						throw new IllegalSyntaxException("Invalid nesting: '}' does have any preceding '{', line "+lno);
-					final Integer i = prefixes.remove(prefixes.size() - 1); //pop
+					final Integer i = prefixes.remove(prefixes.size() - 1);
 					prefix = prefixes.isEmpty() || prefix == null ?
 						null: prefix.substring(0, prefix.length() - i);
 					continue;
@@ -186,7 +186,7 @@ public class Maps {
 							if (j >= 0 && line.charAt(j) == '}') {
 								if (j > 0)
 									j = 1 + Strings.skipWhitespacesBackward(line, j - 1);
-								if (j == 0) //no non-space before }
+								if (j == 0)
 									break;
 							}
 						}
@@ -444,9 +444,8 @@ public class Maps {
 		if (map == null)
 			map = new HashMap<String, String>();
 		if (src == null || src.length() == 0)
-			return map; //nothing to do
+			return map;
 
-		//prepare delimiters for keys and values.
 		final String delimValue, delimKey;
 		final boolean sngldblquote = quote == (char)1;
 		{	final StringBuffer delimsb =
@@ -463,22 +462,20 @@ public class Maps {
 			delimKey = delimsb.append(pairSeparator).toString();
 		}
 
-		//parse
 		for (int j = 0, len = src.length();;) {
-			//handle name
 			Token tk = next(src, delimKey, j, true, parenthesis);
 			j = tk.next;
 			String name = tk.token;
 			if (tk.cc == pairSeparator) {
 				if (name.length() == 0)
 					throw newIllegalSyntaxException(MCommon.UNEXPECTED_CHARACTER, tk.cc, src);
-				++j; //skip =
+				++j;
 			} else if( tk.cc == (char) 0) {
 //				assert tk.next >= len;
 				if (name.length() > 0)
 					if (asValue) put(map, null, name, multiple);
 					else put(map, name, null, multiple);
-				return map;//done
+				return map;
 			} else {
 				if (quote != (char)0
 				&& (tk.cc == quote || (sngldblquote && tk.cc == '\''))) {
@@ -493,12 +490,11 @@ public class Maps {
 					if (asValue) put(map, null, name, multiple);
 					else put(map, name, null, multiple);
 					if (tk.cc == separator)
-						++j; //skip separator
+						++j;
 					continue;
 				}
 			}
 
-			//handle value
 			tk = next(src, delimValue, j, false, parenthesis);
 			j = tk.next;
 			final String value = tk.token;
@@ -518,7 +514,7 @@ public class Maps {
 					valsb.append(cc == '\\' ? escape(src, ++j): cc);
 				}
 				put(map, name, valsb.toString(), multiple);
-				++j; //skip the closing ' or "
+				++j;
 			} else {
 				put(map, name, value, multiple);
 			}
@@ -530,7 +526,7 @@ public class Maps {
 					return map;
 				if (src.charAt(j) != separator)
 					throw newIllegalSyntaxException(MCommon.EXPECTING_CHARACTER, separator, src);
-				++j; //skip separator
+				++j;
 			}
 		}
 	}
@@ -575,16 +571,16 @@ public class Maps {
 			} else if (delimiters.indexOf(cc) >= 0) {
 				//note: cc might be a separator which might be a whitespace
 				j = Strings.skipWhitespaces(src, j);
-				break; //done
+				break;
 			} else if (Character.isWhitespace(cc)) {
 				final int k = Strings.skipWhitespaces(src, j);
 				//done if the following is nothing but whitespace or...
 				if (whitespaceAware || k >= len
 				|| delimiters.indexOf(src.charAt(k))>=0) {
 					j = k;
-					break; //done
+					break;
 				}
-				if (j > k - 1) { //more than one whitespaces
+				if (j > k - 1) {
 					tksb.append(src.substring(j, k));
 					j = k - 1; //j will increase by one later
 				} else {
@@ -617,7 +613,7 @@ public class Maps {
 	private static int skipParenthesis(String src, int j, char beg, char end) {
 		for (int len = src.length(), depth = 0; ++j < len;) {
 			final char cc = src.charAt(j);
-			if (cc == '\\') ++j; //skip next
+			if (cc == '\\') ++j;
 			else if (cc == beg) ++depth;
 			else if (cc == end && --depth < 0)
 				break;
@@ -678,9 +674,8 @@ public class Maps {
 		if (separator == (char)0)
 			throw new IllegalArgumentException("Separator cannot be 0");
 		if (map.isEmpty())
-			return sb; //nothing to do
+			return sb;
 
-		//prepare characters to escape with backslash.
 		final String escKey, escValue;
 		{	final StringBuffer escsb = new StringBuffer(12)
 				.append(",\\'\" \n\t").append(separator);
@@ -690,7 +685,6 @@ public class Maps {
 			escKey = escsb.append(pairSeparator).toString();
 		}
 
-		//convert one-by-one
 		for (final Iterator it = map.entrySet().iterator();
 		it.hasNext();) {
 			final Map.Entry me = (Map.Entry)it.next();
@@ -714,7 +708,7 @@ public class Maps {
 			}
 			sb.append(separator);
 		}
-		sb.setLength(sb.length() - 1); //remove the last comma
+		sb.setLength(sb.length() - 1);
 		return sb;
 	}
 	private static final void

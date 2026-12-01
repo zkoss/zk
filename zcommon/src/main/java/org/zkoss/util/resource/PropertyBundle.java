@@ -56,19 +56,15 @@ import org.zkoss.util.Maps;
 public class PropertyBundle {
 	private static final Logger log = LoggerFactory.getLogger(PropertyBundle.class);
 
-	/** The cache to hold bundles (Key, PropertyBundle). */
 	private static final Cache<Key, PropertyBundle> _cache;
 	static {
 		_cache = new CacheMap<Key, PropertyBundle>();
 		_cache.setMaxSize(100);
 	}
 
-	/** The map of properties. */
 	private final Map<String, String> _map;
-	/** The locale of the bundle. */
 	private final Locale _locale;
 
-	/** The key used to look up the cache. */
 	private static class Key {
 		private String baseName;
 		private Locale locale;

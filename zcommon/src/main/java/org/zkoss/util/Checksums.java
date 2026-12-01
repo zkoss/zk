@@ -47,7 +47,7 @@ public class Checksums {
 
 		final StringBuffer sb = new StringBuffer(32);
 		for (int digits = 0;;) {
-			if (val == 0) { //no more digit
+			if (val == 0) {
 				if (digits == 4) {
 					digits = 0;
 					sb.append('-');

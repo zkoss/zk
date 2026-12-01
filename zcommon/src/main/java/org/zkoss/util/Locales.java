@@ -215,11 +215,11 @@ public class Locales {
 		int k, last = s.length() - 2;
 		for (;(k = s.indexOf('_', j)) >= 0 && k < last; j = k + 1) {
 			char cc = s.charAt(k + 1);
-			if (cc < 'a' || cc > 'z') continue; //not found
+			if (cc < 'a' || cc > 'z') continue;
 			cc = s.charAt(k + 2);
-			if (cc < 'a' || cc > 'z') continue; //not found
+			if (cc < 'a' || cc > 'z') continue;
 			cc = s.charAt(k + 3);
-			if (cc < 'a' || cc > 'z') return k; //found
+			if (cc < 'a' || cc > 'z') return k;
 		}
 		return -1;
 	}

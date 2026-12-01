@@ -33,7 +33,6 @@ import org.zkoss.xel.XelException;
  * @since 3.0.0
  */
 public class SimpleResolver implements VariableResolver, java.io.Serializable {
-	/** The parent resolver. */
 	private VariableResolver _parent;
 	/** The variable maps. */
 	protected Map<String, ?> _vars;

@@ -37,7 +37,7 @@ public class Objects {
 
 	/** Denotes unknown. It is useful if both null and unknown is required.
 	 */
-	public static final Object UNKNOWN = new Object() { //anonymous class
+	public static final Object UNKNOWN = new Object() {
 			public final String toString() {
 				return "(null)"; //a little different from null
 			}
@@ -212,7 +212,7 @@ public class Objects {
 			if (as.length != bs.length)
 				return false;
 			for (int j = as.length; --j >=0;)
-				if (!equals(as[j], bs[j])) //recursive
+				if (!equals(as[j], bs[j]))
 					return false;
 			return true;
 		}

@@ -181,7 +181,7 @@ public abstract class StateMachine<E, C, IN> {
 			return;
 		}
 		if(origin == null){
-			destination = getLandingState(input, inputClass); // dest
+			destination = getLandingState(input, inputClass);
 			if(destination == null) {
 				doReject(input);
 				return;
@@ -193,7 +193,7 @@ public abstract class StateMachine<E, C, IN> {
 			StateCtx<E, C, IN> state = getState(origin);
 			
 			if(state.isLeaving(input, inputClass)) {
-				destination = state.getDestination(input, inputClass); // dest
+				destination = state.getDestination(input, inputClass);
 				if(destination == null) {
 					doReject(input);
 					return;
@@ -203,10 +203,10 @@ public abstract class StateMachine<E, C, IN> {
 				getState(destination).onLand(input, inputClass, origin);
 				
 			} else if(state.isReturning(input, inputClass)) {
-				destination = origin; // dest
+				destination = origin;
 				state.onReturn(input, inputClass);
 				
-			} else { // rejected by state
+			} else {
 				state.onReject(input, inputClass);
 				doReject(input);
 				return;

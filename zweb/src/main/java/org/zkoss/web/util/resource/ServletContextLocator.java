@@ -119,7 +119,7 @@ public class ServletContextLocator implements Locator {
 				if (prefix.charAt(0) != '/')
 					throw new IllegalArgumentException("Absolute path required: " + prefix);
 				if (len == 1)
-					prefix = null; // "/" only
+					prefix = null;
 				else if (prefix.charAt(len - 1) == '/')
 					prefix = prefix.substring(0, len - 1);
 			}

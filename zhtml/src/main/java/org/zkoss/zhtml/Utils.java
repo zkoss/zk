@@ -40,7 +40,7 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
 					for (int len = buf.length(); j < len; ++j) {
 						if (buf.charAt(j) == '>') {
 							buf.insert(j + 1, zktags);
-							return; // done
+							return;
 						}
 					}
 				}

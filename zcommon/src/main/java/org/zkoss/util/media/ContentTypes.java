@@ -44,7 +44,7 @@ public class ContentTypes {
 	/** A map of (String contentType, String format). */
 	private static final Map<String, String> _ct2fmt = new HashMap<String, String>(64);
 
-	protected ContentTypes() {} //prevent from initializing
+	protected ContentTypes() {}
 
 	private static MediaTypeResolver _mtr;
 

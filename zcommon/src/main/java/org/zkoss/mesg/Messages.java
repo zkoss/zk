@@ -95,7 +95,7 @@ public class Messages implements MessageConst {
 	}
 	private static final String getNotFound(int code, Locale locale) {
 		if (code == NULL_CODE)
-			return ""; //special code
+			return "";
 
 		try {
 			log.error("Message code not found: " +

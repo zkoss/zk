@@ -43,9 +43,7 @@ import org.zkoss.idom.input.SAXHandler;
  * @author tomyeh
  */
 public class Transformer {
-	/** The transformer. */
 	private final javax.xml.transform.Transformer _tfmr;
-	/** Whether to output doc-type. */
 	private boolean _outDocType = true;
 
 	/**

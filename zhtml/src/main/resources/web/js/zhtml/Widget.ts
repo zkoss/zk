@@ -72,7 +72,7 @@ export class Widget extends zk.Widget<HTMLInputElement> {
 		var n = this.$n();
 		if (n) {
 			var val = n.checked;
-			if (val != this._defChecked) { //changed
+			if (val != this._defChecked) {
 				this._defChecked = val;
 				this.fire('onCheck', val);
 			}

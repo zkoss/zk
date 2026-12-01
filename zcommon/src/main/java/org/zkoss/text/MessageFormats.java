@@ -103,24 +103,24 @@ public class MessageFormats {
 		int j = 0;
 		for (;;) {
 			final int k = Strings.anyOf(pattern, "'{", j);
-			if (k >= len) //not found
-				break; //done
+			if (k >= len)
+				break;
 
 			final char cc = pattern.charAt(k);
 			if (cc == '\'') {
 				final int l = pattern.indexOf('\'', k + 1);
-				if (l < 0) //not found
-					break; //done
+				if (l < 0)
+					break;
 
 				sb.append(pattern.substring(j, l + 1));
 				j = l + 1;
 			} else {
 				final int l = Strings.anyOf(pattern, ",}", k + 1);
-				if (l >= len) //not found
-					break; //done
+				if (l >= len)
+					break;
 				final int m = pattern.indexOf('}', l);
-				if (m < 0) //not found
-					break; //done
+				if (m < 0)
+					break;
 
 				final String nm = pattern.substring(k + 1, l);
 				Integer pos = names.get(nm);

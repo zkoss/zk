@@ -70,7 +70,7 @@ public class Threads {
 		for (int j = 0; timeout > 0; timeout -= PERIOD) {
 			thd.join(timeout > PERIOD ? PERIOD: timeout);
 			if (!thd.isAlive())
-				return; //done;
+				return;
 
 			try {
 				thd.interrupt(); //just in case

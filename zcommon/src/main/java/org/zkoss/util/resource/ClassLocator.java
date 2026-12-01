@@ -92,7 +92,7 @@ public class ClassLocator implements XMLResourcesLocator {
 			//so WEB-INF/lib is placed after
 		}
 
-		final List<Resource> rcs = new LinkedList<Resource>(); //a list of Document
+		final List<Resource> rcs = new LinkedList<Resource>();
 		final Set<String> resolving = new LinkedHashSet<String>();
 			//a set of names used to prevent dead-loop
 		while (!rcmap.isEmpty()) {
@@ -114,7 +114,7 @@ public class ClassLocator implements XMLResourcesLocator {
 		for (String nm: xr.depends) {
 			final XMLResource dep = rcmap.remove(nm);
 			if (dep != null) //not resolved yet
-				resolveDependency(dep, rcs, rcmap, resolving, elName); //recursively
+				resolveDependency(dep, rcs, rcmap, resolving, elName);
 		}
 
 		rcs.add(new Resource(xr.url, xr.document));
@@ -162,7 +162,7 @@ public class ClassLocator implements XMLResourcesLocator {
 
 	private static List<Element> findAmbiguousComps(Map<String, XMLResource> rcmap, Element el) {
 		List<Element> ambigComps = new ArrayList<Element>();
-		for (Map.Entry<String, XMLResource> entry: rcmap.entrySet()) { // find Ambiguous Components
+		for (Map.Entry<String, XMLResource> entry: rcmap.entrySet()) {
 			Element root = entry.getValue().document.getRootElement();
 			if (root == null)
 				continue;

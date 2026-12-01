@@ -56,7 +56,6 @@ public class DspExtendlet implements Extendlet {
 	private static final Logger log = LoggerFactory.getLogger(DspExtendlet.class);
 
 	private ExtendletContext _webctx;
-	/** DSP Interpretation cache. */
 	private ResourceCache<String, Interpretation> _cache;
 
 	public void init(ExtendletConfig config) {
@@ -135,7 +134,6 @@ public class DspExtendlet implements Extendlet {
 		return path.substring(k + 1, j).toLowerCase(java.util.Locale.ENGLISH);
 	}
 
-	/** Helper class. */
 	private class DspLoader extends ExtendletLoader<Interpretation> {
 		private DspLoader() {
 		}
