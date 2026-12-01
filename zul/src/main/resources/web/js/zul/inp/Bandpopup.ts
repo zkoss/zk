@@ -87,7 +87,6 @@ export class Bandpopup extends zul.Widget {
 		}
 	}
 
-	//super
 	/** @internal */
 	override afterChildrenMinFlex_(orient: zk.FlexOrient): void {
 		if (orient == 'w') {

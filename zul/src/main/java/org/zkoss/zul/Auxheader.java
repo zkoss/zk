@@ -112,7 +112,6 @@ public class Auxheader extends HeaderElement {
 		throw new UiException("Not allowed to set hflex in auxhead.");
 	}
 
-	//super//
 	public String getZclass() {
 		return _zclass == null ? "z-auxheader" : _zclass;
 	}
@@ -126,7 +125,6 @@ public class Auxheader extends HeaderElement {
 			renderer.render("rowspan", _rowspan);
 	}
 
-	//Component//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Auxhead))
 			throw new UiException("Wrong parent: " + parent);

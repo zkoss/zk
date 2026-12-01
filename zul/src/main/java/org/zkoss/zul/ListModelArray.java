@@ -148,7 +148,6 @@ public class ListModelArray<E> extends AbstractListModel<E> implements Sortable<
 		return false;
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return _array.length;
 	}
@@ -158,7 +157,6 @@ public class ListModelArray<E> extends AbstractListModel<E> implements Sortable<
 		return (E) _array[j];
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * @param cmpr the comparator.
@@ -185,7 +183,6 @@ public class ListModelArray<E> extends AbstractListModel<E> implements Sortable<
 		return "natural";
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

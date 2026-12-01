@@ -34,8 +34,6 @@ public class Va01{
 	}
 	
 
-	// ------ validator ------------
-
 	public class NonNegativeValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -55,8 +53,6 @@ public class Va01{
 		return new NonNegativeValidator();
 	}
 	
-	//--------- converter ------------
-	
 	public class MaturityIndicator implements Converter {
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {
@@ -75,7 +71,6 @@ public class Va01{
 		return new MaturityIndicator();
 	}
 
-	// -----------command -----------------
 	@Command 
 	public void submit(){
 		out.println("current age is "+age);

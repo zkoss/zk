@@ -35,7 +35,6 @@ public class Bandpopup extends XulElement {
 	public Bandpopup() {
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-bandpopup" : _zclass;
 	}

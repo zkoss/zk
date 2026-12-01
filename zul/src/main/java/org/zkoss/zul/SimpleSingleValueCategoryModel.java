@@ -39,7 +39,6 @@ public class SimpleSingleValueCategoryModel extends AbstractChartModel implement
 	private List<Comparable<?>> _categoryList = new ArrayList<Comparable<?>>();
 	private Map<Comparable<?>, Number> _categoryMap = new HashMap<Comparable<?>, Number>();
 
-	//-- SingleValueCategoryModel --//
 	public Comparable<?> getCategory(int index) {
 		return _categoryList.get(index);
 	}

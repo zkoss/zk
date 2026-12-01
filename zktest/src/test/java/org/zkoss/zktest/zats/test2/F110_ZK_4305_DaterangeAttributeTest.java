@@ -87,8 +87,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ===== D1 boolean =====
-
 	// IceBlue-only: Marble disables the whole box with pointer-events:none, so WebDriver cannot click the button at all; IceBlue lets the click through and relies on the widget guard. Behaviour verified on Marble: the popup cannot be opened by mouse, JS click or keyboard, and the WebDriver click is intercepted by pointer-events:none.
 	@Test
 	@Tag("IceBlueOnly")
@@ -117,8 +115,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"end input still renders without the icon");
 	}
 
-	// ===== D3 numeric =====
-
 	@Test
 	public void testNumberOfMonthsThreeRendersThreePanels() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -133,8 +129,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals(3L, panelCount.longValue(),
 				"numberOfMonths=3 must render 3 calendar panels");
 	}
-
-	// ===== D2 string + apply =====
 
 	@Test
 	public void testFormatAttributeAffectsInputValue() {
@@ -154,8 +148,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertTrue(beginVal.matches("\\d{4}-\\d{2}-\\d{2}"),
 				"begin input value must follow yyyy-MM-dd, was '" + beginVal + "'");
 	}
-
-	// ===== D6 events =====
 
 	@Test
 	public void testOnOpenEventFiresOnIconClick() {
@@ -208,8 +200,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals(parts[0], parts[1],
 				"same-day range must report identical begin/end timestamps");
 	}
-
-	// ===== H accessibility =====
 
 	@Test
 	public void testRootHasAriaRoleGroup() {
@@ -277,8 +267,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals("open calendar", label,
 				"Calendar button must carry za11y aria-label='open calendar'");
 	}
-
-	// ===== Batch B/C: deeper interaction scenarios =====
 
 	@Test
 	public void testEscClosesPopupAndDiscardsStaging() {
@@ -504,8 +492,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertTrue(beginVal.matches("\\d{4}-\\d{2}-\\d{2}"),
 				"begin input value must respect format=yyyy-MM-dd, was '" + beginVal + "'");
 	}
-
-	// ===== showTime =====
 
 	@Test
 	public void testShowTimeRendersTimeboxes() {
@@ -738,8 +724,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"reopened popup must show committed end time 20:45");
 	}
 
-	// ===== Linked panels =====
-
 	/** Bug guard for the "two panels show same month" scenario the user
 	 *  reported: panels are always linked, so advancing panel 0 forward
 	 *  by 1 month must also advance panel 1 by 1 month so they remain
@@ -834,8 +818,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"after setShowTime(true), Timeboxes must appear without reopen");
 	}
 
-	// ===== showTime + minNights =====
-
 	/** showTime + minNights=1: an overnight range whose wall-clock duration
 	 *  is &lt; 24h but spans 1 calendar night must be accepted. Pre-fix,
 	 *  the server measured nights via Duration.toDays() which truncates
@@ -884,8 +866,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertTrue(endVal != null && endVal.endsWith("09:00"),
 				"overnight end must be committed at 09:00, was '" + endVal + "'");
 	}
-
-	// ===== maxNights =====
 
 	/** maxNights=3: a 9-night range (Jan 1 -> Jan 10) exceeds the cap and
 	 *  must be rejected server-side via validateCandidateOrThrow. The
@@ -945,7 +925,7 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				endMs, "3-night range (== maxNights) must commit end");
 	}
 
-	// ===== Open-state sync (regression for missed-close drift) =====
+	// Open-state sync (regression for missed-close drift)
 
 	/** Regression: a client-initiated close (outside-click here) must echo
 	 *  onOpen{open:false} to the server so the next server-side
@@ -989,7 +969,7 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"popup DOM must be visible again after the server-side reopen");
 	}
 
-	// ===== Dialog focus management (WAI-ARIA dialog pattern) =====
+	// Dialog focus management (WAI-ARIA dialog pattern)
 
 	/** Opening the popup must move keyboard focus inside it — otherwise a
 	 *  keyboard user has to Tab past the rest of the page before reaching
@@ -1047,7 +1027,7 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		});
 	}
 
-	// ===== Focus / blur close (Tab navigation) =====
+	// Focus / blur close (Tab navigation)
 
 	/** Tab/blur: when keyboard focus moves to an element OUTSIDE both the
 	 *  popup and the box (e.g. user Tabs to next form field), the popup
@@ -1103,8 +1083,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"focusin inside the popup must NOT close it");
 	}
 
-	// ===== Paste into input =====
-
 	@Test
 	public void testPasteIntoBeginInputPopulatesValue() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1134,8 +1112,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertNotNull(beginMs,
 				"after paste+change, widget _beginValue must be set");
 	}
-
-	// ===== Auto-apply on range completion =====
 
 	@Test
 	public void testAutoApplyOnRangeCompletion() {
@@ -1196,8 +1172,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertFalse(endVal == null || endVal.isEmpty(),
 				"auto-apply must populate end input");
 	}
-
-	// ===== Layout polish =====
 
 	@Test
 	public void testButtonVisibleFalseInputsFillBox() {

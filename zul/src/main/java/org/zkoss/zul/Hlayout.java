@@ -47,7 +47,6 @@ public class Hlayout extends Layout {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		if (!"top".equals(_valign))

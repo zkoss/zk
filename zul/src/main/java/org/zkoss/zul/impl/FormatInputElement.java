@@ -68,7 +68,6 @@ public abstract class FormatInputElement extends InputElement {
 		return _format;
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

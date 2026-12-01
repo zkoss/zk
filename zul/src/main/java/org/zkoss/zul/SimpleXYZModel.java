@@ -33,7 +33,6 @@ import org.zkoss.zul.event.ChartDataEvent;
 public class SimpleXYZModel extends SimpleXYModel implements XYZModel {
 	private static final long serialVersionUID = 20091008183739L;
 
-	//-- XYModel --//
 	/** Not supported since we need not only x, y, but also z information.
 	 */
 	public void addValue(Comparable<?> series, Number x, Number y) {
@@ -69,7 +68,6 @@ public class SimpleXYZModel extends SimpleXYModel implements XYZModel {
 				_seriesMap.get(series).get(cIndex).toNumbers());
 	}
 
-	//-- XYZModel --//
 	public Number getZ(Comparable<?> series, int index) {
 		final List<XYPair> xyzTuples = _seriesMap.get(series);
 
@@ -113,7 +111,6 @@ public class SimpleXYZModel extends SimpleXYModel implements XYZModel {
 		return (XYZTuple) xyzTuples.remove(index);
 	}
 
-	//-- internal class --//
 	private static class XYZTuple extends XYPair {
 		private static final long serialVersionUID = 20091008183759L;
 		private Number _z;

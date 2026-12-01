@@ -29,7 +29,7 @@ import org.zkoss.zk.ui.WrongValueException;
  */
 public class F110_ZK_5409_ValidationTest {
 
-	// ── setResponsive: invalid values must throw ──
+	// setResponsive: invalid values must throw
 
 	@Test
 	public void setResponsive_rejectsUpperCase() {
@@ -51,7 +51,7 @@ public class F110_ZK_5409_ValidationTest {
 		assertThrows(WrongValueException.class, () -> grid.setResponsive("flex"));
 	}
 
-	// ── setResponsive: valid + normalization paths ──
+	// setResponsive: valid + normalization paths
 
 	@Test
 	public void setResponsive_acceptsStacking() {
@@ -84,7 +84,7 @@ public class F110_ZK_5409_ValidationTest {
 		assertNull(grid.getResponsive());
 	}
 
-	// ── setResponsiveVisible: boolean contract ──
+	// setResponsiveVisible: boolean contract
 
 	@Test
 	public void setResponsiveVisible_defaultsTrue() {
@@ -108,7 +108,7 @@ public class F110_ZK_5409_ValidationTest {
 		assertTrue(col.isResponsiveVisible());
 	}
 
-	// ── setResponsiveColumns: deliberately NOT validated (per-token client tolerance) ──
+	// setResponsiveColumns: deliberately NOT validated (per-token client tolerance)
 
 	@Test
 	public void setResponsiveColumns_doesNotValidateTokens() {

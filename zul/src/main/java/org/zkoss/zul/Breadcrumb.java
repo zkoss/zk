@@ -80,7 +80,6 @@ public class Breadcrumb extends XulElement {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-breadcrumb" : _zclass;
@@ -95,7 +94,6 @@ public class Breadcrumb extends XulElement {
 			render(renderer, "maxItems", _maxItems);
 	}
 
-	//-- Component --//
 	@Override
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof Breadcrumbitem))

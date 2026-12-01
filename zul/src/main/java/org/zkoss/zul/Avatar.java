@@ -116,7 +116,6 @@ public class Avatar extends LabelImageElement {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-avatar" : _zclass;
@@ -136,7 +135,6 @@ public class Avatar extends LabelImageElement {
 			render(renderer, "gap", _gap);
 	}
 
-	//-- Component --//
 	/** Default: not childable.
 	 */
 	@Override

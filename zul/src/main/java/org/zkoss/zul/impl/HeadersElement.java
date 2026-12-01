@@ -57,14 +57,12 @@ public abstract class HeadersElement extends XulElement {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
 		render(renderer, "sizable", _sizable);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

@@ -202,7 +202,7 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 
 	//ZK-1017: Property of a form is not correct when validation
 	//@see BinderImpl#addFormAssociatedSaveBinding
-	/*package*/ void setFormFieldInfo(Component formComp, String formId, String fieldName) {
+	void setFormFieldInfo(Component formComp, String formId, String fieldName) {
 		if (_formFieldInfo == null) {
 			_formFieldInfo = new FormFieldInfo();
 		}
@@ -211,7 +211,6 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 		_formFieldInfo._fieldName = fieldName;
 	}
 
-	//--SaveBinding--//
 	public Property getValidate(BindContext ctx) {
 		//we should not check this binding need to validate or not, 
 		//maybe other validator want to know the value of this binding, so just provide it

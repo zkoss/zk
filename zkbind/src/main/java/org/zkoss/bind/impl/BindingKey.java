@@ -37,7 +37,6 @@ public class BindingKey implements java.io.Serializable {
 		this.y = y;
 	}
 
-	//-- Object --//
 	public final boolean equals(Object o) {
 		if (o == this)
 			return true;

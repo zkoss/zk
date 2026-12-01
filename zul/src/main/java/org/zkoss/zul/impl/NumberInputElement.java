@@ -181,7 +181,6 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return _locale != null ? _locale : Locales.getCurrent();
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -208,7 +207,6 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return Library.getProperty("org.zkoss.zul.numberFormat", "##,##0.##");
 	}
 
-	//utilities//
 	/** Formats a number (Integer, BigDecimal...) into a string.
 	 * If null, an empty string is returned.
 	 *
@@ -341,7 +339,6 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return new Object[] { (sb != null ? sb.toString() : val), new Integer(divscale) };
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(2);
 
 	static {

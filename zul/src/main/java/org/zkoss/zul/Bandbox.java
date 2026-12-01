@@ -183,7 +183,6 @@ public class Bandbox extends Textbox {
 		return _iconSclass;
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-bandbox" : _zclass;
 	}
@@ -218,7 +217,6 @@ public class Bandbox extends Textbox {
 			super.service(request, everError);
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Bandpopup))
 			throw new UiException("Unsupported child for Bandbox: " + newChild);

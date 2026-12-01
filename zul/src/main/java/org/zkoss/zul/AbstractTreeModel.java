@@ -166,7 +166,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 
 	/** Sets the root of the tree model.
 	 */
-	/*package*/ void setRootDirectly(E root) {
+	void setRootDirectly(E root) {
 		_root = root;
 	}
 
@@ -302,8 +302,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
-	// -- TreeModel --//
-
 	public void addTreeDataListener(TreeDataListener l) {
 		_listeners.add(l);
 	}
@@ -311,8 +309,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	public void removeTreeDataListener(TreeDataListener l) {
 		_listeners.remove(l);
 	}
-
-	//TreeSelectableModel//
 
 	public void setMultiple(boolean multiple) {
 		if (_multiple != multiple) {
@@ -434,8 +430,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		}
 	}
 
-	// TreeOpenableModel //
-
 	public boolean addOpenPath(int[] path) {
 		if (path != null && path.length > 0) {
 			final int[][] paths = new int[1][path.length];
@@ -553,8 +547,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		}
 	}
 
-	//Selectable//
-
 	public Set<E> getSelection() {
 		final Set<E> selected = new LinkedHashSet<E>();
 		int[][] paths = getSelectionPaths();
@@ -607,8 +599,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
-	//Openable//
-
 	public Set<E> getOpenObjects() {
 		final Set<E> opened = new LinkedHashSet<E>();
 		int[][] paths = getOpenPaths();
@@ -649,7 +639,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
-	// Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -785,12 +774,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		private final Set<E> opens = new LinkedHashSet<E>();
 	}
 
-	// Pageable //
 	private int _pageSize = -1;
 	private int _activePage = -1;
 	private int _pageCount = -1; // pending calculation
 
-	// Pageable //
 	public int getPageSize() {
 		return _pageSize;
 	}

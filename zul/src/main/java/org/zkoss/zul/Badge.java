@@ -210,7 +210,6 @@ public class Badge extends XulElement {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-badge" : _zclass;

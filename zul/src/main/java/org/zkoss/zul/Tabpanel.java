@@ -74,7 +74,6 @@ public class Tabpanel extends XulElement {
 				return j;
 	}
 
-	//-- super --//
 	/** Returns the style class.
 	 *
 	 * @since 3.5.0
@@ -83,7 +82,6 @@ public class Tabpanel extends XulElement {
 		return _zclass == null ? "z-tabpanel" : _zclass;
 	}
 
-	//-- Component --//
 	public boolean isVisible() {
 		return super.isVisible() && isSelected();
 	}

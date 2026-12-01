@@ -220,7 +220,6 @@ public class TreeitemComparator implements Comparator, java.io.Serializable {
 		return _byval;
 	}
 
-	//Comparator//
 	@SuppressWarnings("unchecked")
 	public int compare(Object o1, Object o2) {
 		final int index = _index < 0 && _treecol != null ? _treecol.getColumnIndex() : _index;

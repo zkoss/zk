@@ -34,8 +34,6 @@ public class MarbleThemeDefaultsTest {
 		Library.setProperty(BRAND, null);
 	}
 
-	// ---- parseThemeDefaults ----
-
 	@Test
 	public void parseNothingConfigured() {
 		assertParsed(null, null, null);
@@ -102,8 +100,6 @@ public class MarbleThemeDefaultsTest {
 		assertParsed(null, "slate", null);
 	}
 
-	// ---- outThemeRootAttributes ----
-
 	@Test
 	public void rootAttributesNothingConfigured() {
 		assertNull(PageRenderer.outThemeRootAttributes(defaults(null, null, null), ""));
@@ -137,8 +133,6 @@ public class MarbleThemeDefaultsTest {
 		assertEquals(" data-density=\"compact\"",
 				PageRenderer.outThemeRootAttributes(defaults("compact", null, null), null));
 	}
-
-	// ---- outThemeStyle ----
 
 	@Test
 	public void styleNothingConfigured() {

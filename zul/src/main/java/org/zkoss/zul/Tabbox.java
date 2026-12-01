@@ -100,7 +100,7 @@ public class Tabbox extends XulElement {
 	private boolean _tabscroll = true;
 	private boolean _maximalHeight = false;
 	/** The event listener used to listen onSelect for each tab. */
-	/* package */transient EventListener<Event> _listener;
+	transient EventListener<Event> _listener;
 
 	private transient ListModel<?> _model;
 	private transient ListDataListener _dataListener;
@@ -315,7 +315,7 @@ public class Tabbox extends XulElement {
 	/**
 	 * Returns whether it is in the accordion mold.
 	 */
-	/* package */boolean inAccordionMold() {
+	boolean inAccordionMold() {
 		return getMold().startsWith("accordion");
 	}
 
@@ -613,10 +613,9 @@ public class Tabbox extends XulElement {
 	}
 
 	//ZK-3678: Provide a switch to enable/disable iscroll
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
-	// -- Component --//
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Toolbar) {
 			if (_toolbar != null && _toolbar != child)
@@ -704,7 +703,6 @@ public class Tabbox extends XulElement {
 		_seltab = null;
 	}
 
-	// Cloneable//
 	public Object clone() {
 		final Tabbox clone = (Tabbox) super.clone();
 
@@ -752,7 +750,6 @@ public class Tabbox extends XulElement {
 		addTabsListeners();
 	}
 
-	// -- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 

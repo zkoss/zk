@@ -76,7 +76,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		init();
 	}
 
-	/*package*/ void init() {
+	void init() {
 		final int groupCount = _model.getGroupCount();
 		_gpofs = new int[groupCount];
 		_gpfts = new boolean[groupCount];
@@ -135,13 +135,13 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 
 	/** Returns the number of groups in the data model.
 	 */
-	/*package*/ int getGroupCount() {
+	int getGroupCount() {
 		return _gpofs.length;
 	}
 
 	/** Returns the number of items belong the specified group.
 	 */
-	/*package*/ int getChildCount(int groupIndex) {
+	int getChildCount(int groupIndex) {
 		int v = getNextOffset(groupIndex) - _gpofs[groupIndex] - 1;
 		return _gpfts[groupIndex] ? v - 1 : v;
 	}
@@ -149,7 +149,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 	/**
 	 * Returns whether the Group has a Groupfoot or not.
 	 */
-	/*package*/ boolean hasGroupfoot(int groupIndex) {
+	boolean hasGroupfoot(int groupIndex) {
 		return _gpfts[groupIndex];
 	}
 
@@ -178,7 +178,6 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		return new GroupDataInfo(GroupDataInfo.ELEMENT, gi, ofs, _gpopens[gi]);
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -297,7 +296,6 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		}
 	}
 
-	//Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		_model.removeGroupsDataListener(_listener); //avoid being serialized
 

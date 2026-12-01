@@ -22,7 +22,7 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 
-	// ----- Render fallback chain: image > label > icon -----
+	// Render fallback chain: image > label > icon
 
 	@Test
 	public void render_image_renders_img() {
@@ -72,8 +72,6 @@ public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 		assertFalse(jq("$av-label-icon .z-avatar-text").exists(),
 				"icon present, text fallback must be suppressed");
 	}
-
-	// ----- shape -----
 
 	@Test
 	public void shape_default_is_circle() {
@@ -132,8 +130,6 @@ public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 				"invalid shape must not mutate the rendered class");
 	}
 
-	// ----- size -----
-
 	@Test
 	public void size_default_is_medium() {
 		connect();
@@ -186,7 +182,7 @@ public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 				"invalid size must not mutate the rendered class");
 	}
 
-	// ----- gap (Ant Design Avatar) -----
+	// gap (Ant Design Avatar)
 
 	@Test
 	public void gap_default_no_inline_padding() {
@@ -236,8 +232,6 @@ public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 		assertTrue(err.contains("gap must be non-negative"),
 				"negative gap should throw — got: " + err);
 	}
-
-	// ----- accessibility -----
 
 	@Test
 	public void aria_role_img() {

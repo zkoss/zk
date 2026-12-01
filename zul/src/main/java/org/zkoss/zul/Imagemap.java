@@ -37,7 +37,6 @@ import org.zkoss.zk.ui.UiException;
  * @author tomyeh
  */
 public class Imagemap extends Image {
-	//-- super --//
 	/** Default: childable.
 	 */
 	protected boolean isChildable() {

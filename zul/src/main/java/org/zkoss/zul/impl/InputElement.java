@@ -483,7 +483,6 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		response(new AuSelect(this));
 	}
 
-	//-- Constrainted --//
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? SimpleConstraint.getInstance(constr) : null); //Bug 2564298
 	}
@@ -825,13 +824,11 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	//-- Component --//
 	/** Not childable. */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	public WrongValueException onWrongValue(WrongValueException ex) {
 		initAuxInfoForInputElement().errmsg = Exceptions.getMessage(ex);
 		return showCustomError(ex);
@@ -938,7 +935,6 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 			super.service(request, everError);
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -990,7 +986,6 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		render(renderer, "errorboxIconSclass", getErrorboxIconSclass());
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(12);
 
 	static {
@@ -1110,7 +1105,6 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return super.getPropertyAccess(prop);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final InputElement clone = (InputElement) super.clone();
 		if (_auxinf != null)

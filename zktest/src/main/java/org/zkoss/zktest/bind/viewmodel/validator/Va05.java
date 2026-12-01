@@ -34,7 +34,6 @@ public class Va05{
 	}
 	
 
-	// ------ validator ------------
 	public class NonNegativeValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -53,7 +52,6 @@ public class Va05{
 	public Validator getNonNegative(){
 		return new NonNegativeValidator();
 	}
-	//--------- converter ------------
 	public class AgeLimitIndicator implements Converter {
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {
@@ -75,7 +73,6 @@ public class Va05{
 	}
 	
 	
-	// -----------command -----------------
 	@Command 
 	public void submit(){
 		out.println("current age is "+age);

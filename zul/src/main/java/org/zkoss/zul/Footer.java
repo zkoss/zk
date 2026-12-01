@@ -79,12 +79,10 @@ public class Footer extends FooterElement {
 		return null;
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-footer" : _zclass;
 	}
 
-	//-- Component --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		org.zkoss.zul.impl.Utils.renderCrawlableText(getLabel());

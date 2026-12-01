@@ -144,7 +144,6 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 		return _igcase;
 	}
 
-	//Comparator//
 	public int compare(Object o1, Object o2) {
 		if (_index < 0 && _column != null) //decide the index
 			_index = _column.getParent().getChildren().indexOf(_column);

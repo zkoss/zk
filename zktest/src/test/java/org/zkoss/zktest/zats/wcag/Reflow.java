@@ -97,8 +97,6 @@ public final class Reflow {
 						+ (_offenders.isEmpty() ? "" : "; past the right edge: " + _offenders);
 	}
 
-	// --- viewport ----------------------------------------------------------------------------
-
 	/**
 	 * Switches to a true CSS viewport. Chrome clamps {@code window().setSize()} to ~500px even
 	 * headless, so this uses a CDP device-metrics override, which is not; the achieved width is
@@ -138,8 +136,6 @@ public final class Reflow {
 	public static boolean isSupported(WebDriver driver) {
 		return driver instanceof ChromeDriver;
 	}
-
-	// --- component-level reads ---------------------------------------------------------------
 
 	/**
 	 * How many px the first match hides behind its own horizontal scroll. Opt-in per component,
@@ -229,8 +225,6 @@ public final class Reflow {
 				+ "  return n ? n.getBoundingClientRect().right : -1;"
 				+ "})()");
 	}
-
-	// --- internals ---------------------------------------------------------------------------
 
 	/** Names up to five elements whose right edge is past the viewport, to attribute the scroll. */
 	private static String offenders(String... excludeSelectors) {

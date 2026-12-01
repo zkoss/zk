@@ -538,7 +538,6 @@ public class Grid extends MeshElement {
 		super.setHeight(height);
 	}
 
-	//--Paging--//
 	/** Returns the paging controller, or null if not available.
 	 * Note: the paging controller is used only if {@link #getMold} is "paging".
 	 *
@@ -722,11 +721,10 @@ public class Grid extends MeshElement {
 
 	/** Returns whether this grid is in the paging mold.
 	 */
-	/*package*/ boolean inPagingMold() {
+	boolean inPagingMold() {
 		return "paging".equals(getMold());
 	}
 
-	//-- ListModel dependent codes --//
 	/** Returns the model associated with this grid, or null
 	 * if this grid is not associated with any list data model.
 	 *
@@ -859,7 +857,6 @@ public class Grid extends MeshElement {
 			//Since user might setModel and setRender separately or repeatedly,
 			//we don't handle it right now until the event processing phase
 			//such that we won't render the same set of data twice
-			//--
 			//For better performance, we shall load the first few row now
 			//(to save a round trip)
 		} else if (_model != null) {
@@ -1172,15 +1169,15 @@ public class Grid extends MeshElement {
 	}
 
 	/** Used to render row if _model is specified. */
-	/*package*/ class Renderer {
+	class Renderer {
 		private final RowRenderer _renderer;
 		private boolean _rendered, _ctrled;
 
-		/*package*/ Renderer() {
+		Renderer() {
 			_renderer = (RowRenderer) getDataLoader().getRealRenderer();
 		}
 
-		/*package*/ @SuppressWarnings("unchecked")
+		@SuppressWarnings("unchecked")
 		void render(Row row, int index) throws Throwable {
 			if (row.isLoaded())
 				return; //nothing to do
@@ -1230,7 +1227,7 @@ public class Grid extends MeshElement {
 			_rendered = true;
 		}
 
-		/*package*/ void doCatch(Throwable ex) {
+		void doCatch(Throwable ex) {
 			if (_ctrled) {
 				try {
 					((RendererCtrl) _renderer).doCatch(ex);
@@ -1242,7 +1239,7 @@ public class Grid extends MeshElement {
 			}
 		}
 
-		/*package*/ void doFinally() {
+		void doFinally() {
 			if (_ctrled)
 				((RendererCtrl) _renderer).doFinally();
 		}
@@ -1353,7 +1350,6 @@ public class Grid extends MeshElement {
 	 * Allowed values: default, paging
 	 * @see org.zkoss.zk.ui.metainfo.ComponentDefinition
 	 */
-	//-- super --//
 	public void setMold(String mold) {
 		final String old = getMold();
 		if (!Objects.equals(old, mold)) {
@@ -1393,7 +1389,6 @@ public class Grid extends MeshElement {
 		return _zclass == null ? "z-grid" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (newChild instanceof Rows) {
 			if (_rows != null && _rows != newChild)
@@ -1483,7 +1478,7 @@ public class Grid extends MeshElement {
 		return Utils.testAttribute(this, "org.zkoss.zul.grid.autohidePaging", true, true);
 	}
 
-	/*package*/ boolean evalRod() {
+	boolean evalRod() {
 		return Utils.testAttribute(this, "org.zkoss.zul.grid.rod", false, true) && !(_model instanceof GroupsListModel);
 		//TODO: performance enhancement: support GroupsModel in ROD
 	}
@@ -1491,7 +1486,7 @@ public class Grid extends MeshElement {
 	/** Returns whether to sort all items when model or sort direction be changed.
 	 * @since 5.0.7
 	 */
-	/*package*/ boolean isAutosort() {
+	boolean isAutosort() {
 		String attr = "org.zkoss.zul.grid.autoSort";
 		Object val = getAttribute(attr, true);
 		if (val == null)
@@ -1544,7 +1539,7 @@ public class Grid extends MeshElement {
 		return val == null ? true : "ignore.change".equals(val);
 	}
 
-	/*package*/ DataLoader getDataLoader() {
+	DataLoader getDataLoader() {
 		if (_dataLoader == null) {
 			_rod = evalRod();
 			final String loadercls = Library.getProperty("org.zkoss.zul.grid.DataLoader.class");
@@ -1559,7 +1554,6 @@ public class Grid extends MeshElement {
 		return _dataLoader;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Grid clone = (Grid) super.clone();
 		clone.init();
@@ -1662,7 +1656,6 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
@@ -1715,7 +1708,6 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -1869,7 +1861,7 @@ public class Grid extends MeshElement {
 	 * is logged as a warning and clamped to null.
 	 * @since 11.0.0
 	 */
-	/*package*/ String getEffectiveResponsive() {
+	String getEffectiveResponsive() {
 		if (_responsive != null)
 			return _responsive;
 		String v = Utils.getStringAttribute(this, "org.zkoss.zul.grid.responsive", null, true);
@@ -1891,13 +1883,13 @@ public class Grid extends MeshElement {
 	 * {@code "sm-1 md-none"}.
 	 * @since 11.0.0
 	 */
-	/*package*/ String getEffectiveResponsiveColumns() {
+	String getEffectiveResponsiveColumns() {
 		if (_responsiveColumns != null)
 			return _responsiveColumns;
 		return Utils.getStringAttribute(this, "org.zkoss.zul.grid.responsive.columns", null, true);
 	}
 
-	/*package*/ boolean isRod() {
+	boolean isRod() {
 		return _rod;
 	}
 
@@ -1913,7 +1905,6 @@ public class Grid extends MeshElement {
 		didActivate(_renderer);
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -1927,7 +1918,6 @@ public class Grid extends MeshElement {
 			return getModel() != null;
 		}
 
-		//-- Padding --//
 		public int getHeight() {
 			return _topPad;
 		}

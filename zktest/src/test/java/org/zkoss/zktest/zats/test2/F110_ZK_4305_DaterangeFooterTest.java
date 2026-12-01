@@ -54,8 +54,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ===== Footer structure =====
-
 	@Test
 	public void testFooterElementsExist() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -102,8 +100,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 		assertTrue(clearX < cancelX,
 				"Clear must appear to the left of Cancel (clear=" + clearX + ", cancel=" + cancelX + ")");
 	}
-
-	// ===== Clear button behaviour =====
 
 	@Test
 	public void testClearResetsStageBegin() {
@@ -199,8 +195,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 		assertFalse("none".equals(display),
 				"Popup must remain open after clicking Clear");
 	}
-
-	// ===== Cancel button behaviour =====
 
 	@Test
 	public void testCancelDiscardsBeginStage() {

@@ -22,8 +22,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 
-	// ----- value (text) -----
-
 	@Test
 	public void value_text_renders_in_indicator() {
 		connect();
@@ -31,8 +29,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 		assertTrue(jq("$b-value .z-badge-indicator").exists());
 		assertEquals("NEW", jq("$b-value .z-badge-indicator").text());
 	}
-
-	// ----- count + max + showZero -----
 
 	@Test
 	public void count_renders_number_below_max() {
@@ -79,8 +75,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 		assertEquals("999+", jq("$b-over-custom .z-badge-indicator").text());
 	}
 
-	// ----- dot -----
-
 	@Test
 	public void dot_renders_indicator_with_no_text_and_dot_class() {
 		connect();
@@ -89,8 +83,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 		assertEquals("", jq("$b-dot .z-badge-indicator").text());
 		assertTrue(jq("$b-dot").hasClass("z-badge-dot"));
 	}
-
-	// ----- a11y (EE za11y add-on) -----
 
 	@Test
 	public void indicator_gets_status_role_and_label_from_za11y() {
@@ -161,8 +153,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 				"severity=neutral must announce msgza11y.BADGE_NEUTRAL, not the raw token");
 	}
 
-	// ----- severity -----
-
 	@Test
 	public void severity_classes_applied_for_each_value() {
 		connect();
@@ -188,8 +178,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 		assertTrue(jq("$bDyn").hasClass("z-badge-info"),
 				"invalid severity must not mutate the rendered class");
 	}
-
-	// ----- placement -----
 
 	@Test
 	public void placement_top_right_class_and_wrap() {
@@ -233,16 +221,12 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 				"invalid placement should surface a WrongValueException — got: " + err);
 	}
 
-	// ----- standalone vs wrap mode -----
-
 	@Test
 	public void standalone_class_when_no_children() {
 		connect();
 		waitResponse();
 		assertTrue(jq("$b-value").hasClass("z-badge-standalone"));
 	}
-
-	// ----- dynamic updates -----
 
 	@Test
 	public void dynamic_count_increment() {
@@ -300,8 +284,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 	// the rendered class level. The static placement_*_class tests above
 	// already exercise wrap-mode dynamics.
 
-	// ----- count / max negative-path validation -----
-
 	@Test
 	public void count_negative_throws() {
 		connect();
@@ -324,8 +306,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 				"setMax(0) must throw WrongValueException — got: " + err);
 	}
 
-	// ----- public getDisplayValue() API -----
-
 	@Test
 	public void get_display_value_returns_max_plus_for_overflow_count() {
 		connect();
@@ -336,7 +316,7 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 				"getDisplayValue() with count(150) > max(99) must return \"99+\"");
 	}
 
-	// ----- client-side null-severity coercion (parity with Chip/Confirmpopup) -----
+	// client-side null-severity coercion (parity with Chip/Confirmpopup)
 
 	@Test
 	public void null_severity_coerces_to_info_client_side() {

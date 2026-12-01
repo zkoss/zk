@@ -137,7 +137,6 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 			response("menu", new AuInvoke(this, "open", (Object) null));
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-menu" : _zclass;
 	}
@@ -182,7 +181,6 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 		return false;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Menu clone = (Menu) super.clone();
 		if (clone._popup != null)
@@ -194,7 +192,6 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 		_popup = (Menupopup) getFirstChild();
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
@@ -202,7 +199,6 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 			afterUnmarshal();
 	}
 
-	//--ComponentCtrl--//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},

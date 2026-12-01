@@ -862,11 +862,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	//ZK-3678: Provide a switch to enable/disable iscroll
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -901,7 +900,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 		return _zclass == null ? "z-window" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -966,7 +964,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 		return super.setVisible(visible);
 	}
 
-	//-- super --//
 	public void setDraggable(String draggable) {
 		if (_mode != EMBEDDED) {
 			if (draggable != null && (draggable.length() > 0 && !"false".equals(draggable)))
@@ -975,7 +972,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 		super.setDraggable(draggable);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Window clone = (Window) super.clone();
 		clone._mutex = new Mutex();
@@ -994,13 +990,11 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		afterUnmarshal();
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

@@ -89,7 +89,6 @@ public abstract class FooterElement extends LabelImageElement {
 		setWidthDirectly(width);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		render(renderer, "valign", _valign);

@@ -29,7 +29,6 @@ import org.zkoss.zk.ui.HtmlBasedComponent;
 public class NoDOM extends AbstractComponent {
 	private static final Logger log = LoggerFactory.getLogger(NoDOM.class);
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		for (Component child = getFirstChild(); child != null; child = child.getNextSibling()) {

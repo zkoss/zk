@@ -319,7 +319,6 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	//event handler//
 	onClose(): void {
 		if (this.getTabbox()!.inAccordionMold()) {
 			this.getTabbox()!._syncSize();

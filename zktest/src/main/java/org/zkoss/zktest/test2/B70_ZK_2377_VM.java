@@ -32,7 +32,6 @@ class FakeListModel extends AbstractListModel<String> implements Sortable<String
         _size = size;
     }
  
-    // ListModelExt //
     public void sort(Comparator<String> cmpr, boolean asc) {
         _asc = asc;
         invalidate();
@@ -42,7 +41,6 @@ class FakeListModel extends AbstractListModel<String> implements Sortable<String
         fireEvent(ListDataEvent.CONTENTS_CHANGED, -1, -1);
     }
  
-    // AbstractListModel //
     public String getElementAt(int v) {
         String value = "item"+(_asc ? v: _size - v);
         return value;

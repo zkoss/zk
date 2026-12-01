@@ -27,7 +27,6 @@ import org.zkoss.zul.impl.XulElement;
  */
 public class Menuseparator extends XulElement {
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-menuseparator" : _zclass;
 	}

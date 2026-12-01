@@ -392,7 +392,7 @@ public class Column extends HeaderElement {
 		return sort(ascending);
 	}
 
-	/*package*/ boolean doSort(boolean ascending) {
+	boolean doSort(boolean ascending) {
 		final Comparator<?> cmpr = ascending ? _sortAsc : _sortDsc;
 		if (cmpr == null)
 			return false;
@@ -587,7 +587,6 @@ public class Column extends HeaderElement {
 		return cmpr.compare(a, b);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -672,7 +671,6 @@ public class Column extends HeaderElement {
 		_value = value;
 	}
 
-	//-- event listener --//
 	/**
 	 * Invokes a sorting action based on a {@link SortEvent} and maintains
 	 * {@link #getSortDirection}.
@@ -746,7 +744,6 @@ public class Column extends HeaderElement {
 		return _zclass == null ? "z-column" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Columns))
 			throw new UiException("Unsupported parent for column: " + parent);
@@ -779,7 +776,6 @@ public class Column extends HeaderElement {
 			super.service(request, everError);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Column clone = (Column) super.clone();
 		clone.fixClone();
@@ -799,7 +795,6 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

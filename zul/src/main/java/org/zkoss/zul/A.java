@@ -176,7 +176,6 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 		//if desktop is null, it doesn't belong to any execution
 	}
 
-	//-- super --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -204,7 +203,6 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 		return _auxinf;
 	}
 
-	//Component//
 	@Override
 	public String getZclass() {
 		return _zclass != null ? _zclass : "z-a";

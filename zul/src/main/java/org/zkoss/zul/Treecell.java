@@ -121,7 +121,6 @@ public class Treecell extends LabelImageElement {
 		return _zclass == null ? "z-treecell" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Treecell clone = (Treecell) super.clone();
 		if (_auxinf != null)
@@ -129,7 +128,6 @@ public class Treecell extends LabelImageElement {
 		return clone;
 	}
 
-	//-- super --//
 	/** Returns the width which the same as {@link #getTreecol}'s width.
 	 */
 	public String getWidth() {
@@ -153,7 +151,6 @@ public class Treecell extends LabelImageElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//-- Component --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 

@@ -65,8 +65,6 @@ public class F110_ZK_6084_TooltipDismissTest extends WebDriverTestCase {
 		movePointerAway();
 	}
 
-	// ----- Dismissible -----
-
 	@Test
 	public void escapeDismissesTooltipWithoutMovingPointer() {
 		connectAndParkPointer();
@@ -118,7 +116,7 @@ public class F110_ZK_6084_TooltipDismissTest extends WebDriverTestCase {
 				"only one tooltip may be open at a time");
 	}
 
-	// ----- controls: neither is hover-triggered content, so Escape must leave them alone -----
+	// controls: neither is hover-triggered content, so Escape must leave them alone
 
 	@Test
 	public void escapeDoesNotCloseClickOpenedPopup() {

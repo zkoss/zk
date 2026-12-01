@@ -93,7 +93,7 @@ public abstract class ChildrenBindingImpl extends BindingImpl implements Childre
 		return this._accessInfo.getConditionType();
 	}
 
-	/*package*/ ExpressionX getProperty() {
+	ExpressionX getProperty() {
 		return this._accessInfo.getProperty();
 	}
 

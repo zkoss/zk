@@ -53,7 +53,6 @@ import org.zkoss.zul.impl.GroupsListModel.GroupDataInfo;
 public class GridDataLoader implements DataLoader, Cropper {
 	private Grid _grid;
 
-	//--DataLoader--//
 	public void init(Component owner, int offset, int limit) {
 		_grid = (Grid) owner;
 	}
@@ -489,7 +488,6 @@ public class GridDataLoader implements DataLoader, Cropper {
 		//do nothing
 	}
 
-	//--Cropper--//
 	public boolean isCropper() {
 		return _grid != null && inPagingMold() && _grid.getPageSize() <= getTotalSize();
 		//Single page is considered as not a cropper.

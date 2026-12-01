@@ -238,7 +238,7 @@ public class Listitem extends XulElement {
 	/** Sets whether the content of this item is loaded; used if
 	 * the listbox owning this item is using a list model.
 	 */
-	/*package*/ void setLoaded(boolean loaded) {
+	void setLoaded(boolean loaded) {
 		if (loaded != _loaded) {
 			_loaded = loaded;
 
@@ -258,8 +258,8 @@ public class Listitem extends XulElement {
 		return _loaded;
 	}
 
-	//-- Utilities for implementation only (called by Listbox) */
-	/*package*/ void setIndexDirectly(int index) {
+	// Utilities for implementation only (called by Listbox)
+	void setIndexDirectly(int index) {
 		setIndex(index);
 	}
 
@@ -267,7 +267,7 @@ public class Listitem extends XulElement {
 		_index = index;
 	}
 
-	/*package*/ void setSelectedDirectly(boolean selected) {
+	void setSelectedDirectly(boolean selected) {
 		_selected = selected;
 	}
 
@@ -381,7 +381,6 @@ public class Listitem extends XulElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Listbox))
 			throw new UiException("Listitem's parent must be Listbox, not " + parent);
@@ -394,7 +393,6 @@ public class Listitem extends XulElement {
 		super.beforeChildAdded(child, refChild);
 	}
 
-	// -- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -412,7 +410,6 @@ public class Listitem extends XulElement {
 			_value = s.readObject();
 	}
 
-	//Clone//
 	public Object clone() {
 		final Listitem clone = (Listitem) super.clone();
 		clone._index = -1;
@@ -421,7 +418,6 @@ public class Listitem extends XulElement {
 		return clone;
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -430,7 +426,6 @@ public class Listitem extends XulElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements LoadStatus {
-		//-- LoadStatus --//
 		public boolean isLoaded() {
 			return Listitem.this.isLoaded();
 		}

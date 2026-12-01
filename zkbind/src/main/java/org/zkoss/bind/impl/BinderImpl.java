@@ -1957,7 +1957,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		}
 	}
 
-	/*package*/ void doPrePhase(Phase phase, BindContext ctx) {
+	void doPrePhase(Phase phase, BindContext ctx) {
 		BindingExecutionInfoCollector collector = getBindingExecutionInfoCollector();
 		if (collector != null) {
 			collector.pushStack(phase.name());
@@ -1969,7 +1969,7 @@ public class BinderImpl implements Binder, BinderCtrl, Serializable {
 		}
 	}
 
-	/*package*/ void doPostPhase(Phase phase, BindContext ctx) {
+	void doPostPhase(Phase phase, BindContext ctx) {
 		for (PhaseListener listener : getPhaseListeners()) {
 			if (listener != null) {
 				listener.postPhase(phase, ctx);

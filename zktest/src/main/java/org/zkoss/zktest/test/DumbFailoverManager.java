@@ -82,7 +82,6 @@ public class DumbFailoverManager implements FailoverManager {
 			.removeDesktop(desktop);
 	}
 
-	//FailoverManager//
 	public boolean isRecoverable(Session sess, String desktopId) {
 		return _killed != null && desktopId.equals(_killed.getId());
 	}

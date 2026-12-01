@@ -39,8 +39,6 @@ public class Window{
 	}
 
 
-	// -----------command -----------------
-	
 	@Command @NotifyChange("*")
 	public void max(){
 		maximized = true;

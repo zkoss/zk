@@ -96,17 +96,14 @@ public class Progressmeter extends XulElement {
 		return _indeterminate;
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-progressmeter" : _zclass;
 	}
 
-	//-- Component --//
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws IOException {
 		super.renderProperties(renderer);
 		render(renderer, "value", "" + _val);

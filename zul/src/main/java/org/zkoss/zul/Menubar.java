@@ -121,7 +121,6 @@ public class Menubar extends XulElement {
 		}
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-menubar" : _zclass;
 	}
@@ -132,7 +131,6 @@ public class Menubar extends XulElement {
 		super.beforeChildAdded(child, refChild);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 

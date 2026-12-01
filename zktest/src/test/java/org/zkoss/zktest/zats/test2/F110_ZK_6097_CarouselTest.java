@@ -26,8 +26,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 
-	// ----- structure -----
-
 	@Test
 	public void renders_all_carousel_items() {
 		connect();
@@ -42,8 +40,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertTrue(jq("$ci0").hasClass("z-carouselitem-active"));
 		assertFalse(jq("$ci1").hasClass("z-carouselitem-active"));
 	}
-
-	// ----- showArrows / showIndicators -----
 
 	@Test
 	public void arrows_rendered_by_default() {
@@ -85,8 +81,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"a single-child carousel must not render indicators");
 	}
 
-	// ----- orient -----
-
 	@Test
 	public void orient_horizontal_default_no_vertical_class() {
 		connect();
@@ -113,8 +107,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertFalse(jq("$cr1").hasClass("z-carousel-vertical"),
 				"invalid orient must not mutate the rendered class");
 	}
-
-	// ----- effect -----
 
 	@Test
 	public void effect_slide_default_no_effect_class() {
@@ -164,8 +156,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"invalid effect should surface a WrongValueException — got: " + err);
 	}
 
-	// ----- arrows / indicators interaction -----
-
 	@Test
 	public void click_next_advances_one_step_and_fires_onSelect() {
 		connect();
@@ -210,8 +200,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertTrue(jq("$ci0").hasClass("z-carouselitem-active"));
 	}
 
-	// ----- loop -----
-
 	@Test
 	public void loop_false_next_from_last_stays_on_last() {
 		connect();
@@ -235,8 +223,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertTrue(jq("$cinl0").hasClass("z-carouselitem-active"),
 				"loop=false: prev from first must not wrap");
 	}
-
-	// ----- activeIndex -----
 
 	@Test
 	public void server_setActiveIndex_changes_slide() {
@@ -304,8 +290,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"failed setActiveIndex must not mutate active slide");
 	}
 
-	// ----- autoplay + interval -----
-
 	@Test
 	public void autoplay_advances_after_interval() {
 		// Race-tolerant: with interval=500ms (the API minimum) and loop=false,
@@ -322,7 +306,7 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertFalse(jq("$cap0").hasClass("z-carouselitem-active"));
 	}
 
-	// ----- pause (Bootstrap-style hover-pauses-autoplay) -----
+	// pause (Bootstrap-style hover-pauses-autoplay)
 
 	@Test
 	public void pause_default_true_hover_clears_timer() {
@@ -372,7 +356,7 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"after mouse leaves, the autoplay timer must resume");
 	}
 
-	// ----- focus indicator (WCAG 2.1 SC 2.4.7 / 1.4.11) -----
+	// ZK-6097: focus indicator (WCAG 2.1 SC 2.4.7 / 1.4.11)
 
 	// Driven with a real Tab, not element.focus(): :focus-visible does not match a
 	// programmatic focus, so a JS-focused element reports no ring and the
@@ -440,7 +424,7 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		throw new AssertionError("never reached " + selector + " by tabbing");
 	}
 
-	// ----- keyboard (Bootstrap-style arrow nav) -----
+	// keyboard (Bootstrap-style arrow nav)
 
 	@Test
 	public void keyboard_default_arrow_right_advances() {
@@ -487,8 +471,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"keyboard=false must ignore arrow keys");
 	}
 
-	// ----- accessibility -----
-
 	@Test
 	public void aria_role_region() {
 		connect();
@@ -496,8 +478,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		if (!Boolean.valueOf(getEval("!!window.za11y"))) return;
 		assertEquals("region", jq("$cr1").attr("role"));
 	}
-
-	// ----- status announcer stays visually hidden -----
 
 	@Test
 	public void status_announcer_is_visually_hidden() {
@@ -584,8 +564,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"next arrow must have aria-label");
 	}
 
-	// ----- seamless loop (cloned head/tail slides) -----
-
 	@Test
 	public void slide_loop_installs_two_clones_in_track() {
 		connect();
@@ -624,8 +602,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"single-child carousel has nothing to loop, must not clone");
 	}
 
-	// ----- onChanging event (pre-change hook) -----
-
 	@Test
 	public void changing_event_fires_before_select_with_from_and_to() {
 		connect();
@@ -637,8 +613,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertEquals("i=1", jq("$selResult").text(),
 				"onSelect must still fire after onChanging");
 	}
-
-	// ----- touch / swipe (Pointer Events) -----
 
 	@Test
 	public void track_has_pan_y_touch_action_for_horizontal_swipe() {
@@ -768,8 +742,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"a carousel with no swipe must not disable text selection, got: " + css);
 	}
 
-	// ----- interval lower-bound validation -----
-
 	@Test
 	public void interval_below_500_throws() {
 		connect();
@@ -781,8 +753,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 				"setInterval(100) must throw WrongValueException — got: " + err);
 	}
 
-	// ----- aria-current on active slide -----
-
 	@Test
 	public void active_slide_has_aria_current() {
 		connect();
@@ -792,8 +762,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertEquals("true", ariaCurrent,
 				"active carousel slide must carry aria-current=\"true\"");
 	}
-
-	// ----- loop=false boundary disables next arrow -----
 
 	@Test
 	public void noloop_boundary_disables_next_arrow() {
@@ -806,8 +774,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		assertTrue(disabled != null && (disabled.equals("disabled") || disabled.equals("true") || disabled.equals("")),
 				"loop=false carousel at last slide must disable the next arrow — got: " + disabled);
 	}
-
-	// ----- Space key toggles autoplay -----
 
 	@Test
 	public void space_key_pauses_autoplaying_carousel() {

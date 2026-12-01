@@ -60,7 +60,7 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 		connect("/bind/databinding/collection/collection-template-listbox.zul");
 		Widget outerbox = jq("$outerbox").toWidget();
 		Widget outeritems = outerbox.firstChild(); // include header
-		// =================================delete 2rd row
+		// delete 2nd row
 		Widget outeritem = outeritems.nextSibling().nextSibling(); // header -> 0 -> 1
 		click(jq(outeritem).find("@button").eq(1)); // click the delete button on 2nd row
 		waitResponse();
@@ -104,7 +104,7 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals("Model2", cell.get("label"));
 			}
 		}
-		// ===============================add after row
+		// add after row
 		outeritems = outerbox.firstChild();
 		outeritem = outeritems.nextSibling().nextSibling(); // header -> 0 -> 1
 		click(jq(outeritem).find("@button").eq(2)); // click the add after button on 2nd row
@@ -128,7 +128,7 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals("Model2", cell.get("label"));
 			}
 		}
-		// ===============================add add before row
+		// add before row
 		outeritems = outerbox.firstChild();
 		outeritem = outeritems.nextSibling().nextSibling().nextSibling(); // header -> 0 -> 1 -> 2
 		click(jq(outeritem).find("@button").eq(3)); // click the add before button on 2nd row
@@ -176,7 +176,6 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals("Model2", cell.get("label"));
 			}
 		}
-		// ==============================================
 		click(jq(".z-button:contains(change1)"));
 		waitResponse();
 		outerbox = jq("$outerbox").toWidget();
@@ -198,7 +197,6 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals("Model2", cell.get("label"));
 			}
 		}
-		// ==============================================
 		click(jq(".z-button:contains(change2)"));
 		waitResponse();
 		outerbox = jq("$outerbox").toWidget();

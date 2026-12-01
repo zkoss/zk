@@ -24,8 +24,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 
-	// ----- structure / counts -----
-
 	@Test
 	public void renders_n_items() {
 		connect();
@@ -59,7 +57,7 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		assertFalse(jq("$bc-empty .z-breadcrumb-separator").exists());
 	}
 
-	// ----- href / target / disabled (Breadcrumbitem) -----
+	// href / target / disabled (Breadcrumbitem)
 
 	@Test
 	public void item_with_href_renders_anchor() {
@@ -125,8 +123,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 				"after enabling, <a> must be re-rendered (rerender on setDisabled)");
 	}
 
-	// ----- separator -----
-
 	@Test
 	public void separator_default_slash() {
 		connect();
@@ -163,8 +159,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		assertEquals("/", jq("$bc1 .z-breadcrumb-separator:first").text(),
 				"setSeparator(empty) must fall back to '/' default");
 	}
-
-	// ----- accessibility -----
 
 	@Test
 	public void aria_last_item_has_aria_current_page() {
@@ -230,8 +224,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 				"the last item with no ca:aria-current still gets the default");
 	}
 
-	// ----- maxItems collapse -----
-
 	@Test
 	public void max_items_collapse_renders_ellipsis() {
 		connect();
@@ -277,7 +269,7 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 				"breadcrumb under maxItems threshold must not collapse");
 	}
 
-	// ----- icon-form separator (already supported by mold) -----
+	// icon-form separator (already supported by mold)
 
 	@Test
 	public void icon_separator_renders_as_icon_element() {
@@ -286,8 +278,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		assertTrue(jq("$bc-icon-sep").find(".z-breadcrumb-separator > i.z-icon-chevron-right").exists(),
 				"icon: prefix on separator must render as an <i> element");
 	}
-
-	// ----- maxItems negative-path validation -----
 
 	@Test
 	public void max_items_negative_throws() {
@@ -313,8 +303,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		assertTrue(err.contains("maxItems must be 0"),
 				"setMaxItems(1) must throw — got: " + err);
 	}
-
-	// ----- Breadcrumbitem.setHref scheme allow-list -----
 
 	@Test
 	public void href_javascript_via_tab_throws() {
@@ -345,8 +333,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		assertTrue(err.contains("Unsafe href scheme"),
 				"setHref(\"data:image/svg+xml;...\") must be rejected — got: " + err);
 	}
-
-	// ----- collapsed-ellipsis is an interactive <button> -----
 
 	@Test
 	public void ellipsis_is_real_button() {

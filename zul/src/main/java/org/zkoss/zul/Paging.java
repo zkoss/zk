@@ -66,7 +66,6 @@ public class Paging extends XulElement implements Paginal {
 		setPageSize(pagesz);
 	}
 
-	//Paginal//
 	public int getPageSize() {
 		return _pgsz;
 	}
@@ -173,7 +172,6 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
-	//extra//
 	/** Returns whether to automatically hide this component if
 	 * there is only one page available.
 	 * <p>Default: false.
@@ -192,7 +190,6 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -215,7 +212,6 @@ public class Paging extends XulElement implements Paginal {
 		return _zclass == null ? "z-paging" : _zclass;
 	}
 
-	// -- Component --//
 	public boolean isVisible() {
 		return super.isVisible() && (_npg > 1 || !_autohide);
 	}
@@ -224,7 +220,6 @@ public class Paging extends XulElement implements Paginal {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

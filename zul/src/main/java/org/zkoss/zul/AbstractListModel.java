@@ -77,7 +77,6 @@ public abstract class AbstractListModel<E>
 			l.onChange(evt);
 	}
 
-	// -- ListModel --//
 	/** {@inheritDoc} */
 	public void addListDataListener(ListDataListener l) {
 		if (l == null)
@@ -90,7 +89,6 @@ public abstract class AbstractListModel<E>
 		_listeners.remove(l);
 	}
 
-	//Selectable//
 	/** {@inheritDoc} */
 	public Set<E> getSelection() {
 		return Collections.unmodifiableSet(_selection);
@@ -296,7 +294,6 @@ public abstract class AbstractListModel<E>
 		_selection = (Set<E>) s.readObject();
 	}
 
-	// Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -330,7 +327,6 @@ public abstract class AbstractListModel<E>
 		return clone;
 	}
 
-	// Pageable //
 	private int _pageSize = -1;
 	private int _activePage = -1;
 

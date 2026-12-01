@@ -201,7 +201,6 @@ public class Iframe extends HtmlBasedComponent {
 		return Utils.getDynamicMediaURI(this, _medver, _media.getName(), _media.getFormat());
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -226,14 +225,12 @@ public class Iframe extends HtmlBasedComponent {
 			super.service(request, everError);
 	}
 
-	//-- Component --//
 	/** Default: not childable.
 	 */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -242,7 +239,6 @@ public class Iframe extends HtmlBasedComponent {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements DynamicMedia {
-		//-- DynamicMedia --//
 		public Media getMedia(String pathInfo) {
 			return _media;
 		}

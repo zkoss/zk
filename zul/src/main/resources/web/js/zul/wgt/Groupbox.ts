@@ -254,7 +254,6 @@ export class Groupbox extends zul.ContainerWidget {
 		super.setFlexSizeH_(flexSizeH, zkn, height, isFlexMin);
 	}
 
-	//watch//
 	override onSize(): void {
 		this._fixHgh();
 		// B50-ZK-487

@@ -50,7 +50,7 @@ public class F110_ZK_6097_PopupTest extends WebDriverTestCase {
 		return !Boolean.valueOf(getEval("!!window.za11y"));
 	}
 
-	// ----- author-supplied ca:aria-* on the popup's reference node -----
+	// author-supplied ca:aria-* on the popup's reference node
 
 	@Test
 	public void aria_describedby_author_supplied_survives_open() {
@@ -101,8 +101,6 @@ public class F110_ZK_6097_PopupTest extends WebDriverTestCase {
 				"clicking the anchor must not take over its ca:aria-describedby");
 	}
 
-	// ----- default wiring is untouched when the author supplied nothing -----
-
 	@Test
 	public void aria_describedby_default_wiring_applies_without_ca() {
 		connect();
@@ -129,7 +127,7 @@ public class F110_ZK_6097_PopupTest extends WebDriverTestCase {
 				"the framework's own aria-owns is still removed on close");
 	}
 
-	// ----- anchor whose a11y node is the '-real' subnode -----
+	// anchor whose a11y node is the '-real' subnode
 
 	private static final String CB_REAL = "zk.Widget.$('$cbCa').$n('real')";
 

@@ -124,7 +124,6 @@ public class Columns extends HeadersElement {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -173,7 +172,6 @@ public class Columns extends HeadersElement {
 		// Don't need to remove this method, it's used to override super.setHflex()
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-columns" : _zclass;
 	}

@@ -179,7 +179,6 @@ public class ValidationmessagesTest extends WebDriverTestCase {
 		assertEquals("", m42.toWidget().get("value"));
 		assertEquals("", m43.toWidget().get("value"));
 		assertEquals("", m44.toWidget().get("value"));
-		// ///////
 		type(t41.toWidget(), "YYY");
 		waitResponse(true);
 		type(t42.toWidget(), "1999"); // intbox has reset issue...too bad

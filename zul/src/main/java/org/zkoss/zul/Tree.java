@@ -412,7 +412,6 @@ public class Tree extends MeshElement {
 	 * Allowed values: default, paging
 	 * @see org.zkoss.zk.ui.metainfo.ComponentDefinition
 	 */
-	//-- super --//
 	public void setMold(String mold) {
 		final String old = getMold();
 		if (!Objects.equals(old, mold)) {
@@ -451,8 +450,6 @@ public class Tree extends MeshElement {
 			}
 		}
 	}
-
-	//--Paging--//
 
 	/** Returns the paging controller, or null if not available.
 	 * Note: the paging controller is used only if {@link #getMold} is "paging".
@@ -720,7 +717,7 @@ public class Tree extends MeshElement {
 	/** Returns whether this tree is in the paging mold.
 	 * @since 3.0.7
 	 */
-	/*package*/ boolean inPagingMold() {
+	boolean inPagingMold() {
 		return "paging".equals(getMold());
 	}
 
@@ -1259,7 +1256,6 @@ public class Tree extends MeshElement {
 			_treechildren.getChildren().clear();
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-tree" : _zclass;
 	}
@@ -1326,13 +1322,13 @@ public class Tree extends MeshElement {
 	}
 
 	/** Called by {@link Treeitem} when is added to a tree. */
-	/*package*/ void onTreeitemAdded(Treeitem item) {
+	void onTreeitemAdded(Treeitem item) {
 		fixNewChild(item);
 		onTreechildrenAdded(item.getTreechildren());
 	}
 
 	/** Called by {@link Treeitem} when is removed from a tree. */
-	/*package*/ void onTreeitemRemoved(Treeitem item) {
+	void onTreeitemRemoved(Treeitem item) {
 		boolean fixSel = false;
 		if (item.isSelected()) {
 			_selItems.remove(item);
@@ -1346,7 +1342,7 @@ public class Tree extends MeshElement {
 	}
 
 	/** Called by {@link Treechildren} when is added to a tree. */
-	/*package*/ void onTreechildrenAdded(Treechildren tchs) {
+	void onTreechildrenAdded(Treechildren tchs) {
 		if (tchs == null || tchs.getParent() == this)
 			return; //already being processed by insertBefore
 
@@ -1370,7 +1366,7 @@ public class Tree extends MeshElement {
 	}
 
 	/** Called by {@link Treechildren} when is removed from a tree. */
-	/*package*/ void onTreechildrenRemoved(Treechildren tchs) {
+	void onTreechildrenRemoved(Treechildren tchs) {
 		if (tchs == null || tchs.getParent() == this)
 			return; //already being processed by onChildRemoved
 
@@ -1457,7 +1453,6 @@ public class Tree extends MeshElement {
 		return false;
 	}
 
-	//Cloneable//
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		int cntSel = _selItems.size();
@@ -1546,7 +1541,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	//-- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
@@ -1584,7 +1578,6 @@ public class Tree extends MeshElement {
 		didActivate(_renderer);
 	}
 
-	//-- ComponentCtrl --//
 	/**
 	 * Handles when the tree model's content changed
 	 */
@@ -1960,7 +1953,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	//--TreeModel dependent codes--//
 	/** Returns the list model associated with this tree, or null
 	 * if this tree is not associated with any tree data model.
 	 * @return the list model associated with this tree
@@ -2572,7 +2564,7 @@ public class Tree extends MeshElement {
 	/**
 	 * return the path which is from ZK Component root to ZK Component lastNode
 	 */
-	/*package*/ int[] getTreeitemPath(Component root, Component lastNode) {
+	int[] getTreeitemPath(Component root, Component lastNode) {
 		List<Integer> l = new ArrayList<Integer>();
 		Component curNode = lastNode;
 		while (!root.equals(curNode)) {
@@ -2734,7 +2726,7 @@ public class Tree extends MeshElement {
 	/** Returns whether to sort all of item when model or sort direction be changed.
 	 * @since 5.0.7
 	 */
-	/*package*/ boolean isAutosort() {
+	boolean isAutosort() {
 		String attr = "org.zkoss.zul.tree.autoSort";
 		Object val = getAttribute(attr, true);
 		if (val == null)

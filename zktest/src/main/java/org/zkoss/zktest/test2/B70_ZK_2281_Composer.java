@@ -68,7 +68,7 @@ public class B70_ZK_2281_Composer extends SelectorComposer<Component>{
     public void paging(){        
 		updateList();
 
-		//ï¼�codes below cause issue -------------------
+		// codes below cause issue
 		Columns columns = gridSaldiGiornalieri.getColumns();
 		gridSaldiGiornalieri.removeChild(columns);
 		columns = new Columns();
@@ -88,7 +88,6 @@ public class B70_ZK_2281_Composer extends SelectorComposer<Component>{
 		}
 
 		gridSaldiGiornalieri.appendChild(columns);
-		//end---
     }
 	
 	

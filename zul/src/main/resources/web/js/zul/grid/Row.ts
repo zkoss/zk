@@ -335,7 +335,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return true;
 	}
 
-	//-- super --//
 	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		if ((_isPE() && (this instanceof zkex.grid.Group || this instanceof zkex.grid.Groupfoot))

@@ -639,7 +639,6 @@ public class Listheader extends HeaderElement {
 			Components.sort(box.getItems(), cmpr);
 	}
 
-	//-- event listener --//
 	/**
 	 * Invokes a sorting action based on a {@link SortEvent} and maintains
 	 * {@link #getSortDirection}.
@@ -707,12 +706,10 @@ public class Listheader extends HeaderElement {
 		}
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-listheader" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Listhead))
 			throw new UiException("Wrong parent: " + parent);
@@ -745,7 +742,6 @@ public class Listheader extends HeaderElement {
 			super.service(request, everError);
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -796,7 +792,6 @@ public class Listheader extends HeaderElement {
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Listheader clone = (Listheader) super.clone();
 		clone.fixClone();
@@ -816,7 +811,6 @@ public class Listheader extends HeaderElement {
 		}
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

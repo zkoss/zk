@@ -118,13 +118,11 @@ public class Timer extends HtmlBasedComponent {
 		}
 	}
 
-	//-- Component --//
 	/** Not childable. */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link HtmlBasedComponent#service},
@@ -140,7 +138,6 @@ public class Timer extends HtmlBasedComponent {
 		super.service(request, everError);
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 

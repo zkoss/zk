@@ -14,7 +14,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 		connect("/bind/basic/comboboxmodel.zul");
 		Widget outerbox = jq("$outergrid").toWidget();
 		Widget outerrows = jq(outerbox).find("@rows").toWidget().firstChild();
-		// =================================delete 2rd row
+		// delete 2nd row
 		Widget outeritem = outerrows.nextSibling();
 		click(jq(outeritem).find("@button").eq(1).toWidget()); // click the delete button on 2nd row
 		waitResponse();
@@ -42,7 +42,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.get("value"));
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add after 2rd row
+		// add after 2nd row
 		outeritem = outerrows.nextSibling();
 		click(jq(outeritem).find("@button").eq(2).toWidget()); // click the add after button on 2nd row
 		waitResponse();
@@ -69,7 +69,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 			assertEquals("item index " + i, msg.get("value"));
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add before 2rd row
+		// add before 3rd row
 		outeritem = outerrows.nextSibling().nextSibling();
 		click(jq(outeritem).find("@button").eq(3).toWidget()); // click the add after button on 2nd row
 		waitResponse();

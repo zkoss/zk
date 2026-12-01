@@ -41,12 +41,10 @@ public class Caption extends LabelImageElement {
 		super(label, src);
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-caption" : _zclass;
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Window) && !(parent instanceof Groupbox) && !(parent instanceof Panel)
 				&& !(parent instanceof Tab) && !(parent instanceof LayoutRegion))

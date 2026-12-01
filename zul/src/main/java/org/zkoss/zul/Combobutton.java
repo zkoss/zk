@@ -126,7 +126,6 @@ public class Combobutton extends Button {
 		response("open", new AuInvoke(this, "setOpen", false)); //don't use smartUpdate
 	}
 
-	// super
 	public String getZclass() {
 		// F60-ZK-719
 		return _zclass == null ? "default".equals(getMold()) ? "z-combobutton" : "z-combobutton-toolbar" : _zclass;
@@ -149,7 +148,6 @@ public class Combobutton extends Button {
 			super.service(request, everError);
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Popup))
 			throw new UiException("Unsupported child for Combobutton: " + newChild);
@@ -162,7 +160,6 @@ public class Combobutton extends Button {
 		return true;
 	}
 
-	//Override//
 	/**
 	 * Combobutton does not support file upload
 	 */

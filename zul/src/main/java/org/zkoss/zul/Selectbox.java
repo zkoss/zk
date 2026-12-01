@@ -394,7 +394,6 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 		}
 	};
 
-	// -- ComponentCtrl --//
 	public void invalidate() {
 		// post onInitRender to rerender content if not done it before
 		prepareDatas();
@@ -480,7 +479,6 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 			super.service(request, everError);
 	}
 
-	// Cloneable//
 	@SuppressWarnings("rawtypes")
 	public Object clone() {
 		final Selectbox clone = (Selectbox) super.clone();
@@ -498,7 +496,6 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 		return clone;
 	}
 
-	// -- Serializable --//
 	// NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

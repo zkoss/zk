@@ -16,7 +16,7 @@ package org.zkoss.bind.impl;
  * @author dennis
  * @since 6.0.0
  */
-/*package*/ interface TemplateRendererCtrl {
+interface TemplateRendererCtrl {
 
 	/**
 	 * the attribute name to get a template

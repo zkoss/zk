@@ -108,7 +108,6 @@ public class Doublebox extends NumberInputElement {
 		setValue(new Double(value));
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-doublebox" : _zclass;
 	}
@@ -123,7 +122,6 @@ public class Doublebox extends NumberInputElement {
 	 * Example: no positive, no zero
 	 * @since 10.2.0
 	 */
-	// -- super --//
 	public void setConstraint(String constr) {
 		String clsnm = Library.getProperty("org.zkoss.zul.Doublebox.constraint.class");
 		if (clsnm != null) {
@@ -164,7 +162,7 @@ public class Doublebox extends NumberInputElement {
 		}
 	}
 
-	/*package*/ static String toLocaleString(Double v, java.util.Locale locale) {
+	static String toLocaleString(Double v, java.util.Locale locale) {
 		final DecimalFormatSymbols symbols = new DecimalFormatSymbols(locale);
 		final char DECIMAL = symbols.getDecimalSeparator();
 		final char MINUS = symbols.getMinusSign();
@@ -181,7 +179,6 @@ public class Doublebox extends NumberInputElement {
 		return valStr.substring(0, zIndex).replace('.', DECIMAL).replace('-', MINUS);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

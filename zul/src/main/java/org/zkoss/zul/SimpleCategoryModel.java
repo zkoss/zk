@@ -44,7 +44,6 @@ public class SimpleCategoryModel extends AbstractChartModel implements CategoryM
 
 	private Map<List<Comparable<?>>, Number> _valueMap = new LinkedHashMap<List<Comparable<?>>, Number>();
 
-	//-- CategoryModel --//
 	public Comparable<?> getSeries(int index) {
 		return _seriesList.get(index);
 	}

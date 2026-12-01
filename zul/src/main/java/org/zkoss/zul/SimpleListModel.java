@@ -96,7 +96,6 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		_data = data.toArray();
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return _data.length;
 	}
@@ -106,7 +105,6 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		return (E) _data[j];
 	}
 
-	//-- Sortable --//
 	/** Sorts the data.
 	 *
 	 * @param cmpr the comparator.

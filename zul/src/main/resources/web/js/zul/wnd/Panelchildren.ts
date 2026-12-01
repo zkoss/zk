@@ -40,7 +40,6 @@ export class Panelchildren extends zul.ContainerWidget {
 		return this;
 	}
 
-	// super
 	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		const out: string[] = [],

@@ -118,10 +118,8 @@ public class F110_ZK_6110_ValidationTest {
 		assertTrue(!h.isResponsiveVisible());
 	}
 
-	// ========================================================================
 	// zul.xsd — the responsive attributes must accept EL / data binding, the way
 	// every other constrained ZUL attribute does (union with annotationType).
-	// ========================================================================
 
 	private static final String NS = "http://www.zkoss.org/2005/zul";
 	private static Schema _schema;

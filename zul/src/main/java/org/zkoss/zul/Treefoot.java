@@ -51,7 +51,6 @@ public class Treefoot extends XulElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//-- Component --//
 	public String getZclass() {
 		return _zclass == null ? "z-treefoot" : _zclass;
 	}

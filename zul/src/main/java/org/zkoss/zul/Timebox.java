@@ -308,7 +308,6 @@ public class Timebox extends DateTimeFormatInputElement {
 		return null;
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-timebox" : _zclass;
 	}
@@ -347,7 +346,6 @@ public class Timebox extends DateTimeFormatInputElement {
 		return getDateFormat("z").format(_dummyDate);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

@@ -91,7 +91,6 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 			onDataChange(this);
 	}
 
-	//-- AbstractListModel --//
 	public void addListDataListener(ListDataListener l) {
 		getCache().addListDataListener(l); //initial setting
 	}
@@ -183,7 +182,6 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		getCache().removePagingEventListener(l); //initial setting
 	}
 
-	//-- ListModelArray --//
 	public E get(int index) {
 		return getCache().getElementAt(index);
 	}
@@ -204,7 +202,6 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		return getCache().notifyChange(element);
 	}
 
-	//-- ListModel --//
 	public int getSize() {
 		return getCache().getSize();
 	}
@@ -213,7 +210,6 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		return getCache().getElementAt(j);
 	}
 
-	//-- Sortable --//
 	public void sort(Comparator<E> cmpr, final boolean ascending) {
 		getCache().sort(cmpr, ascending);
 		setDirty(true);
@@ -228,7 +224,6 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		return getCache().getSortDirection(cmpr);
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		return getCache().equals(o);
 	}
@@ -256,7 +251,7 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		}
 	}
 
-	//For Backward Compatibility//
+	// For Backward Compatibility
 	public void addSelection(E obj) {
 		addToSelection(obj);
 	}
@@ -265,12 +260,10 @@ public class ListModelArrayProxy<E> extends ListModelArray<E> implements Proxy, 
 		removeFromSelection(obj);
 	}
 
-	//-- Proxy --//
 	public void setHandler(MethodHandler mi) {
 		throw new UnsupportedOperationException("Not support!");
 	}
 
-	//-- FormProxyObject --//
 	public ListModelArray<E> getOriginObject() {
 		return _origin;
 	}

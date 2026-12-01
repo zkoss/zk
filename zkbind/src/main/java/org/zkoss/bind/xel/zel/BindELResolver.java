@@ -90,7 +90,6 @@ public class BindELResolver extends XelELResolver {
 		return _implicitResolver;
 	}
 
-	//ELResolver//
 	public Object getValue(ELContext ctx, Object base, Object property) throws PropertyNotFoundException, ELException {
 		Object value = null;
 		if (base == null) {

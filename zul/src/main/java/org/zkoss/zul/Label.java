@@ -124,7 +124,6 @@ public class Label extends XulElement {
 		}
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(3);
 
 	static {
@@ -164,7 +163,6 @@ public class Label extends XulElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	//super//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws IOException {
 		super.renderProperties(renderer);
 
@@ -184,7 +182,6 @@ public class Label extends XulElement {
 		return _zclass == null ? "z-label" : _zclass;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Label clone = (Label) super.clone();
 		if (_auxinf != null)

@@ -80,7 +80,6 @@ public class Treefooter extends FooterElement {
 		return null;
 	}
 
-	//-- super --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		org.zkoss.zul.impl.Utils.renderCrawlableText(getLabel());

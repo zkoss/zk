@@ -62,7 +62,7 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		connect("/bind/databinding/collection/collection-template-grid.zul");
 		Widget outerbox = jq("$outergrid").toWidget();
 		Widget outerrows = jq(outerbox).find("@rows").toWidget().firstChild();
-		// =================================delete 2rd row
+		// delete 2nd row
 		Widget outeritem = outerrows.nextSibling(); // 1
 		click(jq(outeritem).find("@button").eq(1)); // click the delete button on 2nd row
 		waitResponse();
@@ -107,7 +107,7 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 			}
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add after row
+		// add after row
 		outerrows = jq(outerbox).find("@rows").toWidget().firstChild();
 		outeritem = outerrows.nextSibling(); // 1
 		click(jq(outeritem).find("@button").eq(2).toWidget()); // add after 2nd row
@@ -132,10 +132,10 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 			}
 			outerrow = outerrow.nextSibling();
 		}
-		// =================================add after row
+		// add before row
 		outerrows = jq(outerbox).find("@rows").toWidget().firstChild();
 		outeritem = outerrows.nextSibling().nextSibling(); // 2
-		click(jq(outeritem).find("@button").eq(3).toWidget()); // add after 2nd row
+		click(jq(outeritem).find("@button").eq(3).toWidget()); // add before 3rd row
 		waitResponse();
 		outerbox = jq("$outergrid").toWidget();
 		outerrows = jq(outerbox).find("@rows").toWidget().firstChild();
@@ -183,7 +183,6 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 			}
 			outerrow = outerrow.nextSibling();
 		}
-		// ===========================================
 		click(jq(".z-button:contains(change1)"));
 		waitResponse();
 		outerbox = jq("$outergrid").toWidget();
@@ -206,7 +205,6 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 			}
 			outerrow = outerrow.nextSibling();
 		}
-		// ===========================================
 		click(jq(".z-button:contains(change2)"));
 		waitResponse();
 		outerbox = jq("$outergrid").toWidget();

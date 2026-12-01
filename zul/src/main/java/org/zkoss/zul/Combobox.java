@@ -155,7 +155,6 @@ public class Combobox extends Textbox {
 		return val;
 	}
 
-	//-- ListModel dependent codes --//
 	/** Returns the list model associated with this combobox, or null
 	 * if this combobox is not associated with any list data model.
 	 * <p> Note: for implementation of auto-complete, the result of {@link #getItemCount()} is a subset of model.
@@ -206,7 +205,6 @@ public class Combobox extends Textbox {
 			//Since user might setModel and setRender separately or repeatedly,
 			//we don't handle it right now until the event processing phase
 			//such that we won't render the same set of data twice
-			//--
 			//For better performance, we shall load the first few row now
 			//(to save a round trip)
 		} else if (_model != null) {
@@ -945,7 +943,6 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	//-- super --//
 	public void setMultiline(boolean multiline) {
 		if (multiline)
 			throw new UnsupportedOperationException("Combobox doesn't support multiline");
@@ -1008,7 +1005,6 @@ public class Combobox extends Textbox {
 		return _iconSclass;
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-combobox" : _zclass;
 	}
@@ -1125,7 +1121,6 @@ public class Combobox extends Textbox {
 			super.service(request, everError);
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Comboitem))
 			throw new UiException("Unsupported child for Combobox: " + newChild);
@@ -1154,7 +1149,7 @@ public class Combobox extends Textbox {
 		smartUpdate("repos", true);
 	}
 
-	/*package*/ void syncItemIndices() { //called by Comboitem
+	void syncItemIndices() { //called by Comboitem
 		if (_syncItemIndicesLater) {
 			_syncItemIndicesLater = false;
 			int j = 0;
@@ -1178,15 +1173,14 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/*package*/ void schedSyncValueToSelection() {
+	void schedSyncValueToSelection() {
 		_lastCkVal = null;
 	}
 
-	/*package*/ Comboitem getSelectedItemDirectly() {
+	Comboitem getSelectedItemDirectly() {
 		return _selItem;
 	}
 
-	//Cloneable//
 	@SuppressWarnings("rawtypes")
 	public Object clone() {
 		final Combobox clone = (Combobox) super.clone();
@@ -1205,7 +1199,6 @@ public class Combobox extends Textbox {
 		return clone;
 	}
 
-	//	Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
@@ -1234,7 +1227,6 @@ public class Combobox extends Textbox {
 		didActivate(_renderer);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(3);
 
 	static {

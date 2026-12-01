@@ -242,7 +242,7 @@ public class B110_ZK_6150Test extends WebDriverTestCase {
 						+ gapBefore + " to " + gapAfter);
 	}
 
-	// ----- the range panels share zul.db.Calendar with every plain Datebox -----
+	// the range panels share zul.db.Calendar with every plain Datebox
 
 	/**
 	 * The range popup reaches its panels by augmenting `zul.db.Calendar.prototype`,
@@ -315,7 +315,7 @@ public class B110_ZK_6150Test extends WebDriverTestCase {
 		assertEquals("", getEval("window.__err.join('|')"), "no JS error on the plain datebox");
 	}
 
-	// ----- Escape with the popup stacked over a modal -----
+	// Escape with the popup stacked over a modal
 
 	private long floatZIndexOf(String nodeExpression) {
 		String zIndex = getEval("String((" + nodeExpression + ").style.zIndex || '')");

@@ -83,7 +83,6 @@ public class Longbox extends NumberInputElement {
 		setRawValue(value);
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-longbox" : _zclass;
 	}
@@ -101,7 +100,6 @@ public class Longbox extends NumberInputElement {
 	 * Example: no positive, no zero
 	 * @since 10.2.0
 	 */
-	// -- super --//
 	public void setConstraint(String constr) {
 		String clsnm = Library.getProperty("org.zkoss.zul.Longbox.constraint.class");
 		if (clsnm != null) {
@@ -136,7 +134,6 @@ public class Longbox extends NumberInputElement {
 		return value != null && getFormat() == null ? value.toString() : formatNumber(value, null);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(1);
 
 	static {

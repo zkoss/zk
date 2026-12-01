@@ -357,7 +357,6 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		return _errmsg;
 	}
 
-	//-- Constraint --//
 	public void validate(Component comp, Object value) throws WrongValueException {
 		if (!_finishParseCst) {
 			if (_raw != null) parseCst(_raw);
@@ -464,7 +463,6 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		throw new InternalError();
 	}
 
-	//ClientConstraint//
 	public String getClientConstraint() {
 		if (_raw != null)
 			return '\'' + Encode.forJavaScript(_raw) + '\'';

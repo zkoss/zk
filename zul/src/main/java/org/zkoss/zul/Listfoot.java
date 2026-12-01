@@ -52,7 +52,6 @@ public class Listfoot extends XulElement {
 		// Don't need to remove this method, it's used to override super.setHflex();
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Listbox))
 			throw new UiException("Wrong parent: " + parent);

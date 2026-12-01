@@ -65,8 +65,6 @@ function parseArgs(argv) {
   return opts;
 }
 
-// ---------------------------------------------------------------- CSS parsing
-
 /** Index just past the comment or string starting at `i`, or `i` when none starts there. */
 function skipCommentOrString(text, i) {
   const ch = text[i];
@@ -166,8 +164,6 @@ export function parseStylesheet(text) {
   }
   return { rules, atRules, groupStarts };
 }
-
-// ---------------------------------------------------------------- reading the collected data
 
 /** The theme a collected sheet was seen in; data from an older collector has none and was Marble or IceBlue by project. */
 const themeOf = (sheet, test) => sheet.theme ?? (test.project === 'iceblue' ? 'iceblue' : 'marble');
@@ -320,8 +316,6 @@ function analyse(sheet, entry) {
   const rules = sheet.rules.map((rule) => ({ ...rule, used: entry.usedRanges.has(rule.start) }));
   return { ...sheet, rules, unmatched, notParsed: rules.filter((r) => r.notParsed), parsed: rules.filter((r) => !r.notParsed) };
 }
-
-// ---------------------------------------------------------------- report
 
 const pct = (part, whole) => (whole === 0 ? '-' : `${((100 * part) / whole).toFixed(1)}%`);
 const shortUrl = (url) => url.replace(/^https?:\/\/[^/]+/, '').replace(/\/zkres\/web\/[0-9a-f]+\//, '/…/');

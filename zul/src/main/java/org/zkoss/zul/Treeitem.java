@@ -210,7 +210,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	// Component developer use only. (since 7.0.0)
-	/*package*/ void setRendered(boolean rendered) {
+	void setRendered(boolean rendered) {
 		if (_rendered != rendered) {
 			_rendered = rendered;
 			smartUpdate("_loaded", _rendered);
@@ -230,7 +230,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 * Sets whether all children of this tree item, if any, is loaded.
 	 * @since 3.0.0
 	 */
-	/*package*/ void setLoaded(boolean loaded) {
+	void setLoaded(boolean loaded) {
 		if (_loaded != loaded) {
 			_loaded = loaded;
 
@@ -361,7 +361,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 
 	/** Updates _selected directly and invalidate getTreerow if necessary.
 	 */
-	/*package*/ void setSelectedDirectly(boolean selected) {
+	void setSelectedDirectly(boolean selected) {
 		_selected = selected;
 	}
 
@@ -448,7 +448,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return null;
 	}
 
-	/*package*/ boolean isRealVisible() {
+	boolean isRealVisible() {
 		if (!isVisible())
 			return false;
 		Component comp = getParent();
@@ -456,7 +456,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 				|| ((comp instanceof Treechildren) ? ((Treechildren) comp).isRealVisible() : comp.isVisible());
 	}
 
-	//-- super --//
 	public boolean setVisible(boolean visible) {
 		if (isVisible() != visible) {
 			smartUpdate("visible", visible);
@@ -510,7 +509,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Treechildren))
 			throw new UiException("Wrong parent: " + parent);
@@ -647,7 +645,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Treeitem clone = (Treeitem) super.clone();
 
@@ -677,14 +674,12 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		}
 	}
 
-	//-- Serializable --//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
 		afterUnmarshal(-1);
 	}
 
-	//-- ComponentCtrl --//
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -701,7 +696,6 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 			render(renderer, "value", _value);
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(2);
 
 	static {

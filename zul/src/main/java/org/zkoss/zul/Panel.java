@@ -523,11 +523,10 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	//ZK-3678: Provide a switch to enable/disable iscroll
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
-	//-- Component --//
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (newChild instanceof Caption) {
 			if (_caption != null && _caption != newChild)
@@ -605,7 +604,6 @@ public class Panel extends XulElement implements Framable {
 			_fbar = null;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Panel clone = (Panel) super.clone();
 		clone.afterUnmarshal();
@@ -626,13 +624,11 @@ public class Panel extends XulElement implements Framable {
 			_fbar = (Toolbar) getChildren().get(_fbar.getParent().getChildren().indexOf(_fbar));
 	}
 
-	//-- Serializable --//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		//afterUnmarshal(); // B50-ZK-261: no afterUnmarshal() as now the fields are non-transient
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -665,7 +661,6 @@ public class Panel extends XulElement implements Framable {
 			renderer.render("_nativebar", false);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},

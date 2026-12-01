@@ -106,7 +106,6 @@ public class Rows extends XulElement {
 		return !_groupsInfo.isEmpty();
 	}
 
-	//Paging//
 	/**
 	 * Returns the number of visible descendant {@link Row}.
 	 * @since 3.5.1
@@ -115,7 +114,7 @@ public class Rows extends XulElement {
 		return _visibleItemCount;
 	}
 
-	/*package*/ void addVisibleItemCount(int count) {
+	void addVisibleItemCount(int count) {
 		if (count != 0) {
 			_visibleItemCount += count;
 			final Grid grid = getGrid();
@@ -156,7 +155,7 @@ public class Rows extends XulElement {
 	 * @return original true/false status
 	 * @see Grid.Renderer#render
 	 */
-	/*package*/ boolean setReplacingRow(boolean b) {
+	boolean setReplacingRow(boolean b) {
 		final boolean old = _isReplacingRow;
 		Grid grid = getGrid();
 		if (grid != null && grid.getModel() != null) // B60-ZK-898: only apply when model is used.
@@ -164,7 +163,7 @@ public class Rows extends XulElement {
 		return old;
 	}
 
-	/*package*/ void fixGroupIndex(int j, int to, boolean infront) {
+	void fixGroupIndex(int j, int to, boolean infront) {
 		int realj = getRealIndex(j);
 		if (realj < 0) {
 			realj = 0;
@@ -193,7 +192,7 @@ public class Rows extends XulElement {
 		}
 	}
 
-	/*package*/ Group getGroup(int index) {
+	Group getGroup(int index) {
 		if (_groupsInfo.isEmpty())
 			return null;
 		final int[] g = getGroupsInfoAt(index);
@@ -208,7 +207,7 @@ public class Rows extends XulElement {
 		return null;
 	}
 
-	/*package*/ int[] getGroupsInfoAt(int index) {
+	int[] getGroupsInfoAt(int index) {
 		return getGroupsInfoAt(index, false);
 	}
 	
@@ -216,7 +215,7 @@ public class Rows extends XulElement {
 	 * Returns an int array that it has two length, one is an index of Group,
 	 * and the other is the number of items of Group(inclusive).
 	 */
-	/*package*/ int[] getGroupsInfoAt(int index, boolean isGroup) {
+	int[] getGroupsInfoAt(int index, boolean isGroup) {
 		for (Iterator<int[]> it = _groupsInfo.iterator(); it.hasNext();) {
 			int[] g = it.next();
 			if (isGroup) {
@@ -233,7 +232,7 @@ public class Rows extends XulElement {
 	 * Because dynamically maintain the index of the groups will occur the same index
 	 * at the same time in the loop. 
 	 */
-	/*package*/ int[] getLastGroupsInfoAt(int index) {
+	int[] getLastGroupsInfoAt(int index) {
 		int[] rg = null;
 		for (int[] g : _groupsInfo) {
 			if (index == g[0])
@@ -249,7 +248,7 @@ public class Rows extends XulElement {
 	 * @param index the row index in Rows.
 	 * @return the associated group index of the row index.
 	 */
-	/*package*/ int getGroupIndex(int index) {
+	int getGroupIndex(int index) {
 		int j = 0, gindex = -1;
 		int[] g = null;
 		for (Iterator<int[]> it = _groupsInfo.iterator(); it.hasNext(); ++j) {
@@ -264,7 +263,6 @@ public class Rows extends XulElement {
 						: g != null && index == (g[0] + g[1]) && g[2] == -1 ? (j - 1) : gindex;
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Grid))
 			throw new UiException("Unsupported parent for rows: " + parent);
@@ -625,7 +623,6 @@ public class Rows extends XulElement {
 		// Don't remove this method, it's to override super.setHflex().
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Rows clone = (Rows) super.clone();
 		clone.init();
@@ -642,7 +639,6 @@ public class Rows extends XulElement {
 		}
 	}
 
-	//-- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 		int size = _groupsInfo.size();
@@ -693,7 +689,6 @@ public class Rows extends XulElement {
 		}
 	}
 
-	// super
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 
@@ -702,7 +697,6 @@ public class Rows extends XulElement {
 		renderer.render("visibleItemCount", _visibleItemCount); //go with each cropping
 	}
 
-	//-- ComponentCtrl --//
 	public Object getExtraCtrl() {
 		return new ExtraCtrl();
 	}
@@ -711,7 +705,6 @@ public class Rows extends XulElement {
 	 * It is used only by component developers.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements Cropper {
-		//--Cropper--//
 		public boolean isCropper() {
 			final Grid grid = getGrid();
 			return grid != null && ((Cropper) grid.getDataLoader()).isCropper();

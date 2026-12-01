@@ -72,7 +72,7 @@ public class DialModelScale implements Serializable {
 	private int[] _needleRGB; //needle, red, green, blue (0 ~ 255, 0 ~ 255, 0 ~ 255)
 	private double _needleRadius = 0.9; //0.9, 0.55
 
-	/*package*/ DialModelScale(DialModel model) {
+	DialModelScale(DialModel model) {
 		_model = model;
 	}
 
@@ -490,7 +490,7 @@ public class DialModelScale implements Serializable {
 	 * Utility method to delegate event to {@link DialModel}
 	 * @param evt the {@link ChartDataEvent}.
 	 */
-	/*package*/ void fireEvent(int evt, String propertyKey, Object data) {
+	void fireEvent(int evt, String propertyKey, Object data) {
 		if (_model != null)
 			_model.fireEvent(evt, propertyKey, data);
 	}

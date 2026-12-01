@@ -1057,7 +1057,6 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
-	//event handler//
 	onClose(): void {
 		if (!this.inServer) //let server handle if in server
 			this.parent!.removeChild(this);
@@ -1115,7 +1114,6 @@ export class Window extends zul.ContainerWidget {
 		this.zsync();
 	}
 
-	//watch//
 	onResponse(evt: zk.Event): void {
 		this.onZIndex(evt);
 	}

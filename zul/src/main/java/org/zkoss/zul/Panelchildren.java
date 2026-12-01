@@ -84,7 +84,6 @@ public class Panelchildren extends XulElement {
 		super.smartUpdate(attr, value); // provides a bridge so it can be called by Panel
 	}
 
-	// super
 	public String getZclass() {
 		return _zclass == null ? "z-panelchildren" : _zclass;
 	}

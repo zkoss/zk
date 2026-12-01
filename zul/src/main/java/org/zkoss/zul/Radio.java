@@ -213,7 +213,6 @@ public class Radio extends Checkbox {
 		return _zclass == null ? "z-radio" : _zclass;
 	}
 
-	//-- Component --//
 	public void setParent(Component parent) {
 		Radiogroup oldgp = null;
 
@@ -256,7 +255,6 @@ public class Radio extends Checkbox {
 		render(renderer, "radiogroup", _group);
 	}
 
-	//-- ComponentCtrl --//
 	/** Processes an AU request.
 	 *
 	 * @since 5.0.0

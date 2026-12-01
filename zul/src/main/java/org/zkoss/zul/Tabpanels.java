@@ -37,7 +37,6 @@ public class Tabpanels extends XulElement {
 		return (Tabbox) getParent();
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Tabbox))
 			throw new UiException("Wrong parent: " + parent);

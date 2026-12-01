@@ -52,7 +52,6 @@ public class Tree{
 	public TreeModel getModel(){
 		return treeModel;
 	}
-	// -----------command -----------------
 	@Command @NotifyChange("*")
 	public void open(){
 		open = true;

@@ -113,7 +113,7 @@ public class ReferenceBindingImpl extends BindingImpl implements ReferenceBindin
 				.append(Integer.toHexString(hashCode())).append(",component:").append(getComponent()).toString();
 	}
 
-	/*package*/ ValueReference getValueReference() {
+	ValueReference getValueReference() {
 		final BindContext bctx = newBindContext();
 		return getBinder().getEvaluatorX().getValueReference(bctx, getComponent(), initExpressionX());
 	}

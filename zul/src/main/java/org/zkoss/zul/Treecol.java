@@ -397,7 +397,7 @@ public class Treecol extends HeaderElement {
 	}
 
 	@SuppressWarnings("unchecked")
-	/*package*/ boolean doSort(boolean ascending) {
+	boolean doSort(boolean ascending) {
 		final Comparator cmpr = ascending ? _sortAsc : _sortDsc;
 		if (cmpr == null)
 			return false;
@@ -456,7 +456,6 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	//-- event listener --//
 	/** It invokes {@link #sort(boolean)} to sort list items and maintain
 	 * {@link #getSortDirection}.
 	 * @since 5.0.6
@@ -471,7 +470,6 @@ public class Treecol extends HeaderElement {
 			sort(false);
 	}
 
-	//-- super --//
 	public String getZclass() {
 		return _zclass == null ? "z-treecol" : _zclass;
 	}
@@ -493,14 +491,12 @@ public class Treecol extends HeaderElement {
 		org.zkoss.zul.impl.Utils.renderCrawlableText(getLabel());
 	}
 
-	//-- Component --//
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Treecols))
 			throw new UiException("Wrong parent: " + parent);
 		super.beforeParentChanged(parent);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final Treecol clone = (Treecol) super.clone();
 		clone.fixClone();
@@ -520,7 +516,6 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

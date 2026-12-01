@@ -116,7 +116,6 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return undefined;
 	}
 
-	//super
 	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '',

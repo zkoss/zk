@@ -53,7 +53,7 @@ public class F110_ZK_4305_DaterangeAllowEmptyBehaviorTest {
 		return box;
 	}
 
-	// ===== "none" — both endpoints required =====
+	// "none" — both endpoints required
 
 	@Test
 	public void none_bothPresent_passes() {
@@ -88,7 +88,7 @@ public class F110_ZK_4305_DaterangeAllowEmptyBehaviorTest {
 				"allowEmpty=none must reject (null, null)");
 	}
 
-	// ===== "begin" — begin nullable, end required =====
+	// "begin" — begin nullable, end required
 
 	@Test
 	public void begin_nullBegin_passes() {
@@ -103,7 +103,7 @@ public class F110_ZK_4305_DaterangeAllowEmptyBehaviorTest {
 				"allowEmpty=begin must still require end");
 	}
 
-	// ===== "end" — end nullable, begin required =====
+	// "end" — end nullable, begin required
 
 	@Test
 	public void end_nullEnd_passes() {
@@ -118,7 +118,7 @@ public class F110_ZK_4305_DaterangeAllowEmptyBehaviorTest {
 				"allowEmpty=end must still require begin");
 	}
 
-	// ===== "both" — default, anything goes =====
+	// "both" — default, anything goes
 
 	@Test
 	public void both_isDefault() {
@@ -143,7 +143,7 @@ public class F110_ZK_4305_DaterangeAllowEmptyBehaviorTest {
 		assertDoesNotThrow(() -> box("both").setValue(new DateRange(null, null)));
 	}
 
-	// ===== Invalid mode is rejected at setter =====
+	// Invalid mode is rejected at setter
 
 	@Test
 	public void setAllowEmpty_unknownMode_throws() {

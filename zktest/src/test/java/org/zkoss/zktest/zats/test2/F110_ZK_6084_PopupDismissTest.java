@@ -39,8 +39,6 @@ public class F110_ZK_6084_PopupDismissTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// ---- Popup ----
-
 	@Test
 	public void popupPressOutsideClosesOnlyOnRelease() {
 		connect();
@@ -94,8 +92,6 @@ public class F110_ZK_6084_PopupDismissTest extends WebDriverTestCase {
 		assertTrue(jq("$inner").isVisible(), "the release landed in the child popup");
 		assertTrue(jq("$outer").isVisible(), "a release inside a child popup is inside its parent too");
 	}
-
-	// ---- Notification ----
 
 	@Test
 	public void notificationPressOutsideDismissesOnlyOnRelease() {

@@ -82,8 +82,6 @@ public class F110_ZK_6084_MessageboxReflowTest extends WebDriverTestCase {
 				"and must end up inside the viewport, " + Reflow.rectOf(BOX));
 	}
 
-	// --- driving -----------------------------------------------------------------------------
-
 	private void narrowTo(int width, int height) {
 		WebDriver driver = getWebDriver();
 		Assumptions.assumeTrue(Reflow.isSupported(driver),

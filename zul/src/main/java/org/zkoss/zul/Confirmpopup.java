@@ -212,7 +212,6 @@ public class Confirmpopup extends Popup {
 		}
 	}
 
-	//super//
 	@Override
 	public String getZclass() {
 		return _zclass == null ? "z-confirmpopup" : _zclass;
@@ -241,7 +240,6 @@ public class Confirmpopup extends Popup {
 			render(renderer, "defaultFocus", _defaultFocus);
 	}
 
-	//-- Component --//
 	/** Default: not childable. The mold renders only the title row, the
 	 * message body and the two footer buttons, so a child would never appear.
 	 */

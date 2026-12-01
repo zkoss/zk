@@ -410,7 +410,7 @@ public abstract class LayoutRegion extends XulElement {
 		}
 	}
 
-	/*package*/ boolean isNativeScrollbar() {
+	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
@@ -517,7 +517,6 @@ public abstract class LayoutRegion extends XulElement {
 			super.service(request, everError);
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final LayoutRegion clone = (LayoutRegion) super.clone();
 		if (clone._caption != null)
@@ -535,7 +534,6 @@ public abstract class LayoutRegion extends XulElement {
 		}
 	}
 
-	//Serializable//
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 		afterUnmarshal();

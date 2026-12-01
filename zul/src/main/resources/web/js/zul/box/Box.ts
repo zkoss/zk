@@ -936,7 +936,6 @@ export class Box extends zul.Widget {
 		}
 	}
 
-	//watch//
 	override onSize(): void {
 		if (!this._splitterKid) return;
 		// eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style

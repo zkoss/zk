@@ -27,7 +27,6 @@ public class Va03{
 
 
 
-	// ------ validator ------------
 	public class LowerBoundValidator implements Validator {
 
 		public void validate(ValidationContext ctx) {
@@ -45,7 +44,6 @@ public class Va03{
 	public Validator getLowerBoundValidator(){
 		return new LowerBoundValidator();
 	}
-	//--------- converter ------------
 	
 	public class MaturityIndicator implements Converter {
 
@@ -65,7 +63,6 @@ public class Va03{
 		return new MaturityIndicator();
 	}
 	
-	// -----------command -----------------
 	@Command 
 	public void minus(@BindingParam("decrement") Long decrement){
 		age -= decrement.intValue();

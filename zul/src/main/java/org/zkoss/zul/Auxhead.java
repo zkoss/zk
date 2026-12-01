@@ -38,7 +38,6 @@ public class Auxhead extends XulElement {
 		return _zclass == null ? "z-auxhead" : _zclass;
 	}
 
-	//super//
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof Auxheader))
 			throw new UiException("Unsupported child: " + child);

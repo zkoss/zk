@@ -40,17 +40,14 @@ public class HostTreeModel extends AbstractTreeModel {
 		fakeRoot = (FakeRoot)this.getRoot();
 	}
 	
-	//-- TreeModel --//
 	public Object getChild(Object parent, int index) {
 		return ((TreeNode)parent).getChild(index);
 	}
 	
-	//-- TreeModel --//
 	public int getChildCount(Object parent) {
 		return ((TreeNode)parent).getChildCount();
 	}
 	
-	//-- TreeModel --//
 	public boolean isLeaf(Object node) {
 		return ((TreeNode)node).isLeaf();
 	}

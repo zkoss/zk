@@ -42,7 +42,6 @@ public class BinaryTreeModel extends AbstractTreeModel {
 		_tree = (ArrayList)tree;
 	}
 	
-	//-- TreeModel --//
 	public Object getChild(Object parent, int index) {
 		int i = _tree.indexOf(parent) *2 +1 + index;
 		if( i>= _tree.size())
@@ -51,7 +50,6 @@ public class BinaryTreeModel extends AbstractTreeModel {
 			return _tree.get(i);
 	}
 	
-	//-- TreeModel --//
 	public int getChildCount(Object parent) {
 		int count = 0;
 		if(getChild(parent,0) != null)
