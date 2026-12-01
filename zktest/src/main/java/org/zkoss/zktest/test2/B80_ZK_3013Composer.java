@@ -61,13 +61,11 @@ public class B80_ZK_3013Composer extends SelectorComposer<Window> {
 
 	public void doAfterCompose(Window comp) throws Exception {
 		super.doAfterCompose(comp);
-		// template
 		gridModel.add("dummyTemplate");
 		comboModel.add("aaa");
 		comboModel.add("bbb");
 		comboModel.addToSelection("aaa");
 
-		//renderer
 		gridModel2.add("dummyRenderer");
 		comboModel2.add("aaa");
 		comboModel2.add("bbb");

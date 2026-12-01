@@ -23,7 +23,6 @@ import org.zkoss.zul.ListModelList;
  * @author jameschu
  */
 public class TemplatePropertyBindingVM {
-	//the order list
 	ListModelList<Order> orders;
 	private String type = "customer";
 

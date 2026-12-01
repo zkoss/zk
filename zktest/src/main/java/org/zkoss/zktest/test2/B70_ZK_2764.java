@@ -67,7 +67,6 @@ public class B70_ZK_2764 extends SelectorComposer<Component> {
 	//workaround
 	@Listen("onClick = #rebuildButton")
 	public void rebuildModel() {
-		//backup open paths
 		int[][] openPaths = treeModel.getOpenPaths();
 		treeModel.clearOpen();
 		TreeNode<String> root = treeModel.getRoot();

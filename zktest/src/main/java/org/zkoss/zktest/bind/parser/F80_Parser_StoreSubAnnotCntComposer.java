@@ -18,7 +18,6 @@ public class F80_Parser_StoreSubAnnotCntComposer  extends SelectorComposer<Windo
 	@Wire
     Window w3;
 
-	//add comp
 	Window w;
 	Label l;
 	

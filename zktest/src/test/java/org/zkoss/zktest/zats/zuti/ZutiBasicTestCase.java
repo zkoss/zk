@@ -70,7 +70,7 @@ public class ZutiBasicTestCase extends ZATSTestCase {
 	}
 	
 	protected void checkVerifier(Component target, Class<? extends Verifier>... verifiers) {
-		if (target == null) return; // do nothing
+		if (target == null) return;
 		AbstractComponent host = (AbstractComponent) target;
 		Verifiers.getInstance(host, verifiers).verify();
 	}

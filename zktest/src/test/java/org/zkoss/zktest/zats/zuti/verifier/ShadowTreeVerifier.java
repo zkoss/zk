@@ -51,7 +51,7 @@ public class ShadowTreeVerifier extends BasicVerifier {
 				switch(dir) {
 				case AFTER_NEXT:
 				case NEXT:
-					cit.previous(); // go back
+					cit.previous();
 					checkShadowElement(seNext, dir);
 					if (sit.hasNext())
 						seNext = sit.next();
@@ -74,7 +74,7 @@ public class ShadowTreeVerifier extends BasicVerifier {
 					else {
 						seNext = null; // not in the range
 					}
-					cit.previous(); // go back
+					cit.previous();
 					break;
 				}
 			}
@@ -102,7 +102,7 @@ public class ShadowTreeVerifier extends BasicVerifier {
 						checkShadowElement(seNext, dir);
 					case AFTER_NEXT:
 						checkNextShadowElement(seNext, next);
-						cit.previous(); // go back
+						cit.previous();
 						if (sit.hasNext())
 							seNext = sit.next();
 						else {
@@ -128,7 +128,7 @@ public class ShadowTreeVerifier extends BasicVerifier {
 						else {
 							seNext = null; // not in the range
 						}
-						cit.previous(); // go back
+						cit.previous();
 						break;
 					case PREVIOUS:
 						checkPrevShadowElement(seNext, next);
@@ -144,13 +144,13 @@ public class ShadowTreeVerifier extends BasicVerifier {
 						}
 					}
 				} else {
-					switch(HtmlShadowElement.inRange(se, next)) { // in parent range
+					switch(HtmlShadowElement.inRange(se, next)) {
 					case IN_RANGE:
 					case FIRST:
 					case LAST:
 						break;
 					default:
-						cit.previous(); // go back
+						cit.previous();
 
 						return; // out of parent range;
 					}
@@ -165,13 +165,13 @@ public class ShadowTreeVerifier extends BasicVerifier {
 			cit.previous();
 			do {
 				next = cit.next();
-				switch(HtmlShadowElement.inRange(se, next)) { // in parent range
+				switch(HtmlShadowElement.inRange(se, next)) {
 				case IN_RANGE:
 				case FIRST:
 				case LAST:
 					break;
 				default:
-					cit.previous(); // go back
+					cit.previous();
 
 					return; // out of parent range;
 				}

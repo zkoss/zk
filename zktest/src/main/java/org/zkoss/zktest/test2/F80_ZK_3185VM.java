@@ -96,7 +96,6 @@ public class F80_ZK_3185VM implements Serializable {
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newwin, ref);
-		//for load component back.
 		((ComponentCtrl)newwin).sessionDidActivate(newwin.getPage());//simulate
 		Clients.log("done deserialize: "+_bytes.length);
 	}

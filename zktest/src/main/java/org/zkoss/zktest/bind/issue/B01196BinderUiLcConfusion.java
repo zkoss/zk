@@ -55,7 +55,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 
 		public ListModelList<Order> getOrders() {
 			if (orders == null) {
-				//init the list
 				orders = new ListModelList<Order>(OrderService.getInstance().list());
 			}
 			return orders;
@@ -63,7 +62,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 	}
 	
 	public void doAfterCompose(Window window) throws Exception {
-		//initialize binder, use DefaultBinder
 		Binder binder = new DefaultBinder(); 
 		  
 		
@@ -86,7 +84,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 		public Component[] create(Component parent, Component insertBefore,
 				VariableResolver resolver, Composer composer){
 			
-			//create template components & add binding expressions
 			Listitem listitem = new Listitem();
 			Listcell idCell = new Listcell();
 			listitem.appendChild(idCell);
@@ -104,7 +101,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 			listitem.appendChild(shippingDateCell);
 			binder.addPropertyLoadBindings(shippingDateCell, "label", "item.shippingDate", null, null, null, SYS_DATE_CONVERTER, formatedDateArg);
 
-			//append to the parent
 			if (insertBefore ==null){
 				parent.appendChild(listitem);
 			}else{
@@ -118,7 +114,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 		}
 		public Map<String, Object> getParameters(){
 			Map<String,Object> parameters = new HashMap<String, Object>();
-			//set binding variable
 			parameters.put("var","item");
 			
 			return parameters;
@@ -168,7 +163,6 @@ public class B01196BinderUiLcConfusion implements Composer<Window> {
 			this.price = price;
 			this.quantity = quantity;
 			this.creationDate = creationDate;
-			// default shipping date is 3 day after.
 			Calendar cal = Calendar.getInstance();
 			cal.add(Calendar.DATE, 3);
 			shippingDate = cal.getTime();

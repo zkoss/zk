@@ -24,7 +24,6 @@ public class B102_ZK_5664Composer extends SelectorComposer<Component> {
 	@Override
 	public void doAfterCompose(Component comp) throws Exception {
 		super.doAfterCompose(comp);
-		//initialize a byte array of 1x1 png image
 		byte[] png = createPng();
 
 		badNameImg.setContent(new AImage("myimage-\uD83C\uDF89.png", png));
@@ -45,18 +44,14 @@ public class B102_ZK_5664Composer extends SelectorComposer<Component> {
 	public static byte[] createPng() {
 		byte[] imageBytes = null;
 		try {
-			// Create a 1x1 pixel image
 			BufferedImage bufferedImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 
-			// Set the color of the single pixel (e.g., white)
-			int color = 0xFFFFFF; // RGB color (white)
+			int color = 0xFFFFFF;
 			bufferedImage.setRGB(0, 0, color);
 
-			// Write the image to a ByteArrayOutputStream
 			ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 			ImageIO.write(bufferedImage, "png", byteArrayOutputStream);
 
-			// Convert the ByteArrayOutputStream to a byte array
 			imageBytes = byteArrayOutputStream.toByteArray();
 
 

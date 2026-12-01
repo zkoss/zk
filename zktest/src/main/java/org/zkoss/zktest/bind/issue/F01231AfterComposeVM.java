@@ -47,12 +47,9 @@ public class F01231AfterComposeVM {
 			@BindingParam("name") String name,
 			@BindingParam("desc") String desc,
 			@ContextParam(ContextType.VIEW) Window self){
-		// test wired component
 		Selectors.wireComponents(self, this, false);
 		headerLb.setValue(label);
-		// test Binding Param
 		self.setTitle("AAAA");
-		//test binding param
 		this.name = name;
 		this.desc = desc;
 	}

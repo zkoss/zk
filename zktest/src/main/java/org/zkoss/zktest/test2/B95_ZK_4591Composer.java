@@ -23,12 +23,8 @@ public class B95_ZK_4591Composer extends GenericForwardComposer<Component> {
 	private Div thearea;
 
 	public void onClick$btn() throws InterruptedException {
-		// Clear existing content
-		//
 		thearea.getChildren().clear();
 
-		// New content
-		//
 		StringBuilder zuldata = new StringBuilder();
 		zuldata.append("<borderlayout vflex=\"1\">");
 		zuldata.append("<center>");
@@ -51,8 +47,6 @@ public class B95_ZK_4591Composer extends GenericForwardComposer<Component> {
 		zuldata.append("</center>");
 		zuldata.append("</borderlayout>");
 
-		// Load new content
-		//
 		Executions.createComponentsDirectly(zuldata.toString(), null, thearea, null);
 	}
 }

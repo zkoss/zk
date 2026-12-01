@@ -102,9 +102,6 @@ public class C1{
 	}
 	
 	//--------- converter ------------
-	/*
-	 * reverse the boolean value
-	 */
 	public class NotConverter implements Converter{
 
 		public Object coerceToUi(Object val, Component component, BindContext ctx) {

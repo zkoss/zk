@@ -64,7 +64,7 @@ public class B80_ZK_1987VM {
         private static final int PER_ANCESTOR_INDENT_IN_PX = 10;
 
         public void render(final Comboitem comboitem, final Element element, final int index) throws Exception {
-            comboitem.setLeft((element.getId() * PER_ANCESTOR_INDENT_IN_PX) + "px"); // indentation
+            comboitem.setLeft((element.getId() * PER_ANCESTOR_INDENT_IN_PX) + "px");
             comboitem.setLabel(element.getLabel());
             comboitem.setTooltiptext(element.getLabel());
         }

@@ -124,8 +124,8 @@ public class B0004{
 		return new Validator(){
 			public void validate(ValidationContext ctx) {
 				if(!ctx.isValid()) return;
-				Object val1 = ctx.getProperties().get("value1")[0].getValue();//ctx.getPropertyValue("value1");
-				Object val2 = ctx.getProperties().get("value2")[0].getValue();//ctx.getPropertyValue("value2");//null;
+				Object val1 = ctx.getProperties().get("value1")[0].getValue();
+				Object val2 = ctx.getProperties().get("value2")[0].getValue();
 				if(val2==null){ //val2 is deached
 					ctx.setInvalid();
 					setLastMessage2("value 2 is null");

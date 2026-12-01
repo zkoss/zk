@@ -22,9 +22,9 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0; i <= 3; i++) {
 			var outerl = itemLabel[i];
 			var rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			// verify inner index
 			var innergrid = rowkid.nextSibling();
 			assertTrue(innergrid.exists());
@@ -41,14 +41,13 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 				assertEquals(innerl, rowkid.get("value"));
 			}
 			rowkid = outerrow.lastChild().previousSibling();
-			var btn = jq(rowkid).find("@button").toWidget(); // index button
+			var btn = jq(rowkid).find("@button").toWidget();
 			var msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
 			assertEquals("item index " + i, msg.get("value"));
-			// verify template
 			rowkid = outerrow.lastChild();
-			var label = jq(rowkid).find("@label").toWidget(); // index button
+			var label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -75,9 +74,9 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			// verify inner index
 			Widget innergrid = rowkid.nextSibling();
 			assertTrue(innergrid.exists());
@@ -94,14 +93,13 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 				assertEquals(innerl, rowkid.get("value"));
 			}
 			rowkid = outerrow.lastChild().previousSibling();
-			Widget btn = jq(rowkid).find("@button").toWidget(); // index button
+			Widget btn = jq(rowkid).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
 			assertEquals("item index " + i, msg.get("value"));
-			// verify template
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -122,11 +120,11 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -147,11 +145,11 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
+			assertEquals(outerl, rowkid.get("value"));
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -173,12 +171,11 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
-			// verify template
+			assertEquals(outerl, rowkid.get("value"));
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -197,12 +194,11 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
-			// verify template
+			assertEquals(outerl, rowkid.get("value"));
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {
@@ -221,12 +217,11 @@ public class Collection_template_gridTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget rowkid = outerrow.firstChild();
-			assertEquals("" + i, rowkid.get("value")); // verify the index on label
+			assertEquals("" + i, rowkid.get("value"));
 			rowkid = rowkid.nextSibling();
-			assertEquals(outerl, rowkid.get("value")); // verify the label on label
-			// verify template
+			assertEquals(outerl, rowkid.get("value"));
 			rowkid = outerrow.lastChild();
-			Widget label = jq(rowkid).find("@label").toWidget(); // index button
+			Widget label = jq(rowkid).find("@label").toWidget();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", label.get("value"));
 			} else {

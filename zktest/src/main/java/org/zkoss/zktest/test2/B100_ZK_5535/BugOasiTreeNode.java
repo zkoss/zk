@@ -9,7 +9,6 @@ import org.zkoss.zul.TreeNode;
 public class BugOasiTreeNode<T> extends DefaultTreeNode<T> {
 	private static final long serialVersionUID = -8085873079938209759L;
 	
-	// Node Control the default open
 	private boolean open = false;
 	private boolean leafNode=true;
 	private TreeModel<TreeNode<T>> treeNodes=null;

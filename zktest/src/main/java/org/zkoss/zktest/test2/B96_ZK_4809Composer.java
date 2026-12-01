@@ -54,7 +54,6 @@ public class B96_ZK_4809Composer extends SelectorComposer<Component> {
 			try {
 				Executions.activate(desktop);
 				logThread("activated");
-				// set an attribute to the current Request object
 				Executions.getCurrent().setAttribute("test", "1234");
 			} catch (Exception e) {
 				e.printStackTrace();

@@ -34,7 +34,6 @@ public class B65_ZK_2172_Composer extends SelectorComposer<Window> {
 	@Wire
 	private Textbox content;
 	
-	// images marks
 	private String[] images = { "aim", "amazon", "android", "apple", "bebo",
 			"bing", "blogger", "delicious", "digg", "facebook", "flickr",
 			"friendfeed", "google", "linkedin", "netvibes", "newsvine",
@@ -45,7 +44,6 @@ public class B65_ZK_2172_Composer extends SelectorComposer<Window> {
 	public void doAfterCompose(Window comp) throws Exception {
 		super.doAfterCompose(comp);
 
-		// specify a trillion faker model
 		myComp.setModel(new FakerMatrixModel(4 * 5, 4 * 5));
 		myComp.setColWidth("130px");
 		myComp.setMatrixRenderer(new MatrixRenderer<List<String>>() {
@@ -98,7 +96,7 @@ public class B65_ZK_2172_Composer extends SelectorComposer<Window> {
 		FakerMatrixModel fmm = (FakerMatrixModel) myComp.getModel();
 		fmm.update(axis, content.getValue());
 		tip.setVisible(false);
-		myComp.focus(); // pass focus to the big listbox
+		myComp.focus();
 	}
 
 	@Listen("onSelect=#myComp")
@@ -107,7 +105,6 @@ public class B65_ZK_2172_Composer extends SelectorComposer<Window> {
 				+ Arrays.asList(((Integer[]) evt.getData())));
 	}
 	
-	// Matrix comparator provider 
 	private class MyMatrixComparatorProvider<T> implements
 			MatrixComparatorProvider<List<String>> {
 		private int _x = -1;
@@ -127,7 +124,6 @@ public class B65_ZK_2172_Composer extends SelectorComposer<Window> {
 
 		}
 
-		// a real String comparator
 		private class MyComparator implements Comparator<List<String>> {
 			private MyMatrixComparatorProvider _mmc;
 

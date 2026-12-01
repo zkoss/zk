@@ -22,9 +22,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 		for (int i = 0, length = itemLabel.length; i < length; i++) {
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
+			assertEquals(outerl, cell.get("label"));
 			Widget innerbox = jq(outeritem).find("@listbox").toWidget();
 			assertTrue(innerbox.exists());
 			JQuery inneritems = jq(innerbox).find("@listitem");
@@ -40,12 +40,11 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals(innerl, cell.get("label"));
 			}
 			cell = outeritem.lastChild().previousSibling();
-			Widget btn = jq(cell).find("@button").toWidget(); // index button
+			Widget btn = jq(cell).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
 			assertEquals("item index " + i, msg.get("value"));
-			// verify template
 			cell = outeritem.lastChild();
 			if (i == 0 || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -75,9 +74,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
+			assertEquals(outerl, cell.get("label"));
 			Widget innerbox = jq(outeritem).find("@listbox").toWidget();
 			assertTrue(innerbox.exists());
 			JQuery inneritems = jq(innerbox).find("@listitem");
@@ -93,12 +92,11 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 				assertEquals(innerl, cell.get("label"));
 			}
 			cell = outeritem.lastChild().previousSibling();
-			Widget btn = jq(cell).find("@button").toWidget(); // index button
+			Widget btn = jq(cell).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
 			assertEquals("item index " + i, msg.get("value"));
-			// verify template
 			cell = outeritem.lastChild();
 			if (i == 0 || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -120,10 +118,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
-			// verify template
+			assertEquals(outerl, cell.get("label"));
 			cell = outeritem.lastChild();
 			if (i == 0 || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -145,10 +142,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
-			// verify template
+			assertEquals(outerl, cell.get("label"));
 			cell = outeritem.lastChild();
 			if (i == 0 || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -170,10 +166,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
-			// verify template
+			assertEquals(outerl, cell.get("label"));
 			cell = outeritem.lastChild();
 			if (i == 0 || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -193,10 +188,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
-			// verify template
+			assertEquals(outerl, cell.get("label"));
 			cell = outeritem.lastChild();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", cell.get("label"));
@@ -216,10 +210,9 @@ public class Collection_template_listboxTest extends WebDriverTestCase {
 			outeritem = outeritem.nextSibling();
 			String outerl = itemLabel[i];
 			Widget cell = outeritem.firstChild();
-			assertEquals("" + i, cell.get("label")); // verify the index
+			assertEquals("" + i, cell.get("label"));
 			cell = cell.nextSibling();
-			assertEquals(outerl, cell.get("label")); // verify the label
-			// verify template
+			assertEquals(outerl, cell.get("label"));
 			cell = outeritem.lastChild();
 			if (outerl.equals("A") || i == 2) {
 				assertEquals("Model1", cell.get("label"));

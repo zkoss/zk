@@ -26,9 +26,7 @@ public class B70_ZK_2217_ViewModel {
 
 	@AfterCompose
 	public void init(@ContextParam(ContextType.VIEW) Component view) {
-		// enlaza los componentes
 		Selectors.wireComponents(view, this, false);
-		// enlaza eventos
 		Selectors.wireEventListeners(view, this);
 		Selectors.wireVariables(view, this, null);
 		for (int i = 0; i < 4; i++) {

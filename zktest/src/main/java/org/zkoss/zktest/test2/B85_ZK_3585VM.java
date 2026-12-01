@@ -84,7 +84,6 @@ public class B85_ZK_3585VM {
 	public void init() {
 		person = new B85_ZK_3585Person("John", "Doe");
 		person.setCity(getRandomCity());
-		// Nested property
 		person.setChild(new B85_ZK_3585Person("Johnny", "Walker"));
 	}
 }

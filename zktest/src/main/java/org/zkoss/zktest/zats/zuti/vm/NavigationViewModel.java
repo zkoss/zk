@@ -56,7 +56,6 @@ public class NavigationViewModel {
 	@NotifyChange({"multiple", "selectedItems"})
 	public void changeMultiple() {
 		multiple = !multiple;
-		// reset
 		for (Item i : data) {
 			i.setActive(false);
 		}

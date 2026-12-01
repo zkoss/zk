@@ -34,7 +34,6 @@ public class LivePersonListModel extends AbstractListModel<Person> {
 
 		Person targetPerson = cache.get(index);
 		if (targetPerson == null) {
-			//if cache doesn't contain target object, query a page size of data starting from the index
 			List<Person> pageResult = personDao.findAll(index, pageSize);
 			int indexKey = index;
 			for (Person o : pageResult ){
@@ -45,7 +44,6 @@ public class LivePersonListModel extends AbstractListModel<Person> {
 			return targetPerson;
 		}
 
-		//get the target after query from database
 		targetPerson = cache.get(index);
 		if (targetPerson == null) {
 			//if we still cannot find the target object from database, there is inconsistency between memory and the database
@@ -70,6 +68,4 @@ public class LivePersonListModel extends AbstractListModel<Person> {
 	public int getSize() {
 		return personDao.findAllSize();
 	}
-
-	// rest of the class body
 }

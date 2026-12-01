@@ -45,7 +45,6 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		desktop = connect();
 		queryComponents();
 
-		/* initial test */
 		assertEquals(list_load.getChildren().size(), 5 + 2);
 		assertEquals(array_1d.getChildren().size(), 3 + 2);
 		assertEquals(array_2d.getChildren().size(), 3 + 2);
@@ -56,54 +55,43 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		checkArray(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
 		
-		/* event - serialization */
 		btn_serialization.click();
 		queryComponents();
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
 		
-		/* event - change model */
 		btn_change_model.click();
-		/* event - add */
 		btn_add.click();
 		checkList(desktop);
 		checkMap(desktop);
 		checkSet(desktop);
-		/* event - update */
 		btn_update.click();
 		checkList(desktop);
 		checkArray(desktop);
 		checkMap(desktop);
-		/* event - remove */
 		btn_remove.click();
 		checkList(desktop);
 		checkMap(desktop);
@@ -115,7 +103,6 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		List<ComponentAgent> lb = desktop.query("#w #list #ll").queryAll("listitem");
 		ComponentAgent list = desktop.query("#w #list #fl");
 		
-		//size
 		assertEquals(lb.size(), list.getChildren().size() - 2);
 		
 		for (int i = 0; i < lb.size(); i++) {
@@ -134,7 +121,6 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		ComponentAgent array_1d = desktop.query("#w #array #fa1d");
 		ComponentAgent array_2d = desktop.query("#w #array #fa2d");
 		
-		//size
 		assertEquals(lb_1d.size(), array_1d.getChildren().size() - 2);
 		assertEquals(lb_2d.size(), array_2d.getChildren().size() - 2);
 		
@@ -159,7 +145,6 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		ComponentAgent map = desktop.query("#w #map_set #fm");
 		
 		
-		//size
 		assertEquals(lb_map.size(), map.getChildren().size() - 2);
 		
 		for (int i = 0; i < lb_map.size(); i++) {
@@ -176,7 +161,6 @@ public class ListmodelELTest extends ZutiBasicTestCase {
 		List<ComponentAgent> lb_set = desktop.query("#w #map_set #ls").queryAll("listitem");
 		ComponentAgent set = desktop.query("#w #map_set #fs");
 		
-		//size
 		assertEquals(lb_set.size(), set.getChildren().size() - 2);
 		
 		for (int i = 0; i < lb_set.size(); i++) {

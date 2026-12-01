@@ -96,7 +96,6 @@ public class F02545ChildrenBindingMapTestVM implements Serializable{
 		oos.close();
 		oaos.close();
 		replaceComponent(win, newwin);
-		//for load component back.
 		((ComponentCtrl)newwin).sessionDidActivate(newwin.getPage());//simulate
 		msg.setValue("done deserialize: "+_bytes.length);	
 	}

@@ -55,12 +55,6 @@ public class B70_ZK_2818_1 extends SelectorComposer<Window>implements EventListe
 		}
 	}
 
-	/**
-	 * Report a result called by creating an event by worker-thread.
-	 *
-	 * @throws InterruptedException
-	 * @throws DesktopUnavailableException
-	 */
 	private void reportResult() throws DesktopUnavailableException, InterruptedException {
 		Executions.schedule(desktop, this, new Event("ready2"));
 	}

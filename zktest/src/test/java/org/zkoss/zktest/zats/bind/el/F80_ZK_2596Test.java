@@ -51,7 +51,6 @@ public class F80_ZK_2596Test extends ZATSTestCase {
 			assertEquals("staticMethod", lb15.as(Label.class).getValue());
 			assertEquals("staticField", lb16.as(Label.class).getValue());
 		} catch (Exception e) {
-			// can't go here
 			assertTrue(false);
 		}
 	}

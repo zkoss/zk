@@ -26,15 +26,12 @@ public class Radiogroup_selectedTest extends ZATSTestCase {
 	@Test
 	public void test() {
 		final DesktopAgent desktop = connect();
-		// All selected B
 		Assertions.assertTrue(desktop.query("window #itemb").as(Listitem.class).isSelected());
 		Assertions.assertTrue(desktop.query("window #radiob").as(Radio.class).isSelected());
 
-		// Select Item A
 		desktop.query("window #itema").select();
 		Assertions.assertTrue(desktop.query("window #radioa").as(Radio.class).isSelected());
 
-		// Select Item C
 		desktop.query("window #radioc").check(true);
 		Assertions.assertTrue(desktop.query("window #itemc").as(Listitem.class).isSelected());
 	}

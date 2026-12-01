@@ -401,12 +401,12 @@ public class MainLayout extends Borderlayout {
 			else if (name.endsWith(".zhtml"))
 				name = name.substring(0, name.length() - 6);
 			else if (!n.equalsIgnoreCase(str))
-				return false; // unsupported file type
+				return false;
 			
 			if (n.equalsIgnoreCase(str))
 				return true;
 			else if(!name.matches("[a-zA-z0-9]*-[^_]*"))
-				return false; // unsupported file pattern
+				return false;
 			
 			if (reg) {
 				Matcher matcher = pattern.matcher(n);

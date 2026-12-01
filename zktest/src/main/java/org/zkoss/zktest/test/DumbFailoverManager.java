@@ -89,7 +89,6 @@ public class DumbFailoverManager implements FailoverManager {
 	public void recover(Session sess, Execution exec, Desktop desktop) {
 		System.out.println("Recover "+_killed.getId());
 
-		//recover desktop
 		final DesktopCtrl desktopCtrl = (DesktopCtrl)desktop;
 		desktopCtrl.setId(_killed.getId()); //required
 		desktop.setCurrentDirectory(_killed.getCurrentDirectory()); //optional
@@ -100,13 +99,11 @@ public class DumbFailoverManager implements FailoverManager {
 		syncNextUuid(_killed, desktop);
 		((ExecutionCtrl) Executions.getCurrent()).setDesktop(desktop);
 
-		//recover pages
 		for (Iterator it = _killedPages.iterator(); it.hasNext();)
 			recover((Page)it.next());
 		_killed = null;
 	}
 	private void recover(final Page killed) {
-		//recover page
 		final Page page = new PageImpl(
 			killed.getLanguageDefinition(), //required; never null
 			killed.getComponentDefinitionMap(), //If unknown, just pass null

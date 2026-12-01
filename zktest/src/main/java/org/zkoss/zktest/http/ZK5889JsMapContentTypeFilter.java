@@ -35,7 +35,7 @@ public class ZK5889JsMapContentTypeFilter implements Filter {
 		HttpServletResponse httpResponse = (HttpServletResponse) response;
 		// Set the correct Content-Type for .js.map files
 		System.out.printf("%s , response content type: %s\n", httpRequest.getRequestURI(), httpResponse.getContentType());
-		chain.doFilter(request, response); // Continue the filter chain
+		chain.doFilter(request, response);
 	}
 
 	@Override

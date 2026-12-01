@@ -97,7 +97,6 @@ public class F85_ZK_3816VM implements Serializable {
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newwin, ref);
-		//for load component back.
 		((ComponentCtrl) newwin).sessionDidActivate(newwin.getPage());//simulate
 
 		((Label) newwin.getFellow("msg")).setValue("done deserialize: " + _bytes.length);

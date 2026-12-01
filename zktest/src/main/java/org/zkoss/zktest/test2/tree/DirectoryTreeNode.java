@@ -24,7 +24,6 @@ import org.zkoss.zul.DefaultTreeNode;
  */
 public class DirectoryTreeNode extends DefaultTreeNode {
 	
-	// Node Control the default open
 	private boolean open = false;
 	
 	public DirectoryTreeNode(Object data, DefaultTreeNode[] children,

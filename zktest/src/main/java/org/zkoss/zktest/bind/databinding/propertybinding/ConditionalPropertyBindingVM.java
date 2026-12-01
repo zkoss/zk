@@ -22,9 +22,7 @@ import org.zkoss.zul.ListModelList;
  * @author jameschu
  */
 public class ConditionalPropertyBindingVM {
-	//the order list
 	ListModelList<Order> orders;
-	//the selected order
 	Order selected;
 	Order tmpOrder;
 
@@ -50,13 +48,12 @@ public class ConditionalPropertyBindingVM {
 		this.selected = selected;
 	}
 
-	//action command
 	@NotifyChange({"selected", "orders"})
 	@Command
 	public void newOrder() {
 		Order order = new Order();
 		getOrders().add(order);
-		selected = order;//select the new one
+		selected = order;
 	}
 
 	@NotifyChange("selected")
@@ -69,9 +66,9 @@ public class ConditionalPropertyBindingVM {
 	@NotifyChange({"selected", "orders"})
 	@Command
 	public void deleteOrder() {
-		getService().delete(selected);//delete selected
+		getService().delete(selected);
 		getOrders().remove(selected);
-		selected = null; //clean the selected
+		selected = null;
 	}
 
 	@NotifyChange("selected")

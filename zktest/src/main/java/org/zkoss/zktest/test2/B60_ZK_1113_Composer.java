@@ -17,9 +17,6 @@ public class B60_ZK_1113_Composer extends GenericForwardComposer {
 
 	List<String> lst = Arrays.asList(new String[] { "first", "second", "third" });
 
-	/*
-	 * Binding definition
-	 */
 	public ListModelList<String> getModel() {
 		return new ListModelList<String>(lst);
 	}

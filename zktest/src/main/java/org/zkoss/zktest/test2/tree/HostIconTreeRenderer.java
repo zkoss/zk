@@ -33,7 +33,7 @@ public class HostIconTreeRenderer implements TreeitemRenderer {
 
 	public void render(Treeitem treeitem, Object data, int index) throws Exception {
 		Treerow row;
-		if(treeitem.getTreerow()==null){// tree row not create yet.
+		if(treeitem.getTreerow()==null){
 			row = new Treerow();
 			row.setParent(treeitem);
 		}else{

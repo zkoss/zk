@@ -35,7 +35,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 				assertEquals(itemLabel[i] + " " + j + "-" + j + "-" + i, comboitem.get("label"));
 				assertEquals(itemLabel[i] + " " + j, comboitem.get("description"));
 			}
-			Widget btn = jq(outerrow).find("@button").toWidget();// index button
+			Widget btn = jq(outerrow).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
@@ -62,7 +62,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 				assertEquals(itemLabel[i] + " " + j + "-" + j + "-" + i, comboitem.get("label"));
 				assertEquals(itemLabel[i] + " " + j, comboitem.get("description"));
 			}
-			Widget btn = jq(outerrow).find("@button").toWidget();// index button
+			Widget btn = jq(outerrow).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();
@@ -89,7 +89,7 @@ public class ComboboxmodelTest extends WebDriverTestCase {
 				assertEquals(itemLabel[i] + " " + j + "-" + j + "-" + i, comboitem.get("label"));
 				assertEquals(itemLabel[i] + " " + j, comboitem.get("description"));
 			}
-			Widget btn = jq(outerrow).find("@button").toWidget();// index button
+			Widget btn = jq(outerrow).find("@button").toWidget();
 			Widget msg = jq("$msg").toWidget();
 			click(btn);
 			waitResponse();

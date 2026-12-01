@@ -71,9 +71,7 @@ public class B65_ZK_1840_ViewModel {
 	}
 
 	private LongOperation sequenceOperationChain() {
-		//1. Operation
 		BusyLongOperation firstOperation = busyOperation("loadQueue", "loading from DB", "sequenceStatus", 2000);
-		//2. Operation
 		BusyLongOperation secondOperation = busyOperation("processQueue", "processing in backend", "sequenceStatus", 2000);
 		
 		firstOperation.setNextOperation(secondOperation);

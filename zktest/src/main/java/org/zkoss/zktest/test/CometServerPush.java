@@ -118,13 +118,10 @@ public class CometServerPush {
 			else if (size == 40)
 				size = 12;
 
-			// an array of type Ellipse2D.Float
 			ellipses = new Ellipse2D.Float[size];
 
-			// a double array initialized to the length of the ellipses array
 			esize = new double[ellipses.length];
 
-			// a float array initialized to the length of the ellipses array
 			estroke = new float[ellipses.length];
 		}
 
@@ -145,10 +142,8 @@ public class CometServerPush {
 			}
 
 			init(size);
-			// fills the ellipses array with Ellipse2D.Float objects
 			for (int i = 0; i < ellipses.length; i++) {
 				ellipses[i] = new Ellipse2D.Float();
-				// gets location for each ellipse with the given random size
 				getRandomXY(i, size * Math.random(), _width, _height);
 			}
 
@@ -161,7 +156,6 @@ public class CometServerPush {
 			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
 					RenderingHints.VALUE_ANTIALIAS_ON);
 
-			// sets the color and stroke size and draws each ellipse
 			for (int i = 0; i < ellipses.length; i++) {
 				g2.setColor(colors[i % colors.length]);
 				g2.setStroke(new BasicStroke(estroke[i]));

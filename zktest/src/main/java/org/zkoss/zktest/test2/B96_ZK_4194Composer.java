@@ -67,7 +67,6 @@ public class B96_ZK_4194Composer implements Composer<Component> {
 	private Button scheduleButton(EventQueue<Event> eq) {
 		final Button scheduleButton = new Button("schedule event");
 		scheduleButton.addEventListener(Events.ON_CLICK, e -> {
-			//background thread triggering the event
 			new Thread(() -> {
 				try {
 					Thread.sleep(500);

@@ -119,7 +119,6 @@ public class F80_ZK_2831 implements Serializable {
 		oos.close();
 		oaos.close();
 		parent.insertBefore(newwin, ref);
-		//for load component back.
 		((ComponentCtrl)newwin).sessionDidActivate(newwin.getPage());//simulate
 
 		((Label)newwin.getFellow("msg")).setValue("done deserialize: "+_bytes.length);

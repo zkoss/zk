@@ -42,24 +42,20 @@ public class F80_Parser_StoreSubAnnotCntTest extends ZATSTestCase {
 		int testb3_scnt = testb3.as(Button.class).getSubBindingAnnotationCount();
 		int c_scnt = c.as(Window.class).getSubBindingAnnotationCount();
 		
-		//labels
 		assertEquals(l1_scnt, 1);
 		assertEquals(l2_scnt, 1);
 		assertEquals(l3_scnt, 1);
 
-		//button
 		assertEquals(testb1_scnt, 1);
 		assertEquals(dabtn_scnt, 1);
 		assertEquals(testb2_scnt, 1);
 		assertEquals(testb3_scnt, 1);
 		
-		//windows
 		assertEquals(w2_scnt, l2_scnt + testb1_scnt+ 1);
 		assertEquals(w1_scnt, l1_scnt + w2_scnt + dabtn_scnt + 1);
 		assertEquals(w3_scnt, l3_scnt + testb2_scnt + testb3_scnt + 1);
 		assertEquals(rt_scnt, w1_scnt + w3_scnt + c_scnt);
 		
-		//children binding
 		assertEquals(c_scnt, 5);
 		
 		//Event - detach then attach (Composer)
@@ -72,7 +68,6 @@ public class F80_Parser_StoreSubAnnotCntTest extends ZATSTestCase {
 		assertEquals(l1_scnt, 1);
 		assertEquals(l2_scnt, 1);
 		assertEquals(testb1_scnt, 1);
-		//windows
 		assertEquals(w2_scnt, l2_scnt + testb1_scnt+ 1);
 		assertEquals(w1_scnt, l1_scnt + dabtn_scnt + w2_scnt + 1);
 		assertEquals(rt_scnt, w1_scnt + w3_scnt + c_scnt);

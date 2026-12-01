@@ -65,9 +65,7 @@ public class B00807GroupModelListbox {
 			return new Object[] { groupdata[0], index, col };
 		}
 
-		// Create GroupFoot Data
 		protected Object createGroupFoot(Object[] groupdata, int index, int col) {
-			// Return the sum number of each group
 			return groupdata.length;
 		}
 	}

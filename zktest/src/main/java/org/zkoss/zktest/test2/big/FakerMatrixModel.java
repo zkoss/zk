@@ -33,7 +33,6 @@ import org.zkoss.zul.ext.Sortable;
 public class FakerMatrixModel<Head extends List, Row extends List, Cell, Header> extends
 		AbstractListModel<Row> implements MatrixModel<Row, Head, Cell, Header>, Sortable {
 	
-	// a rendering function
 	private interface Fun<T> {
 		public T apply(int index);
 	}
@@ -66,7 +65,6 @@ public class FakerMatrixModel<Head extends List, Row extends List, Cell, Header>
 
 		
 		public T get(int index) {
-			// if changed, returns the changed value
 			Object val = _updateCache.get(String.valueOf(index));
 			if (val != null)
 				return (T) val;
@@ -169,7 +167,7 @@ public class FakerMatrixModel<Head extends List, Row extends List, Cell, Header>
 
 	@SuppressWarnings("unchecked")
 	public Row getElementAt(int index) {
-		final int rowIndex = _sortDir ? index : getSize() - index - 1; // handle the sorting
+		final int rowIndex = _sortDir ? index : getSize() - index - 1;
 		final String key = String.valueOf(rowIndex);
 		List<String> value = _rowCache.get(key);
 		if (value == null) {

@@ -94,7 +94,6 @@ public class F00633 {
 			//object is btn10
 			sb.append(((Component)obj).getId());
 		}else if(obj instanceof Desktop){
-			//object is desktop
 			sb.append("desktop");
 		}
 		label.setValue(sb.toString());

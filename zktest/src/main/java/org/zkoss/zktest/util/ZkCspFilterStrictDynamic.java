@@ -60,7 +60,6 @@ public class ZkCspFilterStrictDynamic implements Filter {
 	private String hex;
 
 	public void init(FilterConfig filterConfig) throws ServletException {
-		// we can pass init parameters from web.xml here by the filterConfig object.
 		logger.log(Level.INFO, "Initialized CSP filter");
 		cspHeader = (filterConfig.getInitParameter("csp-header") == null || filterConfig.getInitParameter("csp-header").isEmpty()) ? DEFAULT_CSP : filterConfig.getInitParameter("csp-header");
 		_digest = DigestUtilsHelper.getDigest((filterConfig.getInitParameter("digest-algorithm") == null || filterConfig.getInitParameter("digest-algorithm").isEmpty()) ? "SHA-1" : filterConfig.getInitParameter("digest-algorithm"));

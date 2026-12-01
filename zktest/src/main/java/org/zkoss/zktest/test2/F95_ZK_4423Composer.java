@@ -40,7 +40,7 @@ public class F95_ZK_4423Composer extends SelectorComposer<Component> {
 			int droppedIndex = event.getDroppedIndex();
 			final Panel dragged = event.getDragged();
 
-			if (dragged.getParent() == to // //same parent
+			if (dragged.getParent() == to
 				&& droppedIndex >= to.getChildren().indexOf(dragged))
 				droppedIndex++;
 

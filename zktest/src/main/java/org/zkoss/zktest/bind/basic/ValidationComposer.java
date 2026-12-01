@@ -61,9 +61,9 @@ public class ValidationComposer extends BindComposer {
 			@NotifyChange({"lastMessage1","lastMessage2"})
 			public void validate(ValidationContext ctx) {
 				if(!ctx.isValid()) return;
-				Object val1 = ctx.getProperties().get("value1")[0].getValue();//ctx.getPropertyValue("value1");
-				Object val2 = ctx.getProperties().get("value2")[0].getValue();//ctx.getPropertyValue("value2");//null;
-				Object form = ctx.getProperties().get(".")[0].getValue();//ctx.getPropertyValue(".");
+				Object val1 = ctx.getProperties().get("value1")[0].getValue();
+				Object val2 = ctx.getProperties().get("value2")[0].getValue();
+				Object form = ctx.getProperties().get(".")[0].getValue();
 				
 				if(Integer.parseInt(val1.toString())>=Integer.parseInt(val2.toString())){
 					ctx.setInvalid();

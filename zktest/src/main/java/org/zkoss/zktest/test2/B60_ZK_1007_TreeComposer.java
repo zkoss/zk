@@ -95,11 +95,9 @@ public class B60_ZK_1007_TreeComposer  extends GenericForwardComposer<Div>  {
 				tr.getChildren().clear();
 			}
 			item.appendChild(tr);
-			// render file path cell
 			Treecell pathCell = new Treecell();
 			pathCell.setLabel(fi.getPath());
 			pathCell.setParent(tr);
-			// render file description cell
 			Treecell descriptionCell = new Treecell();
 			descriptionCell.setLabel(fi.getDescription());
 			descriptionCell.setParent(tr);
