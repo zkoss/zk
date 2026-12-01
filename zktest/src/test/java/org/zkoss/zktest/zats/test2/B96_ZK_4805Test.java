@@ -23,9 +23,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.json.JavaScriptValue;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_4805Test {
 	@Test
 	public void test() throws IOException, ClassNotFoundException {

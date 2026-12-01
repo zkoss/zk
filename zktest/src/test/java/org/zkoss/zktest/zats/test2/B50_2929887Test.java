@@ -15,9 +15,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2929887Test extends ZATSTestCase {
 	@Test
 	public void test() {

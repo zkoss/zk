@@ -27,9 +27,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B50_3052381Test extends DockerWebDriverTestCase {
 	@Override

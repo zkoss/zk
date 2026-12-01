@@ -25,10 +25,6 @@ import org.zkoss.zul.Grid;
 import org.zkoss.zul.Paging;
 import org.zkoss.zul.ext.Pageable;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_3208_gridTest extends ZATSTestCase {
 	@Test
 	public void test(){

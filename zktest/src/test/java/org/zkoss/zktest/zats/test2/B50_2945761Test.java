@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2945761Test extends WebDriverTestCase {
 	@Override
 	protected String getFileExtension() {

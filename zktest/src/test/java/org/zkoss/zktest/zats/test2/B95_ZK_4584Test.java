@@ -24,9 +24,6 @@ import org.zkoss.test.webdriver.ExternalZkXml;
 import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jameschu
- */
 // IceBlue-only: it expects IceBlue's tablet spinner, whose button overlays the input's right edge; Marble's tablet button sits beside the input inside the widget.
 @Tag("IceBlueOnly")
 @ForkJVMTestOnly

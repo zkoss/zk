@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author james
- */
 public class B80_ZK_3147Test extends WebDriverTestCase {
 	@Test
 	public void test() {

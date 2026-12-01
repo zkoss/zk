@@ -22,9 +22,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 public class B100_ZK_5722Test extends WebDriverTestCase {
 
 	@Test

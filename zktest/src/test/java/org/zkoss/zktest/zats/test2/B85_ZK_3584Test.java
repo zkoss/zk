@@ -22,9 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.web.servlet.http.Https;
 
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3584Test {
 	@Test
 	public void testContextNameSameAsServerName() throws Exception {

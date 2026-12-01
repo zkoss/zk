@@ -22,9 +22,6 @@ import org.zkoss.zats.mimic.ComponentAgent;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jameschu
- */
 public class F80_ZK_3157Test extends ZATSTestCase {
 
 	@Test

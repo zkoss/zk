@@ -27,9 +27,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.zk.ui.http.ZKWebSocket;
 
-/**
- * @author rudyhuang
- */
 public class B95_ZK_4655Test {
 	private final Session sessionMock = mock(Session.class);
 	private final EndpointConfig endpointConfigMock = mock(EndpointConfig.class);

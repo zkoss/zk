@@ -25,10 +25,6 @@ import org.zkoss.zul.Tree;
 import org.zkoss.zul.TreeModel;
 import org.zkoss.zul.ext.Pageable;
 
-/**
- *
- * @author Christopher
- */
 public class B80_ZK_3173_tree_norodTest extends ZATSTestCase {
 	
 	/**

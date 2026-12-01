@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class B80_ZK_2938Test extends WebDriverTestCase {
 	private static final int DRAG_THRESHOLD = 2;
 

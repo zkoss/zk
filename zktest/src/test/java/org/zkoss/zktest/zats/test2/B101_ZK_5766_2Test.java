@@ -18,9 +18,6 @@ import org.openqa.selenium.NoAlertPresentException;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 public class B101_ZK_5766_2Test extends WebDriverTestCase {
 	@Test
 	public void test() {

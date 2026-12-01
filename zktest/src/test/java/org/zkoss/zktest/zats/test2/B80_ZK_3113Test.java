@@ -24,10 +24,7 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Textbox;
-/**
- * 
- * @author Sefi
- */
+
 public class B80_ZK_3113Test extends ZATSTestCase {
     @Test
 	public void test() {

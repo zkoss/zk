@@ -25,9 +25,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_4791Test extends ZATSTestCase {
 	@Test
 	public void testDetachViewModelComponent() {

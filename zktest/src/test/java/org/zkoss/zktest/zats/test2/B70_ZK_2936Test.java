@@ -26,9 +26,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.io.RepeatableInputStream;
 
-/**
- * @author jumperchen
- */
 public class B70_ZK_2936Test {
 	@Test
 	public void test2() {

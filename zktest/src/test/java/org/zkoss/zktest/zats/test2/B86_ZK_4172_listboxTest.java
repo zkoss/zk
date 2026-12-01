@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4172_listboxTest extends WebDriverTestCase {
 	@Test
 	public void testMethod1() {

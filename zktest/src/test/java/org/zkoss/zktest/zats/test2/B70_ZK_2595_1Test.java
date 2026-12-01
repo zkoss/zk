@@ -18,9 +18,6 @@ import org.zkoss.zats.ZatsException;
 import org.zkoss.zk.ui.UiException;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B70_ZK_2595_1Test extends ZATSTestCase {
 	// Since ZK8 it's not allowed to use both width and hflex together
 	@Test

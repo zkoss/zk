@@ -18,9 +18,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class B96_ZK_4835Test extends WebDriverTestCase {
 	private static final int DRAG_THRESHOLD = 5;
 

@@ -24,9 +24,6 @@ import org.zkoss.zul.Grid;
 import org.zkoss.zul.Label;
 import org.zkoss.zul.Row;
 
-/**
- * @author Christopher
- */
 public class B80_ZK_2807Test extends ZATSTestCase {
 
 	@Test

@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.zats.ZatsException;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F95_ZK_4649_initTest extends ZATSTestCase {
 	@Test
 	public void testShouldErrorIfSrclangIsEmpty() {

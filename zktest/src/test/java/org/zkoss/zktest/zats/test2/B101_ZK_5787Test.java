@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 @Tag("WcagTestOnly")
 public class B101_ZK_5787Test extends WebDriverTestCase {
 	@Test

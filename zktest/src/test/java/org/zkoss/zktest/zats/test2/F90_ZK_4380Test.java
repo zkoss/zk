@@ -20,9 +20,6 @@ import org.openqa.selenium.Keys;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F90_ZK_4380Test extends WebDriverTestCase {
 	@Test
 	public void testSingleSelection() {

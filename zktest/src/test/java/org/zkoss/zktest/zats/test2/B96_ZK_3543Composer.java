@@ -17,9 +17,6 @@ import org.zkoss.zk.ui.select.annotation.Wire;
 import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zuti.zul.Apply;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_3543Composer extends SelectorComposer<Component> {
 	@Wire("::shadow")
 	private Apply statusBox;

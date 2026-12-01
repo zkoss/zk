@@ -20,9 +20,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 
-/**
- * @author peakerlee
- */
 public class F110_ZK_6167_zscriptTest extends ZATSTestCase {
 	@Test
 	public void test() throws Exception {

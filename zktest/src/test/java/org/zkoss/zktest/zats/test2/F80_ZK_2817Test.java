@@ -18,9 +18,6 @@ import org.openqa.selenium.interactions.Actions;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F80_ZK_2817Test extends WebDriverTestCase {
 	@Test
 	public void test() {

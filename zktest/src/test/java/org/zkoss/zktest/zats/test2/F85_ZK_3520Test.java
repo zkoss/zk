@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F85_ZK_3520Test extends WebDriverTestCase {
 	private JQuery pp = jq("@popup");
 	private JQuery yellow = jq(".z-div[style*=yellow]");

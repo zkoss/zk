@@ -17,9 +17,6 @@ import org.openqa.selenium.support.Color;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2997079Test extends WebDriverTestCase {
 	@Test
 	public void test() {

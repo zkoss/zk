@@ -20,9 +20,6 @@ import org.zkoss.zats.mimic.ComponentAgent;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F95_ZK_4523Test extends ZATSTestCase {
 	@Test
 	public void test() {

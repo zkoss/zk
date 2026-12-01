@@ -24,9 +24,6 @@ import org.zkoss.zats.mimic.operation.UploadAgent;
 import org.zkoss.zk.ui.impl.Attributes;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4220Test extends ZATSTestCase {
 	@Test
 	public void test() {

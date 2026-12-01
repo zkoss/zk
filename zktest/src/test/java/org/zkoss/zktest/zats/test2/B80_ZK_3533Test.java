@@ -20,10 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jameschu
- *
- */
 @NotThreadSafe
 public class B80_ZK_3533Test extends WebDriverTestCase {
 	

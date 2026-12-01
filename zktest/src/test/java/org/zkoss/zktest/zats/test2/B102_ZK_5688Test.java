@@ -27,9 +27,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class B102_ZK_5688Test extends WebDriverTestCase {
 
-/**
- * @author cherrylee
- */
     @Override
     protected ChromeOptions getWebDriverOptions() {
         return super.getWebDriverOptions()

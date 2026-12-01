@@ -22,9 +22,6 @@ import org.zkoss.util.Pair;
 import org.zkoss.zuti.zul.NavigationLevel;
 import org.zkoss.zuti.zul.NavigationModel;
 
-/**
- * @author rudyhuang
- */
 public class F86_ZK_4028_2Test {
 	private NavigationModel<String> model = new NavigationModel<>();
 

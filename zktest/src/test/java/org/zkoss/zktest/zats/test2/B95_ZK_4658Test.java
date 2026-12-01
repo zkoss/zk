@@ -18,9 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.zul.Decimalbox;
 
-/**
- * @author rudyhuang
- */
 public class B95_ZK_4658Test {
 	@Test
 	public void testEn() {

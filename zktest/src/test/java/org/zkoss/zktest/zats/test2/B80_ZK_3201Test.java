@@ -23,10 +23,6 @@ import org.zkoss.zats.ZatsException;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * 
- * @author Sefi
- */
 public class B80_ZK_3201Test extends ZATSTestCase{
     @Test
     public void test() {

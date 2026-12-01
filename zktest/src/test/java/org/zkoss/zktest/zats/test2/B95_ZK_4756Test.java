@@ -18,9 +18,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zkex.zul.Pdfviewer;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B95_ZK_4756Test extends ZATSTestCase {
 	@Test
 	public void test() {

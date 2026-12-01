@@ -18,9 +18,6 @@ import org.junit.jupiter.api.RepeatedTest;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author jumperchen
- */
 @Disabled("unreliableness")
 public class B100_ZK_5017Test extends WebDriverTestCase {
 	@RepeatedTest(3)

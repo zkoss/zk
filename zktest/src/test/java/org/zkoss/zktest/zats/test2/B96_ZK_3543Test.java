@@ -26,9 +26,6 @@ import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Div;
 import org.zkoss.zuti.zul.Apply;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_3543Test extends ZATSTestCase {
 	@Test
 	public void test() {

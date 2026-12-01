@@ -17,9 +17,6 @@ import org.openqa.selenium.Dimension;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2870652Test extends WebDriverTestCase {
 	@Test
 	public void test() {

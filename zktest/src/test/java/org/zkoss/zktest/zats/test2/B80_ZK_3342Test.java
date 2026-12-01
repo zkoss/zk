@@ -26,10 +26,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.util.Locales;
 import org.zkoss.util.TimeZones;
 
-/**
- * 
- * @author jameschu
- */
 public class B80_ZK_3342Test extends WebDriverTestCase{
     @Test
     public void test() {

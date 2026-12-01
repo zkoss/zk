@@ -36,9 +36,6 @@ import org.zkoss.zul.Longbox;
 import org.zkoss.zul.Textbox;
 import org.zkoss.zul.Timebox;
 
-/**
- * @author jumperchen
- */
 public class F80_ZK_2546Test {
 	@Test
 	public void testAbstractComponent() {

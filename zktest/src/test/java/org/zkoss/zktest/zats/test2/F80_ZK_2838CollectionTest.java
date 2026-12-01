@@ -25,10 +25,6 @@ import org.zkoss.zktest.zats.zuti.ZutiBasicTestCase;
 import org.zkoss.zktest.zats.zuti.verifier.HierarchyVerifier;
 import org.zkoss.zktest.zats.zuti.verifier.NullShadowRoot;
 
-/**
- * 
- * @author chunfu
- */
 public class F80_ZK_2838CollectionTest extends ZutiBasicTestCase {
 	@Test
 	public void testDropFalse() {

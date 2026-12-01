@@ -17,9 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.TouchWebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author rudyhuang
- */
 public class B96_ZK_4817Test extends TouchWebDriverTestCase {
 
 	@Test

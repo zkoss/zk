@@ -29,10 +29,6 @@ import org.zkoss.zul.Treecell;
 import org.zkoss.zul.Treeitem;
 import org.zkoss.zul.ext.Pageable;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_1696_treeTest extends ZATSTestCase {
 	@Test
 	public void noOpenTest(){

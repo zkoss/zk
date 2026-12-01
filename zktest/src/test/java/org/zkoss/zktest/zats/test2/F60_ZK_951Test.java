@@ -18,9 +18,6 @@ import org.openqa.selenium.support.ui.Select;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F60_ZK_951Test extends WebDriverTestCase {
 
 	@Test

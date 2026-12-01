@@ -22,9 +22,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 
 import org.zkoss.test.webdriver.DockerWebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_2934252Test extends DockerWebDriverTestCase {
 	@Override
 	protected ChromeOptions getWebDriverOptions() {

@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class Z60_Listbox_GroupsModelArrayTest extends WebDriverTestCase {
 	@Test
 	public void test() {

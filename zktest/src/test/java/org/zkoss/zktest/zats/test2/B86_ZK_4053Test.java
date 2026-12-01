@@ -24,9 +24,6 @@ import org.zkoss.zul.Bandbox;
 import org.zkoss.zul.Combobox;
 import org.zkoss.zul.Combobutton;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B86_ZK_4053Test extends ZATSTestCase {
 

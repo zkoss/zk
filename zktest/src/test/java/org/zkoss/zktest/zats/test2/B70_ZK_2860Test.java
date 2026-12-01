@@ -17,11 +17,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-
-
-/**
- * Created by wenning on 1/20/16.
- */
 public class B70_ZK_2860Test extends WebDriverTestCase {
 
     @Test

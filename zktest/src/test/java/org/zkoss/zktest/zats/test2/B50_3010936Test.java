@@ -19,9 +19,6 @@ import org.openqa.selenium.logging.LogType;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B50_3010936Test extends WebDriverTestCase {
 	@Override
 	protected String getFileExtension() {

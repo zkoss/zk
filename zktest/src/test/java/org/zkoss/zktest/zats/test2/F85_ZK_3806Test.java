@@ -19,9 +19,6 @@ import org.zkoss.bind.impl.ValidationMessagesImpl;
 import org.zkoss.bind.sys.ValidationMessages;
 import org.zkoss.zul.Label;
 
-/**
- * @author rudyhuang
- */
 public class F85_ZK_3806Test {
 	private ValidationMessages vmsgs;
 

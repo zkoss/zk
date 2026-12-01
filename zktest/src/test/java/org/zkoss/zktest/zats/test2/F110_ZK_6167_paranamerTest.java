@@ -32,9 +32,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.zkoss.bind.paranamer.AdaptiveParanamer;
 import org.zkoss.bind.paranamer.CachingParanamer;
 
-/**
- * @author peakerlee
- */
 public class F110_ZK_6167_paranamerTest {
 	@Test
 	public void test(@TempDir Path dir) throws Exception {

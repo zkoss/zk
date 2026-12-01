@@ -19,9 +19,6 @@ import org.zkoss.test.webdriver.ztl.Element;
 import org.zkoss.test.webdriver.ztl.JQuery;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author rudyhuang
- */
 public class F96_ZK_4894Test extends WebDriverTestCase {
 	@Test
 	public void testErrorbox() {

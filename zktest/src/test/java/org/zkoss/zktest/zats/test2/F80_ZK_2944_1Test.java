@@ -28,10 +28,6 @@ import org.zkoss.zul.Label;
 import org.zkoss.zul.Vlayout;
 import org.zkoss.zuti.zul.If;
 
-/**
- * 
- * @author Christopher
- */
 public class F80_ZK_2944_1Test extends ZATSTestCase {
 	
 	/*

@@ -24,9 +24,6 @@ import org.zkoss.bind.annotation.ImmutableFields;
 import org.zkoss.bind.proxy.ProxyHelper;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jumperchen
- */
 public class B80_ZK_2787Test extends ZATSTestCase {
 	@Test
 	public void testZK2787() {

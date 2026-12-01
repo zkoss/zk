@@ -30,9 +30,6 @@ import org.zkoss.zul.Label;
 import org.zkoss.zul.Tab;
 import org.zkoss.zul.Tabbox;
 
-/**
- * @author rudyhuang
- */
 public class F70_ZK_2002Test extends ZATSTestCase {
 	@Test
 	public void test() {

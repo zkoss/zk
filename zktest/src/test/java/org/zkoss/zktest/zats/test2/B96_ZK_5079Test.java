@@ -18,9 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_5079Test extends ZATSTestCase {
 	@Test
 	public void test() {

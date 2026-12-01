@@ -20,9 +20,6 @@ import org.zkoss.test.webdriver.ExternalZkXml;
 import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.TouchWebDriverTestCase;
 
-/**
- * @author jameschu
- */
 @ForkJVMTestOnly
 public class B96_ZK_5251Test extends TouchWebDriverTestCase {
 	@RegisterExtension

@@ -17,9 +17,6 @@ import org.openqa.selenium.Keys;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * @author rudyhuang
- */
 public class F95_ZK_4630Test extends WebDriverTestCase {
 	@Test
 	public void testFocusCannotMoveToBackground() {

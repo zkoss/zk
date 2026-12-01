@@ -21,9 +21,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 import org.zkoss.test.webdriver.ztl.Widget;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4300Test extends WebDriverTestCase {
 	@Test
 	public void test() {

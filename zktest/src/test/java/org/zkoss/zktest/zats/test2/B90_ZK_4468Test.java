@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import org.zkoss.zel.ImportHandler;
 
-/**
- * @author rudyhuang
- */
 public class B90_ZK_4468Test {
 	@Test
 	public void testReImportAfterFailedResolve() {

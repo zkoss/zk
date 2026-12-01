@@ -32,10 +32,6 @@ import org.zkoss.zul.Label;
 import org.zkoss.zuti.zul.Apply;
 import org.zkoss.zuti.zul.If;
 
-/**
- * 
- * @author Christopher
- */
 public class F80_ZK_2944Test extends ZATSTestCase {
 
 	@Test

@@ -25,10 +25,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Decimalbox;
 
-
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3698Test extends ZATSTestCase {
 	@Test
 	public void testDecimalBoxPropertyAccessString() {

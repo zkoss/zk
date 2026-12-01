@@ -21,9 +21,6 @@ import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
 @ForkJVMTestOnly
 public class F96_ZK_1209Test extends WebDriverTestCase {
 	@RegisterExtension

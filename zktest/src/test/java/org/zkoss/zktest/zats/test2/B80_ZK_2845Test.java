@@ -22,10 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.zuti.ZutiBasicTestCase;
 
-/**
- * 
- * @author Christopher
- */
 public class B80_ZK_2845Test extends ZutiBasicTestCase {
 	@Test
 	public void test() {

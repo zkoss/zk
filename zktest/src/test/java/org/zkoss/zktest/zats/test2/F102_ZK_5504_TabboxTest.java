@@ -22,9 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jumperchen
- */
 public class F102_ZK_5504_TabboxTest extends WebDriverTestCase {
 	@Test
 	public void testInsertBefore() {

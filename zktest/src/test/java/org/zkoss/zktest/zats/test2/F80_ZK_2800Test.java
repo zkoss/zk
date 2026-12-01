@@ -27,10 +27,6 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zktest.zats.ZATSTestCase;
 import org.zkoss.zul.Label;
 
-/**
- * @author jumperchen
- *
- */
 public class F80_ZK_2800Test extends ZATSTestCase {
 	
 	@Test

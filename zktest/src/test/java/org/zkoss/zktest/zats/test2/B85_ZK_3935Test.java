@@ -30,9 +30,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zk.ui.impl.DesktopImpl;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3935Test extends ZATSTestCase {
 	@Test
 	public void test() throws Exception {

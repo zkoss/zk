@@ -19,9 +19,6 @@ import org.zkoss.zats.mimic.ComponentAgent;
 import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.zats.zuti.ZutiBasicTestCase;
 
-/**
- * @author jumperchen
- */
 public class F80_ZK_2950Test extends ZutiBasicTestCase {
 
 	@Test

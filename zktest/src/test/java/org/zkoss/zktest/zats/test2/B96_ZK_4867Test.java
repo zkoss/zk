@@ -18,9 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_4867Test extends WebDriverTestCase {
 	@Test
 	public void test() {

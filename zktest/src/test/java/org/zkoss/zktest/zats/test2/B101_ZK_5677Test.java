@@ -22,9 +22,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zktest.test2.B101_ZK_5677_Composer;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jumperchen
- */
 public class B101_ZK_5677Test extends ZATSTestCase {
 	@Test
 	public void test() {

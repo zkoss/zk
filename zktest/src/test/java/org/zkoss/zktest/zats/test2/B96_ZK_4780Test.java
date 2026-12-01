@@ -22,9 +22,6 @@ import org.zkoss.test.webdriver.DockerWebDriverTestCase;
 import org.zkoss.test.webdriver.ExternalZkXml;
 import org.zkoss.test.webdriver.ForkJVMTestOnly;
 
-/**
- * @author rudyhuang
- */
 @ForkJVMTestOnly
 public class B96_ZK_4780Test extends DockerWebDriverTestCase {
 	@RegisterExtension

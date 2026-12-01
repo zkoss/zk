@@ -20,10 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.lang.PotentialDeadLockException;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * 
- * @author Sefi
- */
 public class B80_ZK_3251Test extends ZATSTestCase{
     @Test
     public void test() {

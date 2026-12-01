@@ -18,9 +18,6 @@ import org.openqa.selenium.By;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.Element;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4252Test extends WebDriverTestCase {
 	@Test
 	public void test() {

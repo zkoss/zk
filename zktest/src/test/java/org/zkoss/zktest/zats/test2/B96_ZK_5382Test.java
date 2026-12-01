@@ -23,9 +23,6 @@ import org.zkoss.zk.ui.HtmlShadowElement;
 import org.zkoss.zk.ui.ShadowElement;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author jameschu
- */
 public class B96_ZK_5382Test extends ZATSTestCase {
 	@Test
 	public void test() throws Exception {

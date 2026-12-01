@@ -23,9 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author jumperchen
- */
 public class B100_ZK_5468_CascaderTest extends WebDriverTestCase {
 
 	@Test

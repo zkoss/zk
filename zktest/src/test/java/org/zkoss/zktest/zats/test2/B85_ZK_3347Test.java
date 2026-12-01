@@ -24,9 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.io.Files;
 import org.zkoss.zk.ui.sys.DigestUtilsHelper;
 
-/**
- * @author rudyhuang
- */
 public class B85_ZK_3347Test {
 	@Test
 	public void testMd5HexInputStream() throws Exception {

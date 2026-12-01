@@ -18,9 +18,6 @@ import org.openqa.selenium.Keys;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * @author rudyhuang
- */
 public class F86_ZK_4185Test extends WebDriverTestCase {
 	private JQuery comboboxReal = jq("@combobox > input");
 

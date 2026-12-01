@@ -18,9 +18,6 @@ import org.zkoss.zats.mimic.DesktopAgent;
 import org.zkoss.zk.ui.Component;
 import org.zkoss.zktest.zats.ZATSTestCase;
 
-/**
- * @author rudyhuang
- */
 public class B86_ZK_4128Test extends ZATSTestCase {
 	@Test
 	public void test() {
