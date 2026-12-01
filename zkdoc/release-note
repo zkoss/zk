@@ -28,11 +28,18 @@ ZK 11.1.0
   ZK-5655: ZK Color Picker doesn't get updated on some iOS devices
   ZK-5641: a tooltip on the toolbar covers a dropdown menu
   ZK-6255: zk.fmt.Date.parseDate returns an obsolete LeapDay proxy for Feb 29, so the input throws a JS error (ROC) or is rejected (non-lenient Thai)
+  ZK-6181: Stateless — richlet action requests are not restricted to the application's own pages
 
 * Upgrade Notes
   + jfreechart is now an optional dependency of zkex, so Maven and Gradle builds no longer pull it
     in transitively; an application that uses <chart> must declare org.jfree:jfreechart:1.0.19
     itself, or the chart fails with NoClassDefFoundError.
+  + A POST to a stateless richlet runs only if it carries the ZK-SID header that the ZK client sends
+    and comes from the application's own origin; list any other origin, such as the public origin of
+    a reverse proxy, in the allowedOrigins init-param of DispatcherRichletFilter.
+  + With cloudMode=false, a stateless action for a desktop that the session no longer holds is
+    answered as a session timeout; it used to run on a re-created desktop, or reload the page if the
+    session had expired.
 
    --------
 ZK 11.0.0
