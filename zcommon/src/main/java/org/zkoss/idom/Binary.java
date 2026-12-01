@@ -48,11 +48,9 @@ implements org.w3c.dom.Text, Binable {
 	 public Binary() {
 	 }
 
-	//-- AbstractTextual extras --//
 	protected void checkText(String text) {
 	}
 
-	//-- Binable --//
 	public final Object getValue() {
 		return _value;
 	}
@@ -60,7 +58,6 @@ implements org.w3c.dom.Text, Binable {
 		_value = o;
 	}
 
-	//-- Item --//
 	/**
 	 * Gets the text representation of the value. Never null.
 	 */
@@ -75,7 +72,6 @@ implements org.w3c.dom.Text, Binable {
 		return "#binary";
 	}
 
-	//-- Node --//
 	public final String getNodeName() {
 		return "#text"; //fake as TEXT_NODE
 	}
@@ -83,7 +79,6 @@ implements org.w3c.dom.Text, Binable {
 		return TEXT_NODE; //fake as TEXT_NODE
 	}
 
-	//-- Object --//
 	/**
 	 * Gets the textual representation for debug.
 	 */

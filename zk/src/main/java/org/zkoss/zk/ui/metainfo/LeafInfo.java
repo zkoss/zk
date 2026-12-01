@@ -27,26 +27,26 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ abstract class LeafInfo implements NodeInfo, java.io.Serializable {
+abstract class LeafInfo implements NodeInfo, java.io.Serializable {
 	//Note: getEvaluatorRef() is the same as getPageDefintion().getEvaluatorRef()
 	//However, we store _evalr since PageDefinition is not serializable
 	//Also notice that _evalr will be initialized later when this node is added
-	/*package*/ EvaluatorRef _evalr;
+	EvaluatorRef _evalr;
 	//transient since it is maintained by BranchInfo.readObject()
 	private transient NodeInfo _parent;
 
-	/*package*/ LeafInfo() {
+	LeafInfo() {
 		//_evalr will be added later when this node is added as child (see BranchInfo)
 	}
 
-	/*package*/ LeafInfo(NodeInfo parent) {
+	LeafInfo(NodeInfo parent) {
 		if (parent != null)
 			parent.appendChild(this);
 	}
 
 	/** Used only by {@link ComponentInfo#duplicate} to make a virtual copy.
 	 */
-	/*package*/ LeafInfo(LeafInfo from) {
+	LeafInfo(LeafInfo from) {
 		_parent = from._parent; //direct copy since it is 'virtual'
 		_evalr = from._evalr;
 	}
@@ -73,7 +73,7 @@ import org.zkoss.zk.xel.EvaluatorRef;
 
 	/** Sets a parent directly without maintaining the parent/child relationship.
 	 */
-	/*package*/ void setParentDirectly(NodeInfo parent) {
+	void setParentDirectly(NodeInfo parent) {
 		_parent = parent;
 	}
 

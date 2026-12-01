@@ -53,7 +53,7 @@ import org.zkoss.xel.XelException;
  *
  * @author peakerlee
  */
-/*package*/ class ExportedExpressionEvaluator extends ExpressionEvaluatorImpl {
+class ExportedExpressionEvaluator extends ExpressionEvaluatorImpl {
 	/** Our own parsed copies, so the cache zcommons-el shares with every other caller is left untouched. */
 	private static final Map<String, Object> PARSED = new ConcurrentHashMap<String, Object>();
 

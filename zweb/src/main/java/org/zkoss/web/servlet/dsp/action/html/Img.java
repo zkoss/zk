@@ -204,7 +204,6 @@ public class Img extends AbstractAction {
 		_onclick = onclick;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective() || _src == null || _src.length() == 0)
 			return;
@@ -230,7 +229,6 @@ public class Img extends AbstractAction {
 		ac.getOut().write(sb.toString());
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "image";
 	}

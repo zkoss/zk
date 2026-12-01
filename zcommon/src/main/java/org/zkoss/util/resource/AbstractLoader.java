@@ -33,7 +33,6 @@ import org.zkoss.util.URLs;
 public abstract class AbstractLoader<K, V> implements Loader<K, V> {
 	private static final Logger log = LoggerFactory.getLogger(AbstractLoader.class);
 
-	//-- Loader --//
 	public boolean shallCheck(K src, long expiredMillis) {
 		return expiredMillis > 0;
 		//FUTURE: prolong if src.url's protocol is http, https or ftp

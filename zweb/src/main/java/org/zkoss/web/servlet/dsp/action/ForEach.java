@@ -115,7 +115,6 @@ public class ForEach extends AbstractAction {
 		_trim = trim;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		//at least items or end must be specified
 		if (!nested || (_itemsSpecified && _items == null) || (_endSpecified && _end < _beg)
@@ -400,7 +399,6 @@ public class ForEach extends AbstractAction {
 			ac.getOut().write(out.toString());
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "forEach";
 	}

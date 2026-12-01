@@ -27,8 +27,8 @@ import org.zkoss.zk.ui.metainfo.LanguageDefinition;
  * @since 3.0.0
  * @see ComponentDefinitionImpl#newNativeDefinition
  */
-/*package*/ class NativeDefinition extends ComponentDefinitionImpl {
-	/*package*/ NativeDefinition(LanguageDefinition langdef, String name, Class<? extends Component> cls) {
+class NativeDefinition extends ComponentDefinitionImpl {
+	NativeDefinition(LanguageDefinition langdef, String name, Class<? extends Component> cls) {
 		super(langdef, null, name, cls);
 
 		if (cls == null)

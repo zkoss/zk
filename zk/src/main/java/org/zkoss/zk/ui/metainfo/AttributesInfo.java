@@ -156,7 +156,6 @@ public class AttributesInfo extends ConditionLeafInfo {
 		return _attrs != null ? _attrs : Collections.emptyMap();
 	}
 
-	//Object//
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(40).append("[custom-attributes:");
 		if (_attrs != null)

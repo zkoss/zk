@@ -35,8 +35,8 @@ import org.zkoss.zk.ui.util.InitiatorExt;
  * @author tomyeh
  * @see org.zkoss.zk.ui.sys.UiEngine
  */
-/*package*/ class Initiators {
-	/*package(inner)*/ static final Logger log = LoggerFactory.getLogger(Initiators.class);
+class Initiators {
+	static final Logger log = LoggerFactory.getLogger(Initiators.class);
 
 	/** Invokes {@link Initiator#doInit}, if any, and returns
 	 * an instance of{@link Initiators}.

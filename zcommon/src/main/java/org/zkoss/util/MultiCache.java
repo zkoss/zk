@@ -67,7 +67,6 @@ public class MultiCache<K, V> implements Cache<K, V>, java.io.Serializable, Clon
 		this(nCache, DEFAULT_MAX_SIZE / 10, DEFAULT_LIFETIME);
 	}
 
-	//Cache//
 	public boolean containsKey(Object key) {
 		final CacheMap<K, V> cache = getCache(key);
 		synchronized (cache) {
@@ -155,7 +154,6 @@ public class MultiCache<K, V> implements Cache<K, V>, java.io.Serializable, Clon
 				}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		MultiCache clone = new MultiCache(_caches.length, _maxsize, _lifetime);
 		for (int j = 0; j < _caches.length; ++j)

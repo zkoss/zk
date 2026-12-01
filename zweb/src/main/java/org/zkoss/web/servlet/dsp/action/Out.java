@@ -105,7 +105,6 @@ public class Out extends AbstractAction {
 		return _pre;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -157,7 +156,6 @@ public class Out extends AbstractAction {
 		ac.getOut().write(value);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "out";
 	}

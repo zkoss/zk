@@ -539,7 +539,6 @@ public class Classes {
 		return null;
 	}
 
-	//--Support Class--
 	/**The method info class used for {@link #parseMethod(String signature)}.
 	 * This info describe the method return type, method name and two collections for
 	 * arguments type and arguments name;

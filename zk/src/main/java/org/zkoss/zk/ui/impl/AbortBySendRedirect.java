@@ -42,7 +42,6 @@ public class AbortBySendRedirect implements AbortingReason {
 		_target = target;
 	}
 
-	//-- AbortingReason --//
 	public boolean isAborting() {
 		return !_url.startsWith("mailto:") && !_url.startsWith("javascript:")
 				&& (_target == null || "_self".equals(_target));

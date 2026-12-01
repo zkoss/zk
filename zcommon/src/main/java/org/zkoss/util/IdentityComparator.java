@@ -38,7 +38,6 @@ public class IdentityComparator<T> implements Comparator<T> {
 	public IdentityComparator() {
 	}
 
-	//-- Comparator --//
 	public int compare(T o1, T o2) {
 		if (o1 == o2)
 			return 0;

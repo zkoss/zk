@@ -663,7 +663,6 @@ public class Strings {
 			this.next = next;
 			this.separator = separator;
 		}
-		//-- Object --//
 		public String toString() {
 			return "[next="+next+", token="+token+" separator="+separator+']';
 		}

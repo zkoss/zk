@@ -204,7 +204,6 @@ public class AuRequest {
 		return _data;
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		int hash = 1;
 		if (_uuid != null) {

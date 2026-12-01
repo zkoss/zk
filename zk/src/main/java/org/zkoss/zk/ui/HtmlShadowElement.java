@@ -557,7 +557,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final HtmlShadowElement clone = (HtmlShadowElement) super.clone();
 
@@ -1704,7 +1703,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 			_dynamicValue = null; // null means it's 'auto' detection.
 	}
 
-	//-- Object --//
 	public String toString() {
 		final String clsnm = getClass().getSimpleName();
 		if (_host == null) {

@@ -1604,7 +1604,6 @@ export class JQZK {
 	 */
 	beforeHideOnUnbind(): unknown { return; }
 
-	//focus/select//
 	/**
 	 * Sets the focus to the first matched element.
 	 * It is the same as jq(n).focus() and n.focus, except
@@ -1691,7 +1690,6 @@ export class JQZK {
 		return this;
 	}
 
-	//selection//
 	/**
 	 * Disallows the user to select a portion of its content. You usually invoke this method to disable the selection for button-like widgets. By default, all elements can be selected (unless disabled with CSS -- which not all browsers support).
 	 * <p>If you disable the selection in {@link Widget#bind_}, you shall enable it back in {@link Widget#unbind_}
@@ -2396,7 +2394,6 @@ Object.assign(jq, {
 		return document.getElementsByTagName('head')[0] || document.documentElement;
 	},
 
-	//dialog//
 	/**
 	 * It is the same as `window.confirm`, except it will set
 	 * {@link zk#alerting} so widgets know to ignore `onblur` (since the focus will be back later).

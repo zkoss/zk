@@ -159,7 +159,6 @@ public interface Item extends Cloneable {
 	 */
 	public Object clone();
 
-	//-- Internal Methods --//
 	/**
 	 * Sets the parent item.
 	 *

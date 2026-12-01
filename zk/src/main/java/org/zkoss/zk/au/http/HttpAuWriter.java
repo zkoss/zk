@@ -52,7 +52,6 @@ public class HttpAuWriter implements AuWriter {
 		return _compress;
 	}
 
-	//AuWriter//
 	public void setCompress(boolean compress) {
 		_compress = compress;
 	}

@@ -49,7 +49,6 @@ public class PortletHttpSession implements HttpSession {
 		return _sess;
 	}
 
-	//-- HttpSession --//
 	public Object getAttribute(String name) {
 		return _sess.getAttribute(name, PortletSession.APPLICATION_SCOPE);
 	}
@@ -131,7 +130,6 @@ public class PortletHttpSession implements HttpSession {
 		_sess.setMaxInactiveInterval(interval);
 	}
 
-	//Object//
 	public int hashCode() {
 		return _sess.hashCode();
 	}

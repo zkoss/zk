@@ -39,7 +39,6 @@ public class Include extends AbstractAction {
 		_page = page;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -52,7 +51,6 @@ public class Include extends AbstractAction {
 		ac.include(_page, null);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "include";
 	}

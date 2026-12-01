@@ -139,7 +139,6 @@ public class Box extends AbstractAction {
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "box";
 	}

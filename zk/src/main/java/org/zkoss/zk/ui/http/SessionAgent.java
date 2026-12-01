@@ -21,7 +21,7 @@ import org.zkoss.zk.ui.sys.Attributes;
  * @author tomyeh
  * @since 5.0.12
  */
-/*package*/ class SessionAgent {
+class SessionAgent {
 	/** Puts a ZK session to the cache.
 	 * You can retrieve the native session by {@link Session#getNativeSession}.
 	 * @param sess the ZK session.
@@ -43,7 +43,7 @@ import org.zkoss.zk.ui.sys.Attributes;
 		((HttpSession) sess.getNativeSession()).removeAttribute(Attributes.ZK_SESSION);
 	}
 
-	/*package*/ static final SessionAgent AGENT;
+	static final SessionAgent AGENT;
 
 	static {
 		SessionAgent sa;

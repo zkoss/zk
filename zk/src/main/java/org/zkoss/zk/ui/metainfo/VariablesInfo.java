@@ -125,7 +125,6 @@ public class VariablesInfo extends ConditionLeafInfo {
 		}
 	}
 
-	//Object//
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(40).append("[variables:");
 		if (_vars != null)

@@ -162,7 +162,6 @@ public class EventInterceptors implements Cloneable, java.io.Serializable {
 		}
 	}
 
-	//Cloneable//
 	public Object clone() {
 		final EventInterceptors clone;
 		try {
@@ -175,7 +174,6 @@ public class EventInterceptors implements Cloneable, java.io.Serializable {
 		return clone;
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

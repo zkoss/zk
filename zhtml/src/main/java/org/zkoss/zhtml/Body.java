@@ -34,7 +34,6 @@ public class Body extends AbstractTag {
 		super("body");
 	}
 
-	// --Component-//
 	public void invalidate() {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null && exec.isAsyncUpdate(getPage()))

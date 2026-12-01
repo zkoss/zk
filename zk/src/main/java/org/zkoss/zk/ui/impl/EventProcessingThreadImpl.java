@@ -90,7 +90,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		start();
 	}
 
-	//EventProcessingThread//
 	public boolean isCeased() {
 		return _ceased != null || !isAlive();
 	}
@@ -131,7 +130,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		}
 	}
 
-	//extra utilities//
 	/** Stops the thread. Called only by {@link org.zkoss.zk.ui.sys.UiEngine}
 	 * when it is stopping.
 	 * <p>Application developers shall use {@link org.zkoss.zk.ui.sys.DesktopCtrl#ceaseSuspendedThread}
@@ -428,7 +426,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		}
 	}
 
-	//-- Thread --//
 	public void run() {
 		++_nThd;
 		try {
@@ -522,7 +519,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		_proc.process();
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[" + getName() + ": " + _proc + ", ceased=" + _ceased + ']';
 	}

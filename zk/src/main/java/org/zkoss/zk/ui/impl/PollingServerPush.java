@@ -163,7 +163,6 @@ public class PollingServerPush implements ServerPush {
 		return stop != null ? stop : "zk.cpsp.stop('" + _desktop.getId() + "');";
 	}
 
-	//ServerPush//
 	public boolean isActive() {
 		return _active != null && _active.nActive > 0;
 	}

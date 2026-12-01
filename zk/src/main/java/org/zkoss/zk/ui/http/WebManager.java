@@ -85,12 +85,12 @@ import org.zkoss.zk.ui.util.Configuration;
 public class WebManager {
 	private static final Logger log = LoggerFactory.getLogger(WebManager.class);
 
-	/*package*/ static final String ATTR_WEB_MANAGER = "javax.zkoss.zk.ui.WebManager";
+	static final String ATTR_WEB_MANAGER = "javax.zkoss.zk.ui.WebManager";
 	/** A request attribute to store the current desktop.
 	 * Because we store this portlet request, we have to name it
 	 * with javax such that it is visible to other servlets and portlets.
 	 */
-	/*package*/ static final String ATTR_DESKTOP = "javax.zkoss.zk.ui.desktop";
+	static final String ATTR_DESKTOP = "javax.zkoss.zk.ui.desktop";
 
 	private static final Map<ServletContext, List<WebManagerActivationListener>> _actListeners = new HashMap<ServletContext, List<WebManagerActivationListener>>();
 
@@ -396,7 +396,7 @@ public class WebManager {
 	 *
 	 * @param updateURI the URI for asynchronous update.
 	 */
-	/*package*/ void setUpdateUri(String updateURI) {
+	void setUpdateUri(String updateURI) {
 		_updateURI = updateURI;
 	}
 
@@ -405,12 +405,11 @@ public class WebManager {
 	 *
 	 * @param resourceURI the URI for ZK resource.
 	 */
-	/*package*/ void setResourceUri(String resourceURI) {
+	void setResourceUri(String resourceURI) {
 		_resourceURI = resourceURI;
 		_cwr.setMappingURI(resourceURI);
 	}
 
-	//-- static --//
 	/** Register a listener to the specified context such that
 	 * it will be invoked if the corresponding {@link WebManager} is created.
 	 *
@@ -507,7 +506,7 @@ public class WebManager {
 	/** Called when a HTTP session listener is notified.
 	 * <p>Once called the session is cleaned. All desktops are dropped.
 	 */
-	/*package*/ static final void sessionDestroyed(HttpSession hsess) {
+	static final void sessionDestroyed(HttpSession hsess) {
 		//Under JBoss, the servlet might be destroyed before this callback
 		final WebManager webman = getWebManagerIfAny(hsess.getServletContext());
 		if (webman != null) {

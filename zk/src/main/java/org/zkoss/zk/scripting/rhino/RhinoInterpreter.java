@@ -39,7 +39,7 @@ public class RhinoInterpreter extends GenericInterpreter {
 	public RhinoInterpreter() {
 	}
 
-	/*package*/ Scriptable getGlobalScope() {
+	Scriptable getGlobalScope() {
 		return _global;
 	}
 
@@ -53,7 +53,6 @@ public class RhinoInterpreter extends GenericInterpreter {
 		return _global;
 	}
 
-	//GenericInterpreter//
 	protected void exec(String script) {
 		Context.getCurrentContext().evaluateString(_global, script, "zk", 1, null);
 	}
@@ -99,7 +98,6 @@ public class RhinoInterpreter extends GenericInterpreter {
 		Context.exit();
 	}
 
-	//Interpreter//
 	public void init(Page owner, String zslang) {
 		super.init(owner, zslang);
 
@@ -135,7 +133,6 @@ public class RhinoInterpreter extends GenericInterpreter {
 		}
 	}
 
-	//supporting class//
 	/** Extends ImporterTopLevel to support ZK namespaces.
 	 */
 	private class GlobalScope extends ImporterTopLevel {
@@ -167,7 +164,6 @@ public class RhinoInterpreter extends GenericInterpreter {
 			_func = func;
 		}
 
-		//-- Function --//
 		public Class[] getParameterTypes() {
 			return new Class[0];
 		}

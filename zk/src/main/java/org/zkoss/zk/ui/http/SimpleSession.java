@@ -273,7 +273,7 @@ public class SimpleSession implements Session, SessionCtrl {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/*package*/ ScopeListeners getScopeListeners() {
+	ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}
 
@@ -392,7 +392,6 @@ public class SimpleSession implements Session, SessionCtrl {
 		_navsess = null;
 	}
 
-	//--Serializable for deriving classes--//
 	/** Used by the deriving class,
 	 * only if the deriving class implements java.io.Serializable.
 	 */

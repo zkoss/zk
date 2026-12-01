@@ -173,7 +173,6 @@ public class DHtmlLayoutFilter implements Filter {
 		return false; //unknown => don't filter out (safer)
 	}
 
-	//-- Filter --//
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 		final StringWriter sw = new StringWriter(4096 * 2);

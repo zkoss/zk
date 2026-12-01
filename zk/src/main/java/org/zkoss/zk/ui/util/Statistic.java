@@ -107,7 +107,6 @@ public class Statistic implements Monitor {
 		return ((double) v) / 3600000;
 	}
 
-	//-- Monitor --//
 	public synchronized void sessionCreated(Session sess) {
 		++_nsess;
 		++_actsess;

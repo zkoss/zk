@@ -133,7 +133,7 @@ import org.zkoss.zk.xel.Evaluators;
  * @author tomyeh
  */
 public class UiEngineImpl implements UiEngine {
-	/*package*/ static final Logger log = LoggerFactory.getLogger(UiEngineImpl.class);
+	static final Logger log = LoggerFactory.getLogger(UiEngineImpl.class);
 
 	private WebApp _wapp;
 	private final List<EventProcessingThreadImpl> _idles = new LinkedList<EventProcessingThreadImpl>();
@@ -147,7 +147,6 @@ public class UiEngineImpl implements UiEngine {
 	public UiEngineImpl() {
 	}
 
-	//-- UiEngine --//
 	public void start(WebApp wapp) {
 		_wapp = wapp;
 	}
@@ -359,7 +358,6 @@ public class UiEngineImpl implements UiEngine {
 		return getCurrentVisualizer().disableClientUpdate(comp, disable);
 	}
 
-	//-- Creating a new page --//
 	public void execNewPage(Execution exec, Richlet richlet, Page page, Writer out) throws IOException {
 		execNewPage0(exec, null, richlet, page, out);
 	}
@@ -990,7 +988,7 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	@SuppressWarnings("unchecked")
-	/*package*/ static void doBeforeComposeChildren(ComposerExt composerExt, Component comp) throws Exception {
+	static void doBeforeComposeChildren(ComposerExt composerExt, Component comp) throws Exception {
 		if (composerExt != null)
 			composerExt.doBeforeComposeChildren(comp);
 	}
@@ -1189,7 +1187,6 @@ public class UiEngineImpl implements UiEngine {
 		uv.setAbortingReason(aborting);
 	}
 
-	//-- Recovering desktop --//
 	public void execRecover(Execution exec, FailoverManager failover) {
 		final Desktop desktop = exec.getDesktop();
 		final Session sess = desktop.getSession();
@@ -1202,7 +1199,6 @@ public class UiEngineImpl implements UiEngine {
 		}
 	}
 
-	//-- Asynchronous updates --//
 	public void beginUpdate(Execution exec) {
 		final UiVisualizer uv = doActivate(exec, true, false, null, -1);
 		final Desktop desktop = exec.getDesktop();
@@ -1920,7 +1916,6 @@ public class UiEngineImpl implements UiEngine {
 		doDeactivate(exec);
 	}
 
-	//-- Common private utilities --//
 	/** Activates the specified execution.
 	 *
 	 * @param asyncupd whether it is for asynchronous update.
@@ -2177,7 +2172,6 @@ public class UiEngineImpl implements UiEngine {
 		}
 	}
 
-	//Handling Native Component//
 	private static final void setProlog(CreateInfo ci, Component comp, NativeInfo compInfo) {
 		final Native nc = (Native) comp;
 		final Native.Helper helper = nc.getHelper();
@@ -2317,7 +2311,6 @@ public class UiEngineImpl implements UiEngine {
 		return map;
 	}
 
-	//Supporting Classes//
 	private static class TemplateImpl implements Template, TemplateCtrl, java.io.Serializable {
 		private final TemplateInfo _tempInfo;
 		private final Map<String, Object> _params;
@@ -2482,7 +2475,6 @@ public class UiEngineImpl implements UiEngine {
 			//the event triggers the fulfill (i.e., evt)
 		}
 
-		//ComponentCloneListener//
 		public Object willClone(Component comp) {
 			final FulfillListener clone;
 			try {
@@ -2501,7 +2493,6 @@ public class UiEngineImpl implements UiEngine {
 		private String text;
 	}
 
-	//performance meter//
 	private static void meterAuClientComplete(PerformanceMeter pfmeter, Execution exec) {
 		//Format of ZK-Client-Complete and ZK-Client-Receive:
 		//	request-id1=time1,request-id2=time2

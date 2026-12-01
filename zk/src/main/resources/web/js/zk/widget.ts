@@ -118,7 +118,6 @@ function _isProlog(el: Node | null): boolean { // eslint-disable-line zk/noNull
 		&& !el.nodeValue?.trim().length;
 }
 
-//Event Handling//
 type JQueryEventHandler = (evt: JQuery.TriggeredEvent, ...args: unknown[]) => unknown;
 function _domEvtInf(wgt: Widget, evtnm: string, fn?: string | CallableFunction, keyword?: unknown): [string, JQueryEventHandler] { //proxy event listener
 	if (typeof fn != 'function') {
@@ -4538,7 +4537,6 @@ new zul.wnd.Window({
 		return true;
 	}
 
-	//server comm//
 	/**
 	 * Smart-updates a property of the peer component associated with this widget, running at the server, with the specified value.
 	 * <p>It is actually fired an AU request named `setAttr`, and
@@ -4567,7 +4565,6 @@ new zul.wnd.Window({
 			(timeout !== undefined && timeout >= 0) ? timeout : -1);
 	}
 
-	//widget event//
 	/**
 	 * Fire a widget event.
 	 * @param evt - the event to fire
@@ -4951,7 +4948,6 @@ new zul.wnd.Window({
 		return this;
 	}
 
-	//ZK event handling//
 	/** Called when the user clicks or right-clicks on widget or a child widget.
 	 * It is called before {@link doClick_} and {@link doRightClick_}.
 	 * @defaultValue does nothing but invokes the parent's {@link doSelect_}.
@@ -5375,7 +5371,6 @@ this.domListen_(fn, 'onBlur', 'doBlur_');
 		if (p) p.doResizeScroll_();
 	}
 
-	//DOM event handling//
 	/** Registers an DOM event listener for the specified DOM element (aka., node).
 	 * You can use jQuery to listen the DOM event directly, or
 	 * use this method instead.
@@ -5805,7 +5800,6 @@ this.domListen_(fn, 'onBlur', 'doBlur_');
 		return _binds[uuid];
 	}
 
-	//uuid//
 	/**
 	 * Converts an ID of a DOM element to UUID.
 	 * It actually removes '-*'. For example, zk.Widget.uuid('z_aa-box') returns 'z_aa'.
@@ -6020,7 +6014,6 @@ export class RefWidget extends Widget {
 	}
 }
 
-//desktop//
 /** A desktop.
  * Unlike the component at the server, a desktop is a widget.
  * <p>However, the desktop are different from normal widgets:

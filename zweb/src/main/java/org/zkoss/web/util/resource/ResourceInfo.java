@@ -25,16 +25,16 @@ import java.net.URL;
  * 
  * @author tomyeh
  */
-/*package*/ class ResourceInfo {
-	/*package*/ final String path;
-	/*package*/ final File file;
-	/*package*/ final URL url;
-	/*package*/ final Object extra;
+class ResourceInfo {
+	final String path;
+	final File file;
+	final URL url;
+	final Object extra;
 
 	/**
 	 * @param extra the extra parameter passed from {@link ResourceCaches#get}.
 	 */
-	/*package*/ ResourceInfo(String path, File file, Object extra) {
+	ResourceInfo(String path, File file, Object extra) {
 		if (file == null)
 			throw new IllegalArgumentException("null");
 		this.path = path;
@@ -43,7 +43,7 @@ import java.net.URL;
 		this.extra = extra;
 	}
 
-	/*package*/ ResourceInfo(String path, URL url, Object extra) {
+	ResourceInfo(String path, URL url, Object extra) {
 		if (url == null)
 			throw new IllegalArgumentException("url");
 		this.path = path;
@@ -52,7 +52,6 @@ import java.net.URL;
 		this.extra = extra;
 	}
 
-	//-- Object --//
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

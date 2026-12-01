@@ -131,7 +131,6 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 		}
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

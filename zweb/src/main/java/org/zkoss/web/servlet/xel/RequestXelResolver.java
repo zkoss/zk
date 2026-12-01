@@ -72,7 +72,6 @@ public abstract class RequestXelResolver implements VariableResolver {
 		this(null, request, null);
 	}
 
-	//-- extra --//
 	/** Returns the expression factory (never null).
 	 * <p>The deriving class must override it.
 	 */
@@ -100,7 +99,6 @@ public abstract class RequestXelResolver implements VariableResolver {
 		return _ctx;
 	}
 
-	//-- VariableResovler --//
 	@SuppressWarnings("unchecked")
 	public Object resolveVariable(String name) throws XelException {
 		if ("pageContext".equals(name)) {

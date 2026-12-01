@@ -14,7 +14,7 @@ package org.zkoss.zk.ui.select.impl;
 import org.zkoss.fsm.StateCtx;
 import org.zkoss.fsm.StateMachine;
 
-/*package*/ class InSeqMachine extends StateMachine<InSeqMachine.SubState, Token.Type, Token> {
+class InSeqMachine extends StateMachine<InSeqMachine.SubState, Token.Type, Token> {
 
 	private Selector _selector;
 	private String _source;
@@ -168,7 +168,6 @@ import org.zkoss.fsm.StateMachine;
 		super.onDebug("\t" + message);
 	}
 
-	// helper //
 	private Attribute.Operator getOperator(Token.Type inputClass) {
 		switch (inputClass) {
 		case OP_EQUAL:
@@ -184,7 +183,6 @@ import org.zkoss.fsm.StateMachine;
 		}
 	}
 
-	// state //
 	public enum SubState {
 		MAIN, ID_PRE_VALUE, CLASS_PRE_VALUE,
 

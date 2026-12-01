@@ -193,7 +193,6 @@ public class ShadowInfo extends BranchInfo {
 		super.appendChild(child);
 	}
 
-	//Object//
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(40).append("[shadow element(").append(_tag).append(")");
 		if (_props != null)

@@ -43,7 +43,6 @@ public class PortletServletDispatcher implements RequestDispatcher {
 		_rd = rd;
 	}
 
-	//RequestDispatcher//
 	public void forward(ServletRequest request, ServletResponse response) throws ServletException, java.io.IOException {
 		throw new UnsupportedOperationException();
 	}

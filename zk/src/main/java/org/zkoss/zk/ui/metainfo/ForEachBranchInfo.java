@@ -25,21 +25,21 @@ import org.zkoss.zk.xel.impl.Utils;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ abstract class ForEachBranchInfo extends BranchInfo {
+abstract class ForEachBranchInfo extends BranchInfo {
 	private ExValue[] _forEach;
 	/** The forEach info: [forEachBegin, forEachEnd]. */
 	private ExValue[] _forEachInfo;
 
-	/*package*/ ForEachBranchInfo() {
+	ForEachBranchInfo() {
 	}
 
-	/*package*/ ForEachBranchInfo(NodeInfo parent, ConditionImpl cond) {
+	ForEachBranchInfo(NodeInfo parent, ConditionImpl cond) {
 		super(parent, cond);
 	}
 
 	/** Used only by {@link ComponentInfo#duplicate} to make a virtual copy.
 	 */
-	/*package*/ ForEachBranchInfo(ForEachBranchInfo from) {
+	ForEachBranchInfo(ForEachBranchInfo from) {
 		_forEach = from._forEach;
 		_forEachInfo = from._forEachInfo;
 	}

@@ -64,7 +64,6 @@ public class SpringTransactionSynchronizationListener
 		_enabled = app.getConfiguration().isEventThreadEnabled();
 	}
 
-	//-- EventThreadInit --//
 	public void prepare(Component comp, Event evt) {
 		if (_enabled) {
 			getThreadLocals(); //get from servlet thread's ThreadLocal
@@ -78,7 +77,6 @@ public class SpringTransactionSynchronizationListener
 		return true;
 	}
 
-	//-- EventThreadCleanup --//
 	public void cleanup(Component comp, Event evt, List errs) {
 		if (_enabled) {
 			getThreadLocals(); //get from event thread's ThreadLocal
@@ -92,7 +90,6 @@ public class SpringTransactionSynchronizationListener
 		}
 	}
 
-	//-- EventThreadResume --//
 	public void beforeResume(Component comp, Event evt) {
 		if (_enabled) {
 			getThreadLocals(); //get from servlet thread's ThreadLocal
@@ -109,7 +106,6 @@ public class SpringTransactionSynchronizationListener
 		//do nothing
 	}
 
-	//-- utilities --//
 	private void getThreadLocals() {
 		try {
 			Class cls = Classes

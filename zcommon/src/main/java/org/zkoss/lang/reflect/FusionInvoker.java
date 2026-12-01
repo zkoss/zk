@@ -105,7 +105,6 @@ public class FusionInvoker implements InvocationHandler, java.io.Serializable {
 			targets));
 	}
 
-	// -- InvocationHandler --//
 	public Object invoke(Object proxy, Method method, Object[] args)
 			throws Throwable {
 		Class cls = method.getDeclaringClass();

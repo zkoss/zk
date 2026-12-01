@@ -80,14 +80,12 @@ public class HttpBufferedResponse extends HttpServletResponseWrapper {
 		_stream = stream;
 	}
 
-	//extra//
 	/** Returns whether {@link #sendRedirect} was called.
 	 */
 	public boolean isSendRedirect() {
 		return _bSendRedirect;
 	}
 
-	//super//
 	public PrintWriter getWriter() throws IOException {
 		if (_sos != null)
 			throw new IllegalStateException("getOutputStream was called");

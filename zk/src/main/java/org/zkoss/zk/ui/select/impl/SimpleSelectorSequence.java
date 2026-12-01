@@ -51,7 +51,6 @@ public class SimpleSelectorSequence {
 		_type = type;
 	}
 
-	// getter //
 	public Combinator getCombinator() {
 		return _combinator;
 	}
@@ -80,7 +79,6 @@ public class SimpleSelectorSequence {
 		return Collections.unmodifiableList(_pseudoElements);
 	}
 
-	// setter //
 	public void setCombinator(Combinator combinator) {
 		_combinator = combinator;
 	}

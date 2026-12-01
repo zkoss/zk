@@ -37,7 +37,7 @@ import org.zkoss.zk.ui.metainfo.PageDefinition;
  *
  * @author tomyeh
  */
-/*package*/ class PhantomExecution extends AbstractExecution {
+class PhantomExecution extends AbstractExecution {
 	private final SimpleScope _scope = new SimpleScope(this);
 	private boolean _voided;
 

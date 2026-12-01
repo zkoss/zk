@@ -212,7 +212,6 @@ public class LabelLoaderImpl implements LabelLoader {
 		}
 	}
 
-	//-- private utilities --//
 	@SuppressWarnings("unchecked")
 	private final Map<String, ExValue> loadLabels(Locale locale) {
 		WaitLock lock = null;

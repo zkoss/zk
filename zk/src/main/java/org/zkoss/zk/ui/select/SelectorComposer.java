@@ -160,7 +160,6 @@ public class SelectorComposer<T extends Component> implements Composer<T>, Compo
 		}
 	}
 
-	// alert //
 	private static Method _alert;
 
 	/** Shortcut to call Messagebox.show(String).
@@ -265,7 +264,6 @@ public class SelectorComposer<T extends Component> implements Composer<T>, Compo
 	public void doFinally() throws Exception { //do nothing
 	}
 
-	// utility handler //
 	/** An interface for SelectorComposer's functionality plug-in.
 	 * @author simonpai
 	 * @since 6.0.1

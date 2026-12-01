@@ -45,7 +45,7 @@ public class Selector extends ArrayList<SimpleSelectorSequence> {
 		return get(index).getCombinator();
 	}
 
-	/*package*/ boolean requiresIdSpace(int index) {
+	boolean requiresIdSpace(int index) {
 		return !Strings.isEmpty(get(index).getId());
 	}
 

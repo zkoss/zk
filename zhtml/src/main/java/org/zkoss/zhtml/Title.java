@@ -29,7 +29,6 @@ public class Title extends AbstractTag {
 		super("title");
 	}
 
-	// -- super --//
 	/**
 	 * Don't generate the id attribute.
 	 */

@@ -37,7 +37,6 @@ public class DefaultIDOMFactory implements IDOMFactory {
 	public DefaultIDOMFactory() {
 	}
 
-	//-- IDOMFactory --//
 	public Attribute newAttribute(String lname, String value) {
 		return new Attribute(lname, value);
 	}

@@ -36,17 +36,14 @@ public class CData extends AbstractTextual implements CDATASection {
 	public CData() {
 	}
 
-	//-- AbstractTextual --//
 	protected void checkText(String text) {
 		Verifier.checkCData(text, getLocator());
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return "#cdata-section";
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return CDATA_SECTION_NODE;
 	}

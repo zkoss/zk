@@ -61,11 +61,10 @@ public class SimpleScope implements Scope {
 		return _listeners;
 	}
 
-	/*package*/ Map<String, Object> newInitMap() {
+	Map<String, Object> newInitMap() {
 		return new Attrs(2);
 	}
 
-	//Scope//
 	public Map<String, Object> getAttributes() {
 		if (_attrs == null)
 			_attrs = newInitMap();
@@ -143,7 +142,6 @@ public class SimpleScope implements Scope {
 		return initListeners().getListeners();
 	}
 
-	//clone//
 	/** Clones this scope.
 	 * @param owner the owner of the cloned scope.
 	 */
@@ -173,12 +171,10 @@ public class SimpleScope implements Scope {
 		return clone;
 	}
 
-	//Object//
 	public String toString() {
 		return _attrs != null ? _attrs.toString() : "{}";
 	}
 
-	//Helper Class//
 	private class Attrs extends HashMap<String, Object> {
 		public Attrs(int initialCapacity) {
 			super(initialCapacity);

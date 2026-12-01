@@ -38,7 +38,6 @@ class XelNode extends Node {
 		_expr = ctx.getExpressionFactory().parseExpression(ctx, expr, String.class);
 	}
 
-	//-- super --//
 	void interpret(InterpretContext ic) throws IOException {
 		try {
 			final String result = (String) _expr.evaluate(ic.xelc);

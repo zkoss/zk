@@ -93,7 +93,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		_ns = Namespace.NO_NAMESPACE;
 	}
 
-	//-- Element extras --//
 	/**
 	 * Tests whether this element is the root element of
 	 * the owning document.
@@ -451,7 +450,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		}
 	}
 
-	//-- utilities --//
 	/** Returns the text of a child; never null. */
 	private static final String getTextOfChild(Object o) {
 		if (!(o instanceof AbstractTextual))
@@ -460,7 +458,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		return t.isPartOfParentText() ? t.getText(): "";
 	}
 
-	//-- Namespaceable --//
 	/**
 	 * Sets the namespace.
 	 * If ns is null, the default namespace is assumed (not necessary
@@ -517,7 +514,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		_lname = lname;
 	}
 
-	//-- Item --//
 	/**
 	 * Gets the tag name of the element -- the name with prefix.
 	 * To get the local name, use getLocalName.
@@ -557,7 +553,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		return trim && t != null ? t.trim(): t;
 	}
 
-	//-- Attributable --//
 	public final List<Attribute> getAttributeItems() {
 		if (_attrs == null)
 			_attrs = newAttrArray();
@@ -637,7 +632,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		return attr;
 	}
 
-	//Cloneable//
 	public Object clone() {
 		Element elem = (Element)super.clone();
 
@@ -671,7 +665,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		}
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return ELEMENT_NODE;
 	}
@@ -697,7 +690,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		setNamespace(prefix, _ns.getURI());
 	}
 
-	//-- Element --//
 	public final NodeList getElementsByTagName(String tname) {
 		return new FacadeNodeList(
 			getElements(null, tname, FIND_BY_TAGNAME|FIND_RECURSIVE));
@@ -813,12 +805,10 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		//Level 3 not yet
 	}
 
-	//-- AttrArray --//
 	protected class AttrArray extends NotableLinkedList<Attribute> {
 		protected AttrArray() {
 		}
 
-		//-- NotableLinkedList --//
 		protected void onAdd(Attribute newElement, Attribute followingElement) {
 			checkAdd(newElement, followingElement, false);
 		}
@@ -859,7 +849,6 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		protected AttrMap() {
 		}
 
-		//-- NamedNodeMap --//
 		public final int getLength() {
 			return _attrs != null ? _attrs.size(): 0;
 		}

@@ -27,7 +27,7 @@ import org.zkforge.apache.commons.el.ExpressionApi;
  *
  * @author tomyeh
  */
-/*package*/ class ELXelExpression100 implements Expression {
+class ELXelExpression100 implements Expression {
 	private final ExpressionApi _expr;
 	private final String _rawexpr;
 	private final FunctionMapper _mapper;
@@ -54,7 +54,6 @@ import org.zkforge.apache.commons.el.ExpressionApi;
 		return _expr.evaluate(ctx.getVariableResolver());
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o) return true;
 		return o instanceof ELXelExpression100 &&

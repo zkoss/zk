@@ -369,7 +369,6 @@ public interface DesktopCtrl {
 	 */
 	public void afterComponentMoved(Component parent, Component child, Component prevparent);
 
-	//Response Utilities//
 	/** Called when ZK Update Engine has sent a response to the client.
 	 *
 	 * @param reqId the request ID that the response is generated for.

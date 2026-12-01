@@ -132,7 +132,6 @@ public class Text extends AbstractComponent implements RawId {
 		_encode = encode;
 	}
 
-	// -- Component --//
 	/**
 	 * Returns the widget class, "zhtml.Text".
 	 *
@@ -220,7 +219,6 @@ public class Text extends AbstractComponent implements RawId {
 	protected class ExtraCtrl implements org.zkoss.zk.ui.ext.render.DirectContent {
 	}
 
-	// --ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(
 			2);
 

@@ -64,7 +64,6 @@ implements java.io.Serializable {
 			_second = Collections.emptyList();
 	}
 
-	//Collection//
 	public int size() {
 		return _first.size() + _second.size();
 	}

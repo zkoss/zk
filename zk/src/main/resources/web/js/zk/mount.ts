@@ -630,7 +630,6 @@ export namespace mount_global {
 	}
 }
 
-//Event Handler//
 jq(function () {
 	var Widget = zk.Widget,
 		_bfUploads: CallableFunction[] = [],

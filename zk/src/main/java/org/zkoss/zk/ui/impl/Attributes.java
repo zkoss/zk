@@ -21,7 +21,6 @@ package org.zkoss.zk.ui.impl;
  * @author tomyeh
  */
 public class Attributes extends org.zkoss.zk.ui.sys.Attributes {
-	//Desktop//
 	/** A desktop attribute to indicate the completeness percentage of 
 	 * the current file upload.
 	 * It is an integer ranging from 0 to 99.
@@ -44,7 +43,6 @@ public class Attributes extends org.zkoss.zk.ui.sys.Attributes {
 	 */
 	public static final String UPLOAD_NATIVE = "org.zkoss.zk.upload.native";
 
-	//Component//
 	/** A desktop attribute used to store a map of data associated
 	 * with the echo event ({@link org.zkoss.zk.ui.event.Events#echoEvent}).
 	 * @since 5.0.4
@@ -57,9 +55,6 @@ public class Attributes extends org.zkoss.zk.ui.sys.Attributes {
 	 */
 	public static final String DEFERRED_PROPERTIES = "org.zkoss.zk.ui.metainfo.deferred.properties";
 
-	//Session//
-
-	//Execution//
 	/** An execution attribute used to store whether the page has been created.
 	 * @since 6.5.5
 	 */

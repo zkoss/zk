@@ -40,7 +40,6 @@ public class WidgetDefinitionImpl implements WidgetDefinition {
 		_blankpresv = blankPreserved;
 	}
 
-	//WidgetDefinition//
 	public String getWidgetClass() {
 		return _class;
 	}

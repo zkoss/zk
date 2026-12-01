@@ -37,7 +37,6 @@ public class GlobalDesktopCacheProvider implements DesktopCacheProvider, Seriali
 	private static final String ATTR_CACHE = "javax.zkoss.zk.desktop-cache";
 	private static final long serialVersionUID = 20060622L;
 
-	//-- DesktopCacheProvider --//
 	public DesktopCache getDesktopCache(Session sess) {
 		final WebApp wapp = sess.getWebApp();
 		DesktopCache dc = (DesktopCache) wapp.getAttribute(ATTR_CACHE);

@@ -59,7 +59,6 @@ public class ClassLocator implements XMLResourcesLocator {
 	public ClassLocator() {
 	}
 
-	//XMLResourcesLocator//
 	public Enumeration<URL> getResources(String name) throws IOException {
 		name = resolveName(name);
 
@@ -224,7 +223,6 @@ public class ClassLocator implements XMLResourcesLocator {
 		}
 	};
 
-	//-- Locator --//
 	/** Always returns null.
 	 */
 	public String getDirectory() {
@@ -254,7 +252,6 @@ public class ClassLocator implements XMLResourcesLocator {
 			name.substring(1): name;
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		return 1123;
 	}

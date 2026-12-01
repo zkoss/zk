@@ -140,7 +140,6 @@ public class Renders {
 		}
 	}
 
-	//Supporting classes//
 	private static class EmbedRichlet extends GenericRichlet {
 		private final Component _comp;
 

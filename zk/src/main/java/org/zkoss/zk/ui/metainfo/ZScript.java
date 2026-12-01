@@ -228,11 +228,10 @@ public class ZScript implements java.io.Serializable {
 		return o;
 	}
 
-	/*package*/ void setEvaluatorRef(EvaluatorRef evalr) {
+	void setEvaluatorRef(EvaluatorRef evalr) {
 		_evalr = evalr;
 	}
 
-	//Object//
 	public String toString() {
 		final StringBuilder sb = new StringBuilder(40).append("[zscript: ");
 		if (_url != null) {

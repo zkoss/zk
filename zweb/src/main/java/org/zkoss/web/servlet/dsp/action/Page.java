@@ -48,7 +48,6 @@ public class Page extends AbstractAction {
 		_octype = ctype;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -61,7 +60,6 @@ public class Page extends AbstractAction {
 			ac.setContentType(_octype);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "page";
 	}

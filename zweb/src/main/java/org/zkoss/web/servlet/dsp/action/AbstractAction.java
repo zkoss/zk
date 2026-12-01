@@ -77,7 +77,6 @@ public abstract class AbstractAction implements Action {
 		return _if && !_unless;
 	}
 
-	//-- Utilities --//
 	/** Returns one of {@link ActionContext#PAGE_SCOPE}, {@link ActionContext#REQUEST_SCOPE},
 	 * {@link ActionContext#SESSION_SCOPE} and {@link ActionContext#APPLICATION_SCOPE}
 	 * of the specified scope name.
@@ -114,14 +113,13 @@ public abstract class AbstractAction implements Action {
 		sb.append(' ').append(attrName).append("=\"").append(Integer.toString(val)).append('"');
 	}
 
-	//package-level utilities//
 	/** Returns the output for rendering fragment, or null if
 	 * trim is false.
 	 *
 	 * <p>The return value is passed to {@link #renderFragment}
 	 * directly.
 	 */
-	/*package*/ static StringWriter getFragmentOut(ActionContext ac, boolean trim) throws IOException {
+	static StringWriter getFragmentOut(ActionContext ac, boolean trim) throws IOException {
 		return trim && !(ac.getOut() instanceof StringWriter) ? new StringWriter() : null;
 	}
 
@@ -129,7 +127,7 @@ public abstract class AbstractAction implements Action {
 	 *
 	 * @param out the return value of {@link #getFragmentOut}.
 	 */
-	/*package*/ static void renderFragment(ActionContext ac, StringWriter out, boolean trim)
+	static void renderFragment(ActionContext ac, StringWriter out, boolean trim)
 			throws DspException, IOException {
 		if (trim) {
 			final StringBuffer buf = (out != null ? out : (StringWriter) ac.getOut()).getBuffer();

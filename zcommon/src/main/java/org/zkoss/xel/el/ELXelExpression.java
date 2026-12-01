@@ -25,7 +25,7 @@ import org.zkforge.apache.commons.el.ELExpression;
  *
  * @author tomyeh
  */
-/*package*/ class ELXelExpression implements Expression {
+class ELXelExpression implements Expression {
 	private final ELExpression _expr;
 	/**
 	 * @param expr the expression. It cannot be null.
@@ -41,7 +41,6 @@ import org.zkforge.apache.commons.el.ELExpression;
 		return _expr.evaluate(ctx);
 	}
 
-	//Object//
 	public boolean equals(Object o) {
 		if (this == o) return true;
 		return o instanceof ELXelExpression &&

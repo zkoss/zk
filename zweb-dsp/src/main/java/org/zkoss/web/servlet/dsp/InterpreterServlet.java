@@ -110,7 +110,6 @@ public class InterpreterServlet extends HttpServlet {
 			_charset = param.length() > 0 ? param : null;
 	}
 
-	//-- super --//
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		Servlets.getBrowser(request); //update request info
@@ -191,7 +190,6 @@ public class InterpreterServlet extends HttpServlet {
 		private MyLoader() {
 		}
 
-		//-- super --//
 		protected Interpretation parse(String path, File file, Object extra) throws Exception {
 			final InputStream is = new BufferedInputStream(new FileInputStream(file));
 			try {

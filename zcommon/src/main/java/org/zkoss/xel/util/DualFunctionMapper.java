@@ -60,13 +60,11 @@ implements FunctionMapper, FunctionMapperExt, java.io.Serializable {
 		_second = second;
 	}
 
-	//-- FunctionMapper --//
 	public Function resolveFunction(String prefix, String name) {
 		Function m = _first != null ? _first.resolveFunction(prefix, name): null;
 		return m != null ? m:
 			_second != null ? _second.resolveFunction(prefix, name): null;
 	}
-	//-- FunctionMapperExt --//
 	public Collection<String> getClassNames() {
 		return combine(
 			_first instanceof FunctionMapperExt ?

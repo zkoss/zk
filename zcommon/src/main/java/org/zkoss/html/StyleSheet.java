@@ -115,7 +115,6 @@ public class StyleSheet implements java.io.Serializable, Cloneable {
 		return _disabled;
 	}
 
-	//-- cloneable --//
 	public Object clone() {
 		try {
 			return super.clone();
@@ -124,7 +123,6 @@ public class StyleSheet implements java.io.Serializable, Cloneable {
 		}
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[href: "+_href+" type="+_type+']';
 	}

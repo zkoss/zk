@@ -41,7 +41,6 @@ public abstract class GenericFilter implements Filter {
 	protected GenericFilter() {
 	}
 
-	//-- extra API --//
 	/** A convenience method which can be overridden so that there's
 	 * no need to call super.init(config).
 	 * @see #init(FilterConfig)
@@ -157,7 +156,6 @@ public abstract class GenericFilter implements Filter {
 		Https.include(getServletContext(), request, response, uri, params, mode);
 	}
 
-	//-- Filter --//
 	/** Called by the web container to indicate to a filter that it is
 	 * being taken out of service.
 	 *

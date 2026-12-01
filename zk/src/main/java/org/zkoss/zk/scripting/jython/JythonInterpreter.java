@@ -26,7 +26,6 @@ public class JythonInterpreter extends GenericInterpreter {
 	public JythonInterpreter() {
 	}
 
-	//super//
 	public void init(Page owner, String zslang) {
 		super.init(owner, zslang);
 		if (System.getProperty("python.home") == null)
@@ -70,7 +69,6 @@ public class JythonInterpreter extends GenericInterpreter {
 		return _ip;
 	}
 
-	//helper classes//
 	private class Variables extends PyStringMap {
 		@SuppressWarnings("checkstyle:MethodName")
 		public synchronized PyObject __finditem__(String key) {

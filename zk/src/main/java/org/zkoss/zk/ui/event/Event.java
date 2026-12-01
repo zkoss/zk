@@ -133,7 +133,6 @@ public class Event implements java.io.Serializable {
 		_propagatable = false;
 	}
 
-	//-- Object --//
 	public String toString() {
 		final String clsnm = getClass().getName();
 		final int j = clsnm.lastIndexOf('.');

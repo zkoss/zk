@@ -25,7 +25,7 @@ import org.zkoss.xel.XelContext;
  * @author tomyeh
  * @since 3.0.0
  */
-/*package*/ interface ParseContext extends XelContext {
+interface ParseContext extends XelContext {
 	/** Returns the expression factory.
 	 */
 	public ExpressionFactory getExpressionFactory();

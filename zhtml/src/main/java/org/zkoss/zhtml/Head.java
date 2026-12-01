@@ -34,7 +34,6 @@ public class Head extends AbstractTag {
 		super("head");
 	}
 
-	// -- super --//
 	/**
 	 * Don't generate the id attribute.
 	 */
@@ -42,7 +41,6 @@ public class Head extends AbstractTag {
 		return true;
 	}
 
-	// --Component-//
 	public void redraw(java.io.Writer out) throws java.io.IOException {
 		final StringWriter bufout = new StringWriter();
 		super.redraw(bufout);

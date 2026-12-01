@@ -34,11 +34,9 @@ public class JavaScriptValue implements org.zkoss.json.JSONAware, java.io.Serial
 		_js = js;
 	}
 
-	//JSONAware//
 	public String toJSONString() {
 		return _js;
 	}
-	//Object//
 	public int hashCode() {
 		return _js.hashCode();
 	}

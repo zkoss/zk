@@ -100,7 +100,6 @@ public class StubsComponent extends StubComponent {
 		}
 	}
 
-	//--super--//
 	public String getId(String uuid) {
 		if (_idmap != null)
 			for (String[] idinf : _idmap)

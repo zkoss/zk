@@ -54,7 +54,6 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		_fellows = new HashMap<String, Component>();
 	}
 
-	//Page//
 	public Component getFirstRoot() {
 		return _firstRoot;
 	}
@@ -106,8 +105,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		return Collections.unmodifiableCollection(_fellows.values());
 	}
 
-	//PageCtrl//
-	/*package*/ void addFellow(Component comp) {
+	void addFellow(Component comp) {
 		final String compId = comp.getId();
 		final Component old = _fellows.put(compId, comp);
 		if (old != comp) { //possible due to recursive call
@@ -118,11 +116,11 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		}
 	}
 
-	/*package*/ void removeFellow(Component comp) {
+	void removeFellow(Component comp) {
 		_fellows.remove(comp.getId());
 	}
 
-	/*package*/ void addRoot(Component comp) {
+	void addRoot(Component comp) {
 		final AbstractComponent nc = (AbstractComponent) comp;
 		for (AbstractComponent ac = _firstRoot; ac != null; ac = ac._next) {
 			if (ac == nc) {
@@ -146,7 +144,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		++_nRoot;
 	}
 
-	/*package*/ void removeRoot(Component comp) {
+	void removeRoot(Component comp) {
 		//Note: when AbstractComponent.setPage0 is called, parent is already
 		//null. Thus, we have to check if it is a root component
 		if (isMyRoot(comp)) {
@@ -161,7 +159,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	/** Called when a root compent's {@link AbstractComponent#replaceWith}
 	 * is called.
 	 */
-	/*package*/ void onReplaced(AbstractComponent from, AbstractComponent to) {
+	void onReplaced(AbstractComponent from, AbstractComponent to) {
 		if (_firstRoot == from)
 			_firstRoot = to;
 		if (_lastRoot == from)
@@ -191,7 +189,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 			_lastRoot = prev;
 	}
 
-	/*package*/ void moveRoot(Component comp, Component refRoot) {
+	void moveRoot(Component comp, Component refRoot) {
 		final AbstractComponent nc = (AbstractComponent) comp;
 		if (!isMyRoot(comp) || nc._next == refRoot/*nothing changed*/)
 			return;
@@ -274,7 +272,6 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		}
 	}
 
-	//help classes//
 	private class Roots extends AbstractCollection<Component> {
 		public int size() {
 			return _nRoot;

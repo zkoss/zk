@@ -204,7 +204,6 @@ public class PageDefinitions {
 			_wapp = wapp;
 		}
 
-		//-- super --//
 		protected PageDefinition parse(String path, File file, Object extra) throws Exception {
 			final Locator locator = extra != null ? (Locator) extra : getLocator(_wapp, path);
 			Parser parser = new Parser(_wapp, locator);

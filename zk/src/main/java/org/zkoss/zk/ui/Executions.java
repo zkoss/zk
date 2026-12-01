@@ -691,7 +691,6 @@ public class Executions {
 		getCurrent().forward(page);
 	}
 
-	//-- wait/notify --//
 	/** Suspends the current processing of an event and wait until the
 	 * other thread invokes {@link #notify(Object)}, {@link #notifyAll(Object)},
 	 * {@link #notify(Desktop, Object)} or {@link #notifyAll(Desktop, Object)}

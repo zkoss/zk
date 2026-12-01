@@ -56,7 +56,6 @@ public class Html extends AbstractTag {
 	public void setXmlns(String xmlns) throws WrongValueException {
 		setDynamicProperty("xmlns", xmlns);
 	}
-	// -- super --//
 	public void invalidate() {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null && exec.isAsyncUpdate(getPage()))

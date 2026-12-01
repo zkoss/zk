@@ -16,17 +16,17 @@ import java.io.IOException;
 
 import javax.servlet.http.HttpServletResponse;
 
-/*package*/ class PartialByteStream extends ByteArrayOutputStream {
+class PartialByteStream extends ByteArrayOutputStream {
 	private final int _from, _to;
 	private int _ofs, _cnt;
 
-	/*package*/ PartialByteStream(int from, int to) {
+	PartialByteStream(int from, int to) {
 		super(4096);
 		_from = from;
 		_to = to;
 	}
 
-	/*package*/ void responseTo(HttpServletResponse response) throws IOException {
+	void responseTo(HttpServletResponse response) throws IOException {
 		//Note: after all content are written, _ofs is the total number
 		//while _cnt the number of bytes being written.
 		response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);

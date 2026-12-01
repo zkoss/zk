@@ -222,7 +222,6 @@ public class WcsExtendlet extends AbstractExtendlet<WcsInfo> {
 		private WcsLoader() {
 		}
 
-		//-- super --//
 		protected WcsInfo parse(InputStream is, String path, String orgpath) throws Exception {
 			return WcsExtendlet.this.parse(is, path);
 		}

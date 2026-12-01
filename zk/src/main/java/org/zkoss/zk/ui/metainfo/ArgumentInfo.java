@@ -30,14 +30,14 @@ import org.zkoss.zk.xel.ExValue;
  * @author tomyeh
  * @since 3.6.2
  */
-/*package*/ class ArgumentInfo { //directive
+class ArgumentInfo { //directive
 	/** The arguments (String name, ExValue value), null if no argument. */
 	private final Map<String, ExValue> _args;
 
 	/**
 	 * @param args the map of arguments. Ignored if null.
 	 */
-	/*package*/ ArgumentInfo(Map<String, String> args) {
+	ArgumentInfo(Map<String, String> args) {
 		if (args != null && !args.isEmpty()) {
 			_args = new LinkedHashMap<String, ExValue>();
 			for (Map.Entry<String, String> me : args.entrySet())
@@ -46,7 +46,7 @@ import org.zkoss.zk.xel.ExValue;
 			_args = null;
 	}
 
-	/*package*/ Object newInstance(Class<?> cls, Evaluator eval, Page page) throws Exception {
+	Object newInstance(Class<?> cls, Evaluator eval, Page page) throws Exception {
 		if (_args != null) {
 			Map<String, Object> args = resolveArguments(eval, page);
 			try {
@@ -63,7 +63,7 @@ import org.zkoss.zk.xel.ExValue;
 		return cls.newInstance();
 	}
 
-	/*package*/ Map<String, Object> resolveArguments(Evaluator eval, Page page) {
+	Map<String, Object> resolveArguments(Evaluator eval, Page page) {
 		if (_args == null)
 			return Collections.emptyMap();
 
@@ -75,7 +75,7 @@ import org.zkoss.zk.xel.ExValue;
 
 	/** After called, args is destroyed so the caller cannot use it anymore.
 	 */
-	/*package*/ static Object[] toArray(Map<String, Object> args) {
+	static Object[] toArray(Map<String, Object> args) {
 		if (args.isEmpty())
 			return new Object[0];
 

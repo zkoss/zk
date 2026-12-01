@@ -51,7 +51,6 @@ public class MutableInteger implements Comparable<MutableInteger> {
 	public int compareTo(MutableInteger o) {
 		return Integer.compare(this.value, o.value);
 	}
-	//Object//
 	public String toString() {
 		return "" + this.value;
 	}

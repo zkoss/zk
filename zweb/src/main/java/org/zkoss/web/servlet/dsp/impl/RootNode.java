@@ -40,7 +40,6 @@ class RootNode extends Node implements Interpretation {
 		_mapper = mapper;
 	}
 
-	//-- Node --//
 	void interpret(InterpretContext ic) throws DspException, IOException {
 		if (_children == null)
 			return;
@@ -51,7 +50,6 @@ class RootNode extends Node implements Interpretation {
 		}
 	}
 
-	//-- Interpretation --//
 	public void interpret(DspContext dc) throws DspException, IOException {
 		RequestContexts.push(dc);
 		try {

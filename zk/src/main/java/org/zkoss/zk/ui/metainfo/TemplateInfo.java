@@ -90,7 +90,6 @@ public class TemplateInfo extends BranchInfo {
 		return params;
 	}
 
-	//Object//
 	public String toString() {
 		return "[template:" + _name + ']';
 	}

@@ -468,7 +468,6 @@ public interface Page extends IdSpace, Scope, ClassResolver {
 	 */
 	public boolean hasVariableResolver(VariableResolver resolver);
 
-	//-- event listener --//
 	/** Adds an event listener to specified event for all components in
 	 * this page.
 	 *
@@ -509,7 +508,6 @@ public interface Page extends IdSpace, Scope, ClassResolver {
 	 */
 	public Iterable<EventListener<? extends Event>> getEventListeners(String evtnm);
 
-	//-- special control --//
 	/** Removes all components in this page.
 	 *
 	 * @see Execution#createComponents(String,Component,Map)
@@ -620,7 +618,6 @@ public interface Page extends IdSpace, Scope, ClassResolver {
 	 */
 	public void setComplete(boolean complete);
 
-	//metainfo//
 	/** Returns the function mapper for resolving XEL functions, or null if
 	 * not available.
 	 * The function mapper represents all function mappers being added.

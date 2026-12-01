@@ -50,7 +50,6 @@ public class Remove extends AbstractAction {
 		_var = var;
 	}
 
-	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective())
 			return;
@@ -63,7 +62,6 @@ public class Remove extends AbstractAction {
 		ac.removeAttribute(_var, _scope);
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "remove";
 	}

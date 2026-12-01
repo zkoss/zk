@@ -328,7 +328,6 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 		}
 	}
 
-	//Object//
 	protected void finalize() throws Throwable {
 		disableBuffering();
 		if (_org != null)
@@ -357,7 +356,6 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 			_org.reset();
 		}
 
-		//Object//
 		protected void finalize() throws Throwable {
 			_org.close();
 			super.finalize();
@@ -389,7 +387,6 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 			}
 		}
 
-		//Object//
 		protected void finalize() throws Throwable {
 			close();
 			super.finalize();
@@ -421,7 +418,6 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 			}
 		}
 
-		//Object//
 		protected void finalize() throws Throwable {
 			close();
 			super.finalize();

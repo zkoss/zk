@@ -1179,7 +1179,6 @@ _zk.get = function (o: zk.Object, name: string): unknown {
 	return o[name];
 };
 
-//Processing//
 /** Set a flag, {@link processing}, to indicate that it starts a processing. It also shows a message to indicate "processing" after the specified timeout.
  * <p>Example:
  * ```ts
@@ -1243,7 +1242,6 @@ _zk.enableESC = function (): void {
 };
 _zk._noESC = 0; //# of disableESC being called (also used by mount.js)
 
-//DEBUG//
 /**
  * Display an error message to indicate an error.
  * Example:
@@ -1269,7 +1267,6 @@ _zk.error = function (err: Error | string, silent?: boolean, errMsg?: string): v
 	}
 	_zk.errorPush(msg);
 };
-//DEBUG//
 /**
  * If in debug-js, use console log to display an log message to indicate an debug log.
  * Example:
@@ -1578,7 +1575,6 @@ _zk.$intercepts = function (targetClass: typeof zk.Object, interceptor: Record<s
 };
 
 
-//zk.agent//
 function _ver(ver: string): number | string {
 	return parseFloat(ver) || ver;
 }
@@ -2066,7 +2062,6 @@ namespace _zk {
 	} //regClass() requires zk.Class
 }
 
-//error box//
 var _erbx, _errcnt = 0;
 
 /** @internal */

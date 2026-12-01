@@ -41,7 +41,6 @@ public class Taglib {
 		return _uri;
 	}
 
-	//-- Object --//
 	public String toString() {
 		return "[prefix: "+_prefix+" uri="+_uri+']';
 	}

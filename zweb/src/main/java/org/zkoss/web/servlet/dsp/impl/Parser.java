@@ -466,7 +466,6 @@ public class Parser {
 		private int nLines;
 		private boolean pageDefined;
 
-		//ParseContext//
 		public ExpressionFactory getExpressionFactory() {
 			return _xelf;
 		}
@@ -479,7 +478,6 @@ public class Parser {
 			return _mapper;
 		}
 
-		//Internal//
 		private Context(String content, XelContext xelc, Locator loc) {
 			this.content = content;
 			_resolver = xelc != null ? xelc.getVariableResolver() : null;

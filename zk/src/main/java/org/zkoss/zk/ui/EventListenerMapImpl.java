@@ -30,7 +30,7 @@ import org.zkoss.zk.ui.sys.EventListenerMapCtrl;
  * @author tomyeh
  * @since 6.0.0
  */
-/*package*/ class EventListenerMapImpl implements EventListenerMap,
+class EventListenerMapImpl implements EventListenerMap,
 		EventListenerMapCtrl, java.io.Serializable {
 	private transient Map<String, List<EventListenerInfo>> _listeners;
 	private final EventHandlerMap _evthds;
@@ -45,7 +45,6 @@ import org.zkoss.zk.ui.sys.EventListenerMapCtrl;
 				_evthds != null ? _evthds.get(comp, cmd) : null, null, true); //skip page's listener
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

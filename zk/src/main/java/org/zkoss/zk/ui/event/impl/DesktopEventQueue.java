@@ -42,7 +42,7 @@ import org.zkoss.zk.ui.sys.DesktopCtrl;
  * @since 5.0.0
  */
 public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.io.Serializable {
-	/*package*/ static final Logger log = LoggerFactory.getLogger(DesktopEventQueue.class);
+	static final Logger log = LoggerFactory.getLogger(DesktopEventQueue.class);
 
 	private static final String ON_QUEUE = "onQueue";
 
@@ -63,7 +63,6 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 		return _listenerInfos.isEmpty();
 	}
 
-	//EventQueue//
 	public void publish(T event) {
 		if (event == null)
 			throw new IllegalArgumentException();
@@ -171,10 +170,10 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 	}
 
 	private static class ListenerInfo<T extends Event> implements java.io.Serializable {
-		/*package*/ final EventListener<T> listener;
-		/*package*/ final EventListener<T> callback;
+		final EventListener<T> listener;
+		final EventListener<T> callback;
 		//used only if async
-		/*package*/ final boolean async;
+		final boolean async;
 
 		private ListenerInfo(EventListener<T> listener, EventListener<T> callback, boolean async) {
 			if (listener == null)
@@ -192,7 +191,7 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 	private static class AsyncListenerThread<T extends Event> extends Thread {
 		private static final Logger log = DesktopEventQueue.log;
 
-		/*package*/ final Desktop _desktop;
+		final Desktop _desktop;
 		private final EventQueue<T> _que;
 		private final ListenerInfo<T> _inf;
 		private final T _event;
@@ -206,7 +205,7 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 			Threads.setDaemon(this, true);
 		}
 
-		/*package*/ void postEvent(T event) {
+		void postEvent(T event) {
 			if (_pendingEvents == null)
 				_pendingEvents = new LinkedList<T>();
 			_pendingEvents.add(event);

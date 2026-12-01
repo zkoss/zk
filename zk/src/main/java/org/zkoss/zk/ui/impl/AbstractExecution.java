@@ -110,7 +110,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 		return desktop != null ? desktop.getFirstPage() : null;
 	}
 
-	//-- Execution --//
 	public boolean isAsyncUpdate(Page page) {
 		if (page != null)
 			return _creating != page;
@@ -152,7 +151,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 		postEvent(priority, realTarget != evt.getTarget() ? new ProxyEvent(realTarget, evt) : evt);
 	}
 
-	//-- ExecutionCtrl --//
 	public Object getAttribute(String name, boolean recurse) {
 		Object val = getAttribute(name);
 		Desktop desktop;
@@ -609,7 +607,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 		}
 	}
 
-	//Object//
 	public String toString() {
 		return "[Exec" + System.identityHashCode(this) + ": " + _desktop + ']';
 	}

@@ -22,14 +22,14 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
  * @author tomyeh
  * @since 5.0.3
  */
-/* package */ class Utils {
+class Utils {
 	/**
 	 * Adds HtmlPageRenders.outHeaderZkTags if necessary.
 	 * 
 	 * @param tag
 	 *            the tag name, such as "head", "body" and "html"
 	 */
-	/* package */ static void addHeaderZkTags(Execution exec, Page page, StringBuffer buf,
+	static void addHeaderZkTags(Execution exec, Page page, StringBuffer buf,
 			String tag) {
 		if (HtmlPageRenders.isDirectContent(exec)) {
 			final String zktags = HtmlPageRenders.outHeaderZkTags(exec, page);
@@ -55,7 +55,7 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
 	 * @param tag
 	 *            the tag name, such as "head", "body" and "html"
 	 */
-	/* package */ static void addAllZkTags(Execution exec, Page page, StringBuffer buf,
+	static void addAllZkTags(Execution exec, Page page, StringBuffer buf,
 			String tag) {
 		addHeaderZkTags(exec, page, buf, tag);
 

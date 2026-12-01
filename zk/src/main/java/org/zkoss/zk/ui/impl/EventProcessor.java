@@ -66,7 +66,7 @@ public class EventProcessor {
 	 *
 	 * <p>It is used only internally.
 	 */
-	/*package*/ static final void inEventListener(boolean in) {
+	static final void inEventListener(boolean in) {
 		if (in) {
 			if (_inEvt == null)
 				_inEvt = new ThreadLocal<Boolean>();
@@ -178,7 +178,6 @@ public class EventProcessor {
 		return _desktop.getFirstPage();
 	}
 
-	//Object//
 	public String toString() {
 		return "[comp: " + _comp + ", event: " + _event + ']';
 	}

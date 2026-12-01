@@ -145,7 +145,7 @@ public class Utils {
 	 * @param err the exception being thrown. If null, it means the page
 	 * is not found.
 	 */
-	/*package*/ static void handleError(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
+	static void handleError(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
 			String path, Throwable err) throws ServletException, IOException {
 		if (Servlets.isIncluded(request)) {
 			final String msg = err != null
@@ -173,7 +173,7 @@ public class Utils {
 		}
 	}
 
-	/*package*/ static void resetOwner() {
+	static void resetOwner() {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null) {
 			final Component comp = ((ExecutionCtrl) exec).getVisualizer().getOwner();
@@ -185,7 +185,7 @@ public class Utils {
 	/** Returns the main page of the desktop.
 	 * It assumes there is at most one main page (that is, a page without owner)
 	 */
-	/*package*/ static Page getMainPage(Desktop desktop) {
+	static Page getMainPage(Desktop desktop) {
 		for (Iterator it = desktop.getPages().iterator(); it.hasNext();) {
 			final Page page = (Page) it.next();
 			if (((PageCtrl) page).getOwner() == null)
@@ -216,7 +216,7 @@ public class Utils {
 		return updateURI;
 	}
 
-	/*package*/ static String obfuscateHashWithSalt(Object obj, String salt) {
+	static String obfuscateHashWithSalt(Object obj, String salt) {
 		return Integer.toHexString(37 * obj.hashCode() + salt.hashCode());
 	}
 }

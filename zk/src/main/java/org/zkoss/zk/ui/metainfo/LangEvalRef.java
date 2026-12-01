@@ -25,19 +25,17 @@ import org.zkoss.zk.xel.Evaluator;
  * @author tomyeh
  * @since 3.0.0
  */
-/*package*/ class LangEvalRef extends AbstractEvalRef implements java.io.Serializable {
+class LangEvalRef extends AbstractEvalRef implements java.io.Serializable {
 	private transient LanguageDefinition _langdef;
 
-	/*package*/ LangEvalRef(LanguageDefinition langdef) {
+	LangEvalRef(LanguageDefinition langdef) {
 		_langdef = langdef;
 	}
 
-	//EvaluatorRef//
 	public Evaluator getEvaluator() {
 		return _langdef.getEvaluator();
 	}
 
-	//Serializable//
 	//NOTE: they must be declared as private
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();

@@ -77,7 +77,6 @@ public class StubComponent extends AbstractComponent {
 		return id != null && id.length() > 0 ? id : null;
 	}
 
-	//super//
 	/** Replace the specified component with this component in
 	 * the component tree. In other words, the parent of the given
 	 * component will become the parent of this components, so
@@ -132,7 +131,7 @@ public class StubComponent extends AbstractComponent {
 		}
 	}
 
-	/*package*/ void postToNonStubAncestor(StubEvent event) {
+	void postToNonStubAncestor(StubEvent event) {
 		Component target = event.getTarget();
 		while (target instanceof Native || target instanceof StubComponent) {
 			target = target.getParent();

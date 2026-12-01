@@ -264,7 +264,6 @@ public class Tokenizer {
 		_machine.setDebugMode(mode);
 	}
 
-	// state, input class //
 	private enum State {
 		MAIN, IN_ATTRIBUTE;
 	}

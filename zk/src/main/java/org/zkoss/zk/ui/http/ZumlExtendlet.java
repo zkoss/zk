@@ -77,7 +77,6 @@ public class ZumlExtendlet implements Extendlet {
 		return getWebManager().getWebApp();
 	}
 
-	//Extendlet//
 	public void init(ExtendletConfig config) {
 		_webctx = config.getExtendletContext();
 		final ZumlLoader loader = new ZumlLoader();
@@ -120,7 +119,6 @@ public class ZumlExtendlet implements Extendlet {
 		}
 	}
 
-	//-- private --//
 	private void process(Session sess, HttpServletRequest request, HttpServletResponse response, PageDefinition pagedef,
 			String path) throws ServletException, IOException {
 		final WebApp wapp = sess.getWebApp();
@@ -205,8 +203,6 @@ public class ZumlExtendlet implements Extendlet {
 		private ZumlLoader() {
 		}
 
-		//-- super --//
-		//-- super --//
 		protected PageDefinition parse(InputStream is, String path, String orgpath) throws Exception {
 			return PageDefinitions.getPageDefinitionDirectly(getWebApp(), _webctx.getLocator(),
 					new java.io.InputStreamReader(is, "UTF-8"), Servlets.getExtension(path));

@@ -36,7 +36,6 @@ public class Zkhead extends AbstractComponent {
 	public Zkhead() {
 	}
 
-	// Component//
 	public void redraw(Writer out) throws IOException {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null) {

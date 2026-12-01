@@ -42,7 +42,6 @@ public interface Cache<K,V> {
 	 */
 	public void clear();
 
-	//Control//
 	/** The default minimal lifetime, unit=milliseconds. It is 30 minutes. */
 	public static final int DEFAULT_LIFETIME = 30 * 60 * 1000;
 	/** The default maximal allowed size. It is 512. */

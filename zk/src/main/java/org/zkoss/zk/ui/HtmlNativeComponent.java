@@ -60,9 +60,7 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 	private static final Helper _helper = new HtmlHelper();
 	private static final String ATTR_RENDER_CONTEXT = "org.zkoss.zk.native.renderContext";
 
-	//---------
 	//structure: _prefix <_tag> _prolog children _epilog </_tag> _postifx
-	//---------
 
 	private String _tag;
 	private String _prolog = "", _epilog = "";
@@ -112,7 +110,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return _tag;
 	}
 
-	//Native//
 	public List<Namespace> getDeclaredNamespaces() {
 		if (_dns != null)
 			return _dns;
@@ -147,8 +144,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 	public Helper getHelper() {
 		return _helper;
 	}
-
-	//-- Component --//
 
 	public boolean setVisible(boolean visible) {
 		throw new UnsupportedOperationException("Use client-dependent attribute, such as display:none");
@@ -324,7 +319,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return sb.toString();
 	}
 
-	//DynamicTag//
 	/** Sets the tag name.
 	 *
 	 * @param tag the tag name. If null or empty, plain text is assumed.
@@ -419,7 +413,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		}
 	}
 
-	//--ComponentCtrl--//
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(5);
 
 	static {
@@ -475,7 +468,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 	}
 
 	protected class ExtraCtrl implements DirectContent, PrologAllowed {
-		//-- PrologAware --//
 		public void setPrologContent(String prolog) {
 			_prefix = prolog;
 			//Notice: it is used as prefix (shown before the tag and children)

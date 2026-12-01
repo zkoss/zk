@@ -122,8 +122,8 @@ public class CollectionsX {
 	/** An iterator on top of an array.
 	 */
 	public static class ArrayIterator<E> implements Iterator<E> {
-		/*package*/ final Object[] _ary;
-		/*package*/ int _cursor = 0, _last = -1;
+		final Object[] _ary;
+		int _cursor = 0, _last = -1;
 		/** @param ary an array or null. */
 		public ArrayIterator(Object[] ary) {
 			_ary = ary;

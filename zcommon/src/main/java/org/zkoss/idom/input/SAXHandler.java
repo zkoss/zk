@@ -60,7 +60,6 @@ implements LexicalHandler, DeclHandler {
 	/** The iDOM factory. */
 	protected IDOMFactory _factory;
 
-	//-- options --//
 	private boolean _ignoreWhitespaces = false;
 	private boolean _expandEntities = true;
 	/** Whether to convert CDATA to Text and coalesce them. */
@@ -99,7 +98,6 @@ implements LexicalHandler, DeclHandler {
 		_factory = new DefaultIDOMFactory();
 	}
 
-	//-- options --//
 	/**
 	 * Tests whether to ignore whitespaces in element content.
 	 */
@@ -220,7 +218,6 @@ implements LexicalHandler, DeclHandler {
 		return _resolver;
 	}
 
-	//-- Extra utilities for the caller to use --//
 	/**
 	 * Gets the document being created.
 	 * Called to retrieve the iDOM tree after parsed.
@@ -242,7 +239,6 @@ implements LexicalHandler, DeclHandler {
 		_factory = factory;
 	}
 
-	//-- protected utilities --//
 	/**
 	 * Attaches the locator to the item.
 	 */
@@ -283,7 +279,6 @@ implements LexicalHandler, DeclHandler {
 		_stack.pop().coalesce(false);
 	}
 
-	//-- org.xml.sax.ext.DeclHandler --//
 	public void externalEntityDecl(String name, String pubId, String sysId)
 	throws SAXException {
 		if (!_inInternSubset)
@@ -332,7 +327,6 @@ implements LexicalHandler, DeclHandler {
 			.append(model).append(">\n");
 	}
 
-	//-- org.xml.sax.ext.LexicalHandler --//
 	public void startDTD(String name, String pubId, String sysId)
 	throws SAXException {
 		addToCurrentGroup(_factory.newDocType(name, pubId, sysId));
@@ -404,7 +398,6 @@ implements LexicalHandler, DeclHandler {
 		}
 	}
 
-	//-- org.xml.sax.ContentHandler --//
 	public void startDocument() throws SAXException {
 		_declNamespaces = new LinkedList<Namespace>();
 		_stack = new Stack<Group>();
@@ -561,7 +554,6 @@ implements LexicalHandler, DeclHandler {
 		addToCurrentGroup(_factory.newText(new String(ch, start, length)));
 	}
 
-	//-- org.xml.sax.DTDHandler --//
 	public void notationDecl(String name, String publicID, String systemID)
 	throws SAXException {
 		if (!_inInternSubset)
@@ -587,7 +579,6 @@ implements LexicalHandler, DeclHandler {
 		_internSubset.append(" NDATA ").append(notationName).append(">\n");
 	}
 
-	//-- org.xml.sax.EntityResolver --//
 	public InputSource resolveEntity(String publicId, String systemId)
 	throws SAXException {
 		EntityResolver er = getEntityResolver();
@@ -659,7 +650,6 @@ implements LexicalHandler, DeclHandler {
 		return null;
 	}
 
-	//-- org.xml.sax.ErrorHandler --//
 	public void warning(SAXParseException ex) throws SAXException {
 		ErrorHandler eh = getErrorHandler();
 		if (eh != null) {

@@ -31,7 +31,7 @@ public class MacroDefinition extends ComponentDefinitionImpl {
 	private final String _macroURI;
 	private final boolean _inline;
 
-	/*package*/ MacroDefinition(LanguageDefinition langdef, PageDefinition pgdef, String name,
+	MacroDefinition(LanguageDefinition langdef, PageDefinition pgdef, String name,
 			Class<? extends Component> cls, String macroURI, boolean inline) {
 		super(langdef, pgdef, name, cls);
 

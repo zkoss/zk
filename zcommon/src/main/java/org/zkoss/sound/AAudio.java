@@ -165,7 +165,6 @@ public class AAudio implements Audio, java.io.Serializable {
 		return null;
 	}
 
-	//-- Media --//
 	public final boolean isBinary() {
 		return true;
 	}

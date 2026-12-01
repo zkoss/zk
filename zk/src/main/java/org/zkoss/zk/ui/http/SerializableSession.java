@@ -56,7 +56,6 @@ public class SerializableSession extends SimpleSession implements HttpSessionAct
 		super(wapp, hsess, request);
 	}
 
-	//-- HttpSessionActivationListener --//
 	public void sessionWillPassivate(HttpSessionEvent se) {
 		sessionWillPassivate();
 	}
@@ -65,7 +64,6 @@ public class SerializableSession extends SimpleSession implements HttpSessionAct
 		sessionDidActivate(se.getSession());
 	}
 
-	//Serializable//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 		writeThis(s);

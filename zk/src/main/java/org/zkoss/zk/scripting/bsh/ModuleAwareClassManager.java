@@ -37,7 +37,7 @@ import bsh.classpath.ClassManagerImpl;
  *
  * @author peakerlee
  */
-/*package*/ class ModuleAwareClassManager extends ClassManagerImpl {
+class ModuleAwareClassManager extends ClassManagerImpl {
 	private static final Module BSH_MODULE = Interpreter.class.getModule();
 	/** bsh.Reflect#getCandidateMethods, or null if this BeanShell does not have it. */
 	private static final Method GET_CANDIDATES;
@@ -72,7 +72,7 @@ import bsh.classpath.ClassManagerImpl;
 	 * this class is written for.
 	 * @param cl the class loader, the same as the one given to the interpreter
 	 */
-	/*package*/ static BshClassManager newInstance(Interpreter ip, ClassLoader cl) {
+	static BshClassManager newInstance(Interpreter ip, ClassLoader cl) {
 		if (DECLARING_INTERPRETER != null) {
 			try {
 				final ModuleAwareClassManager bcm = new ModuleAwareClassManager();

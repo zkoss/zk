@@ -37,7 +37,6 @@ public class ParameterMap extends StringKeysMap<String> {
 		_request = request;
 	}
 
-	//Map//
 	public Set<Map.Entry<String, String>> entrySet() {
 		if (_entries == null) {
 			_entries = new AbstractSet<Map.Entry<String, String>>() {

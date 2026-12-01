@@ -58,7 +58,6 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 	public Document() {
 	}	
 
-	//-- Document extras --//
 	/**
 	 * Gets the root element.
 	 */
@@ -100,22 +99,18 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 		}
 	}
 
-	//-- AbstractGroup --//
 	protected final List<Item> newChildren() {
 		return new ChildArray(); //note: it doesn't use that of AbstractGroup
 	}
 
-	//-- Item --//
 	public final String getName() {
 		return "#document";
 	}
 
-	//-- Node --//
 	public final short getNodeType() {
 		return DOCUMENT_NODE;
 	}
 
-	//-- org.w3c.dom.Document --//
 	public final DocumentType getDoctype() {
 		return getDocType();
 	}
@@ -233,7 +228,6 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 		throw new UnsupportedOperationException("DOM Level 3");
 	}
 
-	//-- Object --//
 	public final String toString() {
 		StringBuffer sb = new StringBuffer(128).append("[Document: ");
 		if (_docType != null)
@@ -243,7 +237,6 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 		return sb.append(']').toString();
 	}
 
-	//-- ChildArray --//
 	protected class ChildArray extends NotableLinkedList<Item> {
 		protected ChildArray() {
 		}

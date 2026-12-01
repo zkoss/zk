@@ -55,7 +55,6 @@ public class SimpleXelContext implements XelContext {
 		_mapper = mapper;
 	}
 
-	//XelContext//
 	public VariableResolver getVariableResolver() {
 		return _resolver;
 	}

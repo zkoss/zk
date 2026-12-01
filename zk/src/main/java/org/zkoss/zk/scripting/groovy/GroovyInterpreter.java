@@ -40,7 +40,7 @@ public class GroovyInterpreter extends GenericInterpreter {
 	public GroovyInterpreter() {
 	}
 
-	/*package*/ Binding getGlobalScope() {
+	Binding getGlobalScope() {
 		return _global;
 	}
 
@@ -54,7 +54,6 @@ public class GroovyInterpreter extends GenericInterpreter {
 		return _ip;
 	}
 
-	//GenericInterpreter//
 	protected void exec(String script) {
 		_ip.evaluate(script);
 	}
@@ -79,7 +78,6 @@ public class GroovyInterpreter extends GenericInterpreter {
 		_global.getVariables().remove(name);
 	}
 
-	//Interpreter//
 	public void init(Page owner, String zslang) {
 		super.init(owner, zslang);
 
@@ -107,7 +105,6 @@ public class GroovyInterpreter extends GenericInterpreter {
 		return new ClosureFunction((Closure) val);
 	}
 
-	//supporting class//
 	/** Extends Binding to support ZK namespaces.
 	 */
 	private class Variables extends HashMap {
@@ -127,7 +124,6 @@ public class GroovyInterpreter extends GenericInterpreter {
 			_closure = closure;
 		}
 
-		//-- Function --//
 		public Class[] getParameterTypes() {
 			return new Class[0];
 		}

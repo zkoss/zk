@@ -61,7 +61,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
  *
  * @author tomyeh
  */
-/*package*/ class UiVisualizer implements Visualizer {
+class UiVisualizer implements Visualizer {
 	private final UiVisualizer _parent;
 
 	private final Execution _exec;
@@ -135,7 +135,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		_recovering = false;
 	}
 
-	//-- Visualizer --//
 	public final Execution getExecution() {
 		return _exec;
 	}
@@ -174,7 +173,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		_disabled = false;
 	}
 
-	//-- update/redraw --//
 	/** Returns if this component needs to be redrawn.
 	 * <p>Note:
 	 * <ol>

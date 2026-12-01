@@ -67,8 +67,8 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 		Serializable {
 	private static final Logger log = LoggerFactory.getLogger(RepeatableInputStream.class);
 
-	/*package*/ static final String BUFFER_LIMIT_SIZE = "org.zkoss.io.bufferLimitSize";
-	/*package*/ static final String MEMORY_LIMIT_SIZE = "org.zkoss.io.memoryLimitSize";
+	static final String BUFFER_LIMIT_SIZE = "org.zkoss.io.bufferLimitSize";
+	static final String MEMORY_LIMIT_SIZE = "org.zkoss.io.memoryLimitSize";
 
 	private transient InputStream _org;
 	private transient OutputStream _out;
@@ -287,7 +287,6 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 		}
 	}
 
-	// -- Serializable --//
 	// NOTE: they must be declared as private
 	private void writeObject(java.io.ObjectOutputStream s)
 			throws java.io.IOException {

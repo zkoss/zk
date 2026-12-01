@@ -108,7 +108,6 @@ public class BasicPseudoClassDefs {
 		return _defs.get(name);
 	}
 
-	// helper //
 	private static boolean acceptNthPattern(int index, String pattern) {
 		return "odd".equals(pattern) && index % 2 == 1 || "even".equals(pattern) && index % 2 == 0
 				|| new NthChildPattern(pattern).accept(index);

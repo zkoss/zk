@@ -49,9 +49,7 @@ public class Z100_Spring_Composer_Scope_ZatsTest {
 		}
 	}
 
-	// -------------------------------------------------------------------------
 	// Group 1 — Basic: two components on same page
-	// -------------------------------------------------------------------------
 
 	@Test
 	void fqcnApplyCreatesNewInstancePerComponent() {
@@ -83,9 +81,7 @@ public class Z100_Spring_Composer_Scope_ZatsTest {
 		assertEquals(hash1, hash2, "[CONFIRMED RISK] Spring Singleton returns the same Composer for every component");
 	}
 
-	// -------------------------------------------------------------------------
 	// Group 2 — Recreate: container cleared + Executions.createComponents()
-	// -------------------------------------------------------------------------
 
 	@Test
 	void fqcnCreatesNewInstanceAfterRecreation() {
@@ -121,9 +117,7 @@ public class Z100_Spring_Composer_Scope_ZatsTest {
 				"Textbox must be empty after recreation (fresh component state)");
 	}
 
-	// -------------------------------------------------------------------------
 	// Group 3 — Include re-src: include.setSrc() triggers new composition
-	// -------------------------------------------------------------------------
 
 	@Test
 	void fqcnCreatesNewInstanceOnIncludeReload() {
@@ -161,10 +155,8 @@ public class Z100_Spring_Composer_Scope_ZatsTest {
 		assertEquals(hash1, hash2, "[CONFIRMED RISK] Spring Singleton returns the same Composer even after include reload");
 	}
 
-	// -------------------------------------------------------------------------
 	// Group 4 — Detach + Reattach: comp.detach() + parent.appendChild(comp)
 	//           does NOT trigger resolveComposer() — Composer is component-scoped
-	// -------------------------------------------------------------------------
 
 	@Test
 	void fqcnComposerUnchangedOnDetachReattach() {

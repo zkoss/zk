@@ -32,7 +32,7 @@ import org.zkoss.xel.XelContext;
  * <p>Applicable to CDI version 1.0 or later</p>
  * @author henrichen
  */
-/*package*/ class CDIELContext extends ELContext {
+class CDIELContext extends ELContext {
 	private final XelContext _xelc;
 	private final ELResolver _cdiResolver;
 
@@ -46,7 +46,7 @@ import org.zkoss.xel.XelContext;
 		}
 	};
 
-	/*package*/ CDIELContext(final XelContext xelc, ELResolver cdiResolver) {
+	CDIELContext(final XelContext xelc, ELResolver cdiResolver) {
 		_xelc = xelc;
 		_cdiResolver = cdiResolver;
 	}

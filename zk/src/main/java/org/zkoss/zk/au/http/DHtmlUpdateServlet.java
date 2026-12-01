@@ -125,7 +125,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		return (DHtmlUpdateServlet) (wapp.getServletContext()).getAttribute(ATTR_UPDATE_SERVLET);
 	}
 
-	//Servlet//
 	public void init() throws ServletException {
 		final ServletConfig config = getServletConfig();
 		final ServletContext ctx = getServletContext();
@@ -313,7 +312,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		return null;
 	}
 
-	//-- super --//
 	protected long getLastModified(HttpServletRequest request) {
 		final String pi = Https.getThisPathInfo(request);
 		if (pi != null && pi.startsWith(ClassWebResource.PATH_PREFIX) && pi.indexOf('*') < 0 //language independent
@@ -464,7 +462,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		}
 	}
 
-	//-- ASYNC-UPDATE --//
 	/** Process asynchronous update requests from the client.
 	 * @since 3.0.0
 	 */

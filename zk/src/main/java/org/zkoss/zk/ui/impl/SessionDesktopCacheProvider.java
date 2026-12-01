@@ -49,7 +49,6 @@ public class SessionDesktopCacheProvider implements DesktopCacheProvider {
 	/** Latched by {@link #stop} so a late activation cannot re-arm a cancelled timer. */
 	private boolean _stopped;
 
-	//-- DesktopCacheProvider --//
 	public DesktopCache getDesktopCache(Session sess) {
 		final SessionCtrl sessCtrl = (SessionCtrl) sess;
 		DesktopCache dc = sessCtrl.getDesktopCache();

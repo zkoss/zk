@@ -80,7 +80,6 @@ public class DHtmlLayoutServlet extends HttpServlet {
 	private boolean _webmanCreated;
 	private boolean _compress = true;
 
-	//Servlet//
 	public void init() throws ServletException {
 		final ServletConfig config = getServletConfig();
 		@Deprecated
@@ -120,7 +119,6 @@ public class DHtmlLayoutServlet extends HttpServlet {
 		}
 	}
 
-	//-- super --//
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		String path = Https.getThisPathInfo(request);
@@ -155,7 +153,6 @@ public class DHtmlLayoutServlet extends HttpServlet {
 	}
 
 
-	//-- private --//
 	/**
 	 * Process the request.
 	 * @return false if the page is not found.

@@ -30,14 +30,13 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * Implementation-only utilities to simplify {@link AbstractComponent}.
  * @author tomyeh
  */
-/*package*/ class Impls {
-	/*package*/ static final String DEFAULT = "default";
+class Impls {
+	static final String DEFAULT = "default";
 
-	//--- Component Definition ---//
 	/** Returns the component definition of the specified class, or null
 	 * if not found.
 	 */
-	/*package*/ static ComponentDefinition getDefinition(Execution exec, Class<? extends Component> cls) {
+	static ComponentDefinition getDefinition(Execution exec, Class<? extends Component> cls) {
 		if (exec != null) {
 			final ExecutionCtrl execCtrl = (ExecutionCtrl) exec;
 			final PageDefinition pgdef = execCtrl.getCurrentPageDefinition();
@@ -63,7 +62,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 		return null;
 	}
 
-	/*package*/ static ComponentDefinition getDefinitionByDeviceType(Component comp, String deviceType, String name) {
+	static ComponentDefinition getDefinitionByDeviceType(Component comp, String deviceType, String name) {
 		for (LanguageDefinition ld : LanguageDefinition.getByDeviceType(deviceType)) {
 			try {
 				final ComponentDefinition def = ld.getComponentDefinition(name);
@@ -75,7 +74,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 		return null;
 	}
 
-	/*package*/ static boolean duplicateListenerIgnored() {
+	static boolean duplicateListenerIgnored() {
 		if (_dupListenerIgnored == null)
 			_dupListenerIgnored = Boolean
 					.valueOf("true".equals(Library.getProperty("org.zkoss.zk.ui.EventListener.duplicateIgnored")));
@@ -84,7 +83,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 
 	private static Boolean _dupListenerIgnored;
 
-	/*package*/ static String defaultMold(Class<? extends Component> klass) {
+	static String defaultMold(Class<? extends Component> klass) {
 		//To speed up the performance, we store info in FastReadCache (no sync for read)
 		//Also, better to use class name as a key since class might be defined in zscript
 		final String clsnm = klass.getName();
@@ -100,10 +99,9 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 			4 * 60 * 60 * 1000);
 			//cache is required since component's class might be defined in zscript
 
-	//--- Class's Annotations ---//
 	/** Returns the annotation map defined in Java class, or null if not found.
 	 */
-	/*package*/ static AnnotationMap getClassAnnotationMap(Class<?> klass) {
+	static AnnotationMap getClassAnnotationMap(Class<?> klass) {
 		if (klass == null)
 			return null;
 

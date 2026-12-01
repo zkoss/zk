@@ -45,7 +45,6 @@ public class ELFactory implements ExpressionFactory {
 		_eval = _v103 ? new ExportedExpressionEvaluator() : new ExpressionEvaluatorImpl();
 	}
 
-	//ExpressionFactory//
 	public boolean isSupported(int feature) {
 		return feature == FEATURE_FUNCTION;
 	}

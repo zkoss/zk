@@ -43,7 +43,6 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 		_res = res;
 	}
 
-	//-- ServletResponse --//
 	public void flushBuffer() throws java.io.IOException {
 		_res.flushBuffer();
 	}
@@ -104,7 +103,6 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 	public void setLocale(java.util.Locale loc) {
 	}
 
-	//-- HttpServletResponse --//
 	public void addCookie(javax.servlet.http.Cookie cookie) {
 	}
 
@@ -190,7 +188,6 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 
 	}
 
-	//Object//
 	public int hashCode() {
 		return _res.hashCode();
 	}

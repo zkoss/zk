@@ -79,7 +79,6 @@ public class PropertyBundle {
 			this.caseInsensitive = caseInsensitive;
 		}
 
-		//-- Object --//
 		public int hashCode() {
 			return baseName.hashCode()
 				^ (locale != null ? locale.hashCode(): 0) ^ locator.hashCode();

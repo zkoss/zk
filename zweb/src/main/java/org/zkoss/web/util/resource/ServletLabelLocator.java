@@ -73,7 +73,6 @@ public class ServletLabelLocator implements LabelLocator {
 		_path = path;
 	}
 
-	//-- LabelLocator --//
 	public URL locate(Locale locale) throws IOException {
 		boolean fallback = false;
 		String path;
@@ -116,7 +115,6 @@ public class ServletLabelLocator implements LabelLocator {
 		//we don't accept http:// since we cannot detect if it exists
 	}
 
-	//-- Object --//
 	public int hashCode() {
 		return _ctx.hashCode() + Objects.hashCode(_path);
 	}

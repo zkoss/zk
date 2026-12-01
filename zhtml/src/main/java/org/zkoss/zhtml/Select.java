@@ -155,7 +155,6 @@ public class Select extends AbstractTag {
 		setDynamicProperty("form", form);
 	}
 
-	// -- Component --//
 	/**
 	 * Returns the widget class, "zhtml.Input".
 	 * 

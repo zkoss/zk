@@ -178,12 +178,10 @@ public class FastReadCache<K, V> implements Cache<K, V>, java.io.Serializable, C
 			super(maxSize, lifetime, false);
 			//insertion-order since _cache be read concurrently
 		}
-		 /*package*/
 		void removeInExpunge(Iterator<Map.Entry<K, Value<V>>> it, K key) {
 			_removed.add(key);
 				//don't remove it here since _cache (this) is readonly
 		}
-		 /*package*/
 		void doExpunge() {
 			synchronized (FastReadCache.this) {
 				_removed = new ArrayList<K>();

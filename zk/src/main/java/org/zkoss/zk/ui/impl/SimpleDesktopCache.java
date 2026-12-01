@@ -78,7 +78,7 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 		_cleaner.scheduleAtFixedRate(new CleanerTask(), period, period);
 	}
 
-	/*package*/ synchronized void stopCleaner() {
+	synchronized void stopCleaner() {
 		if (_cleaner != null) {
 			_cleaner.cancel();
 			_cleaner = null;
@@ -86,12 +86,10 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 	}
 
 	/** Cancels the cleaner timer and blocks re-arming; called on web-app stop. */
-	/*package*/ synchronized void shutdownCleaner() {
+	synchronized void shutdownCleaner() {
 		_cleanerStopped = true;
 		stopCleaner();
 	}
-
-	//-- DesktopCache --//
 
 	public Desktop getDesktopIfAny(String desktopId) {
 		final boolean old = _desktops.disableExpunge(true);

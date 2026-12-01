@@ -126,7 +126,6 @@ public class Parser {
 		_submachine.setDebugMode(mode);
 	}
 
-	// state, char class //
 	private enum State {
 		PRE_SELECTOR, IN_SELECTOR, PRE_COMBINATOR, POST_COMBINATOR;
 	}
@@ -135,7 +134,6 @@ public class Parser {
 		SELECTOR_LITERAL, WHITESPACE, COMBINATOR, SELECTOR_SEPARATOR;
 	}
 
-	// helper //
 	private Combinator getCombinator(Token token) {
 		switch (token.getType()) {
 		case CBN_CHILD:

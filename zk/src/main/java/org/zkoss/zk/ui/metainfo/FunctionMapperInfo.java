@@ -150,7 +150,6 @@ public class FunctionMapperInfo extends ArgumentInfo { //directive
 		return (FunctionMapper) newInstance(cls, eval, page);
 	}
 
-	//Object//
 	public String toString() {
 		return "[function-mapper " + _mapper + "]";
 	}

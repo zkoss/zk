@@ -114,7 +114,6 @@ public class DelegatingVariableResolver implements VariableResolver, java.io.Ser
 				&& Objects.equals(_variableResolvers, ((DelegatingVariableResolver) obj)._variableResolvers));
 	}
 
-	// -- Serializable --//
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws IOException {
 		s.defaultWriteObject();
 		s.writeInt(_variableResolvers.size());
