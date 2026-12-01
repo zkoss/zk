@@ -15,15 +15,11 @@ public class B30_1911567Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		//Name header
 		JQuery name = jq("@listheader:eq(0)");
-		//Gender header
 		JQuery gender = jq("@listheader:eq(1)");
 
-		//Verify name header exists
 		assertTrue(name.exists());
 
-		//Verify gender header exists
 		assertTrue(gender.exists());
 
 		String nameText = jq("@listheader:eq(0)").text().trim();

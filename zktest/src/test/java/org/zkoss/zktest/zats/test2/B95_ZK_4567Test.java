@@ -26,7 +26,6 @@ public class B95_ZK_4567Test extends WebDriverTestCase {
 		JQuery frozenInner = jq(".z-frozen-inner").eq(0);
 		int columnWidth = jq(".z-treecol").outerWidth();
 
-		// first scroll test
 		frozenInner.scrollLeft(3 * columnWidth + 30);
 		waitResponse();
 		int headScrollLeft = treeHead.scrollLeft();
@@ -36,7 +35,6 @@ public class B95_ZK_4567Test extends WebDriverTestCase {
 		Assertions.assertEquals("fz start: 3", getZKLog(), "the server side Frozen start value should sync as scroll position.");
 		closeZKLog();
 
-		// second scroll test
 		frozenInner.scrollLeft(8 * columnWidth + 10);
 		waitResponse();
 		headScrollLeft = treeHead.scrollLeft();
@@ -46,7 +44,6 @@ public class B95_ZK_4567Test extends WebDriverTestCase {
 		Assertions.assertEquals( "fz start: 8", getZKLog(), "the server side Frozen start value should sync as scroll position.");
 		closeZKLog();
 
-		// setStart test
 		click(jq("@button").eq(0));
 		waitResponse();
 		Assertions.assertEquals(5 * columnWidth, treeHead.scrollLeft(), "the scroll(tree) position should be updated.");

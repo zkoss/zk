@@ -60,7 +60,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"jq(\"" + selector + "\")[0].value = arguments[0];", text);
 	}
 
-	/** Redraw the box in place, keeping the same widget. */
 	private void rerenderBox() {
 		js().executeScript("zk.Widget.$('$drb').rerender();");
 		waitResponse();
@@ -105,7 +104,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"precondition: unparseable text must mark the box invalid");
 	}
 
-	/** A format repaint must keep the text the user still has to fix. */
 	@Test
 	public void testFormatChangeKeepsRejectedText() {
 		connect();
@@ -149,7 +147,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"and the errorbox must not come back with it");
 	}
 
-	/** A redraw must re-establish the rejected text and its mark. */
 	@Test
 	public void testRedrawKeepsRejectedTextAndMark() {
 		connect();
@@ -169,7 +166,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"focusing the input must bring the bubble back, was: " + jq(".z-errorbox").text());
 	}
 
-	/** The rejected text must not stick: a correction clears the mark for good. */
 	@Test
 	public void testCorrectingTheTextClearsItForGood() {
 		connect();
@@ -190,7 +186,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"the mark must not come back after the correction");
 	}
 
-	/** A server-pushed value replaces the rejected text and clears the mark. */
 	@Test
 	public void testServerPushedValueReplacesRejectedText() {
 		connect();
@@ -256,7 +251,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"the red border must still accompany the errorbox");
 	}
 
-	/** The errorbox must clear once the text parses again. */
 	@Test
 	public void testErrorboxClearsWhenInputParsesAgain() {
 		connect();
@@ -342,7 +336,6 @@ public class B110_ZK_6143Test extends WebDriverTestCase {
 				"the mark must stay while the end input is still unparseable");
 	}
 
-	/** Fixing one input must not drop the feedback while the sibling is still bad. */
 	@Test
 	public void testErrorboxSurvivesWhileSiblingInputStillInvalid() {
 		connect();

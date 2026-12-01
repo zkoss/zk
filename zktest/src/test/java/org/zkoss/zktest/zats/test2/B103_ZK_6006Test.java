@@ -34,7 +34,6 @@ public class B103_ZK_6006Test extends WebDriverTestCase {
         LocalTime originalTime = parseTime(originalTimeStr);
 
         click(btn);
-        // press the up arrow key twice to select a new time
         getActions().sendKeys(Keys.ARROW_UP, Keys.ARROW_UP, Keys.ENTER).perform();
 
         String newTimeStr = input.val();
@@ -63,7 +62,6 @@ public class B103_ZK_6006Test extends WebDriverTestCase {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H:mm:ss");
                 return LocalTime.parse(timeStr, formatter);
             } catch (Exception e) {
-                // Fall back to format without seconds
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H:mm");
                 return LocalTime.parse(timeStr, formatter);
             }

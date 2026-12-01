@@ -30,11 +30,9 @@ public class B110_ZK_6078Test extends WebDriverTestCase {
         JQuery firstNameBox = jq("$firstName");
 		JQuery lastNameBox = jq("$lastName");
 
-		// After selecting from null, form proxy should update the textboxes
 		assertEquals("Max", firstNameBox.val(), "First name should update after selection");
 		assertEquals("Mustermann", lastNameBox.val(), "Last name should update after selection");
 
-		// Select the second employee (Erika Musterfrau)
 		JQuery secondRow = jq("@listitem").eq(1);
 		click(secondRow);
 		waitResponse();

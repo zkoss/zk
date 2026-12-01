@@ -97,7 +97,6 @@ public class B110_ZK_6075Test {
 
 	@Test
 	public void testSanitizeJarURLStillWorks() throws Exception {
-		// Ensure regular jar URLs still work after the change
 		URL jarUrl = new URL("jar:file:/path/to/lib.jar!/META-INF/resources/js/file.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 

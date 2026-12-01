@@ -35,9 +35,9 @@ public class B96_ZK_4851Test extends WebDriverTestCase {
 
 		JQuery cal = jq("@calendar:visible");
 
-		click(cal.find(".z-calendar-title")); // year
+		click(cal.find(".z-calendar-title"));
 		waitResponse(true);
-		click(cal.find(".z-calendar-title")); // decade
+		click(cal.find(".z-calendar-title"));
 		waitResponse(true);
 		click(cal.find(".z-calendar-right"));
 		waitResponse(true);
@@ -46,11 +46,11 @@ public class B96_ZK_4851Test extends WebDriverTestCase {
 
 		click(cal.find(".z-calendar-cell[data-value=2020]")); // 2020-2029
 		waitResponse(true);
-		click(cal.find(".z-calendar-cell[data-value=2021]")); // 2021
+		click(cal.find(".z-calendar-cell[data-value=2021]"));
 		waitResponse(true);
 		click(cal.find(".z-calendar-cell[data-value=3]")); // Apr
 		waitResponse(true);
-		click(cal.find(".z-calendar-cell:contains(7):first")); // 7
+		click(cal.find(".z-calendar-cell:contains(7):first"));
 		waitResponse();
 
 		Assertions.assertEquals(expectedDisplay, jq(datebox.$n("real")).val(), "the datebox should display " + expectedDisplay);

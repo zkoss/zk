@@ -1,8 +1,7 @@
 /* B110_ZK_6112_PortallayoutPopupFocusTest.java
 
 	Purpose:
-		Marble with za11y: the keyboard-focused item of the Portallayout move popup has a focus ring.
-
+		
 	Description:
 		za11y's Marble CSS removed the outline of the popup's items and marked focus only with a
 		12% state layer, 1.27:1 on the white popup (WCAG 1.4.11, 2.4.7).

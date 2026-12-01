@@ -28,7 +28,7 @@ public class B96_ZK_4804Test extends WebDriverTestCase {
 		final Widget tree = widget("@tree");
 		final JQuery treeBody = jq(tree.$n("body"));
 		final int totalHeight = treeBody.scrollHeight();
-		treeBody.scrollTop(totalHeight / 2); // scrolls to 50%
+		treeBody.scrollTop(totalHeight / 2);
 		waitResponse();
 
 		click(jq("@button"));

@@ -30,7 +30,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeJarURL() throws Exception {
-		// Test valid JAR URL
 		URL jarUrl = new URL("jar:file:/path/to/lib.jar!/META-INF/resources/js/file.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 
@@ -52,7 +51,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeJarURLWithNestedPath() throws Exception {
-		// Test JAR URL with deeply nested internal path
 		URL jarUrl = new URL("jar:file:/usr/local/tomcat/webapps/app.war!/WEB-INF/lib/zkmax.jar!/web/js/zkmax/grid.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 
@@ -62,7 +60,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeRegularHttpURL() throws Exception {
-		// Test regular HTTP URL
 		URL httpUrl = new URL("http://example.com/path/to/resource.js");
 		URL sanitized = URLs.sanitizeURL(httpUrl);
 
@@ -74,7 +71,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeRegularHttpsURL() throws Exception {
-		// Test regular HTTPS URL
 		URL httpsUrl = new URL("https://cdn.example.com:8443/assets/script.js?version=1.0");
 		URL sanitized = URLs.sanitizeURL(httpsUrl);
 
@@ -87,7 +83,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeFileURL() throws Exception {
-		// Test file:// URL
 		URL fileUrl = new URL("file:/path/to/local/file.js");
 		URL sanitized = URLs.sanitizeURL(fileUrl);
 
@@ -98,7 +93,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeNullURL() throws Exception {
-		// Test null URL
 		URL sanitized = URLs.sanitizeURL(null);
 		assertNull(sanitized);
 	}
@@ -115,7 +109,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeJarURLWithWindowsPath() throws Exception {
-		// Test JAR URL with Windows-style path
 		URL jarUrl = new URL("jar:file:/C:/Program%20Files/app/lib/zul.jar!/js/zul/wgt/button.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 
@@ -125,7 +118,6 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeJarURLWithSpacesInPath() throws Exception {
-		// Test JAR URL with URL-encoded spaces
 		URL jarUrl = new URL("jar:file:/path/to/my%20lib/zk-10.2.1.jar!/web/js/zk/widget.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 
@@ -135,13 +127,10 @@ public class B103_ZK_5877Test {
 
 	@Test
 	public void testSanitizeJarURLPreventSSRF() throws Exception {
-		// Test that SSRF protection is maintained for JAR URLs
 		URL jarUrl = new URL("jar:file:/legitimate/path/lib.jar!/internal/path/file.js");
 		URL sanitized = URLs.sanitizeURL(jarUrl);
 
 		assertNotNull(sanitized);
-		// The jar URL is returned unchanged; verify the format (protocol and
-		// "!/" separator) is preserved exactly
 		assertEquals("jar", sanitized.getProtocol());
 		assertEquals("file:/legitimate/path/lib.jar!/internal/path/file.js", sanitized.getFile());
 	}

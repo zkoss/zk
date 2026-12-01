@@ -43,7 +43,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	/** Text of the day cell the calendar's keyboard cursor sits on. */
 	private String cursorDay() {
 		return getEval("(function () {"
 				+ "var p = document.querySelector('" + POPUP + "');"
@@ -61,7 +60,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 						+ "})()")));
 	}
 
-	/** Clicking an input focuses that input and does nothing else. */
 	@Test
 	public void testInputClickKeepsFocusAndLeavesPopupClosed() {
 		connect();
@@ -75,7 +73,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 				"focus must stay in the begin input, activeElement was: " + activeClass());
 	}
 
-	/** Typing after the first click must reach the input, not the popup's key handler. */
 	@Test
 	public void testTypingWorksOnTheFirstClick() {
 		connect();
@@ -90,7 +87,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 				"the typed date must land in the begin input on the first click");
 	}
 
-	/** Tabbing in must not push a keyboard user into the dialog either. */
 	@Test
 	public void testTabIntoInputLeavesPopupClosed() {
 		connect();
@@ -137,7 +133,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 		assertTrue(popupOpen(), "Alt+Up on an input must open a closed calendar");
 	}
 
-	/** Tabbing straight out must clear the focus mark. */
 	@Test
 	public void testBlurClearsTheFocusMark() {
 		connect();
@@ -156,7 +151,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 		assertFalse(popupOpen(), "and no calendar may have been opened along the way");
 	}
 
-	/** Moving between the two inputs must keep the box marked focused. */
 	@Test
 	public void testFocusMarkSurvivesMovingBetweenInputs() {
 		connect();
@@ -222,7 +216,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 		assertFalse(popupOpen(), "Alt+Up on an input must close the calendar");
 	}
 
-	/** Arrows must move the calendar's day cursor once the popup has focus. */
 	@Test
 	public void testArrowMovesTheDayCursorInsidePopup() {
 		connect();
@@ -243,7 +236,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 				"ArrowRight must move the calendar's day cursor one day on");
 	}
 
-	/** Enter must pick the cursor's day, twice over, completing the range. */
 	@Test
 	public void testEnterInsidePopupPicksTheRange() {
 		connect();
@@ -254,7 +246,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 		altArrow(Keys.ARROW_DOWN);
 		waitUntilFocusInsidePopup();
 
-		// cursor 1 -> 2, pick it as the range begin
 		getActions().sendKeys(Keys.ARROW_RIGHT).perform();
 		waitResponse();
 		getActions().sendKeys(Keys.ENTER).perform();
@@ -318,7 +309,6 @@ public class B110_ZK_6142Test extends WebDriverTestCase {
 				"Alt+Down must open a box that renders no trigger button");
 	}
 
-	/** The trigger button keeps working, unchanged. */
 	@Test
 	public void testTriggerButtonStillOpens() {
 		connect();

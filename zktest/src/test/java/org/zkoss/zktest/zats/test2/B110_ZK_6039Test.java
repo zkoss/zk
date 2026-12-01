@@ -29,16 +29,13 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class B110_ZK_6039Test extends WebDriverTestCase {
 
-	/** maximizable=true, maximized=true -- must fill the container. */
 	private static final String[] MAXIMIZED = { "winNoneMaximized", "winTitleMaximized", "winCaptionMaximized",
 			"pnlNoneMaximized", "pnlTitleMaximized", "pnlCaptionMaximized" };
-	/** maximized=false (with or without maximizable) -- must keep its natural height. */
 	private static final String[] NOT_MAXIMIZED = { "winNoneOff", "winNoneMaxable", "winTitleMaxable", "pnlNoneOff",
 			"pnlNoneMaxable", "pnlTitleMaxable" };
 	/** no title and no caption -- the mold renders no maximize button (ZK-6039). */
 	private static final String[] WITHOUT_HEADER = { "winNoneOff", "winNoneMaxable", "winNoneMaximized", "pnlNoneOff",
 			"pnlNoneMaxable", "pnlNoneMaximized" };
-	/** with a title or a caption -- the maximize button is rendered. */
 	private static final String[] WITH_HEADER = { "winTitleMaxable", "winTitleMaximized", "winCaptionMaximized",
 			"pnlTitleMaxable", "pnlTitleMaximized", "pnlCaptionMaximized" };
 
@@ -66,7 +63,6 @@ public class B110_ZK_6039Test extends WebDriverTestCase {
 			assertFalse(maximizeButton(id).exists(), id + " should render no maximize button");
 		for (String id : WITH_HEADER) {
 			assertTrue(maximizeButton(id).exists(), id + " should render a maximize button");
-			// where the button exists, it reflects the maximized state
 			assertEquals(Arrays.asList(MAXIMIZED).contains(id), isButtonMaximized(id),
 					id + " maximize button state");
 		}

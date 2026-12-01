@@ -40,18 +40,14 @@ public class B36_2807475Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 
-		// Click on menu popup
 		click(jq("$menubar"));
 		waitResponse();
 
-		// Click textbox
 		click(jq("$demo1"));
 		waitResponse();
 
-		// Verify that the popup textbox has focus
 		assertTrue(jq("$demo1:focus").exists(), "The textbox should have focus");
 
-		// Verify that the value is updated
 		assertEquals("2", jq("$demo2").val(), "The text should be selected");
 	}
 }

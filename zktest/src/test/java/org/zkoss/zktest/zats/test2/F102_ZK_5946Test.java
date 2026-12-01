@@ -66,7 +66,6 @@ public class F102_ZK_5946Test extends WebDriverTestCase {
         waitResponse();
         click(jq("$setDateBtn"));
         waitResponse();
-        // if moment.js has error or the set date not equals to "2024/01/01 00:00:00", then the error exists
         if (hasMomentJsTimeZoneError() || !"2024/01/01 00:00:00".equals(jq("@datebox input").val()))
             errorList.add(timezone);
     }

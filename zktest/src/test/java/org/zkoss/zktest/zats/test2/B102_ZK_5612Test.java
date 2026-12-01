@@ -75,13 +75,11 @@ public class B102_ZK_5612Test extends WebDriverTestCase {
 			// check the page has neither horizontal nor vertical scrollbar
 			assertEquals(Integer.parseInt(getEval("jq(document).width()")), windowRight, delta);
 			assertEquals(Integer.parseInt(getEval("jq(document).height()")), windowBottom, delta);
-			// check the popup is horizontally aligned to the combobox
 			if (comboboxLeft + popupWidth < windowRight) {
 				assertEquals(comboboxLeft, popupLeft, delta);
 			} else {
 				assertEquals(comboboxRight, popupRight, delta);
 			}
-			// check the popup is vertically aligned to the combobox
 			if (comboboxBottom + popupHeight < windowBottom) {
 				assertEquals(comboboxBottom, popupTop, delta);
 			} else {

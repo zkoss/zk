@@ -27,7 +27,7 @@ public class B96_ZK_4853Test extends WebDriverTestCase {
 		assertNoJSError();
 
 		final JQuery treeBody = jq(widget("@tree").$n("body"));
-		treeBody.scrollTop(treeBody.scrollHeight()); // to the bottom
+		treeBody.scrollTop(treeBody.scrollHeight());
 		waitResponse();
 		Assertions.assertTrue(jq("@checkbox").isVisible(), "Checkbox invisible");
 

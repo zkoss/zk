@@ -1,12 +1,9 @@
 /* B103_ZK_5897Test.java
 
 	Purpose:
-		Test camera error logging when devices are unavailable
-
+		
 	Description:
-		Verifies that onCameraUnavailable event is fired and logged on server
-		when getUserMedia fails in headless browser
-
+		
 	History:
 		Sun Jan 05 16:23:00 CST 2026, Created by jumperchen
 
@@ -32,12 +29,10 @@ public class B103_ZK_5897Test extends WebDriverTestCase {
 	public void testCameraUnavailableEventFired() {
 		connect();
 
-		// Click button to request camera
 		click(jq("$btn"));
 		waitResponse();
 
 		// In headless browser, getUserMedia will fail with NotAllowedError
-		// Verify that onCameraUnavailable event was fired
 		assertEquals("Status: onCameraUnavailable fired!", jq("$status").text());
 
 		// Verify error name is set
@@ -46,7 +41,6 @@ public class B103_ZK_5897Test extends WebDriverTestCase {
 		assertTrue(!errorName.equals("Error Name: (none)"),
 			"Expected error name to be set, but got: " + errorName);
 
-		// Verify error message is set
 		String errorMessage = jq("$errorMessage").text();
 		assertTrue(!errorMessage.equals("Error Message: (none)"),
 			"Expected error message to be set, but got: " + errorMessage);

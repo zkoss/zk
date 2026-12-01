@@ -39,7 +39,6 @@ public class B110_ZK_6133Test extends WebDriverTestCase {
 				"daterangebox root must render the user sclass alongside the zclass");
 	}
 
-	/** A runtime setSclass replaces the old sclass and keeps the zclass. */
 	@Test
 	public void testSetSclassAtRuntime() {
 		connect();
@@ -60,7 +59,6 @@ public class B110_ZK_6133Test extends WebDriverTestCase {
 				"the zclass must survive an sclass update");
 	}
 
-	/** setSclass(null) removes the custom class but keeps the zclass. */
 	@Test
 	public void testClearSclassKeepsZclass() {
 		connect();

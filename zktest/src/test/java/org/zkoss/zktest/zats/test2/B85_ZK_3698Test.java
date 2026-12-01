@@ -30,7 +30,6 @@ public class B85_ZK_3698Test extends ZATSTestCase {
 	public void testDecimalBoxPropertyAccessString() {
 		Decimalbox d = new Decimalbox(new BigDecimal("2.0"));
 		String dd = "1.0";
-		// test value
 		d.getPropertyAccess("value").setValue(d, dd);
 		assertEquals(new BigDecimal(dd), d.getValue());
 		assertEquals(new BigDecimal(dd), d.getPropertyAccess("value").getValue(d));
@@ -40,7 +39,6 @@ public class B85_ZK_3698Test extends ZATSTestCase {
 	public void testDecimalBoxPropertyAccessBigDecimal() {
 		Decimalbox d = new Decimalbox(new BigDecimal("2.0"));
 		BigDecimal dd = new BigDecimal(100);
-		// test value
 		d.getPropertyAccess("value").setValue(d, dd);
 		assertEquals(dd, d.getValue());
 		assertEquals(dd, d.getPropertyAccess("value").getValue(d));
@@ -51,7 +49,6 @@ public class B85_ZK_3698Test extends ZATSTestCase {
 		BigDecimal origVal = new BigDecimal("2.0");
 		Decimalbox d = new Decimalbox(origVal);
 		Date dd = new Date();
-		// test value
 		d.getPropertyAccess("value").setValue(d, dd);
 		assertEquals(origVal, d.getValue());
 		assertEquals(origVal, d.getPropertyAccess("value").getValue(d));
@@ -61,7 +58,6 @@ public class B85_ZK_3698Test extends ZATSTestCase {
 	public void testDecimalBoxPropertyAccessNull() {
 		Decimalbox d = new Decimalbox(new BigDecimal("2.0"));
 		String dd = null;
-		// test value
 		d.getPropertyAccess("value").setValue(d, dd);
 		assertEquals(dd, d.getValue());
 		assertEquals(dd, d.getPropertyAccess("value").getValue(d));

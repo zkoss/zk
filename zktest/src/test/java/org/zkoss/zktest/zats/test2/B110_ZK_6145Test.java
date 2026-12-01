@@ -102,7 +102,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				+ "})()");
 	}
 
-	/** Whether the panel's aria-activedescendant still resolves to its anchor cell. */
 	private String activedescendantIsAnchor(int panelIndex) {
 		return getEval("(function () {"
 				+ "var pane = document.querySelectorAll('" + PANELS + "')[" + panelIndex + "];"
@@ -149,7 +148,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"a datebox must mark the month holding its value");
 	}
 
-	/** A single-year range: both ends in one year cell, two months at the ends. */
 	@Test
 	public void testShortRangeIsSelectedInMonthAndYearViews() {
 		connect();
@@ -165,7 +163,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"2026 holds both ends of the range, so it carries both roles");
 	}
 
-	/** A multi-year range fills the months between its ends and marks both years. */
 	@Test
 	public void testLongRangeIsSelectedInMonthAndYearViews() {
 		connect();
@@ -182,7 +179,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"both years the range spans must be selected");
 	}
 
-	/** Every panel must render the same range, whatever month it displays. */
 	@Test
 	public void testEveryPanelRendersTheSameRangeState() {
 		connect();
@@ -203,7 +199,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"the third panel must render the same range state as the first");
 	}
 
-	/** Begin only: its own month and year, nothing trailing. */
 	@Test
 	public void testBeginOnlyRangeSelectsItsOwnMonthAndYear() {
 		connect();
@@ -219,7 +214,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"a begin-only range must select just the begin value's year");
 	}
 
-	/** A hover preview must not survive into the month view as a selected month. */
 	@Test
 	public void testHoverPreviewDoesNotSelectAMonth() {
 		connect();
@@ -451,7 +445,6 @@ public class B110_ZK_6145Test extends WebDriverTestCase {
 				"the day grid must paint the same range after drilling back into it");
 	}
 
-	/** How many cells in a panel match {@code selector}. */
 	private int countInPanel(int panelIndex, String selector) {
 		return Integer.parseInt(getEval("(function () {"
 				+ "var pane = document.querySelectorAll('" + PANELS + "')[" + panelIndex + "];"

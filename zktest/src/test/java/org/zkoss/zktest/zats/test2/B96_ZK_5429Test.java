@@ -24,7 +24,6 @@ public class B96_ZK_5429Test extends WebDriverTestCase {
 		waitResponse();
 		driver.manage().window().setSize(new Dimension(830, 1080));
 		waitResponse();
-		//in view
 		System.out.println("tab15 offsetLeft: " + tab15.toElement().get("offsetLeft"));
 		System.out.println("tabs rightmost: " + jq("@tabs").scrollLeft() + jq("@tabs").width());
 		assertTrue(parseInt(tab15.toElement().get("offsetLeft")) < (jq("@tabs").scrollLeft() + jq("@tabs").width()));

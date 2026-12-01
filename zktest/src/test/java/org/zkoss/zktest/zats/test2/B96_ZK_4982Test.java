@@ -9,6 +9,6 @@ public class B96_ZK_4982Test extends WebDriverTestCase {
 		connect();
 		click(jq("$selectButton"));
 		waitResponse();
-		assertNoAnyError(); // No error reported in console, nor ZK error popup.
+		assertNoAnyError();
 	}
 }

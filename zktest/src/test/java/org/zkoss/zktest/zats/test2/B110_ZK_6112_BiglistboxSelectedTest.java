@@ -1,8 +1,7 @@
 /* B110_ZK_6112_BiglistboxSelectedTest.java
 
 	Purpose:
-		Marble: a selected Biglistbox row is visibly marked, and shows a focus ring while moving with the arrow keys.
-
+		
 	Description:
 		Marble's biglistbox.css styled only the hover state of a row, so a selected row looked like
 		every other row. With the arrow keys the focus sits on the hidden .z-focus-a element, so the

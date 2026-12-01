@@ -322,10 +322,6 @@ public class B110_ZK_6105Test extends WebDriverTestCase {
 				});
 	}
 
-	/**
-	 * The tick on a filled checkbox reads its own foreground token, not the surface
-	 * colour of an unchecked box.
-	 */
 	private void assertCheckboxTickColor() {
 		assertAll(
 				// 1) regression guard: the tick keeps its colour after the refactor.

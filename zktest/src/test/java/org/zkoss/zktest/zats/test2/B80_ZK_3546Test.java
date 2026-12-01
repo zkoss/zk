@@ -22,21 +22,16 @@ public class B80_ZK_3546Test extends ZATSTestCase {
     @Test
     public void test(){
 		DesktopAgent desktop = connect();
-		// check init condition
 		assertEquals(7, desktop.queryAll("label").size(), "Expecting 7 labels at init");
 		assertEquals(4, desktop.queryAll("button").size(), "Expecting 4 buttons at init");
-		// recreate templates 3 times
 		desktop.query("#t1").click();
 		desktop.query("#t1").click();
 		desktop.query("#t1").click();
-		// everything should look the same
 		assertEquals(7, desktop.queryAll("label").size(), "Expecting 7 labels after recreate");
 		assertEquals(4, desktop.queryAll("button").size(), "Expecting 4 buttons after recreate");
-		// add 3 items to the model
 		desktop.query("#add").click();
 		desktop.query("#add").click();
 		desktop.query("#add").click();
-		// check final condition
 		assertEquals(31, desktop.queryAll("label").size(), "Expecting 31 labels after lots of clicking");
 		assertEquals(7, desktop.queryAll("button").size(), "Expecting 7 buttons after lots of clicking");
     }

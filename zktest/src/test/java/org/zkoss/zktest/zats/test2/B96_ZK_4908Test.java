@@ -29,7 +29,6 @@ public class B96_ZK_4908Test extends WebDriverTestCase {
 		click(navitem2);
 		waitResponse();
 		Assertions.assertFalse(nav1.hasClass("z-nav-open"), "nav1 shall close");
-		// test if the navitem is already selected
 		click(nav1);
 		waitResponse();
 		click(navitem2);

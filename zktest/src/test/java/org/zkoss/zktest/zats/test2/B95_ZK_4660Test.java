@@ -23,15 +23,12 @@ public class B95_ZK_4660Test extends WebDriverTestCase {
 		connect();
 		for (int i = 0; i < 4; i++) {
 			JQuery logButton = jq("@button").eq(i);
-			// log size
 			click(logButton);
 			waitResponse();
-			// log size after maximize
 			click(jq(".z-icon-expand").eq(i));
 			waitResponse();
 			click(logButton);
 			waitResponse();
-			// log size after restore
 			click(jq(".z-icon-compress"));
 			waitResponse();
 			click(logButton);

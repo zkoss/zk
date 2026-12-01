@@ -30,35 +30,30 @@ public class B100_ZK_5025Test extends WebDriverTestCase {
 				menuitem1 = jq("@menuitem:eq(0)"),
 				menuitem2 = jq("@menuitem:eq(1)");
 
-		// open menu1
 		actions.moveToElement(toElement(menu1));
 		click(menu1);
 		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem"));
 		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem"));
 		Assertions.assertTrue(menu2.attr("class").equals("z-menu"));
 
-		// hover to menuitem1
 		actions.moveToElement(toElement(menuitem1)).build().perform();
-		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem z-menuitem-hover")); // highlight should be here only
+		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem z-menuitem-hover"));
 		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem"));
 		Assertions.assertTrue(menu2.attr("class").equals("z-menu"));
 
-		// keydomn:DOWN to menuitem2
 		actions.keyDown(Keys.DOWN).perform();
 		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem"));
-		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem z-menuitem-focus")); // highlight should be here only
+		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem z-menuitem-focus"));
 		Assertions.assertTrue(menu2.attr("class").equals("z-menu"));
 
-		// keydomn:DOWN to menu2
 		actions.keyDown(Keys.DOWN).perform();
 		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem"));
 		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem"));
-		Assertions.assertTrue(menu2.attr("class").equals("z-menu z-menu-focus")); // highlight should be here only
+		Assertions.assertTrue(menu2.attr("class").equals("z-menu z-menu-focus"));
 
-		// hover to menuitem2
 		actions.moveToElement(toElement(menuitem2)).build().perform();
 		Assertions.assertTrue(menuitem1.attr("class").equals("z-menuitem"));
-		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem z-menuitem-hover")); // highlight should be here only
+		Assertions.assertTrue(menuitem2.attr("class").equals("z-menuitem z-menuitem-hover"));
 		Assertions.assertTrue(menu2.attr("class").equals("z-menu"));
 	}
 }

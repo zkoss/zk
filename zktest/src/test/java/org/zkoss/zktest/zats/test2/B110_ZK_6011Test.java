@@ -64,7 +64,6 @@ public class B110_ZK_6011Test extends WebDriverTestCase {
 				postStatus(auUri, "application/x-www-form-urlencoded", "dtid=%20"),
 				"An AU request with a blank desktop id must return HTTP 467, not 200");
 
-		// a multipart request whose body carries no dtid is equally malformed -> 467.
 		assertEquals(SC_INCOMPLETE_REQUEST,
 				postStatus(auUri, "multipart/form-data; boundary=zk6011", null),
 				"A multipart AU request without a desktop id must return HTTP 467, not 200");

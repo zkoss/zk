@@ -11,19 +11,15 @@ public class B96_ZK_5155Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 		
-		// 1. Click the magnifier glass. A popup should appear.
 		openBandbox();
 		assertBandboxOpen();
 
-		// 2. Click the "next page" button in the popup. The popup shouldn't close.
 		clickOn(".z-paging-button.z-paging-next");
 		assertBandboxOpen();
 
-		// 3. Click the "previous page" button in the popup. The popup shouldn't close.
 		clickOn(".z-paging-button.z-paging-previous");
 		assertBandboxOpen();
 
-		// 4. Click the "click me for bandpopup to lose focus" button. The popup should close.
 		clickOn("$outerButton");
 		assertBandboxClose();
 	}

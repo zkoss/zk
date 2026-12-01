@@ -1,8 +1,7 @@
 /* B110_ZK_6112_TonalTextContrastTest.java
 
 	Purpose:
-		Marble: small text on a tonal container, or faded with opacity, reaches 4.5:1 (WCAG 1.4.3).
-
+		
 	Description:
 		ZK-6112 drew the Portallayout counter, the selected Paging and Navbar items and the Chip
 		severities in the role colour on its own tint, and faded the Calendar's previous/next-month

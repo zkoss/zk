@@ -63,7 +63,6 @@ public class B80_ZK_3312Test extends ZATSTestCase{
 		assertEquals("false", label_set3.getValue().trim());
 
 
-		//another test
 		ComponentAgent lb = desktop.query("listbox");
 		assertEquals(3, lb.getChildren().size());
 		btns.get(3).click();

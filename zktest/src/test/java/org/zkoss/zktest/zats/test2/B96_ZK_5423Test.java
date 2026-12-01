@@ -24,7 +24,7 @@ public class B96_ZK_5423Test extends WebDriverTestCase {
 		waitResponse();
 		click(jq(".z-datebox-button"));
 		waitResponse();
-		click(jq(".z-calendar-cell.z-calendar-weekday").eq(10)); //random date
+		click(jq(".z-calendar-cell.z-calendar-weekday").eq(10));
 		waitResponse();
 		assertFalse(jq(".z-errorbox").exists());
 	}

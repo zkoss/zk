@@ -48,7 +48,6 @@ public class B96_ZK_4945Test extends ZATSTestCase {
 		Assertions.assertFalse(getFormIdCache().values().contains(null),
 				"There should be no NULL values in the cache");
 
-		// update the UI dynamically
 		for (int i = 0; i < 5; i++) {
 			switchType("A", "B");
 			cacheSizeHistory.add(getFormIdCache().size());

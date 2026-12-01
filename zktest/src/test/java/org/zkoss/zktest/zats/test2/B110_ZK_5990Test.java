@@ -21,7 +21,6 @@ public class B110_ZK_5990Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		// Test each number input component: clear value and blur should not cause NPE
 		String[] selectors = {"@intbox", "@doublebox", "@longbox", "@decimalbox", "@spinner", "@doublespinner"};
 		String[] inputSelectors = {
 			".z-intbox", ".z-doublebox", ".z-longbox", ".z-decimalbox",

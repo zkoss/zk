@@ -35,10 +35,8 @@ public class B96_ZK_5611Test extends WebDriverTestCase {
 
 		for (int i = 0; i < 100; ++i) {
 			JQuery children = jq("$hlayout" + i).eq(0).children();
-			// check whether the number of children is 3 (all threads exists)
 			assertEquals(3, children.length());
 
-			// check the 3 threads ID are 0, 1, 2 (no duplicate)
 			HashSet<String> ids = new HashSet<String>();
 			for (int j = 0; j < 3; ++j)
 				ids.add(children.get(j).firstChild().get("innerHTML"));

@@ -32,11 +32,6 @@ import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * Unit tests for {@link DateRange}: null handling, boolean state matrix,
- * containment, day count, overlaps, equality, ordering, toString and
- * round-trip serialization.
- */
 public class F110_ZK_4305_DateRangeTest {
 
 	private static Date date(String yyyymmdd) {
@@ -155,7 +150,7 @@ public class F110_ZK_4305_DateRangeTest {
 		// at the type level — callers can't accidentally treat "open-ended" as
 		// "inverted" or vice versa.
 		Date begin = date("2026-01-02");
-		Date end = new Date(begin.getTime() - 60_000); // 1 minute before
+		Date end = new Date(begin.getTime() - 60_000);
 		DateRange inverted = new DateRange(begin, end);
 		assertTrue(inverted.isClosed(), "both ends non-null = closed range");
 		assertTrue(inverted.getDays().isPresent(), "closed range yields a present optional");
@@ -176,7 +171,6 @@ public class F110_ZK_4305_DateRangeTest {
 		assertTrue(mid.overlaps(jan));
 		assertFalse(jan.overlaps(null));
 
-		// Touching boundary on different days does not count as overlap.
 		DateRange janPrefix = new DateRange(date("2026-01-01"), date("2026-01-15"));
 		DateRange janSuffix = new DateRange(date("2026-01-16"), date("2026-01-31"));
 		assertFalse(janPrefix.overlaps(janSuffix));
@@ -235,7 +229,7 @@ public class F110_ZK_4305_DateRangeTest {
 		assertTrue(a.compareTo(b) < 0);
 		assertTrue(b.compareTo(a) > 0);
 		assertEquals(0, a.compareTo(new DateRange(date("2026-01-01"), date("2026-01-31"))));
-		assertTrue(a.compareTo(c) < 0); // same begin, earlier end
+		assertTrue(a.compareTo(c) < 0);
 	}
 
 	@Test

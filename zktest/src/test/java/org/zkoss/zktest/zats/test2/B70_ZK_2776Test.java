@@ -33,7 +33,6 @@ public class B70_ZK_2776Test extends WebDriverTestCase {
 		assertEquals(jq("@grid .z-column:eq(2)").outerWidth(), jq("@grid .z-rows .z-row:first .z-cell:eq(2)").outerWidth(), 1);
 		assertEquals(jq("@grid .z-column:eq(4)").outerWidth(), jq("@grid .z-rows .z-row:first .z-cell:eq(4)").outerWidth(), 1);
 
-		//show column 4 again
 		mouseOver(firstColumn);
 		waitResponse();
 		click(column_button);

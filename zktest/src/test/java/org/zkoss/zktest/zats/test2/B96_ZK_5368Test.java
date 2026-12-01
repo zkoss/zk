@@ -16,7 +16,6 @@ public class B96_ZK_5368Test extends WebDriverTestCase {
 		// Scroll to bottom to get item44 into DOM.
 		treeBody.scrollTop(Integer.parseInt(treeBody.toElement().get("scrollHeight")));
 		waitResponse();
-		// Then, scroll item44 into view.
 		eval("jq('div:contains(\"item-44\")').filter((i, elem) => elem.textContent === \" item-44\")[0].scrollIntoView()");
 		waitResponse();
 		// Click item44 and make sure its label is appended with "-foo".

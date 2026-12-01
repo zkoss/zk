@@ -34,7 +34,6 @@ public class B80_ZK_3208_listTest extends ZATSTestCase {
 		Pageable model = (Pageable) lb1.getModel();
 		Paging pg = desktop.query("#myPaging").as(Paging.class);
 		
-		//check init status
 		assertEquals(5, lb1.getPageSize());
 		assertEquals(5, lb2.getPageSize());
 		assertEquals(5, model.getPageSize());
@@ -45,11 +44,9 @@ public class B80_ZK_3208_listTest extends ZATSTestCase {
 		assertEquals(0, model.getActivePage());
 		assertEquals(0, pg.getActivePage());
 		
-		//switch to 2nd page
 		PagingAgent paging = desktop.query("#myPaging").as(PagingAgent.class);
 		paging.moveTo(1);
 		
-		//check result after switching page
 		assertEquals(5, lb1.getPageSize());
 		assertEquals(5, lb2.getPageSize());
 		assertEquals(5, model.getPageSize());
@@ -60,10 +57,8 @@ public class B80_ZK_3208_listTest extends ZATSTestCase {
 		assertEquals(1, model.getActivePage());
 		assertEquals(1, pg.getActivePage());
 		
-		//switch back for 1st page
 		paging.moveTo(0);
 		
-		//check result after switching page
 		assertEquals(5, lb1.getPageSize());
 		assertEquals(5, lb2.getPageSize());
 		assertEquals(5, model.getPageSize());

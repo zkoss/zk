@@ -1,14 +1,9 @@
 /* B100_ZK_6062Test.java
 
 	Purpose:
-		Test that WpdExtendlet.writeAppInfo() correctly handles javascript-module
-		entries from multiple LanguageDefinitions without missing commas.
-
+		
 	Description:
-		Uses Mockito to mock all dependencies of writeAppInfo(), then calls the
-		real method via reflection to verify the produced output has proper comma
-		separation in the javascript-module section.
-
+		
 	History:
 		Mon Mar 31 10:00:00 CST 2026, Created by hawkchen
 
@@ -60,7 +55,6 @@ public class B100_ZK_6062Test {
 
 	@Test
 	public void testWriteAppInfoWithMultipleLanguageDefinitions() throws Exception {
-		// Mock LanguageDefinitions with javascript-module entries
 		Map<String, String> mods1 = new LinkedHashMap<>();
 		mods1.put("zktest.mod1", "1.0.0");
 		LanguageDefinition langdef1 = mock(LanguageDefinition.class);
@@ -71,7 +65,6 @@ public class B100_ZK_6062Test {
 		LanguageDefinition langdef2 = mock(LanguageDefinition.class);
 		when(langdef2.getJavaScriptModules()).thenReturn(Collections.unmodifiableMap(mods2));
 
-		// Mock WebApp and Configuration
 		WebApp wapp = mock(WebApp.class);
 		when(wapp.getVersion()).thenReturn("10.0.0");
 		when(wapp.getBuild()).thenReturn("test");
@@ -83,17 +76,15 @@ public class B100_ZK_6062Test {
 		when(config.getAutoResendTimeout()).thenReturn(200);
 		when(wapp.getConfiguration()).thenReturn(config);
 
-		// Mock servlet objects
 		ServletContext servletCtx = mock(ServletContext.class);
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		HttpServletResponse response = mock(HttpServletResponse.class);
 
-		// Create WpdExtendlet instance
 		WpdExtendlet extendlet = new WpdExtendlet();
 
 		// Inject a mock ExtendletContext into AbstractExtendlet._webctx
 		// so getServletContext() returns our mock
-		Class<?> absExtClass = extendlet.getClass().getSuperclass(); // AbstractExtendlet
+		Class<?> absExtClass = extendlet.getClass().getSuperclass();
 		Field webctxField = absExtClass.getDeclaredField("_webctx");
 		webctxField.setAccessible(true);
 
@@ -124,7 +115,6 @@ public class B100_ZK_6062Test {
 			libMock.when(() -> Library.getProperty(anyString(), anyString()))
 					.thenAnswer(inv -> inv.getArgument(1));
 
-			// Call the real writeAppInfo via reflection
 			Method writeAppInfo = WpdExtendlet.class.getDeclaredMethod(
 					"writeAppInfo", reqCtxClass, OutputStream.class, WebApp.class);
 			writeAppInfo.setAccessible(true);
@@ -133,7 +123,6 @@ public class B100_ZK_6062Test {
 
 		String output = out.toString("UTF-8");
 
-		// Verify the output contains properly comma-separated javascript-modules
 		assertTrue(output.contains("'zktest.mod1':'1.0.0'"),
 				"Should contain mod1: " + output);
 		assertTrue(output.contains("'zktest.mod2':'2.0.0'"),

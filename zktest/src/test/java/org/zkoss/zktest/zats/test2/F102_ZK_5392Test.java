@@ -27,7 +27,6 @@ public class F102_ZK_5392Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 		waitResponse();
-		//test first datebox
 		Widget db = jq("$db1").toWidget();
 		click(db.$n("btn"));
 		waitResponse();
@@ -54,7 +53,6 @@ public class F102_ZK_5392Test extends WebDriverTestCase {
 		blur(inp);
 		waitResponse();
 		assertNoAnyError();
-		//test third datebox
 		db = jq("$db3").toWidget();
 		click(db.$n("btn"));
 		waitResponse();

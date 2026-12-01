@@ -34,12 +34,10 @@ public class B110_ZK_6067Test extends WebDriverTestCase {
 		assertEquals("pointer", moldCursor(".z-checkbox-toggle"));
 	}
 
-	/** How many label elements the browser associates with the checkbox's real input. */
 	private int labelCount(String moldClass) {
 		return parseInt(getEval("jq('" + moldClass + "').find('input')[0].labels.length"));
 	}
 
-	/** The cursor the mold actually renders with, after the whole cascade. */
 	private String moldCursor(String moldClass) {
 		return getEval("getComputedStyle(jq('" + moldClass + "').find('.z-checkbox-mold')[0]).cursor");
 	}

@@ -24,7 +24,6 @@ public class B96_ZK_4837Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 
-		//test button
 		JQuery cave = jq("$sbox1").find(".z-searchbox-cave");
 		assertEquals(0, cave.children().length());
 		JQuery jqBtns = jq("@button");
@@ -39,7 +38,6 @@ public class B96_ZK_4837Test extends WebDriverTestCase {
 		assertEquals(5, cave.children().length());
 		assertEquals("new item", cave.find("li").eq(1).text());
 
-		//test onOpen
 		JQuery jqSbox2 = jq("$sbox2");
 		cave = jq(jqSbox2.toWidget().$n("pp")).find(".z-searchbox-cave");
 		assertEquals(0, cave.children().length());
@@ -55,10 +53,9 @@ public class B96_ZK_4837Test extends WebDriverTestCase {
 		waitResponse();
 		assertEquals(5, cave.children().length());
 		assertEquals("new item", cave.find("li").eq(1).text());
-		click(jqSbox2); //close
+		click(jqSbox2);
 		waitResponse();
 
-		//test onSearching
 		JQuery jqSbox3 = jq("$sbox3");
 		cave = jq(jqSbox3.toWidget().$n("pp")).find(".z-searchbox-cave");
 		assertEquals(0, cave.children().length());

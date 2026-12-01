@@ -95,7 +95,6 @@ public class B110_ZK_6134Test extends WebDriverTestCase {
 		return paintOf(selector);
 	}
 
-	/** Empty box: nothing in the popup may be announced as selected. */
 	@Test
 	public void testEmptyBoxAnnouncesNoSelection() {
 		connect("/test2/B110-ZK-6134.zul");
@@ -107,8 +106,6 @@ public class B110_ZK_6134Test extends WebDriverTestCase {
 		assertEquals(0L, count(POPUP + " [aria-current]"));
 	}
 
-	/** Seeded box (2025-01-10 .. 2025-01-15): the announcement must cover every
-	 *  painted day and not the month anchor. */
 	@Test
 	public void testSeededBoxAnnouncesRangeOnly() {
 		connect("/test2/B110-ZK-6134.zul");
@@ -208,7 +205,6 @@ public class B110_ZK_6134Test extends WebDriverTestCase {
 				anchorText, "the anchor must carry a preview end's text");
 	}
 
-	/** A disabled day inside a hover preview band keeps the disabled text colour. */
 	@Test
 	public void testDisabledDayInPreviewBandKeepsDisabledText() {
 		connect("/test2/B110-ZK-6134.zul");
