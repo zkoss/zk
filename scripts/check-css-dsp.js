@@ -68,7 +68,6 @@ const ZK_ROOT = path.resolve(__dirname, '..');
 const zkHomeOverride = argFor('--zk-home') || process.env.ZK_HOME;
 const ZKCML_ROOT = zkHomeOverride ? path.join(zkHomeOverride, 'zkcml') : path.resolve(ZK_ROOT, '../zkcml');
 
-// Per-module lang file + default output root.
 const MODULES = {
     zul: {
         langFiles: [path.join(ZK_ROOT, 'zul/src/main/resources/metainfo/zk/lang.xml')],

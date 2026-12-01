@@ -513,9 +513,7 @@ public class ThemeFns {
 		}
 	}
 
-	// the current theme registry
 	private static ThemeRegistry _themeRegistry = null;
-	// the current theme resolver
 	private static ThemeResolver _themeResolver = null;
 
 	/**

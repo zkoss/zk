@@ -100,7 +100,6 @@ public class Text extends AbstractComponent implements RawId {
 		}
 	}
 
-	/** Whether to generate the value directly without ID. */
 	private boolean isIdRequired() {
 		final Page p = getPage();
 		return p == null || !isVisible() || !getId().isEmpty() || !isRawLabel(p);

@@ -10,7 +10,6 @@ public class ComposerScopeTestComposer extends SelectorComposer<Component> {
 	public void doAfterCompose(Component comp) throws Exception {
 		super.doAfterCompose(comp);
 
-		// Find the first Label child and set its value to this Composer's identity hash
 		comp.getChildren().stream()
 				.filter(c -> c instanceof Label)
 				.map(c -> (Label) c)

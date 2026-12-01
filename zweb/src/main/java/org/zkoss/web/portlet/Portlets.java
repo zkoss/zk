@@ -110,7 +110,6 @@ public class Portlets {
 		private PortletContext _prtctx;
 		/** External context if ~xxx/ is specified. */
 		private ServletContext _svlctx;
-		/** The extended context. */
 		private ExtendletContext _extctx;
 		private String _uri;
 
@@ -141,7 +140,7 @@ public class Portlets {
 		}
 
 		private PortletRequestDispatcher getRequestDispatcher(Map params, int mode) {
-			if (_extctx == null && _svlctx == null && _prtctx == null) //not found
+			if (_extctx == null && _svlctx == null && _prtctx == null)
 				return null;
 
 			final String uri = generateURI(_uri, params, mode);

@@ -50,9 +50,6 @@ public class JpaUtil {
 
 	public static final String JPA_EM_MAP = "org.zkoss.zkplus.jpa.EmMap";
 
-	/*
-	 * Get the EntityManagerFactories Map from WebApp scope
-	 */
 	@SuppressWarnings("unchecked")
 	private static Map<String, EntityManagerFactory> getEmfMap() {
 		WebApp webApp = WebApps.getCurrent();
@@ -68,9 +65,6 @@ public class JpaUtil {
 		}
 	}
 
-	/*
-	 * Get the EntityManagers Map from Execution scope
-	 */
 	@SuppressWarnings("unchecked")
 	private static Map<String, EntityManager> getEmMap() {
 		Execution current = Executions.getCurrent();
@@ -281,9 +275,6 @@ public class JpaUtil {
 
 	private static String getPersistenceUnitName(String pu) {
 		if (pu == null || pu.isEmpty()) {
-			/*
-			 * Create EntityManagerFactory by preference in zk.xml
-			 */
 			var webApp = WebApps.getCurrent();
 			if (webApp != null) {
 				final org.zkoss.zk.ui.util.Configuration config = webApp.getConfiguration();

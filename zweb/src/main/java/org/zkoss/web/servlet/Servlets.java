@@ -224,13 +224,11 @@ public class Servlets {
 			pgpath = pgpath.substring(0, f) + bc + pgpath.substring(f + 1);
 		}
 
-		//remove "*"
-		pgpath = pgpath.substring(0, l) + pgpath.substring(l + 1); //remove
+		pgpath = pgpath.substring(0, l) + pgpath.substring(l + 1);
 
 		//by locale? 1) before the first dot, 2) the last char if no dot
 		boolean byLocale = l == pgpath.length() || (pgpath.charAt(l) == '.' && pgpath.indexOf('/', l + 1) < 0);
 		if (byLocale) {
-			//make sure no dot before it
 			for (int j = l; --j >= 0;) {
 				final char cc = pgpath.charAt(j);
 				if (cc == '.') {
@@ -242,7 +240,7 @@ public class Servlets {
 			}
 		}
 		if (!byLocale)
-			return qstr != null ? pgpath + qstr : pgpath; //not by locale
+			return qstr != null ? pgpath + qstr : pgpath;
 
 		final String PGPATH_CACHE = "org.zkoss.web.pgpath.cache";
 		Map<URIIndex, String> map = (Map<URIIndex, String>) ctx.getAttribute(PGPATH_CACHE);
@@ -477,7 +475,7 @@ public class Servlets {
 				}
 			}
 		}
-		zk.put("browser", Collections.emptyMap()); //none matched
+		zk.put("browser", Collections.emptyMap());
 	}
 
 	private static void browserInfo(Map<String, Object> zk, String name, double version) {
@@ -574,9 +572,9 @@ public class Servlets {
 		String btype = type.substring(0, last);
 		Double vclient = getBrowser(userAgent, btype);
 		if (vclient == null && userAgent.indexOf(btype) < 0)
-			return false; //not matched
+			return false;
 		if (vtype == null)
-			return true; //not care about version
+			return true;
 
 		if (vclient == null)
 			return false; //not matched for Bug ZK-1930
@@ -660,7 +658,6 @@ public class Servlets {
 	 */
 	public static final void forward(ServletContext ctx, ServletRequest request, ServletResponse response, String uri,
 			Map params, int mode) throws IOException, ServletException {
-		//include or foward depending whether this page is included or not
 		if (isIncluded(request)) {
 			include(ctx, request, response, uri, params, mode);
 			return;
@@ -763,16 +760,12 @@ public class Servlets {
 		include(ctx, request, response, uri, null, 0);
 	}
 
-	/** Sets the arg attribute to pass parameters thru request's attribute.
-	 */
 	private static final Map setPassThruAttr(ServletRequest request, Map params) {
 		final Map old = (Map) request.getAttribute(Attributes.ARG);
 		request.setAttribute(Attributes.ARG, params);
 		return old;
 	}
 
-	/** Restores what has been done by {@link #setPassThruAttr}.
-	 */
 	private static final void restorePassThruAttr(ServletRequest request, Map old) {
 		if (old != null)
 			request.setAttribute(Attributes.ARG, old);
@@ -901,7 +894,7 @@ public class Servlets {
 		}
 
 		private RequestDispatcher getRequestDispatcher(Map params, int mode) {
-			if (_extctx == null && _svlctx == null) //not found
+			if (_extctx == null && _svlctx == null)
 				return null;
 
 			final String uri = generateURI(_uri, params, mode);
@@ -977,7 +970,6 @@ public class Servlets {
 
 			switch (mode) {
 			case IGNORE_PARAM:
-				//removing params that is conflict
 				for (final Iterator it = params.entrySet().iterator(); it.hasNext();) {
 					final Map.Entry me = (Map.Entry) it.next();
 					final String nm = (String) me.getKey();

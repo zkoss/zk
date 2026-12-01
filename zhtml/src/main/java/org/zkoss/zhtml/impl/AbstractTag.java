@@ -354,13 +354,12 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return dt != null ? dt.getExecution().encodeURL(src) : "";
 	}
 
-	/** Processes the style. */
 	private String filterStyle(String style) {
 		if (style != null) {
 			final int j = HTMLs.getSubstyleIndex(style, "display");
-			if (j >= 0) { // display is specified
+			if (j >= 0) {
 				super.setVisible(!"none".equals(HTMLs.getSubstyleValue(style, j)));
-				return style; // done
+				return style;
 			}
 		}
 
@@ -532,7 +531,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		render(renderer, "epilog", getEpilogHalf());
 	}
 
-	/** Returns whether this tag carries a nonce attribute of its own (case-insensitively). */
 	private static boolean hasNonce(Map<String, Object> props) {
 		if (props != null)
 			for (String name : props.keySet())
@@ -541,10 +539,6 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		return false;
 	}
 
-	/**
-	 * @param hideUuidIfNoId
-	 *            whether not to generate UUID if possible
-	 */
 	/* package */ String getPrologHalf(boolean hideUuidIfNoId) {
 		final StringBuilder sb = new StringBuilder(128).append('<').append(_tagnm);
 
@@ -557,7 +551,7 @@ public class AbstractTag extends AbstractComponent implements DynamicPropertied,
 		if (_props != null) {
 			for (Iterator it = _props.entrySet().iterator(); it.hasNext();) {
 				final Map.Entry me = (Map.Entry) it.next();
-				if (!"textContent".equals(me.getKey())) { // ignore textContent
+				if (!"textContent".equals(me.getKey())) {
 					// ZK-3011: should getValue if it's a deferredValue
 					Object v = me.getValue();
 					if (v instanceof DeferredValue) {

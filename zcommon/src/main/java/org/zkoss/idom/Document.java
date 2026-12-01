@@ -37,9 +37,7 @@ import org.zkoss.util.NotableLinkedList;
  * @see Element
  */
 public class Document extends AbstractGroup implements org.w3c.dom.Document {
-	/** The document type. */
 	private DocType _docType;
-	/** The root element. */
 	private Element _root;
 	private String _docURI, _ver = "1.0";
 	private boolean _stdalone, _stricterrck = true;
@@ -257,7 +255,6 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 			checkAdd(newElement, replaced, true);
 		}
 		private void checkAdd(Item newItem, Item other, boolean replace) {
-			//allowed type?
 			if (!(newItem instanceof Element) && !(newItem instanceof DocType)
 			&& !(newItem instanceof Comment)
 			&& !(newItem instanceof ProcessingInstruction)
@@ -270,7 +267,6 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 				throw new DOMException(DOMException.HIERARCHY_REQUEST_ERR,
 					"Item, "+newItem.toString()+", owned by other, "+newItem.getParent(), getLocator());
 
-			//reject add unless no one is set before
 			if (Document.this._root != null && (newItem instanceof Element) 
 			&& (!replace || !(other instanceof Element)))
 				throw new DOMException(DOMException.HIERARCHY_REQUEST_ERR,

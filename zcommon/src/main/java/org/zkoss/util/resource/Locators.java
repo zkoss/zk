@@ -32,7 +32,6 @@ import org.zkoss.util.Locales;
 public class Locators {
 	private static final Logger log = LoggerFactory.getLogger(Locators.class);
 
-	/** The default locator. */
 	private static final Locator _locator = new ClassLocator();
 	/**
 	 * Returns the default resource locator which is an instance of
@@ -113,7 +112,6 @@ public class Locators {
 			return "[l="+locale+']';
 		}
 	}
-	/** Locates the file. */
 	private static final Object
 	myLocate(String file, Locale locale, Locator locator, boolean asStream) {
 		if (locale == null)
@@ -131,7 +129,6 @@ public class Locators {
 		if (log.isDebugEnabled())
 			log.debug("svl={} base={} ext={}", file, base, ext);
 
-		//search the existence based on locale
 		final int baseLen = base.length();
 		final StringBuffer sb = new StringBuffer(baseLen + 16).append(base);
 		final String[] args = new String[1];
@@ -154,7 +151,6 @@ public class Locators {
 					(locator).getResourceAsStream(args[0]):
 					(locator).getResource(args[0]);
 			if (found != null) {
-				//decide the locale
 				final Locale l;
 				if (j >= 0) {
 					sb.setLength(0);
@@ -167,7 +163,6 @@ public class Locators {
 					l = null;
 				}
 
-				//return the info
 				if (asStream) {
 					return new StreamLocation((InputStream)found, l);
 				} else {

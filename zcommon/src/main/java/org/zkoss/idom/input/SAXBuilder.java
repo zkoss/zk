@@ -47,21 +47,14 @@ import org.zkoss.lang.Exceptions;
 public class SAXBuilder {
 	private static final Logger log = LoggerFactory.getLogger(SAXBuilder.class);
 
-	/** The parser. */
 	private final SAXParser _parser;
-	/** The iDOM factory. */
 	private IDOMFactory _factory;
-	/** Whether to ignore ignorable whitespace */
 	private boolean _ignoreWhitespaces = false;
-	/** Whether expansion of entities should occur */
 	private boolean _expandEntities = true;
 	/** Whether to convert CData to Text and coalesce them. */
 	private boolean _coalescing = false;
-	/** Whether to ignore comments. */
 	private boolean _ignoreComments = false;
-	/** The error handler. */
 	private ErrorHandler _errHandler = null;
-	/** The entity resolver. */
 	private EntityResolver _resolver = null;
 
 	/**
@@ -97,7 +90,6 @@ public class SAXBuilder {
 		// SAX2 namespace-prefixes should be true for either builder
 		setSafeFeature(fty, "http://xml.org/sax/features/namespace-prefixes", true);
 
-		// Set SAX2 namespaces feature appropriately
 		setSafeFeature(fty, "http://xml.org/sax/features/namespaces", nsaware);
 		fty.setNamespaceAware(nsaware);
 
@@ -358,7 +350,6 @@ public class SAXBuilder {
 	protected SAXHandler newHandler() throws SAXException {
 		SAXHandler handler = new SAXHandler(_factory);
 
-		//configure handler
 		handler.setIgnoringElementContentWhitespace(_ignoreWhitespaces);
 		handler.setExpandEntityReferences(_expandEntities);
 		handler.setCoalescing(_coalescing);
@@ -366,13 +357,12 @@ public class SAXBuilder {
 		handler.setErrorHandler(_errHandler);
 		handler.setEntityResolver(_resolver);
 
-		//configure parser
 		setSafeProperty(
 			"http://xml.org/sax/properties/lexical-handler",
 			"http://xml.org/sax/handlers/LexicalHandler",
 			handler);
 
-		if (!isExpandEntityReferences()) { //not expanding?
+		if (!isExpandEntityReferences()) {
 			//then, we need declaration-handler
 			setSafeProperty(
 				"http://xml.org/sax/properties/declaration-handler", null,

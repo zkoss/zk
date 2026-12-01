@@ -50,7 +50,7 @@ public class Utils {
 		int j = 0;
 		while (--portion >= 0) {
 			j = nextVerSeparator(version, j) + 1;
-			if (j >= len) return 0; //no such portion
+			if (j >= len) return 0;
 		}
 
 		return convertSubversion(
@@ -116,7 +116,7 @@ public class Utils {
 			base = -500;
 			j = 5;
 		} else {
-			return 0; //unknown
+			return 0;
 		}
 		if (j < subver.length()) {
 			try {

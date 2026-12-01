@@ -34,7 +34,6 @@ import java.util.Map;
 public class ImportedClassResolver implements ClassResolver, java.io.Serializable {
 	/** A map of classes (String nm, Class cls). */
 	private Map<String, Class<?>> _clses;
-	/** A list of packages. */
 	private List<String> _pkgs;
 
 	/** Adds an imported class

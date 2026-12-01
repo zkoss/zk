@@ -31,12 +31,8 @@ import org.zkoss.web.servlet.dsp.DspException;
 abstract class Node {
 	protected List<Node> _children;
 
-	/** Interprets the node to generate the result to the output
-	 * specified in the interpret context.
-	 */
 	abstract void interpret(InterpretContext ic) throws DspException, IOException;
 
-	/** Adds a child. */
 	void addChild(Node node) {
 		if (node == null)
 			throw new IllegalArgumentException("null");
@@ -45,7 +41,6 @@ abstract class Node {
 		_children.add(node);
 	}
 
-	/** Adds a child to the specified position. */
 	void addChild(int pos, Node node) {
 		if (node == null)
 			throw new IllegalArgumentException("null");

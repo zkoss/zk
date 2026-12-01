@@ -207,7 +207,7 @@ public class Img extends AbstractAction {
 	//-- Action --//
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException {
 		if (!isEffective() || _src == null || _src.length() == 0)
-			return; //nothing to generate
+			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
 					new Object[] { this, new Integer(ac.getLineNumber()) });

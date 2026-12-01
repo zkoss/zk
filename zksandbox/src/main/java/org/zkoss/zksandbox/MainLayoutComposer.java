@@ -93,20 +93,20 @@ public class MainLayoutComposer extends GenericForwardComposer<Borderlayout> imp
 		// To add more keys: http://www.google.com/apis/maps/signup.html
 
 		String gkey = null;
-		if (sn.indexOf("www.potix.com") >= 0) { // http://www.potix.com/
+		if (sn.indexOf("www.potix.com") >= 0) {
 			gkey = "ABQIAAAAmGxmYR57XDAbAumS9tV5fxRYCo_4ZGj_-54kHesWSk0nMkbs4xTpq0zo9O75_ZqvsSLGY2YkC7jjNg";
-		} else if (sn.indexOf("www.zkoss.org") >= 0) { // http://www.zkoss.org/
+		} else if (sn.indexOf("www.zkoss.org") >= 0) {
 			gkey = "ABQIAAAAmGxmYR57XDAbAumS9tV5fxQXyylOlR69a1vFTcUcpV6DXdesOBSMEHfkewcSzwEwBT7UzVx8ep8vjA";
-		} else if (sn.indexOf("zkoss.org") >= 0) { // http://www.zkoss.org/
+		} else if (sn.indexOf("zkoss.org") >= 0) {
 			gkey = "ABQIAAAAakIm31AXAvNGFHV8i1Tx8RSF4KLGEmvBsS1z1zAsQZvbQceuNRQBsm65qGaXpTWjZsc2bl-hm2Vyfw";
-		} else if (sn.indexOf("zktest") >= 0) { //zktest		
+		} else if (sn.indexOf("zktest") >= 0) {
 			gkey="ABQIAAAAWaNkzbzygbuWnmqS4YCEZhTOLZK1h7IfBeBWqZtjq6JJy913gBRHY1uafo5XzZVSyXXksjv_jHoUsA";
-		} else if (sn.indexOf("zktest2") >= 0) { //zktest2	
+		} else if (sn.indexOf("zktest2") >= 0) {
 			gkey="ABQIAAAAWaNkzbzygbuWnmqS4YCEZhTWO6y1eecluAZvbpmC7meqCt-saxSETUOirx46xfUyu-Z-mqLCi4vo9A";
-		}else if (sn.indexOf("localhost") >= 0) { // localhost
-			if (sp == 80) // http://localhost/
+		}else if (sn.indexOf("localhost") >= 0) {
+			if (sp == 80)
 				gkey = "ABQIAAAAmGxmYR57XDAbAumS9tV5fxT2yXp_ZAY8_ufC3CFXhHIE1NvwkxRUITTZ-rzsyEVih16Hn3ApyUpSkA";
-			else if (sp == 8080) // http://localhost:8080
+			else if (sp == 8080)
 				gkey = "ABQIAAAAmGxmYR57XDAbAumS9tV5fxTwM0brOpm-All5BF6PoaKBxRWWERSynObNOWSyMNmLGAMZAO1WkDUubA";
 			else if (sp == 7799)
 				gkey = "ABQIAAAAmGxmYR57XDAbAumS9tV5fxTT6-Op-9nAQgn7qnDG0QjE8aldaBRU1BQK2ADNWCt1BR2yg4ghOM6YIA";

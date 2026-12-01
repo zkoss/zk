@@ -100,7 +100,7 @@ public abstract class ResourceLoader<V> implements Loader<ResourceInfo, V> {
 				&& ((ServletContextLocator) src.extra).getResourceAsStream(src.path) == null) {
 			if (log.isDebugEnabled())
 				log.debug("Not found: {}", src.file);
-			return null; //File not found
+			return null;
 		}
 
 		if (log.isDebugEnabled())

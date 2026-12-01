@@ -103,7 +103,6 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 			_fieldsMap = new HashMap<String, String[]>(8);
 			final String PREF = "zkplus.util.ThreadLocalListener.fieldsMap";
 			app.setAttribute(PREF, _fieldsMap);
-			//read preference
 			String val = app.getConfiguration().getPreference("ThreadLocal", null);
 			if (val == null)
 				val = Library.getProperty(PREF);

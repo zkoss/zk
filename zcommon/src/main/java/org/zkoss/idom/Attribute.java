@@ -127,12 +127,10 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	 */
 	public final void setOwner(Item owner) {
 		if (_owner != owner) {
-			_ns = reuseNamespace(owner, _ns); //check and reuse
+			_ns = reuseNamespace(owner, _ns);
 			_owner = owner;
 		}
 	}
-	/** Search for the namespace to see any possible to reuse.
-	 */
 	private static Namespace reuseNamespace(Item owner, Namespace ns) {
 		if (ns.getPrefix().length() > 0 && (owner instanceof Element)) {
 			final Namespace found =
@@ -171,7 +169,7 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		if (ns == null || ns.getPrefix().length() == 0)
 			ns = Namespace.NO_NAMESPACE;
 		else
-			ns = reuseNamespace(_owner, ns); //check and reuse
+			ns = reuseNamespace(_owner, ns);
 
 		_ns = ns;
 	}

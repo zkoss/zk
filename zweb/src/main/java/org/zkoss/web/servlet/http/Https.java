@@ -405,13 +405,13 @@ public class Https extends Servlets {
 		for (String segment : segments) {
 			if (segment.equals("..")) {
 				if (!parts.isEmpty()) {
-					parts.remove(parts.size() - 1); // Go up one directory
+					parts.remove(parts.size() - 1);
 				} else {
 					// Path is trying to go above the root, which might be a security issue
 					return null;
 				}
 			} else if (!segment.equals(".") && !segment.isEmpty()) {
-				parts.add(segment); // Add non-empty, non-current directory segments
+				parts.add(segment);
 			}
 		}
 
@@ -467,7 +467,6 @@ public class Https extends Servlets {
 		if (!isValidPath(normalizedPath))
 			return null;
 
-		// Return the sanitized URL path
 		return normalizedPath;
 	}
 
@@ -524,7 +523,6 @@ public class Https extends Servlets {
 			lock = LOCKS.computeIfAbsent(media, k -> new Object());
 		}
 		synchronized (lock) { //Bug 1896797: media might be accessed concurrently.
-			//reading an image and send it back to client
 			final String ctype = media.getContentType();
 			if (ctype != null)
 				response.setContentType(ctype);
@@ -658,7 +656,7 @@ public class Https extends Servlets {
 					}
 				}
 				out.flush();
-				return; //done;
+				return;
 			}
 
 			data = media.isBinary() ? media.getByteData() : media.getStringData().getBytes(getCharset(ctype));
@@ -699,7 +697,6 @@ public class Https extends Servlets {
 					filename = encodeRfc3986(filename);
 				}
 			} catch (UnsupportedEncodingException e) {
-				// ignore it, if not supported
 				log.warn("", e);
 			}
 		}

@@ -92,7 +92,7 @@ public class FastReadCache<K, V> implements Cache<K, V>, java.io.Serializable, C
 		V result = null;
 		synchronized (this) {
 			if (!_cache.containsKeyWithoutExpunge(key) && !_moreInWriteCache)
-				return null; //not found at all
+				return null;
 
 			result = syncToWriteCache().remove(key);
 			if (_cache.containsKeyWithoutExpunge(key)) //ensure _writeCache >= _cache

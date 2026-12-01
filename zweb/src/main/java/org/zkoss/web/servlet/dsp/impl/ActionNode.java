@@ -67,7 +67,6 @@ class ActionNode extends Node {
 		}
 	}
 
-	/** Creates an instance of Action. */
 	private Action newAction() throws DspException {
 		try {
 			return (Action) _cls.newInstance();
@@ -77,12 +76,10 @@ class ActionNode extends Node {
 		}
 	}
 
-	/** Returns the line number */
 	int getLineNumber() {
 		return _nLines;
 	}
 
-	/** Renders the nested fragment. */
 	void renderFragment(InterpretContext ic) throws DspException, IOException {
 		if (_children == null)
 			return;
@@ -91,7 +88,6 @@ class ActionNode extends Node {
 		}
 	}
 
-	/** Adds an attribute. */
 	void addAttribute(String nm, String val, ParseContext ctx)
 			throws NoSuchMethodException, ClassCastException, XelException {
 		if (nm == null || val == null)
@@ -121,7 +117,6 @@ class ActionNode extends Node {
 			_value = val;
 		}
 
-		/** Applies this attribute to the specified action. */
 		private void apply(InterpretContext ic, Action action) throws DspException {
 			final Object[] args = new Object[1];
 			try {

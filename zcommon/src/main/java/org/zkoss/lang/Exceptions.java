@@ -341,12 +341,12 @@ public class Exceptions {
 		for (Throwable t = ex;;) {
 			s = t.getMessage();
 			if (s != null && s.length() > 0)
-				break; //found
+				break;
 
 			t = getCause(t);
 			if (t == null) {
 				s = Messages.get(MCommon.UNKNOWN_EXCEPTION, ex.getClass().getName());
-				break; //failed
+				break;
 			}
 		}
 		final String s2 = getExtraMessage(ex);
@@ -428,7 +428,7 @@ public class Exceptions {
 			if (maxcnt <= 0)
 				maxcnt = Integer.MAX_VALUE;
 			boolean ignoreCount = false;
-			for (int j = 0; j < len;) { //for each line
+			for (int j = 0; j < len;) {
 				if (!ignoreCount && --maxcnt < 0) {
 					sb.append(prefix).append("...");
 					break;

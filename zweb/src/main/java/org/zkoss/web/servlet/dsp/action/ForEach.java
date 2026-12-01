@@ -133,7 +133,7 @@ public class ForEach extends AbstractAction {
 			st = null;
 		}
 
-		if (_items == null) { //use begin and end only
+		if (_items == null) {
 			renderWith(ac, st);
 		} else if (_items.getClass().isArray()) {
 			if (_items instanceof Object[])
@@ -210,7 +210,7 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, Iterator it) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 
-		for (int j = 0; ++j <= _beg && it.hasNext();) //skip
+		for (int j = 0; ++j <= _beg && it.hasNext();)
 			it.next();
 
 		for (int j = 0, cnt = _end - _beg + 1; it.hasNext() && --cnt >= 0; ++j) {
@@ -228,7 +228,7 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, Enumeration enm) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 
-		for (int j = 0; ++j <= _beg && enm.hasMoreElements();) //skip
+		for (int j = 0; ++j <= _beg && enm.hasMoreElements();)
 			enm.nextElement();
 
 		for (int j = 0, cnt = _end - _beg + 1; enm.hasMoreElements() && --cnt >= 0; ++j) {

@@ -49,7 +49,7 @@ public class Encodes {
 	private static final Logger log = LoggerFactory.getLogger(Encodes.class);
 
 	protected Encodes() {
-	} //prevent from instantiation
+	}
 
 	/** Encodes a string to HTTP URI compliance by use of
 	 * {@link Charsets#getURICharset}.
@@ -182,7 +182,7 @@ public class Encodes {
 			} else {
 				for (int j = 0; j < vals.length; ++j)
 					addToQueryString(sb, name, vals[j]);
-				return sb; //done
+				return sb;
 			}
 		}
 
@@ -318,11 +318,11 @@ public class Encodes {
 
 		int j = sb.indexOf("?");
 		if (j < 0)
-			return sb; //no '?'
+			return sb;
 
 		j = sb.indexOf(name, j + 1);
 		if (j < 0)
-			return sb; //no name
+			return sb;
 
 		final int len = name.length();
 		do {
@@ -434,12 +434,12 @@ public class Encodes {
 	private static final String encodeURL0(ServletContext ctx, ServletRequest request, ServletResponse response,
 			String uri) throws Exception {
 		if (uri == null || uri.length() == 0)
-			return uri; //keep as it is
+			return uri;
 
 		boolean ctxpathSpecified = false;
 		if (uri.charAt(0) != '/') { //NOT relative to context path
 			if (Servlets.isUniversalURL(uri))
-				return uri; //nothing to do
+				return uri;
 
 			if (uri.charAt(0) == '~') { //foreign context
 				final String ctxroot;
@@ -483,10 +483,8 @@ public class Encodes {
 			}
 		}
 
-		//locate by locale and browser if necessary
 		uri = Servlets.locate(ctx, request, uri, null);
 
-		//prefix context path
 		if (!ctxpathSpecified && uri.charAt(0) == '/'
 		//ZK-3131: do not prefix context path to relative protocol urls that starts with //
 				&& !(uri.length() > 1 && uri.charAt(1) == '/') && (request instanceof HttpServletRequest)) {
@@ -509,7 +507,6 @@ public class Encodes {
 		} else {
 			uri = encodeURI(uri.substring(0, j)) + uri.substring(j);
 		}
-		//encode
 		if (response instanceof HttpServletResponse)
 			uri = ((HttpServletResponse) response).encodeURL(uri);
 		return uri;

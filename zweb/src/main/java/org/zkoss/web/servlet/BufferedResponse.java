@@ -76,7 +76,6 @@ public class BufferedResponse extends ServletResponseWrapper {
 		return response;
 	}
 
-	/** Constructs a buffered response with a writer. */
 	private BufferedResponse(ServletResponse response, Writer writer) {
 		super(response);
 		if (writer == null)
@@ -84,7 +83,6 @@ public class BufferedResponse extends ServletResponseWrapper {
 		_writer = writer;
 	}
 
-	/** Constructs a buffered response with an output stream. */
 	private BufferedResponse(ServletResponse response, OutputStream stream) {
 		super(response);
 		if (stream == null)

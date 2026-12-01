@@ -47,7 +47,6 @@ public class Expressions {
 	 */
 	public static final Expression DUMMY_EXPRESSION = new DummyExpr();
 
-	/** The implementation of {@link ExpressionFactory}. */
 	private static Class<? extends ExpressionFactory> _expfcls;
 
 	/** Instantiates an instance of {@link ExpressionFactory}.

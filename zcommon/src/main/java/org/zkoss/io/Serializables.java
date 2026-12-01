@@ -86,7 +86,7 @@ public class Serializables {
 	throws IOException, ClassNotFoundException {
 		for (;;) {
 			final Object nm = s.readObject();
-			if (nm == null) break; //no more
+			if (nm == null) break;
 
 			if (map == null) map = new HashMap<K,V>();
 			map.put((K)nm, (V)s.readObject());
@@ -128,7 +128,7 @@ public class Serializables {
 	throws IOException, ClassNotFoundException {
 		for (;;) {
 			final Object val = s.readObject();
-			if (val == null) break; //no more
+			if (val == null) break;
 
 			if (col == null) col = new LinkedList<T>();
 			col.add((T)val);
@@ -147,7 +147,7 @@ public class Serializables {
 	throws IOException, ClassNotFoundException {
 		for (;;) {
 			final Object val = s.readObject();
-			if (val == null) break; //no more
+			if (val == null) break;
 
 			if (col == null) col = new LinkedList<T>();
 			col.add((T)val);

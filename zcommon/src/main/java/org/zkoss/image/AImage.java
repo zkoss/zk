@@ -54,19 +54,14 @@ import org.zkoss.util.media.ContentTypes;
 public class AImage implements Image, java.io.Serializable {
 	private static final Logger log = LoggerFactory.getLogger(AImage.class);
 
-	/** The raw data. */
 	private byte[] _data;
 	/** The format name, e.g., "jpeg", "gif" and "png". */
 	private String _format;
-	/** The content type. */
 	private String _ctype;
 	/** The name (usually filename). */
 	private String _name;
-	/** The width. */
 	private int _width;
-	/** The height. */
 	private int _height;
-	/** the hash code. */
 //	private transient int _hashCode = 0;
 
 	/** Constructs an image with a byte array.
@@ -107,7 +102,6 @@ public class AImage implements Image, java.io.Serializable {
 		_name = name;
 		_data = data;
 
-		//retrieve format
 		String format = null;
 		try {
 			final ImageInputStream imis =

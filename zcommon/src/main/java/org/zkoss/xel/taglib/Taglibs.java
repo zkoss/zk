@@ -292,7 +292,6 @@ public class Taglibs {
 
 //----------------------------------//
 	//Mapping of URI to TLD files//
-	/** The default TLD files: Map(String uri, URL location). */
 	private static final AtomicReference<Map<String, URL>> _defURLsRef = new AtomicReference<>();
 
 	/** Returns the URL associated with the specified taglib URI,
@@ -346,7 +345,6 @@ public class Taglibs {
 		}
 	}
 
-	/** Parse config.xml. */
 	private static void parseConfig(Map<String, URL> urls, Element root, Locator loc) {
 		for (final Element el : root.getElements("taglib")) {
 			final String s = IDOMs.getRequiredElementValue(el,

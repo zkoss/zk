@@ -132,7 +132,6 @@ module.exports = function ({types: t}) {
 						_privateVars = new Set(),
 						_privateFuncs = new Set();
 
-					// pass if [not in js folder] or [not ts file] or [is global.d.ts] or [is index.ts]
 					if (_jsLoc === -1 || !_file.endsWith('ts') || _file === 'global.d.ts' || _file === 'index.ts') return;
 
 					// preprocess directory to ['window', '${PACKAGE_PATH}_']
@@ -141,7 +140,6 @@ module.exports = function ({types: t}) {
 
 					// visit all nodes and collect private variables and functions
 					rootPath.node.body.forEach((path) => {
-						// collect private variables
 						if (t.isVariableDeclaration(path)) {
 							path.declarations.forEach((declaration) => {
 								if (t.isIdentifier(declaration.id))

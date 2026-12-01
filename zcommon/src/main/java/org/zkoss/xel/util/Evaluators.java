@@ -53,7 +53,7 @@ public class Evaluators {
 	private static final Map<String, Object> _evals = new HashMap<String, Object>(8);
 	private static boolean _loaded;
 
-	private Evaluators() {} //prevent from being instantiated
+	private Evaluators() {}
 
 	/** Returns the implementation for the specified evaluator name.
 	 *
@@ -181,7 +181,6 @@ public class Evaluators {
 			_loaded = true;
 		}
 	}
-	/** Parse config.xml. */
 	private static void parseConfig(Element root, Locator loc) {
 		for (Iterator it = root.getElements("xel-config").iterator();
 		it.hasNext();) {

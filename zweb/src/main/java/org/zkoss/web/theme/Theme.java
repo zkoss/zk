@@ -25,7 +25,6 @@ package org.zkoss.web.theme;
  */
 public abstract class Theme {
 
-	// name of the theme 
 	private String _name = "";
 
 	/**

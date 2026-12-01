@@ -54,21 +54,12 @@ public class AVideo implements Video, java.io.Serializable {
 	 * Exactly one of {@link #_data} and {@link #_isdata} is not null.
 	 */
 	protected final transient InputStream _isdata;
-	/**
-	 * The URL of the data.
-	 */
 	private final URL _url;
-	/**
-	 * The file of the data.
-	 */
 	private final File _file;
 	/**
 	 * The format name, e.g., "mp4", "webm" and "ogg".
 	 */
 	private String _format;
-	/**
-	 * The content type.
-	 */
 	private String _ctype;
 	/**
 	 * The name (usually filename).

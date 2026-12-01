@@ -119,10 +119,10 @@ public class Classes {
 		for (int j = 0; j < ms.length; ++j) {
 			if (!ms[j].getName().equals(name)
 			|| !matched(ms[j].getParameterTypes(), args, loosely))
-				continue; //not found; next
+				continue;
 
 			if (Modifier.isPublic(ms[j].getDeclaringClass().getModifiers()))
-				return toExported(cls, ms[j]); //found
+				return toExported(cls, ms[j]);
 			try {
 				return getMethodInPublic(
 					cls, ms[j].getName(), ms[j].getParameterTypes());
@@ -146,21 +146,21 @@ public class Classes {
 				final Object arg = argcvt[k] = args[k];
 				final Class type = types[k];
 				if (arg == null)
-					if (type.isPrimitive()) break; //mismatch
-					else continue; //matched
+					if (type.isPrimitive()) break;
+					else continue;
 
 				if (type.isInstance(arg) || (type.isPrimitive()
 				&& Primitives.toWrapper(type).isInstance(arg)))
-					continue; //matched
+					continue;
 
 				if (loosely) {
 					argcvt[k] = looselyCast(type, arg);
 					if (argcvt[k] != null) {
 						cvted = true;
-						continue; //matched
+						continue;
 					}
 				}
-				break; //mismatch
+				break;
 			}
 		}
 		return false;
@@ -185,7 +185,7 @@ public class Classes {
 			if (arg instanceof Number)
 				return ((Number) arg).byteValue();
 		}
-		return null; //not castable
+		return null;
 	}
 
 	/**
@@ -320,15 +320,13 @@ public class Classes {
 	public static final String toInternalForm(String clsName) {
 		final int k = clsName.indexOf('[');
 		if (k <= 0) { //not an array, or already in internal form
-			return clsName;	//just return
+			return clsName;
 		}
 
-		//component class
 		final String elm = clsName.substring(0, k).trim();
 		if (elm.length() == 0)
 			throw new IllegalArgumentException("Not a legal class name: \""+clsName+'"');
 
-		//array depth
 		boolean leftb = false;
 		final String stub = clsName.substring(k);
 		final StringBuffer sb = new StringBuffer(128);
@@ -349,9 +347,9 @@ public class Classes {
 			throw new IllegalArgumentException("Not a legal class name: \""+clsName+'"');
 
 		final char code = Primitives.getNotation(elm);
-		if (code != (char)0) {//primitive array
+		if (code != (char)0) {
 			sb.append(code);
-		} else {//object array
+		} else {
 			sb.append('L').append(elm).append(';');
 		}
 		return sb.toString();
@@ -415,7 +413,7 @@ public class Classes {
 		try {
 			cls.getMethod(name, paramTypes);
 			return true;
-		} catch (NoSuchMethodException ex) {//no found
+		} catch (NoSuchMethodException ex) {
 			return false;
 		}
 	}
@@ -427,7 +425,7 @@ public class Classes {
 	public final static String correctFieldName(String name) {
 		int j = name.indexOf('-');
 		if (j < 0)
-			return name; //nothing to change
+			return name;
 
 		for (final var sb = new StringBuilder(name);;) {
 			sb.deleteCharAt(j);
@@ -554,7 +552,6 @@ public class Classes {
 		public String[] argNames;
 		public String throwsEx;
 		
-		//constructor
 		protected MethodInfo(String r, String m, String[] argTs, String[] argNs, String tEx) {
 			returnType = r;
 			method = m;
@@ -584,7 +581,6 @@ public class Classes {
 		String returnType = null;
 		char cc = signature.charAt(k);
 		if (cc != '(') {	
-			//skip the return type
 			returnType = signature.substring(j, k).trim();
 			j = k;
 			k = signature.indexOf('(', j + 1);
@@ -605,7 +601,7 @@ public class Classes {
 			argTypes.add(signature.substring(j, k).trim());
 
 			cc = signature.charAt(k);
-			if (cc != ',' && cc != ')') { //parameter name found
+			if (cc != ',' && cc != ')') {
 				k = Strings.anyOf(signature, ",) \t\n\r", j = k);
 				k = Strings.skipWhitespaces(signature, k);
 				argNames.add(signature.substring(j, k).trim());
@@ -614,17 +610,16 @@ public class Classes {
 				if (k >= len)
 					throw new IllegalSyntaxException(signature);
 			} else {
-				argNames.add(""); //no name specified
+				argNames.add("");
 			}
 		} while (signature.charAt(k) == ',');
 
 		assert argTypes.size() == argNames.size();
 
-		//process throws ...
 		String strThrows = "throws";
 		String tEx = null;
 		j = signature.indexOf(strThrows, k);
-		if (j >= k && j < len) { //got throws
+		if (j >= k && j < len) {
 			k = signature.indexOf(';', j);
 			if (k >= 0) 
 				tEx = signature.substring(j + strThrows.length(), k).trim();
@@ -676,7 +671,7 @@ public class Classes {
 			final String clsnm = mi.argTypes[i];
 			argTypes.add(getClassOfSignature(resolver, clsnm));
 			if (params != null)
-				params.add(mi.argNames[i]);	//param name found
+				params.add(mi.argNames[i]);
 		}
 		
 		return getMethodInPublic(cls, mi.method,
@@ -936,12 +931,12 @@ public class Classes {
 
 			final Class<?>[] mTypes = ms[j].getParameterTypes();
 			if (mTypes.length != argTypes.length)
-				continue; //not matched
+				continue;
 
 			final boolean bPublic =
 				Modifier.isPublic(ms[j].getDeclaringClass().getModifiers());
 			for (int k = 0;; ++k) {
-				if (k == argTypes.length) { //all matched
+				if (k == argTypes.length) {
 					if (bPublic)
 						return toExported(cls, ms[j]);
 					try {
@@ -949,18 +944,18 @@ public class Classes {
 							cls, ms[j].getName(), ms[j].getParameterTypes());
 					} catch (NoSuchMethodException ex) {
 					}
-					break;//not match; look for next
+					break;
 				}
 
 				final Class<?> argType = argTypes[k], mType = mTypes[k];
 				if (argType == null
 				|| (!bySubclass && mType.isAssignableFrom(argType))
 				|| (bySubclass && argType.isAssignableFrom(mType)))
-					continue; //match
+					continue;
 
 				final Class<?> c = Primitives.toPrimitive(argType);
 				if (c == null || !c.equals(mType))
-					break; //not match
+					break;
 			}
 		}
 		throw newNoSuchMethodException(cls, name, argTypes);
@@ -1006,12 +1001,12 @@ public class Classes {
 
 			final Class<?>[] mTypes = ms[j].getParameterTypes();
 			if (mTypes.length != argTypes.length)
-				continue; //not matched
+				continue;
 
 			final boolean bPublic =
 				Modifier.isPublic(ms[j].getDeclaringClass().getModifiers());
 			for (int k = 0;; ++k) {
-				if (k == argTypes.length) { //all matched
+				if (k == argTypes.length) {
 					if (bPublic) {
 						mtds.add(toExported(cls, ms[j]));
 					} else {
@@ -1021,18 +1016,18 @@ public class Classes {
 						} catch (NoSuchMethodException ex) { //ignore; not add
 						}
 					}
-					break; //found; next method
+					break;
 				}
 
 				final Class<?> argType = argTypes[k], mType = mTypes[k];
 				if (argType == null
 				|| (!bySubclass && mType.isAssignableFrom(argType))
 				|| (bySubclass && argType.isAssignableFrom(mType)))
-					continue; //match one argument
+					continue;
 
 				final Class<?> c = Primitives.toPrimitive(argType);
 				if (c == null || !c.equals(mType))
-					break; //not match; next method
+					break;
 			}
 		}
 		return mtds.toArray(new Method[mtds.size()]);
@@ -1162,14 +1157,14 @@ public class Classes {
 			//try public field
 			try {
 				return cls.getField(name);
-			} catch (NoSuchFieldException ex) { //ignore
+			} catch (NoSuchFieldException ex) {
 				if ((flags & B_PUBLIC_ONLY) != 0)
 					throw ex;
 			}
 
 			//try any field
 			return getAnyField(cls, name);
-		} catch (NoSuchFieldException ex) { //ignore
+		} catch (NoSuchFieldException ex) {
 			throw newNoSuchMethodException(cls, name, argTypes);
 		}
 	}
@@ -1377,7 +1372,7 @@ public class Classes {
 		} else if (Integer.class == cls || int.class == cls) {
 			if (val == null) {
 				return Integer.class == cls ? null: Objects.ZERO_INTEGER;
-			} else if (val instanceof Integer) { //int.class
+			} else if (val instanceof Integer) {
 				return val;
 			} else if (val instanceof Number) {
 				return ((Number) val).intValue();
@@ -1387,7 +1382,7 @@ public class Classes {
 		} else if (Boolean.class == cls || boolean.class == cls) {
 			if (val == null) {
 				return Boolean.class == cls ? null: Boolean.FALSE;
-			} else if (val instanceof Boolean) { //boolean.class
+			} else if (val instanceof Boolean) {
 				return val;
 			} else if (val instanceof String) {
 				return Boolean.valueOf((String)val);
@@ -1403,7 +1398,7 @@ public class Classes {
 		} else if (Short.class == cls || short.class == cls) {
 			if (val == null) {
 				return Short.class == cls ? null: Objects.ZERO_SHORT;
-			} else if (val instanceof Short) { //short.class
+			} else if (val instanceof Short) {
 				return val;
 			} else if (val instanceof Number) {
 				return ((Number) val).shortValue();
@@ -1413,7 +1408,7 @@ public class Classes {
 		} else if (Long.class == cls || long.class == cls) {
 			if (val == null) {
 				return Long.class == cls ? null: Objects.ZERO_LONG;
-			} else if (val instanceof Long) { //long.class
+			} else if (val instanceof Long) {
 				return val;
 			} else if (val instanceof Number) {
 				return ((Number) val).longValue();
@@ -1425,7 +1420,7 @@ public class Classes {
 		} else if (Double.class == cls || double.class == cls) {
 			if (val == null) {
 				return Double.class == cls ? null: Objects.ZERO_DOUBLE;
-			} else if (val instanceof Double) { //double.class
+			} else if (val instanceof Double) {
 				return val;
 			} else if (val instanceof Number) {
 				return ((Number) val).doubleValue();
@@ -1453,7 +1448,7 @@ public class Classes {
 		} else if (Float.class == cls || float.class == cls) {
 			if (val == null) {
 				return Float.class == cls ? null: Objects.ZERO_FLOAT;
-			} else if (val instanceof Float) { //float.class
+			} else if (val instanceof Float) {
 				return val;
 			} else if (val instanceof Number) {
 				return new Float(((Number)val).floatValue());
@@ -1465,7 +1460,7 @@ public class Classes {
 		} else if (Byte.class == cls || byte.class == cls) {
 			if (val == null) {
 				return Byte.class == cls ? null: Objects.ZERO_BYTE;
-			} else if (val instanceof Byte) { //byte.class
+			} else if (val instanceof Byte) {
 				return val;
 			} else if (val instanceof Number) {
 				return new Byte(((Number)val).byteValue());
@@ -1475,7 +1470,7 @@ public class Classes {
 		} else if (Character.class == cls || char.class == cls) {
 			if (val == null) {
 				return Character.class == cls ? null: Objects.NULL_CHARACTER;
-			} else if (val instanceof Character) { //character.class
+			} else if (val instanceof Character) {
 				return val;
 			} else if (val instanceof Number) {
 				return new Character((char)((Number)val).shortValue());

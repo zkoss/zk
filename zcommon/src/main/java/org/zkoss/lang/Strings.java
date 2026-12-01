@@ -62,7 +62,7 @@ public class Strings {
 		for (int j = index, len = buf.length();; ++j) {
 			if (j >= len) {
 				buf.delete(index, len);
-				break; //done
+				break;
 			}
 
 			char cc = buf.charAt(j);
@@ -76,7 +76,7 @@ public class Strings {
 						break;
 					}
 				}
-				break; //done
+				break;
 			}
 		}
 		return buf;
@@ -275,26 +275,26 @@ public class Strings {
 	 * @see #unescape
 	 */
 	public static final String escape(String src, String specials) {
-		if (src == null) return null; // Return null if src is null
-		final char[] chars = src.toCharArray(); // Convert source string to char array
-		StringBuilder sb = new StringBuilder(src.length()); // Use StringBuilder for efficiency
+		if (src == null) return null;
+		final char[] chars = src.toCharArray();
+		StringBuilder sb = new StringBuilder(src.length());
 
 		int k = 0;
 		for (char c : chars) {
-			if (specials.indexOf(c) >= 0) { // Check if char is a special character to escape
+			if (specials.indexOf(c) >= 0) {
 				char escaped = escapeSpecial(src, c, k, specials);
 				if (escaped != (char) 0) {
-					sb.append('\\').append(escaped); // Append escaped character with a backslash
+					sb.append('\\').append(escaped);
 				} else {
-					sb.append(c); // Append character as is
+					sb.append(c);
 				}
 			} else {
-				sb.append(c); // Append character as is
+				sb.append(c);
 			}
 			k++;
 		}
 
-		return sb.toString(); // Return the string from StringBuilder
+		return sb.toString();
 	}
 
 	private static char escapeSpecial(CharSequence src,
@@ -331,7 +331,7 @@ public class Strings {
 			j = k + 2;
 		}
 		if (sb == null)
-			return s; //nothing changed
+			return s;
 		return sb.append(s.substring(j)).toString();
 	}
 
@@ -377,7 +377,7 @@ public class Strings {
 				break;
 			} else if (escBackslash && cc == '\\') {
 				quoted = true;
-				continue; //skip it
+				continue;
 			}
 			sb.append(cc);
 		}
@@ -448,7 +448,7 @@ public class Strings {
 		final int len = src.length();
 		from = skipWhitespaces(src, from);
 		if (from >= len)
-			return null; //end-of-string
+			return null;
 
 		//1. handle quoted
 		final char cc = src.charAt(from);
@@ -626,7 +626,7 @@ public class Strings {
 	private static int skipParenthesis(String src, int j, char beg, char end) {
 		for (int len = src.length(), depth = 0; ++j < len;) {
 			final char cc = src.charAt(j);
-			if (cc == '\\') ++j; //skip next
+			if (cc == '\\') ++j;
 			else if (cc == beg) ++depth;
 			else if (cc == end && --depth < 0)
 				break;

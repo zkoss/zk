@@ -58,7 +58,7 @@ public class CDIUtil {
 			} else {
 				_manager = CDI.current().getBeanManager();
 			}
-		} catch (NamingException e) { // Error getting the home interface
+		} catch (NamingException e) {
 			throw XelException.Aide.wrap(e, "Cannot locate the BeanManager for JavaEE.");
 		}
 		return _manager;

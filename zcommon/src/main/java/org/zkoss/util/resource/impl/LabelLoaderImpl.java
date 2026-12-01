@@ -79,7 +79,6 @@ public class LabelLoaderImpl implements LabelLoader {
 	private final Map<Locale, Object> _syncLabels = new HashMap<Locale, Object>(8);
 	/** A set of LabelLocator or LabelLocator2. */
 	private final Set<Object> _locators = new LinkedHashSet<Object>(4); //order is important
-	/** The XEL context. */
 	private final SimpleXelContext _xelc;
 	private String _jarcharset, _warcharset;
 	private final ExpressionFactory _expf;
@@ -91,7 +90,6 @@ public class LabelLoaderImpl implements LabelLoader {
 				Object o = value instanceof ExValue ?
 					((ExValue)value).getValue(): value;
 				if (o == null) {
-					// it's possible like missing a label.
 					o = handleMissingLabel(key);
 				}
 				return o;
@@ -215,8 +213,6 @@ public class LabelLoaderImpl implements LabelLoader {
 	}
 
 	//-- private utilities --//
-	/** Returns Map(String key, ExValue label) of the specified locale.
-	 */
 	@SuppressWarnings("unchecked")
 	private final Map<String, ExValue> loadLabels(Locale locale) {
 		WaitLock lock = null;
@@ -225,19 +221,19 @@ public class LabelLoaderImpl implements LabelLoader {
 			synchronized (_syncLabels) {
 				o = _syncLabels.get(locale);
 				if (o == null)
-					_syncLabels.put(locale, lock = new WaitLock()); //lock it
+					_syncLabels.put(locale, lock = new WaitLock());
 			}
 
 			if (o instanceof Map)
 				return (Map)o;
 			if (o == null)
-				break; //go to load the page
+				break;
 
 			//wait because some one is creating the servlet
 			if (!((WaitLock)o).waitUntilUnlock(5*60*1000))
 				log.warn("Take too long to wait loading labels: "+locale
 					+"\nTry to load again automatically...");
-		} //for(;;)
+		}
 
 		if (_jarcharset == null)
 			_jarcharset = Library.getProperty("org.zkoss.util.label.classpath.charset", "UTF-8");
@@ -248,7 +244,6 @@ public class LabelLoaderImpl implements LabelLoader {
 		}
 
 		try {
-			//get the class name
 			if (locale != null)
 				log.info("Loading labels for "+locale);
 			Map labels = new HashMap(512);
@@ -284,10 +279,8 @@ public class LabelLoaderImpl implements LabelLoader {
 				}
 			}
 
-			//Convert values to ExValue
 			toExValue(labels);
 
-			//merge with labels from 'super' locale
 			if (locale != null) {
 				final String lang = locale.getLanguage();
 				final String cnty = locale.getCountry();
@@ -305,7 +298,6 @@ public class LabelLoaderImpl implements LabelLoader {
 				}
 			}
 
-			//add to map
 			synchronized (_syncLabels) {
 				_syncLabels.put(locale, labels);
 				cloneLables();
@@ -387,7 +379,7 @@ public class LabelLoaderImpl implements LabelLoader {
 			if (key.indexOf(".") >= 0)
 				return segmentInner(new HashMap(map)); //clone since we'll modify it
 		}
-		return new FilterMap(map, _fmfilter); //no special key
+		return new FilterMap(map, _fmfilter);
 	}
 	@SuppressWarnings("unchecked")
 	private FilterMap segmentInner(Map map) {
@@ -398,7 +390,7 @@ public class LabelLoaderImpl implements LabelLoader {
 			final Object val = me.getValue();
 			final int index = key.indexOf('.');
 			if (index >= 0) {
-				it.remove(); //remove it
+				it.remove();
 
 				final String newkey = key.substring(0, index);
 				Map vals = (Map)segFound.get(newkey);
@@ -422,13 +414,11 @@ public class LabelLoaderImpl implements LabelLoader {
 		return new FilterMap(map, _fmfilter);
 	}
 
-	/** Loads all labels from the specified URL. */
 	private static final void load(Map<String, String> labels, URL url, String charset)
 	throws IOException {
 		log.info("Opening "+url); //don't use MCommon since Messages might call getLabel
 		load(labels, url.openStream(), charset);
 	}
-	/** Loads all labels from the specified URL. */
 	private static final void load(Map<String, String> labels, InputStream is, String charset)
 	throws IOException {
 		final Map<String, String> news = new HashMap<String, String>();

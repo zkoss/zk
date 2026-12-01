@@ -97,7 +97,7 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 
 		for (Iterator<Item> it = _children.iterator(); it.hasNext();) {
 			it.next();
-			it.remove(); //and detach
+			it.remove();
 		}
 
 		return list;
@@ -238,11 +238,11 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 			&& found.getClass().equals(o.getClass())) {
 				if (sb.length() == 0)
 					sb.append(found.getText());
-				sb.append(o.getText()); //coalesce text
-				it.remove(); //remove this node
+				sb.append(o.getText());
+				it.remove();
 				++count; //# being coalesced and removed
 			} else {
-				if (sb.length() > 0) { //coalesced before?
+				if (sb.length() > 0) {
 					if (found != null) {
 						found.setText(sb.toString());
 					}
@@ -347,7 +347,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 	/** Stores a 'cached' map of child elements to speed up the access.
 	 */
 	protected static class ElementMap {
-		/** the map of (String elemName, List of Elements). */
 		private final Map<String, List<Element>> _map = new LinkedHashMap<>();
 		
 		protected ElementMap() {
@@ -364,7 +363,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 					k -> new LinkedList<>());
 
 			if (following != null && name.equals(following.getName())) {
-				//add into list before the following
 				for (ListIterator<Element> it = valueList.listIterator(); it.hasNext();) {
 					if (it.next() == following) { //no need to use equals
 						it.previous();
@@ -374,7 +372,7 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 				}
 			}
 			
-			valueList.add(e);	//add into list
+			valueList.add(e);
 		}
 		/**
 		 * Get the element with name. If you have many values associated with
@@ -460,7 +458,6 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 			checkAdd(newElement, replaced, true);
 		}
 		private void checkAdd(Item newVal, Item other, boolean replace) {
-			//allowed type?
 			if (!(newVal instanceof Element) && !(newVal instanceof Text)
 			&& !(newVal instanceof CData) && !(newVal instanceof Comment)
 			&& !(newVal instanceof EntityReference) && !(newVal instanceof Binary)
@@ -513,7 +510,7 @@ public abstract class AbstractGroup extends AbstractItem implements Group {
 			final Item removeItem = item;
 			removeItem.setParent(null);
 
-			if (removeItem instanceof Element) //Element remove from map
+			if (removeItem instanceof Element)
 				_elemMap.remove((Element)removeItem);
 		}
 	}

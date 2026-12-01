@@ -39,9 +39,6 @@ import org.zkoss.zk.ui.sys.PageCtrl;
  * @since 5.0.0
  */
 public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
-	/**
-	 * An execution attribute to retrieve the render context.
-	 */
 	private static final String ATTR_RENDER_CONTEXT = "org.zkoss.zhtml.renderContext";
 
 	/**
@@ -154,7 +151,7 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 	public static void afterRenderHtml(Execution exec, Page page, Writer out, Object param)
 			throws IOException {
 		if (param == null)
-			return; // nothing to do
+			return;
 
 		final TagRenderContext rc = (TagRenderContext) param;
 		String rcs = rc.complete();

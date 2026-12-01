@@ -39,9 +39,7 @@ public final class Namespace implements Serializable, Cloneable {
 	public static final Namespace XMLNS_NAMESPACE = newSpecialNamespace(
 			"xmlns", "http://www.w3.org/XML/1998/namespace");
 
-	/** The prefix mapped to this namespace */
 	private String _prefix;
-	/** The URI for this namespace */
 	private String _uri;
 
 	/** Returns the special namespace if prefix is special, or null if not.

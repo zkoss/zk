@@ -60,7 +60,7 @@ import org.zkoss.xel.XelContext;
 	}
 
 	public VariableMapper getVariableMapper() {
-		return EMPTY_VAR_MAPPER; //not support
+		return EMPTY_VAR_MAPPER;
 	}
 
 	public XelContext getXelContext() {

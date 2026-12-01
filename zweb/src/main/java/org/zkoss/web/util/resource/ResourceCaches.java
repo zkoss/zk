@@ -110,9 +110,9 @@ public class ResourceCaches {
 				}
 
 				ctx = ctx.getContext(ctxpath);
-				if (ctx == null) { //failed
+				if (ctx == null) {
 					ctx = ctx0;
-					path = path0; //restore
+					path = path0;
 				}
 			}
 

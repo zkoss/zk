@@ -153,13 +153,13 @@ module.exports = {
             property: '^uuid$'
           }],
           'functions': {
-            'zUtl.encodeXML': { // zUtl.encodeXML()
+            'zUtl.encodeXML': {
               'htmlInput': true,
               'safe': true,
               'htmlOutput': true, // true to indicate that the function returns encoded HTML
               'sanitized': true // true to indicate that the function returns sanitized HTML
             },
-            'zUtl.encodeXMLAttribute': { // zUtl.encodeXMLAttribute()
+            'zUtl.encodeXMLAttribute': {
               'htmlInput': true,
               'safe': true,
               'htmlOutput': true, // true to indicate that the function returns encoded HTML
@@ -172,7 +172,7 @@ module.exports = {
               'sanitized': true // true to indicate that the function returns sanitized HTML
             },
             'out.push': {
-              'htmlInput': true// out.push()
+              'htmlInput': true
             },
             'jq': {
               'htmlInput': true,
@@ -435,13 +435,13 @@ module.exports = {
             property: '^uuid$'
           }],
           'functions': {
-            'zUtl.encodeXML': { // zUtl.encodeXML()
+            'zUtl.encodeXML': {
               'htmlInput': true,
               'safe': true,
               'htmlOutput': true, // true to indicate that the function returns encoded HTML
               'sanitized': true // true to indicate that the function returns sanitized HTML
             },
-            'zUtl.encodeXMLAttribute': { // zUtl.encodeXMLAttribute()
+            'zUtl.encodeXMLAttribute': {
               'htmlInput': true,
               'safe': true,
               'htmlOutput': true, // true to indicate that the function returns encoded HTML
@@ -454,7 +454,7 @@ module.exports = {
               'sanitized': true // true to indicate that the function returns sanitized HTML
             },
             'out.push': {
-              'htmlInput': true// out.push()
+              'htmlInput': true
             },
             'jq': {
               'htmlInput': true,

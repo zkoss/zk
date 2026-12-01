@@ -89,11 +89,8 @@ public class ClassWebResource {
 	private final Map<String, FastReadArray<Filter>> _reqfilters = new ConcurrentHashMap<>(2);
 	/** Filers for includes. Map(String ext, FastReadArray(Filter)). */
 	private final Map<String, FastReadArray<Filter>> _incfilters = new ConcurrentHashMap<>(2);
-	/** Additional locator. */
 	private Locator _extraloc;
-	/** The prefix used to encode URL. */
 	private String _encURLPrefix;
-	/** Whether to debug JavaScript files. */
 	private boolean _debugJS;
 	private boolean _sourceMapEnabled;
 
@@ -189,9 +186,6 @@ public class ClassWebResource {
 		return uri;
 	}
 
-	/** Sets the required headers (e.g., Cache-Control) to notify the
-	 * the client is allowed to cache the content as long as possible.
-	 */
 	private static void setClientCacheForever(HttpServletResponse response) {
 		if (!"false".equals(Library.getProperty("org.zkoss.web.classWebResource.cache"))) {
 			response.setHeader("Cache-Control", "public, max-age=31536000"); //a year (unit: seconds)
@@ -224,7 +218,6 @@ public class ClassWebResource {
 		}
 	}
 
-	/** Constructor. */
 	private ClassWebResource(ServletContext ctx, String mappingURI) {
 		if (!mappingURI.startsWith("/") || mappingURI.endsWith("/"))
 			throw new IllegalArgumentException("mappingURI must start with /, but not ends with /");
@@ -409,7 +402,7 @@ public class ClassWebResource {
 		final Map<String, FastReadArray<Filter>> filters = flag == 0 || (flag & FILTER_REQUEST) != 0 ? _reqfilters
 				: _incfilters;
 		if (filters.isEmpty()) //no need to sync
-			return null; //optimize
+			return null;
 
 		for (;;) {
 			FastReadArray ary = filters.get(ext);
@@ -591,7 +584,6 @@ public class ClassWebResource {
 	private void web0(HttpServletRequest request, HttpServletResponse response, String pi, String ext)
 			throws ServletException, IOException {
 		if (ext != null) {
-			//Invoke the resource processor (Extendlet)
 			final Extendlet extlet = getExtendlet(ext);
 			if (extlet != null) {
 				extlet.service(request, response, pi);
@@ -773,9 +765,8 @@ public class ClassWebResource {
 		public String encodeURL(ServletRequest request, ServletResponse response, String uri)
 				throws ServletException, UnsupportedEncodingException {
 			uri = Servlets.locate(_ctx, request, uri, getLocator()); //resolves "*"
-			uri = (_encURLPrefix != null ? _mappingURI + _encURLPrefix : _mappingURI) + uri; //prefix with mapping
+			uri = (_encURLPrefix != null ? _mappingURI + _encURLPrefix : _mappingURI) + uri;
 
-			//prefix context path
 			if (request instanceof HttpServletRequest) {
 				String ctxpath = Https.getThisContextPath(request);
 				if (ctxpath == null)
@@ -800,7 +791,6 @@ public class ClassWebResource {
 			} else {
 				uri = Encodes.encodeURI(uri.substring(0, j)) + uri.substring(j);
 			}
-			//encode
 			if (response instanceof HttpServletResponse)
 				uri = ((HttpServletResponse) response).encodeURL(uri);
 			return uri;
@@ -838,8 +828,6 @@ public class ClassWebResource {
 			}
 		}
 
-		/** Returns whether the page can be directly included.
-		 */
 		private boolean isDirectInclude(String path) {
 			final String ext = Servlets.getExtension(path, false);
 			final Extendlet extlet = ext != null ? getExtendlet(ext) : null;
