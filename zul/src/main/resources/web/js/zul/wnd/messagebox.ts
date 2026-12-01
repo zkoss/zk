@@ -1,3 +1,14 @@
+/* messagebox.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Wed Dec 14 13:02:53 CST 2011, Created by tomyeh
+
+Copyright (C) 2011 Potix Corporation. All Rights Reserved.
+*/
 export let Messagebox = {
 	onBind(label: zk.Widget, minWidth: number): void {
 		var win = label.$o()!,

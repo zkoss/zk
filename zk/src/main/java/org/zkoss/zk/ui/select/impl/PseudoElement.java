@@ -1,3 +1,14 @@
+/* PseudoElement.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Tue Dec 22 14:06:24 CST 2015, Created by christopher-szu
+
+Copyright (C) 2015 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.zk.ui.select.impl;
 
 /**

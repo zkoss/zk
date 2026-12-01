@@ -1,3 +1,14 @@
+/* SimpleNumberInputConstraint.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Thu Apr 17 15:35:22 CST 2025, Created by Jamson Chan
+
+Copyright (C) 2025 Potix Corporation. All Rights Reserved.
+*/
 /**
  * A simple NumberInput constraint.
  */

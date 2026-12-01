@@ -1,3 +1,14 @@
+/* index.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Wed Jul 20 16:53:42 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 import * as ruleExports from './rules';
 import { noMixedHtml, schema as noMixedHtmlSchema } from './rules/noMixedHtml';
 

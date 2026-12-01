@@ -1,3 +1,14 @@
+/* HistoryPopState.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Thu Jul 27 12:59:56 CST 2017, Created by Rudy Huang
+
+Copyright (C) 2017 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.bind.annotation;
 
 import java.lang.annotation.Documented;

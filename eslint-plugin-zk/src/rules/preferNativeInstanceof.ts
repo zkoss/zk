@@ -1,3 +1,14 @@
+/* preferNativeInstanceof.ts
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Thu Jul 21 14:14:42 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import { createRule } from '../util';
 

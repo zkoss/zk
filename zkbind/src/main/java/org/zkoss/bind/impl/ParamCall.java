@@ -1,3 +1,14 @@
+/* ParamCall.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Thu Dec 15 19:14:21 CST 2011, Created by dennischen
+
+Copyright (C) 2011 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.bind.impl;
 
 import java.beans.BeanInfo;

@@ -1,6 +1,14 @@
-/**
- * 
- */
+/* StateMachine.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Tue Oct 04 11:05:45 CST 2011, Created by simonpai
+
+Copyright (C) 2011 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.fsm;
 
 import java.util.HashMap;

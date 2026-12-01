@@ -1,3 +1,14 @@
+/* transform.js
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Thu Jul 21 15:54:32 CST 2022, Created by learningstud
+
+Copyright (C) 2022 Potix Corporation. All Rights Reserved.
+*/
 // jscodeshift can take a parser, like "babel", "babylon", "flow", "ts", or "tsx"
 // Read more: https://github.com/facebook/jscodeshift#parser
 export const parser = 'tsx';

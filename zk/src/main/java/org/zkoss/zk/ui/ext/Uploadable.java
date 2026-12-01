@@ -1,3 +1,14 @@
+/* Uploadable.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Tue Apr 30 10:10:40 CST 2019, Created by Rudy Huang
+
+Copyright (C) 2019 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.zk.ui.ext;
 
 import org.zkoss.zk.ui.util.Configuration;

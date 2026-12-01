@@ -1,3 +1,14 @@
+/* JythonInterpreter.java
+
+		Purpose:
+				
+		Description:
+				
+		History:
+				Wed Feb 13 16:50:00 CST 2008, Created by liwn
+
+Copyright (C) 2008 Potix Corporation. All Rights Reserved.
+*/
 package org.zkoss.zk.scripting.jython;
 
 import org.python.core.Py;
