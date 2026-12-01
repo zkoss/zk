@@ -21,7 +21,6 @@ public class F96_ZK_4934_ListModelMapTest extends ZATSTestCase {
 		ComponentAgent newTagValue = listbox.query("#newTagValue");
 		ComponentAgent addNewTagBtn = newTagValue.getNextSibling();
 		ComponentAgent editRow = formGrid.getFirstChild().getFirstChild();
-		//buttons
 		ComponentAgent addAll = window.query("#addAll");
 		ComponentAgent removeAll = window.query("#removeAll");
 		ComponentAgent serialize = window.query("#serialize");
@@ -30,7 +29,6 @@ public class F96_ZK_4934_ListModelMapTest extends ZATSTestCase {
 		
 		checkContent(viewGrid, "screw", "tool", "{metal=metal, construction=construction, small=small}");
 		
-		//click cancel to discard all changes
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
 		editRow.getLastChild().type("MainTag");
@@ -42,7 +40,6 @@ public class F96_ZK_4934_ListModelMapTest extends ZATSTestCase {
 		cancel.click();
 		checkContent(viewGrid, "screw", "tool", "{metal=metal, construction=construction, small=small}");
 		
-		//add tag and save
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
@@ -55,19 +52,16 @@ public class F96_ZK_4934_ListModelMapTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		
-		//remove tags and cancel
 		listbox.getLastChild().query("textbox").getNextSibling().click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		cancel.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		
-		//remove tags and save
 		listbox.getLastChild().query("textbox").getNextSibling().click();;
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, NewItem=NewItem}");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags}");
 		
-		//add multiple tags and save
 		newTagValue.type("big");
 		addNewTagBtn.click();
 		newTagValue.type("middle");
@@ -77,18 +71,15 @@ public class F96_ZK_4934_ListModelMapTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, big=big, middle=middle}");
 		
-		//remove tags to ensure the order
 		listbox.getChild(3).query("textbox").getNextSibling().click();
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle}");
 		
-		//click addAll
 		addAll.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle}");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle, addAll1=addAll1, addAll2=addAll2, addAll3=addAll3}");
 		
-		//click removeAll
 		removeAll.click();
 		checkContent(viewGrid, "Name", "MainTag", "{metal=Name, construction=MainTag, small=Tags, middle=middle, addAll1=addAll1, addAll2=addAll2, addAll3=addAll3}");
 		save.click();

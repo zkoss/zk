@@ -19,10 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.JavascriptExecutor;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * Browser regression guards for Daterangebox bug fixes. Reuses the existing
- * ZUL pages ({@code $drFooter} from footer.zul, {@code $drBoth} from allow-empty.zul).
- */
 public class F110_ZK_4305_DaterangeFixesTest extends WebDriverTestCase {
 
 	private JavascriptExecutor js() {
@@ -40,7 +36,6 @@ public class F110_ZK_4305_DaterangeFixesTest extends WebDriverTestCase {
 		waitResponse();
 		js().executeScript("zk.Widget.$(jq('$drFooter')[0])._openPopup();");
 		waitResponse();
-		// Close, change the count while closed, reopen.
 		js().executeScript("var b=zk.Widget.$(jq('$drFooter')[0]);"
 				+ "b._closePopup(); b.setNumberOfMonths(3); b._openPopup();");
 		waitResponse();
@@ -92,26 +87,20 @@ public class F110_ZK_4305_DaterangeFixesTest extends WebDriverTestCase {
 	public void testSameCellReClickWithMinNightsDoesNotAutoApply() {
 		connect("/test2/F110-ZK-4305-footer.zul");
 		waitResponse();
-		// Arm minNights=2 on the box programmatically
 		js().executeScript("zk.Widget.$(jq('$drFooter')[0]).setMinNights(2);");
 		waitResponse();
-		// Open the popup
 		js().executeScript("zk.Widget.$(jq('$drFooter')[0])._openPopup();");
 		waitResponse();
-		// First click on day 15 of panel 0 — stages begin, wasIncomplete becomes true
 		clickDay(0, 15);
-		// Second click on the same day — must restart selection, NOT trigger auto-apply
 		clickDay(0, 15);
 		// Wait longer than the 200ms auto-apply timer would have fired
 		sleep(350);
 		waitResponse();
-		// Popup must still be open
 		Boolean popupOpen = (Boolean) js().executeScript(
 				"var p = document.querySelector('.z-daterangebox-popup');"
 				+ "return p != null && p.style.display !== 'none';");
 		assertTrue(popupOpen,
 				"same-cell re-click must restart selection, not auto-apply a 0-night range that the server rejects");
-		// No invalid marker from a server WrongValueException
 		assertFalse(jq(".z-daterangebox-invalid").exists(),
 				"no invalid class should appear after a same-cell re-click with minNights=2");
 	}
@@ -134,19 +123,16 @@ public class F110_ZK_4305_DaterangeFixesTest extends WebDriverTestCase {
 		// Open the 'both' box popup (bind_ runs — listener registered via $n('clear'))
 		js().executeScript("zk.Widget.$(jq('$drBoth')[0])._openPopup();");
 		waitResponse();
-		// Clear button must be in the DOM (mold conditioned on allowEmpty='both')
 		Boolean clearPresent = (Boolean) js().executeScript(
 				"var popup = zk.Widget.$(jq('$drBoth')[0])._rangePopup;"
 				+ "return popup != null && popup.$n('clear') != null;");
 		assertTrue(clearPresent, "Clear button must exist in the popup when allowEmpty='both'");
-		// Stage a begin date by clicking day 10
 		clickDay(0, 10);
 		// Click Clear — _doClear listener must have been registered by bind_
 		js().executeScript(
 				"var p = zk.Widget.$(jq('$drBoth')[0])._rangePopup;"
 				+ "if (p && p.$n('clear')) p.$n('clear').click();");
 		waitResponse();
-		// After _doClear, staged begin must be cleared
 		Boolean stagedCleared = (Boolean) js().executeScript(
 				"var p = zk.Widget.$(jq('$drBoth')[0])._rangePopup;"
 				+ "if (!p) return true;" // popup detached after clear = fine
@@ -162,8 +148,6 @@ public class F110_ZK_4305_DaterangeFixesTest extends WebDriverTestCase {
 				"Clear button must still be present after close/reopen; unbind_ must not have removed the DOM node");
 	}
 
-	// Helper shared by the interaction tests above: simulate _clickDate on a
-	// specific day number in the first visible calendar panel.
 	private void clickDay(int panelIndex, int day) {
 		js().executeScript(
 				"var panels = document.querySelectorAll('.z-daterangebox-popup-panels .z-calendar');"

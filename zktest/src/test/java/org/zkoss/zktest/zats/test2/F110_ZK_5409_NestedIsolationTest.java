@@ -20,12 +20,6 @@ import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * Nested responsive grids must not cross-stamp each other's column labels.
- * Verifies that {@code Grid._markStackingCells} correctly uses
- * {@code :scope &gt; .z-grid-body} (and footer equivalents) to limit
- * label injection to a single grid's own cells.
- */
 public class F110_ZK_5409_NestedIsolationTest extends WebDriverTestCase {
 
 	@Test
@@ -41,7 +35,6 @@ public class F110_ZK_5409_NestedIsolationTest extends WebDriverTestCase {
 
 			JavascriptExecutor js = (JavascriptExecutor) driver;
 
-			// Both grids should now be in stacking mode.
 			Object outerStacking = js.executeScript(
 					"return zk.Widget.$('$outer')._responsiveMode;");
 			Object innerStacking = js.executeScript(
@@ -72,7 +65,6 @@ public class F110_ZK_5409_NestedIsolationTest extends WebDriverTestCase {
 			assertNotEquals("Outer-B", innerLabel1,
 					"Inner cells must NOT be cross-stamped with outer column labels");
 
-			// Sanity-check the outer first cell carries an outer label (not an inner one).
 			Object outerLabel0 = js.executeScript(
 					"var n = zk.Widget.$('$outer').$n();"
 					+ "var tds = n.querySelectorAll("

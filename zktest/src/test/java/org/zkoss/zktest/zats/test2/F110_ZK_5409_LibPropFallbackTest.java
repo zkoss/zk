@@ -35,14 +35,12 @@ public class F110_ZK_5409_LibPropFallbackTest extends WebDriverTestCase {
 		waitResponse();
 		Dimension original = driver.manage().window().getSize();
 		try {
-			// Wide → table mode
 			driver.manage().window().setSize(new Dimension(1200, original.height));
 			waitResponse();
 			JQuery grid = jq("$g1");
 			assertFalse(grid.hasClass("z-grid--stacking"),
 					"At 1200px, even with page fallback set, grid should be in table mode");
 
-			// Narrow → should pick up page-scope fallback and stack
 			driver.manage().window().setSize(new Dimension(400, original.height));
 			waitResponse();
 			assertTrue(jq("$g1").hasClass("z-grid--stacking"),

@@ -26,7 +26,6 @@ public class F110_ZK_6097_CarouselMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Carousel-MVC.zul";
 	}
 
-	// @Listen onSelect routes event data to Composer
 	@Test
 	public void mvc_onSelect_routed_to_composer() {
 		connect();
@@ -39,7 +38,6 @@ public class F110_ZK_6097_CarouselMVCTest extends WebDriverTestCase {
 				"@Listen(onSelect=#crMvc) must receive index from event data");
 	}
 
-	// @Listen onChanging routes event data (from/to) to Composer
 	@Test
 	public void mvc_onChanging_routed_to_composer() {
 		connect();
@@ -50,7 +48,6 @@ public class F110_ZK_6097_CarouselMVCTest extends WebDriverTestCase {
 				"@Listen(onChanging=#crMvc) must receive fromIndex and toIndex");
 	}
 
-	// Composer programmatic next: setActiveIndex(+1) advances slide
 	@Test
 	public void mvc_programmatic_next_advances_slide() {
 		connect();
@@ -64,7 +61,6 @@ public class F110_ZK_6097_CarouselMVCTest extends WebDriverTestCase {
 		assertFalse(jq("$cmc0").hasClass("z-carouselitem-active"));
 	}
 
-	// Composer prev stays at 0 when already at first
 	@Test
 	public void mvc_programmatic_prev_from_first_stays_at_first() {
 		connect();

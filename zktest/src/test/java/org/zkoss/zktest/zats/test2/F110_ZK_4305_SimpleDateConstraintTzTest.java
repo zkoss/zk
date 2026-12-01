@@ -119,7 +119,6 @@ public class F110_ZK_4305_SimpleDateConstraintTzTest {
 		SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 		Date begin = fmt.parse("2026-06-15 23:00");
 		Date end = fmt.parse("2026-06-15 09:00");
-		// Should NOT throw — both endpoints fall on 2026-06-15 calendar-wise.
 		c.validateRange(null, begin, end);
 	}
 

@@ -26,7 +26,6 @@ public class F110_ZK_6097_BreadcrumbMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Breadcrumb-MVC.zul";
 	}
 
-	// @Wire Breadcrumb + programmatic setSeparator
 	@Test
 	public void mvc_wire_breadcrumb_set_separator() {
 		connect();
@@ -42,7 +41,6 @@ public class F110_ZK_6097_BreadcrumbMVCTest extends WebDriverTestCase {
 				"breadcrumb DOM must show | separator after Composer setSeparator");
 	}
 
-	// @Wire Breadcrumb + programmatic appendChild (add Breadcrumbitem)
 	@Test
 	public void mvc_wire_breadcrumb_add_item() {
 		connect();
@@ -60,21 +58,17 @@ public class F110_ZK_6097_BreadcrumbMVCTest extends WebDriverTestCase {
 				"newly added item label 'New Page' must appear in DOM");
 	}
 
-	// @Wire Breadcrumb + programmatic setMaxItems triggers collapse
 	@Test
 	public void mvc_wire_breadcrumb_set_maxItems_triggers_collapse() {
 		connect();
 		waitResponse();
-		// Initial 3 items, maxItems=0 — no ellipsis
 		assertFalse(jq("$bcMvc .z-breadcrumb-ellipsis").exists(),
 				"initial maxItems=0 must not show ellipsis");
 
-		// Add 2 more items to get 5 total (need > maxItems to trigger collapse)
 		click(jq("$btnAddItem"));
 		waitResponse();
 		click(jq("$btnAddItem"));
 		waitResponse();
-		// Now 5 items, set maxItems=3
 		click(jq("$btnSetMaxItems"));
 		waitResponse();
 		assertTrue(jq("$bcMvc .z-breadcrumb-ellipsis").exists(),

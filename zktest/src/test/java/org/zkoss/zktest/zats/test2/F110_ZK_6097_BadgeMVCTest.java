@@ -26,7 +26,6 @@ public class F110_ZK_6097_BadgeMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Badge-MVC.zul";
 	}
 
-	// @Wire Badge + programmatic setCount via Composer
 	@Test
 	public void mvc_wire_badge_count_increment() {
 		connect();
@@ -43,7 +42,6 @@ public class F110_ZK_6097_BadgeMVCTest extends WebDriverTestCase {
 		assertEquals("2", jq("$mvcCount").text(), "second increment must reach 2");
 	}
 
-	// reset via Composer
 	@Test
 	public void mvc_wire_badge_reset_count() {
 		connect();
@@ -60,7 +58,6 @@ public class F110_ZK_6097_BadgeMVCTest extends WebDriverTestCase {
 				"Composer reset must set count to 0");
 	}
 
-	// setSeverity via Composer changes CSS class
 	@Test
 	public void mvc_wire_badge_set_severity() {
 		connect();

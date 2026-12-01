@@ -30,9 +30,6 @@ import java.time.ZonedDateTime;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * Unit tests for {@link ZonedDateTimeRange}.
- */
 public class F110_ZK_4305_ZonedDateTimeRangeTest {
 
 	private static final ZoneId UTC = ZoneId.of("UTC");

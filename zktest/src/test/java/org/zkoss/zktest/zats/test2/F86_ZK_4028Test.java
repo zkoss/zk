@@ -26,7 +26,6 @@ public class F86_ZK_4028Test extends ZATSTestCase {
 	public void test() {
 		DesktopAgent desktop = connect();
 
-		// Navigation
 		desktop.query("button[label^='Direct NavTo']").click();
 		Assertions.assertNotNull(desktop.query("label[value='Level 3']"));
 		Assertions.assertNotNull(desktop.query("label[value='AAA Profiles']"));
@@ -39,7 +38,6 @@ public class F86_ZK_4028Test extends ZATSTestCase {
 		Assertions.assertNotNull(desktop.query("label[value='Configuration']"));
 		Assertions.assertNull(desktop.query("label[value='Level 2']"));
 
-		// Insert / Remove
 		desktop.query("button[label^='InsertBefore']").click();
 		Assertions.assertNotNull(desktop.query("a[label='New Item']"));
 
@@ -57,7 +55,6 @@ public class F86_ZK_4028Test extends ZATSTestCase {
 		Assertions.assertNull(desktop.query("a[label='Maintenance']"));
 		Assertions.assertNotNull(desktop.query("label[value='New Item']"));
 
-		// Test serialize/deserialize
 		desktop.query("button[label^='Direct NavTo']").click();
 		Assertions.assertNotNull(desktop.query("label[value='Level 3']"));
 		Assertions.assertNotNull(desktop.query("label[value='AAA Profiles']"));

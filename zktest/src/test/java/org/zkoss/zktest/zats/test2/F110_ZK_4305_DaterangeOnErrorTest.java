@@ -33,9 +33,7 @@ public class F110_ZK_4305_DaterangeOnErrorTest extends WebDriverTestCase {
 				+ "jq(input).trigger('change');");
 		waitResponse();
 
-		// The onError listener wrote the event type, message and value into cap.
 		String cap = jq("$cap").text();
-		// The event must arrive as a typed ErrorEvent, not a plain Event.
 		assertTrue(cap.startsWith("type=ErrorEvent;"),
 				"onError must arrive as ErrorEvent, was: " + cap);
 		// value carries the rejected text the user typed (locale-independent).

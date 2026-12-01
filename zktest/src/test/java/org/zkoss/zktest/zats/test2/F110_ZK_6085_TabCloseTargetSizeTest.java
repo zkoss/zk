@@ -1,7 +1,6 @@
 /* F110_ZK_6085_TabCloseTargetSizeTest.java
 
 	Purpose:
-		WCAG 2.5.8 Target Size (Minimum) for the close button of a closable Tab.
 
 	Description:
 		The close button sits inside the tab, and a click anywhere else in the
@@ -32,7 +31,6 @@ public class F110_ZK_6085_TabCloseTargetSizeTest extends WebDriverTestCase {
 	private static final double MIN = 24;
 	/** Sub-pixel layout can put touching boxes a fraction of a pixel apart. */
 	private static final double EPSILON = 0.5;
-	/** One closable tab per orientation and mold. */
 	private static final String[] CLOSABLE_TABS = {
 			"topClose", "bottomClose", "leftClose", "rightClose", "accordionClose"};
 
@@ -85,7 +83,6 @@ public class F110_ZK_6085_TabCloseTargetSizeTest extends WebDriverTestCase {
 				+ " button as a tab on the left, " + right + "px against " + left + "px");
 	}
 
-	/** The bounding box of the tab's sub-node {@code subId}, or of the tab itself when null. */
 	private static double[] rectOf(String tab, String subId) {
 		String node = subId == null ? "$n()" : "$n('" + subId + "')";
 		String rect = getEval("(function () { var r = zk.Widget.$('$" + tab + "')." + node

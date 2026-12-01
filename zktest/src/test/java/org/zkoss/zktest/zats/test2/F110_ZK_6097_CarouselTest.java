@@ -216,7 +216,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 	public void loop_false_next_from_last_stays_on_last() {
 		connect();
 		waitResponse();
-		// cr-noloop starts at activeIndex=1 (the last slide)
 		assertTrue(jq("$cinl1").hasClass("z-carouselitem-active"));
 		click(jq("$cr-noloop .z-carousel-arrow-next"));
 		waitResponse();
@@ -228,11 +227,9 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 	public void loop_false_prev_from_first_stays_on_first() {
 		connect();
 		waitResponse();
-		// move cr-noloop to index 0 first
 		click(jq("$cr-noloop .z-carousel-arrow-prev"));
 		waitResponse();
 		assertTrue(jq("$cinl0").hasClass("z-carouselitem-active"));
-		// prev again — should stay
 		click(jq("$cr-noloop .z-carousel-arrow-prev"));
 		waitResponse();
 		assertTrue(jq("$cinl0").hasClass("z-carouselitem-active"),
@@ -432,7 +429,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 			+ "{ box-shadow: 0 0 0 3px rgb(1, 2, 3); }';"
 			+ " document.head.appendChild(s); return ''; })()";
 
-	/** Tabs from the document start until {@code selector} holds focus. */
 	private void tabTo(String selector) {
 		getActions().sendKeys(Keys.TAB).perform();
 		for (int i = 0; i < 40; i++) {
@@ -541,8 +537,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 
 	@Test
 	public void za11y_status_text_stays_hidden() {
-		// End-to-end: za11y really did write "Slide N of M" into the node, and
-		// the node is still the 1x1 sr-only box while holding it.
 		connect();
 		waitResponse();
 		if (!Boolean.valueOf(getEval("!!window.za11y"))) return;
@@ -565,7 +559,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		return getEval("getComputedStyle(jq('$cr1').find('.z-carousel-status')[0])." + cssProp);
 	}
 
-	/** Writes {@code text} into the announcer, measures its box, then restores it. */
 	private String announcerBoxWithText(String text) {
 		return getEval("(function(){"
 				+ " var n = jq('$cr1').find('.z-carousel-status')[0],"
@@ -601,7 +594,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 		// → head clone appended, tail clone prepended.
 		assertEquals(2, jq("$cr1").find(".z-carousel-track > .z-carousel-clone").length(),
 				"effect=slide + loop=true must install exactly two clones");
-		// .z-carouselitem selector must still see only real items
 		assertEquals(3, jq("$cr1").find(".z-carouselitem").length(),
 				"clones must not show up under the .z-carouselitem selector");
 	}
@@ -620,7 +612,6 @@ public class F110_ZK_6097_CarouselTest extends WebDriverTestCase {
 	public void loop_false_does_not_install_clones() {
 		connect();
 		waitResponse();
-		// cr-noloop: loop=false — no wrap, no clones.
 		assertFalse(jq("$cr-noloop .z-carousel-clone").exists(),
 				"loop=false must not install seamless-loop clones");
 	}

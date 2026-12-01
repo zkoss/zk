@@ -1,7 +1,6 @@
 /* F110_ZK_6085_BiglistboxScrollbarTest.java
 
 	Purpose:
-		The Biglistbox scrollbars lie inside the biglistbox.
 
 	Description:
 		The body is sized from the height inside the biglistbox's border. Sizing it

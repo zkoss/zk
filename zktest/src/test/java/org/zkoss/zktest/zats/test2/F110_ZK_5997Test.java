@@ -44,13 +44,9 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 	private static final String AUTHOR_NONCE_PAGE = "/test2/F110-ZK-5997AuthorNonce.zul";
 	private static final String AUTHOR_NONCE_ZHTML_PAGE = "/test2/F110-ZK-5997AuthorNonce.zhtml";
 
-	/** A {@code <script>}/{@code <style>} open tag as it left the server. */
 	private static final Pattern SCRIPT_OR_STYLE_OPEN_TAG = Pattern.compile("(?i)<(?:script|style)\\b[^>]*>");
 	private static final Pattern NONCE_ATTR = Pattern.compile("(?i)\\snonce\\s*=");
 
-	/** Pins the acceptance criterion: the emitted script-src must not fall back on
-	 * {@code 'unsafe-inline'}.
-	 */
 	@Test
 	public void testHeaderHasNoUnsafeInline() throws IOException {
 		String cspHeader = cspHeaderOf(TEST_PAGE);
@@ -141,7 +137,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 				"A ZHTML <script> with an author-written nonce must still run");
 	}
 
-	/** Returns the response body of the given page as the server wrote it. */
 	private String bodyOf(String page) throws IOException {
 		HttpURLConnection conn = (HttpURLConnection) new URL(getAddress() + page).openConnection();
 		conn.setRequestMethod("GET");
@@ -156,7 +151,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 		}
 	}
 
-	/** Returns the Content-Security-Policy header of the given page, or null. */
 	private String cspHeaderOf(String page) throws IOException {
 		HttpURLConnection conn = (HttpURLConnection) new URL(getAddress() + page).openConnection();
 		conn.setRequestMethod("GET");
@@ -181,7 +175,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 		return null;
 	}
 
-	/** Every inline script tag on the page carries a nonce, and EL exposes that nonce. */
 	@Test
 	public void testAllScriptTagsHaveNonce() {
 		connect(TEST_PAGE);
@@ -220,9 +213,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 						+ distinct);
 	}
 
-	/** A component value that literally contains {@code <script} must reach the client
-	 * unchanged, and must never have the live nonce spliced into it.
-	 */
 	@Test
 	public void testComponentValueContainingScriptTagIsNotRewritten() {
 		connect(TEST_PAGE);
@@ -239,7 +229,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 		assertNoAnyError();
 	}
 
-	/** A rendered script's nonce must equal the CSP nonce the page exposes. */
 	@Test
 	public void testScriptNonceMatchesCspNonce() {
 		connect(TEST_PAGE);
@@ -254,9 +243,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 				"Script nonce should match the CSP nonce from server");
 	}
 
-	/** Scripts of every flavour on the page must execute under strict CSP, client-side
-	 * event listeners included.
-	 */
 	@Test
 	public void testNoScriptBlockedByCSP() {
 		connect(TEST_PAGE);
@@ -329,7 +315,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 		assertEquals("undefined", getEval("typeof window.zkCspInjected"),
 				"The injected payload must never execute");
 
-		// every framework-built <script src> here still carries the live nonce
 		String expected = getEval("document.querySelector('script[nonce]').nonce");
 		assertEquals(expected, getEval("(function(){"
 				+ "var all = document.querySelectorAll('script[src*=\"F110-ZK-5997-external.js\"]'),"
@@ -346,7 +331,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 				"A framework <script src> with a valid charset must still execute under strict CSP");
 	}
 
-	/** A server-pushed AuScript must execute on the client under strict CSP. */
 	@Test
 	public void testAuScriptExecutesUnderCsp() {
 		connect(TEST_PAGE);
@@ -363,7 +347,6 @@ public class F110_ZK_5997Test extends WebDriverTestCase {
 		assertNoAnyError();
 	}
 
-	/** A Selectbox must render its items from the server-emitted payload under strict CSP. */
 	@Test
 	public void testSelectboxItemsUnderCsp() {
 		connect(TEST_PAGE);

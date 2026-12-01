@@ -30,7 +30,6 @@ public class F96_ZK_4838Test extends WebDriverTestCase {
 		click(button);
 		waitResponse();
 		Actions action = getActions();
-		//test tab
 		action.sendKeys(Keys.TAB).perform();
 		waitResponse();
 		assertEquals("searchbox focus", getZKLog());

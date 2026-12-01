@@ -74,7 +74,6 @@ public class F110_ZK_6095Test extends WebDriverTestCase {
 	@Test
 	public void testMVVMBinding() {
 		connect("/test2/F110-ZK-6095-mvvm.zul");
-		// ctrlKeys was @load-bound from the view-model
 		assertEquals("^k", jq("$boundCtrlKeys").text());
 
 		focus(jq("$tb"));

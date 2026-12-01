@@ -81,13 +81,13 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		connect("/test2/F110-ZK-4305-basic.zul");
 		waitResponse();
 		openPopupViaButton();
-		clickCellInPanel(0, 6);   // stage begin only (stagedEnd still empty)
+		clickCellInPanel(0, 6);
 		waitResponse();
 		// The hover preview uses z-cell-range-preview-{mid,end} (a committed
 		// range uses z-cell-range-{mid,end}); none exist before hovering.
 		assertEquals(0, jq(".z-cell-range-preview-end").length(),
 				"Pre-condition: no preview endpoint before hovering");
-		hoverCellInPanel(0, 15);  // hover a later candidate end
+		hoverCellInPanel(0, 15);
 		assertTrue(jq(".z-cell-range-preview-end").length() >= 1
 						|| jq(".z-cell-range-preview-mid").length() >= 1,
 				"Hovering a candidate end date should preview the range (z-cell-range-preview-*)");
@@ -121,8 +121,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				panelIndex);
 	}
 
-	/** TC-L1-02 + spec: clicking the calendar icon opens popup with two
-	 *  side-by-side calendar panels. */
 	@Test
 	public void testIconClickOpensPopup() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -137,7 +135,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Popup must contain exactly two month panels");
 	}
 
-	/** Focusing an input must not open the popup — only the button or Alt+Down do. */
 	@Test
 	public void testInputClickDoesNotOpenPopup() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -185,7 +182,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Client _open flag must reflect actual closed state (server/client sync)");
 	}
 
-	/** TC-L1-07: clicking outside the popup closes it. */
 	@Test
 	public void testClickOutsideClosesPopup() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -203,7 +199,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Popup must be display:none after outside click");
 	}
 
-	/** TC-L2-17: default popup renders 2 month panels. */
 	@Test
 	public void testTwoMonthPanelsRendered() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -215,7 +210,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Default daterangebox must render 2 month panels");
 	}
 
-	/** TC-L1-03: clicking begin then end produces z-cell-range-* classes. */
 	@Test
 	public void testRangeSelectionHighlight() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -235,7 +229,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"At least one cell should be marked as range mid");
 	}
 
-	/** Cancel discards staged selection — committed inputs stay empty. */
 	@Test
 	public void testCancelDiscardsStaging() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -254,7 +247,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Begin input must remain empty after cancel");
 	}
 
-	/** Apply commits the staged range — inputs reflect chosen begin/end. */
 	@Test
 	public void testApplyCommitsRange() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -289,11 +281,11 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		waitResponse();
 
 		openPopupViaButton();
-		clickCellInPanel(0, 6);   // begin
+		clickCellInPanel(0, 6);
 		waitResponse();
-		clickCellInPanel(0, 15);  // end -> range 6..15 in panel 0
+		clickCellInPanel(0, 15);
 		waitResponse();
-		clickCellInPanel(1, 23);  // 3rd click in panel 1 -> reset
+		clickCellInPanel(1, 23);
 		waitResponse();
 
 		assertEquals(1, jq(".z-cell-range-begin").length(),
@@ -316,7 +308,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"No leftover selected cell should still render the strong-coloured background");
 	}
 
-	/** TC-L1-05: Clear button drops the staged highlight. */
 	@Test
 	public void testClearResetsStaging() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -335,9 +326,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Clear must drop the end highlight");
 	}
 
-	/** TC-L4-01 / B1-01: cross-month range — begin in panel 0, end in
-	 *  panel 1. The shared month boundary should still receive consistent
-	 *  begin / mid / end marks across both panels. */
 	@Test
 	public void testCrossMonthRangeHighlight() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -391,14 +379,12 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		openPopupViaButton();
 		clickCellInPanel(0, 6);
 		clickCellInPanel(0, 15);
-		// Range now: 6..15 in panel 0. Verify pre-navigation baseline.
 		int beginBefore = jq(".z-cell-range-begin").length();
 		int endBefore = jq(".z-cell-range-end").length();
 		int midBefore = jq(".z-cell-range-mid").length();
 		assertTrue(beginBefore >= 1 && endBefore >= 1 && midBefore >= 1,
 				"baseline highlight must exist before navigation");
 
-		// Forward then back on panel 0.
 		clickPanelArrow(0, "right");
 		clickPanelArrow(0, "left");
 
@@ -410,7 +396,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"mid highlight must exist after forward+back");
 	}
 
-	/** S1 extension: navigate two months forward, two months back. */
 	@Test
 	public void testCompletedRangeSurvivesTwoStepNavigation() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -442,7 +427,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 
 		openPopupViaButton();
 		clickCellInPanel(0, 10);
-		// Sanity: stagedBegin is set, stagedEnd is undefined.
 		Long stagedBeginMs = (Long) js().executeScript(
 				"var p = zk.Widget.$(document.querySelector('.z-daterangebox'))._rangePopup;"
 				+ "return p._stagedBegin ? p._stagedBegin.getTime() : null;");
@@ -468,9 +452,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"stagedEnd must remain unset after panel navigation");
 	}
 
-	/** S3: applying a range, closing the popup, and reopening should land
-	 *  panel 0 on the same month as the committed begin (so the highlight
-	 *  is actually visible) and re-show z-cell-range-* classes. */
 	@Test
 	public void testReopenAfterApplyAnchorsToBeginMonth() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -482,9 +463,7 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		String panelTitleAtApply = panelTitleText(0);
 		sleep(300); // auto-apply fires after the 200ms range-completion delay
 		waitResponse();
-		// Popup is now closed; box has committed value.
 
-		// Reopen.
 		openPopupViaButton();
 
 		assertEquals(panelTitleAtApply, panelTitleText(0),
@@ -497,8 +476,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 				"Reopened popup must restore the in-range mid highlights");
 	}
 
-	/** S5: cancel discards staged range AND, on reopen, panel 0 is still
-	 *  anchored to today (no committed value to anchor to). */
 	@Test
 	public void testCancelDiscardsAndReopenLandsOnToday() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -509,7 +486,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		click(jq(".z-daterangebox-popup-cancel"));
 		waitResponse();
 
-		// Reopen.
 		openPopupViaButton();
 
 		String title = panelTitleText(0);
@@ -533,7 +509,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		connect("/test2/F110-ZK-4305-basic.zul");
 		waitResponse();
 
-		// Unparseable text in begin -> whole-widget invalid mark appears.
 		typeAndChange(".z-daterangebox-begin", "not-a-date");
 		assertTrue(jq(".z-daterangebox-invalid").exists(),
 				"Unparseable begin input must mark the widget invalid");
@@ -547,7 +522,6 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		assertTrue(jq(".z-daterangebox-invalid").exists(),
 				"Invalid mark must persist while begin input is still unparseable");
 
-		// Fixing begin to a valid value clears the mark (both inputs now valid).
 		typeAndChange(".z-daterangebox-begin", "2026-02-01");
 		assertFalse(jq(".z-daterangebox-invalid").exists(),
 				"Invalid mark must clear once both inputs parse");
@@ -585,9 +559,9 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		waitResponse();
 
 		openPopupViaButton();
-		clickCellInPanel(0, 10);        // begin
+		clickCellInPanel(0, 10);
 		waitResponse();
-		doubleClickCellInPanel(0, 15);  // double-click the completing (later) cell
+		doubleClickCellInPanel(0, 15);
 		sleep(300);                      // auto-apply fires after the 200ms delay
 		waitResponse();
 
@@ -611,9 +585,9 @@ public class F110_ZK_4305_DaterangeInteractionTest extends WebDriverTestCase {
 		waitResponse();
 
 		openPopupViaButton();
-		clickCellInPanel(0, 15);        // begin = the later day
+		clickCellInPanel(0, 15);
 		waitResponse();
-		doubleClickCellInPanel(0, 10);  // double-click the earlier completing cell (swap)
+		doubleClickCellInPanel(0, 10);
 		sleep(300);
 		waitResponse();
 

@@ -25,17 +25,14 @@ public class F96_ZK_4795Test extends WebDriverTestCase {
 	public void testScroll() {
 		connect();
 		waitResponse();
-		//test grid sticky
 		eval("window.scrollTo(0, " + jq("@row").last().offsetTop() + ")");
 		waitResponse();
 		assertEquals(parseInt(getEval("window.scrollY")), jq(".z-grid-header").offsetTop());
 
-		//test listbox sticky
 		eval("window.scrollTo(0, " + jq("@listitem").last().offsetTop() + ")");
 		waitResponse();
 		assertEquals(parseInt(getEval("window.scrollY")), jq(".z-listbox-header").offsetTop());
 
-		//test tree sticky
 		eval("window.scrollTo(0, document.body.scrollHeight)");
 		waitResponse();
 		assertEquals(parseInt(getEval("window.scrollY")), jq(".z-tree-header").offsetTop());

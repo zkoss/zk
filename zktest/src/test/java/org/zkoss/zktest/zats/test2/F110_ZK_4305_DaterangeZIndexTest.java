@@ -95,7 +95,6 @@ public class F110_ZK_4305_DaterangeZIndexTest extends WebDriverTestCase {
 		assertTrue(Integer.parseInt(inlineZIndex) > 0,
 				"The float stack's z-index must be a positive number, was: " + inlineZIndex);
 
-		// And it must still win against the modal window it is opened inside.
 		String winZIndex = getEval("String(jq('$win')[0].style.zIndex || 0)");
 		assertTrue(Integer.parseInt(inlineZIndex) > Integer.parseInt(winZIndex),
 				"The popup must stack above its own modal window (popup=" + inlineZIndex

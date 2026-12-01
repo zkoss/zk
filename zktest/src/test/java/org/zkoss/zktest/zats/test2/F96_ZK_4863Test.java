@@ -21,13 +21,10 @@ public class F96_ZK_4863Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		// empty test
 		giuTextboxTest("", true);
 		// CASE_INSENSITIVE test
 		giuTextboxTest("aaa", false);
-		// invalid input test
 		giuTextboxTest("a", true);
-		// valid input test
 		giuTextboxTest("AAA", false);
 		
 		// default(g) test
@@ -43,13 +40,11 @@ public class F96_ZK_4863Test extends WebDriverTestCase {
 		waitResponse();
 		Assertions.assertFalse(hasError());
 		
-		// invalid flag(abc) test
 		click(jq("@button:contains(invalid flags)"));
 		waitResponse();
 		Assertions.assertTrue(hasError());
-		click(jq(".z-icon-times")); // close error
+		click(jq(".z-icon-times"));
 		waitResponse();
-		// unsupported flag(y) test
 		click(jq("@button:contains(unsupported flags)"));
 		waitResponse();
 		Assertions.assertTrue(hasError());
@@ -63,7 +58,7 @@ public class F96_ZK_4863Test extends WebDriverTestCase {
 			type(textbox, input);
 			waitResponse();
 		}
-		if (errorExpected) { // shall see 8 errorbox
+		if (errorExpected) {
 			Assertions.assertEquals(8, jq("@errorbox").length());
 		} else { // check server validation if client side pass
 			click(jq("@button:contains(server test)"));

@@ -197,7 +197,6 @@ public class F110_ZK_6097_ContrastTest extends WebDriverTestCase {
 				"the dot variant is expected to render no text");
 	}
 
-	/** Computed value of a {@code :root} custom property, normalised to {@code rgb(...)}. */
 	private String token(String name) {
 		return getEval("(function () {"
 				+ " var v = getComputedStyle(document.documentElement).getPropertyValue('" + name + "').trim(),"

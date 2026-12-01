@@ -26,7 +26,6 @@ public class F110_ZK_6097_CarouselMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Carousel-MVVM.zul";
 	}
 
-	// activeIndex @bind: clicking next fires onSelect @command, VM updates, @load pushes result
 	@Test
 	public void mvvm_onSelect_command_updates_result_and_activeIndex() {
 		connect();
@@ -53,7 +52,6 @@ public class F110_ZK_6097_CarouselMVVMTest extends WebDriverTestCase {
 				"@command onSlideChanging must carry fromIndex and toIndex");
 	}
 
-	// @bind activeIndex: VM @command goToSecond changes activeIndex -> carousel jumps to slide 2
 	@Test
 	public void mvvm_server_driven_activeIndex_bind() {
 		connect();
@@ -68,7 +66,6 @@ public class F110_ZK_6097_CarouselMVVMTest extends WebDriverTestCase {
 				"slide 0 must no longer be active");
 	}
 
-	// Round-trip: server changes activeIndex, client reflects, then user clicks, server notified
 	@Test
 	public void mvvm_bidirectional_activeIndex_bind_round_trip() {
 		connect();
@@ -77,7 +74,6 @@ public class F110_ZK_6097_CarouselMVVMTest extends WebDriverTestCase {
 		waitResponse();
 		assertTrue(jq("$cmv1").hasClass("z-carouselitem-active"));
 
-		// Now click Next on client — VM should receive new index via @command
 		click(jq("$crMvvm .z-carousel-arrow-next"));
 		waitResponse();
 		assertEquals("i=2", jq("$mvvmSelResult").text(),

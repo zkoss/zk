@@ -26,7 +26,6 @@ public class F110_ZK_6097_ConfirmpopupMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Confirmpopup-MVC.zul";
 	}
 
-	// @Listen onOK on Confirmpopup routes to Composer
 	@Test
 	public void mvc_onOK_routed_to_composer() {
 		connect();
@@ -42,7 +41,6 @@ public class F110_ZK_6097_ConfirmpopupMVCTest extends WebDriverTestCase {
 		assertFalse(jq("$cpMvc").isVisible(), "popup must close after OK");
 	}
 
-	// @Listen onCancel on Confirmpopup routes to Composer
 	@Test
 	public void mvc_onCancel_routed_to_composer() {
 		connect();

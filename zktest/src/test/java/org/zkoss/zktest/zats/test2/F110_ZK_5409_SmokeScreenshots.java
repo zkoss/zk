@@ -41,7 +41,6 @@ public class F110_ZK_5409_SmokeScreenshots extends WebDriverTestCase {
 		try { Thread.sleep(600); } catch (InterruptedException ignored) {}
 		try { savePng(shortName + "-wide"); } catch (Throwable t) { System.out.println("[SMOKE] save wide: " + t); }
 
-		// Narrow — stacking mode
 		try { driver.manage().window().setSize(new Dimension(600, 900)); } catch (Throwable t) { System.out.println("[SMOKE] resize narrow: " + t); }
 		try { waitResponse(); } catch (Throwable t) { }
 		try { Thread.sleep(900); } catch (InterruptedException ignored) {}

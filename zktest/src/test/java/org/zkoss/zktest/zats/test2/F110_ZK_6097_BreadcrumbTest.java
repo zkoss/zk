@@ -158,7 +158,7 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		waitResponse();
 		click(jq("$btn-set-sep"));    // first set to |
 		waitResponse();
-		click(jq("$btn-clear-sep"));  // then clear (empty/null) → default
+		click(jq("$btn-clear-sep"));
 		waitResponse();
 		assertEquals("/", jq("$bc1 .z-breadcrumb-separator:first").text(),
 				"setSeparator(empty) must fall back to '/' default");
@@ -258,7 +258,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 	public void max_items_keeps_first_and_last_items_visible() {
 		connect();
 		waitResponse();
-		// bcc1 (first) and bcc5, bcc6 (last 2) must stay visible
 		String d1 = jq("$bcc1").css("display");
 		assertTrue(d1 == null || !"none".equals(d1),
 				"bcc1 (first kept) must be visible, got display: " + d1);
@@ -274,7 +273,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 	public void count_below_max_does_not_collapse() {
 		connect();
 		waitResponse();
-		// bc1 has 3 items, no maxItems set → no ellipsis
 		assertFalse(jq("$bc1 .z-breadcrumb-ellipsis").exists(),
 				"breadcrumb under maxItems threshold must not collapse");
 	}
@@ -285,7 +283,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 	public void icon_separator_renders_as_icon_element() {
 		connect();
 		waitResponse();
-		// separator="icon:z-icon-chevron-right" → <i class="z-icon-chevron-right">
 		assertTrue(jq("$bc-icon-sep").find(".z-breadcrumb-separator > i.z-icon-chevron-right").exists(),
 				"icon: prefix on separator must render as an <i> element");
 	}
@@ -372,8 +369,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 
 	@Test
 	public void ellipsis_click_reveals_hidden_items() {
-		// Clicking the ellipsis button should reveal the collapsed items.
-		// Verified by checking display:none is cleared after the click.
 		connect();
 		waitResponse();
 		assertEquals("none", jq("$bcc2").css("display"),
@@ -434,7 +429,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 			+ "{ box-shadow: 0 0 0 3px rgb(1, 2, 3); }';"
 			+ " document.head.appendChild(s); return ''; })()";
 
-	/** Tabs until focus lands inside {@code selector}. */
 	private void tabInto(String selector) {
 		for (int i = 0; i < 80; i++) {
 			getActions().sendKeys(Keys.TAB).perform();
@@ -446,7 +440,6 @@ public class F110_ZK_6097_BreadcrumbTest extends WebDriverTestCase {
 		throw new AssertionError("never tabbed into " + selector);
 	}
 
-	/** Computed style of whatever currently holds focus. */
 	private String activeCss(String prop) {
 		return getEval("getComputedStyle(document.activeElement).getPropertyValue('" + prop + "')");
 	}

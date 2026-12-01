@@ -28,7 +28,6 @@ public class F80_ZK_3039Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		// expecting to see the string amazing show up twice
 		assertEquals(2, jq(".z-div > .z-label:contains(\"amazing\")").length());
 	}
 }

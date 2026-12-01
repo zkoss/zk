@@ -26,7 +26,6 @@ public class F110_ZK_6097_ConfirmpopupMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Confirmpopup-MVVM.zul";
 	}
 
-	// onOK fires @command -> VM result -> @load label updates
 	@Test
 	public void mvvm_onOK_command_updates_result() {
 		connect();
@@ -42,7 +41,6 @@ public class F110_ZK_6097_ConfirmpopupMVVMTest extends WebDriverTestCase {
 		assertFalse(jq("$cpMvvm").isVisible(), "popup must close after OK");
 	}
 
-	// onCancel fires @command -> VM result -> @load label updates
 	@Test
 	public void mvvm_onCancel_command_updates_result() {
 		connect();

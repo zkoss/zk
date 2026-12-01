@@ -233,22 +233,18 @@ public class F110_ZK_4305_DaterangeboxTest {
 
 	@Test
 	public void testShowTimeAppendsTimeToExplicitDateOnlyFormat() {
-		// An explicit date-only format + showTime must append a time component
-		// so the input shows the time the user picks in the popup.
 		Daterangebox d = new Daterangebox();
 		d.setFormat("yyyy-MM-dd");
 		d.setShowTime(true);
 		assertTrue(d.getRealFormat().contains("HH"),
 				"showTime must append a time component to a date-only format; got " + d.getRealFormat());
 
-		// An explicit format that already carries time is left untouched.
 		Daterangebox withTime = new Daterangebox();
 		withTime.setFormat("yyyy-MM-dd HH:mm");
 		withTime.setShowTime(true);
 		assertEquals("yyyy-MM-dd HH:mm", withTime.getRealFormat(),
 				"a time-bearing explicit format must not gain a second time component");
 
-		// showTime off leaves the explicit format as-is.
 		Daterangebox noTime = new Daterangebox();
 		noTime.setFormat("yyyy-MM-dd");
 		assertEquals("yyyy-MM-dd", noTime.getRealFormat());
@@ -259,13 +255,12 @@ public class F110_ZK_4305_DaterangeboxTest {
 	@Test
 	public void testBeginEndValueSetters() {
 		Daterangebox d = new Daterangebox();
-		Date b = new Date(0L); // 1970-01-01 UTC
-		Date e = new Date(86400_000L); // 1970-01-02 UTC
+		Date b = new Date(0L);
+		Date e = new Date(86400_000L);
 		d.setBeginValue(b);
 		d.setEndValue(e);
 		assertEquals(b, d.getBeginValue());
 		assertEquals(e, d.getEndValue());
-		// getValue() reflects the same range
 		DateRange r = d.getValue();
 		assertEquals(b, r.getBegin());
 		assertEquals(e, r.getEnd());

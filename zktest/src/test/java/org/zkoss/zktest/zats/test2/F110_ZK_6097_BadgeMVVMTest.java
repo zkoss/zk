@@ -26,7 +26,6 @@ public class F110_ZK_6097_BadgeMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Badge-MVVM.zul";
 	}
 
-	// @load(vm.count) reflects initial value and increments via @command
 	@Test
 	public void mvvm_count_load_and_increment_command() {
 		connect();
@@ -41,13 +40,11 @@ public class F110_ZK_6097_BadgeMVVMTest extends WebDriverTestCase {
 		assertEquals("1", jq("$mvvmCount").text(),
 				"@command increment must update count and @NotifyChange must push to label");
 
-		// Badge DOM should now show the count value
 		assertTrue(jq("$bdgMvvm .z-badge-count").exists() ||
 				jq("$bdgMvvm").text().contains("1"),
 				"badge must display count=1");
 	}
 
-	// @load(vm.severity) reflects command-driven change
 	@Test
 	public void mvvm_severity_load_binding() {
 		connect();
@@ -65,7 +62,6 @@ public class F110_ZK_6097_BadgeMVVMTest extends WebDriverTestCase {
 				"badge CSS class must switch to error");
 	}
 
-	// reset @command resets multiple fields via @NotifyChange({...})
 	@Test
 	public void mvvm_reset_command_notifies_multiple_fields() {
 		connect();
@@ -85,8 +81,6 @@ public class F110_ZK_6097_BadgeMVVMTest extends WebDriverTestCase {
 				"reset must restore severity to info");
 	}
 
-	// toggleDot @command flips vm.dot; dot="@load(vm.dot)" must reflect it on
-	// the badge — dot mode adds the z-badge-dot class (badge.less &-dot rule).
 	@Test
 	public void mvvm_toggle_dot_command() {
 		connect();

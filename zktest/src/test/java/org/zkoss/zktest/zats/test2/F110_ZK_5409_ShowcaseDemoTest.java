@@ -23,8 +23,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_5409_ShowcaseDemoTest extends WebDriverTestCase {
 
-	/** Common verification: load page, go wide (expect table), go narrow
-	 *  (expect stacking + stacking zone populated), go wide again. */
 	private void verifyStackingToggle(String path) {
 		connect(path);
 		waitResponse();

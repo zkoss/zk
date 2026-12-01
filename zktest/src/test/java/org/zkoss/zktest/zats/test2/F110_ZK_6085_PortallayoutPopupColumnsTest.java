@@ -19,11 +19,6 @@ import org.openqa.selenium.Keys;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
-/**
- * Portallayout's move popup lists the columns the portallayout has when it opens, including one
- * added after the portallayout rendered and not one removed since. Enter on a column removed while
- * the popup is open moves nothing.
- */
 @Tag("WcagTestOnly")
 public class F110_ZK_6085_PortallayoutPopupColumnsTest extends WebDriverTestCase {
 	private void open() {

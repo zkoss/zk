@@ -54,7 +54,6 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 
 		assertTrue(jq("$productGrid").hasClass("z-grid--stacking"),
 				"12-column financial product grid must stack on mobile");
-		// 6 data rows must each be a card
 		JQuery cards = jq("$productGrid").find(".z-grid-body tbody > tr.z-row");
 		assertTrue(cards.length() == 6,
 				"all 6 product rows must surface as cards (got " + cards.length() + ")");
@@ -92,7 +91,6 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 		waitResponse();
 		setSize(768, 1024);
 
-		// All 3 dashboard grids stack on tablet portrait
 		assertTrue(jq("$gridRegions").hasClass("z-grid--stacking"),
 				"Top Regions grid must stack on tablet");
 		assertTrue(jq("$gridAccounts").hasClass("z-grid--stacking"),
@@ -197,27 +195,21 @@ public class F110_ZK_5409_DeviceMatrixTest extends WebDriverTestCase {
 		assertTrue(jq("$productGrid").hasClass("z-grid--stacking"),
 				"product grid must stack on mobile");
 
-		// Verify no JS errors — empty label shouldn't crash card rendering.
-		// First card must have at least 5 visible cell-labels (subset of cols).
 		JQuery firstCard = jq("$productGrid").find(".z-grid-body tbody > tr.z-row").eq(0);
 		JQuery labels = firstCard.find("td[data-label]");
 		assertTrue(labels.length() >= 5,
 				"first card must have >=5 cell-labels (got " + labels.length() + ")");
 	}
 
-	/** Per spec, container width — not viewport — drives the breakpoint.
-	 *  Verify a grid inside a 300px-wide div stacks even on a desktop window. */
 	@Test
 	public void testNarrowContainerStacksOnDesktop() {
 		connect("/test2/F110-ZK-5409-responsive-grid-container.zul");
 		waitResponse();
 		setSize(1440, 900);
 
-		// gridInSidebar lives in a 300px div — must stack regardless of window
 		assertTrue(jq("$gridInSidebar").hasClass("z-grid--stacking"),
 				"grid in 300px sidebar must stack even on desktop window");
 
-		// gridInWindow is at full width — should be table on desktop
 		assertEquals(false, jq("$gridInWindow").hasClass("z-grid--stacking"),
 				"grid in full-width window must be table on desktop");
 	}

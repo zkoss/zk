@@ -29,13 +29,11 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("rect|circle|text|rect", jq("$probe").val());
 
-		// Clearing the attribute returns null.
 		click(jq("$clear"));
 		click(jq("$readBack"));
 		waitResponse();
 		assertEquals("null|circle|text|rect", jq("$probe").val());
 
-		// Invalid value throws WrongValueException.
 		click(jq("$invalid"));
 		waitResponse();
 		assertTrue(jq("$probe").val().startsWith("threw:"),
@@ -74,10 +72,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 						+ jq("$probe").val());
 	}
 
-	/** Client mixin (zkex) contract: when skeleton is set the widget's root
-	 *  carries the active class, the mode-specific class, and aria-busy.
-	 *  Clearing the value removes both classes and the attribute.
-	 */
 	@Test
 	public void testClientDomReflectsSkeleton() {
 		connect();
@@ -112,7 +106,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 		assertEquals("1", getEval("jq('$i1').parent().find('.z-skeleton-overlay').length"),
 				"image skeleton must lay exactly one overlay div over the <img>");
 
-		// Clearing a replaced root tears its overlay back down (removeSkeletonOverlay).
 		eval("zk.Widget.$(jq('$i1')[0]).setSkeleton(null)");
 		assertEquals("0", getEval("jq('$i1').parent().find('.z-skeleton-overlay').length"),
 				"clearing skeleton must remove the image overlay");
@@ -140,7 +133,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// Initially g2 has no skeleton — confirm the page is set up that way.
 		assertTrue(!jq("$g2").hasClass("z-skeleton-active"),
 				"g2 should start without z-skeleton-active");
 
@@ -164,7 +156,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// Pre-claim aria-busy on l2 from client-side, before any skeleton activity.
 		eval("jq('$l2').attr('aria-busy', 'true')");
 		assertEquals("true", jq("$l2").attr("aria-busy"));
 
@@ -197,7 +188,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// Server getSkeleton round-trip across the three new root types.
 		click(jq("$readBackOverlay"));
 		waitResponse();
 		assertEquals("rect|circle|text", jq("$probe").val(),
@@ -222,7 +212,6 @@ public class F110_ZK_6099Test extends WebDriverTestCase {
 			assertEquals("true", jq(sel).attr("aria-busy"), r[0] + " must be aria-busy");
 		}
 
-		// Toggle off the textarea: overlay torn down, masked/active dropped.
 		eval("zk.Widget.$(jq('$t1')[0]).setSkeleton(null)");
 		assertEquals("0", getEval("jq('$t1').parent().find('.z-skeleton-overlay').length"),
 				"clearing skeleton must remove the textarea overlay");

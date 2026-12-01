@@ -44,7 +44,6 @@ public class F80_ZK_3185Test extends WebDriverTestCase{
 			waitResponse();
 		}
 
-		//test add new one
 		click(jq("$addSub"));
 		waitResponse();
 		JQuery newDateBox = jq("@datebox:eq(6) input");
@@ -58,7 +57,6 @@ public class F80_ZK_3185Test extends WebDriverTestCase{
 		closeZKLog();
 		waitResponse();
 
-		//test serialize
 		click(jq("$serialize"));
 		waitResponse();
 		assertFalse(getZKLog().indexOf("done deserialize") == -1);

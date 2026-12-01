@@ -1,7 +1,6 @@
 /* F110_ZK_6085_AnchornavTargetSizeTest.java
 
 	Purpose:
-		WCAG 2.5.8 Target Size (Minimum) for the links an anchornav tracks.
 
 	Description:
 		The tracked links are inline text, one text line apart, so they pass neither

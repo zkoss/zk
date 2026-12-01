@@ -364,7 +364,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 		connect();
 		waitResponse();
 		assertTrue(jq("$chip-disabled").exists());
-		// Fire onClose straight from the widget, bypassing the disabled button.
 		getEval("(zk.Widget.$(jq('$chip-disabled')[0]).fire('onClose',{},{toServer:true}),'')");
 		waitResponse();
 		assertTrue(jq("$chip-disabled").exists(),
@@ -416,7 +415,6 @@ public class F110_ZK_6097_ChipTest extends WebDriverTestCase {
 				"the close button must reach full opacity while focused");
 	}
 
-	/** Tabs from the document start until {@code selector} holds focus. */
 	private void tabTo(String selector) {
 		getActions().sendKeys(Keys.TAB).perform();
 		for (int i = 0; i < 60; i++) {

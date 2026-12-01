@@ -25,9 +25,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 
-	/**
-	 * Test 1.7: Default responsive-columns=1, each row occupies full width.
-	 */
 	@Test
 	public void testSingleColumnStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-columns.zul");
@@ -41,19 +38,14 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should be in stacking mode");
 
-		// In single-column mode, each row block should occupy full width
 		JQuery rows = jq("$grid1col").find(".z-grid-body tbody > tr.z-row");
 		assertEquals(2, rows.length(), "Should have 2 rows");
 
-		// Verify cells are stacked vertically within each row (td in stacking mode)
 		JQuery firstRowCells = jq("$grid1col").find(".z-grid-body tbody > tr.z-row:eq(0) td");
 		assertTrue(firstRowCells.length() >= 2,
 				"Row should have at least 2 cells in stacking mode");
 	}
 
-	/**
-	 * Test 1.8: responsive-columns=3, rows arranged in 3-column CSS Grid.
-	 */
 	@Test
 	public void testThreeColumnStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-columns.zul");
@@ -67,11 +59,9 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should be in stacking mode");
 
-		// With 6 rows and responsive-columns=3, should have 2 visual rows of 3
 		JQuery rows = jq("$grid3col").find(".z-grid-body tbody > tr.z-row");
 		assertEquals(6, rows.length(), "Should have 6 row blocks");
 
-		// Verify the stacking zone uses CSS Grid with 3 columns
 		JQuery stackingZone = jq("$grid3col").find(".z-grid-body tbody");
 		if (stackingZone.exists()) {
 			String gridTemplate = stackingZone.css("grid-template-columns");
@@ -80,11 +70,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		}
 	}
 
-	/**
-	 * Test 1.11: responsive-col="none" hides column in stacking mode.
-	 * Test 7.1: Column visible=false is hidden in both modes.
-	 * Test 7.5: Column without label shows empty/no label span.
-	 */
 	@Test
 	public void testResponsiveColNone() {
 		connect("/test2/F110-ZK-5409-responsive-grid-col.zul");
@@ -92,11 +77,9 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// Table mode: all columns visible (except visible=false)
 		driver.manage().window().setSize(new Dimension(1024, size.height));
 		waitResponse();
 
-		// Email column should be visible in table mode despite responsive-col="none"
 		JQuery emailHeader = jq("$grid1 .z-column:eq(1)");
 		assertTrue(emailHeader.isVisible(),
 				"Email column should be visible in table mode");
@@ -106,7 +89,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		assertTrue(jq("$grid1 .z-column").length() >= 4,
 				"Grid should have at least 4 columns in DOM");
 
-		// Switch to stacking mode
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 
@@ -130,7 +112,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		assertFalse(emailLabelVisible,
 				"Email column with responsive-col='none' should be hidden in stacking mode");
 
-		// Column with visible=false should also be hidden in stacking mode
 		boolean hiddenLabelVisible = false;
 		for (int i = 0; i < cellLabels.length(); i++) {
 			JQuery lbl = cellLabels.eq(i);
@@ -144,7 +125,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		assertFalse(hiddenLabelVisible,
 				"Column with visible=false should not appear visible in stacking mode");
 
-		// Column without label (empty string) — cell should exist but label span empty or absent
 		// The 4th column has label="" (id=colNoLabel)
 		boolean emptyLabelFound = false;
 		for (int i = 0; i < cellLabels.length(); i++) {
@@ -164,10 +144,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 				"Row should have visible cell values in stacking mode");
 	}
 
-	/**
-	 * Test 1.13: Multi-column + responsive-col mixed.
-	 * Columns with responsive-col="none" should not occupy space in the 3-column grid.
-	 */
 	@Test
 	public void testMultiColumnWithResponsiveCol() {
 		connect("/test2/F110-ZK-5409-responsive-grid-columns.zul");
@@ -189,7 +165,6 @@ public class F110_ZK_5409_ResponsiveGridColumnsTest extends WebDriverTestCase {
 		int totalLabels = firstRow.find("td[data-label]").length();
 		for (int i = 0; i < totalLabels; i++) {
 			JQuery cell = firstRow.find("td[data-label]").eq(i);
-			// Check if parent td has hidden class
 			String cellClass = cell.attr("class");
 			boolean isHidden = cellClass != null && cellClass.contains("z-cell-hide-stacking");
 			if (!isHidden)

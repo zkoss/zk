@@ -26,9 +26,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
  * hence the tag; CE alone keeps focusing the menupopup.
  */
 public class F110_ZK_6084_MenuFocusTest extends WebDriverTestCase {
-	/**
-	 * Id of the widget owning document.activeElement.
-	 */
 	private static final String FOCUSED_ROW = "(zk.Widget.$(document.activeElement) || {}).id || '(none)'";
 
 	@Test
