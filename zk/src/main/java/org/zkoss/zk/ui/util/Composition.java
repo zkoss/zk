@@ -100,7 +100,6 @@ public class Composition implements Initiator, InitiatorExt {
 		}
 		exec.removeAttribute(RESOLVE_COMPOSITION);
 
-		// resolve insert components
 		final Map<String, Component> insertMap = new HashMap<String, Component>(); //(insert name, insert component)
 		final Component parent = (Component) exec.getAttribute(PARENT);
 		final Collection<Component> roots = (parent == null ? page.getRoots() : parent.getChildren());
@@ -141,7 +140,7 @@ public class Composition implements Initiator, InitiatorExt {
 				}
 				map.put(insertName, comp);
 			}
-			resolveInsertComponents(comp.getChildren(), map); //recursive
+			resolveInsertComponents(comp.getChildren(), map);
 		}
 	}
 }

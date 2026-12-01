@@ -45,7 +45,7 @@ import org.zkoss.zk.ui.ext.ScopeListener;
 		}
 		if (!(comp instanceof IdSpace))
 			for (Component child = comp.getFirstChild(); child != null; child = child.getNextSibling())
-				init(fellows, child); //recursive
+				init(fellows, child);
 	}
 
 	//IdSpace//

@@ -29,9 +29,7 @@ import org.zkoss.zk.xel.impl.Utils;
  * @since 3.5.0
  */
 public class ZkInfo extends ForEachBranchInfo {
-	/** The switch condition. */
 	private ExValue _switch;
-	/** The case condition. */
 	private ExValue[] _case;
 
 	/** Constructs a ZK info.

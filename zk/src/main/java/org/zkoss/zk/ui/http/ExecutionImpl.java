@@ -249,8 +249,6 @@ public class ExecutionImpl extends AbstractExecution {
 		return true;
 	}
 
-	/** Returns whether the page can be directly included.
-	 */
 	private static boolean isDirectInclude(ClassWebResource cwr, String path) {
 		final String ext = Servlets.getExtension(path);
 		final Extendlet extlet = ext != null ? cwr.getExtendlet(ext) : null;
@@ -477,8 +475,6 @@ public class ExecutionImpl extends AbstractExecution {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/** Returns all scope listeners.
-	 */
 	/*package*/ ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}

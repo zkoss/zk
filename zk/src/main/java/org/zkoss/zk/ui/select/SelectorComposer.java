@@ -258,7 +258,7 @@ public class SelectorComposer<T extends Component> implements Composer<T>, Compo
 	public void willPassivate(Component comp) { // do nothing
 	}
 
-	public boolean doCatch(Throwable ex) throws Exception { //do nothing
+	public boolean doCatch(Throwable ex) throws Exception {
 		return false;
 	}
 

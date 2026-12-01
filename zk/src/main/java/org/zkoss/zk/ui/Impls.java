@@ -118,11 +118,9 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 		return val instanceof AnnotationMap ? (AnnotationMap) val : null;
 	}
 
-	/** Loads the annotation defined
-	 */
 	private static void loadClassAnnots(AnnotationMap annots, Class<?> klass) {
 		if (klass == null)
-			return; //nothing to do
+			return;
 
 		//1. load class's
 		ComponentAnnotation jannot = klass.getAnnotation(ComponentAnnotation.class);
@@ -192,7 +190,6 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 			4 * 60 * 60 * 1000);
 	//cache is required since component's class might be defined in zscript
 
-	/** Location's implementation. */
 	private static class Loc implements Location, java.io.Serializable {
 		final String _path;
 

@@ -122,7 +122,7 @@ public class AttributesInfo extends ConditionLeafInfo {
 				if ("composerName".equals(name)) {
 					Object ctrlnm = comp.getAttribute(name);
 					if (ctrlnm instanceof String) {
-						Object controller = comp.removeAttribute("_$composer$_"); //get from special attribute
+						Object controller = comp.removeAttribute("_$composer$_");
 						if (controller != null && comp.getAttribute((String) ctrlnm) == null) {
 							comp.setAttribute((String) ctrlnm, controller);
 						}

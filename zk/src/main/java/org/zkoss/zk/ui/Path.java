@@ -75,15 +75,15 @@ public class Path {
 			sb.insert(0, compId);
 			IdSpace is = comp.getSpaceOwner();
 			if (is instanceof Page)
-				break; //done
+				break;
 
 			if (is == comp) {
 				final Component p = ((Component) is).getParent();
 				if (p == null)
-					break; //topmost
+					break;
 				is = p.getSpaceOwner();
 				if (is instanceof Page)
-					break; //done
+					break;
 			}
 			comp = (Component) is;
 		}
@@ -118,7 +118,7 @@ public class Path {
 		for (int j = 0, k;; j = k + 1) {
 			k = path.indexOf('/', j);
 
-			if (k == 0) { //starts with /
+			if (k == 0) {
 				final Execution exec = Executions.getCurrent();
 				final Desktop desktop = exec.getDesktop();
 				Page page = ((ExecutionCtrl) exec).getCurrentPage();
@@ -128,10 +128,10 @@ public class Path {
 						return null;
 				}
 
-				if (path.length() == 1) // "/" only
+				if (path.length() == 1)
 					return page.getFirstRoot(); //the first root assumed
 
-				if (path.charAt(1) == '/') { //starts with //
+				if (path.charAt(1) == '/') {
 					k = path.indexOf('/', 2);
 					if (k < 0)
 						return null; //page is not component
@@ -139,7 +139,7 @@ public class Path {
 					final String nm = path.substring(2, k);
 					is = desktop.getPageIfAny(nm);
 					if (is == null)
-						return null; //no such page
+						return null;
 				} else {
 					is = page;
 				}

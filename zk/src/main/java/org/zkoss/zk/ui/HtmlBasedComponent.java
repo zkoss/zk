@@ -1117,25 +1117,16 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * @since 5.0.4
 	 */
 	private static class AuxInfo implements java.io.Serializable, Cloneable {
-		/** The width. */
 		private String width;
-		/** The height. */
 		private String height;
 		private String left;
 		private String top;
-		/** The vertical flex */
 		private String vflex;
-		/** The horizontal flex */
 		private String hflex;
-		/** The CSS class. */
 		private String sclass;
-		/** The CSS style. */
 		private String style;
-		/** The tooltip text. */
 		private String tooltiptext;
-		/** The draggable. */
 		private String draggable;
-		/** The droppable. */
 		private String droppable;
 		private String action;
 		private int zIndex = -1;

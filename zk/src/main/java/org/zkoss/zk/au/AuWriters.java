@@ -29,7 +29,6 @@ import org.zkoss.zk.ui.UiException;
  * @since 3.0.1
  */
 public class AuWriters {
-	/** The implementation class of {@link AuWriter}. */
 	private static Class _awCls;
 
 	/** Returns the implementation class of {@link AuWriter} that

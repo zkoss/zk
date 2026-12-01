@@ -19,7 +19,6 @@ public class ComponentMatchCtx {
 	private ComponentMatchCtx _parent;
 	private Component _comp;
 
-	// qualified positions
 	private final boolean[][] _qualified;
 
 	// pseudo-class support
@@ -70,7 +69,6 @@ public class ComponentMatchCtx {
 		// ZK-2944: status clearing is conditional, let the caller handle it
 		// reset the status when moving to siblings 
 		_isShadowHost = !((ComponentCtrl) _comp).getShadowRoots().isEmpty();
-		// clear
 		_lastChild = null;
 		_lastShadowRoot = null;
 		_shadowOwner = null;
@@ -79,7 +77,6 @@ public class ComponentMatchCtx {
 	/*package*/ void moveToNextShadowSibling(Component next) {
 		_comp = next;
 		_compChildIndex++;
-		// clear
 		_lastChild = null;
 	}
 

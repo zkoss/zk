@@ -93,7 +93,6 @@ import org.zkoss.zk.ui.UiException;
 	/** Injects the fellows in the context of the given IdSpace.
 	 */
 	public void wireFellows(final IdSpace idspace) {
-		//inject fellows
 		final Collection<Component> fellows = idspace.getFellows();
 		for (Component xcomp : fellows)
 			injectFellow(xcomp);
@@ -157,7 +156,6 @@ import org.zkoss.zk.ui.UiException;
 	}
 
 	private void wireOthers(Object x) {
-		//check methods
 		final Class cls = _controller.getClass();
 		Method[] mtds = cls.getMethods();
 		for (int j = 0; j < mtds.length; ++j) {
@@ -166,7 +164,7 @@ import org.zkoss.zk.ui.UiException;
 			if ((md.getModifiers() & Modifier.STATIC) == 0 && mdname.length() > 3 && mdname.startsWith("set")
 					&& Character.isUpperCase(mdname.charAt(3)) && !ignoreFromWire(md.getDeclaringClass())) {
 				final String fdname = Classes.toAttributeName(mdname);
-				if (!_injected.contains(fdname)) { //if not injected yet
+				if (!_injected.contains(fdname)) {
 					final Class[] parmcls = md.getParameterTypes();
 					if (parmcls.length == 1) {
 						if (containsVariable(x, fdname)) {
@@ -186,11 +184,10 @@ import org.zkoss.zk.ui.UiException;
 			}
 		}
 
-		//check fields
 		for (Entry<String, Field> entry : _fldMaps.entrySet()) {
 			final String fdname = entry.getKey();
 			final Field fd = entry.getValue();
-			if ((fd.getModifiers() & Modifier.STATIC) == 0 && !_injected.contains(fdname)) { //if not injected by setXxx yet
+			if ((fd.getModifiers() & Modifier.STATIC) == 0 && !_injected.contains(fdname)) {
 				if (containsVariable(x, fdname)) {
 					final Object arg = getVariable(x, fdname);
 					if (!injectField(arg, arg == null ? null : arg.getClass(), fd)) {
@@ -267,7 +264,6 @@ import org.zkoss.zk.ui.UiException;
 	}
 
 	private void injectByName(Object arg, String fdname, boolean fieldOnly) {
-		//argument to be injected is null; then no need to inject
 		if (arg != null) {
 			final String mdname = Classes.toMethodName(fdname, "set");
 			final Class parmcls = arg.getClass();
@@ -330,13 +326,12 @@ import org.zkoss.zk.ui.UiException;
 			if (fd != null && fd.getType().equals(parmcls)) {
 				final boolean old = fd.isAccessible();
 				try {
-					//check field value
 					fd.setAccessible(true);
 					final Object value = fd.get(_controller);
 					if (value == null) {
 						md.invoke(_controller, arg);
-						if (fd.get(_controller) == arg) { //field is set
-							_injected.add(fdname); //mark as injected
+						if (fd.get(_controller) == arg) {
+							_injected.add(fdname);
 						}
 					}
 					return true;
@@ -348,7 +343,7 @@ import org.zkoss.zk.ui.UiException;
 			} else {
 				try {
 					md.invoke(_controller, arg);
-					_injected.add(fdname); //no field, just mark as injected
+					_injected.add(fdname);
 					return true;
 				} catch (Exception ex) {
 					throw UiException.Aide.wrap(ex);
@@ -366,7 +361,7 @@ import org.zkoss.zk.ui.UiException;
 		try {
 			fd.setAccessible(true);
 			final Class<?> fdcls = fd.getType();
-			if (argcls != null && fdcls.isAssignableFrom(argcls)) { //correct type 
+			if (argcls != null && fdcls.isAssignableFrom(argcls)) {
 				final Object value = fd.get(_controller);
 				if (value == null) {
 					fd.set(_controller, arg);

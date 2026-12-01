@@ -45,7 +45,6 @@ public class SimpleScope implements Scope {
 	private final Scope _owner;
 	private Map<String, Object> _attrs;
 
-	// make it lazy init
 	private ScopeListeners _listeners;
 
 	/** Constructor.
@@ -157,7 +156,7 @@ public class SimpleScope implements Scope {
 				if (val instanceof ComponentCloneListener && owner instanceof Component) {
 					val = ((ComponentCloneListener) val).willClone((Component) owner);
 					if (val == null)
-						continue; //don't use it in clone
+						continue;
 				}
 				clone._attrs.put(me.getKey(), val);
 			}
@@ -167,7 +166,7 @@ public class SimpleScope implements Scope {
 			if (val instanceof ComponentCloneListener && owner instanceof Component) {
 				val = (ScopeListener) ((ComponentCloneListener) val).willClone((Component) owner);
 				if (val == null)
-					continue; //don't use it in clone
+					continue;
 			}
 			clone.initListeners().addScopeListener(val);
 		}

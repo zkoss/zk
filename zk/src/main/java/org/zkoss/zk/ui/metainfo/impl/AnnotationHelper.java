@@ -47,9 +47,6 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
  * @since 3.0.0
  */
 public class AnnotationHelper {
-	/**
-	 * A list of AnnotInfo
-	 */
 	final List<AnnotInfo> _annots = new LinkedList<AnnotInfo>();
 
 	private boolean _ignoreAnnotNamespace;
@@ -80,12 +77,12 @@ public class AnnotationHelper {
 						for (; j < len; ++j) {
 							switch (cc = val.charAt(j)) {
 							case '(':
-								return true; //valid
+								return true;
 							case '_':
 							case '$':
 							case '.':
 							case '-':
-								continue; //valid
+								continue;
 							default:
 								if (Character.isWhitespace(cc)) {
 									j = Strings.skipWhitespaces(val, j + 1);
@@ -153,7 +150,6 @@ public class AnnotationHelper {
 		//for each @name(value),
 		//parse name/value, then pass to addByRawValueInV6
 		for (int j = 0; j >= 0; j = cval.indexOf('@', j)) {
-			//look for annotation's name
 			int k = cval.indexOf('(', ++j);
 			if (k < 0)
 				throw wrongAnnotationException(cval, "'(' expected", loc);
@@ -170,14 +166,14 @@ public class AnnotationHelper {
 				if (quot == (char) 0) {
 					if (cc == '(') {
 						++nparen;
-					} else if (cc == ')' && --nparen == 0) { //found
+					} else if (cc == ')' && --nparen == 0) {
 						addByRawValueInV6(annotName, sb.toString().trim(), loc);
-						break; //next @name(value)
+						break;
 					} else if (cc == '\'' || cc == '"') {
-						quot = cc; //begin-of-quote
+						quot = cc;
 					}
 				} else if (cc == quot) {
-					quot = (char) 0; //end-of-quote
+					quot = (char) 0;
 				}
 
 				sb.append(cc);
@@ -215,8 +211,8 @@ public class AnnotationHelper {
 				final String val = sb.toString().trim();
 				if (nm != null || val.length()
 						> 0) //skip empty one (including after last , )
-					attrs.put(nm, new String[] {val}); //found
-				break; //done
+					attrs.put(nm, new String[] {val});
+				break;
 			}
 
 			char cc = rval.charAt(j);
@@ -227,17 +223,17 @@ public class AnnotationHelper {
 						throw wrongAnnotationException(rval,
 								"nothing before ','", loc);
 
-					attrs.put(nm, new String[] {val}); //found
-					nm = null; //cleanup
-					sb.setLength(0); //cleanup
-					continue; //next name=value
+					attrs.put(nm, new String[] {val});
+					nm = null;
+					sb.setLength(0);
+					continue;
 				} else if (cc == '=' && nparen == 0) {
 					if (nm != null)
 						throw wrongAnnotationException(rval,
 								"',' missed between two equal sign (=)", loc);
-					nm = sb.toString().trim(); //name found
-					sb.setLength(0); //cleanup
-					continue; //parse value
+					nm = sb.toString().trim();
+					sb.setLength(0);
+					continue;
 				} else if (cc == '(') {
 					++nparen;
 				} else if (cc == ')') {
@@ -248,7 +244,6 @@ public class AnnotationHelper {
 					quot = cc;
 				} else if (cc == '{' && nparen == 0 && (sb.length() == 0
 						|| sb.toString().trim().length() == 0)) {
-					//look for }
 					for (int k = ++j, ncur = 1; ; ++j) {
 						if (j >= len)
 							throw wrongAnnotationException(rval, "'}' expected",
@@ -256,7 +251,7 @@ public class AnnotationHelper {
 
 						cc = rval.charAt(j);
 						if (quot == (char) 0) {
-							if (cc == '}' && --ncur == 0) { //found
+							if (cc == '}' && --ncur == 0) {
 								attrs.put(nm, parseValueArray(
 										rval.substring(k, j).trim(), loc));
 								j = Strings.skipWhitespaces(rval, j + 1);
@@ -264,8 +259,8 @@ public class AnnotationHelper {
 									throw wrongAnnotationException(rval,
 											"',' expected, not '" + rval.charAt(
 													j) + '\'', loc);
-								nm = null; //cleanup
-								sb.setLength(0); //cleanup
+								nm = null;
+								sb.setLength(0);
 								continue main;
 							} else if (cc == '{') {
 								++ncur;
@@ -331,15 +326,15 @@ public class AnnotationHelper {
 				final String val = sb.toString().trim();
 				if (val.length() > 0) //skip if last if it is empty
 					attrs.add(val);
-				break; //done
+				break;
 			}
 
 			char cc = rval.charAt(j);
 			if (quot == (char) 0) {
-				if (cc == ',' && nparen == 0) { //found
+				if (cc == ',' && nparen == 0) {
 					attrs.add(
 							sb.toString().trim()); //including empty (between ,)
-					sb.setLength(0); //cleanup
+					sb.setLength(0);
 					continue;
 				} else if (cc == '(') {
 					++nparen;
@@ -412,7 +407,6 @@ public class AnnotationHelper {
 				'\'', true);
 		for (Map.Entry<String, Object> me : attrs.entrySet())
 			me.setValue(new String[] {(String) me.getValue()});
-		//convert String to String[]
 		add(annotName, (Map) attrs, null);
 	}
 

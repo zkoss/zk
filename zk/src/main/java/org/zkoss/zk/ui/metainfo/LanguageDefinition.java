@@ -142,19 +142,12 @@ public class LanguageDefinition {
 	 */
 	public static final String CLIENT_ATTRIBUTE_PREFIX_NAME = "client/attribute-prefix";
 
-	/** the device type that this definition belongs to. */
 	private final String _deviceType;
-	/** name */
 	private final String _name;
-	/** The name space. */
 	private final String _ns;
-	/** The extensions supported by this language definition. */
 	private List<String> _exts;
-	/** The component map. */
 	private final ComponentDefinitionMap _compdefs;
-	/** The component name for dynamic tags. */
 	private String _dyntagnm;
-	/** The component definition for dynamic tags. */
 	private ComponentDefinition _dyntagDefn;
 	/** The set of reserved attributes used by _dyntagDefn. */
 	private Set<String> _dyntagRvAttrs;
@@ -162,39 +155,26 @@ public class LanguageDefinition {
 	private final Map<String, String> _initscripts = new HashMap<String, String>();
 	/** Map(String lang, String script). */
 	private final Map<String, String> _eachscripts = new HashMap<String, String>();
-	/** A list of Taglib. */
 	private final FastReadArray<Taglib> _taglibs = new FastReadArray<Taglib>(Taglib.class);
-	/** A list of JavaScript. */
 	private final FastReadArray<JavaScript> _js = new FastReadArray<JavaScript>(JavaScript.class);
 	/** A list of deferrable JavaScript package. */
 	private Map<String, FastReadArray<String>> _mergepkgs = new HashMap<String, FastReadArray<String>>(4);
 	private Map<String, String> _jsmods = new HashMap<String, String>();
-	/** A list of StyleSheet. */
 	private final FastReadArray<StyleSheet> _ss = new FastReadArray<StyleSheet>(StyleSheet.class);
 	private final Locator _locator;
-	/** The label template. */
 	private LabelTemplate _labeltmpl;
-	/** The macro template. */
 	private Class<? extends Component> _macrocls;
 	/** The shadow template. since 8.0.0 */
 	private Class<? extends Component> _shadowcls;
 	/** The shadow element map. since 8.0.0 */
 	private final ComponentDefinitionMap _shadowdefs;
-	/** The native component definition. */
 	private ComponentDefinition _nativedef;
-	/** The evaluator. */
 	private Evaluator _eval;
-	/** The evaluator reference. */
 	private EvaluatorRef _evalr;
-	/** The page renderer. */
 	private PageRenderer _pgrend;
-	/** The message loaders. */
 	private final FastReadArray<MessageLoader> _msgloads = new FastReadArray<MessageLoader>(MessageLoader.class);
-	/** A set of CSS URI. */
 	private final Set<String> _cssURIs = new LinkedHashSet<String>();
-	/** Whether it is a native language. */
 	private final boolean _native;
-	/** A TreeBuilder class */
 	private final String _treeBuilderClass; // since 8.0.0
 
 	/** Returns whether the specified language exists.
@@ -795,7 +775,7 @@ public class LanguageDefinition {
 			final JavaScript js = ary[j];
 			if (Objects.equals(src, js.getSrc())) {
 				_js.remove(js);
-				return; //found
+				return;
 			}
 		}
 	}
@@ -1128,7 +1108,6 @@ public class LanguageDefinition {
 	}
 
 	private class LabelTemplate {
-		/** The component definition. */
 		private ComponentDefinition _compdef;
 		/** The component name used for constructing a label. */
 		private final String _name;

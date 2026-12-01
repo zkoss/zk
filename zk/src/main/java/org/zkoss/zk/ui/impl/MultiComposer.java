@@ -151,7 +151,7 @@ public class MultiComposer<T extends Component> implements Composer<T> {
 		for (int j = 0; j < _cs.length; ++j)
 			if (_cs[j] instanceof ComposerExt && shallInvoke(_cs[j]))
 				if (((ComposerExt) _cs[j]).doCatch(ex))
-					return true; //caught (eat it)
+					return true;
 		return false;
 	}
 

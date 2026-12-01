@@ -36,8 +36,6 @@ import org.zkoss.zk.au.AuWriters;
  * @since 3.0.1
  */
 public class HttpAuWriter implements AuWriter {
-	/** The writer used to generate the output to.
-	 */
 	private JSONObject _out;
 	private JSONArray _rs;
 	/** The result that shall be sent instead of _rs. */
@@ -111,7 +109,7 @@ public class HttpAuWriter implements AuWriter {
 		if (bCompress && _result.length > 200) {
 			final byte[] bs = Https.gzip(hreq, hres, null, _result);
 			if (bs != null)
-				_result = bs; //yes, browser support compress
+				_result = bs;
 		}
 		hres.setContentType(AuWriters.CONTENT_TYPE);
 		//we have to set content-type again. otherwise, tomcat might

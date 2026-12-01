@@ -60,21 +60,15 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 	private Object _implcls;
 	/** A map of (String mold, ExValue widgetClass). */
 	private Map<String, ExValue> _molds;
-	/** The default widget class. */
 	private ExValue _defWgtClass;
-	/** A map of custom attributes (String name, ExValue value). */
 	private Map<String, ExValue> _custAttrs;
-	/** A list of {@link Property}. */
 	private List<Property> _props;
-	/** the current directory. */
 	private String _curdir;
 	/** the property name to which the text within the element will be assigned. */
 	private String _textAs;
 	private AnnotationMap _annots;
 	private URL _declURL;
-	/** The parsed expressions of the apply attribute. */
 	private ExValue[] _apply;
-	/** Whether to preserve the blank text. */
 	private boolean _blankpresv;
 	/** Whether the child element is allowed within the element. */
 	private boolean _childAllowedInTextAs;
@@ -372,7 +366,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 			final Class<?> found = page != null ? page.resolveClass(clsnm) : Classes.forNameByThread(clsnm);
 			if (clsnm.equals(_implcls))
 				_implcls = found;
-			//cache to _implcls (to improve the performance)
 			return found;
 		}
 		return (Class) cls;
@@ -498,7 +491,6 @@ public class ComponentDefinitionImpl implements ComponentDefinition, java.io.Ser
 		final ExValue oldwc = _defWgtClass;
 		_defWgtClass = new ExValue(widgetClass, String.class);
 
-		//replace mold's widget class if it is the old default one
 		if (oldwc != null && _molds != null)
 			for (Map.Entry<String, ExValue> me : _molds.entrySet()) {
 				if (oldwc.equals(me.getValue()))

@@ -92,7 +92,6 @@ public class Configuration {
 	private static final String PROP_EXPRESS_FACTORY = "org.zkoss.xel.ExpressionFactory.class";
 
 	private WebApp _wapp;
-	/** List of classes. */
 	private final FastReadArray<Class<?>> _evtInits = new FastReadArray<Class<?>>(Class.class),
 			_evtCleans = new FastReadArray<Class<?>>(Class.class), _evtSusps = new FastReadArray<Class<?>>(Class.class),
 			_evtResus = new FastReadArray<Class<?>>(Class.class), _appInits = new FastReadArray<Class<?>>(Class.class),
@@ -106,7 +105,6 @@ public class Configuration {
 			_seoRends = new FastReadArray<Class<?>>(Class.class), _resolvers = new FastReadArray<Class<?>>(Class.class),
 			_parsers = new FastReadArray<Class<?>>(Class.class);
 	//since it is called frequently, we use array to avoid synchronization
-	/** List of objects. */
 	private final FastReadArray<AggregationListener> _aggregations = new FastReadArray<AggregationListener>(
 			AggregationListener.class); // since 8.0
 	private final FastReadArray<URIInterceptor> _uriIntcps = new FastReadArray<URIInterceptor>(URIInterceptor.class);
@@ -140,9 +138,7 @@ public class Configuration {
 	private final FastReadArray<String> _themeURIs = new FastReadArray<String>(String.class);
 	private ThemeProvider _themeProvider;
 	private List<ThemeURIHandler> _themeURIHandlers = new LinkedList<ThemeURIHandler>();
-	/** A set of disabled theme URIs. */
 	private Set<String> _disThemeURIs;
-	/** A list of client packages. */
 	private final FastReadArray<String> _clientpkgs = new FastReadArray<String>(String.class);
 	private Class<?> _wappcls, _wappftycls, _uiengcls, _dcpcls, _uiftycls, _failmancls, _idgencls, _sesscachecls,
 			_audeccls, _fileFactory;
@@ -153,31 +149,22 @@ public class Configuration {
 	private String _fileRepository;
 	private String _charsetResp = "UTF-8", _charsetUpload = "UTF-8";
 	private CharsetFinder _charsetFinderUpload;
-	/** The event interceptors. */
 	private final EventInterceptors _eis = new EventInterceptors();
 	private int _evtTimeWarn = 600; //sec
-	/** A map of attributes. */
 	private final Map<String, Object> _attrs = Collections.synchronizedMap(new HashMap<String, Object>());
-	/** whether to use the event processing thread. */
 	private boolean _evtThdEnabled; //disabled by default since ZK 5
-	/** whether zscript is enabled. */
 	private boolean _zscriptEnabled = true;
-	/** keep-across-visits. */
 	private boolean _keepDesktop;
 	/** Whether to keep the session alive when receiving onTimer.
 	 */
 	private boolean _timerKeepAlive;
-	/** Whether to debug JavaScript. */
 	private boolean _debugJS;
-	/** Whether the ZK application is crawlable. */
 	private boolean _crawlable;
-	/** Whether the ZK application enables CSP. */
 	private boolean _cspEnabled;
 	/** Whether to enable the nonce-based strict CSP mode. */
 	private boolean _cspStrictDynamicEnabled;
 	/** The developer-defined policy used to override the default CSP rules. */
 	private String _cspPolicy;
-	/** Whether to enforce the CSP in report-only mode. */
 	private boolean _cspReportOnly;
 	/** The URI destination for CSP violation reports. */
 	private String _cspReportURI;
@@ -2585,12 +2572,9 @@ public class Configuration {
 		Object o;
 
 		for (;;) {
-			// remove previous richlet if it exists
 			o = removeRichlet0(name);
 
 			synchronized (_richlets) {
-				// add new richlet definition only if map does not contain record
-				// with same name
 				if (!(_richlets.containsKey(name))) {
 					if (richletClass instanceof Richlet) {
 						_richlets.put(name, richletClass);
@@ -2614,10 +2598,8 @@ public class Configuration {
 	 * @since 7.0.2
 	 */
 	public Object removeRichlet(String name) {
-		// remove richlet
 		final Object o = removeRichlet0(name);
 
-		// remove associated richlet mappings
 		removeRichletMapping(name);
 
 		return o;
@@ -2638,7 +2620,6 @@ public class Configuration {
 		Object o;
 
 		for (;;) {
-			// remove richlet
 			synchronized (_richlets) {
 				o = _richlets.remove(name);
 			}
@@ -2662,7 +2643,6 @@ public class Configuration {
 			return null;
 		}
 		if (o instanceof Richlet) {
-			// destroy object if it is richlet
 			destroy((Richlet) o);
 			return o.getClass();
 		}
@@ -2686,7 +2666,7 @@ public class Configuration {
 			throw new IllegalArgumentException("path must start with '/', not " + path);
 
 		final boolean wildcard = path.endsWith("/*");
-		if (wildcard) //wildcard
+		if (wildcard)
 			path = path.substring(0, path.length() - 2);
 		//note it might be empty
 
@@ -2703,13 +2683,7 @@ public class Configuration {
 		}
 	}
 
-	/**
-	 * Removes all richlet mappings for the specified richlet.
-	 * 
-	 * @param name the richlet name
-	 */
 	private void removeRichletMapping(String name) {
-		// remove richlet mapping
 		synchronized (_richletmaps) {
 			Iterator<Map.Entry<String, Object[]>> iter = _richletmaps.entrySet().iterator();
 			while (iter.hasNext()) {
@@ -2749,9 +2723,9 @@ public class Configuration {
 
 					//going to load in this thread
 					_richlets.put(name, lock = new WaitLock());
-					break; //then, load it
+					break;
 				}
-			} //sync(_richlets)
+			}
 
 			if (!lock.waitUntilUnlock(300 * 1000)) { //5 minute
 				final PotentialDeadLockException ex = new PotentialDeadLockException(
@@ -2759,9 +2733,8 @@ public class Configuration {
 				log.warn("", ex); //very rare, possibly a bug
 				throw ex;
 			}
-		} //for (;;)
+		}
 
-		//load it
 		try {
 			if (info[0] instanceof String) {
 				try {
@@ -3098,7 +3071,6 @@ public class Configuration {
 
 		String previous = null;
 		synchronized (l) {
-			//remove the previous definition
 			for (Iterator<ErrorPage> it = l.iterator(); it.hasNext();) {
 				final ErrorPage errpg = it.next();
 				if (errpg.type.equals(type)) {

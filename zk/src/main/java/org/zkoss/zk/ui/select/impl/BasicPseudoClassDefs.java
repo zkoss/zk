@@ -31,7 +31,6 @@ public class BasicPseudoClassDefs {
 			}
 		});
 
-		// :first-child
 		_defs.put("first-child", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				if (parameters.length > 0)
@@ -40,7 +39,6 @@ public class BasicPseudoClassDefs {
 			}
 		});
 
-		// :last-child
 		_defs.put("last-child", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				if (parameters.length > 0)
@@ -49,7 +47,6 @@ public class BasicPseudoClassDefs {
 			}
 		});
 
-		// :only-child
 		_defs.put("only-child", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				if (parameters.length > 0)
@@ -58,7 +55,6 @@ public class BasicPseudoClassDefs {
 			}
 		});
 
-		// :empty
 		_defs.put("empty", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				if (parameters.length > 0)
@@ -67,14 +63,12 @@ public class BasicPseudoClassDefs {
 			}
 		});
 
-		// :nth-child(n)
 		_defs.put("nth-child", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				return parameters.length == 1 && acceptNthPattern(ctx.getComponentChildIndex() + 1, parameters[0]);
 			}
 		});
 
-		// :nth-last-child(n)
 		_defs.put("nth-last-child", new PseudoClassDef() {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				return parameters.length == 1 && acceptNthPattern(
@@ -89,7 +83,7 @@ public class BasicPseudoClassDefs {
 			public boolean accept(ComponentMatchCtx ctx, String... parameters) {
 				ComponentCtrl comp = (ComponentCtrl) ctx.getComponent();
 				if (comp.getShadowRoots().isEmpty()) {
-					return false; // not a shadow host
+					return false;
 				}
 				if (parameters.length == 0) { // select all hosts
 					return true;

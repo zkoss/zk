@@ -32,11 +32,9 @@ import java.util.Map;
  * @author tomyeh
  */
 public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
-	/** A map of component definition defined in this page. */
 	private transient Map<String, ComponentDefinition> _compdefs;
 	/** Map(String clsnm, ComponentDefinition compdef). */
 	private transient Map<String, ComponentDefinition> _compdefsByClass;
-	/** Whether the element name is case-insensitive. */
 	private final boolean _ignoreCase;
 
 	/** Constructor.

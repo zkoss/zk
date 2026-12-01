@@ -71,7 +71,6 @@ public class JythonInterpreter extends GenericInterpreter {
 	}
 
 	//helper classes//
-	/** The global scope. */
 	private class Variables extends PyStringMap {
 		@SuppressWarnings("checkstyle:MethodName")
 		public synchronized PyObject __finditem__(String key) {

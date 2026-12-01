@@ -53,7 +53,6 @@ import org.zkoss.zk.xel.ExValue;
  */
 public class HeaderInfo { //directive
 	private final String _name;
-	/** A list of AttrInfo. */
 	private final List<AttrInfo> _attrs;
 	private final ConditionImpl _cond;
 
@@ -122,7 +121,7 @@ public class HeaderInfo { //directive
 					sb.append('\n');
 			}
 			if (!srcFound)
-				return sb.toString(); //no more to generate
+				return sb.toString();
 		}
 
 		sb.append('<').append(bStyle ? "link" : _name);
@@ -130,7 +129,7 @@ public class HeaderInfo { //directive
 		for (AttrInfo attr : _attrs) {
 			final String nm = attr.name;
 			if ((bScript || bStyle) && "content".equals(nm))
-				continue; //skip
+				continue;
 
 			relFound = bStyle && (relFound || "rel".equals(nm));
 			typeFound = (bScript || bStyle) && (typeFound || "type".equals(nm));

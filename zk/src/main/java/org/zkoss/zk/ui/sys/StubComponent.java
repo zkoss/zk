@@ -59,7 +59,7 @@ public class StubComponent extends AbstractComponent {
 	private static String getIdFromChild(Component comp, String uuid) {
 		for (Component child = comp.getFirstChild(); child != null; child = child.getNextSibling()) {
 			if (child instanceof StubComponent) {
-				String id = ((StubComponent) child).getId(uuid); //recursive
+				String id = ((StubComponent) child).getId(uuid);
 				if (id != null)
 					return id;
 			} else {
@@ -132,7 +132,6 @@ public class StubComponent extends AbstractComponent {
 		}
 	}
 
-	/** Post event to the non-stub ancestor. */
 	/*package*/ void postToNonStubAncestor(StubEvent event) {
 		Component target = event.getTarget();
 		while (target instanceof Native || target instanceof StubComponent) {

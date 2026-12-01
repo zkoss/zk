@@ -253,7 +253,7 @@ public class Property extends ConditionValue {
 		//Note: we have to synchronize since metainfo is shared
 		//(unless it is initialized at the constructor)
 		final Class cls = comp.getClass();
-		if (_lastcls == null) { //first tiime
+		if (_lastcls == null) {
 			_lock.lock();
 			try {
 				if (_lastcls == null) { //not being initialized
@@ -298,11 +298,10 @@ public class Property extends ConditionValue {
 		} else if (mtds == null) {
 			//it must be dynamic attribute
 			((DynamicPropertied) comp).setDynamicProperty(_name, val);
-			return; //done
+			return;
 		} else { //mtds != null && val != null
 			if ((m = findExact(mtds, val)) == null && (m = findAssignable(mtds, val)) == null
 					&& (m = findNullable(mtds, val)) == null) {
-				//primitive
 				if (val != null)
 					for (int j = 0; j < mtds.length; ++j) {
 						type = mtds[j].getParameterTypes()[0];
@@ -358,7 +357,7 @@ public class Property extends ConditionValue {
 			final Class vcls = val.getClass();
 			for (int j = 0; j < mtds.length; ++j)
 				if (vcls.equals(mtds[j].getParameterTypes()[0]))
-					return mtds[j]; //found
+					return mtds[j];
 		}
 		return null;
 	}

@@ -37,7 +37,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 public class NativeInfo extends ComponentInfo {
 	private List<NodeInfo> _prokids, _epikids;
 	private NativeInfo _splitkid;
-	/** Declared namespaces (Namespace). */
 	private List<Namespace> _dns;
 
 	/** Constructs a native info with a parent.

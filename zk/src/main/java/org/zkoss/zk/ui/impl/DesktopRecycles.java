@@ -44,7 +44,7 @@ public class DesktopRecycles {
 			try {
 				if (dtrc.beforeRemove(exec, dt, 0)) {
 					((DesktopCtrl) dt).recycle();
-					return false; //recycled
+					return false;
 				}
 			} catch (Throwable ex) {
 				log.error("", ex);

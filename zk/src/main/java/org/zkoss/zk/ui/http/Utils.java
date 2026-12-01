@@ -173,8 +173,6 @@ public class Utils {
 		}
 	}
 
-	/** Resets the child page of the owner, if any.
-	 */
 	/*package*/ static void resetOwner() {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null) {
@@ -214,17 +212,10 @@ public class Utils {
 			if (updateURI.length() == 1)
 				throw new ServletException(info + " cannot contain only '/'");
 			updateURI = updateURI.substring(0, updateURI.length() - 1);
-			//remove the trailing '\\' if any
 		}
 		return updateURI;
 	}
 
-	/**
-	 * obfuscate object with salt string
-	 * @param obj target object
-	 * @param salt string
-	 * @return hex string
-	 */
 	/*package*/ static String obfuscateHashWithSalt(Object obj, String salt) {
 		return Integer.toHexString(37 * obj.hashCode() + salt.hashCode());
 	}

@@ -249,7 +249,7 @@ public class ConventionWires {
 		} else {
 			//bug zk-1298, the timing doesn't correct to get composerName in doBeforeComposeChildren
 			//fix by post processing in AttributesInfo#apply
-			comp.setAttribute("_$composer$_", controller); //stored in a special attribute
+			comp.setAttribute("_$composer$_", controller);
 		}
 
 		//after the fix of zk-1298, the id-$composer is always available no matter the composerName exsited or not.
@@ -416,7 +416,7 @@ public class ConventionWires {
 				int k = 0;
 				do { //handle cascade $. e.g. onClick$btn$win1
 					k = mdname.lastIndexOf(separator);
-					if (k >= 3) { //found '$'
+					if (k >= 3) {
 						final String srcevt = mdname.substring(0, k);
 						if ((k + 1) < mdname.length()) {
 							final String srccompid = mdname.substring(k + 1);

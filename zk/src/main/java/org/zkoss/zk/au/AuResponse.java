@@ -223,7 +223,7 @@ public class AuResponse {
 		return hash;
 	}
 
-	public final boolean equals(Object o) { //prevent override
+	public final boolean equals(Object o) {
 		return this == o;
 	}
 

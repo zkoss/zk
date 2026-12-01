@@ -38,7 +38,7 @@ import org.zkoss.zk.ui.util.Clients;
  */
 public class Events {
 	private Events() {
-	} //prevent from creation
+	}
 
 	/** The onClick event (used with {@link MouseEvent}).
 	 */
@@ -423,7 +423,7 @@ public class Events {
 
 		event = ((DesktopCtrl) desktop).beforeSendEvent(event);
 		if (event == null)
-			return; //done
+			return;
 
 		final Thread thd = Thread.currentThread();
 		if (!(thd instanceof EventProcessingThread)) {
@@ -439,7 +439,7 @@ public class Events {
 				} finally {
 					execCtrl.setCurrentPage(page);
 				}
-				return; //done
+				return;
 			}
 
 			throw new UiException("Callable only in the event listener");

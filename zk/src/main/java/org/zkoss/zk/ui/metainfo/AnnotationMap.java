@@ -64,7 +64,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 					if (ans.size() == 1)
 						return ans.get(0);
 
-					//merge annotations into a single annotation
 					final AnnotImpl ai = new AnnotImpl(annotName, null);
 					for (Annotation an : ans) {
 						if (ai._loc == null)
@@ -205,8 +204,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		ans.add(new AnnotImpl(annotName, annotAttrs, loc));
 	}
 
-	/** Initializes _annots by creating and assigning a new map for it.
-	 */
 	private void initAnnots() {
 		if (_annots == null)
 			_annots = new LinkedHashMap<String, Map<String, List<Annotation>>>(4);
@@ -229,7 +226,7 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 			for (Map.Entry<String, Map<String, List<Annotation>>> me : clone._annots.entrySet()) {
 				final Map<String, List<Annotation>> anmap = new LinkedHashMap<String, List<Annotation>>(4);
 				AnnotationMap.addAllAns(anmap, me.getValue());
-				me.setValue(anmap); //replace with the new one
+				me.setValue(anmap);
 			}
 		}
 		return clone;
@@ -239,8 +236,6 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return "[annot:" + _annots + ']';
 	}
 
-	/** An implementation of {@link Annotation}.
-	 */
 	private static class AnnotImpl implements Annotation {
 		private final String _name;
 		private Map<String, String[]> _attrs;
@@ -280,16 +275,12 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 			_attrs.put(name, value);
 		}
 
-		/** Adds a map of attributes, (String name, String value), to the annotation.
-		 */
 		private void addAttributes(Map<String, String[]> attrs) {
 			if (attrs != null)
 				for (Map.Entry<String, String[]> me : attrs.entrySet())
 					addAttribute(me.getKey(), me.getValue());
 		}
 
-		/** Adds the attributes of the given annotation to this annotation.
-		 */
 		private void addAttributes(Annotation an) {
 			if (an != null)
 				addAttributes(((AnnotImpl) an)._attrs);

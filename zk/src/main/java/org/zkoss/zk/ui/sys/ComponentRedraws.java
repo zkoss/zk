@@ -106,7 +106,7 @@ public class ComponentRedraws {
 			}
 		} catch (Throwable ex) {
 			_ctx.remove(); //just in case
-			throw UiException.Aide.wrap(ex); //internal error
+			throw UiException.Aide.wrap(ex);
 		}
 		return "";
 	}
@@ -124,7 +124,7 @@ public class ComponentRedraws {
 				tmpStates = new Stack<>();
 				_tempStates.set(tmpStates);
 			}
-			tmpStates.push(new LinkedList<>(ctx.states)); //copy
+			tmpStates.push(new LinkedList<>(ctx.states));
 		}
 	}
 

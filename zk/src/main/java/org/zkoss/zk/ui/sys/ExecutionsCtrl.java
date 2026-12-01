@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.Executions;
  */
 public class ExecutionsCtrl extends Executions {
 	protected ExecutionsCtrl() {
-	} //prevent from instantiation
+	}
 
 	/** Sets the execution for the current thread.
 	 * Called only internally.

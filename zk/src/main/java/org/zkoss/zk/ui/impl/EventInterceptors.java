@@ -33,7 +33,6 @@ import org.zkoss.zk.ui.util.EventInterceptor;
  * @since 3.0.0
  */
 public class EventInterceptors implements Cloneable, java.io.Serializable {
-	/* A list of {@link EventInterceptor}. */
 	private transient EventInterceptor[] _eis;
 
 	/** Adds an event interceptor.
@@ -119,7 +118,7 @@ public class EventInterceptors implements Cloneable, java.io.Serializable {
 			for (int j = 0; j < eis.length; ++j) {
 				event = eis[j].beforeSendEvent(event);
 				if (event == null)
-					return null; //done
+					return null;
 			}
 		}
 		return event;
@@ -133,7 +132,7 @@ public class EventInterceptors implements Cloneable, java.io.Serializable {
 			for (int j = 0; j < eis.length; ++j) {
 				event = eis[j].beforePostEvent(event);
 				if (event == null)
-					return null; //done
+					return null;
 			}
 		}
 		return event;
@@ -147,7 +146,7 @@ public class EventInterceptors implements Cloneable, java.io.Serializable {
 			for (int j = 0; j < eis.length; ++j) {
 				event = eis[j].beforeProcessEvent(event);
 				if (event == null)
-					return null; //done
+					return null;
 			}
 		}
 		return event;

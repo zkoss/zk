@@ -129,7 +129,7 @@ public class VariableResolverInfo extends ArgumentInfo { //directive
 		if (_resolver instanceof ExValue) {
 			clsnm = (String) ((ExValue) _resolver).getValue(eval, page);
 			if (clsnm == null || clsnm.length() == 0) {
-				return null; //ignore it!!
+				return null;
 			}
 		} else if (_resolver instanceof String) {
 			clsnm = (String) _resolver;

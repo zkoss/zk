@@ -115,7 +115,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		if (_webctx.shallCompress(request, "wpd") && data.length > 200) {
 			byte[] bs = Https.gzip(request, response, null, data);
 			if (bs != null)
-				data = bs; //yes, browser support compress
+				data = bs;
 		}
 		response.setContentLength(data.length);
 		response.getOutputStream().write(data);
@@ -131,7 +131,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		String pkg = null;
 		boolean sourceMapEnabled = sourceMapEnabled();
 		if (path.endsWith(".map")) {
-			if (sourceMapEnabled) { // try to get *.js.map
+			if (sourceMapEnabled) {
 				if (path.endsWith("js/index.js.map")) { // special case, inside zk
 					path = path.replace("js/index.js.map", "js/zk/index.js.map");
 				}
@@ -180,7 +180,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 				int num = Integer.parseInt(lastPart.replace(pkgName, "").replace(".wpd", ""));
 				request.setAttribute(SOURCE_MAP_DIVIDED_WPDS_NUMBER, num);
 			}
-			path = path.substring(0, lastPartIndex) + (pkgName.endsWith("wpd") ? pkgName : (pkgName + ".wpd")); // original wpd path
+			path = path.substring(0, lastPartIndex) + (pkgName.endsWith("wpd") ? pkgName : (pkgName + ".wpd"));
 		}
 		final Content content = (Content) _cache.get(path);
 		Content latestContent = null; // for source map to prevent cached
@@ -292,7 +292,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 			totalPartialCount = 0;
 		}
 		if (zk) {
-			if (!processingPartial) {  // not source map
+			if (!processingPartial) {
 				write(out, "if(!window.zk){\n");
 			}
 			//may be loaded multiple times because specified in lang.xml
@@ -480,7 +480,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 				log.warn("Unknown element " + elnm + ", " + el.getLocator() + ", " + path);
 			}
 		}
-		if (zk) { // not source map
+		if (zk) {
 			if (!processingPartial || Objects.equals(partialNum,
 					totalPartialCount)) {
 				final WebApp wapp = getWebApp();
@@ -786,7 +786,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 
 	private static void removeLast(StringBuffer sb, char cc) {
 		if (sb.charAt(sb.length() - 1) == cc)
-			sb.setLength(sb.length() - 1); //remove last comma
+			sb.setLength(sb.length() - 1);
 	}
 
 	private static String outMain(String main, Map<String, String[]> params) {
@@ -827,7 +827,6 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 				.toString();
 	}
 
-	/**  Loader used with ResourceCache. */
 	private class WpdLoader extends ExtendletLoader<Object> {
 		private WpdLoader() {
 		}
@@ -842,7 +841,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		}
 
 		protected String getRealPath(String path) {
-			if (path.endsWith("map")) { // source map
+			if (path.endsWith("map")) {
 				return path;
 			}
 			final int j = path.lastIndexOf(".wpd");
@@ -897,11 +896,9 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 	}
 
 	private class WpdContent {
-		/** The package name*/
 		private final String name;
 		private final String _dir;
 		private final List<Object> _cnt = new LinkedList<Object>();
-		/** Whether it is cacheable. */
 		private final boolean cacheable;
 
 		private WpdContent(String name, String dir, boolean cacheable) {
@@ -1039,7 +1036,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 					paths.add(dividedPath);
 					lastDividedPath = dividedPath;
 					dividedNum++;
-					elements = new LinkedList<>(); // clear
+					elements = new LinkedList<>();
 				} else {
 					elements.add(el);
 				}

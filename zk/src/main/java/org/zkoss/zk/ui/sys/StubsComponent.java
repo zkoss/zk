@@ -96,7 +96,7 @@ public class StubsComponent extends StubComponent {
 					evtmap.add(new Object[] { uuid, em });
 			}
 
-			mapChildren(desktopCtrl, uuids, idmap, evtmap, p); //recursive
+			mapChildren(desktopCtrl, uuids, idmap, evtmap, p);
 		}
 	}
 
@@ -134,9 +134,9 @@ public class StubsComponent extends StubComponent {
 			super.service(event, scope);
 		} else if (_evtmap != null) {
 			for (Object[] evtinf : _evtmap) {
-				if (uuid.equals(evtinf[0])) { //matched
+				if (uuid.equals(evtinf[0])) {
 					((EventListenerMap) evtinf[1]).service(event, scope, this, stubevt.getCommand());
-					break; //done
+					break;
 				}
 			}
 			postToNonStubAncestor(stubevt);

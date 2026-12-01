@@ -413,7 +413,7 @@ public abstract class AbstractWebApp implements WebApp, WebAppCtrl {
 			if (is == null) {
 				is = AbstractWebApp.class.getResourceAsStream(FILE);
 				if (is == null)
-					return _build = ""; //done;
+					return _build = "";
 			}
 			try {
 				_build = new String(Files.readAll(is)).trim();

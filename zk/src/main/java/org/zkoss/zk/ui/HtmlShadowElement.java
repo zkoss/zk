@@ -72,12 +72,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		int insertIndex = children.indexOf(child);
 		int selfFirstIndex = children.indexOf(_firstInsertion);
 		if (insertIndex < selfFirstIndex)
-			return null; // out of our range;
+			return null;
 
 		Map<Component, Integer> indexMap = fillUpIndexMap(_firstInsertion, _lastInsertion);
 		int[] selfIndex = getInsertionIndex(_firstInsertion, _lastInsertion, indexMap);
 		if (selfIndex[1] < insertIndex)
-			return null; // out of our range;
+			return null;
 
 		HtmlShadowElement node = queryIntersectedShadowIfAny(insertIndex, indexMap);
 		if (node == this)
@@ -91,7 +91,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	public Component getNextInsertionComponentIfAny() {
 		if (_nextInsertion == null) {
 			Component result = _lastInsertion == null ? null : _lastInsertion.getNextSibling();
-			if (result == null && getParent() != null) { // ask for its parent
+			if (result == null && getParent() != null) {
 				return asShadow(getParent()).getNextInsertionComponentIfAny();
 			}
 			return result;
@@ -111,7 +111,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	public Component getPreviousInsertionComponentIfAny() {
 		if (_previousInsertion == null) {
 			Component result = _firstInsertion == null ? null : _firstInsertion.getNextSibling();
-			if (result == null && getParent() != null) // ask for its parent
+			if (result == null && getParent() != null)
 				return asShadow(getParent()).getPreviousInsertionComponentIfAny();
 			return result;
 		} else if (_previousInsertion instanceof HtmlShadowElement) {
@@ -138,7 +138,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 								((HtmlShadowElement) se).rebuildShadowTree();
 							}
 						}
-					} else { // cleanup
+					} else {
 						Iterable<EventListener<? extends Event>> eventListeners = target
 								.getEventListeners(ON_REBUILD_SHADOW_TREE_LATER);
 						for (EventListener<? extends Event> listener : eventListeners) {
@@ -183,7 +183,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	 */
 	public void updatePreviousInsertion(Component newPreviousInsertion) {
 		if (_previousInsertion == newPreviousInsertion)
-			return; // do nothing
+			return;
 
 		_previousInsertion = newPreviousInsertion;
 
@@ -206,7 +206,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	 */
 	public void updateNextInsertion(Component newNextInsertion) {
 		if (_nextInsertion == newNextInsertion)
-			return; // do nothing
+			return;
 
 		_nextInsertion = newNextInsertion;
 
@@ -280,7 +280,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 						case UNKNOWN:
 							break;
 						default:
-							skip = true; // yes, we found it.
+							skip = true;
 						}
 						if (skip)
 							break;
@@ -361,12 +361,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 
 		if (parent == null && _host == null) {
-			// detach
 			if (_firstInsertion != null) {
-				setPrevInsertion(_firstInsertion, _previousInsertion); // resync
-				setPrevInsertion(_nextInsertion, _lastInsertion); // resync
+				setPrevInsertion(_firstInsertion, _previousInsertion);
+				setPrevInsertion(_nextInsertion, _lastInsertion);
 			} else {
-				setPrevInsertion(_nextInsertion, _previousInsertion); // resync
+				setPrevInsertion(_nextInsertion, _previousInsertion);
 			}
 			_previousInsertion = null;
 			_firstInsertion = null;
@@ -407,12 +406,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					seChild._previousInsertion = lastChild;
 				}
 			} else {
-				// sync child's insertion
 				Component previousInsertion = seChild.getPreviousInsertion();
 				Component nextInsertion = seChild.getNextInsertion();
 				setPrevInsertion(nextInsertion, previousInsertion);
 
-				// sync refChild's insertion
 				previousInsertion = seRefChild.getPreviousInsertion();
 				setPrevInsertion(seRefChild, seChild);
 				setPrevInsertion(seChild, previousInsertion);
@@ -460,7 +457,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		return distributedIndexInfo;
 	}
 
-	// unsupported Component methods
 	public void invalidate() {
 		throw new UnsupportedOperationException(
 				"Unsupported for shadow element's invalidation, please use getShadowHost().invalidate() instead.");
@@ -478,7 +474,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		Integer integer = indexMap.get(first);
 		if (integer != null) {
 			if (indexMap.containsKey(last))
-				return indexMap; //nothing to fill up
+				return indexMap;
 		}
 		int i = 0;
 
@@ -505,7 +501,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 			return new int[] { indexMap.get(firstChild), indexMap.get(lastChild) };
 		} else {
 			Integer start = indexMap.get(firstChild), end = indexMap.get(lastChild);
-			if (start == null || end == null) // refill
+			if (start == null || end == null)
 				indexMap = fillUpIndexMap(firstChild, lastChild);
 			start = indexMap.get(firstChild);
 			end = indexMap.get(lastChild);
@@ -514,9 +510,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	protected void stretchRange(Component firstChild, Component lastChild) {
-		if (firstChild != null) { // has children
+		if (firstChild != null) {
 			boolean isEdge = false;
-			if (_firstInsertion == null) { // init
+			if (_firstInsertion == null) {
 				_firstInsertion = firstChild;
 				_lastInsertion = lastChild;
 				isEdge = true;
@@ -541,20 +537,18 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	protected void shrinkRange(Component firstChild, Component lastChild) {
-		if (firstChild != null) { // has children
+		if (firstChild != null) {
 			boolean isEdge = false;
 			if (firstChild == _firstInsertion) { // cut edge
 				if (lastChild == _lastInsertion) { // cut all
 					_firstInsertion = _lastInsertion = null;
 				} else {
-					// shrink from the start
 					_firstInsertion = lastChild.getNextSibling();
 				}
 				isEdge = true;
 			} else if (lastChild == _lastInsertion) {
 				isEdge = true;
 
-				// shrink from the end
 				_lastInsertion = _lastInsertion.getPreviousSibling();
 			}
 			if (isEdge && getParent() != null) {
@@ -655,7 +649,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 
 	protected static void setPrevInsertion(Component target, Component prevInsertion) {
 		if (target == prevInsertion)
-			return; // do nothing
+			return;
 
 		if (target instanceof HtmlShadowElement) {
 			asShadow(target)._previousInsertion = prevInsertion;
@@ -673,7 +667,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	protected void mergeSubTree() {
 		List<HtmlShadowElement> children = getChildren();
 		if (children == null || children.isEmpty())
-			return; // nothing to do.
+			return;
 		if (_parent != null) {
 			for (HtmlShadowElement child : new ArrayList<HtmlShadowElement>(children)) {
 				Component previous = child._previousInsertion;
@@ -693,12 +687,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				}
 
 				if (_firstInsertion == child._firstInsertion)
-					_firstInsertion = null; // reset
+					_firstInsertion = null;
 
 				if (_lastInsertion == child._lastInsertion)
-					_lastInsertion = null; // reset
+					_lastInsertion = null;
 			}
-		} else { // merge to host
+		} else {
 			Component previous = _previousInsertion;
 			HtmlShadowElement firstChild = children.get(0);
 			if (previous != null) {
@@ -711,7 +705,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				_previousInsertion = null;
 			}
 			if (_firstInsertion == firstChild._firstInsertion || _firstInsertion == firstChild._previousInsertion)
-				_firstInsertion = null; // reset
+				_firstInsertion = null;
 			HtmlShadowElement lastChild = children.get(children.size() - 1);
 			Component newNext = lastChild._nextInsertion;
 			if (_nextInsertion != null) {
@@ -724,7 +718,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				_nextInsertion = null;
 			}
 			if (_lastInsertion == lastChild._lastInsertion || _lastInsertion == lastChild._nextInsertion)
-				_lastInsertion = null; // reset
+				_lastInsertion = null;
 			for (HtmlShadowElement child : new ArrayList<HtmlShadowElement>(children)) {
 				child.mergeToHost(_host);
 			}
@@ -741,7 +735,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		if (host == null)
 			throw new UiException("The host cannot be null.");
 		if (host == _host)
-			return false; // nothing to do
+			return false;
 		if (_parent == null)
 			throw new UiException("The parent shadow cannot be null.");
 		HtmlShadowElement oldParent = (HtmlShadowElement) _parent;
@@ -751,7 +745,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		((ComponentCtrl) host).addShadowRootBefore(this, (ShadowElement) parent);
 		_host = host;
 
-		// remove children reference
 		++parent._chdinf.modCntChd;
 		--parent._chdinf.nChild;
 		if (parent._chdinf.first == this)
@@ -844,12 +837,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				if (isEdge && getParent() != null) {
 					asShadow(getParent()).shrinkRange(oldFirst, oldLast);
 				}
-				// a callback
 				onHostChildRemoved(child);
-				return; // finish
+				return;
 			} else if (isAncestor(this, asShadow(currentInfo))) { // do only my descendent
 				asShadow(currentInfo).beforeHostChildRemoved(child, indexOfChild);
-				return; // finish
+				return;
 			}
 		} else { // out of our control, we have to do Binary search for this  to
 			// ZK-3549: should always update previous/next insertion first, before moving on to other conditions
@@ -866,12 +858,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 			List<Component> children = child.getParent().getChildren();
 			int selfFirstIndex = children.indexOf(_firstInsertion);
 			if (indexOfChild < selfFirstIndex)
-				return; // out of our range;
+				return;
 
 			Map<Component, Integer> indexMap = fillUpIndexMap(_firstInsertion, _lastInsertion);
 			int[] selfIndex = getInsertionIndex(_firstInsertion, _lastInsertion,
 					fillUpIndexMap(_firstInsertion, _lastInsertion));
-			if (selfIndex[1] < indexOfChild) return; // out of our range;
+			if (selfIndex[1] < indexOfChild) return;
 
 			HtmlShadowElement node = queryIntersectedShadowIfAny(indexOfChild, indexMap);
 			if (node != null) {
@@ -879,7 +871,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					ShadowElementsCtrl.setCurrentInfo(node);
 					asShadow(node).beforeHostChildRemoved(child, indexOfChild);
 				} finally {
-					ShadowElementsCtrl.setCurrentInfo(currentInfo); // reset
+					ShadowElementsCtrl.setCurrentInfo(currentInfo);
 				}
 			}
 		}
@@ -891,7 +883,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		Object binarySearchSubTree = binarySearchSubTree(this, queryIndex, indexMap);
 		if (binarySearchSubTree instanceof HtmlShadowElement)
 			return asShadow(binarySearchSubTree);
-		return null; // not found;
+		return null;
 	}
 
 	private class BinarySearchIterator {
@@ -925,7 +917,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		private void checkIndex() {
 			int newMid = getMiddleIndex(_low, _high);
 			if (_mid == newMid)
-				_mid = -1; // nothing do to.
+				_mid = -1;
 			else
 				_midChild = _mid = newMid;
 		}
@@ -958,7 +950,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	private Object binarySearchSubTree(HtmlShadowElement subTree, int queryIndex, Map<Component, Integer> indexMap) {
 		int startIndex, endIndex;
 		if (subTree._firstInsertion == null) {
-			return -1; // skip this;
+			return -1;
 		} else if ((startIndex = indexMap.get(subTree._firstInsertion)) > queryIndex) {
 			return startIndex; // find from left
 		} else if ((endIndex = indexMap.get(subTree._lastInsertion)) < queryIndex) {
@@ -976,7 +968,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 			if (result instanceof Integer) {
 				bsit.adjustCursor((Integer) result);
 			} else {
-				return result; // node is found.
+				return result;
 			}
 		}
 
@@ -1188,7 +1180,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 							ancestor = ancestor.getParent();
 						}
 					} else {
-						// update previous sibling
 						old = se._previousInsertion;
 						se._previousInsertion = target;
 						if (old instanceof HtmlShadowElement) {
@@ -1319,7 +1310,6 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		Map<Component, Integer> oldCacheMap = se.getIndexCacheMap(hostIfAny);
 		final boolean destroyCacheMap = oldCacheMap == null;
 		try {
-			// cache the index.
 			if (destroyCacheMap)
 				oldCacheMap = se.initIndexCacheMap(hostIfAny);
 
@@ -1364,7 +1354,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		if (currentInfo instanceof HtmlShadowElement) { // added as my child in our control code
 			if (currentInfo == this) {
 				boolean isEdge = false;
-				if (_firstInsertion == null) { // initial range
+				if (_firstInsertion == null) {
 					_firstInsertion = _lastInsertion = child;
 					isEdge = true;
 				} else if (_firstInsertion != child && _lastInsertion != child) {
@@ -1383,12 +1373,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					asShadow(getParent()).stretchRange(_firstInsertion, _lastInsertion);
 				}
 
-				// a callback
 				onHostChildAdded(child);
-				return; // finish
+				return;
 			} else if (isAncestor(this, asShadow(currentInfo))) { // do only my descendent
 				asShadow(currentInfo).afterHostChildAdded(child, indexOfChild);
-				return; // finish
+				return;
 			}
 		} else { // out of our control, we have to do Binary search for this  to
 			if (_firstInsertion == null)
@@ -1398,12 +1387,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 			int insertIndex = children.indexOf(child);
 			int selfFirstIndex = children.indexOf(_firstInsertion);
 			if (insertIndex < selfFirstIndex)
-				return; // out of our range;
+				return;
 
 			Map<Component, Integer> indexMap = fillUpIndexMap(_firstInsertion, _lastInsertion);
 			int[] selfIndex = getInsertionIndex(_firstInsertion, _lastInsertion, indexMap);
 			if (selfIndex[1] < insertIndex)
-				return; // out of our range;
+				return;
 
 			HtmlShadowElement node = queryIntersectedShadowIfAny(insertIndex, indexMap);
 			if (node != null) {
@@ -1411,7 +1400,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					ShadowElementsCtrl.setCurrentInfo(node);
 					asShadow(node).afterHostChildAdded(child, indexOfChild);
 				} finally {
-					ShadowElementsCtrl.setCurrentInfo(currentInfo); // reset
+					ShadowElementsCtrl.setCurrentInfo(currentInfo);
 				}
 			}
 		}
@@ -1428,9 +1417,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	 * {@link #compose}.
 	 */
 	public void recreate() {
-		if (_afterComposed) { // execute after composed
+		if (_afterComposed) {
 			clearChildren();
-			_afterComposed = false; // reset
+			_afterComposed = false;
 			afterCompose();
 		}
 	}

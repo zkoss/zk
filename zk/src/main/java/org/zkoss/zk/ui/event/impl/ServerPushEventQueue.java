@@ -39,7 +39,6 @@ import org.zkoss.zk.ui.util.DesktopCleanup;
 public class ServerPushEventQueue<T extends Event> implements EventQueue<T>, java.io.Serializable {
 	private static final Logger log = LoggerFactory.getLogger(ServerPushEventQueue.class);
 
-	/** Map(desktop, DesktopInfo). */
 	private final Map<Desktop, DesktopInfo> _dtInfos = new HashMap<Desktop, DesktopInfo>();
 	private boolean _closed;
 
@@ -155,7 +154,6 @@ public class ServerPushEventQueue<T extends Event> implements EventQueue<T>, jav
 		private final DesktopEventQueue<T> _que;
 		private final EQService _service;
 		private final EQCleanup _cleanup;
-		/** Indicates whether the server push is enabled by the event queue. */
 		private boolean _spEnabled;
 
 		private DesktopInfo(Desktop desktop, EQService service, EQCleanup cleanup) {

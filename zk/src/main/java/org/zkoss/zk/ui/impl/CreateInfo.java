@@ -23,8 +23,6 @@ import org.zkoss.zk.ui.util.Composer;
 import org.zkoss.zk.ui.util.ComposerExt;
 import org.zkoss.zk.ui.util.FullComposer;
 
-/** Info used with execCreate
- */
 /*package*/ class CreateInfo {
 	/*package*/ final Execution exec;
 	/*package*/ final Page page;

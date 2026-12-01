@@ -62,21 +62,14 @@ import org.zkoss.zk.ui.sys.Visualizer;
  * @author tomyeh
  */
 /*package*/ class UiVisualizer implements Visualizer {
-	/** The parent exec info. */
 	private final UiVisualizer _parent;
 
-	/** The associated execution. */
 	private final Execution _exec;
-	/** A set of invalidated pages. */
 	private Set<Page> _pgInvalid;
-	/** A set of removed pages. */
 	private Set<Page> _pgRemoved;
-	/** A set of invalidated components  (Component). */
 	private final Set<Component> _invalidated = new LinkedHashSet<Component>(32);
-	/** A map of smart updates (Component comp, Map(String name, TimedValue(comp,name,value))). */
 	private final Map<Component, Map<String, TimedValue>> _smartUpdated = new HashMap<Component, Map<String, TimedValue>>(
 			64); //we use TimedValue for better sequence control
-	/** A set of new attached components. */
 	private final Set<Component> _attached = new LinkedHashSet<Component>(32);
 	/** A set of moved components (parent changed or page changed). */
 	private final Set<Component> _moved = new LinkedHashSet<Component>(32);
@@ -90,7 +83,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 	 * It is important since UUID might be re-used
 	 */
 	private final Map<Component, String> _uuids = new HashMap<Component, String>(32);
-	/** A map of components whose UUID is changed (Component, UUID). */
 	private Map<Component, String> _idChgd;
 	/** A map of responses being added(Component/Page, ResponseInfo)).
 	 */
@@ -110,7 +102,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 	private int _cntMultSU;
 	/** Whether the first execution is for async-update. */
 	private final boolean _1stau;
-	/** Whether it is in recovering. */
 	private final boolean _recovering;
 	/** Whether it is ending, i.e., no further update is allowed. */
 	private boolean _ending;
@@ -206,7 +197,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 	 */
 	public void addInvalidate(Page page) {
 		if (_recovering || _disabled || page == null || page instanceof VolatilePage || !_exec.isAsyncUpdate(page))
-			return; //nothing to do
+			return;
 
 		//relative fix for BUG ZK-1464
 		if (_ending && _pgRemoved != null && _pgRemoved.contains(page))
@@ -224,7 +215,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		final Page page = comp.getPage();
 		if (_recovering || _disabled || page == null || page instanceof VolatilePage || !_exec.isAsyncUpdate(page)
 				|| isCUDisabled(comp))
-			return; //nothing to do
+			return;
 
 		//relative fix BUG ZK-1464
 		if (_ending && _pgRemoved != null && _pgRemoved.contains(page))
@@ -239,7 +230,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			_smartUpdated.remove(comp);
 	}
 
-	/** Ensure the use of component is correct. */
 	private void checkDesktop(Component comp) {
 		final Desktop dt = comp.getDesktop();
 		if (dt != null && dt != _exec.getDesktop())
@@ -322,7 +312,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		final Page page = comp.getPage();
 		if (_recovering || _disabled || page == null || page instanceof VolatilePage || !_exec.isAsyncUpdate(page)
 				|| _invalidated.contains(comp) || isCUDisabled(comp))
-			return null; //nothing to do
+			return null;
 		if (_ending)
 			throw new IllegalStateException("UI can't be modified in the rendering phase");
 
@@ -353,13 +343,13 @@ import org.zkoss.zk.ui.sys.Visualizer;
 
 		snapshotUuid(comp);
 
-		if (oldpg == null && !_moved.contains(comp) && !_detached.containsKey(comp)) { //new attached
+		if (oldpg == null && !_moved.contains(comp) && !_detached.containsKey(comp)) {
 			_attached.add(comp);
 			//note: we cannot examine _exec.isAsyncUpdate here because
 			//comp.getPage might be ready when this method is called
 		} else if (newpg == null && !_moved.contains(comp)) {
 			if (!_attached.remove(comp))
-				_detached.put(comp, oldparent); //new detached
+				_detached.put(comp, oldparent);
 			//ignore if attach and then detach
 		} else {
 			_moved.add(comp);
@@ -442,7 +432,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 
 		final Object depends = response.getDepends(); //Page or Component
 		if (depends instanceof Component && isCUDisabled((Component) depends))
-			return; //nothing to do
+			return;
 
 		if (_responses == null)
 			_responses = new HashMap<Object, ResponseInfo>();
@@ -453,9 +443,9 @@ import org.zkoss.zk.ui.sys.Visualizer;
 
 		final TimedValue tval = new TimedValue(_timed++, response, priority);
 		if (key != null) {
-			ri.values.put(key, tval); //overwrite
+			ri.values.put(key, tval);
 		} else {
-			ri.keyless.add(tval); //don't overwrite
+			ri.keyless.add(tval);
 		}
 	}
 
@@ -471,8 +461,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		return croppingInfos;
 	}
 
-	/** Crop attached and moved.
-	 */
 	private void crop(Set coll, Map<Component, Set<? extends Component>> croppingInfos, boolean bResponse) {
 		for (Iterator it = coll.iterator(); it.hasNext();) {
 			final Object o = it.next();
@@ -537,7 +525,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			final Component owner = ((PageCtrl) page).getOwner();
 			if (owner != null) { //included
 				final Page ownerPage = owner.getPage();
-				if (ownerPage == null //detached
+				if (ownerPage == null
 						|| (_pgInvalid != null && _pgInvalid.contains(ownerPage))
 						|| isAncestor(_invalidated, owner, true) || isAncestor(_attached, owner, true)
 						|| isAncestor(removed, owner, true)) {
@@ -551,7 +539,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		}
 		if (_pgRemoved == null || pages == null)
 			return;
-		//done if no page is removed or no more included page
 
 		//2. if a page is ever removed, it might cause chain effect
 		//so we have to loop until nothing changed
@@ -567,7 +554,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 					pgRemovedFound = true;
 				}
 			}
-		} while (pgRemovedFound); //loop due to chain effect
+		} while (pgRemovedFound);
 	}
 
 	private void addPageRemoved(Page page) {
@@ -581,7 +568,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			_pgInvalid.remove(page);
 	}
 
-	/** Clears components if it belongs to invalidated or removed page. */
 	private void clearInInvalidPage(Collection<Component> coll) {
 		for (Iterator<Component> it = coll.iterator(); it.hasNext();) {
 			final Component comp = it.next();
@@ -779,9 +765,9 @@ import org.zkoss.zk.ui.sys.Visualizer;
 				if (_moved.contains(p) || _detached.containsKey(p) || _invalidated.contains(p) || _attached.contains(p))
 					continue l_out; //don't merge (ignore it)
 
-			_moved.add(me.getKey()); //merge
+			_moved.add(me.getKey());
 		}
-		_detached.clear(); //no longer required
+		_detached.clear();
 	}
 
 	/** process moved components.
@@ -816,19 +802,15 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			}
 		}
 
-		_moved.clear(); //no longer required
+		_moved.clear();
 		return removed;
 	}
 
-	/** Stores the original UUID of the specified component.
-	 */
 	private void snapshotUuid(Component comp) {
 		if (!_uuids.containsKey(comp))
 			_uuids.put(comp, comp.getUuid());
 	}
 
-	/** Returns the original UUID of the specified component.
-	 */
 	private String uuid(Component comp) {
 		final String uuid = _uuids.get(comp);
 		return uuid != null ? uuid : comp.getUuid();
@@ -860,12 +842,12 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			Component nxt, prv;
 			if ((nxt = last.getNextSibling()) == null || (sibs != null && !sibs.contains(nxt))) { //nextsib not available at client
 				if (parent != null //since page might not available, we try AuInsertAfter first if parent is null
-						&& !(parent instanceof Native) && !(parent instanceof StubComponent)) { //parent valid
+						&& !(parent instanceof Native) && !(parent instanceof StubComponent)) {
 					responses.add(new AuAppendChild(parent, contents));
 				} else {
 					final Component first = group.get(0);
-					if ((prv = first.getPreviousSibling()) != null && (sibs == null || sibs.contains(prv)) //prv is available
-							&& !(prv instanceof Native) && !(prv instanceof StubComponent)) { //prv valid
+					if ((prv = first.getPreviousSibling()) != null && (sibs == null || sibs.contains(prv))
+							&& !(prv instanceof Native) && !(prv instanceof StubComponent)) {
 						responses.add(new AuInsertAfter(prv, contents));
 					} else {
 						if (parent != null)
@@ -873,15 +855,14 @@ import org.zkoss.zk.ui.sys.Visualizer;
 						responses.add(new AuAppendChild(page, contents));
 					}
 				}
-			} else if (nxt instanceof Native || nxt instanceof StubComponent) { //native
+			} else if (nxt instanceof Native || nxt instanceof StubComponent) {
 				final Component first = group.get(0);
-				if ((prv = first.getPreviousSibling()) == null || (sibs != null && !sibs.contains(prv))) //prv is not available
+				if ((prv = first.getPreviousSibling()) == null || (sibs != null && !sibs.contains(prv)))
 					throw new UiException("Inserting a component before a native one not allowed: " + nxt);
 
 				//prv is available, so use AuInsertAfter prv instead
 				responses.add(new AuInsertAfter(prv, contents));
 			} else {
-				//use AuInsertBefore nxt
 				responses.add(new AuInsertBefore(nxt, contents));
 			}
 		}
@@ -914,7 +895,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		final Set<Component> ins = new HashSet<Component>(initsz), //one of ancestor in _invalidated or _attached
 				outs = new HashSet<Component>(initsz); //none of ancestor in _invalidated nor _attached
 		final List<Component> ancs = new ArrayList<Component>(50);
-		//process _invalidated
 		for (Iterator<Component> it = _invalidated.iterator(); it.hasNext();) {
 			Component p = it.next();
 			if (_attached.contains(p)) { //attached has higher priority
@@ -923,7 +903,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			}
 			boolean removed = false;
 			while ((p = p.getParent()) != null) { //don't check p in _invalidated
-				if (outs.contains(p)) //checked
+				if (outs.contains(p))
 					break;
 				if (ins.contains(p) || _invalidated.contains(p) || _attached.contains(p)) {
 					it.remove();
@@ -939,12 +919,11 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			ancs.clear();
 		}
 
-		//process _attached
 		for (Iterator<Component> it = _attached.iterator(); it.hasNext();) {
 			Component p = it.next();
 			boolean removed = false;
 			while ((p = p.getParent()) != null) { //don't check p in _attached
-				if (outs.contains(p)) //checked
+				if (outs.contains(p))
 					break;
 				if (ins.contains(p) || _invalidated.contains(p) || _attached.contains(p)) {
 					it.remove();
@@ -960,12 +939,11 @@ import org.zkoss.zk.ui.sys.Visualizer;
 			ancs.clear();
 		}
 
-		//process _smartUpdated
 		for (Iterator<Component> it = _smartUpdated.keySet().iterator(); it.hasNext();) {
 			Component p = it.next();
 			boolean removed = false, first = true;
 			for (; p != null; p = p.getParent()) { //check p in _smartUpdated
-				if (outs.contains(p)) //checked
+				if (outs.contains(p))
 					break;
 				if (ins.contains(p) || _invalidated.contains(p) || _attached.contains(p)) {
 					it.remove();
@@ -985,15 +963,12 @@ import org.zkoss.zk.ui.sys.Visualizer;
 		}
 	}
 
-	/** Redraw the specified component into a string.
-	 */
 	private static String redraw(Component comp) throws IOException {
 		final StringWriter out = new StringWriter(1024 * 8);
 		((ComponentCtrl) comp).redraw(out);
 		return out.toString();
 	}
 
-	/** Redraws the whole page. */
 	private static String redraw(Page page) throws IOException {
 		final StringWriter out = new StringWriter(1024 * 8);
 		((PageCtrl) page).redraw(out);
@@ -1059,7 +1034,6 @@ import org.zkoss.zk.ui.sys.Visualizer;
 					: _priority > tv._priority ? -1 : 1; //higher priority, earlier (smaller)
 		}
 
-		/** Returns the response representing this object. */
 		private AuResponse getResponse() {
 			return _response;
 		}
@@ -1119,9 +1093,7 @@ import org.zkoss.zk.ui.sys.Visualizer;
 	}
 
 	private static class ResponseInfo {
-		/** A list of keyless responses. */
 		private final List<TimedValue> keyless = new LinkedList<TimedValue>();
-		/** A map of key and responses. */
 		private final Map<String, TimedValue> values = new HashMap<String, TimedValue>(4);
 	}
 }

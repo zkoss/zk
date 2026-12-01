@@ -85,7 +85,6 @@ import org.zkoss.zk.ui.util.Configuration;
 public class WebManager {
 	private static final Logger log = LoggerFactory.getLogger(WebManager.class);
 
-	/** A context attribute for storing an instance of this class. */
 	/*package*/ static final String ATTR_WEB_MANAGER = "javax.zkoss.zk.ui.WebManager";
 	/** A request attribute to store the current desktop.
 	 * Because we store this portlet request, we have to name it
@@ -93,7 +92,6 @@ public class WebManager {
 	 */
 	/*package*/ static final String ATTR_DESKTOP = "javax.zkoss.zk.ui.desktop";
 
-	/** Map(ServletContext, List(WebManagerActivationListener)). */
 	private static final Map<ServletContext, List<WebManagerActivationListener>> _actListeners = new HashMap<ServletContext, List<WebManagerActivationListener>>();
 
 	private final ServletContext _ctx;
@@ -139,20 +137,17 @@ public class WebManager {
 		_ctx.setAttribute(ATTR_WEB_MANAGER, this);
 
 		Servlets.setClientIdentifier(new ClientIdentifier());
-		//plugin device-dependent browser identifier
 
 		//load config as soon as possible since it might set some system props
 		final Configuration config = new Configuration();
 		final ConfigParser parser = new ConfigParser();
 
-		//load metainfo/zk/config.xml
 		try {
 			parser.parseConfigXml(config);
 		} catch (Throwable ex) {
 			log.error("Unable to load metainfo/zk/config.xml", ex);
 		}
 
-		//load metainfo/zk/zk.xml
 		String xml = "metainfo/zk/zk.xml";
 		try {
 			final XMLResourcesLocator loc = Utils.getXMLResourcesLocator();
@@ -173,7 +168,6 @@ public class WebManager {
 			log.error("Unable to load " + xml, ex);
 		}
 
-		//load /WEB-INF/zk.xml
 		xml = "/WEB-INF/zk.xml";
 		try {
 			final URL cfgUrl = _ctx.getResource(xml);
@@ -184,7 +178,6 @@ public class WebManager {
 			log.error("Unable to load " + xml, ex);
 		}
 
-		//load additional configuration file
 		xml = Library.getProperty("org.zkoss.zk.config.path");
 		if (xml != null && xml.length() > 0) {
 			log.info("Parsing " + xml);
@@ -225,7 +218,6 @@ public class WebManager {
 				Labels.register(new ServletLabelLocator(_ctx, labellocs[j]));
 		Labels.setVariableResolver(new ServletRequestResolver());
 
-		//create a WebApp instance
 		Class cls = config.getWebAppFactoryClass();
 		if (cls != null) {
 			try {
@@ -253,7 +245,7 @@ public class WebManager {
 		_cwr.setDebugJS(isDebugJS);
 		Extendlet wpdExtendlet = new WpdExtendlet();
 		checkAndAddExtendlet("wpd", wpdExtendlet); //add after _cwr.setDebugJS (since it calls back)
-		if (isDebugJS) //only handle sourcemap in debugJS mode
+		if (isDebugJS)
 			checkAndAddExtendlet("map", wpdExtendlet);
 		checkAndAddExtendlet("wcs", new WcsExtendlet());
 
@@ -272,7 +264,6 @@ public class WebManager {
 			}
 		}
 
-		// handle source map in the beginning
 		WebApp webApp = getWebApp();
 		boolean sourceMapEnabled = webApp.getConfiguration().isSourceMapEnabled();
 		_cwr.setSourceMapEnabled(sourceMapEnabled);
@@ -300,7 +291,7 @@ public class WebManager {
 			webApp.setAttribute(WpdExtendlet.SOURCE_MAP_JAVASCRIPT_PATH, modifiedJsSet); // for basic script in PageRenderer
 		}
 
-		final List<WebManagerActivationListener> listeners = _actListeners.remove(_ctx); //called and drop
+		final List<WebManagerActivationListener> listeners = _actListeners.remove(_ctx);
 		if (listeners != null) {
 			for (Iterator<WebManagerActivationListener> it = CollectionsX.comodifiableIterator(listeners); it
 					.hasNext();) {
@@ -318,7 +309,6 @@ public class WebManager {
 			_cwr.addExtendlet(ext, extlet);
 	}
 
-	/** Returns the prefix of URL to represent this build. */
 	private String getCWRURLPrefix() {
 		final String verInfoEnabled = Library.getProperty("org.zkoss.zk.ui.versionInfo.enabled", "true");
 		String build = _wapp.getBuild();
@@ -546,7 +536,6 @@ public class WebManager {
 		return desktop;
 	}
 
-	/** Creates an desktop. */
 	private Desktop newDesktop(Session sess, ServletRequest request, ServletResponse response, String path) {
 		final Locator loc = PageDefinitions.getLocator(_wapp, path);
 		//we have to retrieve locator before setting execution,

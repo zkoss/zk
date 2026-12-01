@@ -120,7 +120,7 @@ public class ShadowElementsCtrl {
 			if (parent instanceof ComponentCtrl) {
 				ComponentCtrl pCtrl = (ComponentCtrl) parent;
 				if (pCtrl.getShadowRoots().isEmpty())
-					return shadows; // no shadow available here, we can skip the filter.
+					return shadows;
 			}
 
 			// the following code will filter the shadow element if any.

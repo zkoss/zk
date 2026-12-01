@@ -28,7 +28,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @since 6.0.0
  */
 /*package*/ abstract class BranchInfo extends LeafInfo implements Condition {
-	/** A list of a children ({@link NodeInfo}). */
 	private List<NodeInfo> _children = new LinkedList<NodeInfo>();
 	private ConditionImpl _cond;
 
@@ -112,7 +111,6 @@ import org.zkoss.zk.xel.EvaluatorRef;
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
-		//fix parent
 		for (Iterator it = _children.iterator(); it.hasNext();)
 			((LeafInfo) it.next()).setParentDirectly(this);
 	}

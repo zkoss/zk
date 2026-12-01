@@ -321,7 +321,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		if (nsw != null)
 			return nsw.unwrap(scope);
 
-		//bind bshns and scope
 		final NS bshns = newNS(scope);
 		scope.setAttribute(VAR_NSW, NSWrap.getInstance(bshns));
 		return bshns;
@@ -335,7 +334,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		//Bug 1899353: we have to use _bshns instead of null (Reason: unknown)
 	}
 
-	/** Prepares the namespace for detached components. */
 	private static NameSpace prepareDetachedNS(Scope scope) {
 		scope = getIdSpace(scope);
 		if (scope == null)
@@ -345,7 +343,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		if (nsw != null)
 			return nsw.unwrap(scope);
 
-		//bind bshns and scope
 		Scope p = getParentIdSpace(scope);
 		NameSpace bshns = new NS(p != null ? prepareDetachedNS(p) : null, null, scope);
 		scope.setAttribute(VAR_NSW, NSWrap.getInstance(bshns));
@@ -390,7 +387,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 	}
 
 	//supporting classes//
-	/** The global namespace. */
 	private abstract static class AbstractNS extends NameSpace {
 		private boolean _inGet;
 		protected boolean _firstGet;
@@ -455,7 +451,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		}
 	}
 
-	/** The global NameSpace. */
 	private class GlobalNS extends AbstractNS {
 		private GlobalNS(BshClassManager classManager, String name) {
 			super(null, classManager, name);
@@ -501,7 +496,6 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		}
 	}
 
-	/** The per-IdSpace NameSpace. */
 	/*package*/ static class NS extends AbstractNS {
 		private Scope _scope;
 
@@ -699,7 +693,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			try {
 				final String nm = (String) s.readObject();
 				if (nm == null)
-					break; //no more
+					break;
 
 				ns.setVariable(nm, s.readObject(), false);
 			} catch (IOException ex) {
@@ -713,7 +707,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			try {
 				final BshMethod mtd = (BshMethod) s.readObject();
 				if (mtd == null)
-					break; //no more
+					break;
 
 				//fix declaringNameSpace
 				Field f = null;
@@ -739,7 +733,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			try {
 				final String nm = (String) s.readObject();
 				if (nm == null)
-					break; //no more
+					break;
 
 				ns.importClass(nm);
 			} catch (IOException ex) {
@@ -753,7 +747,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			try {
 				final String nm = (String) s.readObject();
 				if (nm == null)
-					break; //no more
+					break;
 
 				ns.importPackage(nm);
 			} catch (IOException ex) {

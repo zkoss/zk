@@ -29,11 +29,8 @@ import org.zkoss.zk.ui.metainfo.PageDefinition;
  */
 public class MacroDefinition extends ComponentDefinitionImpl {
 	private final String _macroURI;
-	/** Whether it is an inline macro. */
 	private final boolean _inline;
 
-	/** Constructor
-	 */
 	/*package*/ MacroDefinition(LanguageDefinition langdef, PageDefinition pgdef, String name,
 			Class<? extends Component> cls, String macroURI, boolean inline) {
 		super(langdef, pgdef, name, cls);

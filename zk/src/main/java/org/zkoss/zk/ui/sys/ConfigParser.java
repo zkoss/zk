@@ -77,8 +77,6 @@ import org.zkoss.zk.ui.util.URIInfo;
 public class ConfigParser {
 	private static final Logger log = LoggerFactory.getLogger(ConfigParser.class);
 
-	/** The number of segments in a version.
-	 */
 	private static final int MAX_VERSION_SEGMENT = 4;
 	private static int[] _zkver;
 	private static List<org.zkoss.zk.ui.util.ConfigParser> _parsers;
@@ -138,7 +136,7 @@ public class ConfigParser {
 			return false;
 		}
 
-		return true; //matched
+		return true;
 	}
 
 	/** Used to provide backward compatibility to 2.3.0's richlet definition. */
@@ -167,7 +165,7 @@ public class ConfigParser {
 		if (!syscfgLoaded)
 			log.info("Loading system default");
 		else if (config == null)
-			return; //nothing to do
+			return;
 
 		try {
 			final XMLResourcesLocator locator = org.zkoss.zk.ui.impl.Utils.getXMLResourcesLocator();
@@ -207,7 +205,7 @@ public class ConfigParser {
 				}
 			}
 		} catch (java.io.IOException ex) {
-			throw UiException.Aide.wrap(ex); //abort
+			throw UiException.Aide.wrap(ex);
 		}
 	}
 
@@ -388,8 +386,6 @@ public class ConfigParser {
 				//	addon-uri
 				parseLangConfig(locator, el);
 			} else if ("language-mapping".equals(elnm)) {
-				//language-mapping
-				//	language-name/extension
 				DefinitionLoaders.addExtension(IDOMs.getRequiredElementValue(el, "extension"),
 						IDOMs.getRequiredElementValue(el, "language-name"));
 				//Note: we don't add it to LanguageDefinition now
@@ -425,22 +421,17 @@ public class ConfigParser {
 				//	csp-report-uri
 				parseSystemConfig(config, el);
 			} else if ("xel-config".equals(elnm)) {
-				//xel-config
-				//	evaluator-class
 				Class<? extends ExpressionFactory> cls = parseClass(el, "evaluator-class", ExpressionFactory.class);
 				if (cls != null)
 					config.setExpressionFactoryClass(cls);
 			} else if ("zscript-config".equals(elnm)) {
-				//zscript-config
 				Interpreters.add(el);
 				//Note: zscript-config is applied to the whole system, not just langdef
 			} else if ("device-config".equals(elnm)) {
-				//device-config
 				Devices.add(el);
 				//Note: device-config is applied to the whole system, not just langdef
 				parseTimeoutURI(config, el);
 			} else if ("error-page".equals(elnm)) {
-				//error-page
 				final Class cls = parseClass(el, "exception-type", Throwable.class, true);
 				final String loc = IDOMs.getRequiredElementValue(el, "location");
 				String deviceType = el.getElementValue("device-type", true);
@@ -530,7 +521,6 @@ public class ConfigParser {
 		config.setPreference(nm, val);
 	}
 
-	/** Parses timeout-uri an other info. */
 	private static void parseTimeoutURI(Configuration config, Element conf) throws Exception {
 		String deviceType = conf.getElementValue("device-type", true);
 		String s = conf.getElementValue("timeout-uri", true);
@@ -546,9 +536,7 @@ public class ConfigParser {
 			config.setAutomaticTimeout(deviceType, !"false".equals(s));
 	}
 
-	/** Parses desktop-config. */
 	private static void parseDesktopConfig(Configuration config, Element conf) throws Exception {
-		//theme-uri
 		for (Iterator<Element> it = conf.getElements("theme-uri").iterator(); it.hasNext();) {
 			final Element el = (Element) it.next();
 			final String uri = el.getText(true);
@@ -556,7 +544,6 @@ public class ConfigParser {
 				config.addThemeURI(uri);
 		}
 
-		//disable-theme-uri
 		for (Iterator<Element> it = conf.getElements("disable-theme-uri").iterator(); it.hasNext();) {
 			final Element el = (Element) it.next();
 			final String uri = el.getText(true);
@@ -566,7 +553,6 @@ public class ConfigParser {
 
 		// ZK-1671
 		Class<?> cls = null;
-		//theme-provider-class
 		if (!config.isCustomThemeProvider()) {
 			cls = parseClass(conf, "theme-provider-class", ThemeProvider.class);
 			if (cls != null) {
@@ -613,25 +599,21 @@ public class ConfigParser {
 			config.addThemeURIHandler((ThemeURIHandler) cls.newInstance());
 		}
 
-		//desktop-timeout
 		Integer v = parseInteger(conf, "desktop-timeout", ANY_VALUE);
 		if (v != null)
 			config.setDesktopMaxInactiveInterval(v.intValue());
 
-		//file-check-period
 		v = parseInteger(conf, "file-check-period", POSITIVE_ONLY);
 		if (v != null)
 			Library.setProperty("org.zkoss.util.resource.checkPeriod", v.toString());
 		//library-wide property
 
-		//extendlet-check-period
 		v = parseInteger(conf, "extendlet-check-period", POSITIVE_ONLY);
 		if (v != null)
 			Library.setProperty("org.zkoss.util.resource.extendlet.checkPeriod", v.toString());
 		//library-wide property
 	}
 
-	/** Parses client-config. */
 	@SuppressWarnings("deprecation")
 	private static void parseSystemConfig(Configuration config, Element el) throws Exception {
 		String s = el.getElementValue("disable-event-thread", true);
@@ -772,7 +754,6 @@ public class ConfigParser {
 			config.setCspProvider((CspProvider) cls.newInstance());
 	}
 
-	/** Parses client-config. */
 	private static void parseClientConfig(Configuration config, Element conf) {
 		Integer v = parseInteger(conf, "processing-prompt-delay", POSITIVE_ONLY);
 		if (v != null)
@@ -818,12 +799,10 @@ public class ConfigParser {
 		if (s != null)
 			config.enableHistoryState(Boolean.parseBoolean(s));
 
-		//client (JS) packages
 		for (Iterator it = conf.getElements("package").iterator(); it.hasNext();) {
 			config.addClientPackage(IDOMs.getRequiredElementValue((Element) it.next(), "package-name"));
 		}
 
-		//client data-attr handlers
 		for (Iterator<Element> it = conf.getElements("data-handler").iterator(); it.hasNext();) {
 			final Element el = it.next();
 			String dataName = IDOMs.getRequiredElementValue(el, "name");
@@ -859,7 +838,6 @@ public class ConfigParser {
 			}
 			config.addDataHandler(new DataHandlerInfo(dataName, scripts, override, links));
 		}
-		//error-reload
 		for (Iterator it = conf.getElements("error-reload").iterator(); it.hasNext();) {
 			final Element el = (Element) it.next();
 
@@ -880,14 +858,12 @@ public class ConfigParser {
 		return org.zkoss.xml.Locators.format(message, el != null ? el.getLocator() : null);
 	}
 
-	/** Parse language-config */
 	private static void parseLangConfigs(Locator locator, Element root) {
 		for (Iterator it = root.getElements("language-config").iterator(); it.hasNext();) {
 			parseLangConfig(locator, (Element) it.next());
 		}
 	}
 
-	/** Parse language-config/addon-uri. */
 	private static void parseLangConfig(Locator locator, Element conf) {
 		for (Iterator it = conf.getElements("addon-uri").iterator(); it.hasNext();) {
 			final Element el = (Element) it.next();
@@ -961,7 +937,7 @@ public class ConfigParser {
 									+ (flag == POSITIVE_ONLY ? "positive" : "non-negative") + " number, not " + val,
 							el));
 				return new Integer(v);
-			} catch (NumberFormatException ex) { //eat
+			} catch (NumberFormatException ex) {
 				throw new UiException(message("The " + subnm + " element must be a number, not " + val, el));
 			}
 		}

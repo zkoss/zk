@@ -44,7 +44,6 @@ import org.zkoss.zk.ui.util.ExecutionMonitor;
 public class EventProcessor {
 	private static final Logger log = LoggerFactory.getLogger(EventProcessor.class);
 
-	/** The desktop that the component belongs to. */
 	private final Desktop _desktop;
 	/** Part of the command: component to handle the event. */
 	private final Component _comp;

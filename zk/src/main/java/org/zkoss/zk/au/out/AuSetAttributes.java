@@ -48,7 +48,7 @@ public class AuSetAttributes extends AuResponse {
 		final JSONArray subdata = new JSONArray();
 		for (AuSetAttribute setAttr : (AuSetAttribute[]) _data) {
 			Object[] setAttrData = setAttr.getRawData();
-			for (int j = 1, len = setAttrData.length; j < len; ++j) { // skip 0
+			for (int j = 1, len = setAttrData.length; j < len; ++j) {
 				Object d = setAttrData[j];
 				if (d instanceof DeferredValue)
 					d = ((DeferredValue) d).getValue();

@@ -119,7 +119,7 @@ public class DHtmlLayoutFilter implements Filter {
 				if (_compress && !Servlets.isIncluded(request) && data.length > 200) {
 					byte[] bs = Https.gzip(request, response, null, data);
 					if (bs != null)
-						data = bs; //yes, browser support compress
+						data = bs;
 				}
 
 				response.setContentLength(data.length);

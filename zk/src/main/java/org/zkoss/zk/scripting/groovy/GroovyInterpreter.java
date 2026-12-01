@@ -40,8 +40,6 @@ public class GroovyInterpreter extends GenericInterpreter {
 	public GroovyInterpreter() {
 	}
 
-	/** Returns the top-level scope.
-	 */
 	/*package*/ Binding getGlobalScope() {
 		return _global;
 	}

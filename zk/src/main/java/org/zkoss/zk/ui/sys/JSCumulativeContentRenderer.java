@@ -155,7 +155,6 @@ public class JSCumulativeContentRenderer implements ContentRenderer {
 			buf.append(']');
 			return buf.toString();
 		}
-		//handle array
 		if (value instanceof Object[]) {
 			buf.append('[');
 			final Object[] ary = (Object[]) value;
