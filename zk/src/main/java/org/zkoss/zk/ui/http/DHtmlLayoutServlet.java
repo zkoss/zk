@@ -183,7 +183,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 		Desktop desktop = dtrc != null ? DesktopRecycles.beforeService(dtrc, ctx, sess, request, response, path) : null;
 
 		try {
-			if (desktop != null) { //recycle
+			if (desktop != null) {
 				final Page page = Utils.getMainPage(desktop);
 				if (page != null) {
 					final Execution exec = new ExecutionImpl(ctx, request, response, desktop, page);
@@ -207,7 +207,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 				if (uf.isRichlet(ri, bRichlet)) {
 					final Richlet richlet = uf.getRichlet(ri, path);
 					if (richlet == null)
-						return false; //not found
+						return false;
 
 					final Page page = WebManager.newPage(uf, ri, richlet, response, path);
 					final Execution exec = new ExecutionImpl(ctx, request, response, desktop, page);
@@ -216,7 +216,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 				} else {
 					final PageDefinition pagedef = uf.getPageDefinition(ri, path);
 					if (pagedef == null)
-						return false; //not found
+						return false;
 
 					final Page page = WebManager.newPage(uf, ri, pagedef, response, path);
 					final Execution exec = new ExecutionImpl(ctx, request, response, desktop, page);
@@ -237,7 +237,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 					if (data.length > 200) {
 						byte[] bs = Https.gzip(request, response, null, data);
 						if (bs != null)
-							data = bs; //yes, browser support compress
+							data = bs;
 					}
 
 					response.setContentLength(data.length);
@@ -251,7 +251,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 			if (dtrc != null)
 				DesktopRecycles.afterService(dtrc, desktop);
 		}
-		return true; //success
+		return true;
 	}
 
 	/** Handles exception being thrown when rendering a page.
@@ -282,7 +282,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 						request.setAttribute("javax.servlet.error.exception_type", err.getClass());
 						request.setAttribute("javax.servlet.error.status_code", new Integer(500));
 						if (process(sess, request, response, errpg, false))
-							return; //done
+							return;
 
 						log.warn("The error page not found: " + errpg);
 					} catch (IOException ex) { //eat it (connection off)

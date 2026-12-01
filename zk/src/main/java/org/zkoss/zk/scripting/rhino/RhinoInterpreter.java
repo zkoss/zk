@@ -39,8 +39,6 @@ public class RhinoInterpreter extends GenericInterpreter {
 	public RhinoInterpreter() {
 	}
 
-	/** Returns the top-level scope.
-	 */
 	/*package*/ Scriptable getGlobalScope() {
 		return _global;
 	}

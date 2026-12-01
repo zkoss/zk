@@ -74,7 +74,7 @@ public class UiEngineExtension implements Extension {
 				if (stubonly == null)
 					stubonly = shallStubonly(c);
 				if (stubnative != null && stubonly != null)
-					break; //done
+					break;
 				c = c.getParent();
 			}
 
@@ -112,7 +112,6 @@ public class UiEngineExtension implements Extension {
 		return names;
 	}
 
-	/** Returns whether the given component or any of its ancestors disables names. */
 	private static final boolean isNamesDisabled(Component comp) {
 		for (Component c = comp; c != null; c = c.getParent())
 			if (disablesNames(c))
@@ -156,7 +155,7 @@ public class UiEngineExtension implements Extension {
 	 */
 	private static final boolean stub(Component comp, boolean stubnative, boolean stubonly, Set<String> names) {
 		if (comp instanceof StubsComponent)
-			return true; //nothing to do if stubs (i.e., merged stub components)
+			return true;
 		//returns true so the parent will keep merging (aggressive algorithm)
 
 		Boolean val = shallStubNative(comp);
@@ -194,7 +193,6 @@ public class UiEngineExtension implements Extension {
 			return false;
 
 		if (allstub && anychild) {
-			//merge as a single StubComponents
 			new StubsComponent().replace(comp, false, true/*preserve listener*/, false/*ignore children*/);
 			return true;
 		} else {

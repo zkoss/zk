@@ -170,7 +170,6 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 		}
 	}
 
-	/** Info of a listener */
 	private static class ListenerInfo<T extends Event> implements java.io.Serializable {
 		/*package*/ final EventListener<T> listener;
 		/*package*/ final EventListener<T> callback;
@@ -232,7 +231,6 @@ public class DesktopEventQueue<T extends Event> implements EventQueue<T>, java.i
 				}
 			} catch (DesktopUnavailableException ex) {
 				log.warn("", ex);
-				//ignore
 			} catch (Throwable ex) {
 				log.error("", ex);
 				throw UiException.Aide.wrap(ex);

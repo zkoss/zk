@@ -93,7 +93,7 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
 		for (;;) {
 			final String evtnm = (String) s.readObject();
 			if (evtnm == null)
-				break; //no more
+				break;
 
 			if (listeners == null)
 				listeners = new HashMap<String, List<EventListenerInfo>>(4);

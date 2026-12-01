@@ -138,7 +138,6 @@ import org.zkoss.zk.ui.WebApp;
 		return null;
 	}
 
-	/** Invokes a static method.*/
 	/*package*/ String invoke(RequestContext reqctx, MethodInfo mi) {
 		final Class[] argTypes = mi.method.getParameterTypes();
 		final Object[] args = mi.arguments.clone(); // ZK-4312: leaking request/response into wpd cache
@@ -154,7 +153,7 @@ import org.zkoss.zk.ui.WebApp;
 		try {
 			Object o = mi.method.invoke(null, args);
 			return o instanceof String ? (String) o : "";
-		} catch (Throwable ex) { //log and eat ex
+		} catch (Throwable ex) {
 			log.error("Unable to invoke " + mi.method, ex);
 			return "";
 		}
@@ -192,7 +191,6 @@ import org.zkoss.zk.ui.WebApp;
 		return _webctx.getResource(path);
 	}
 
-	//utility class
 	/*package*/ static class MethodInfo {
 		final Method method;
 		final Object[] arguments;
@@ -203,8 +201,6 @@ import org.zkoss.zk.ui.WebApp;
 		}
 	}
 
-	/** A resource context.
-	 */
 	/*package*/ static class RequestContext { //don't use private since WpdContent needs it
 		private AbstractExtendlet _extlet;
 		/*package*/ final HttpServletRequest request;

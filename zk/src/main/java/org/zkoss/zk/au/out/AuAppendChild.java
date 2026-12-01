@@ -54,7 +54,6 @@ public class AuAppendChild extends AuResponse {
 		super("addChd", page, toArray(page.getUuid(), contents));
 	}
 
-	/** Converts the contents (a collection of strings) to an array of JavaScriptValue. */
 	/*package*/ static Object[] toArray(String uuid, Collection<String> contents) {
 		final List<Object> list = new LinkedList<Object>();
 		list.add(uuid);
@@ -62,7 +61,6 @@ public class AuAppendChild extends AuResponse {
 		return list.toArray(new Object[list.size()]);
 	}
 
-	/** Converts the contents (a collection of strings) to an array of JavaScriptValue. */
 	private static void stringToJS(Collection<String> contents, Collection<Object> result) {
 		for (String content : contents)
 			result.add(new JavaScriptValue(content));

@@ -106,9 +106,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 	private static final String ATTR_PAGE = "zk_page";
 	/** The parameter or attribute to specify the path of the richlet. */
 	private static final String ATTR_RICHLET = "zk_richlet";
-	/** The default page. */
 	private String _defpage;
-	/** Check if support JSR 286 */
 	private boolean isJSR286 = true;
 
 	public void init() throws PortletException {
@@ -121,7 +119,6 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 	}
 
 	protected void doView(RenderRequest request, RenderResponse response) throws PortletException, IOException {
-		//try parameter first and then attribute
 		boolean bRichlet = false;
 		String path = request.getParameter(ATTR_PAGE);
 		if (path == null) {
@@ -215,7 +212,6 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 		}
 	}
 
-	/** Returns the session. */
 	private Session getSession(Object request, boolean create) throws PortletException {
 		final WebApp wapp = getWebManager().getWebApp();
 
@@ -251,7 +247,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 				: null;
 
 		try {
-			if (desktop != null) { //recycle
+			if (desktop != null) {
 				final Page page = Utils.getMainPage(desktop);
 				if (page != null) {
 					final Execution exec = new ExecutionImpl(svlctx, httpreq, httpres, desktop, page);
@@ -277,7 +273,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 				if (uf.isRichlet(ri, bRichlet)) {
 					final Richlet richlet = uf.getRichlet(ri, path);
 					if (richlet == null)
-						return false; //not found
+						return false;
 
 					page = WebManager.newPage(uf, ri, richlet, httpres, path);
 					final Execution exec = new ExecutionImpl(svlctx, httpreq, httpres, desktop, page);
@@ -292,7 +288,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 				} else if (path != null) {
 					final PageDefinition pagedef = uf.getPageDefinition(ri, path);
 					if (pagedef == null)
-						return false; //not found
+						return false;
 
 					page = WebManager.newPage(uf, ri, pagedef, httpres, path);
 					final Execution exec = new ExecutionImpl(svlctx, httpreq, httpres, desktop, page);
@@ -305,7 +301,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 					}
 					wappc.getUiEngine().execNewPage(exec, pagedef, page, out != null ? out : response.getWriter());
 				} else
-					return true; //nothing to do
+					return true;
 
 				if (out != null)
 					patch.patchRender(ri, page, out, response.getWriter());
@@ -314,7 +310,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 			if (dtrc != null)
 				DesktopRecycles.afterService(dtrc, desktop);
 		}
-		return true; //success
+		return true;
 	}
 
 	/** Returns the namespace for resource request parameters
@@ -370,8 +366,6 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 			response.setContentType("text/html;charset=UTF-8");
 	}
 
-	/** Returns the layout servlet.
-	 */
 	private final WebManager getWebManager() throws PortletException {
 		final WebManager webman = (WebManager) getPortletContext().getAttribute(WebManager.ATTR_WEB_MANAGER);
 		if (webman == null)
@@ -404,7 +398,7 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 					request.setAttribute("javax.servlet.error.exception_type", err.getClass());
 					request.setAttribute("javax.servlet.error.status_code", new Integer(500));
 					if (process(sess, request, response, errpg, false))
-						return; //done
+						return;
 					log.warn("The error page not found: " + errpg);
 				} catch (IOException ex) { //eat it (connection off)
 				} catch (Throwable ex) {

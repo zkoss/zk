@@ -162,7 +162,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 
 		if (isInline()) {
 			if (_inlines != null)
-				return; //don't do twice
+				return;
 
 			_inlines = exec.createComponents(_uri != null ? _uri : getDefinition().getMacroURI(), _props);
 			//Note: it doesn't belong to any page/component
@@ -193,7 +193,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 			HtmlMacroComponent hmcomp = HtmlMacroComponent.this;
 			// second event listener wiring, for components created since doAfterCompose()
 			Selectors.wireEventListeners(hmcomp, hmcomp);
-			removeEventListener(Events.ON_CREATE, this); // called only once
+			removeEventListener(Events.ON_CREATE, this);
 		}
 	}
 
@@ -255,7 +255,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 	public void setParent(Component parent) {
 		if (isInline()) {
 			if (_inlines == null)
-				compose(); //autocreate
+				compose();
 
 			for (int j = 0; j < _inlines.length; ++j)
 				_inlines[j].setParent(parent);
@@ -269,7 +269,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 			throw new InternalError("inline only");
 
 		if (_inlines == null)
-			compose(); //autocreate
+			compose();
 
 		boolean inserted = false;
 		for (int j = 0; j < _inlines.length; ++j) {
@@ -292,7 +292,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 	public void setPage(Page page) {
 		if (isInline()) {
 			if (_inlines == null)
-				compose(); //autocreate
+				compose();
 
 			for (int j = 0; j < _inlines.length; ++j)
 				_inlines[j].setPage(page);
@@ -328,7 +328,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		clone._props.putAll(_props);
 		clone._props.put("includer", clone);
 
-		if (_inlines != null) { //deep clone
+		if (_inlines != null) {
 			clone._inlines = new Component[_inlines.length];
 			for (int j = 0; j < _inlines.length; ++j)
 				clone._inlines[j] = (Component) _inlines[j].clone();

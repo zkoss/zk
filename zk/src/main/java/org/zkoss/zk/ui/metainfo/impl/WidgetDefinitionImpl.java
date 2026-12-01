@@ -30,11 +30,9 @@ import org.zkoss.zk.ui.metainfo.WidgetDefinition;
  * @since 5.0.0
  */
 public class WidgetDefinitionImpl implements WidgetDefinition {
-	/** The widget class. */
 	private final String _class;
 	/** A map of molds (String mold, String moldURI). */
 	private Map<String, String> _molds;
-	/** Whether to preserve the blank text. */
 	private final boolean _blankpresv;
 
 	public WidgetDefinitionImpl(String klass, boolean blankPreserved) {

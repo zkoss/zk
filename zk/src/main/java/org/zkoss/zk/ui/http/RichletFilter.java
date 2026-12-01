@@ -124,7 +124,7 @@ public class RichletFilter implements Filter {
 						sess.getWebApp().getConfiguration().getResponseCharset());
 				try {
 					if (process(sess, reg, resp, path, true))
-						return; // done
+						return;
 				} finally {
 					I18Ns.cleanup(request, old);
 				}
@@ -159,7 +159,7 @@ public class RichletFilter implements Filter {
 		Desktop desktop = dtrc != null ? DesktopRecycles.beforeService(dtrc, ctx, sess, request, response, path) : null;
 
 		try {
-			if (desktop != null) { // recycle
+			if (desktop != null) {
 				final Page page = Utils.getMainPage(desktop);
 				if (page != null) {
 					final Execution exec = new ExecutionImpl(ctx, request, response, desktop, page);
@@ -182,7 +182,7 @@ public class RichletFilter implements Filter {
 				if (uf.isRichlet(ri, bRichlet)) {
 					final Richlet richlet = uf.getRichlet(ri, path);
 					if (richlet == null)
-						return false; // not found
+						return false;
 
 					final Page page = WebManager.newPage(uf, ri, richlet, response, path);
 					final Execution exec = new ExecutionImpl(ctx, request, response, desktop, page);
@@ -191,7 +191,7 @@ public class RichletFilter implements Filter {
 					// no need to set device type here, since UiEngine will do
 					// it later
 				} else {
-					return false; // not found
+					return false;
 				}
 			}
 
@@ -206,7 +206,7 @@ public class RichletFilter implements Filter {
 					if (data.length > 200) {
 						byte[] bs = Https.gzip(request, response, null, data);
 						if (bs != null)
-							data = bs; // yes, browser support compress
+							data = bs;
 					}
 
 					response.setContentLength(data.length);
@@ -220,7 +220,7 @@ public class RichletFilter implements Filter {
 			if (dtrc != null)
 				DesktopRecycles.afterService(dtrc, desktop);
 		}
-		return true; // success
+		return true;
 	}
 
 	public void destroy() {

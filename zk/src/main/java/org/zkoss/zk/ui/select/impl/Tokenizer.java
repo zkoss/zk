@@ -92,7 +92,6 @@ public class Tokenizer {
 					flush(_prevChar, _prevClass, false);
 				}
 
-				// flush previous identifier/whitespace
 				if (inputClass != _prevClass && _prevClass != null && _prevClass.isMultiple())
 					flush(_prevChar, _prevClass, false);
 
@@ -105,7 +104,6 @@ public class Tokenizer {
 				if (!inputClass.isMultiple() && !isPrefix && input != ':')
 					flush(input, inputClass, true);
 
-				// update status
 				if (input == '(')
 					_inParam = true;
 				else if (input == ')')
@@ -121,7 +119,6 @@ public class Tokenizer {
 				if (!endOfInput)
 					return;
 
-				// flush last token if any
 				if (_anchor < _step)
 					flush(_prevChar, _prevClass, false);
 			}

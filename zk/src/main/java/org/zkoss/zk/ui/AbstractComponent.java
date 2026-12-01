@@ -119,14 +119,11 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private static final Logger log = LoggerFactory.getLogger(AbstractComponent.class);
 	private static final long serialVersionUID = 20100719L;
 
-	/** Map(Class, Map(String name, Integer flags)). */
 	private static final Map<Class<? extends Component>, Map<String, Integer>> _clientEvents = new ConcurrentHashMap<Class<? extends Component>, Map<String, Integer>>(
 			128);
 	private static final String DEFAULT = Impls.DEFAULT;
 	private static final String ANONYMOUS_ID = "z__i";
-	/** Used to generate an anonymous ID. */
 	private static int _anonymousId;
-	/** Library property key. */
 	private static final String AUTO_REMOVE_NULL = "org.zkoss.zk.ui.component.autoRemoveNullAttribute.enabled";
 
 	/*package*/ transient Page _page;
@@ -135,9 +132,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private transient ComponentDefinition _def;
 
 	/*package*/ transient AbstractComponent _parent; //called by HtmlShadowElement
-	/** The next sibling. */
 	/*package*/ transient AbstractComponent _next;
-	/** The previous sibling. */
 	/*package*/ transient AbstractComponent _prev;
 	/** ChildInfo: use a class (rather than multiple member) to save footprint */
 	/*package*/ transient ChildInfo _chdinf;
@@ -145,7 +140,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private AuxInfo _auxinf;
 
 	private Map<String, ShadowElement> _shadowIdMap; //to speed up id only shadow selector
-	/** Whether this component is initialized. */
 	private boolean _initialized;
 
 	/** Constructs a component with auto-generated ID.
@@ -227,7 +221,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private static void addToIdSpaces(final Component comp) {
 		final String compId = comp.getId();
 		if (comp instanceof NonFellow || isAutoId(compId))
-			return; //nothing to do
+			return;
 
 		if (comp instanceof IdSpace)
 			((AbstractComponent) comp).bindToIdSpace(comp);
@@ -260,11 +254,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				comp.getPage();
 	}
 
-	/** Removes from the ID spaces, if any, when ID is changed. */
 	private static void removeFromIdSpaces(final Component comp) {
 		final String compId = comp.getId();
 		if (comp instanceof NonFellow || isAutoId(compId))
-			return; //nothing to do
+			return;
 
 		if (comp instanceof IdSpace)
 			((AbstractComponent) comp).unbindFromIdSpace(compId);
@@ -272,10 +265,9 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		removeFellow(comp, getSpaceOwnerOfParent(comp));
 	}
 
-	/** Checks the uniqueness in ID space when changing ID. */
 	private static void checkIdSpaces(final AbstractComponent comp, String newId) {
 		if (comp instanceof NonFellow)
-			return; //no need to check
+			return;
 
 		if (comp instanceof IdSpace && comp._auxinf.spaceInfo.fellows.containsKey(newId))
 			throw new UiException("Not unique in the ID space of " + comp);
@@ -307,7 +299,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 		if (!(comp instanceof IdSpace))
 			for (AbstractComponent ac = (AbstractComponent) comp.getFirstChild(); ac != null; ac = ac._next)
-				addToIdSpacesDown(ac, owner); //recursive
+				addToIdSpacesDown(ac, owner);
 
 		((AbstractComponent) comp).notifyIdSpaceChanged(owner);
 	}
@@ -330,14 +322,13 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 		if (!(comp instanceof IdSpace))
 			for (AbstractComponent ac = (AbstractComponent) comp.getFirstChild(); ac != null; ac = ac._next)
-				removeFromIdSpacesDown(ac, owner); //recursive
+				removeFromIdSpacesDown(ac, owner);
 
 		((AbstractComponent) comp).notifyIdSpaceChanged(null);
 	}
 
-	/** Checks the uniqueness in ID space when changing parent. */
 	private static void checkIdSpacesDown(Component comp, Component newparent) {
-		final IdSpace is = spaceOwnerNoVirtual(newparent); //exclude virtual IdSpace
+		final IdSpace is = spaceOwnerNoVirtual(newparent);
 		//for checking, it is better NOT to ignore virtual IdSpace
 		//but, for better performance, we don't.
 		if (is != null)
@@ -353,7 +344,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			throw new UiException("Not unique in the ID space of " + owner + ": " + compId);
 		if (!(comp instanceof IdSpace))
 			for (AbstractComponent ac = (AbstractComponent) comp.getFirstChild(); ac != null; ac = ac._next)
-				checkIdSpacesDown(ac, owner); //recursive
+				checkIdSpacesDown(ac, owner);
 	}
 
 	/** Bind comp to this ID space (owned by this component).
@@ -407,7 +398,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			refRoot = null;
 		if (refRoot != null /*&& refRoot.getPage() == page (checked)*/
 				&& (refRoot == this || refRoot == _next))
-			return; //nothing to do
+			return;
 
 		if (_parent != null)
 			throw new UiException("Only the parent of a root component can be changed: " + this);
@@ -417,7 +408,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (!samepg) {
 			if (page != null) {
 				if (_page == null)
-					clearVirtualIdSpace(); //clear if being attached
+					clearVirtualIdSpace();
 				else if (_page.getDesktop() != page.getDesktop())
 					throw new UiException("The new page must be in the same desktop: " + page);
 				//Not allow developers to access two desktops simultaneously
@@ -425,7 +416,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 				//No need to check UUID since checkIdSpacesDown covers it
 				//-- a page is an ID space
-			} else { //detach from a page
+			} else {
 				checkDetach(_page);
 			}
 
@@ -491,7 +482,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 */
 	private void setPage0(Page page) {
 		if (page == _page)
-			return; //nothing changed
+			return;
 
 		//assert _parent == null || _parent.getPage() == page;
 		//detach
@@ -524,9 +515,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			onPageDetached(oldpage);
 		}
 
-		//process all children recursively
 		for (AbstractComponent p = (AbstractComponent) getFirstChild(); p != null; p = p._next)
-			p.setPage0(page); //recursive
+			p.setPage0(page);
 	}
 
 	private String nextUuid(Desktop desktop) {
@@ -761,7 +751,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return _chdinf != null ? _chdinf.last : null;
 	}
 
-	/** Returns the number of children. */
 	@SuppressWarnings("checkstyle:MethodName")
 	/*package*/ final int nChild() { //called by HtmlNativeComponent
 		return _chdinf != null ? _chdinf.nChild : 0;
@@ -1100,8 +1089,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 							Component parent = null;
 							if (iterator.hasNext() && (parent = iterator.next().getParent()) != baseChild
 									&& parent != baseChild.getParent()) {
-								// check whether it's the same parent
-								destroyIndexCacheMap(this); // reset
+								destroyIndexCacheMap(this);
 							}
 						}
 						initIndexCacheMap(this);
@@ -1214,7 +1202,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	public void setParent(Component parent) {
 		if (_parent == parent)
-			return; //nothing changed
+			return;
 
 		checkParentChild(parent, this); //create _chdinf
 		beforeParentChanged(parent);
@@ -1227,7 +1215,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (idSpaceChanged)
 			removeFromIdSpacesDown(this);
 
-		//call removeChild and clear _parent
 		final AbstractComponent op = _parent;
 		if (op != null) {
 			if (!op._chdinf.inRemoving(this)) {
@@ -1244,7 +1231,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				((AbstractPage) _page).removeRoot(this); //Not depends on uuid
 		}
 
-		//call insertBefore and set _parent
 		if (parent != null) {
 			final AbstractComponent np = (AbstractComponent) parent;
 			if (!np._chdinf.inAdding(this)) {
@@ -1258,7 +1244,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			_parent = np; //np.insertBefore assumes _parent not changed yet
 		} //if parent == null, assume no page at all (so no addRoot)
 
-		//correct _page
 		final Page newpg = _parent != null ? _parent.getPage() : null, oldpg = _page;
 		addMoved(op, _page, newpg); //Not depends on UUID
 		try {
@@ -1274,7 +1259,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			addToIdSpacesDown(this); //called after setPage
 
 		onParentChanged(parent);
-		//call back UiLifeCycle
 		afterComponentPageChanged(newpg, oldpg);
 		if (newpg != null || oldpg != null) {
 			final Desktop desktop = (oldpg != null ? oldpg : newpg).getDesktop();
@@ -1362,16 +1346,15 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		triggerBeforeHostChildAdded(newChild, refChild);
 
 		final AbstractComponent nc = (AbstractComponent) newChild;
-		final boolean moved = nc._parent == this; //moved in the same parent
+		final boolean moved = nc._parent == this;
 		if (moved) {
 			if (nc._next == refChild)
-				return false; //nothing changed
+				return false;
 			nc.addMoved(this, _page, _page);
 
-			//detach from original place
 			setNext(nc._prev, nc._next);
 			setPrev(nc._next, nc._prev);
-		} else { //new added
+		} else {
 			//Note: call setParent to detach nc from old parent, if any,
 			//before maintaining nc's _next, _prev...
 			if (!_chdinf.inAdding(nc)) {
@@ -1412,7 +1395,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 
 		++_chdinf.modCntChd;
-		if (!moved) { //new added
+		if (!moved) {
 			++_chdinf.nChild;
 			onChildAdded(nc);
 			triggerAfterHostChildAdded(nc);
@@ -1484,10 +1467,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		comp._def = _def;
 		comp._uuid = _uuid;
 
-		//remove this from the fellow map
 		removeFromIdSpaces(this); //call before changing _parent...
 
-		//fix parent/sibling link
 		AbstractComponent p = comp._parent = _parent, q = comp._prev = _prev;
 		if (q != null)
 			q._next = comp;
@@ -1502,7 +1483,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 		_parent = _next = _prev = null;
 
-		//fix the uuid-to-component map
 		final Page page;
 		if ((page = _page) != null) {
 			comp._page = page;
@@ -1515,7 +1495,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			_page = null;
 		}
 
-		//add comp to the fellow map
 		comp._id = _id;
 		if (bFellow)
 			addToIdSpaces(comp); ///called after fixing comp._parent...
@@ -1559,7 +1538,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	public boolean removeChild(Component child) {
 		final AbstractComponent oc = (AbstractComponent) child;
 		if (oc._parent != this)
-			return false; //nothing to do
+			return false;
 
 		beforeChildRemoved(child);
 		triggerBeforeHostChildRemoved(child);
@@ -1997,7 +1976,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 */
 	public void beforeParentChanged(Component parent) {
 		//ZK-1148, add a @destroy annotation method.
-		if (parent == null)//detach
+		if (parent == null)
 			WebApps.getCurrent().getConfiguration().invokeCallback("destroy", this);
 		disableBindingAnnotation();
 	}
@@ -2026,7 +2005,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 3.0.0
 	 */
 	public void onPageAttached(Page newpage, Page oldpage) {
-		if (oldpage == null) //new added
+		if (oldpage == null)
 			onListenerChange(newpage.getDesktop(), true);
 		processCallback(AFTER_PAGE_ATTACHED);
 	}
@@ -2189,7 +2168,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 					out.write(HtmlPageRenders.outSpecialJS(getDesktop()));
 					out.write("zkx(");
 				}
-			} else if (order > 0) //not first child
+			} else if (order > 0)
 				out.write(',');
 
 			final JsContentRenderer renderer = new JsContentRenderer();
@@ -2497,7 +2476,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 					final EventListenerInfo li = it.next();
 					if (li.listener.equals(listener)) {
 						if (li.priority == priority)
-							return false; //nothing to do
+							return false;
 						it.remove(); //re-added later
 						found = true;
 						break;
@@ -2558,7 +2537,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 							if (getClientEvents().containsKey(evtnm)) {
 								if (lis.isEmpty() && !Events.isListened(this, evtnm, false))
-									smartUpdate("$" + evtnm, (Object) null); //no listener at all
+									smartUpdate("$" + evtnm, (Object) null);
 								else if (oldasap != Events.isListened(this, evtnm, true))
 									smartUpdate("$" + evtnm, !oldasap);
 							}
@@ -2609,7 +2588,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (info != null) {
 			tis = info.targets;
 			for (TargetInfo ti : tis) {
-				if (Objects.equals(ti.target, target) && Objects.equals(ti.event, targetEvent)) { //found
+				if (Objects.equals(ti.target, target) && Objects.equals(ti.event, targetEvent)) {
 					if (Objects.equals(ti.data, eventData)) {
 						return false;
 					} else {
@@ -2648,10 +2627,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				final List<TargetInfo> tis = info.targets;
 				for (Iterator<TargetInfo> it = tis.iterator(); it.hasNext();) {
 					final TargetInfo ti = it.next();
-					if (Objects.equals(ti.event, targetEvent) && Objects.equals(ti.target, target)) { //found
-						it.remove(); //remove it
+					if (Objects.equals(ti.event, targetEvent) && Objects.equals(ti.target, target)) {
+						it.remove();
 
-						if (tis.isEmpty()) { //no more event
+						if (tis.isEmpty()) {
 							_auxinf.forwards.remove(orgEvent);
 							removeEventListener(orgEvent, info.listener);
 						}
@@ -2789,9 +2768,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		_auxinf.evthds.add(name, evthd);
 	}
 
-	/** Clones the shared event handlers, if shared.
-	 * @param autocreate whether to create an event handler map if not available.
-	 */
 	private void unshareEventHandlerMap(boolean autocreate) {
 		if (_auxinf != null && _auxinf.evthdsShared) {
 			_auxinf.evthds = (EventHandlerMap) _auxinf.evthds.clone();
@@ -2862,7 +2838,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		for (Map.Entry<?, ?> m0 : attrs.entrySet()) {
 			Object key = m0.getKey();
 			Object val = m0.getValue();
-			if ((key != null && !(key instanceof String)) || (val != null && !(val instanceof String[]))) { //need to convert
+			if ((key != null && !(key instanceof String)) || (val != null && !(val instanceof String[]))) {
 				final Map<String, String[]> as = new LinkedHashMap<String, String[]>(4);
 				for (Map.Entry<?, ?> me : attrs.entrySet()) {
 					key = me.getKey();
@@ -2883,9 +2859,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return cast(attrs);
 	}
 
-	/** Clones the shared annotations, if shared.
-	 * @param autocreate whether to create an annotation map if not available.
-	 */
 	private void unshareAnnotationMap(boolean autocreate) {
 		if (_auxinf != null && _auxinf.annotsShared) {
 			_auxinf.annots = (AnnotationMap) _auxinf.annots.clone();
@@ -2912,7 +2885,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				}
 
 		for (AbstractComponent p = (AbstractComponent) getFirstChild(); p != null; p = p._next)
-			p.sessionWillPassivate(page); //recursive
+			p.sessionWillPassivate(page);
 	}
 
 	public void sessionDidActivate(Page page) {
@@ -2938,7 +2911,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				}
 
 		for (AbstractComponent p = (AbstractComponent) getFirstChild(); p != null; p = p._next)
-			p.sessionDidActivate(page); //recursive
+			p.sessionDidActivate(page);
 	}
 
 	/** Utility to invoke {@link ComponentActivationListener#willPassivate}
@@ -3096,9 +3069,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			service(event, scope, null, null, mtd, false);
 	}
 
-	/**
-	 * @param skipPageListener whether to skip page's event listener.
-	 */
 	/*package*/ void service(Event event, Scope scope, final List<EventListenerInfo> listeners,
 			final EventHandler evthd, final Method mtd, boolean skipPageListener) throws Exception {
 		final Execution exec = Executions.getCurrent();
@@ -3123,12 +3093,12 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 					.hasNext();) {
 				final EventListenerInfo li = it.next();
 				if (li.priority < 1000)
-					break; //no more
+					break;
 
 				execinf.update(null, li.listener, null);
 				onEvent(li.listener, event);
 				if (!event.isPropagatable())
-					return; //done
+					return;
 			}
 
 		//ZScript called only if comp attached to an active page
@@ -3138,7 +3108,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				execinf.update(null, null, zscript);
 				page.interpret(zscript.getLanguage(), zscript.getContent(page, this), scope);
 				if (!event.isPropagatable())
-					return; //done
+					return;
 			}
 		}
 
@@ -3150,7 +3120,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 					execinf.update(null, li.listener, null);
 					onEvent(li.listener, event);
 					if (!event.isPropagatable())
-						return; //done
+						return;
 				}
 			}
 
@@ -3163,7 +3133,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			else
 				mtd.invoke(this, new Object[] { event });
 			if (!event.isPropagatable())
-				return; //done
+				return;
 		}
 
 		if (!skipPageListener && page != null)
@@ -3172,7 +3142,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				execinf.update(null, el, null);
 				onEvent(el, event);
 				if (!event.isPropagatable())
-					return; //done
+					return;
 			}
 	}
 
@@ -3221,7 +3191,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		Object o = getAttribute("org.zkoss.zk.ui.updateByClient");
 		if (!(o instanceof Boolean && ((Boolean) o).booleanValue()) && !(o instanceof String && "true".equals(o))) {
 			log.warn("Ignore update of " + name + "=" + value + " from client for " + this.getClass());
-			return; //ignored
+			return;
 		}
 
 		Method m;
@@ -3237,14 +3207,14 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 					m = Classes.getCloseMethod(getClass(), mtdnm, new Class[] { null });
 				} catch (NoSuchMethodException e3) {
 					log.warn("setter not found", ex);
-					return; //ignore it
+					return;
 				}
 			}
 			try {
 				args[0] = Classes.coerce(m.getParameterTypes()[0], value);
 			} catch (Throwable e2) {
 				log.warn(m + " requires " + m.getParameterTypes()[0] + ", not " + value);
-				return; //ignore it
+				return;
 			}
 		}
 
@@ -3265,9 +3235,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return "<" + clsnm.substring(j + 1) + ' ' + _uuid + (Strings.isEmpty(_id) ? "" : "#" + _id) + '>';
 	}
 
-	/** Holds info shared of the same ID space. */
 	private class SpaceInfo {
-		/** A map of ((String id, Component fellow). */
 		private Map<String, Component> fellows = new HashMap<String, Component>(32);
 	}
 
@@ -3402,7 +3370,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (_chdinf != null) {
 			clone._chdinf = _chdinf.clone(clone);
 
-			//child's attrs's notification
 			for (AbstractComponent p = clone._chdinf.first; p != null; p = p._next)
 				if (p._auxinf != null && p._auxinf.attrs != null)
 					p._auxinf.attrs.notifyParentChanged(clone);
@@ -3412,7 +3379,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (_auxinf != null)
 			_auxinf.initClone(clone, clone._auxinf);
 
-		// invoke after cloned.
 		for (Callback callback : new ArrayList<Callback>(callbacks)) {
 			callback.call(clone);
 		}
@@ -3421,7 +3387,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	private void cloneSpaceInfoFrom(SpaceInfo from) {
-		//rebuild ID space by binding itself and all children
 		if (!isAutoId(_id))
 			this.bindToIdSpace(this);
 		for (AbstractComponent p = (AbstractComponent) getFirstChild(); p != null; p = p._next)
@@ -3435,7 +3400,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 		s.defaultWriteObject();
 
-		//write definition
 		if (_def == ComponentsCtrl.DUMMY) {
 			s.writeObject(null);
 		} else {
@@ -3451,16 +3415,13 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			}
 		}
 
-		//write children
 		for (AbstractComponent p = (AbstractComponent) getFirstChild(); p != null; p = p._next)
 			s.writeObject(p);
 		s.writeObject(null);
 
-		//write auxinf if necessary
 		if (_auxinf == null)
 			return;
 
-		//write attrs
 		if (_auxinf.attrs != null) {
 			final Map<String, Object> attrmap = _auxinf.attrs.getAttributes();
 			willSerialize(attrmap.values());
@@ -3505,7 +3466,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private void readObject(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		s.defaultReadObject();
 
-		//read definition
 		Object def = s.readObject();
 		if (def instanceof String) {
 			LanguageDefinition langdef = null;
@@ -3528,13 +3488,12 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		if (_def == null)
 			_def = ComponentsCtrl.DUMMY;
 
-		//read children
 		for (AbstractComponent q = null;;) {
 			final AbstractComponent child = (AbstractComponent) s.readObject();
 			if (child == null) {
 				if (_chdinf != null)
 					_chdinf.last = q;
-				break; //no more
+				break;
 			}
 			++initChildInfo().nChild;
 			if (q != null)
@@ -3546,11 +3505,9 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			q = child;
 		}
 
-		//Read auxinf
 		if (_auxinf == null)
 			return;
 
-		//read attrs
 		attrs();
 		final Map<String, Object> attrmap = _auxinf.attrs.getAttributes();
 		Serializables.smartRead(s, attrmap);
@@ -3563,18 +3520,15 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 		_auxinf.listeners = EventListenerInfo.read(s, this);
 
-		//restore _auxinf.spaceInfo
 		if (this instanceof IdSpace) {
 			_auxinf.spaceInfo = new SpaceInfo();
 
-			//restore ID space by binding itself and all children
 			if (!isAutoId(_id))
 				bindToIdSpace(this);
 			for (AbstractComponent ac = (AbstractComponent) getFirstChild(); ac != null; ac = ac._next)
 				addToIdSpacesDown(ac, (IdSpace) this);
 		}
 
-		//didDeserialize
 		didDeserialize(attrmap.values());
 		didDeserialize(attrlns);
 		didDeserialize(_auxinf.ausvc = (AuService) s.readObject());
@@ -3602,8 +3556,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			((ComponentSerializationListener) o).didDeserialize(this);
 	}
 
-	/** Used to forward events (for the forward conditions).
-	 */
 	private class ForwardListener implements EventListener<Event>, ComponentCloneListener, java.io.Serializable {
 		//Note: it is not serializable since it is handled by
 		//AbstractComponent.writeObject
@@ -3709,31 +3661,22 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private static class AuxInfo implements java.io.Serializable, Cloneable {
 		/** shadow roots since 8.0.0 */
 		private List<ShadowElement> seRoots;
-		/** The mold. */
 		private String mold;
 
 		/** The info of the ID space, or null if IdSpace is NOT implemented. */
 		private transient SpaceInfo spaceInfo;
-		/** Component attributes. */
 		private transient SimpleScope attrs;
-		/** A map of event listener: Map(evtnm, List(EventListenerInfo)). */
 		private transient Map<String, List<EventListenerInfo>> listeners;
 
 		/** A map of annotations. Serializable since a component might have
 		 * its own annotations.
 		 */
 		private AnnotationMap annots;
-		/** A map of event handler to handle events. */
 		private EventHandlerMap evthds;
-		/** A map of forward conditions:
-		 * Map(String orgEvt, ForwardInfo fi>).
-		 */
 		private Map<String, ForwardInfo> forwards;
 
-		/** the Au service. */
 		private transient AuService ausvc;
 
-		/** The widget class. */
 		private String wgtcls;
 		/** A map of client event handlers, Map(String evtnm, String script). */
 		private Map<String, String> wgtlsns;
@@ -3743,10 +3686,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		private Map<String, String> domattrs;
 		/** A map of component lifecycle callback to set. Since 8.0.0  */
 		private Map<String, List<Callback<?>>> callbacks;
-		/** The AU tag. */
 		private String autag;
 
-		/** The templates. */
 		private Map<String, Template> templates;
 
 		/** Whether this component is stub-only (0: inherit, -1: false, 1: true). */
@@ -3754,11 +3695,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		/** The names of the descendant components that are stub-only. */
 		private String stubonlyDescendants;
 
-		/** Whether annots is shared with other components. */
 		private transient boolean annotsShared;
-		/** Whether evthds is shared with other components. */
 		private transient boolean evthdsShared;
-		/** Whether this component is visible. */
 		private boolean visible = true;
 		//F80 - store subtree's binder annotation count
 		private boolean hasBindingAnnot = false;
@@ -3782,7 +3720,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			if (callbacks != null)
 				clone.callbacks = new LinkedHashMap<String, List<Callback<?>>>(callbacks);
 
-			//clone annotation and event handlers
 			if (!annotsShared && annots != null)
 				clone.annots = (AnnotationMap) annots.clone();
 			if (!evthdsShared && evthds != null)
@@ -3815,11 +3752,9 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				owner.cloneSpaceInfoFrom(spaceInfo);
 			}
 
-			//clone attrs
 			if (attrs != null)
 				clone.attrs = attrs.clone(owner);
 
-			//clone listener
 			cloneListeners(owner, clone);
 
 			//clone forwards (after children is cloned)
@@ -3843,7 +3778,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 						.forEach(shadowElement -> ((HtmlShadowElement) shadowElement).initClone(owner));
 			}
 
-			//AuService
 			if (ausvc instanceof ComponentCloneListener)
 				clone.ausvc = (AuService) ((ComponentCloneListener) ausvc).willClone(owner);
 		}
@@ -3882,11 +3816,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/*package*/ static class ChildInfo implements Cloneable/* not java.io.Serializable*/ {
-		/** The first child. */
 		/*package*/ AbstractComponent first;
-		/** The last child. */
 		/*package*/ AbstractComponent last;
-		/** # of children. */
 		/*package*/ int nChild;
 		/** Set of components that are being added or removed.
 		 * _aring[0]: add, _aring[1]: remove
@@ -3908,7 +3839,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		public Object clone() {
 			try {
 				final Object o = super.clone();
-				((ChildInfo) o).vispace = null; //clean up
+				((ChildInfo) o).vispace = null;
 				return o;
 			} catch (CloneNotSupportedException e) {
 				throw new InternalError();
@@ -3928,32 +3859,24 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				child._prev = q;
 				q = child;
 
-				child._parent = owner; //correct it
+				child._parent = owner;
 			}
 			clone.last = q;
 			return clone;
 		}
 
-		/** Returns whether the child is being removed.
-		 */
 		private boolean inRemoving(Component child) {
 			return _aring != null && _aring[1] != null && _aring[1].contains(child);
 		}
 
-		/** Sets if the child is being removed.
-		 */
 		private void markRemoving(Component child, boolean set) {
 			markARing(child, set, 1);
 		}
 
-		/** Returns whether the child is being added.
-		 */
 		private boolean inAdding(Component child) {
 			return _aring != null && _aring[0] != null && _aring[0].contains(child);
 		}
 
-		/** Sets if the child is being added.
-		 */
 		private void markAdding(Component child, boolean set) {
 			markARing(child, set, 0);
 		}
@@ -3968,7 +3891,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 				_aring[which].add(child);
 			} else if (_aring != null && _aring[which] != null && _aring[which].remove(child)
 					&& _aring[which].isEmpty())
-				if (_aring[which == 0 ? 1 : 0] == null) //both null
+				if (_aring[which == 0 ? 1 : 0] == null)
 					_aring = null;
 				else
 					_aring[which] = null;
@@ -4273,7 +4196,6 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	protected void setSubBindingAnnotationCount(int diff, AbstractComponent node) {
 		AuxInfo auxInfo = node.initAuxInfo();
 
-		// Don't update the count for itself
 		if (node != this) {
 			auxInfo.subAnnotCnt += diff;
 		}

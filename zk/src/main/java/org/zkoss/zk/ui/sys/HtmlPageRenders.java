@@ -77,29 +77,21 @@ import org.zkoss.zk.ui.util.ThemeURIModifier;
  * @since 5.0.0
  */
 public class HtmlPageRenders {
-	/** Denotes whether style sheets are generated for this request. */
 	private static final String ATTR_LANG_CSS_GENED = "javax.zkoss.zk.lang.css.generated";
 	//Naming with javax to be able to shared among portlets
-	/** Denotes whether JavaScripts are generated for this request. */
 	private static final String ATTR_LANG_JS_GENED = "javax.zkoss.zk.lang.js.generated";
 	//Naming with javax to be able to shared among portlets
-	/** Denotes whether the unavailable message is generated for this request. */
 	private static final String ATTR_UNAVAILABLE_GENED = "javax.zkoss.zk.unavail.generated";
 	/** Denotes whether zkdt has been generated. */
 	private static final String ATTR_DESKTOP_JS_GENED = "javax.zkoss.zk.dtjs.generated";
 
-	/** Denotes DOCTYPE has been generated. */
 	private static final String DOCTYPE_GENED = "javax.zkoss.zk.doctype.generated";
-	/** Denotes the first line has been generated. */
 	private static final String FIRST_LINE_GENED = "javax.zkoss.zk.firstline.generated";
 
-	/** The render context. */
 	private static final String ATTR_RENDER_CONTEXT = "org.zkoss.zk.ui.renderContext";
 	/** Whether is allowed to generate content directly. */
 	private static final String ATTR_DIRECT_CONTENT = "org.zkoss.zk.ui.directContent";
-	/** Enabled client info */
 	private static final String ATTR_DESKTOP_CLIENTINFO = "org.zkoss.desktop.clientinfo.enabled";
-	/** Enabled visibility change */
 	private static final String ATTR_DESKTOP_VISIBILITYCHANGE = "org.zkoss.desktop.visibilitychange.enabled";
 	/** Support Portlet 2.0 */
 	private static final String ATTR_PORTLET2_RESOURCEURL = "org.zkoss.portlet2.resourceURL";
@@ -179,8 +171,6 @@ public class HtmlPageRenders {
 		return "";
 	}
 
-	/** Trims and appends a linefeed if necessary.
-	 */
 	private static final String trimAndLF(String s) {
 		if (s != null) {
 			s = s.trim();
@@ -202,7 +192,7 @@ public class HtmlPageRenders {
 			String s = device.getUnavailableMessage();
 			return s != null ? "<noscript>\n" + s + "\n</noscript>" : "";
 		}
-		return ""; //nothing to generate
+		return "";
 	}
 
 	/** Returns the first line to be generated to the output,
@@ -279,7 +269,7 @@ public class HtmlPageRenders {
 	 */
 	public static final String outLangJavaScripts(Execution exec, WebApp wapp, String deviceType) {
 		if (exec.isAsyncUpdate(null) || exec.getAttribute(ATTR_LANG_JS_GENED) != null)
-			return ""; //nothing to generate
+			return "";
 		exec.setAttribute(ATTR_LANG_JS_GENED, Boolean.TRUE);
 
 		final Desktop desktop = exec.getDesktop();
@@ -425,7 +415,7 @@ public class HtmlPageRenders {
 	 */
 	public static final String outLangStyleSheets(Execution exec, WebApp wapp, String deviceType) {
 		if (exec.isAsyncUpdate(null) || exec.getAttribute(ATTR_LANG_CSS_GENED) != null)
-			return ""; //nothing to generate
+			return "";
 		exec.setAttribute(ATTR_LANG_CSS_GENED, Boolean.TRUE);
 
 		final StringBuffer sb = new StringBuffer(512);
@@ -477,7 +467,7 @@ public class HtmlPageRenders {
 
 		final Configuration config = wapp.getConfiguration();
 		final Set<String> disabled = config.getDisabledThemeURIs();
-		final List<StyleSheet> sses = new LinkedList<StyleSheet>(); //a list of StyleSheet
+		final List<StyleSheet> sses = new LinkedList<StyleSheet>();
 		for (LanguageDefinition langdef : LanguageDefinition.getByDeviceType(deviceType)) {
 			for (StyleSheet ss : langdef.getStyleSheets()) {
 				if (!disabled.contains(ss.getHref()))
@@ -492,7 +482,6 @@ public class HtmlPageRenders {
 			themeURIHandler.modifyThemeURIs(exec, modifier);
 		}
 
-		//Process configuration
 		final ThemeProvider themeProvider = config.getThemeProvider();
 		if (themeProvider != null) {
 			final List<Object> orgss = new LinkedList<Object>();
@@ -606,7 +595,6 @@ public class HtmlPageRenders {
 		//we use PageRenderer now (rather than Servlet's include)
 		//TODO: test again
 
-		//prepare style
 		String style = page.getStyle();
 		if (style == null || style.length() == 0) {
 			style = null;
@@ -628,7 +616,6 @@ public class HtmlPageRenders {
 		RenderContext rc = null, old = null;
 		final boolean aupg = exec.isAsyncUpdate(page); //AU this page
 		final boolean includedAndPart = owner != null && !aupg;
-		//this page is included and rendered with its owner
 		final boolean divRequired = !au || includedAndPart;
 		final boolean standalone = !au && owner == null;
 		if (standalone) {
@@ -636,13 +623,12 @@ public class HtmlPageRenders {
 					false);
 			setRenderContext(exec, rc);
 		} else if (owner != null) {
-			old = getRenderContext(exec); //store
+			old = getRenderContext(exec);
 			final boolean crawlable = old != null && old.temp != null
 					&& desktop.getWebApp().getConfiguration().isCrawlable();
 			setRenderContext(exec, crawlable ? new RenderContext(old.temp, null, true, true) : null);
 		}
 
-		//generate div first
 		if (divRequired) {
 			outDivTemplateBegin(out, page.getUuid());
 		}
@@ -656,7 +642,6 @@ public class HtmlPageRenders {
 		if (includedAndPart) {
 			out = new StringWriter();
 		} else if (divRequired) {
-			//generate JS second
 			out.write(outCspNonceAttr("\n<script class=\"z-runonce\" type=\"text/javascript\">\n"));
 		}
 
@@ -688,7 +673,7 @@ public class HtmlPageRenders {
 					out.write("zk.afterLoad(function(){");
 					out.write(divRequired ? "zkmx(" : "zkx(");
 				}
-			} else if (order > 0) //not first child
+			} else if (order > 0)
 				out.write(',');
 			out.write("\n[0,'"); //0: page
 			out.write(page.getUuid());
@@ -742,11 +727,11 @@ public class HtmlPageRenders {
 			//close tag after temp, but before perm (so perm won't be destroyed)
 			// Never scan rc.perm for "<script": it carries component data. Whoever writes a
 			// tag into it stamps its own open tag with getCspNonceAttr().
-			Files.write(out, ((StringWriter) rc.perm).getBuffer()); //perm
+			Files.write(out, ((StringWriter) rc.perm).getBuffer());
 
 			// B65-ZK-1836
-			Files.write(out, new StringBuffer(sw.toString().replaceAll("</(?i)(?=script>)", "<\\\\/"))); //js
-		} else if (owner != null) { //restore
+			Files.write(out, new StringBuffer(sw.toString().replaceAll("</(?i)(?=script>)", "<\\\\/")));
+		} else if (owner != null) {
 			setRenderContext(exec, old);
 		}
 
@@ -993,7 +978,6 @@ public class HtmlPageRenders {
 	public static final String outSpecialJS(Desktop desktop) {
 		final StringBuffer sb = new StringBuffer();
 
-		//output application name
 		String oldnm = (String) desktop.getAttribute(ATTR_APPNM);
 		if (oldnm == null)
 			oldnm = "ZK";
@@ -1004,7 +988,6 @@ public class HtmlPageRenders {
 			desktop.setAttribute(ATTR_APPNM, appnm);
 		}
 
-		//output zktheme cookie
 		String themenm = ThemeFns.getCurrentTheme();
 		sb.append("zk.themeName='");
 		sb.append(Encode.forJavaScript(themenm)).append("';");
@@ -1085,7 +1068,6 @@ public class HtmlPageRenders {
 
 	private static Boolean _groupingAllowed;
 
-	/** Used to indicate ZK Data Handler Scripts are generated. */
 	private static final String ATTR_ZK_DATAHANDLER_SCRIPTS_GENERATED = "zkDataHandlerScriptsGenerated";
 
 	/** Generates the content of a standalone component that
@@ -1129,7 +1111,7 @@ public class HtmlPageRenders {
 			if (comp != null)
 				((ComponentCtrl) comp).redraw(out);
 			else
-				out.write("null"); //no component at all
+				out.write("null");
 		} finally {
 			extra = ComponentRedraws.afterRedraw();
 		}
@@ -1173,7 +1155,7 @@ public class HtmlPageRenders {
 		if (exec.getAttribute(attr) != null)
 			return null;
 
-		exec.setAttribute(attr, Boolean.TRUE); //generated only once
+		exec.setAttribute(attr, Boolean.TRUE);
 		return outCspNonceAttr(before ? ((PageCtrl) page).getBeforeHeadTags() : ((PageCtrl) page).getAfterHeadTags());
 	}
 
@@ -1269,7 +1251,6 @@ public class HtmlPageRenders {
 		return exec.getAttribute(ATTR_ZK_TAGS_GENERATED) != null;
 	}
 
-	/** Used to indicate ZK tags are generated. */
 	private static final String ATTR_ZK_TAGS_GENERATED = "zkHtmlTagsGened";
 
 	private static String getContextURI(Execution exec) {
@@ -1352,7 +1333,7 @@ public class HtmlPageRenders {
 	 */
 	public static final String outInitCrashScript(Execution exec, WebApp wapp) {
 		if (exec.isAsyncUpdate(null))
-			return ""; //nothing to generate
+			return "";
 
 		if (wapp == null)
 			wapp = exec.getDesktop().getWebApp();

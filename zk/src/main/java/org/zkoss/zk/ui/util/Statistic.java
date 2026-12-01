@@ -102,8 +102,6 @@ public class Statistic implements Monitor {
 		return _nupd / getEscapedHours();
 	}
 
-	/** Returns how many hours escaped since the server started.
-	 */
 	private double getEscapedHours() {
 		long v = System.currentTimeMillis() - _startTime;
 		return ((double) v) / 3600000;

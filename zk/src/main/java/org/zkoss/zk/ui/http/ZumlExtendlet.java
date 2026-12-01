@@ -63,7 +63,6 @@ import org.zkoss.zk.ui.sys.WebAppCtrl;
 public class ZumlExtendlet implements Extendlet {
 	private static final Logger log = LoggerFactory.getLogger(ZumlExtendlet.class);
 	private ExtendletContext _webctx;
-	/** PageDefinition cache. */
 	private ResourceCache<String, PageDefinition> _cache;
 
 	private ServletContext getServletContext() {
@@ -122,10 +121,6 @@ public class ZumlExtendlet implements Extendlet {
 	}
 
 	//-- private --//
-	/**
-	 * Process the request.
-	 * @return false if the page is not found.
-	 */
 	private void process(Session sess, HttpServletRequest request, HttpServletResponse response, PageDefinition pagedef,
 			String path) throws ServletException, IOException {
 		final WebApp wapp = sess.getWebApp();
@@ -155,7 +150,7 @@ public class ZumlExtendlet implements Extendlet {
 				if (data.length > 200) {
 					byte[] bs = Https.gzip(request, response, null, data);
 					if (bs != null)
-						data = bs; //yes, browser support compress
+						data = bs;
 				}
 
 				response.setContentLength(data.length);
@@ -194,7 +189,7 @@ public class ZumlExtendlet implements Extendlet {
 						request.setAttribute("javax.servlet.error.exception_type", err.getClass());
 						request.setAttribute("javax.servlet.error.status_code", new Integer(500));
 						Servlets.forward(getServletContext(), request, response, errpg, null, 0);
-						return; //done
+						return;
 					} catch (IOException ex) { //eat it (connection off)
 					} catch (Throwable ex) {
 						log.warn("Failed to load the error page: " + errpg, ex);
@@ -206,7 +201,6 @@ public class ZumlExtendlet implements Extendlet {
 		Utils.handleError(getServletContext(), request, response, path, err);
 	}
 
-	/** Helper class. */
 	private class ZumlLoader extends ExtendletLoader<PageDefinition> {
 		private ZumlLoader() {
 		}

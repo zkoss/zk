@@ -177,7 +177,6 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 
 		out.write(getPrologHalf());
 
-		//children
 		Component child = getFirstChild();
 		if (child == null) {
 			//need to invoke outStandalone to generate response if any (Bug 3009925)
@@ -222,15 +221,15 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 					++j;
 					if (jhead < 0 && startsWith(sb, "zkhead", j)) {
 						int l = Strings.indexOf(sb, '>', j) + 1;
-						sb.delete(jhead = --j, l); //jhead found
+						sb.delete(jhead = --j, l);
 						len = sb.length();
 					} else if (head < 0 && startsWith(sb, "head", j)) {
 						head = Strings.indexOf(sb, '>', j) + 1;
 					} else if (html < 0 && startsWith(sb, "html", j)) {
 						html = Strings.indexOf(sb, '>', j) + 1;
 					} else if (junav < 0 && startsWith(sb, "body", j)) {
-						junav = Strings.indexOf(sb, '>', j) + 1; //junav found
-						break; //done
+						junav = Strings.indexOf(sb, '>', j) + 1;
+						break;
 					} else if (sb.charAt(j) == '/' && startsWith(sb, "head", ++j)) {
 						heade = j - 2;
 					}
@@ -248,7 +247,7 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 								switch (sb.charAt(j)) {
 								case '>':
 									disableUnavailable = true; //make output cleaner
-									jhead = j + 1; //found
+									jhead = j + 1;
 								case '=': //it might have something depends on JS
 								case '"':
 									break l_loop;
@@ -256,7 +255,7 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 						}
 					}
 					if (jhead < 0)
-						jhead = 0; //insert at head if not found
+						jhead = 0;
 				}
 
 				final String msg = HtmlPageRenders.outUnavailable(exec);
@@ -306,10 +305,8 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		if (_prefix != null)
 			sb.append(_prefix);
 
-		//first half
 		helper.getFirstHalf(sb, _tag, _props, _dns);
 
-		//prolog
 		sb.append(_prolog); //no encoding
 		return sb.toString();
 	}
@@ -318,10 +315,8 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		final StringBuffer sb = new StringBuffer(128);
 		final Helper helper = getHelper();
 
-		//epilog
 		sb.append(_epilog);
 
-		//second half
 		helper.getSecondHalf(sb, _tag);
 
 		if (_postfix != null)
@@ -339,7 +334,7 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 	}
 
 	public boolean hasTag(String tag) {
-		return true; //accept anything
+		return true;
 	}
 
 	public boolean hasDynamicProperty(String name) {

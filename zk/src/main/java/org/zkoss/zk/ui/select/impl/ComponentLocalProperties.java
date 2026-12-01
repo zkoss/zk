@@ -168,7 +168,6 @@ public class ComponentLocalProperties {
 		} catch (InvocationTargetException e) {
 			// exception thrown by the getter method
 		}
-		// try dynamic attribute
 		return component.getAttribute(name);
 	}
 

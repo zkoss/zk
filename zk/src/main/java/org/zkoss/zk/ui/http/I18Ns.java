@@ -102,13 +102,12 @@ public class I18Ns {
 
 	private static final Object setup(Object sess, ServletRequest request, ServletResponse response, String charset) {
 		final Object[] old;
-		if (request.getAttribute(ATTR_SETUP) != null) { //has been setup
+		if (request.getAttribute(ATTR_SETUP) != null) {
 			old = null;
 		} else {
 			final HttpSession hsess;
 			if (sess instanceof Session) {
 				final Session se = (Session) sess;
-				//Invoke the request interceptors
 				se.getWebApp().getConfiguration().invokeRequestInterceptors(se, request, response);
 
 				hsess = (HttpSession) se.getNativeSession();
@@ -119,14 +118,12 @@ public class I18Ns {
 			final Object ol = Charsets.setup(hsess, request, response, charset);
 			//Charsets will handle PREFERRED_LOCALE
 
-			//time zone
 			final TimeZone tz = getTimeZone(hsess);
 			final Object otz = TimeZones.setThreadLocal(tz);
 
-			//date format info
 			final DateFormatInfo dfinfo = getDateFormatInfo(hsess);
 			final Object odi = DateFormats.setLocalFormatInfo(dfinfo);
-			request.setAttribute(ATTR_SETUP, Boolean.TRUE); //mark as setup
+			request.setAttribute(ATTR_SETUP, Boolean.TRUE);
 			old = new Object[] { ol, otz, odi };
 		}
 

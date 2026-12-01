@@ -119,7 +119,7 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 		if (_init instanceof ExValue) {
 			clsnm = (String) ((ExValue) _init).getValue(eval, page);
 			if (clsnm == null || clsnm.length() == 0) {
-				return null; //ignore it!!
+				return null;
 			}
 		} else if (_init instanceof String) {
 			clsnm = (String) _init;

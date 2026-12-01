@@ -59,46 +59,32 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
  * @see ComponentDefinition
  */
 public class PageDefinition implements NodeInfo {
-	/** A list of a children ({@link NodeInfo}). */
 	private final List<NodeInfo> _children = new LinkedList<NodeInfo>();
 	private final LanguageDefinition _langdef;
 	private final Locator _locator;
 	private String _id, _title, _style, _viewport;
-	/** The request path. */
 	private String _path = "";
-	/** The zscript language. */
 	private String _zslang = "Java";
 	private List<Taglib> _taglibs;
 	/** A map of imported classes for expression, Map<String nm, Class cls>. */
 	private Map<String, Class<?>> _expimps;
-	/** A list of XEL methods, List<FunctionDefinition>. */
 	private List<FunctionDefinition> _xelfuncs;
-	/** The evaluator. */
 	private Evaluator _eval;
-	/** The evaluator reference. */
 	private EvaluatorRef _evalr;
-	/** The function mapper. */
 	private FunctionMapper _mapper;
-	/* List(InitiatorInfo). */
 	private List<InitiatorInfo> _initdefs;
-	/** List(VariableResolverInfo). */
 	private List<VariableResolverInfo> _resolvdefs;
-	/** List(FunctionMapperInfo mapper). */
 	private List<FunctionMapperInfo> _mapperdefs;
 	/** List(HeaderInfo). They are generated before ZK default headers, such as meta. */
 	private List<HeaderInfo> _hdBfrDefs;
 	/** List(HeaderInfo). They are generated after ZK default headers. */
 	private List<HeaderInfo> _hdAftDefs;
-	/** List(ResponseHeaderInfo). */
 	private List<ResponseHeaderInfo> _hdResDefs;
-	/** List(ForwardInfo). */
 	private List<ForwardInfo> _forwdefs;
 	/** Map(String name, ExValue value). */
 	private Map<String, ExValue> _rootAttrs;
 	private ExValue _contentType, _docType, _firstLine, _wgtcls;
-	/** The class of the expression factory (ExpressionFactory).*/
 	private Class<? extends ExpressionFactory> _expfcls;
-	/** The class resolver. */
 	private final ImportedClassResolver _clsresolver = new ImportedClassResolver();
 	private final ComponentDefinitionMap _compdefs;
 	private Boolean _cacheable;
@@ -719,7 +705,7 @@ public class PageDefinition implements NodeInfo {
 
 		if (_rootAttrs == null) {
 			if (value == null)
-				return; //nothing to
+				return;
 			_rootAttrs = new LinkedHashMap<String, ExValue>();
 		}
 

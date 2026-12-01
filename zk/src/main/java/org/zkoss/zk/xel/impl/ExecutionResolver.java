@@ -38,7 +38,6 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * @since 3.0.0
  */
 public class ExecutionResolver implements VariableResolverX {
-	/** The parent resolver. */
 	private final VariableResolver _parent;
 	private final Execution _exec;
 	private Object _self;

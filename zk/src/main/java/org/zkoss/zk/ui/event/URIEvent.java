@@ -38,7 +38,6 @@ import org.zkoss.zk.ui.Executions;
  * @since 3.5.0
  */
 public class URIEvent extends Event {
-	/** The URI. */
 	private final String _uri;
 
 	/** Converts an AU request to an URI event.

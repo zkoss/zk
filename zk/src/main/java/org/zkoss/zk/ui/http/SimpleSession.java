@@ -73,11 +73,9 @@ public class SimpleSession implements Session, SessionCtrl {
 	 */
 	private static final String ATTR_PRIVATE = "javax.zkoss.ui.session.private";
 
-	/** The Web application that this session belongs to. */
 	private WebApp _wapp;
 	/** The HTTP or Portlet session that this session is associated with. */
 	private Object _navsess;
-	/** The device type. */
 	private String _devType = "ajax";
 	/** The attributes belonging to this session.
 	 * Note: it is the same map of HttpSession's attributes.
@@ -86,10 +84,7 @@ public class SimpleSession implements Session, SessionCtrl {
 	private Map<String, Object> _attrs;
 
 	private DesktopCache _cache;
-	/** Next available component uuid. */
 	private int _nextUuid;
-	/** When the last client request is received.
-	 */
 	private long _tmLastReq = System.currentTimeMillis();
 	private final ScopeListeners _scopeListeners = new ScopeListeners(this);
 	private boolean _invalid;
@@ -159,8 +154,6 @@ public class SimpleSession implements Session, SessionCtrl {
 		};
 	}
 
-	/** Cleans up the attribute being set.
-	 */
 	private final void cleanSessAttrs() {
 		final Object names = getAttribute(ATTR_PRIVATE);
 		if (names instanceof Set) { //Bug 1954655: backward-compatible
@@ -280,8 +273,6 @@ public class SimpleSession implements Session, SessionCtrl {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/** Returns all scope listeners.
-	 */
 	/*package*/ ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}
@@ -308,7 +299,7 @@ public class SimpleSession implements Session, SessionCtrl {
 		_invalid = true;
 
 		if (!_invalidated) {
-			_invalidated = true; //to avoid called twice
+			_invalidated = true;
 
 			rmAttr(Attributes.RENEW_NATIVE_SESSION); //See HttpSessionListener
 			if (_navsess instanceof HttpSession)
@@ -398,7 +389,7 @@ public class SimpleSession implements Session, SessionCtrl {
 			}
 		}
 
-		_navsess = null; //clean up
+		_navsess = null;
 	}
 
 	//--Serializable for deriving classes--//

@@ -245,7 +245,7 @@ public class ComponentIterator implements Iterator<Component> {
 
 				// ZK-2944 cannot process shadow roots here, skip them
 				if (!seq.getPseudoElements().isEmpty()) { //::shadow
-					if (!((ComponentCtrl) rt).getShadowRoots().isEmpty() && seq.getId() != null) { //rt is shadow host and host id is given
+					if (!((ComponentCtrl) rt).getShadowRoots().isEmpty() && seq.getId() != null) {
 						rt2 = (Component) ((ComponentCtrl) rt).getShadowFellowIfAny(seq.getId());
 					} else {
 						continue;
@@ -257,7 +257,6 @@ public class ComponentIterator implements Iterator<Component> {
 				if (rt2 == null)
 					return null;
 
-				// match local properties
 				if (!ComponentLocalProperties.matchType(rt2, seq.getType())
 						|| !ComponentLocalProperties.matchClasses(rt2, seq.getClasses())
 						|| !ComponentLocalProperties.matchAttributes(rt2, seq.getAttributes())
@@ -318,7 +317,7 @@ public class ComponentIterator implements Iterator<Component> {
 		while (_currCtx.getComponent().getNextSibling() == null) {
 			_currCtx = _currCtx.getParent();
 			if (_currCtx == null || _currCtx.getComponent() == (_posOffset > 0 ? _offsetRoot : _root))
-				return null; // reached root
+				return null;
 		}
 		return buildNextSiblingCtx(_currCtx);
 	}
@@ -329,7 +328,7 @@ public class ComponentIterator implements Iterator<Component> {
 			if (_trackedUuid.contains(child.getUuid())) {
 				child = child.getNextSibling();
 			} else {
-				break; //found
+				break;
 			}
 		}
 		return child;

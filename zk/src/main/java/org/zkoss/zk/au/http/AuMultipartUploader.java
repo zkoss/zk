@@ -206,7 +206,6 @@ public class AuMultipartUploader {
 				int num = (int) mapData.get("num");
 				FileItem fileItem = (FileItem) reqData.get("files_" + num);
 
-				// count the file size
 				params.put("fileSize", Long.valueOf((Long) params.get("fileSize") + fileItem.getSize()));
 				return processItem(desktop,
 						fileItem,

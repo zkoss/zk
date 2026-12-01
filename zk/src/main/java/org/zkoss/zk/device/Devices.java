@@ -110,7 +110,7 @@ public class Devices {
 			try {
 				dev = getDevice(devTypes[j]);
 			} catch (Throwable ex) {
-				continue; //skip
+				continue;
 			}
 
 			Boolean b;
@@ -300,7 +300,7 @@ public class Devices {
 		if (deviceType == null || deviceType.length() == 0)
 			throw new IllegalArgumentException();
 		if (content == null || content.length() == 0)
-			return; //nothing to do
+			return;
 
 		synchronized (_devmap) {
 			final Object o = _devmap.get(deviceType);
@@ -427,8 +427,6 @@ public class Devices {
 		return new String(bs, "UTF-8"); //UTF-8 is assumed
 	}
 
-	/** Device info.
-	 */
 	private static class DeviceInfo implements DeviceConfig {
 		/** The class or class name of {@link Device}
 		 * of the device's implementation.
@@ -453,14 +451,10 @@ public class Devices {
 			_spushcls = spushcls;
 		}
 
-		/** Returns whether this device is valid, i.e., defined with a device class.
-		 */
 		private boolean isValid() {
 			return _dvcls != null;
 		}
 
-		/** Sets the device class.
-		 */
 		private String setDeviceClass(Object cls) {
 			final Object old = _dvcls;
 			_dvcls = cls;
@@ -508,8 +502,6 @@ public class Devices {
 			return _embed;
 		}
 
-		/** Creates a device based on this device info.
-		 */
 		private Device newDevice(String deviceType) {
 			if (_dvcls == null) //possible
 				throw new DeviceNotFoundException(deviceType, MZk.NOT_FOUND, deviceType);

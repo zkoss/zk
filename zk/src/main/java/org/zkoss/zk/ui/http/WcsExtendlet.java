@@ -97,7 +97,7 @@ public class WcsExtendlet extends AbstractExtendlet<WcsInfo> {
 				final String p = "~." + path;
 				if (tp.beforeWCS(exec, p) == null) {
 					response.setContentType("text/css;charset=UTF-8");
-					return; //skip the whole file
+					return;
 				}
 				hours = tp.getWCSCacheControl(exec, p);
 			}
@@ -115,7 +115,7 @@ public class WcsExtendlet extends AbstractExtendlet<WcsInfo> {
 					if (tp != null) {
 						uri = tp.beforeWidgetCSS(exec, uri);
 						if (uri == null)
-							continue; //skip it
+							continue;
 					}
 
 					try {
@@ -134,7 +134,7 @@ public class WcsExtendlet extends AbstractExtendlet<WcsInfo> {
 				if (tp != null) {
 					uri = tp.beforeWidgetCSS(exec, uri);
 					if (uri == null)
-						continue; //skip it
+						continue;
 				}
 				try {
 					_webctx.include(request, HttpBufferedResponse.getInstance(response, sw), uri, null);
@@ -168,7 +168,7 @@ public class WcsExtendlet extends AbstractExtendlet<WcsInfo> {
 		if (_webctx.shallCompress(request, "wcs") && data.length > 200) {
 			byte[] bs = Https.gzip(request, response, null, data);
 			if (bs != null)
-				data = bs; //yes, browser support compress
+				data = bs;
 		}
 		response.setContentLength(data.length);
 		response.getOutputStream().write(data);

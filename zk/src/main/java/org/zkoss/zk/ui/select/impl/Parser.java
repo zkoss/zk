@@ -99,7 +99,6 @@ public class Parser {
 		}
 
 		private void flushCurrentSelector() {
-			// flush current selector
 			_selectorSet.add(_selector = new Selector(_selectorSet.size()));
 			_submachine.setSelector(_selector);
 		}

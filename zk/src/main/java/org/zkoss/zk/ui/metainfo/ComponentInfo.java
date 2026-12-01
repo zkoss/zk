@@ -62,28 +62,19 @@ public class ComponentInfo extends ForEachBranchInfo {
 	private ExValue _impl;
 	/** A list of {@link Property}, or null if no property at all. */
 	private List<Property> _props;
-	/** A map of event handlers to handle events. */
 	private EventHandlerMap _evthds;
-	/** A list of event listeners for the peer widget. */
 	private List<WidgetListener> _wgtlsns;
-	/** A list of method/property overrides for the peer widget. */
 	private List<WidgetOverride> _wgtovds;
-	/** A list of DOM attributes for the peer widget. */
 	private List<WidgetAttribute> _wgtattrs;
 	/** the annotation map. Note: it doesn't include what are defined in _compdef. */
 	private AnnotationMap _annots;
 	/** The tag name for the dynamic tag. Used only if this implements {@link DynamicTag}*/
 	private String _tag;
-	/** The fulfill condition.
-	 */
 	private String _fulfill;
 	/** The apply attribute (parsed into an array of ExValue).
 	 */
 	private ExValue[] _apply;
-	/** The forward condition.
-	 */
 	private String _forward;
-	/** The widget class. */
 	private ExValue _wgtcls;
 	private String _replaceableText;
 

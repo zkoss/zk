@@ -127,7 +127,7 @@ public class FunctionMapperInfo extends ArgumentInfo { //directive
 		if (_mapper instanceof ExValue) {
 			clsnm = (String) ((ExValue) _mapper).getValue(eval, page);
 			if (clsnm == null || clsnm.length() == 0) {
-				return null; //ignore it!!
+				return null;
 			}
 		} else if (_mapper instanceof String) {
 			clsnm = (String) _mapper;

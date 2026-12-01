@@ -78,7 +78,6 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 		_cleaner.scheduleAtFixedRate(new CleanerTask(), period, period);
 	}
 
-	/** Cancels the desktop cleaner timer, if any. */
 	/*package*/ synchronized void stopCleaner() {
 		if (_cleaner != null) {
 			_cleaner.cancel();
@@ -121,7 +120,7 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 			old = _desktops.put(desktop.getId(), desktop);
 		}
 		if (old != null) {
-			_desktops.put(old.getId(), old); //recover
+			_desktops.put(old.getId(), old);
 			if (log.isWarnEnabled()) {
 				log.warn(desktop == old ? "Register a desktop twice: " + desktop
 						: "Replicated ID: " + desktop + "; already used by " + old);
@@ -273,7 +272,6 @@ public class SimpleDesktopCache implements DesktopCache, java.io.Serializable {
 		}
 	}
 
-	/** Holds desktops. */
 	private static class Cache extends CacheMap<String, Desktop> { //serializable
 		private AtomicBoolean _expungeDisabled = new AtomicBoolean(false);
 

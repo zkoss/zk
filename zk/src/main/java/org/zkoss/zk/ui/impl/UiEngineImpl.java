@@ -135,20 +135,13 @@ import org.zkoss.zk.xel.Evaluators;
 public class UiEngineImpl implements UiEngine {
 	/*package*/ static final Logger log = LoggerFactory.getLogger(UiEngineImpl.class);
 
-	/** The Web application this engine belongs to. */
 	private WebApp _wapp;
-	/** A pool of idle EventProcessingThreadImpl. */
 	private final List<EventProcessingThreadImpl> _idles = new LinkedList<EventProcessingThreadImpl>();
 	/** A map of suspended processing:
 	 * (Desktop desktop, IdentityHashMap(Object mutex, List(EventProcessingThreadImpl)).
 	 */
 	private final Map<Desktop, Map<Object, List<EventProcessingThreadImpl>>> _suspended = new HashMap<Desktop, Map<Object, List<EventProcessingThreadImpl>>>();
-	/** A map of resumed processing
-	 * (Desktop desktop, List(EventProcessingThreadImpl)).
-	 */
 	private final Map<Desktop, List<EventProcessingThreadImpl>> _resumed = new HashMap<Desktop, List<EventProcessingThreadImpl>>();
-	/** # of suspended event processing threads.
-	 */
 	private int _suspCnt;
 
 	public UiEngineImpl() {
@@ -231,11 +224,11 @@ public class UiEngineImpl implements UiEngine {
 					.hasNext();) {
 				final Map.Entry<Object, List<EventProcessingThreadImpl>> me = it.next();
 				final List<EventProcessingThreadImpl> list = me.getValue();
-				found = list.remove(evtthd); //found
+				found = list.remove(evtthd);
 				if (found) {
 					if (list.isEmpty())
-						it.remove(); //(mutex, list) no longer useful
-					break; //DONE
+						it.remove();
+					break;
 				}
 			}
 		}
@@ -529,7 +522,7 @@ public class UiEngineImpl implements UiEngine {
 					} catch (Throwable t) {
 						if (composer instanceof ComposerExt)
 							if (((ComposerExt) composer).doCatch(t))
-								t = null; //ignored
+								t = null;
 						if (t != null)
 							throw t;
 					} finally {
@@ -606,8 +599,8 @@ public class UiEngineImpl implements UiEngine {
 				}
 			}
 
-			execCtrl.setCurrentPage(old); //restore it
-			execCtrl.setCurrentPageDefinition(olddef); //restore it
+			execCtrl.setCurrentPage(old);
+			execCtrl.setCurrentPageDefinition(olddef);
 
 			if (olduv != null)
 				doDereactivate(exec, olduv);
@@ -856,7 +849,7 @@ public class UiEngineImpl implements UiEngine {
 
 			child = ci.uf.newComponent(ci.page, parent, childInfo, insertBefore);
 
-			childInfo.apply(child); // apply the property from ShadowInfo
+			childInfo.apply(child);
 
 			execCreate(ci, childInfo, child, null); //recursive (and appendChild)
 
@@ -1002,7 +995,6 @@ public class UiEngineImpl implements UiEngine {
 			composerExt.doBeforeComposeChildren(comp);
 	}
 
-	/** Handles <zk switch>. */
 	private static Component[] execSwitch(CreateInfo ci, ZkInfo switchInfo, Component parent, Component insertBefore) {
 		final Page page = ci.page;
 		if (!switchInfo.getChildren().isEmpty()) {
@@ -1033,14 +1025,14 @@ public class UiEngineImpl implements UiEngine {
 
 	private static boolean isCaseMatched(ZkInfo caseInfo, Page page, Component parent, Object switchCond) {
 		if (!caseInfo.withCase())
-			return true; //default clause
+			return true;
 
 		final Object[] caseValues = caseInfo.resolveCase(page, parent);
 		for (Object caseValue : caseValues) {
 			if (caseValue instanceof String && switchCond instanceof String) {
 				final String casev = (String) caseValue;
 				final int len = casev.length();
-				if (len >= 2 && casev.charAt(0) == '/' && casev.charAt(len - 1) == '/') { //regex
+				if (len >= 2 && casev.charAt(0) == '/' && casev.charAt(len - 1) == '/') {
 					if (Pattern.compile(casev.substring(1, len - 1)).matcher((String) switchCond).matches())
 						return true;
 					else
@@ -1124,7 +1116,7 @@ public class UiEngineImpl implements UiEngine {
 
 		final boolean fakepg = page == null;
 		if (fakepg)
-			page = new VolatilePage(pagedef); //fake
+			page = new VolatilePage(pagedef);
 
 		final Desktop desktop = exec.getDesktop();
 		final WebApp wapp = desktop.getWebApp();
@@ -1169,8 +1161,8 @@ public class UiEngineImpl implements UiEngine {
 			if (resolver != null)
 				exec.removeVariableResolver(resolver);
 			exec.popArg();
-			execCtrl.setCurrentPage(prevpg); //restore it
-			execCtrl.setCurrentPageDefinition(olddef); //restore it
+			execCtrl.setCurrentPage(prevpg);
+			execCtrl.setCurrentPageDefinition(olddef);
 
 			inits.doFinally();
 
@@ -1263,8 +1255,6 @@ public class UiEngineImpl implements UiEngine {
 	public void execUpdate(Execution exec, List<AuRequest> requests, AuWriter out) throws IOException {
 		if (requests == null)
 			throw new IllegalArgumentException();
-		//		assert ExecutionsCtrl.getCurrentCtrl() == null:
-		//			"Impossible to re-activate for update: old="+ExecutionsCtrl.getCurrentCtrl()+", new="+exec;
 
 		final Desktop desktop = exec.getDesktop();
 		final DesktopCtrl desktopCtrl = (DesktopCtrl) desktop;
@@ -1296,7 +1286,7 @@ public class UiEngineImpl implements UiEngine {
 		}
 
 		final String pfReqId = pfmeter != null ? meterAuStart(pfmeter, exec, startTime) : null;
-		Collection<String> doneReqIds = null; //request IDs that have been processed
+		Collection<String> doneReqIds = null;
 		AbortingReason abrn = null;
 		try {
 			final RequestQueue rque = desktopCtrl.getRequestQueue();
@@ -1399,7 +1389,7 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	private List<AuResponse> mergeResponses(List<AuResponse> responses) {
-		if (responses.size() >= 2) { // worth merging
+		if (responses.size() >= 2) {
 			List<AuSetAttribute> bulk = new LinkedList<>();
 			ListIterator<AuResponse> iterator = responses.listIterator();
 			Object previousDepends = null, currentDepends = null;
@@ -1519,7 +1509,7 @@ public class UiEngineImpl implements UiEngine {
 					|| ex instanceof org.zkoss.zk.ui.metainfo.PropertyNotFoundException)
 				log.error("{} at [{}]", Exceptions.getMessage(ex), requestPath);
 			else
-				log.error("at [{}]", requestPath, ex); //Briefly(ex);
+				log.error("at [{}]", requestPath, ex);
 		} else {
 			ex = t;
 			if (log.isDebugEnabled()) {
@@ -1637,7 +1627,7 @@ public class UiEngineImpl implements UiEngine {
 					}
 					resumeAll(desktop, uv, null);
 				} while ((event = nextEvent(uv)) != null);
-				return; //done
+				return;
 			} catch (Throwable ex) {
 				log.error("Unable to generate custom error page, " + location, ex);
 			} finally {
@@ -1715,7 +1705,6 @@ public class UiEngineImpl implements UiEngine {
 		try {
 			EventProcessingThreadImpl.doSuspend(mutex);
 		} catch (Throwable ex) {
-			//error recover
 			synchronized (map) {
 				final List<EventProcessingThreadImpl> list = map.get(mutex);
 				if (list != null) {
@@ -1761,18 +1750,18 @@ public class UiEngineImpl implements UiEngine {
 			map = _suspended.get(desktop);
 		}
 		if (map == null)
-			return; //nothing to notify
+			return;
 
 		final EventProcessingThreadImpl evtthd;
 		synchronized (map) {
 			final List<EventProcessingThreadImpl> list = map.get(mutex);
 			if (list == null)
-				return; //nothing to notify
+				return;
 
 			//Note: list is never empty
 			evtthd = list.remove(0);
 			if (list.isEmpty())
-				map.remove(mutex); //clean up
+				map.remove(mutex);
 		}
 		addResumed(desktop, evtthd);
 	}
@@ -1793,20 +1782,19 @@ public class UiEngineImpl implements UiEngine {
 			map = _suspended.get(desktop);
 		}
 		if (map == null)
-			return; //nothing to notify
+			return;
 
 		final List<EventProcessingThreadImpl> list;
 		synchronized (map) {
 			list = map.remove(mutex);
 		}
 		if (list == null)
-			return; //nothing to notify
+			return;
 
 		for (EventProcessingThreadImpl thread : list)
 			addResumed(desktop, thread);
 	}
 
-	/** Adds to _resumed */
 	private void addResumed(Desktop desktop, EventProcessingThreadImpl evtthd) {
 		List<EventProcessingThreadImpl> list;
 		synchronized (_resumed) {
@@ -1830,7 +1818,7 @@ public class UiEngineImpl implements UiEngine {
 			synchronized (_resumed) {
 				list = _resumed.remove(desktop);
 				if (list == null)
-					return; //nothing to resume; done
+					return;
 			}
 
 			synchronized (list) {
@@ -1840,7 +1828,7 @@ public class UiEngineImpl implements UiEngine {
 					} else {
 						try {
 							if (evtthd.doResume()) //wait it complete or suspend again
-								recycleEventThread(evtthd); //completed
+								recycleEventThread(evtthd);
 						} catch (Throwable ex) {
 							recycleEventThread(evtthd);
 							if (errs == null) {
@@ -1855,7 +1843,6 @@ public class UiEngineImpl implements UiEngine {
 		}
 	}
 
-	/** Process an event. */
 	private void processEvent(Desktop desktop, Component comp, Event event) {
 		final Configuration config = desktop.getWebApp().getConfiguration();
 		if (config.isEventThreadEnabled()) {
@@ -1878,7 +1865,7 @@ public class UiEngineImpl implements UiEngine {
 				recycleEventThread(evtthd);
 				throw UiException.Aide.wrap(ex);
 			}
-		} else { //event thread disabled
+		} else {
 			//Note: we don't need to call proc.setup() and cleanup(),
 			//since they are in the same thread
 			EventProcessor proc = new EventProcessor(desktop, comp, event);
@@ -1912,8 +1899,8 @@ public class UiEngineImpl implements UiEngine {
 				final int max = _wapp.getConfiguration().getMaxSpareThreads();
 				synchronized (_idles) {
 					if (max < 0 || _idles.size() < max) {
-						_idles.add(evtthd); //return to pool
-						return; //done
+						_idles.add(evtthd);
+						return;
 					}
 				}
 			}
@@ -1926,8 +1913,6 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	public boolean activate(Execution exec, int timeout) {
-		//		assert ExecutionsCtrl.getCurrentCtrl() == null:
-		//			"Impossible to re-activate for update: old="+ExecutionsCtrl.getCurrentCtrl()+", new="+exec;
 		return doActivate(exec, false, false, null, timeout) != null;
 	}
 
@@ -1966,7 +1951,6 @@ public class UiEngineImpl implements UiEngine {
 		final ExecutionMonitor execmon = desktop.getWebApp().getConfiguration().getExecutionMonitor();
 		final String seqId = resultOfRepeat != null ? ((ExecutionCtrl) exec).getRequestId() : null;
 
-		//lock desktop
 		final UiVisualizer uv;
 		final Object uvlock = desktopCtrl.getActivationLock();
 		final int tmout = timeout >= 0 ? timeout : getRetryTimeout();
@@ -1978,10 +1962,10 @@ public class UiEngineImpl implements UiEngine {
 
 				final Visualizer old = desktopCtrl.getVisualizer();
 				if (old == null)
-					break; //grantable
+					break;
 				if (tried) {
 					if (timeout >= 0)
-						return null; //failed
+						return null;
 					if (_abortSpecified)
 						throw new ActivationTimeoutException("Aborted activation because of timeout, " + tmout + "ms.");
 				}
@@ -2005,7 +1989,6 @@ public class UiEngineImpl implements UiEngine {
 				}
 			}
 
-			//grant
 			desktopCtrl.setVisualizer(uv = new UiVisualizer(exec, asyncupd, recovering));
 			desktopCtrl.setExecution(exec);
 		}
@@ -2080,14 +2063,11 @@ public class UiEngineImpl implements UiEngine {
 		return _destroyTimeout.intValue();
 	}
 
-	/** Returns whether the desktop is being recovered.
-	 */
 	private static final boolean isRecovering(Desktop desktop) {
 		final Execution exec = desktop.getExecution();
 		return exec != null && ((ExecutionCtrl) exec).isRecovering();
 	}
 
-	/** Deactivates the execution. */
 	private static final void doDeactivate(Execution exec) {
 		final ExecutionCtrl execCtrl = (ExecutionCtrl) exec;
 		final Desktop desktop = exec.getDesktop();
@@ -2098,7 +2078,6 @@ public class UiEngineImpl implements UiEngine {
 			} catch (Throwable ex) {
 				log.warn("Failed to be deactiving", ex);
 			}
-			//Unlock desktop
 			final Object uvlock = desktopCtrl.getActivationLock();
 			synchronized (uvlock) {
 				desktopCtrl.setVisualizer(null);
@@ -2199,8 +2178,6 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	//Handling Native Component//
-	/** Sets the prolog of the specified native component.
-	 */
 	private static final void setProlog(CreateInfo ci, Component comp, NativeInfo compInfo) {
 		final Native nc = (Native) comp;
 		final Native.Helper helper = nc.getHelper();
@@ -2222,9 +2199,6 @@ public class UiEngineImpl implements UiEngine {
 			nc.setPrologContent(sb.insert(0, nc.getPrologContent()).toString());
 	}
 
-	/** Sets the epilog of the specified native component.
-	 * @param comp the native component
-	 */
 	private static final void setEpilog(CreateInfo ci, Component comp, NativeInfo compInfo) {
 		final Native nc = (Native) comp;
 		final Native.Helper helper = nc.getHelper();
@@ -2254,9 +2228,6 @@ public class UiEngineImpl implements UiEngine {
 		return sb.toString();
 	}
 
-	/**
-	 * @param comp the native component
-	 */
 	private static final void getNativeContent(CreateInfo ci, StringBuffer sb, Component comp, List<NodeInfo> children,
 			Native.Helper helper) {
 		for (NodeInfo meta : children) {
@@ -2314,7 +2285,7 @@ public class UiEngineImpl implements UiEngine {
 
 		final NativeInfo splitInfo = childInfo.getSplitChild();
 		if (splitInfo != null && splitInfo.isEffective(comp))
-			getNativeFirstHalf(ci, sb, comp, splitInfo, helper); //recursive
+			getNativeFirstHalf(ci, sb, comp, splitInfo, helper);
 	}
 
 	/** Before calling this method, childInfo.isEffective must be examined
@@ -2323,7 +2294,7 @@ public class UiEngineImpl implements UiEngine {
 			Native.Helper helper) {
 		final NativeInfo splitInfo = childInfo.getSplitChild();
 		if (splitInfo != null && splitInfo.isEffective(comp))
-			getNativeSecondHalf(ci, sb, comp, splitInfo, helper); //recursive
+			getNativeSecondHalf(ci, sb, comp, splitInfo, helper);
 
 		final List<NodeInfo> epikids = childInfo.getEpilogChildren();
 		if (!epikids.isEmpty())
@@ -2492,7 +2463,7 @@ public class UiEngineImpl implements UiEngine {
 
 			// Fix ZK-5551
 			if (_comp.getDesktop() == null && _comp.getPage() == null)
-				return; //already detached
+				return;
 
 			final Execution exec = Executions.getCurrent();
 			execCreate0(
@@ -2531,8 +2502,6 @@ public class UiEngineImpl implements UiEngine {
 	}
 
 	//performance meter//
-	/** Handles the client complete of AU request for performance measurement.
-	 */
 	private static void meterAuClientComplete(PerformanceMeter pfmeter, Execution exec) {
 		//Format of ZK-Client-Complete and ZK-Client-Receive:
 		//	request-id1=time1,request-id2=time2
@@ -2564,7 +2533,7 @@ public class UiEngineImpl implements UiEngine {
 							pfmeter.requestReceiveAtClient(pfReqId, exec, time);
 
 						if (z < 0)
-							break; //done
+							break;
 						y = z + 1;
 					}
 				} catch (NumberFormatException ex) {
@@ -2576,7 +2545,7 @@ public class UiEngineImpl implements UiEngine {
 			}
 
 			if (k < 0)
-				break; //done
+				break;
 			j = k + 1;
 		}
 	}
@@ -2631,7 +2600,6 @@ public class UiEngineImpl implements UiEngine {
 		}
 
 		exec.setResponseHeader("ZK-Client-Complete", sb.toString());
-		//tell the client what are completed
 	}
 
 	/** Handles the (client and) server start of load request

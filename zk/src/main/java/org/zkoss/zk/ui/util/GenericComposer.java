@@ -98,12 +98,11 @@ public abstract class GenericComposer<T extends Component> extends GenericEventL
 	 * work.
 	 */
 	public void doAfterCompose(T comp) throws Exception {
-		//bind this GenericEventListener to the supervised component
 		_applied = comp.getUuid();
 		bindComponent(comp);
 	}
 
-	public ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo) { //do nothing
+	public ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo) {
 		return compInfo;
 	}
 
@@ -116,7 +115,7 @@ public abstract class GenericComposer<T extends Component> extends GenericEventL
 		ConventionWires.wireServiceCommand(comp, this);
 	}
 
-	public boolean doCatch(Throwable ex) throws Exception { //do nothing
+	public boolean doCatch(Throwable ex) throws Exception {
 		return false;
 	}
 

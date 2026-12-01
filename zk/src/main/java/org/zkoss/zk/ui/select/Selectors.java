@@ -153,7 +153,6 @@ public class Selectors {
 	 */
 	public static void rewireVariablesOnActivate(Component component, Object controller,
 			List<VariableResolver> extraResolvers) {
-		// called when activated
 		new Wirer(controller, true).wireVariables(new ComponentFunctor(component), extraResolvers);
 	}
 
@@ -162,7 +161,6 @@ public class Selectors {
 	 * @since 7.0.7
 	 */
 	public static void rewireComponentsOnActivate(Component component, Object controller) {
-		// called when activated
 		new Wirer(controller, true).wireComponents(new ComponentFunctor(component), false);
 	}
 
@@ -178,10 +176,8 @@ public class Selectors {
 	private static void wireEventListeners0(final Component component, final Object controller, final boolean rewire) {
 		Reflections.forMethods(controller.getClass(), Listen.class, new MethodRunner<Listen>() {
 			public void onMethod(Class<?> clazz, Method method, Listen anno) {
-				// check method signature
 				if ((method.getModifiers() & Modifier.STATIC) != 0)
 					throw new UiException("Cannot add forward to static method: " + method.getName());
-				// method should have 0 or 1 parameter
 				if (method.getParameterTypes().length > 1)
 					throw new UiException(
 							"Event handler method should have " + "at most one parameter: " + method.getName());
@@ -296,7 +292,6 @@ public class Selectors {
 					if (evtName != null)
 						throw new UiException("Illegal value of @Listen: " + str);
 					evtName = str.substring(i, j).trim();
-					// check event name: onX
 					if (evtName.length() < 3 || !evtName.startsWith("on") || !Character.isUpperCase(evtName.charAt(2)))
 						throw new UiException("Illegal value of @Listen: " + str);
 					i = j + 1;
@@ -305,7 +300,6 @@ public class Selectors {
 					if (inQuote)
 						break;
 					String target = str.substring(i, j).trim();
-					// check selector string: nonempty
 					if (target.length() == 0)
 						throw new UiException("Illegal value of @Listen: " + str);
 					result.add(new String[] { evtName, target });
@@ -319,7 +313,6 @@ public class Selectors {
 			escaped = !escaped && c == '\\';
 		}
 
-		// flush last chunk if any
 		if (i < len) {
 			String last = str.substring(i).trim();
 			if (last.length() > 0)
@@ -348,17 +341,15 @@ public class Selectors {
 
 		private void wireComponents(final PsdoCompFunctor functor, final boolean ignoreNonNull) {
 			final Class<?> ctrlClass = _controller.getClass();
-			// wire to fields
 			Reflections.forFields(ctrlClass, Wire.class, new FieldRunner<Wire>() {
 				public void onField(Class<?> clazz, Field field, Wire anno) {
 					if ((field.getModifiers() & Modifier.STATIC) != 0)
 						throw new UiException("Cannot wire variable to " + "static field: " + field.getName());
 
 					if (_rewire && !anno.rewireOnActivate())
-						return; // skipped, not rewired
+						return;
 
 					if (ignoreNonNull) {
-						// if not null && not collection, skip
 						Object value = Reflections.getFieldValue(_controller, field);
 						if (value != null && (!(value instanceof Collection<?>) || !((Collection<?>) value).isEmpty()))
 							return;
@@ -377,10 +368,8 @@ public class Selectors {
 
 				}
 			});
-			// wire by methods
 			Reflections.forMethods(ctrlClass, Wire.class, new MethodRunner<Wire>() {
 				public void onMethod(Class<?> clazz, Method method, Wire anno) {
-					// check method signature
 					String name = method.getName();
 					if ((method.getModifiers() & Modifier.STATIC) != 0)
 						throw new UiException("Cannot wire component by static method: " + name);
@@ -389,10 +378,9 @@ public class Selectors {
 						throw new UiException("Setter method should have only" + " one parameter: " + name);
 
 					if (_rewire && !anno.rewireOnActivate())
-						return; // skipped, not rewired
+						return;
 
 					String selector = anno.value();
-					// check selector string: nonempty
 					if (!Strings.isEmpty(selector))
 						injectComponent(method, functor.iterable(selector));
 
@@ -406,14 +394,13 @@ public class Selectors {
 
 		private void wireVariables(final PsdoCompFunctor functor, final List<VariableResolver> resolvers) {
 			Class<?> ctrlClass = _controller.getClass();
-			// wire to fields
 			Reflections.forFields(ctrlClass, WireVariable.class, new FieldRunner<WireVariable>() {
 				public void onField(Class<?> clazz, Field field, WireVariable anno) {
 					if ((field.getModifiers() & Modifier.STATIC) != 0)
 						throw new UiException("Cannot wire variable to " + "static field: " + field.getName());
 
 					if (_rewire && !anno.rewireOnActivate() && !isSessionOrWebApp(field.getType()))
-						return; // skipped, not rewired
+						return;
 
 					String name = anno.value();
 					if (Strings.isEmpty(name))
@@ -427,10 +414,8 @@ public class Selectors {
 						Reflections.setFieldValue(_controller, field, value);
 				}
 			});
-			// wire by methods
 			Reflections.forMethods(ctrlClass, WireVariable.class, new MethodRunner<WireVariable>() {
 				public void onMethod(Class<?> clazz, Method method, WireVariable anno) {
-					// check method signature
 					String mname = method.getName();
 					if ((method.getModifiers() & Modifier.STATIC) != 0)
 						throw new UiException("Cannot wire variable by static" + " method: " + mname);
@@ -439,7 +424,7 @@ public class Selectors {
 						throw new UiException("Setter method should have" + " exactly one parameter: " + mname);
 
 					if (_rewire && !anno.rewireOnActivate() && !isSessionOrWebApp(paramTypes[0]))
-						return; // skipped, not rewired
+						return;
 
 					String name = anno.value();
 					if (Strings.isEmpty(name))
@@ -466,12 +451,10 @@ public class Selectors {
 		private void injectComponent(InjectionFunctor injector, Iterable<Component> comps) {
 			Class<?> type = injector.getType();
 			boolean isField = injector instanceof FieldFunctor;
-			// Array
 			if (type.isArray()) {
 				injector.inject(_controller, generateArray(type.getComponentType(), comps));
 				return;
 			}
-			// Collection
 			if (Collection.class.isAssignableFrom(type)) {
 
 				Collection collection = null;
@@ -485,7 +468,6 @@ public class Selectors {
 					}
 				}
 
-				// try to give an instance if null 
 				if (collection == null) {
 					collection = getCollectionInstanceIfPossible(type);
 					if (collection == null)
@@ -495,7 +477,6 @@ public class Selectors {
 						injector.inject(_controller, collection);
 				}
 
-				// try add to collection
 				collection.clear();
 				for (Component c : comps)
 					if (Reflections.isAppendableToCollection(injector.getGenericType(), c))
@@ -511,7 +492,7 @@ public class Selectors {
 				injector.inject(_controller, c);
 				return;
 			}
-			injector.inject(_controller, null); // no match, inject null
+			injector.inject(_controller, null);
 		}
 
 		private Component getComponentByName(PsdoCompFunctor functor, String name, Class<?> type) {
@@ -649,7 +630,6 @@ public class Selectors {
 
 	@SuppressWarnings("unchecked")
 	private static <T> T[] generateArray(Class<T> clazz, Iterable<Component> comps) {
-		// add to a temporary ArrayList then set to Array
 		ArrayList<T> list = new ArrayList<T>();
 		for (Component c : comps)
 			if (clazz.isAssignableFrom(c.getClass()))

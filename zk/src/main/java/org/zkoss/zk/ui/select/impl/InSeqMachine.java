@@ -60,7 +60,6 @@ import org.zkoss.fsm.StateMachine;
 		setState(SubState.PSDOCLS_PRE_PARAM, new StateCtx<SubState, Token.Type, Token>() {
 
 			protected void onLeave(Token input, Token.Type inputClass, SubState dest) {
-				// flush pseudo class function parameter
 				_seq.attachPseudoClassParameter(input.source(_source));
 			}
 		});
@@ -69,7 +68,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.MAIN).addRoute(Token.Type.NTN_ID, SubState.ID_PRE_VALUE).addRoute(Token.Type.IDENTIFIER, SubState.MAIN,
 				new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// flush ID value
 						if (_seq.getId() != null)
 							throw new ParseException("Illegal selector syntax: cannot have more than 1"
 									+ " ID, failed at index " + input.getBeginIndex());
@@ -81,7 +79,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.MAIN).addRoute(Token.Type.NTN_CLASS, SubState.CLASS_PRE_VALUE).addRoute(Token.Type.IDENTIFIER,
 				SubState.MAIN, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// flush class value
 						_seq.addClass(input.source(_source));
 					}
 				});
@@ -91,7 +88,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.MAIN).addRoute(Token.Type.NTN_PSDOCLS, SubState.PSDOCLS_PRE_NAME)
 				.addRoute(Token.Type.IDENTIFIER, SubState.PSDOCLS_POST_NAME, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// flush pseudo class function name
 						_seq.addPseudoClass(input.source(_source));
 					}
 				}).addRoute(Token.Type.OPEN_PAREN, SubState.PSDOCLS_PRE_PARAM).addReturningClasses(Token.Type.MINOR_WHITESPACE)
@@ -110,7 +106,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.MAIN).addRoute(Token.Type.NTN_PSDOELEM, SubState.PSDOELEM_PRE_NAME).addRoute(Token.Type.IDENTIFIER,
 				SubState.MAIN, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// flush pseudo class function name
 						_seq.addPseudoElement(input.source(_source));
 					}
 				});
@@ -119,18 +114,15 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.MAIN).addRoute(Token.Type.OPEN_BRACKET, SubState.ATTR_PRE_NAME)
 				.addRoute(Token.Type.IDENTIFIER, SubState.ATTR_POST_NAME, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// set attribute name
 						_seq.addAttribute(input.source(_source));
 					}
 				}).addRoutes(SubState.ATTR_PRE_VALUE, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// set attribute operator
 						_seq.attachAttributeOperator(getOperator(inputClass));
 					}
 				}, Token.Type.OP_EQUAL, Token.Type.OP_BEGIN_WITH, Token.Type.OP_END_WITH, Token.Type.OP_CONTAIN)
 				.addRoute(Token.Type.IDENTIFIER, SubState.ATTR_POST_VALUE, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// set attribute value
 						_seq.attachAttributeValue(input.source(_source));
 					}
 				}).addRoute(Token.Type.CLOSE_BRACKET, SubState.MAIN);
@@ -139,7 +131,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.ATTR_PRE_VALUE).addRoute(Token.Type.DOUBLE_QUOTE, SubState.ATTR_PRE_VALUE_INDQT)
 				.addRoute(Token.Type.IDENTIFIER, SubState.ATTR_POST_VALUE_INDQT, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// set attribute value
 						_seq.attachAttributeValue(input.source(_source), true);
 					}
 				}).addRoute(Token.Type.DOUBLE_QUOTE, SubState.ATTR_POST_VALUE);
@@ -148,7 +139,6 @@ import org.zkoss.fsm.StateMachine;
 		getState(SubState.ATTR_PRE_VALUE).addRoute(Token.Type.SINGLE_QUOTE, SubState.ATTR_PRE_VALUE_INSQT)
 				.addRoute(Token.Type.IDENTIFIER, SubState.ATTR_POST_VALUE_INSQT, new StateCtx.TransitionListener<Token, Token.Type>() {
 					public void onTransit(Token input, Token.Type inputClass) {
-						// set attribute value
 						_seq.attachAttributeValue(input.source(_source), true);
 					}
 				}).addRoute(Token.Type.SINGLE_QUOTE, SubState.ATTR_POST_VALUE);

@@ -162,7 +162,7 @@ public class DefinitionLoaders {
 						_loading = true; //prevent re-entry for the same thread
 						load0();
 					} finally {
-						_loaded = true; //only once
+						_loaded = true;
 						_loading = false;
 					}
 				}
@@ -291,8 +291,6 @@ public class DefinitionLoaders {
 		}
 	}
 
-	/** Loads a language.
-	 */
 	private static void loadLang(Locator locator, URL url, boolean addon) {
 		try {
 			parseLang(new SAXBuilder(true, false, true).build(url), locator, url, addon);
@@ -309,7 +307,6 @@ public class DefinitionLoaders {
 		final Device device;
 
 		if (dependingLangs.containsKey(lang)) {
-			// lazy parsing
 			lazyParsingInfos.add(new LazyParsingInfo(doc, locator, url, addon));
 			return;
 		}
@@ -327,7 +324,7 @@ public class DefinitionLoaders {
 			final String deviceType = IDOMs.getRequiredElementValue(root, "device-type");
 			String treeBuilderClass = root.getElementValue("treebuilder-class", true);
 
-			if (treeBuilderClass == null) // XulTreeBuilder as default
+			if (treeBuilderClass == null)
 				treeBuilderClass = XmlTreeBuilder.class.getName();
 
 			PageRenderer pageRenderer = (PageRenderer) locateClass(
@@ -512,7 +509,7 @@ public class DefinitionLoaders {
 
 				compdef.setDeclarationURL(url);
 				langdef.addComponentDefinition(compdef);
-			} else if (templateURI != null && templateURI.length() != 0) { //apply template uri
+			} else if (templateURI != null && templateURI.length() != 0) {
 				extend = true;
 				String extendedCls = "apply";
 				final ComponentDefinition ref = (ComponentDefinitionImpl) langdef.getShadowDefinitionIfAny(extendedCls);
@@ -530,7 +527,7 @@ public class DefinitionLoaders {
 					compdef.setImplementationClass(clsnm);
 				langdef.addShadowDefinition(compdef);
 				compdef.addProperty("templateURI", templateURI);
-			} else if (el.getElement("extends") != null) { //extends
+			} else if (el.getElement("extends") != null) {
 				extend = true;
 
 				final String extnm = el.getElementValue("extends", true);
@@ -538,12 +535,12 @@ public class DefinitionLoaders {
 					log.trace("Extends component definition, " + name + ", from " + extnm);
 				ComponentDefinition tmpRef = langdef.getComponentDefinitionIfAny(extnm);
 
-				if (tmpRef == null) //search Shadow
+				if (tmpRef == null)
 					tmpRef = langdef.getShadowDefinitionIfAny(extnm);
 
 				ComponentDefinition ref = tmpRef;
 				boolean isFromOtherLanguage = false;
-				if (ref == null && compExtendsOtherLangDefs.size() > 0) //extends from other language definition
+				if (ref == null && compExtendsOtherLangDefs.size() > 0)
 					for (LanguageDefinition tmpLangDef : compExtendsOtherLangDefs) {
 						ref = tmpLangDef.getComponentDefinitionIfAny(extnm);
 						if (ref != null) {
@@ -688,7 +685,7 @@ public class DefinitionLoaders {
 				compdef.setTextAs(s);
 				if ("true".equals(el.getAttributeValue("childable")))
 					compdef.setChildAllowedInTextAs(true);
-			} else { // reset
+			} else {
 				compdef.setTextAs(null);
 				compdef.setChildAllowedInTextAs(false);
 			}
@@ -738,7 +735,6 @@ public class DefinitionLoaders {
 		return val != null && val.indexOf("${") >= 0;
 	}
 
-	/** Parse the processing instructions. */
 	private static void parsePI(LanguageDefinition langdef, Document doc) throws Exception {
 		for (Iterator it = doc.getChildren().iterator(); it.hasNext();) {
 			final Object o = it.next();
@@ -765,8 +761,6 @@ public class DefinitionLoaders {
 		}
 	}
 
-	/** Parse the component used to represent a label.
-	 */
 	private static void parseLabelTemplate(LanguageDefinition langdef, Element el) {
 		el = el.getElement("label-template");
 		if (el != null) {
@@ -856,7 +850,6 @@ public class DefinitionLoaders {
 		}
 	}
 
-	/** Configures an integer. */
 	private static Integer parseInteger(Element el, String subnm, boolean positiveOnly) throws UiException {
 		//Warning instead of exception since config.xml is embedded in jar, so
 		//better not to stop the process
@@ -868,7 +861,7 @@ public class DefinitionLoaders {
 					return new Integer(v);
 				log.warn("Ignored: the " + subnm + " element must be a positive number, not " + val + ", at "
 						+ el.getLocator());
-			} catch (NumberFormatException ex) { //eat
+			} catch (NumberFormatException ex) {
 				log.warn("Ignored: the " + subnm + " element must be a number, not " + val + ", at " + el.getLocator());
 			}
 		}

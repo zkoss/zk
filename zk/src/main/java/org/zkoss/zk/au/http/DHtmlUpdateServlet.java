@@ -113,7 +113,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	private static final String ATTR_AU_PROCESSORS = "org.zkoss.zk.au.http.auProcessors";
 
 	private final AtomicLong _lastModified = new AtomicLong();
-	/** (String name, AuExtension). */
 	private final Map<String, AuExtension> _aues = new ConcurrentHashMap<>(8);
 	private boolean _compress = true;
 
@@ -280,7 +279,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		checkAuExtension(prefix, extension);
 
 		if (_aues.get(prefix) == extension) //speed up to avoid sync
-			return extension; //nothing changed
+			return extension;
 
 		extension.init(this);
 
@@ -373,7 +372,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 					SessionsCtrl.setRawCurrent(oldsess);
 				}
 			}
-			return; //done
+			return;
 		}
 
 		// Fix for ZK-5142
@@ -382,7 +381,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 			if (log.isDebugEnabled()) {
 				log.debug("Request method is not POST: {}", Servlets.getDetail(request));
 			}
-			return; //done
+			return;
 		}
 
 		//AU
@@ -477,7 +476,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 				log.debug("Error found at client: {}\n{}", errClient,
 						Servlets.getDetail(request));
 
-		//parse desktop ID
 		final WebApp wapp = sess.getWebApp();
 		final WebAppCtrl wappc = (WebAppCtrl) wapp;
 		AuDecoder audec = getAuDecoder(wapp);
@@ -526,7 +524,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 			response.setHeader("ZK-SID", sid);
 		}
 
-		//parse commands
 		final Configuration config = wapp.getConfiguration();
 		final List<AuRequest> aureqs;
 		boolean keepAlive = false;
@@ -538,7 +535,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 				keepAlive = !(!timerKeepAlive && Events.ON_TIMER.equals(cmdId)) && !"dummy".equals(cmdId);
 				//dummy is used for PollingServerPush for piggyback
 				if (keepAlive)
-					break; //done
+					break;
 			}
 		} catch (Throwable ex) {
 			log.warn("", ex);
@@ -670,7 +667,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 						throw new IllegalStateException("sendRediect or forward not allowed in recovering");
 
 					wappc.getUiEngine().execRecover(new ExecutionImpl(ctx, request, response, desktop, null), failover);
-					return desktop; //success
+					return desktop;
 				}
 			} catch (Throwable ex) {
 				log.error("Unable to recover " + dtid, ex);
@@ -681,8 +678,6 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		return null;
 	}
 
-	/** Generates a response for an error message.
-	 */
 	private static void responseError(HttpServletRequest request, HttpServletResponse response, String errmsg)
 			throws IOException {
 		response.sendError(HttpServletResponse.SC_BAD_REQUEST, errmsg);
@@ -728,7 +723,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 
 				final String opt = hreq.getParameter("opt_" + j);
 				if (opt == null || !opt.contains("i"))
-					return false; //not ignorable
+					return false;
 			}
 			return true;
 		}

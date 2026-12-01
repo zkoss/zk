@@ -34,7 +34,7 @@ public class SessionsCtrl extends Sessions {
 	private static final Logger log = LoggerFactory.getLogger(SessionsCtrl.class);
 
 	protected SessionsCtrl() {
-	} //prevent from instantiation
+	}
 
 	/** Sets the session for the current thread.
 	 * Called only internally.

@@ -193,9 +193,6 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	 * is not applicable, you can specify '_'.
 	 */
 	protected /*final*/ char _separator;
-	/** Indicates whether to ignore variables defined in zscript when wiring
-	 * a member.
-	 */
 	private /*final*/ boolean _ignoreZScript; //don't make it final ZK Grails depends on it
 	/** Indicates whether to ignore variables defined in variable resolver
 	 * ({@link Page#addVariableResolver}) when wiring a member.
@@ -334,7 +331,7 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 					_alert = mboxcls.getMethod("show", new Class<?>[] { String.class });
 				}
 				_alert.invoke(null, new Object[] { m });
-				return; //done
+				return;
 			} catch (Throwable ex) {
 				if (log.isDebugEnabled()) {
 					log.debug("Failed to invoke org.zkoss.zul.Messagebox", ex);
@@ -387,8 +384,6 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 
 	//ComponentActivationListener
 	public void didActivate(Component comp) {
-		//wire variables to reference fields (include implicit objects)
-
 		//Note: we have to check _applied because application might store
 		//the composer somewhere other than the original component
 		if (comp != null && Objects.equals(comp.getUuid(), _applied)) {

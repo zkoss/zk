@@ -76,7 +76,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 	private final Map<Integer, List<EventInfo>> _evtInfos = new TreeMap<Integer, List<EventInfo>>(
 			new Comparator<Integer>() {
 				public int compare(Integer o1, Integer o2) {
-					// reverse it, returning the greater one first.
 					return o2.compareTo(o1);
 				}
 			});
@@ -85,7 +84,6 @@ public abstract class AbstractExecution implements Execution, ExecutionCtrl {
 	private List<Map<?, ?>> _args;
 	/** Which page is being created, or null if all in update mode. */
 	private final Page _creating;
-	/** The sequence ID of the current request. */
 	private String _reqId;
 	/** A collection of the AU responses that shall be generated to client */
 	private Collection<AuResponse> _resps;

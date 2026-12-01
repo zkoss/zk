@@ -175,7 +175,7 @@ public class Parser {
 
 				if (!params.isEmpty())
 					pis.add(pi); //process it later
-			} else if ("import".equals(target)) { //import
+			} else if ("import".equals(target)) {
 				final Map<String, String> params = pi.parseData();
 				final String src = params.remove("src");
 				final String dirs = params.remove("directives");
@@ -241,8 +241,6 @@ public class Parser {
 		return pgdef;
 	}
 
-	/** Parse processing instruction.
-	 */
 	private void parse(PageDefinition pgdef, ProcessingInstruction pi) throws Exception {
 		final String target = pi.getTarget();
 		final Map<String, String> params = pi.parseData();
@@ -260,7 +258,7 @@ public class Parser {
 				pgdef.addVariableResolverInfo(new VariableResolverInfo(clsnm, args));
 			else
 				pgdef.addFunctionMapperInfo(new FunctionMapperInfo(clsnm, args));
-		} else if ("component".equals(target)) { //declare a component
+		} else if ("component".equals(target)) {
 			parseComponentDirective(pgdef, pi, params);
 		} else if ("taglib".equals(target)) {
 			final String uri = params.remove("uri");
@@ -277,10 +275,10 @@ public class Parser {
 		} else if ("xel-method".equals(target)) {
 			parseXelMethod(pgdef, pi, params);
 		} else if ("link".equals(target) || "meta".equals(target) || "script".equals(target)
-				|| "style".equals(target)) { //declare a header element
+				|| "style".equals(target)) {
 			pgdef.addHeaderInfo(new HeaderInfo(target, params,
 					ConditionImpl.getInstance(params.remove("if"), params.remove("unless"))));
-		} else if ("header".equals(target)) { //declare a response header
+		} else if ("header".equals(target)) {
 			pgdef.addResponseHeaderInfo(new ResponseHeaderInfo(params.remove("name"), params.remove("value"),
 					params.remove("append"), ConditionImpl.getInstance(params.remove("if"), params.remove("unless"))));
 		} else if ("root-attributes".equals(target)) {
@@ -288,7 +286,7 @@ public class Parser {
 				final Map.Entry me = (Map.Entry) stringStringEntry;
 				pgdef.setRootAttribute((String) me.getKey(), (String) me.getValue());
 			}
-		} else if ("forward".equals(target)) { //forward
+		} else if ("forward".equals(target)) {
 			final String uri = params.remove("uri");
 			final String ifc = params.remove("if");
 			final String unless = params.remove("unless");
@@ -296,7 +294,7 @@ public class Parser {
 				log.warn(message("Ignored unknown attributes: " + params.keySet(), pi));
 			noEmpty("uri", uri, pi);
 			pgdef.addForwardInfo(new ForwardInfo(uri, ConditionImpl.getInstance(ifc, unless)));
-		} else if ("import".equals(target)) { //import
+		} else if ("import".equals(target)) {
 			throw new UiException(message("The import directive can be used only at the top level", pi));
 		} else if ("template".equals(target)) { //ZK-2623: page scope template
 			final String name = params.remove("name");
@@ -308,8 +306,6 @@ public class Parser {
 		}
 	}
 
-	/** Parses a list of string separated by comma, into a String array.
-	 */
 	private static String[] parseToArray(String s) {
 		if (s == null)
 			return null;
@@ -323,7 +319,6 @@ public class Parser {
 		return _locator;
 	}
 
-	/** Process the init directive. */
 	private void parseInitDirective(PageDefinition pgdef, ProcessingInstruction pi, Map<String, String> params)
 			throws Exception {
 		final String clsnm = params.remove("class");
@@ -376,7 +371,6 @@ public class Parser {
 			throw new UiException(message("zscript is not allowed since <disable-zscript> is configured", loc));
 	}
 
-	/** Process the page directive. */
 	private static void parsePageDirective(PageDefinition pgdef, ProcessingInstruction pi, Map<String, String> params)
 			throws Exception {
 		for (Map.Entry<String, String> me : pi.parseData().entrySet()) {
@@ -421,7 +415,6 @@ public class Parser {
 		}
 	}
 
-	/** Process the component directive. */
 	private void parseComponentDirective(PageDefinition pgdef, ProcessingInstruction pi, Map<String, String> params)
 			throws Exception {
 		final String name = params.remove("name");
@@ -466,7 +459,7 @@ public class Parser {
 			}
 		} else {
 			ComponentDefinition ref = null;
-			if (extds != null) { //extends
+			if (extds != null) {
 
 				noEL("extends", extds, pi);
 				ref = langdef.getComponentDefinition(extds);
@@ -531,7 +524,6 @@ public class Parser {
 		}
 	}
 
-	/** Parse the evaluator directive. */
 	private static void parseEvaluatorDirective(PageDefinition pgdef, ProcessingInstruction pi,
 			Map<String, String> params) throws Exception {
 		final String clsnm = params.remove("class");
@@ -568,7 +560,6 @@ public class Parser {
 		}
 	}
 
-	/** Parse the XEL method. */
 	private static void parseXelMethod(PageDefinition pgdef, ProcessingInstruction pi, Map<String, String> params)
 			throws Exception {
 		final String prefix = params.remove("prefix");
@@ -647,7 +638,7 @@ public class Parser {
 				textAs = pi.getTextAs();
 				if (textAs != null && pi == parent) //only direct child
 					textAsBuffer = new StringBuilder();
-				break; //found
+				break;
 			}
 		final boolean isXHTML = "xhtml".equals(parentlang.getName());
 		final boolean isAllBlankPreserved = !"false".equals(Library.getProperty("preserve-all-blank"));
@@ -700,7 +691,7 @@ public class Parser {
 
 				//ZK-2760: if parent is xhtml and no other sibling and length of label is 0, don't create TextInfo to it
 				if (isXHTML && items.size() <= 1 && isEmpty(trimLabel.trim())) {
-					continue; //don't create Text
+					continue;
 				} else if (isEmpty(trimLabel) && (pi != null && !pi.isBlankPreserved() && !isNativeText(pi)))
 					continue; //Ignore blank text if no need to preserved
 				else if (isEmpty(label.trim()) && !isAllBlankPreserved)
@@ -727,18 +718,18 @@ public class Parser {
 					if (textAs != null) { //implies pi != null (parent is ComponentInfo)
 						if (!isEmpty(trimLabel))
 							if (textAsBuffer != null) //implies pi == parent
-								textAsBuffer.append(label); //concatenate all together
+								textAsBuffer.append(label);
 							else if (!(parent instanceof TemplateInfo))
 								throw new UnsupportedOperationException(
 										message("Not allowed in text-as", ((Item) o).getParent()));
 					} else { // shadow element shouldn't support empty LabelInfo
 						if (parent instanceof ShadowInfo) {
 							if (isEmpty(trimLabel))
-								continue; //ignore
+								continue;
 						}
 						if (isTrimLabel() && !parentlang.isRawLabel()) {
 							if (isEmpty(trimLabel))
-								continue; //ignore
+								continue;
 							label = trimLabel;
 						}
 						if (isXHTML && preNativeInfo != null && isEmpty(label.trim())) { //Merge break line between two NativeInfo when using zhtml
@@ -1054,7 +1045,6 @@ public class Parser {
 
 				//only provide if there already has other annotation
 				if (compInfo.getAnnotationMap() != null && el.getLocator() != null) {
-					//provide component location info as a annotation with it's location.
 					compInfo.addAnnotation(null, "ZKLOC", null, Locators.toLocation(el.getLocator()));
 				}
 
@@ -1076,12 +1066,11 @@ public class Parser {
 				else
 					parseItems(pgdef, compInfo, items, annHelper, bNativeContent);
 
-				//optimize native components
 				if (compInfo instanceof NativeInfo && !compInfo.getChildren().isEmpty()) {
 					optimizeNativeInfos((NativeInfo) compInfo);
 					return compInfo;
 				}
-			} //end-of-else//
+			}
 		}
 		return null;
 	}
@@ -1103,7 +1092,7 @@ public class Parser {
 				for (int j = 0;; ++j) {
 					if (j >= len) {
 						modifiedCommandPropertySb.append(modifyAttrValueIfSimplified0(nm, sb.toString().trim(), paramIndex, isNamedParam));
-						break; //done
+						break;
 					}
 					char cc = commandProperty.charAt(j);
 					if (quot == (char) 0) {
@@ -1113,7 +1102,7 @@ public class Parser {
 							inRoundBrackets++;
 						} else if (cc == ')') {
 							inRoundBrackets--;
-						} else if (inRoundBrackets == 0) { // not in any method
+						} else if (inRoundBrackets == 0) {
 							if (cc == ',') {
 								sb.append(cc);
 								modifiedCommandPropertySb.append(modifyAttrValueIfSimplified0(nm, sb.toString().trim(), paramIndex, isNamedParam));
@@ -1121,14 +1110,14 @@ public class Parser {
 									throwCommandSimplifiedErrorUsage();
 								}
 								isNamedParam = nm != null;
-								nm = null; //cleanup
-								sb.setLength(0); //cleanup
+								nm = null;
+								sb.setLength(0);
 								paramIndex++;
-								continue; //next name=value
+								continue;
 							} else if (cc == '=') {
-								nm = sb.toString().trim(); //name found
-								sb.setLength(0); //cleanup
-								continue; //parse value
+								nm = sb.toString().trim();
+								sb.setLength(0);
+								continue;
 							}
 						}
 					} else if (cc == quot) {
@@ -1171,8 +1160,8 @@ public class Parser {
 
 	private boolean textAsAllowed(LanguageDefinition langdef, Collection<Item> items, boolean bNativeContent) {
 		boolean textAsAllowed = true;
-		String xmlFound = null; //whether a XML fragment
-		String zkElem = null; //a ZK element
+		String xmlFound = null;
+		String zkElem = null;
 		boolean empty = true; //whether there is anything other than whitespace
 		for (Iterator<Item> it = items.iterator();;) {
 			if (zkElem != null && xmlFound != null)
@@ -1298,7 +1287,6 @@ public class Parser {
 		if (el.getAttributeItem("forEach") != null)
 			throw new UiException(message("forEach not applicable to attribute", el));
 
-		//Test if any element is used
 		String elFound = null;
 		for (final Item o : el.getChildren()) {
 			if (o instanceof Element) {
@@ -1335,7 +1323,7 @@ public class Parser {
 		if (parent instanceof PageDefinition)
 			throw new UiException(message("<custom-attributes> must be used under a component", el));
 		if (annHelper.clear())
-			log.warn(message("Annotations are ignored since <custom-attributes> doesn't support them", el)); //old style annotation not supported
+			log.warn(message("Annotations are ignored since <custom-attributes> doesn't support them", el));
 
 		String ifc = null, unless = null, scope = null, composite = null;
 		final Map<String, String> attrs = new LinkedHashMap<String, String>();
@@ -1371,7 +1359,7 @@ public class Parser {
 	private static void parseVariables(LanguageDefinition langdef, NodeInfo parent, Element el,
 			AnnotationHelper annHelper) throws Exception {
 		if (annHelper.clear())
-			log.warn(message("Annotations are ignored since <variables> doesn't support them", el)); //old style annotation not supported here
+			log.warn(message("Annotations are ignored since <variables> doesn't support them", el));
 
 		String ifc = null, unless = null, composite = null;
 		boolean local = false;
@@ -1431,7 +1419,7 @@ public class Parser {
 						&& !"http://www.w3.org/2001/XMLSchema-instance".equals(attURI)) {
 					attvaltrim = modifyAttrValueIfSimplified(attnm, attval.trim());
 					if ((attURI.length() == 0 || LanguageDefinition.ZK_NAMESPACE.endsWith(attURI))
-							&& AnnotationHelper.isAnnotation(attvaltrim)) { // annotation
+							&& AnnotationHelper.isAnnotation(attvaltrim)) {
 						if (attrAnnHelper == null)
 							attrAnnHelper = new AnnotationHelper();
 						applyAttrAnnot(attrAnnHelper, compInfo, attnm, attvaltrim, true, location(attr));
@@ -1569,12 +1557,10 @@ public class Parser {
 		return zi;
 	}
 
-	/** Whether a string is null or empty. */
 	private static boolean isEmpty(String s) {
 		return s == null || s.length() == 0;
 	}
 
-	/** Whether the name space belongs to the default language. */
 	private static final boolean isDefaultNS(LanguageDefinition langdef, String pref, String uri) {
 		return (!langdef.isNative() && "".equals(pref) && "".equals(uri)) || langdef.getNamespace().equals(uri);
 	}
@@ -1653,8 +1639,6 @@ public class Parser {
 		return LanguageDefinition.ZK_NAMESPACE.equals(uri) || "zk".equals(uri) || langdef.getNamespace().equals(uri);
 	}
 
-	/** Parse an attribute and adds it to the definition.
-	 */
 	private void addAttribute(ComponentInfo compInfo, Namespace attrns, String name, String value, ConditionImpl cond,
 			org.zkoss.xml.Locator xl) throws Exception {
 		if (Events.isValid(name)) {
@@ -1690,7 +1674,7 @@ public class Parser {
 					zscript.setLanguage(compInfo.getPageDefinition().getZScriptLanguage());
 				//resolve it here instead of runtime since createComponents
 				compInfo.addEventHandler(name, zscript, cond);
-				return; //done
+				return;
 			}
 		} else {
 			final String uri = attrns.getURI();
@@ -1723,8 +1707,6 @@ public class Parser {
 		compInfo.addProperty(name, value, cond);
 	}
 
-	/** Adds the declared namespaces to the native info, if necessary.
-	 */
 	private static void addDeclaredNamespace(NativeInfo nativeInfo, Collection<Namespace> namespaces,
 			LanguageDefinition langdef) {
 		for (Namespace ns : namespaces) {
@@ -1751,7 +1733,6 @@ public class Parser {
 					break;
 				childInfo.setParentDirectly(null);
 
-				// merge annotation if any
 				AnnotationMap annotationMap = childInfo.getAnnotationMap();
 				if (annotationMap != null) {
 					for (String propName : annotationMap.getAnnotatedProperties()) {
@@ -1765,7 +1746,7 @@ public class Parser {
 			}
 
 			compInfo.addPrologChild(o);
-			it.remove(); //detach it from the children list
+			it.remove();
 		}
 
 		//Optimize 2: merge to epilog if the last children, are
@@ -1830,8 +1811,6 @@ public class Parser {
 		}
 	}
 
-	/** Returns whether the given uri is a known namespace in ZK or not
-	 */
 	private static boolean isZKNamespace(String uri) {
 		return LanguageDefinition.ZK_NAMESPACE.equals(uri) || "zk".equals(uri)
 				|| LanguageDefinition.NATIVE_NAMESPACE.equals(uri) || "native".equals(uri) || "annotation".equals(uri)
@@ -1843,32 +1822,22 @@ public class Parser {
 				|| "http://www.zkoss.org/2007/xml".equals(uri) || isClientAttrPrefixNamespace(uri) || langdefLookup(uri) != null;
 	}
 
-	/** Returns whether the given uri is in native namespace or not
-	 */
 	private static boolean isNativeNamespace(String uri) {
 		return "native".equals(uri) || LanguageDefinition.NATIVE_NAMESPACE.equals(uri);
 	}
 
-	/** Returns whether the given uri is in xml namespace or not
-	 */
 	private static boolean isXmlNamespace(String uri) {
 		return "xml".equals(uri) || "http://www.zkoss.org/2007/xml".equals(uri);
 	}
 
-	/** Returns whether the given uri is in client namespace or not
-	 */
 	private static boolean isClientNamespace(String uri) {
 		return "client".equals(uri) || LanguageDefinition.CLIENT_NAMESPACE.equals(uri);
 	}
 
-	/** Returns whether the given uri is in client attribute namespace or not
-	 */
 	private static boolean isClientAttrNamespace(String uri) {
 		return "client/attribute".equals(uri) || LanguageDefinition.CLIENT_ATTRIBUTE_NAMESPACE.equals(uri);
 	}
 
-	/** Returns whether the given uri is in client raw attribute namespace or not
-	 */
 	private static boolean isClientAttrPrefixNamespace(String uri) {
 		return LanguageDefinition.CLIENT_ATTRIBUTE_PREFIX_NAME.equals(uri) || LanguageDefinition.CLIENT_ATTRIBUTE_PREFIX_NAMESPACE.equals(uri);
 	}

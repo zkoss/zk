@@ -42,9 +42,7 @@ import org.zkoss.zk.ui.sys.ExecutionsCtrl;
 public class ExecutionCarryOver {
 	/** The execution of onPiggyback. */
 	private final Execution _exec;
-	/** Part of the command: locale. */
 	private Locale _locale;
-	/** Part of the command: time zone. */
 	private TimeZone _timeZone;
 
 	public ExecutionCarryOver(Desktop desktop) {

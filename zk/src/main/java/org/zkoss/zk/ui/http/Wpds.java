@@ -165,8 +165,6 @@ public class Wpds {
 		return sb.toString();
 	}
 
-	/** Output number relevant texts.
-	 */
 	private static final String outNumberJavaScript(Locale locale) {
 		final DecimalFormatSymbols symbols = new DecimalFormatSymbols(locale);
 		final StringBuffer sb = new StringBuffer(128);
@@ -183,8 +181,6 @@ public class Wpds {
 		sb.append(nm).append('=').append(quot).append(val).append(quot).append(";\n");
 	}
 
-	/** Output date/calendar relevant labels.
-	 */
 	private static final String outDateJavaScript(Locale locale) {
 		final int firstDayOfWeek = Utils.getFirstDayOfWeek();
 		final String djkey = locale + ":" + firstDayOfWeek;
@@ -258,7 +254,7 @@ public class Wpds {
 			smon[j] = df.format(cal.getTime());
 
 			if (zhlang) {
-				s2mon[j] = smon[0].length() >= 2 //remove the last char
+				s2mon[j] = smon[0].length() >= 2
 						? smon[j].substring(0, smon[j].length() - 1) : smon[j];
 			} else {
 				final int len = smon[j].length();

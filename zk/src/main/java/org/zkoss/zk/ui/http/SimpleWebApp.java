@@ -108,8 +108,6 @@ public class SimpleWebApp extends AbstractWebApp {
 		return _scopeListeners.removeScopeListener(listener);
 	}
 
-	/** Returns all scope listeners.
-	 */
 	/*package*/ ScopeListeners getScopeListeners() {
 		return _scopeListeners;
 	}

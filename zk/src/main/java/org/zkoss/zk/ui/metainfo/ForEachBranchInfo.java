@@ -26,7 +26,6 @@ import org.zkoss.zk.xel.impl.Utils;
  * @since 6.0.0
  */
 /*package*/ abstract class ForEachBranchInfo extends BranchInfo {
-	/** The forEach content, i.e., what to iterate. */
 	private ExValue[] _forEach;
 	/** The forEach info: [forEachBegin, forEachEnd]. */
 	private ExValue[] _forEachInfo;

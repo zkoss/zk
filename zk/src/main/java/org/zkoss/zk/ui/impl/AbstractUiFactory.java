@@ -78,7 +78,7 @@ public abstract class AbstractUiFactory implements UiFactory {
 
 	public Desktop newDesktop(RequestInfo ri, String updateURI, String resourceURI, String path) {
 		String deviceType = null;
-		if (path != null) { //convert to directory
+		if (path != null) {
 			//though UiEngine.execNewPage will set the device type later,
 			//we 'guess' a value first by use of the extension
 			//reason: less dependent of how UiEngine is implemented

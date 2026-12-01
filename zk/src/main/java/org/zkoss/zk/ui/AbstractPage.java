@@ -37,15 +37,10 @@ import org.zkoss.zk.ui.sys.PageCtrl;
 public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializable {
 	private static final Logger log = LoggerFactory.getLogger(AbstractPage.class);
 
-	/** The first root component. */
 	private transient AbstractComponent _firstRoot;
-	/** The last root component. */
 	private transient AbstractComponent _lastRoot;
-	/** The number of root components. */
 	private int _nRoot;
-	/** The readonly root collection. */
 	private transient Collection<Component> _roots;
-	/** A map of fellows. */
 	private transient Map<String, Component> _fellows;
 
 	protected AbstractPage() {
@@ -117,7 +112,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		final Component old = _fellows.put(compId, comp);
 		if (old != comp) { //possible due to recursive call
 			if (old != null) {
-				_fellows.put(old.getId(), old); //recover
+				_fellows.put(old.getId(), old);
 				throw new InternalError("Called shall prevent replicated ID for roots");
 			}
 		}
@@ -132,7 +127,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		for (AbstractComponent ac = _firstRoot; ac != null; ac = ac._next) {
 			if (ac == nc) {
 				log.warn("Ignored adding " + comp + " twice");
-				return; //found and ignore
+				return;
 			}
 		}
 
@@ -178,7 +173,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 			if (ac == null)
 				return false; //ignore (not a root)
 			if (ac == comp)
-				return true; //found
+				return true;
 		}
 	}
 
@@ -201,13 +196,11 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		if (!isMyRoot(comp) || nc._next == refRoot/*nothing changed*/)
 			return;
 
-		//detach nc
 		setNext(nc._prev, nc._next);
 		setPrev(nc._next, nc._prev);
 		nc._next = nc._prev = null;
 		--_nRoot;
 
-		//add
 		if (refRoot != null) {
 			final AbstractComponent ref = (AbstractComponent) refRoot;
 			setNext(nc, ref);
@@ -216,7 +209,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 			setPrev(ref, nc);
 			++_nRoot;
 		} else {
-			addRoot(nc); //add to end
+			addRoot(nc);
 		}
 	}
 
@@ -243,7 +236,6 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	private synchronized void writeObject(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.defaultWriteObject();
 
-		//write children
 		for (AbstractComponent p = _firstRoot; p != null; p = p._next)
 			s.writeObject(p);
 		s.writeObject(null);
@@ -254,12 +246,11 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 
 		initFields();
 
-		//read children
 		for (AbstractComponent q = null;;) {
 			final AbstractComponent child = (AbstractComponent) s.readObject();
 			if (child == null) {
 				_lastRoot = q;
-				break; //no more
+				break;
 			}
 			if (q != null)
 				q._next = child;
@@ -279,7 +270,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 			if (compId.length() > 0)
 				addFellow(comp);
 			if (!(comp instanceof IdSpace))
-				fixFellows(comp.getChildren()); //recursive
+				fixFellows(comp.getChildren());
 		}
 	}
 

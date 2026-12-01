@@ -85,20 +85,11 @@ public class TimeZoneDataBaseVersionChecker implements WebAppInit {
 		return _currentClientTZDBVersion;
 	}
 
-	/**
-	 * Extract the timezone database version from the JSON string.
-	 * @param input the JSON string
-	 * @return the timezone database version
-	 */
 	private static String getClientTZDBVersionFromJSONString(String input) {
 		JSONObject json = (JSONObject) new JSONParser().parse(input);
 		return json.get("version") != null ? json.get("version").toString() : UNKNOWN_TZDB_VERSION;
 	}
 
-	/**
-	 * Extract the timezone database version from the jar build-in moment-timezone-with-data.src.js file.
-	 * @return the timezone database version
-	 */
 	private static String extractJarBuildInClientTZDBVersion() {
 		try (InputStream is = TimeZoneDataBaseVersionChecker.class.getClassLoader().getResourceAsStream("web/js/zk/ext/moment-timezone-with-data.src.js")) {
 			if (is != null) {

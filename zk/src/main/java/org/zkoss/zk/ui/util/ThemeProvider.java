@@ -162,7 +162,6 @@ public interface ThemeProvider {
 		 */
 		public static String injectURI(String uri, String fragment) {
 			if (uri.startsWith("~./")) {
-				//rename / to -
 				for (int j = 0, k; (k = fragment.indexOf("/", j)) >= 0;) {
 					fragment = fragment.substring(0, k) + '-' + fragment.substring(k + 1);
 					j = k + 1;

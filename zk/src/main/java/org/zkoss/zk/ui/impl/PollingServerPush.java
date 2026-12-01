@@ -64,9 +64,7 @@ public class PollingServerPush implements ServerPush {
 	private static final int GIVEUP = -99;
 
 	private Desktop _desktop;
-	/** List of ThreadInfo. */
 	private final List<ThreadInfo> _pending = new LinkedList<ThreadInfo>();
-	/** The active thread. */
 	private ThreadInfo _active;
 	/** The info to carry over from onPiggyback to the server-push thread. */
 	private ExecutionCarryOver _carryOver;
@@ -239,7 +237,7 @@ public class PollingServerPush implements ServerPush {
 			//Don't hold the client too long.
 			//In addition, an ill-written code might activate again
 			//before onPiggyback returns. It causes dead-loop in this case.
-			if (tmexpired == 0) { //first time
+			if (tmexpired == 0) {
 				tmexpired = System.currentTimeMillis() + (config.getMaxProcessTime() >> 1);
 				cnt = _pending.size() + 3;
 			} else if (--cnt < 0 || System.currentTimeMillis() > tmexpired) {
@@ -249,7 +247,7 @@ public class PollingServerPush implements ServerPush {
 			final ThreadInfo info;
 			synchronized (_pending) {
 				if (_pending.isEmpty())
-					return; //nothing to do
+					return;
 				info = _pending.remove(0);
 			}
 
@@ -260,7 +258,7 @@ public class PollingServerPush implements ServerPush {
 
 				synchronized (info) {
 					if (info.nActive == GIVEUP)
-						continue; //give up and try next
+						continue;
 					info.nActive = 1; //granted
 					info.notify();
 				}
@@ -278,12 +276,12 @@ public class PollingServerPush implements ServerPush {
 	}
 
 	public <T extends Event> void schedule(EventListener<T> listener, T event, Scheduler<T> scheduler) {
-		scheduler.schedule(listener, event); //delegate back
+		scheduler.schedule(listener, event);
 	}
 
 	public boolean activate(long timeout) throws InterruptedException, DesktopUnavailableException {
 		final Thread curr = Thread.currentThread();
-		if (_active != null && _active.thread.equals(curr)) { //re-activate
+		if (_active != null && _active.thread.equals(curr)) {
 			++_active.nActive;
 			return true;
 		}
@@ -307,7 +305,7 @@ public class PollingServerPush implements ServerPush {
 						boolean bDead = _desktop == null || !_desktop.isAlive();
 						if (bTimeout || bDead) { //not timeout
 							info.nActive = GIVEUP; //denote timeout (and give up)
-							synchronized (_pending) { //undo pending
+							synchronized (_pending) {
 								_pending.remove(info);
 							}
 
@@ -319,7 +317,7 @@ public class PollingServerPush implements ServerPush {
 						if (log.isDebugEnabled()) {
 							log.debug("Executions.activate() took more than 10 minutes");
 						}
-						loop = true; //try again
+						loop = true;
 					}
 				}
 			}

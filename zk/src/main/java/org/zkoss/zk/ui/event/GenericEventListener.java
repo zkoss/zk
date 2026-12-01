@@ -78,9 +78,8 @@ public abstract class GenericEventListener<T extends Event> implements Serializa
 		if (mtd != null) {
 			if (mtd.getParameterTypes().length == 0)
 				mtd.invoke(controller);
-			else if (evt instanceof ForwardEvent) { //ForwardEvent
+			else if (evt instanceof ForwardEvent) {
 				final Class paramcls = mtd.getParameterTypes()[0];
-				//paramcls is ForwardEvent || Event
 				if (ForwardEvent.class.isAssignableFrom(paramcls) || Event.class.equals(paramcls)) {
 					mtd.invoke(controller, evt);
 				} else {

@@ -29,7 +29,7 @@ public class Sessions {
 	protected static int _cnt;
 
 	protected Sessions() {
-	} //prevent from instantiated
+	}
 
 	/** Returns the number of total alive session.
 	 * @since 5.0.0

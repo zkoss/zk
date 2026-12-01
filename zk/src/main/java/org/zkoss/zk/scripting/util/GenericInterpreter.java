@@ -498,14 +498,10 @@ public abstract class GenericInterpreter implements Interpreter {
 		}
 	}
 
-	/** Use the specified scope as the active scope.
-	 */
 	private void push(Object scope) {
 		_scopes.add(0, scope);
 	}
 
-	/** Remove the active scope.
-	 */
 	private void pop() {
 		_scopes.remove(0);
 	}

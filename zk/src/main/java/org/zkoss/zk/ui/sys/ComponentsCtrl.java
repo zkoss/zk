@@ -285,7 +285,6 @@ public class ComponentsCtrl {
 					if (target == null && comp instanceof IdSpace && comp.getParent() != null) {
 						target = Path.getComponent(comp.getParent().getSpaceOwner(), path);
 					}
-					//if target is still null
 					if (target == null) {
 						throw new ComponentNotFoundException("EL evaluated to null: " + path);
 					}
@@ -341,7 +340,7 @@ public class ComponentsCtrl {
 		for (int j = 0; j < len; ++j) {
 			final char cc = cond.charAt(j);
 			if (cc == '\\')
-				++j; //skip next
+				++j;
 			else if (cc == '{') {
 				for (int k = j + 1, depth = 0;; ++k) {
 					if (k >= len) {
@@ -352,12 +351,12 @@ public class ComponentsCtrl {
 					final char c2 = cond.charAt(k);
 					if (c2 == '{')
 						++depth;
-					else if (c2 == '}' && --depth < 0) { //found
+					else if (c2 == '}' && --depth < 0) {
 						j = k;
 						break;
 					}
 				}
-			} else if (cc == '(') { //found
+			} else if (cc == '(') {
 				final int k = cond.lastIndexOf(')');
 				if (k > j) {
 					data = Executions.evaluate(comp, cond.substring(j + 1, k), Object.class);
@@ -387,10 +386,10 @@ public class ComponentsCtrl {
 
 		Method mtd = null;
 		try {
-			mtd = Classes.getCloseMethodBySubclass(cls, evtnm, new Class[] { Event.class }); //with event arg
+			mtd = Classes.getCloseMethodBySubclass(cls, evtnm, new Class[] { Event.class });
 		} catch (NoSuchMethodException ex) {
 			try {
-				mtd = cls.getMethod(evtnm); //no argument case
+				mtd = cls.getMethod(evtnm);
 			} catch (NoSuchMethodException e2) {
 				// expected
 			}

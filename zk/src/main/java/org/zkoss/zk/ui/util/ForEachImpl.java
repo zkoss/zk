@@ -307,7 +307,7 @@ public class ForEachImpl implements ForEach {
 			_status.setEnd((Integer) eval(_end));
 			_status.setStep((Integer) eval(_step));
 
-			prepare(o, vbeg); //prepare iterator
+			prepare(o, vbeg);
 		}
 
 		if (_status.count > 0 && _status.getStep() != null) {
@@ -325,7 +325,6 @@ public class ForEachImpl implements ForEach {
 			return true;
 		}
 
-		//restore
 		_done = true;
 		restoreStatus();
 		return false;

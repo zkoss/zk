@@ -89,7 +89,6 @@ public class WebApps {
 		return _ee ? "EE" : _pe ? "PE" : "CE";
 	}
 
-	/** Features. */
 	private static final boolean _pe = Classes.existsByThread("org.zkoss.zkex.Version"),
 			_ee = Classes.existsByThread("org.zkoss.zkmax.Version");
 }

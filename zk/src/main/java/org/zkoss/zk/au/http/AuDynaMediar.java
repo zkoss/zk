@@ -121,7 +121,7 @@ public class AuDynaMediar implements AuExtension {
 
 				media = desktopCtrl.getDownloadMedia(uuid, false);
 				if (media != null) {
-					download = true; //yes, it is for download
+					download = true;
 				} else {
 					final Component comp = desktop.getComponentByUuidIfAny(uuid);
 					if (comp == null) { // B65-ZK-1599

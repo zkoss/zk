@@ -48,7 +48,6 @@ public class Interpreters {
 
 	/** Map(zslang, Class/String class); */
 	private static final Map<String, Object> _ips = new HashMap<String, Object>();
-	/** A set of language names. */
 	private static final Set<String> _zslangs = Collections.synchronizedSet(new LinkedHashSet<String>());
 
 	private Interpreters() { //disable it

@@ -126,9 +126,7 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 	private String _zslang;
 	/** A list of deferred zscript [Component parent, {@link ZScript}]. */
 	private List<Object[]> _zsDeferred;
-	/** A map of attributes. */
 	private transient SimpleScope _attrs;
-	/** A map of event listener: Map(evtnm, List(EventListener)). */
 	private transient Map<String, List<EventListener<? extends Event>>> _listeners;
 	/** The reason to store it is PageDefinition is not serializable. */
 	private final ComponentDefinitionMap _compdefs;
@@ -138,20 +136,16 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 	private String _hdbfr = "", _hdaft = "";
 	/** The response headers. */
 	private Collection<Object[]> _hdres;
-	/** The root attributes. */
 	private String _rootAttrs = "";
 	private String _contentType, _docType, _firstLine, _wgtcls;
 	private Boolean _cacheable;
 	private Boolean _autoTimeout;
-	/** The expression factory (ExpressionFactory).*/
 	private Class<? extends ExpressionFactory> _expfcls;
 	/** A map of interpreters Map(String zslang, Interpreter ip). */
 	private transient Map<String, Interpreter> _ips;
 	/** The mapper representing all mappers being added to this page. */
 	private final FunctionMapper _mapper = new PageFuncMapper();
-	/** A list of {@link FunctionMapper}. */
 	private transient List<FunctionMapper> _mappers;
-	/** A list of {@link VariableResolver}. */
 	private transient List<VariableResolver> _resolvers;
 	/** A list of class's name pattern (String). */
 	private ClassResolver _clsresolver;
@@ -310,8 +304,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 			addEventListener(Events.ON_SCRIPT_ERROR, scriptErrorListener);
 	}
 
-	/** Returns the UI engine.
-	 */
 	private final UiEngine getUiEngine() {
 		return ((WebAppCtrl) _desktop.getWebApp()).getUiEngine();
 	}
@@ -989,7 +981,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 			}
 		}
 
-		//evaluate deferred zscripts, if any
 		evalDeferredZScripts(ip, zslang);
 		return ip;
 	}
@@ -1030,10 +1021,10 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 				final ZScript zscript = (ZScript) zsInfo[1];
 				String targetlang = zscript.getLanguage();
 				if (targetlang == null)
-					targetlang = _zslang; //use default
+					targetlang = _zslang;
 
-				if (targetlang.equalsIgnoreCase(zslang)) { //case insensitive
-					it.remove(); //done
+				if (targetlang.equalsIgnoreCase(zslang)) {
+					it.remove();
 
 					final Component parent = (Component) zsInfo[0];
 					if (parent == null || parent.getPage() == this) {
@@ -1238,7 +1229,6 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		willSerialize(_mappers);
 		Serializables.smartWrite(s, _mappers);
 
-		//Handles interpreters
 		for (Map.Entry<String, Interpreter> me : _ips.entrySet()) {
 			final Interpreter ip = me.getValue();
 			if (ip instanceof SerializableAware) {
@@ -1281,7 +1271,7 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		for (;;) {
 			final String evtnm = (String) s.readObject();
 			if (evtnm == null)
-				break; //no more
+				break;
 
 			if (_listeners == null)
 				_listeners = new HashMap<String, List<EventListener<? extends Event>>>();
@@ -1293,16 +1283,14 @@ public class PageImpl extends AbstractPage implements java.io.Serializable {
 		_resolvers = Serializables.smartRead(s, _resolvers); //might be null
 		_mappers = Serializables.smartRead(s, _mappers); //might be null
 
-		//Handles interpreters
 		for (;;) {
 			final String zslang = (String) s.readObject();
 			if (zslang == null)
-				break; //no more
+				break;
 
 			((SerializableAware) getInterpreter(zslang)).read(s);
 		}
 
-		//didDeserialize
 		didDeserialize(attrs.values());
 		didDeserialize(lns);
 		didDeserialize(_resolvers);

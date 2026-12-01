@@ -32,9 +32,7 @@ import org.zkoss.zk.ui.sys.EventListenerMapCtrl;
  */
 /*package*/ class EventListenerMapImpl implements EventListenerMap,
 		EventListenerMapCtrl, java.io.Serializable {
-	/** A map of event listeners. */
 	private transient Map<String, List<EventListenerInfo>> _listeners;
-	/** A map of event handler to handle events. */
 	private final EventHandlerMap _evthds;
 
 	EventListenerMapImpl(Map<String, List<EventListenerInfo>> listeners, EventHandlerMap evthds) {

@@ -31,7 +31,6 @@ import org.zkoss.zk.au.AuRequest;
  * @see URIEvent
  */
 public class BookmarkEvent extends Event {
-	/** The bookmark name. */
 	private final String _bookmark;
 
 	/** Converts an AU request to a bookmark event.

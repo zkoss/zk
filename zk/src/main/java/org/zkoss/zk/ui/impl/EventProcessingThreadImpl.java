@@ -53,7 +53,6 @@ import org.zkoss.zk.ui.util.ExecutionMonitor;
 public class EventProcessingThreadImpl extends Thread implements EventProcessingThread {
 	private static final Logger log = LoggerFactory.getLogger(EventProcessingThreadImpl.class);
 
-	/** The processor. */
 	private EventProcessor _proc;
 	/** Part of the command: locale. */
 	private Locale _locale;
@@ -67,7 +66,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	private List<EventThreadResume> _evtThdResumes;
 	/** Part of the result. a list of EventThreadSuspend instances. */
 	private List<EventThreadSuspend> _evtThdSuspends;
-	/** Result of the result. */
 	private Throwable _ex;
 	/** Whether the execution is activated. */
 	private boolean _acted;
@@ -78,7 +76,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	 * has been processed.
 	 */
 	private final Object _evtmutex = new Object();
-	/** The mutex use to suspend an event processing. */
 	private Object _suspmutex;
 	/** If null, it means not ceased yet.
 	 * If not null, it means it is ceased and it is a text describing the cause.
@@ -86,7 +83,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 	private String _ceased;
 	/** Whether not to show message when stopping. */
 	private boolean _silent;
-	/** Whether it is suspended. */
 	private boolean _suspended;
 
 	public EventProcessingThreadImpl() {
@@ -246,7 +242,6 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		if (_ceased != null)
 			throw new InterruptedException(_ceased);
 
-		//being resumed
 		setup();
 		Execution exec = getExecution();
 		if (exec != null) {
@@ -295,7 +290,7 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 			//so we have to lock it first
 			synchronized (_suspmutex) {
 				_suspended = false;
-				_suspmutex.notify(); //wake the suspended event thread
+				_suspmutex.notify();
 			}
 
 			//wait until the event thread completes or suspends again
@@ -351,7 +346,7 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 				synchronized (_evtmutex) {
 					_proc = proc; //Bug 1577842: don't let event thread start (and end) too early
 
-					_evtmutex.notify(); //ask the event thread to handle it
+					_evtmutex.notify();
 					if (_ceased == null) {
 						if (evtTimeWarn > 0)
 							_evtmutex.wait(evtTimeWarn);
@@ -385,7 +380,7 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 			invokeEventThreadCompletes(config, comp, event);
 		}
 
-		checkError(); //check any error occurs
+		checkError();
 		return isIdle();
 	}
 
@@ -416,19 +411,17 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		_ex = errs.isEmpty() ? null : errs.get(0);
 	}
 
-	/** Setup for execution. */
 	private synchronized void setup() {
 		_proc.setup();
 	}
 
-	/** Cleanup for execution. */
 	private synchronized void cleanup() {
 		_proc.cleanup();
 		_proc = null;
 	}
 
 	private void checkError() {
-		if (_ex != null) { //failed to process
+		if (_ex != null) {
 			final Throwable ex = _ex;
 			_ex = null;
 			throw UiException.Aide.wrap(ex);
@@ -515,19 +508,14 @@ public class EventProcessingThreadImpl extends Thread implements EventProcessing
 		}
 	}
 
-	/** Invokes {@link Configuration#newEventThreadCleanups}.
-	 */
 	private void newEventThreadCleanups(Configuration config, Throwable ex) {
 		final List<Throwable> errs = new LinkedList<Throwable>();
 		if (ex != null)
 			errs.add(ex);
 		_evtThdCleanups = config.newEventThreadCleanups(getComponent(), getEvent(), errs, _ceased != null);
 		_ex = errs.isEmpty() ? null : errs.get(0);
-		//propagate back the first exception
 	}
 
-	/** Processes the component and event.
-	 */
 	private void process0() throws Exception {
 		if (_proc == null)
 			throw new IllegalStateException("Not initialized");

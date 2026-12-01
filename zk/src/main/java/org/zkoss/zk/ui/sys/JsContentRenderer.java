@@ -250,7 +250,6 @@ public class JsContentRenderer implements ContentRenderer {
 			_buf.append(']');
 			return;
 		}
-		//handle array
 		if (value instanceof Object[]) {
 			_buf.append('[');
 			final Object[] ary = (Object[]) value;

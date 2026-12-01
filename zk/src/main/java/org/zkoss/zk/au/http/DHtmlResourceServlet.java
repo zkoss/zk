@@ -131,7 +131,7 @@ public class DHtmlResourceServlet extends HttpServlet {
 					SessionsCtrl.setRawCurrent(oldsess);
 				}
 			}
-			return true; //done
+			return true;
 		}
 		return false;
 	}

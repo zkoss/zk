@@ -106,7 +106,7 @@ public class ZScript implements java.io.Serializable {
 					break;
 				}
 				if (!Interpreters.isLegalName(cc)) {
-					break; //done
+					break;
 				}
 			}
 		}
@@ -228,8 +228,6 @@ public class ZScript implements java.io.Serializable {
 		return o;
 	}
 
-	/** Sets the evaluator reference.
-	 */
 	/*package*/ void setEvaluatorRef(EvaluatorRef evalr) {
 		_evalr = evalr;
 	}
