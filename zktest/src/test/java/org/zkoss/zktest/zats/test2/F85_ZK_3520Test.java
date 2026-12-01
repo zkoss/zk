@@ -37,7 +37,6 @@ public class F85_ZK_3520Test extends WebDriverTestCase {
 		Assertions.assertEquals(yellow.offsetLeft() + 50, pp.offsetLeft(), 1);
 		getActions().moveToElement(toElement(yellow), 50, 50).contextClick().perform();
 		waitResponse();
-		// should see tooltip showed
 		Assertions.assertTrue(pp.isVisible(), "yellowPopup should be visible");
 
 		click(pink);
@@ -57,7 +56,6 @@ public class F85_ZK_3520Test extends WebDriverTestCase {
 	public void testAfterChange() {
 		connect();
 
-		//after change
 		click(jq("@button"));
 		waitResponse();
 
@@ -65,7 +63,6 @@ public class F85_ZK_3520Test extends WebDriverTestCase {
 		waitResponse();
 		getActions().moveToElement(toElement(yellow), 50, 50).contextClick().perform();
 		waitResponse();
-		// should not see tooltip showed
 		Assertions.assertFalse(pp.isVisible(), "yellowPopup should be hidden");
 
 		click(pink);

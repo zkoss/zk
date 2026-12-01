@@ -74,7 +74,6 @@ public class F80_ZK_2641Test extends WebDriverTestCase {
 		Assertions.assertEquals("no zero", jq(".z-errorbox-content").eq(2).text());
 
 		JQuery db = jq(".z-datebox-input");
-		//get tomorrow's date
 		click(db);
 		waitResponse();
 		click(eBtn);

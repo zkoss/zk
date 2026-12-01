@@ -45,7 +45,6 @@ public class F110_ZK_4305_DaterangeEscTest extends WebDriverTestCase {
 	private static final String KEY_NONE = "no-keydown";
 	private static final String KEY_ARROW_LEFT = "keydown-37";
 
-	/** Opens the popup with the trigger button; focus lands in the calendar. */
 	private void openPopup() {
 		openPopup("drb");
 	}

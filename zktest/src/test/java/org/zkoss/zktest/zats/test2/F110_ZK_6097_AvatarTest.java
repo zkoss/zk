@@ -323,8 +323,6 @@ public class F110_ZK_6097_AvatarTest extends WebDriverTestCase {
 
 	@Test
 	public void custom_zclass_is_honored_client_side() {
-		// getZclass() must return a server/client-set custom zclass instead of
-		// the hardcoded "z-avatar" default.
 		connect();
 		waitResponse();
 		assertEquals("z-avatar",

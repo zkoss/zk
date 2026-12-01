@@ -1,7 +1,6 @@
 /* F110_ZK_6085_ChosenboxRemoveTargetSizeTest.java
 
 	Purpose:
-		WCAG 2.5.8 Target Size (Minimum) for the remove button on a Chosenbox item.
 
 	Description:
 		The remove button sits inside its item, and a click anywhere else in the
@@ -113,7 +112,6 @@ public class F110_ZK_6085_ChosenboxRemoveTargetSizeTest extends WebDriverTestCas
 				&& r[RIGHT] <= box[RIGHT] + EPSILON && r[BOTTOM] <= box[BOTTOM] + EPSILON;
 	}
 
-	/** The bounding box of {@code sub} inside the {@code index}-th item of a chosenbox, or of the item itself when null. */
 	private static double[] rectOf(String id, int index, String sub) {
 		String node = "jq('$" + id + " " + ITEM + "').eq(" + index + ")" + (sub == null ? "" : ".find('" + sub + "')");
 		return toDoubles(getEval("(function () { var r = " + node + "[0].getBoundingClientRect();"

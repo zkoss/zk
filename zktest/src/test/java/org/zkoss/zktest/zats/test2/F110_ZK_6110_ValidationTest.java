@@ -35,10 +35,6 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.Listbox;
 import org.zkoss.zul.Listheader;
 
-/**
- * F110_ZK_6110_ValidationTest
- * setResponsive rejects invalid values (case-sensitive)
- */
 public class F110_ZK_6110_ValidationTest {
 	@Test
 	public void setResponsive_rejectsUpperCase() {
@@ -110,7 +106,6 @@ public class F110_ZK_6110_ValidationTest {
 		assertNull(new Listbox().getResponsiveColumns());
 	}
 
-	// Listheader.responsiveVisible defaults true
 	@Test
 	public void listheader_responsiveVisibleDefaultsTrue() {
 		assertTrue(new Listheader().isResponsiveVisible());

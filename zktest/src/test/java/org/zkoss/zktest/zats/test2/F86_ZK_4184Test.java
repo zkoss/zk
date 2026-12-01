@@ -30,7 +30,6 @@ public class F86_ZK_4184Test extends WebDriverTestCase {
 		Threads.sleep(1000);
 
 		testUpdate();
-		// Test 4 more times
 		for (int i = 0; i < 4; i++) {
 			System.out.println(">>>> test -> " + (i + 1));
 			closeAuAlert();

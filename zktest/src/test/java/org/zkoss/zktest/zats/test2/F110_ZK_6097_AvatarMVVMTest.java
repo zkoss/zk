@@ -26,12 +26,10 @@ public class F110_ZK_6097_AvatarMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Avatar-MVVM.zul";
 	}
 
-	// label @load binding: initial value rendered, @command updates it
 	@Test
 	public void mvvm_label_load_binding() {
 		connect();
 		waitResponse();
-		// "AB" label renders as text inside the avatar
 		assertTrue(jq("$avMvvm").text().contains("AB"),
 				"@load(vm.avatarLabel) initial value 'AB' must render in avatar");
 
@@ -41,7 +39,6 @@ public class F110_ZK_6097_AvatarMVVMTest extends WebDriverTestCase {
 				"@command showLabel must update avatarLabel to 'JD'");
 	}
 
-	// shape @load binding: circle by default, @command changes to square
 	@Test
 	public void mvvm_shape_load_binding() {
 		connect();
@@ -57,7 +54,6 @@ public class F110_ZK_6097_AvatarMVVMTest extends WebDriverTestCase {
 				"@command setSquare must apply z-avatar-square class");
 	}
 
-	// size @load binding: medium by default, @command changes to large
 	@Test
 	public void mvvm_size_load_binding() {
 		connect();

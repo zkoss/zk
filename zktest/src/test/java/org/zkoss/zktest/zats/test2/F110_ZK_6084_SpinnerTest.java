@@ -1,8 +1,6 @@
 /* F110_ZK_6084_SpinnerTest.java
 
 	Purpose:
-		WCAG 2.5.2 Pointer Cancellation (Level A) for Spinner / Doublespinner
-		and Timebox.
 
 	Description:
 		The za11y module overrides Spinner.shallStepOnRelease_() to true, so
@@ -37,7 +35,6 @@ public class F110_ZK_6084_SpinnerTest extends WebDriverTestCase {
 	/** Longer than the 200ms interval _startAutoIncProc used to repeat at. */
 	private static final long HOLD = 900;
 
-	/** Presses the up-arrow of the given spinner and keeps holding it. */
 	private void pressAndHoldUpArrow(String id, String zcls, long holdMillis) {
 		getActions().moveToElement(toElement(jq("$" + id + " ." + zcls + "-up")))
 				.clickAndHold()

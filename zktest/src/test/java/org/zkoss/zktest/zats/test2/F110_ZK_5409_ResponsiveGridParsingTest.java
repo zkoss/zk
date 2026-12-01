@@ -84,8 +84,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 
 	// ── G1: parsing tolerance ─────────────────────────────────
 
-	/** Empty string → fallback to default token list "sm-1 md-none".
-	 *  At sm width (≥576, &lt;768) → 1 col stacking. */
 	@Test
 	public void testEmptyTokens() {
 		setContainerWidth(600);
@@ -94,7 +92,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(1L, cols(), "Default at sm width = 1 col");
 	}
 
-	/** Pure whitespace → same as empty. */
 	@Test
 	public void testWhitespaceTokens() {
 		setContainerWidth(600);
@@ -103,7 +100,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(1L, cols());
 	}
 
-	/** All tokens invalid → fallback to default. */
 	@Test
 	public void testAllInvalidTokens() {
 		setContainerWidth(600);
@@ -112,17 +108,14 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(1L, cols());
 	}
 
-	/** Partially invalid → invalid tokens dropped, valid ones honoured. */
 	@Test
 	public void testPartialInvalidTokens() {
 		setContainerWidth(600);
 		setTokens("sm-2 foo-9 md-3");
-		// At sm width (600), largest defined ≤ sm = sm-2 → 2 cols
 		assertEquals("stacking", mode());
 		assertEquals(2L, cols(), "Invalid 'foo-9' dropped; sm-2 wins at sm width");
 	}
 
-	/** Duplicate breakpoint → first occurrence wins (left-to-right). */
 	@Test
 	public void testDuplicateBreakpoint() {
 		setContainerWidth(600);
@@ -130,7 +123,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(1L, cols(), "First 'sm-1' wins over later sm-2/sm-3");
 	}
 
-	/** Token matching is case-insensitive. */
 	@Test
 	public void testCaseInsensitive() {
 		setContainerWidth(600);
@@ -139,7 +131,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(2L, cols(), "Uppercase tokens parsed equivalent to lowercase");
 	}
 
-	/** Multiple whitespace separators (tabs, multiple spaces). */
 	@Test
 	public void testMultiSpaceSplit() {
 		setContainerWidth(600);
@@ -147,18 +138,13 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(2L, cols(), "Tabs and double spaces should split correctly");
 	}
 
-	/** Zero value rejected → token dropped. */
 	@Test
 	public void testZeroValue() {
 		setContainerWidth(600);
-		// "sm-0" rejected (n < 1); only "md-3" survives
 		setTokens("sm-0 md-3");
-		// At sm width: no token ≤ sm (sm-0 dropped). Cascade-down:
-		// smallest token (md-3) is numeric → inherit value 3.
 		assertEquals(3L, cols(), "sm-0 dropped; cascade-down inherits md-3 → 3 cols");
 	}
 
-	/** Negative value rejected. */
 	@Test
 	public void testNegativeValue() {
 		setContainerWidth(600);
@@ -167,7 +153,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(2L, cols(), "Negative token dropped; cascade-down inherits md-2 → 2 cols");
 	}
 
-	/** Float value rejected. */
 	@Test
 	public void testFloatValue() {
 		setContainerWidth(600);
@@ -176,7 +161,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals(4L, cols(), "Float dropped; cascade-down inherits md-4 → 4 cols");
 	}
 
-	/** Non-numeric value rejected (except "none"). */
 	@Test
 	public void testNonNumericValue() {
 		setContainerWidth(600);
@@ -186,17 +170,13 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 
 	// ── G2: cascade-up across multiple bp ─────────────────────
 
-	/** Cascade-up: at md width with tokens "sm-1 lg-3", md must inherit
-	 *  from sm (largest defined ≤ md), NOT from lg. */
 	@Test
 	public void testCascadeUpGapJump() {
-		// Force container into md range (768~991)
 		setContainerWidth(800);
 		setTokens("sm-1 lg-3");
 		assertEquals("stacking", mode());
 		assertEquals(1L, cols(), "At md, cascade-up picks sm-1 (NOT lg-3)");
 
-		// Now at lg width
 		setContainerWidth(1000);
 		assertEquals("stacking", mode());
 		assertEquals(3L, cols(), "At lg, cascade-up picks lg-3");
@@ -211,14 +191,14 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 	public void testZigzagBpNone() {
 		setTokens("sm-1 md-none lg-3");
 
-		setContainerWidth(600); // sm
+		setContainerWidth(600);
 		assertEquals("stacking", mode(), "sm: 1 col stacking");
 		assertEquals(1L, cols());
 
-		setContainerWidth(800); // md
+		setContainerWidth(800);
 		assertEquals("table", mode(), "md: table (md-none cascade-up)");
 
-		setContainerWidth(1000); // lg
+		setContainerWidth(1000);
 		assertEquals("stacking", mode(), "lg: 3 col stacking (zigzag back)");
 		assertEquals(3L, cols());
 
@@ -229,21 +209,17 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 
 	// ── G6: cascade-down to xs / smaller-than-smallest ────────
 
-	/** Cascade-down: only "md-2" defined; at xs width (&lt;576) the smallest
-	 *  defined numeric token's value is inherited per spec
-	 *  ("widths below the smallest defined token inherit it"). */
 	@Test
 	public void testCascadeDownToXs() {
-		setContainerWidth(400); // xs
+		setContainerWidth(400);
 		setTokens("md-2");
 		assertEquals("stacking", mode(), "xs cascades down from md-2 → stacking");
 		assertEquals(2L, cols(), "Cascade-down inherits md-2 → 2 cols");
 	}
 
-	/** Cascade-down with sm only: "sm-3" at xs inherits to 3 cols. */
 	@Test
 	public void testCascadeDownSmOnly() {
-		setContainerWidth(400); // xs
+		setContainerWidth(400);
 		setTokens("sm-3");
 		assertEquals(3L, cols(), "Cascade-down at xs inherits sm-3 → 3 cols");
 	}
@@ -261,7 +237,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 	public void testInclusiveBoundaryAtMd() {
 		setTokens("sm-1 md-none");
 
-		// Find the offset between requested parent width and grid.offsetWidth.
 		setContainerWidth(800);
 		long offset = 800 - gridOffsetWidth();
 
@@ -275,7 +250,6 @@ public class F110_ZK_5409_ResponsiveGridParsingTest extends WebDriverTestCase {
 		assertEquals("table", mode(), "Grid width 769 → md → table");
 	}
 
-	/** Boundary at lg = 992. */
 	@Test
 	public void testInclusiveBoundaryAtLg() {
 		setTokens("sm-1 lg-none");

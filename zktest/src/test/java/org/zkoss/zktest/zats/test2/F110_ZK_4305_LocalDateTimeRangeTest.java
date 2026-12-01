@@ -29,9 +29,6 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * Unit tests for {@link LocalDateTimeRange}.
- */
 public class F110_ZK_4305_LocalDateTimeRangeTest {
 
 	private static final LocalDateTime T1 = LocalDateTime.of(2026, 1, 1, 9, 0);
@@ -95,7 +92,6 @@ public class F110_ZK_4305_LocalDateTimeRangeTest {
 		Duration d = new LocalDateTimeRange(T1, T2).getDuration();
 		assertEquals(Duration.ofHours(8).plusMinutes(30), d);
 
-		// Same instant -> ZERO.
 		assertEquals(Duration.ZERO, new LocalDateTimeRange(T1, T1).getDuration());
 	}
 

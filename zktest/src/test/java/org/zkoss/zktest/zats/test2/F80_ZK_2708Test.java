@@ -33,7 +33,6 @@ public class F80_ZK_2708Test extends WebDriverTestCase {
 			if (i > 0) {
 				JQuery rowchildrenpre = rowlayout.children().eq(i - 1);
 				assertTrue(Math.abs(rowchildren.width() - rowchildrenpre.width()) < 2);
-				//test offset
 				assertTrue(rowchildren.outerWidth(true) < rowchildrenpre.outerWidth(true));
 			}
 			childrenWidth += Double.parseDouble(rowchildren.eval("outerWidth(true)"));

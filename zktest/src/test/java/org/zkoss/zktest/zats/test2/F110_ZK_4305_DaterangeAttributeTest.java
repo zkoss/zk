@@ -58,8 +58,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				+ "return !p || p.style.display==='none';})()");
 	}
 
-	/** Wait until the begin input of the given box has a non-empty value
-	 *  (i.e. an apply has populated it). */
 	private void waitForBeginInputPopulated(String boxIdSelector) {
 		waitForJs("(function(){var v=jq('" + boxIdSelector
 				+ " .z-daterangebox-begin')[0].value;return v && v.length>0;})()");
@@ -91,7 +89,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== D1 boolean =====
 
-	/** D1+E: disabled=true must block popup from opening on icon click. */
 	// IceBlue-only: Marble disables the whole box with pointer-events:none, so WebDriver cannot click the button at all; IceBlue lets the click through and relies on the widget guard. Behaviour verified on Marble: the popup cannot be opened by mouse, JS click or keyboard, and the WebDriver click is intercepted by pointer-events:none.
 	@Test
 	@Tag("IceBlueOnly")
@@ -107,7 +104,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertFalse(opened, "Disabled daterangebox must not open popup on click");
 	}
 
-	/** D1: buttonVisible=false suppresses the calendar icon entirely. */
 	@Test
 	public void testButtonVisibleFalseHidesIcon() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -115,7 +111,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 		assertFalse(jq("$drNoButton .z-daterangebox-button").exists(),
 				"buttonVisible=false must not render the calendar icon");
-		// Inputs must still render.
 		assertTrue(jq("$drNoButton .z-daterangebox-begin").exists(),
 				"begin input still renders without the icon");
 		assertTrue(jq("$drNoButton .z-daterangebox-end").exists(),
@@ -124,7 +119,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== D3 numeric =====
 
-	/** D3: numberOfMonths=3 renders three side-by-side calendar panels. */
 	@Test
 	public void testNumberOfMonthsThreeRendersThreePanels() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -142,8 +136,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== D2 string + apply =====
 
-	/** D2 + apply: format='yyyy-MM-dd' must be honoured when the committed
-	 *  range is rendered back into the begin/end inputs. */
 	@Test
 	public void testFormatAttributeAffectsInputValue() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -165,8 +157,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== D6 events =====
 
-	/** D6: clicking the calendar icon fires onOpen on the server side. The
-	 *  ZUL handler echoes the event by setting an adjacent label. */
 	@Test
 	public void testOnOpenEventFiresOnIconClick() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -179,9 +169,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"onOpen handler must run when the user opens the popup");
 	}
 
-	/** D6: applying a range fires onChange with the chosen begin/end. The
-	 *  ZUL handler writes "<beginMs>|<endMs>" into a label so the test can
-	 *  assert against it. */
 	@Test
 	public void testOnChangeEventFiresWithBeginEndPayload() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -205,7 +192,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"end timestamp must be after begin timestamp (" + begin + " < " + end + ")");
 	}
 
-	/** D6: clicking the same calendar day twice commits a valid same-day range. */
 	@Test
 	public void testSameDayDoubleClickCommitsRange() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -225,7 +211,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== H accessibility =====
 
-	/** H1: root daterangebox div has role="group" and a meaningful aria-label. */
 	@Test
 	public void testRootHasAriaRoleGroup() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -242,7 +227,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals("date range", label, "Root must carry za11y aria-label='date range'");
 	}
 
-	/** H1: app-supplied client attributes must not be shadowed by root defaults. */
 	@Test
 	public void testRootKeepsCustomAriaLabel() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -254,7 +238,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"ca:aria-label must remain the root accessible name");
 	}
 
-	/** Float coordination: opening another ZK popup must close the daterange popup. */
 	@Test
 	public void testPopupClosesWhenAnotherFloatOpens() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -273,7 +256,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"opening datebox popup must close daterange popup");
 	}
 
-	/** H2: calendar button advertises a popup of role 'dialog'. */
 	@Test
 	public void testButtonHasAriaHaspopupDialog() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -298,8 +280,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== Batch B/C: deeper interaction scenarios =====
 
-	/** S13: pressing ESC closes the popup and discards staged selection.
-	 *  Mirror of testCancelDiscardsStaging but via the ESC key. */
 	@Test
 	public void testEscClosesPopupAndDiscardsStaging() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -307,7 +287,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
-		// Pre-stage a date so we can verify it gets discarded.
 		js().executeScript(
 				"var box = zk.Widget.$(jq('$drFormat')[0]);"
 				+ "var pane = box._rangePopup.$n().querySelector('.z-calendar');"
@@ -336,9 +315,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"ESC must discard staged selection (begin input stays empty)");
 	}
 
-	/** S8: range that crosses a year boundary still gets begin / mid / end
-	 *  classes correctly applied. Drives Calendar.setValue to jump panel 0
-	 *  to December and panel 1 follows naturally to January. */
 	@Test
 	public void testCrossYearRangeHighlight() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -347,8 +323,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
-		// Force panel 0 to Dec 2026 and panel 1 to Jan 2027 by setting
-		// the calendar widget value directly.
 		js().executeScript(
 				"var box = zk.Widget.$(jq('$drFormat')[0]);"
 				+ "var pop = box._rangePopup;"
@@ -359,7 +333,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				+ "return v0.getFullYear()===2026 && v0.getMonth()===11;})()");
 		waitResponse();
 
-		// Click 30 in Dec (panel 0) then 3 in Jan (panel 1).
 		js().executeScript(
 				"function pick(p, day) {"
 				+ "  var pane = p.$n();"
@@ -385,9 +358,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"Cross-year range must have at least one mid cell");
 	}
 
-	/** S11: 2024 (leap year) shows 29 in February; 2025 (non-leap) shows
-	 *  only up to 28. The Calendar's day grid is responsible for this — we
-	 *  just confirm by jumping panel 0's value. */
 	@Test
 	public void testLeapYearFebruary29SelectableInLeapYear() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -396,7 +366,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
-		// Jump panel 0 to Feb 2024 (leap).
 		js().executeScript(
 				"var box = zk.Widget.$(jq('$drFormat')[0]);"
 				+ "box._rangePopup._panels[0].setValue(Dates.newInstance(new Date(2024, 1, 1).getTime()));");
@@ -417,7 +386,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals(1L, has29Leap.longValue(),
 				"Feb 2024 (leap year) must have a clickable day-29 cell");
 
-		// Now jump panel 0 to Feb 2025 (non-leap).
 		js().executeScript(
 				"var box = zk.Widget.$(jq('$drFormat')[0]);"
 				+ "box._rangePopup._panels[0].setValue(Dates.newInstance(new Date(2025, 1, 1).getTime()));");
@@ -439,8 +407,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"Feb 2025 (non-leap) must NOT have a day-29 cell of the current month");
 	}
 
-	/** S16: a date forbidden by `constraint` ("no past") gets the
-	 *  z-calendar-disabled class so the user cannot pick it. */
 	@Test
 	public void testConstraintDisablesPastDates() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -467,15 +433,11 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"At least some past-month cells must be disabled by 'no past' constraint");
 	}
 
-	/** S19: bound DateRange value populates the box, and reopening the
-	 *  popup anchors panel 0 to the begin's month so highlight is visible
-	 *  immediately. */
 	@Test
 	public void testBoundDateRangeValueAnchorsPopupOnReopen() {
 		connect("/test2/F110-ZK-4305-binding.zul");
 		waitResponse();
 
-		// Drive a range pick then apply on the @bind(vm.range) box.
 		click(jq("$drValue .z-daterangebox-button"));
 		waitResponse();
 		js().executeScript(
@@ -500,7 +462,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertFalse(beginVal == null || beginVal.isEmpty(),
 				"Bound @bind(vm.range) must round-trip the chosen begin date back to the input");
 
-		// Reopen and verify highlight is on a freshly-anchored panel.
 		click(jq("$drValue .z-daterangebox-button"));
 		waitResponse();
 
@@ -511,10 +472,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"Reopening a bound box must restore range-end highlight");
 	}
 
-	/** S18: setValue programmatically on the server pushes back to the
-	 *  client and is honoured equally with a user pick. We validate by
-	 *  driving a range via the same code path as a user click and asserting
-	 *  the box's begin/end inputs reflect the change. */
 	@Test
 	public void testProgrammaticPickPathProducesSameInputState() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -550,8 +507,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== showTime =====
 
-	/** showTime=true must render two Timebox widgets (begin time / end
-	 *  time) under the calendar panels. */
 	@Test
 	public void testShowTimeRendersTimeboxes() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -571,8 +526,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"showTime=true must render 2 Timeboxes under the panels");
 	}
 
-	/** showTime=true: applying a range must produce inputs whose value
-	 *  carries the time component from the Timeboxes (not just the date). */
 	@Test
 	public void testShowTimeMergesTimeIntoCommittedValue() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -581,7 +534,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drShowTime .z-daterangebox-button"));
 		waitResponse();
 
-		// Pick begin = day 10, end = day 15 in panel 0.
 		js().executeScript(
 				"function pick(p, day) {"
 				+ "  var pane = p.$n();"
@@ -605,8 +557,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		waitForBeginInputPopulated("$drShowTime");
 		waitResponse();
 
-		// Default begin time = 00:00, end time = 23:59 — verify both end
-		// up in the input strings (format = yyyy-MM-dd HH:mm).
 		String beginVal = (String) js().executeScript(
 				"return jq('$drShowTime .z-daterangebox-begin')[0].value;");
 		String endVal = (String) js().executeScript(
@@ -654,7 +604,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals("09:30", beginInputTime,
 				"begin input must render 09:30 Asia/Tokyo for 00:30 UTC, was " + beginInputTime);
 
-		// The begin Timebox's displayed wall time must equal the input's.
 		String beginTbTime = (String) js().executeScript(
 				"var v = zk.Widget.$(jq('$drShowTimeTz')[0])._rangePopup._beginTime.getValue();"
 				+ "return ('0'+v.getHours()).slice(-2)+':'+('0'+v.getMinutes()).slice(-2);");
@@ -672,9 +621,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				+ endInputTime + ", timebox=" + endTbTime + ")");
 	}
 
-	/** showTime defaults to false when format has no time tokens — the
-	 *  default daterangebox (`drFormat`, format=yyyy-MM-dd) must NOT
-	 *  render Timebox widgets in its popup. */
 	@Test
 	public void testShowTimeOffWhenFormatHasNoTime() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -694,9 +640,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"format without H/m/s must not render Timeboxes");
 	}
 
-	/** showTime: programmatically change the begin Timebox to 09:30 and the
-	 *  end Timebox to 18:00 before apply — the committed value must reflect
-	 *  the user-chosen times, not the 00:00 / 23:59 defaults. */
 	@Test
 	public void testShowTimeMergeUsesUserChangedTimes() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -705,7 +648,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drShowTime .z-daterangebox-button"));
 		waitResponse();
 
-		// Stage the chosen times before selecting the date range.
 		js().executeScript(
 				"var box = zk.Widget.$(jq('$drShowTime')[0]);"
 				+ "var pop = box._rangePopup;"
@@ -747,9 +689,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"end must reflect user-chosen 18:00, was '" + endVal + "'");
 	}
 
-	/** showTime + reopen: after applying a range with non-default times,
-	 *  reopening the popup must populate the Timeboxes with those times
-	 *  rather than reverting to 00:00 / 23:59 defaults. */
 	@Test
 	public void testShowTimeReopenSyncsTimeFromCommittedValue() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -782,7 +721,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				+ "return v && v.endsWith('08:15');})()");
 		waitResponse();
 
-		// Reopen.
 		click(jq("$drShowTime .z-daterangebox-button"));
 		waitResponse();
 
@@ -814,7 +752,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
-		// Capture baseline: panel 0 month vs panel 1 month, must differ by 1.
 		Long baselineDelta = (Long) js().executeScript(
 				"var box = zk.Widget.$(jq('$drFormat')[0]);"
 				+ "var p = box._rangePopup._panels;"
@@ -870,15 +807,11 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"linked popup must carry z-daterangebox-popup-linked class");
 	}
 
-	/** showTime runtime toggle: turning showTime on after the popup is
-	 *  already built must reveal the Timebox row without page reload. */
 	@Test
 	public void testShowTimeRuntimeToggle() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
 		waitResponse();
 
-		// drFormat starts with showTime=false. Open popup, verify no Timeboxes,
-		// then flip showTime=true and re-check.
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
@@ -978,7 +911,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		Long endMs = (Long) js().executeScript(
 				"var v = zk.Widget.$('$drMaxNights')._endValue;"
 				+ "return v ? v.getTime() : null;");
-		// The 9-night pair must not have committed (cap is 3).
 		if (beginMs != null) {
 			assertNotEquals((Long) rejectedBeginMs, beginMs,
 					"Range exceeding maxNights must not commit to _beginValue");
@@ -991,8 +923,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		}
 	}
 
-	/** maxNights=3: a range exactly at the cap (Jan 1 -> Jan 4 = 3 nights)
-	 *  must be accepted and committed. */
 	@Test
 	public void testMaxNightsAcceptsRangeAtLimit() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1028,13 +958,11 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		connect("/test2/F110-ZK-4305-attributes.zul");
 		waitResponse();
 
-		// Open via the calendar button.
 		click(jq("$drOpenSync .z-daterangebox-button"));
 		waitResponse();
 		assertEquals("opened", jq("$lblOpenSync").text(),
 				"opening the popup must fire onOpen{true} server-side");
 
-		// Close via outside-click (focusin into another input).
 		js().executeScript(
 				"jq('$drDisabled .z-daterangebox-begin')[0].focus();"
 				+ "jq('$drDisabled .z-daterangebox-begin')[0].dispatchEvent("
@@ -1051,7 +979,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		// dedupe-skipped — popup would stay closed.
 		click(jq("$btnReopen"));
 		waitResponse();
-		// onOpen{true} fires again on the reopen.
 		assertEquals("opened", jq("$lblOpenSync").text(),
 				"setOpen(true) after a missed close must successfully reopen");
 		Boolean popupVisible = (Boolean) js().executeScript(
@@ -1110,7 +1037,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 			return Boolean.TRUE.equals(inside);
 		});
 
-		// Close via ESC, sent to the focused calendar like a real keystroke.
 		getActions().sendKeys(Keys.ESCAPE).perform();
 
 		new WebDriverWait(driver, Duration.ofSeconds(2)).until(d -> {
@@ -1135,8 +1061,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
-		// Move focus to an element well outside the popup and the box —
-		// the disabled daterangebox's begin input is on the same page.
 		js().executeScript(
 				"jq('$drDisabled .z-daterangebox-begin')[0].focus();"
 				+ "jq('$drDisabled .z-daterangebox-begin')[0].dispatchEvent("
@@ -1151,8 +1075,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"focusin on a node outside popup+box must close the popup");
 	}
 
-	/** Focus moving INSIDE the popup (e.g. between Calendar arrow and
-	 *  Timebox input) must NOT close the popup. */
 	@Test
 	public void testFocusinInsidePopupKeepsItOpen() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1183,9 +1105,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== Paste into input =====
 
-	/** Right-click paste: dispatching a `paste` event with a valid date
-	 *  string into the begin input must populate the value (the underlying
-	 *  Calendar parser kicks in via the `change` event after paste). */
 	@Test
 	public void testPasteIntoBeginInputPopulatesValue() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1209,7 +1128,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals("2026-05-12", beginVal,
 				"pasted text must remain in the begin input as the parsed value");
 
-		// Widget-side state should also reflect the parsed date.
 		Long beginMs = (Long) js().executeScript(
 				"var b = zk.Widget.$(jq('$drFormat')[0])._beginValue;"
 				+ "return b ? b.getTime() : null;");
@@ -1219,9 +1137,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== Auto-apply on range completion =====
 
-	/** UX improvement: when the user picks the second date that completes
-	 *  the range, the popup auto-applies and closes — no need to find the
-	 *  Apply button. */
 	@Test
 	public void testAutoApplyOnRangeCompletion() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1230,7 +1145,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		click(jq("$drFormat .z-daterangebox-button"));
 		waitResponse();
 
-		// First click: only begin staged — popup must stay open.
 		js().executeScript(
 				"function pick(p, day) {"
 				+ "  var pane = p.$n();"
@@ -1273,7 +1187,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		assertEquals("none", displayAfter2,
 				"popup must auto-close after the second cell click completes the range");
 
-		// Inputs must be populated (apply was called).
 		String beginVal = (String) js().executeScript(
 				"return jq('$drFormat .z-daterangebox-begin')[0].value;");
 		String endVal = (String) js().executeScript(
@@ -1286,9 +1199,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 
 	// ===== Layout polish =====
 
-	/** Layout: with buttonVisible=false the begin/end inputs together
-	 *  must fill the box width — no dead space on the right where the
-	 *  icon used to be. */
 	@Test
 	public void testButtonVisibleFalseInputsFillBox() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1309,8 +1219,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				+ "(box=" + boxWidth + ", inputs+sep=" + inputsWidth + ")");
 	}
 
-	/** Layout: rows with vs without the icon must have the same height so
-	 *  forms don't visually jitter row-to-row. */
 	@Test
 	public void testRowHeightConsistentAcrossButtonVisible() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1324,8 +1232,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"row height must match regardless of buttonVisible");
 	}
 
-	/** Layout: disabled state must render visibly distinct (different
-	 *  background colour) from a writable box so users don't try to type. */
 	@Test
 	public void testDisabledHasDistinctBackground() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1395,10 +1301,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 				"showTime=true without explicit format must auto-append HH:mm — got: " + fmt);
 	}
 
-	/**
-	 * buttonVisible: even when the icon button is hidden, the
-	 * box keeps a 32px row height so dense form layouts stay aligned.
-	 */
 	@Test
 	public void testButtonVisibleFalseKeepsMinHeight() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
@@ -1515,8 +1417,6 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 			assertNotEquals((Long) rejectedBeginMs, endMs,
 					"Rejected begin must not commit to _endValue");
 		}
-		// And when both are present, they must satisfy begin <= end (the
-		// canonical invariant the server enforces).
 		if (beginMs != null && endMs != null) {
 			assertTrue(beginMs <= endMs,
 					"After server-side rejection, snap-back must leave a "

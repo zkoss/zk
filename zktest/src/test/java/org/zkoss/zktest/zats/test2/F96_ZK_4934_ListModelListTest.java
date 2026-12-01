@@ -22,17 +22,14 @@ public class F96_ZK_4934_ListModelListTest extends ZATSTestCase {
 		ComponentAgent newTagValue = listbox.query("#newTagValue");
 		ComponentAgent addNewTagBtn = newTagValue.getNextSibling();
 		ComponentAgent editRow = formGrid.getFirstChild().getFirstChild();
-		//buttons
 		ComponentAgent addAll = window.query("#addAll");
 		ComponentAgent retainAll = window.query("#retainAll");
 		ComponentAgent serialize = window.query("#serialize");
 		ComponentAgent save = window.query("#save");
 		ComponentAgent cancel = window.query("#cancel");
 		
-		//init state
 		checkContent(viewGrid, "screw", "tool", "[metal, construction, small]");
 		
-		//click cancel to discard all changes
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
 		editRow.getLastChild().type("MainTag");
@@ -44,7 +41,6 @@ public class F96_ZK_4934_ListModelListTest extends ZATSTestCase {
 		cancel.click();
 		checkContent(viewGrid, "screw", "tool", "[metal, construction, small]");
 		
-		//add tag and save
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
@@ -57,19 +53,16 @@ public class F96_ZK_4934_ListModelListTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, NewItem]");
 		
-		//remove tags and cancel
 		listbox.getLastChild().query("textbox").getNextSibling().click();;
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, NewItem]");
 		cancel.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, NewItem]");
 		
-		//remove tags and save
 		listbox.getLastChild().query("textbox").getNextSibling().click();;
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, NewItem]");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags]");
 		
-		//add multiple tags and save
 		newTagValue.type("big");
 		addNewTagBtn.click();
 		newTagValue.type("middle");
@@ -79,18 +72,15 @@ public class F96_ZK_4934_ListModelListTest extends ZATSTestCase {
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, big, middle, big]");
 		
-		//remove tags to ensure the order
 		listbox.getChild(3).query("textbox").getNextSibling().click();
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, middle, big]");
 		
-		//click addAll
 		addAll.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, middle, big]");
 		save.click();
 		checkContent(viewGrid, "Name", "MainTag", "[Name, MainTag, Tags, middle, big, addAll1, addAll2, addAll3]");
 		
-		//click retainAll
 		retainAll.click();
 		assertEquals(3, listbox.getChildren().size());
 		save.click();

@@ -27,31 +27,21 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 
-	/**
-	 * Test 1.1 + 2.1: Simple grid enters stacking mode when container width < md (768px).
-	 * - Header row should be hidden
-	 * - Rows should have vertical key-value layout
-	 * - Cell label spans should appear with column labels
-	 * - Switching back to wide should restore table mode
-	 */
 	@Test
 	public void testSimpleGridStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-basic.zul");
 		waitResponse();
 
 		Dimension size = driver.manage().window().getSize();
-		// Ensure wide enough for table mode
 		driver.manage().window().setSize(new Dimension(1024, size.height));
 		waitResponse();
 
 		JQuery grid = jq("$grid1");
 
-		// Table mode: no stacking class, header visible
 		assertFalse(grid.hasClass("z-grid--stacking"),
 				"Grid should NOT have stacking class in table mode");
 		assertTrue(jq("$grid1 .z-columns").isVisible(),
 				"Columns header should be visible in table mode");
-		// No cell-label spans in table mode
 		assertEquals(0, jq("$grid1 td[data-label]").length(),
 				"No cell-label spans should exist in table mode");
 
@@ -59,7 +49,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 
-		// Stacking mode: stacking class present, header hidden
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should have stacking class in stacking mode");
 		assertFalse(jq("$grid1 .z-columns").isVisible(),
@@ -68,7 +57,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 		// Use CSS selector (not ZK $id) since stacking zone is dynamically created DOM
 		assertTrue(jq(".z-grid-body tbody > tr > td[data-label]").length() > 0,
 				"Cell-label spans should appear in stacking mode");
-		// Verify label content matches column labels
 		assertEquals("Name", jq(".z-grid-body tbody > tr.z-row:eq(0) td:eq(0)").attr("data-label"),
 				"First cell label should be 'Name'");
 		assertEquals("Email", jq(".z-grid-body tbody > tr.z-row:eq(0) td:eq(1)").attr("data-label"),
@@ -76,11 +64,9 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 		assertEquals("Department", jq(".z-grid-body tbody > tr.z-row:eq(0) td:eq(2)").attr("data-label"),
 				"Third cell label should be 'Department'");
 
-		// Verify 3 rows exist in stacking zone
 		assertEquals(3, jq(".z-grid-body tbody > tr.z-row").length(),
 				"Should have 3 rows in stacking mode");
 
-		// Resize back to wide — should restore table mode
 		driver.manage().window().setSize(new Dimension(1024, size.height));
 		waitResponse();
 
@@ -90,9 +76,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 				"Columns header should be visible after restoring wide width");
 	}
 
-	/**
-	 * Test 1.2: Grid without Columns should stack without label spans.
-	 */
 	@Test
 	public void testGridWithoutColumnsStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-no-columns.zul");
@@ -100,7 +83,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// Resize to stacking mode
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 
@@ -108,18 +90,13 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should enter stacking mode");
 
-		// Without columns, no label spans should exist
 		assertEquals(0, jq("$grid1 td[data-label]").length(),
 				"No cell-label spans without <columns>");
 
-		// Rows should still be rendered
 		assertTrue(jq("$grid1 .z-row").length() > 0,
 				"Rows should still exist in stacking mode without columns");
 	}
 
-	/**
-	 * Test 1.3: responsive="none" should keep grid in table mode always.
-	 */
 	@Test
 	public void testResponsiveNoneOverride() {
 		connect("/test2/F110-ZK-5409-responsive-grid-none.zul");
@@ -127,7 +104,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// Narrow width — grid should still be in table mode
 		driver.manage().window().setSize(new Dimension(400, size.height));
 		waitResponse();
 
@@ -154,7 +130,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// At 768px: gridSm always table (sm-none); gridLg stacking (768 < 992)
 		driver.manage().window().setSize(new Dimension(768, size.height));
 		waitResponse();
 
@@ -173,7 +148,6 @@ public class F110_ZK_5409_ResponsiveGridBasicTest extends WebDriverTestCase {
 		assertTrue(jq("$gridLg").hasClass("z-grid--stacking"),
 				"gridLg (sm-1 lg-none) should be stacking at 500px");
 
-		// At 1024px (lg range): both table.
 		driver.manage().window().setSize(new Dimension(1024, size.height));
 		waitResponse();
 

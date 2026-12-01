@@ -20,10 +20,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class F110_ZK_4305_DaterangeBasicTest extends WebDriverTestCase {
 
-	/**
-	 * The basic Daterangebox renders the two inputs, the separator, and the
-	 * calendar button.
-	 */
 	@Test
 	public void testBasicRender() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -41,10 +37,6 @@ public class F110_ZK_4305_DaterangeBasicTest extends WebDriverTestCase {
 				"Exactly one calendar button");
 	}
 
-	/**
-	 * Clicking the calendar button opens the popup, which contains a panels
-	 * container plus the apply / cancel / clear footer.
-	 */
 	@Test
 	public void testButtonOpensPopup() {
 		connect("/test2/F110-ZK-4305-basic.zul");
@@ -59,7 +51,6 @@ public class F110_ZK_4305_DaterangeBasicTest extends WebDriverTestCase {
 				"Popup must contain a panels container");
 		assertTrue(jq(".z-daterangebox-popup-clear").exists(), "Clear button");
 		assertTrue(jq(".z-daterangebox-popup-cancel").exists(), "Cancel button");
-		// No Apply button — auto-apply on second pick handles confirm.
 		assertFalse(jq(".z-daterangebox-popup-apply").exists(),
 				"Apply button is removed; auto-apply replaces it");
 	}

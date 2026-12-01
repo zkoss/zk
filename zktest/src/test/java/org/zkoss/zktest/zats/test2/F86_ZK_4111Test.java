@@ -20,7 +20,6 @@ public class F86_ZK_4111Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		//test MVVM
 		click(jq("$btn1"));
 		waitResponse();
 		checkAll("off", "autocorrect");
@@ -43,7 +42,6 @@ public class F86_ZK_4111Test extends WebDriverTestCase {
 		checkAll("text", "type");
 		checkAll("null", "autocorrect");
 		checkAll("null", "ccc");
-		//test String input
 		Assertions.assertEquals("off", jq("$db > .z-datebox-input").attr("autocorrect"));
 		Assertions.assertEquals("aa", jq("$db > .z-datebox-input").attr("aaa"));
 		click(jq("$btnC"));

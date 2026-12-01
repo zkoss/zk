@@ -79,7 +79,7 @@ public class F90_ZK_4347_constTest extends WebDriverTestCase {
 
 		type(db.$n("real"), "");
 		sleep(100);
-		Assertions.assertFalse(hasError()); // Ensure the previous error is cleaned
+		Assertions.assertFalse(hasError());
 	}
 
 	private void testDateRange(Widget db) {

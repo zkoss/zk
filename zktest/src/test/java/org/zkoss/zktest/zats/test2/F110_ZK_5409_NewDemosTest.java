@@ -64,18 +64,15 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 		waitResponse();
 
 		setSize(1600, 900);
-		// Toolbar buttons exist (9 actions)
 		assertTrue(jq(".toolbar-wrap .z-button").length() >= 9,
 				"financial product toolbar must have >=9 buttons (got " +
 						jq(".toolbar-wrap .z-button").length() + ")");
-		// Grid in table mode at desktop with all columns
 		assertFalse(jq("$productGrid").hasClass("z-grid--stacking"),
 				"product grid: table at desktop");
 
 		setSize(380, 800);
 		assertTrue(jq("$productGrid").hasClass("z-grid--stacking"),
 				"product grid: stacking on mobile");
-		// 6 sample products surface as cards
 		assertEquals(6, jq("$productGrid").find(".z-grid-body tbody > tr.z-row").length(),
 				"product grid: 6 row cards on mobile");
 	}
@@ -112,18 +109,14 @@ public class F110_ZK_5409_NewDemosTest extends WebDriverTestCase {
 		waitResponse();
 		setSize(1800, 900);
 
-		// Master grid renders with 4 department rows.
 		assertEquals(4, jq("$masterGrid").find(".z-rows tr.z-row").length(),
 				"master must have 4 department rows");
-		// Each row has a "View" button (loadD01..loadD04 by id).
 		assertTrue(jq("$loadD01").exists(),
 				"loadD01 button exists in master row 1");
 		assertTrue(jq("$loadD04").exists(),
 				"loadD04 button exists in master row 4");
-		// Detail grid starts empty.
 		assertEquals(0, jq("$detailRows tr.z-row").length(),
 				"detail starts empty");
-		// Detail title shows the placeholder.
 		assertTrue(jq("$detailTitle").text().contains("Select"),
 				"detail title shows placeholder before any selection");
 	}

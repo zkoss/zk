@@ -41,17 +41,14 @@ public class F96_ZK_4917Test extends WebDriverTestCase {
 		final JQuery content = jq(pdfviewer.$n("content"));
 		final JQuery zoomLevel = jq(pdfviewer.$n("toolbar-zoom"));
 		final int widthFitWidth = content.width();
-		// Layout fit-page-width
 		Assertions.assertEquals("fit-page-width", zoomLevel.val());
 		Assertions.assertEquals(jq(pdfviewer).innerWidth(), widthFitWidth + JQuery.scrollbarWidth(), 5);
-		// Invalidate fit-page-width
 		click(jq("@toolbarbutton:contains(Invalidate)"));
 		waitResponse();
 		waitForPDFLoaded();
 		Assertions.assertEquals("fit-page-width", zoomLevel.val());
 		Assertions.assertEquals(widthFitWidth, content.width(), 2);
 
-		// Zoom mode changed
 		click(jq("@toolbarbutton:contains(Zoom In)"));
 		waitResponse();
 		click(jq("@toolbarbutton:contains(Invalidate)"));
@@ -60,13 +57,11 @@ public class F96_ZK_4917Test extends WebDriverTestCase {
 		Assertions.assertNotEquals("fit-page-width", zoomLevel.val());
 		MatcherAssert.assertThat(content.width(), greaterThan(widthFitWidth));
 
-		// Update fit-page-height
 		click(jq("@toolbarbutton:contains(Zoom: Fit Height)"));
 		waitResponse();
 		final int heightFitHeight = content.height();
 		Assertions.assertEquals("fit-page-height", zoomLevel.val());
 		Assertions.assertEquals(jq(pdfviewer).innerHeight(), heightFitHeight, 5);
-		// Invalidate fit-page-height
 		click(jq("@toolbarbutton:contains(Invalidate)"));
 		waitResponse();
 		waitForPDFLoaded();
@@ -84,7 +79,6 @@ public class F96_ZK_4917Test extends WebDriverTestCase {
 		final JQuery zoomLevel = jq(pdfviewer.$n("toolbar-zoom"));
 		final int widthFitWidth = content.width();
 
-		// Zoom mode changed
 		click(pdfviewer.$n("toolbar-zoom-in"));
 		waitResponse();
 		click(jq("@toolbarbutton:contains(Invalidate)"));
@@ -93,13 +87,11 @@ public class F96_ZK_4917Test extends WebDriverTestCase {
 		Assertions.assertNotEquals("fit-page-width", zoomLevel.val());
 		MatcherAssert.assertThat(content.width(), greaterThan(widthFitWidth));
 
-		// Update fit-page-height
 		new Select(toElement(zoomLevel)).selectByVisibleText("Fit Height");
 		waitResponse();
 		final int heightFitHeight = content.height();
 		Assertions.assertEquals("fit-page-height", zoomLevel.val());
 		Assertions.assertEquals(jq(pdfviewer).innerHeight(), heightFitHeight, 5);
-		// Invalidate fit-page-height
 		click(jq("@toolbarbutton:contains(Invalidate)"));
 		waitResponse();
 		waitForPDFLoaded();

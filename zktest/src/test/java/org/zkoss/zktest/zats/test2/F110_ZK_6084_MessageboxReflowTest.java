@@ -99,7 +99,6 @@ public class F110_ZK_6084_MessageboxReflowTest extends WebDriverTestCase {
 		waitResponse(true);
 	}
 
-	/** The absolute {@code left} ZK computed for the dialog, rounded. */
 	private long left() {
 		return Long.parseLong(getEval(
 				"Math.round(parseFloat(document.querySelector('" + BOX + "').style.left))"));

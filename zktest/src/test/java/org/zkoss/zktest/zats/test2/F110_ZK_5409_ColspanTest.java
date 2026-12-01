@@ -42,7 +42,6 @@ public class F110_ZK_5409_ColspanTest extends WebDriverTestCase {
 			try { Thread.sleep(150); } catch (InterruptedException ignore) { /* */ }
 
 			JavascriptExecutor js = (JavascriptExecutor) driver;
-			// Collect data-label of each <td> in the single row, in DOM order.
 			Object labelsJs = js.executeScript(
 					"var g = zk.Widget.$('$g1').$n();"
 					+ "var tds = g.querySelectorAll("
@@ -55,7 +54,6 @@ public class F110_ZK_5409_ColspanTest extends WebDriverTestCase {
 					"Row with <cell colspan='2'>: td[0]→A, td[1] is the spanning "
 					+ "cell (no label), td[2]→D, td[3]→E");
 
-			// Sanity: column count is 5 (3 td elements x 1+2+1+1 = 5 columns)
 			Object tdCount = js.executeScript(
 					"var g = zk.Widget.$('$g1').$n();"
 					+ "return g.querySelectorAll("
@@ -63,7 +61,6 @@ public class F110_ZK_5409_ColspanTest extends WebDriverTestCase {
 			assertEquals(4L, ((Number) tdCount).longValue(),
 					"Row has 4 <td> elements (3 labels + 1 spanning cell)");
 
-			// Sanity: spanning td has colspan=2
 			Object spanAttr = js.executeScript(
 					"var g = zk.Widget.$('$g1').$n();"
 					+ "var tds = g.querySelectorAll("
@@ -72,7 +69,6 @@ public class F110_ZK_5409_ColspanTest extends WebDriverTestCase {
 			assertEquals(2L, ((Number) spanAttr).longValue(),
 					"td[1] is the spanning cell with colspan=2");
 
-			// The spanning cell must NOT carry data-label (would be wrong column).
 			Object spanLabel = js.executeScript(
 					"var g = zk.Widget.$('$g1').$n();"
 					+ "var tds = g.querySelectorAll("

@@ -20,15 +20,12 @@ public class F96_ZK_4934_ListModelArrayTest extends ZATSTestCase {
 		ComponentAgent formGrid = window.query("#form");
 		ComponentAgent listbox = window.query("listbox");
 		ComponentAgent editRow = formGrid.getFirstChild().getFirstChild();
-		//buttons
 		ComponentAgent serialize = window.query("#serialize");
 		ComponentAgent save = window.query("#save");
 		ComponentAgent cancel = window.query("#cancel");
 
-		//init state
 		checkContent(viewGrid, "screw", "tool", "[metal, construction, small]");
 
-		//click cancel to discard all changes
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();
 		editRow.getLastChild().type("MainTag");
@@ -37,7 +34,6 @@ public class F96_ZK_4934_ListModelArrayTest extends ZATSTestCase {
 		cancel.click();
 		checkContent(viewGrid, "screw", "tool", "[metal, construction, small]");
 
-		//edit tag and save
 		editRow = formGrid.getFirstChild().getFirstChild();
 		editRow.getLastChild().type("Name");
 		editRow = editRow.getNextSibling();

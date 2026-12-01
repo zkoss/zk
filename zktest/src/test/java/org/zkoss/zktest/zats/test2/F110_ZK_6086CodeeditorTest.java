@@ -45,7 +45,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 		return "true".equals(getEval("String(!!jq('" + zid + "')[0].querySelector('.cm-gutters'))"));
 	}
 
-	/** computed CSS color of the highlight-token span whose text is `kw`, '' if none (native querySelectorAll, like tokenSpans). */
 	private String tokenColor(String zid, String kw) {
 		return getEval("(function(){var c=jq('" + zid + " .cm-content')[0];if(!c)return '';"
 				+ "var s=c.querySelectorAll('span[class]');"
@@ -53,7 +52,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 				+ "return '';})()");
 	}
 
-	/** CodeMirror's effective tab display width (the EditorState.tabSize facet). */
 	private String tabSizeOf(String zid) {
 		return getEval("String(zk.Widget.$('" + zid + "')._cm.state.tabSize)");
 	}
@@ -197,12 +195,10 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 	public void disabledEditorRemovedFromTabOrder() {
 		connect(PAGE);
 		waitResponse();
-		// disabled is out of the keyboard tab order; read-only stays focusable
 		assertEquals("-1", getEval("String(jq('$ceDisabled .cm-content')[0].tabIndex)"),
 				"disabled editor is out of the tab order (Tab skips it)");
 		assertEquals("0", getEval("String(jq('$ceRO .cm-content')[0].tabIndex)"),
 				"read-only editor stays focusable (in tab order)");
-		// live toggle: disabling drops the editor out of the tab order
 		click(jq("$btnDisable"));
 		waitResponse();
 		assertEquals("-1", getEval("String(jq('$ceDyn .cm-content')[0].tabIndex)"),
@@ -352,7 +348,7 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 	public void programmaticSetValueUpdatesEditor() {
 		connect(PAGE);
 		waitResponse();
-		click(jq("$btnSetVal")); // server-side ceDyn.setValue(...)
+		click(jq("$btnSetVal"));
 		waitResponse();
 		assertEquals("changed by server", getEval("zk.Widget.$('$ceDyn').getValue()"),
 				"server setValue pushed to the live editor");
@@ -406,7 +402,6 @@ public class F110_ZK_6086CodeeditorTest extends WebDriverTestCase {
 	public void multipleEditorsAreIndependent() {
 		connect(PAGE);
 		waitResponse();
-		// editing one editor must not change another
 		getActions().moveToElement(toElement(jq("$ceEditable .cm-content"))).click().sendKeys("solo").perform();
 		getActions().moveToElement(toElement(jq("$ceType .cm-content"))).click().perform();
 		waitResponse();

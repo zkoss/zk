@@ -56,7 +56,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 
 	// ===== Footer structure =====
 
-	/** Footer must render with Clear and Cancel buttons. */
 	@Test
 	public void testFooterElementsExist() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -72,7 +71,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Cancel button must be rendered inside footer");
 	}
 
-	/** Footer must be a child of the popup, not a sibling rendered outside it. */
 	@Test
 	public void testFooterInsidePopup() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -88,7 +86,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Footer must be a descendant of the popup element");
 	}
 
-	/** Layout order: Clear is left of Cancel. */
 	@Test
 	public void testFooterElementOrder() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -108,7 +105,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 
 	// ===== Clear button behaviour =====
 
-	/** Clicking Clear while only begin is staged resets the range-begin highlight. */
 	@Test
 	public void testClearResetsStageBegin() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -117,7 +113,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 		openPopup("$drFooter");
 		clickCell("$drFooter", 0, 10);
 
-		// Verify begin is staged.
 		assertEquals(1, jq(".z-cell-range-begin").length(),
 				"Pre-condition: begin must be staged before clicking Clear");
 
@@ -130,7 +125,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Clear must remove any range-end highlight");
 	}
 
-	/** Clicking Clear after a full range selection resets all range highlights. */
 	@Test
 	public void testClearResetsFullRange() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -143,7 +137,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 		sleep(400);
 		waitResponse();
 
-		// Reopen and clear.
 		openPopup("$drFooter");
 		click(jq(".z-daterangebox-popup-clear"));
 		waitResponse();
@@ -165,8 +158,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Clear must empty the end input, was '" + endVal + "'");
 	}
 
-	/** Clear on a pre-committed box (`drPreset`, value already set in ZUL) must
-	 *  also erase the input fields so the box visually resets. */
 	@Test
 	public void testClearErasesPrecommittedValue() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -192,7 +183,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Clear must erase the pre-committed end value");
 	}
 
-	/** After Clear, the popup remains open so the user can select a new range. */
 	@Test
 	public void testClearKeepsPopupOpen() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -212,7 +202,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 
 	// ===== Cancel button behaviour =====
 
-	/** Cancel with only begin staged discards staging and closes the popup. */
 	@Test
 	public void testCancelDiscardsBeginStage() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -235,8 +224,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Cancel must not commit staged begin; input must stay empty");
 	}
 
-	/** Cancel discards a partial range and does NOT change the committed value
-	 *  if the box already had one (pre-committed box stays unchanged). */
 	@Test
 	public void testCancelPreservesPrecommittedValue() {
 		connect("/test2/F110-ZK-4305-footer.zul");
@@ -250,7 +237,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Pre-condition: drPreset must have a committed value");
 
 		openPopup("$drPreset");
-		// Stage a different begin.
 		clickCell("$drPreset", 0, 5);
 
 		click(jq(".z-daterangebox-popup-cancel"));
@@ -266,7 +252,6 @@ public class F110_ZK_4305_DaterangeFooterTest extends WebDriverTestCase {
 				"Cancel must NOT overwrite the previously committed end value");
 	}
 
-	/** Cancel closes the popup (display:none). */
 	@Test
 	public void testCancelClosesPopup() {
 		connect("/test2/F110-ZK-4305-footer.zul");

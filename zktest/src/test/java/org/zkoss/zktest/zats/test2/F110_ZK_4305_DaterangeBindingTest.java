@@ -46,7 +46,6 @@ public class F110_ZK_4305_DaterangeBindingTest extends WebDriverTestCase {
 		connect("/test2/F110-ZK-4305-binding.zul");
 		waitResponse();
 
-		// Pre-state: VM range is null, both labels empty.
 		assertTrue(jq("$lblRangeBegin").text().isEmpty(),
 				"begin label must start empty (vm.range is null on init)");
 		assertTrue(jq("$lblRangeEnd").text().isEmpty(),
@@ -81,8 +80,6 @@ public class F110_ZK_4305_DaterangeBindingTest extends WebDriverTestCase {
 				.until(d -> !jq("$lblRangeBegin").text().isEmpty()
 						&& !jq("$lblRangeEnd").text().isEmpty());
 
-		// Post-state: both labels must be populated, proving VM.setRange
-		// fired AND @load(vm.range.begin/end) re-rendered.
 		String beginText = jq("$lblRangeBegin").text();
 		String endText = jq("$lblRangeEnd").text();
 		assertFalse(beginText.isEmpty(),

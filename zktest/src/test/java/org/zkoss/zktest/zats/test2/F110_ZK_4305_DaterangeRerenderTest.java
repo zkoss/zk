@@ -35,7 +35,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
  */
 public class F110_ZK_4305_DaterangeRerenderTest extends WebDriverTestCase {
 
-	/** Opens the popup with the trigger button and closes it again with Cancel. */
 	private void openThenClosePopup() {
 		click(jq("$drb .z-daterangebox-button"));
 		waitResponse();
@@ -45,7 +44,6 @@ public class F110_ZK_4305_DaterangeRerenderTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	/** After the popup has been created, a rerender must not break the box. */
 	@Test
 	public void testPopupReopensAfterRerender() {
 		connect("/test2/F110-ZK-4305-rerender.zul");

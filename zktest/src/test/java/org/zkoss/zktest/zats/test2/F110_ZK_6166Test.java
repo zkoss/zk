@@ -53,7 +53,6 @@ public class F110_ZK_6166Test extends WebDriverTestCase {
 				+ "return cut;")).doubleValue();
 	}
 
-	/** Paint-level check: is every edge of the indicator drawn, on top of the child it overlaps? */
 	private boolean edgesPainted(String badgeId) {
 		return (Boolean) js().executeScript(
 				"var el = zk.Widget.$('$" + badgeId + "').$n()"
@@ -130,7 +129,6 @@ public class F110_ZK_6166Test extends WebDriverTestCase {
 		assertWhole("bTasks", "a count badge in an overflow: hidden div");
 	}
 
-	/** Every placement, pill and dot, in a clipping box that hugs the badge on all four sides. */
 	@Test
 	public void testEveryPlacementSurvivesATightClip() {
 		connect();
@@ -207,7 +205,6 @@ public class F110_ZK_6166Test extends WebDriverTestCase {
 		assertEquals(0, cornerMiss("bTall"), 0.5, "the indicator must stay on the full-height child's corner");
 	}
 
-	/** The wrapped child, never the indicator, gives the badge its baseline, whatever the placement. */
 	@Test
 	public void testBaselineFollowsTheWrappedChild() {
 		connect();

@@ -26,7 +26,6 @@ public class F110_ZK_6097_BreadcrumbMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Breadcrumb-MVVM.zul";
 	}
 
-	// separator @load binding: initial "/" then @command changes to "|"
 	@Test
 	public void mvvm_separator_load_binding_changes() {
 		connect();
@@ -37,13 +36,11 @@ public class F110_ZK_6097_BreadcrumbMVVMTest extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("|", jq("$mvvmSeparator").text(),
 				"@command usePipeSeparator must update separator via @NotifyChange");
-		// The breadcrumb separator in DOM should now be "|"
 		String domText = jq("$bcMvvm").text();
 		assertTrue(domText.contains("|"),
 				"@load(vm.separator) must update separator in breadcrumb DOM, text: " + domText);
 	}
 
-	// @command restores default separator
 	@Test
 	public void mvvm_separator_restore_to_default() {
 		connect();
@@ -58,13 +55,11 @@ public class F110_ZK_6097_BreadcrumbMVVMTest extends WebDriverTestCase {
 				"@command useDefaultSeparator must restore separator to /");
 	}
 
-	// maxItems @load binding: 0 = no collapse; 3 = collapse
 	@Test
 	public void mvvm_maxItems_load_binding_enables_collapse() {
 		connect();
 		waitResponse();
 		assertEquals("0", jq("$mvvmMaxItems").text(), "initial maxItems = 0");
-		// With maxItems=0, no ellipsis should exist
 		assertFalse(jq("$bcMvvm .z-breadcrumb-ellipsis").exists(),
 				"maxItems=0 must not show ellipsis");
 
@@ -72,7 +67,6 @@ public class F110_ZK_6097_BreadcrumbMVVMTest extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("3", jq("$mvvmMaxItems").text(),
 				"@command enableCollapse must set maxItems=3");
-		// With maxItems=3 and 5 items, ellipsis should appear
 		assertTrue(jq("$bcMvvm .z-breadcrumb-ellipsis").exists(),
 				"maxItems=3 with 5 items must show ellipsis");
 	}

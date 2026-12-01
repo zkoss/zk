@@ -26,7 +26,6 @@ public class F110_ZK_6097_AvatarMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Avatar-MVC.zul";
 	}
 
-	// @Wire Avatar + programmatic setShape from Composer
 	@Test
 	public void mvc_wire_avatar_set_shape() {
 		connect();
@@ -42,7 +41,6 @@ public class F110_ZK_6097_AvatarMVCTest extends WebDriverTestCase {
 				"Composer setShape must apply z-avatar-square CSS class");
 	}
 
-	// @Wire Avatar + programmatic setSize
 	@Test
 	public void mvc_wire_avatar_set_size() {
 		connect();
@@ -55,7 +53,6 @@ public class F110_ZK_6097_AvatarMVCTest extends WebDriverTestCase {
 				"Composer setSize('large') must apply z-avatar-large class");
 	}
 
-	// @Wire Avatar + programmatic setLabel
 	@Test
 	public void mvc_wire_avatar_set_label() {
 		connect();

@@ -26,7 +26,6 @@ public class F110_ZK_6097_ChipMVCTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Chip-MVC.zul";
 	}
 
-	// onClose event routed to Composer @Listen
 	@Test
 	public void mvc_onClose_routed_to_composer_listener() {
 		connect();
@@ -39,7 +38,6 @@ public class F110_ZK_6097_ChipMVCTest extends WebDriverTestCase {
 				"@Listen(onClose=#chipMvc) in Composer must receive the event and update label");
 	}
 
-	// @Wire Chip + programmatic setSeverity from Composer button
 	@Test
 	public void mvc_wire_chip_programmatic_severity_change() {
 		connect();
@@ -55,7 +53,6 @@ public class F110_ZK_6097_ChipMVCTest extends WebDriverTestCase {
 				"old severity class must be removed after Composer update");
 	}
 
-	// @Wire Chip + programmatic setLabel from Composer
 	@Test
 	public void mvc_wire_chip_programmatic_label_change() {
 		connect();

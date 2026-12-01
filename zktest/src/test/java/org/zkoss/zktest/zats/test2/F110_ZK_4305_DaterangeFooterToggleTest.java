@@ -43,13 +43,11 @@ public class F110_ZK_4305_DaterangeFooterToggleTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	/** allowEmpty both -> none -> both -> none must leave no Clear button. */
 	@Test
 	public void testClearNotStaleAfterTriToggle() {
 		connect("/test2/F110-ZK-4305-footer-toggle.zul");
 		waitResponse();
 
-		// allowEmpty=both renders Clear at bind time.
 		bindThenClosePopup("$drToggle");
 		assertEquals(1, jq("button.z-daterangebox-popup-clear").length(),
 				"Pre-condition: Clear renders under the default allowEmpty=both");
@@ -65,13 +63,11 @@ public class F110_ZK_4305_DaterangeFooterToggleTest extends WebDriverTestCase {
 				"Clear button must be gone after both->none->both->none toggles");
 	}
 
-	/** showTodayLink false -> true -> false must leave no Today button. */
 	@Test
 	public void testTodayNotStaleAfterToggle() {
 		connect("/test2/F110-ZK-4305-footer-toggle.zul");
 		waitResponse();
 
-		// showTodayLink=false at bind time -> no Today button.
 		bindThenClosePopup("$drToggle");
 		assertEquals(0, jq("button.z-daterangebox-popup-today").length(),
 				"Pre-condition: Today is absent under the default showTodayLink=false");

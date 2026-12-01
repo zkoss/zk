@@ -515,7 +515,6 @@ public class F110_ZK_6097_ConfirmpopupTest extends WebDriverTestCase {
 			+ "{ box-shadow: 0 0 0 3px rgb(1, 2, 3); }';"
 			+ " document.head.appendChild(s); return ''; })()";
 
-	/** Tabs from the document start until {@code selector} holds focus. */
 	private void tabTo(String selector) {
 		getActions().sendKeys(Keys.TAB).perform();
 		for (int i = 0; i < 60; i++) {

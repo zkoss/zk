@@ -26,7 +26,6 @@ public class F110_ZK_6097_ChipMVVMTest extends WebDriverTestCase {
 		return "/test2/F110-ZK-6097-Chip-MVVM.zul";
 	}
 
-	// severity @load binding propagates ViewModel -> UI
 	@Test
 	public void mvvm_severity_load_binding() {
 		connect();
@@ -43,7 +42,6 @@ public class F110_ZK_6097_ChipMVVMTest extends WebDriverTestCase {
 		assertFalse(jq("$chipMvvm").hasClass("z-chip-info"), "old severity class must be removed");
 	}
 
-	// label @load binding propagates ViewModel -> UI
 	@Test
 	public void mvvm_label_load_binding() {
 		connect();
@@ -56,7 +54,6 @@ public class F110_ZK_6097_ChipMVVMTest extends WebDriverTestCase {
 				"@NotifyChange(chipLabel) must push updated label to DOM");
 	}
 
-	// onClose fires @command -> VM result field -> @load label updates
 	@Test
 	public void mvvm_onClose_command_fires_and_updates_result() {
 		connect();

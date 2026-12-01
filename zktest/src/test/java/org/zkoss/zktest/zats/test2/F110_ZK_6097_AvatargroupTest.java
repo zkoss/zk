@@ -28,7 +28,6 @@ public class F110_ZK_6097_AvatargroupTest extends WebDriverTestCase {
 		waitResponse();
 		JQuery agBasic = jq("$agBasic");
 		assertTrue(agBasic.exists(), "agBasic group not found");
-		// 4 avatar children
 		assertEquals(4, agBasic.find(".z-avatar").length(), "expected 4 avatars in basic group");
 	}
 
@@ -38,11 +37,9 @@ public class F110_ZK_6097_AvatargroupTest extends WebDriverTestCase {
 		waitResponse();
 		JQuery agMax = jq("$agMax");
 		assertTrue(agMax.exists(), "agMax group not found");
-		// overflow span "+2" should exist
 		JQuery overflow = agMax.find(".z-avatargroup-overflow");
 		assertTrue(overflow.exists(), "overflow indicator not found");
 		assertEquals("+2", overflow.text().trim(), "overflow text should be +2");
-		// 3 visible avatars (children without display:none data-ag-hidden)
 		int visible = 0;
 		for (int i = 0; i < agMax.find(".z-avatar").length(); i++) {
 			String display = agMax.find(".z-avatar").eq(i).css("display");
@@ -57,7 +54,6 @@ public class F110_ZK_6097_AvatargroupTest extends WebDriverTestCase {
 	public void testSizeShapeCascade() {
 		connect();
 		waitResponse();
-		// small-circle group should have the group class applied
 		JQuery agSmall = jq("$agSmallCircle");
 		assertTrue(agSmall.exists(), "agSmallCircle group not found");
 		assertTrue(agSmall.hasClass("z-avatargroup-small"), "expected z-avatargroup-small class");
@@ -73,7 +69,6 @@ public class F110_ZK_6097_AvatargroupTest extends WebDriverTestCase {
 	public void testNoOverflowWhenUnlimited() {
 		connect();
 		waitResponse();
-		// basic group has no maxItems — no overflow indicator
 		JQuery agBasic = jq("$agBasic");
 		assertFalse(agBasic.find(".z-avatargroup-overflow").exists(),
 				"basic group should not have overflow indicator");

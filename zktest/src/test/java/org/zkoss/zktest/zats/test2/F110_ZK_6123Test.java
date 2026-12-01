@@ -22,10 +22,6 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
-/**
- * The begin/end Daterangebox properties in the java.time types must save as well
- * as load under {@code @bind}: each test picks a range and reads the bound label.
- */
 public class F110_ZK_6123Test extends WebDriverTestCase {
 
 	private JavascriptExecutor js() {

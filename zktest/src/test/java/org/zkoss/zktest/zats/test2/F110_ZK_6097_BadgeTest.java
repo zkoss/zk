@@ -328,9 +328,6 @@ public class F110_ZK_6097_BadgeTest extends WebDriverTestCase {
 
 	@Test
 	public void get_display_value_returns_max_plus_for_overflow_count() {
-		// Click the driver button which sets count=150, max=99, then echoes
-		// getDisplayValue() into a label — the public API should return
-		// "99+" for any count > max.
 		connect();
 		waitResponse();
 		click(jq("$btn-show-display"));

@@ -76,7 +76,6 @@ public class F110_ZK_5409_AlternatingCascadeTest extends WebDriverTestCase {
 		assertCols(2, 380);
 	}
 
-	/** sm tier: {@code sm-2} wins directly. */
 	@Test
 	public void testSmStacks2Cols() {
 		connect(PATH);
@@ -86,8 +85,6 @@ public class F110_ZK_5409_AlternatingCascadeTest extends WebDriverTestCase {
 		assertCols(2, 700);
 	}
 
-	/** md tier: {@code md-none} explicitly disables stacking — a gap in
-	 *  the cascade between two stacking tiers. */
 	@Test
 	public void testMdTable() {
 		connect(PATH);
@@ -96,7 +93,6 @@ public class F110_ZK_5409_AlternatingCascadeTest extends WebDriverTestCase {
 		assertStacking(false, 900);
 	}
 
-	/** lg tier: {@code lg-3} re-enables stacking with a different cols count. */
 	@Test
 	public void testLgStacks3Cols() {
 		connect(PATH);
@@ -106,7 +102,6 @@ public class F110_ZK_5409_AlternatingCascadeTest extends WebDriverTestCase {
 		assertCols(3, 1100);
 	}
 
-	/** xl tier: {@code xl-none} explicitly disables again. */
 	@Test
 	public void testXlTable() {
 		connect(PATH);
@@ -124,23 +119,19 @@ public class F110_ZK_5409_AlternatingCascadeTest extends WebDriverTestCase {
 		assertStacking(false, 1500);
 	}
 
-	/** Sweep every tier in a single test to verify mode flips and
-	 *  cols-count transitions are clean in both directions — the
-	 *  state-machine integrity test for the alternating cascade. */
 	@Test
 	public void testFullSweep() {
 		connect(PATH);
 		waitResponse();
 
-		resize(1500); assertStacking(false, 1500);                       // xl (wide)
-		resize(1300); assertStacking(false, 1300);                       // xl
-		resize(1100); assertStacking(true, 1100);  assertCols(3, 1100);  // lg
-		resize(900);  assertStacking(false, 900);                        // md
-		resize(700);  assertStacking(true, 700);   assertCols(2, 700);   // sm
-		resize(380);  assertStacking(true, 380);   assertCols(2, 380);   // xs
+		resize(1500); assertStacking(false, 1500);
+		resize(1300); assertStacking(false, 1300);
+		resize(1100); assertStacking(true, 1100);  assertCols(3, 1100);
+		resize(900);  assertStacking(false, 900);
+		resize(700);  assertStacking(true, 700);   assertCols(2, 700);
+		resize(380);  assertStacking(true, 380);   assertCols(2, 380);
 
-		// Grow back through the same tiers.
-		resize(1100); assertStacking(true, 1100);  assertCols(3, 1100);  // lg
-		resize(1500); assertStacking(false, 1500);                       // xl (wide)
+		resize(1100); assertStacking(true, 1100);  assertCols(3, 1100);
+		resize(1500); assertStacking(false, 1500);
 	}
 }

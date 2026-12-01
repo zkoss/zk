@@ -27,9 +27,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 	private static final int WIDE = 1024; // >= md (768)
 	private static final int NARROW = 600; // sm range (576..767) -> stacking
 
-	/** Repro: wide→table (no stacking class, header shown, no data-label);
-	 * narrow→stacking (header hidden, each td gets its column's data-label);
-	 * widen→table again. */
 	@Test
 	public void testBasicStacking() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-basic.zul");
@@ -45,21 +42,20 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 
 		driver.manage().window().setSize(new Dimension(NARROW, h));
 		waitResponse();
-		assertTrue(lb.hasClass("z-listbox--stacking")); // stacking class present when narrow
+		assertTrue(lb.hasClass("z-listbox--stacking"));
 		assertFalse(jq("$lb1 .z-listbox-header").isVisible());
 		assertTrue(jq(".z-listbox-body tbody > tr.z-listitem > td[data-label]").length() > 0);
 		assertEquals("Name", jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(0)").attr("data-label"));
 		assertEquals("Email", jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(1)").attr("data-label"));
 		assertEquals("Department", jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(2)").attr("data-label"));
-		assertEquals(3, jq(".z-listbox-body tbody > tr.z-listitem").length()); // 3 items in stacking
+		assertEquals(3, jq(".z-listbox-body tbody > tr.z-listitem").length());
 
-		driver.manage().window().setSize(new Dimension(WIDE, h)); // restored to table mode when widened
+		driver.manage().window().setSize(new Dimension(WIDE, h));
 		waitResponse();
 		assertFalse(lb.hasClass("z-listbox--stacking"));
 		assertTrue(jq("$lb1 .z-listbox-header").isVisible());
 	}
 
-	/** Repro: responsive="none"; narrow the window → must never enter stacking. */
 	@Test
 	public void testResponsiveNone() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-none.zul");
@@ -71,8 +67,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		assertTrue(jq("$lb1 .z-listbox-header").isVisible(), "header stays visible");
 	}
 
-	/** Repro: responsiveColumns="sm-2 md-none"; narrow→stacking with
-	 * --zk-resp-cols=2 (2 cards/row); widen→table (md-none). */
 	@Test
 	public void testResponsiveColumnsCascade() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-columns.zul");
@@ -89,8 +83,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		assertFalse(jq("$lb1").hasClass("z-listbox--stacking"), "md-none -> table at/above md");
 	}
 
-	/** Repro: a listheader with responsiveVisible="false"; narrow→that column's
-	 * cell gets z-cell-hide-stacking, the other columns' cells do not. */
 	@Test
 	public void testResponsiveVisibleHidesColumn() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-responsivevisible.zul");
@@ -102,17 +94,12 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		// The Email column (index 1) is hidden in stacking: its <td> carries
 		// z-cell-hide-stacking (and _markStackingCells removed its data-label).
 		assertTrue(jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(1)").hasClass("z-cell-hide-stacking"));
-		// The other two columns are NOT hidden.
 		assertFalse(jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(0)").hasClass("z-cell-hide-stacking"));
 		assertFalse(jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(2)").hasClass("z-cell-hide-stacking"));
-		// Visible columns still labelled.
 		assertEquals("Name", jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(0)").attr("data-label"));
 		assertEquals("Department", jq(".z-listbox-body tbody > tr.z-listitem:eq(0) td:eq(2)").attr("data-label"));
 	}
 
-	/** Repro: checkmark + multiple selection; narrow→cell count still equals
-	 * column count and labels are not shifted (checkmark is a span inside the
-	 * first cell, not a separate td). */
 	@Test
 	public void testCheckmarkNoLabelShift() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-checkmark.zul");
@@ -146,7 +133,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		// opaque selected cells; an inset box-shadow would be occluded by them).
 		assertEquals("2px", focused.css("outline-width"));
 		assertNotEquals("none", focused.css("outline-style"));
-		// ...and the table-mode per-cell focus box-shadow is cleared in stacking.
 		assertEquals("none", jq(".z-listbox-body tbody > tr.z-listitem-focus > td:eq(0)").css("box-shadow"));
 	}
 
@@ -263,7 +249,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 				"cm-lead and cm-only checkboxes must share the same in-card position");
 		assertTrue(getEval(cells + "[0].textContent").contains("John"),
 				"first column value stays visible (not collapsed)");
-		// Both columns keep their labels, aligned in the same content column.
 		assertEquals("Name", getEval(cells + "[0].getAttribute('data-label')"));
 		assertEquals("Email", getEval(cells + "[1].getAttribute('data-label')"));
 	}
@@ -328,7 +313,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		assertEquals("false", getEval("''+" + cells + "[1].classList.contains('z-cell-cm-only')"));
 		assertEquals("Name", getEval(cells + "[0].getAttribute('data-label')"));
 		assertEquals("Choices", getEval(cells + "[1].getAttribute('data-label')"));
-		// Sanity: the nested checkmarks themselves still render.
 		assertTrue(jq("$inner .z-listitem-checkable").exists());
 		// The stacking card CSS must not leak into the nested (non-stacking)
 		// listbox: its body keeps table layout, not the card grid.
@@ -443,7 +427,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		int h = driver.manage().window().getSize().height;
 		driver.manage().window().setSize(new Dimension(NARROW, h));
 		waitResponse();
-		// lbInherit inherits responsive=stacking + responsiveColumns=sm-2 from the ancestor.
 		assertTrue(jq("$lbInherit").hasClass("z-listbox--stacking"));
 		String cols = getEval("jq('$lbInherit')[0].style.getPropertyValue('--zk-resp-cols')").trim();
 		assertEquals("2", cols, "responsiveColumns inherited (sm-2) -> 2 cards/row");
@@ -545,7 +528,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 				"no column info -> no data-label");
 		assertEquals("false", getEval("''+jq('$ftEmpty')[0].classList.contains('z-cell-hide-stacking')"),
 				"without column info the empty-cell collapsing must not kick in either");
-		// The checkmark must remain visible and clickable in stacking mode.
 		String cm = "jq('$lb1')[0].querySelector('.z-listitem-checkable')";
 		String cmHit = "(function(){var e=" + cm + ";if(!e)return 'false';"
 				+ "var r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)return 'false';"
@@ -581,8 +563,6 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 				"no column left to label the cell with");
 	}
 
-	/** A responsive-hidden column sitting between the checkmark cell and the
-	 * first shown field must not leave a divider line beside the checkbox. */
 	@Test
 	public void testNoDividerBesideCheckboxWhenHiddenColumnFollows() {
 		connect("/test2/F110-ZK-6110-responsive-listbox-checkmark-edge.zul");

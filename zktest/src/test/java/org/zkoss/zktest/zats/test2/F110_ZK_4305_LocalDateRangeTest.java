@@ -28,9 +28,6 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * Unit tests for {@link LocalDateRange}.
- */
 public class F110_ZK_4305_LocalDateRangeTest {
 
 	private static final LocalDate D1 = LocalDate.of(2026, 1, 1);

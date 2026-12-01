@@ -1,7 +1,6 @@
 /* F110_ZK_6085_BiglistboxTargetSizeTest.java
 
 	Purpose:
-		WCAG 2.5.8 Target Size (Minimum) for the Biglistbox scrollbars and frozen-column tick.
 
 	Description:
 		Nothing else scrolls the grid or moves the frozen columns with a pointer, so

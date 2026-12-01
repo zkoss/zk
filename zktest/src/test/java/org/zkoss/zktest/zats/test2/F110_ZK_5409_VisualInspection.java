@@ -27,7 +27,6 @@ public class F110_ZK_5409_VisualInspection extends WebDriverTestCase {
 
 	private static final String REPORT = "/tmp/zk5409-visual-report.txt";
 
-	/** Inline JavaScript that produces a JSON snapshot of responsive-grid state. */
 	private static final String INSPECT_JS =
 			"var grids = document.querySelectorAll('.z-grid');\n" +
 			"var out = [];\n" +
@@ -70,13 +69,11 @@ public class F110_ZK_5409_VisualInspection extends WebDriverTestCase {
 		try { waitResponse(); } catch (Throwable ignored) {}
 		try { Thread.sleep(700); } catch (InterruptedException ignored) {}
 
-		// Wide viewport
 		try { driver.manage().window().setSize(new Dimension(1400, 900)); } catch (Throwable ignored) {}
 		try { waitResponse(); } catch (Throwable ignored) {}
 		try { Thread.sleep(500); } catch (InterruptedException ignored) {}
 		String wide = safeRunJs();
 
-		// Narrow viewport
 		try { driver.manage().window().setSize(new Dimension(600, 900)); } catch (Throwable ignored) {}
 		try { waitResponse(); } catch (Throwable ignored) {}
 		try { Thread.sleep(900); } catch (InterruptedException ignored) {}

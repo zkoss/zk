@@ -24,11 +24,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 
-	/**
-	 * Real-world grid: production tracking report with 14 columns, footer totals,
-	 * mixed responsive-col visibility, and multi-column stacking.
-	 * Verifies responsive works on a complex grid without errors.
-	 */
 	@Test
 	public void testRealWorldComplexGrid() {
 		connect("/test2/F110-ZK-5409-responsive-grid-realworld.zul");
@@ -36,7 +31,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// Wide viewport (table mode) — all 14 columns should show
 		driver.manage().window().setSize(new Dimension(1600, size.height));
 		waitResponse();
 
@@ -48,7 +42,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 				"Footer should be visible");
 		assertNoJSError();
 
-		// Narrow viewport (stacking mode) — cells should stack as key-value
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 		waitResponse();
@@ -58,14 +51,10 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 		assertTrue(jq("$summaryGrid").hasClass("z-grid--stacking"),
 				"Real-world grid should enter stacking at 600px (lg-none switch)");
 
-		// Stacking zone should contain 8 data rows
 		JQuery stackingRows = jq("$summaryGrid").find(".z-grid-body tbody > tr.z-row");
 		assertEquals(8, stackingRows.length(),
 				"Stacking zone should contain 8 data rows");
 
-		// Verify responsive-col hides some columns.
-		// Columns marked responsiveCol="none" should be hidden in stacking at < md.
-		// Columns marked responsiveCol="none" should always be hidden in stacking.
 		JQuery firstRow = stackingRows.eq(0);
 		JQuery labels = firstRow.find("td[data-label]");
 
@@ -85,7 +74,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 
 		assertNoJSError();
 
-		// Resize back to widest — should restore table layout cleanly
 		driver.manage().window().setSize(new Dimension(1600, size.height));
 		waitResponse();
 
@@ -94,10 +82,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 		assertNoJSError();
 	}
 
-	/**
-	 * Frozen + responsive limitation: frozen works only in table mode.
-	 * In stacking, frozen is gracefully hidden (no broken scrollbar, no errors).
-	 */
 	@Test
 	public void testFrozenGracefulFallback() {
 		connect("/test2/F110-ZK-5409-responsive-grid-frozen-limit.zul");
@@ -105,7 +89,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 
 		Dimension size = driver.manage().window().getSize();
 
-		// Wide mode — frozen should be present and functional
 		driver.manage().window().setSize(new Dimension(1200, size.height));
 		waitResponse();
 
@@ -119,7 +102,6 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 		assertTrue(frozenEl.isVisible(),
 				"Frozen scrollbar should be visible in table mode");
 
-		// Narrow mode — frozen should be hidden, no errors
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 
@@ -131,16 +113,13 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 		// No JS errors on the transition — this is the key guarantee
 		assertNoJSError();
 
-		// Stacking zone should still be populated
 		JQuery rows = jq("$frozenGrid").find(".z-grid-body tbody > tr.z-row");
 		assertEquals(4, rows.length(),
 				"Stacking zone should contain 4 rows despite frozen");
 
-		// Comparison grid (no frozen) should also be stacking
 		assertTrue(jq("$noFrozenGrid").hasClass("z-grid--stacking"),
 				"noFrozenGrid (same data, no frozen) should also be in stacking");
 
-		// Restore wide — frozen should reappear
 		driver.manage().window().setSize(new Dimension(1200, size.height));
 		waitResponse();
 
@@ -167,17 +146,14 @@ public class F110_ZK_5409_ResponsiveGridShowcaseTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Fixed-height grid should be in stacking mode");
 
-		// Grid height should stay at ~200px (fixed height)
 		int gridHeight = grid.height();
 		assertTrue(gridHeight > 0 && gridHeight <= 250,
 				"Grid height should be ~200px (got " + gridHeight + ")");
 
-		// Stacking zone should exist
 		JQuery zone = jq("$gridFixedH").find(".z-grid-body tbody");
 		assertTrue(zone.exists(),
 				"Stacking zone should exist inside fixed-height grid");
 
-		// Grid root itself has overflow-y:auto in stacking mode (scroll within grid)
 		String gridOverflowY = grid.css("overflow-y");
 		assertTrue("auto".equals(gridOverflowY) || "scroll".equals(gridOverflowY),
 				"Grid in stacking mode should have overflow-y auto/scroll (got '" + gridOverflowY + "')");

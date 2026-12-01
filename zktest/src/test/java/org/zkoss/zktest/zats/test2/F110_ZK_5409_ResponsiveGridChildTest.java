@@ -24,9 +24,6 @@ import org.zkoss.test.webdriver.ztl.JQuery;
 
 public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 
-	/**
-	 * Test 6.3: Foot/Footer should be visible in stacking mode, positioned at bottom.
-	 */
 	@Test
 	public void testFooterStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-child.zul");
@@ -40,12 +37,10 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid with footer should be in stacking mode");
 
-		// Footer should still be visible
 		JQuery footer = jq("$gridFooter .z-footer");
 		assertTrue(footer.exists(),
 				"Footer should exist in stacking mode");
 
-		// Footer should have content
 		boolean hasFooterContent = false;
 		for (int i = 0; i < footer.length(); i++) {
 			if (!footer.eq(i).text().trim().isEmpty()) {
@@ -78,25 +73,18 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should be in stacking mode");
 
-		// Verify stacking zone has group divs
 		JQuery groups = jq("$grid1").find(".z-grid-body tbody > .z-group");
 		assertTrue(groups.length() >= 2, "Should have at least 2 group headers");
 
-		// Verify stacking zone has row divs (both groups open initially)
 		JQuery rows = jq("$grid1").find(".z-grid-body tbody > tr:visible");
 		assertTrue(rows.length() >= 4,
 				"Should have at least 4 visible rows (2 per group)");
 
-		// Verify first group is not closed
 		JQuery firstGroup = groups.eq(0);
 		assertTrue(!firstGroup.hasClass("z-group-closed"),
 				"First group should be open initially");
 	}
 
-	/**
-	 * Test 8.1: Row spans in stacking mode — colspan should be ignored,
-	 * each cell stacks independently.
-	 */
 	@Test
 	public void testRowSpansStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-child.zul");
@@ -110,20 +98,14 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid with row spans should be in stacking mode");
 
-		// Row with spans="1,2" should still render cells in stacking format
-		// The colspan is visually ignored in stacking mode
 		JQuery rows = jq("$gridSpans").find(".z-grid-body tbody > tr.z-row");
 		assertTrue(rows.length() >= 2, "Should have 2 rows");
 
-		// Both rows should have cells rendered
 		JQuery firstRowCells = rows.eq(0).find(".z-cell, td");
 		assertTrue(firstRowCells.length() > 0,
 				"Row with spans should have cells in stacking mode");
 	}
 
-	/**
-	 * Test 8.5: Odd/even stripe CSS classes should be maintained in stacking mode.
-	 */
 	@Test
 	public void testOddEvenStripeStacking() {
 		connect("/test2/F110-ZK-5409-responsive-grid-event.zul");
@@ -137,11 +119,9 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Grid should be in stacking mode");
 
-		// Check that odd row class exists on odd rows
 		JQuery rows = jq("$grid1").find(".z-grid-body tbody > tr.z-row");
 		assertTrue(rows.length() >= 3, "Should have at least 3 rows");
 
-		// Second row (index 1) should have odd-row class
 		assertTrue(rows.eq(1).hasClass("z-row-odd") || rows.eq(1).hasClass("z-grid-odd"),
 				"Second row should have odd-row stripe class");
 	}
@@ -167,21 +147,18 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertTrue(grid.hasClass("z-grid--stacking"),
 				"Cell content grid should be in stacking mode");
 
-		// 9.1: Label content should appear in the stacking zone cell-value
 		JQuery firstRowCells = jq("$grid1").find(".z-grid-body tbody > tr.z-row:eq(0) td");
 		assertTrue(firstRowCells.length() > 0,
 				"First row should have cell values in stacking mode");
 		assertTrue(firstRowCells.eq(0).text().contains("John"),
 				"Label content should be rendered in stacking zone");
 
-		// 9.2: Textbox value should appear as cloned content in stacking zone
 		JQuery inputCellValue = jq("$grid1").find(".z-grid-body tbody > tr.z-row:eq(0) td:eq(1)");
 		assertTrue(inputCellValue.exists(),
 				"Input cell value should exist in stacking zone");
 		assertTrue(inputCellValue.text().contains("editable") || inputCellValue.find("input").exists(),
 				"Textbox content should be rendered in stacking zone");
 
-		// 9.3: Checkbox content should appear in stacking zone
 		JQuery checkCellValue = jq("$grid1").find(".z-grid-body tbody > tr.z-row:eq(0) td:eq(2)");
 		assertTrue(checkCellValue.exists(),
 				"Checkbox cell value should exist in stacking zone");
@@ -197,11 +174,9 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		assertEquals("btn1-clicked", jq("$clickStatus").text(),
 				"Button click should fire event");
 
-		// Switch back to stacking mode for 9.6
 		driver.manage().window().setSize(new Dimension(600, size.height));
 		waitResponse();
 
-		// 9.6: Composite component (Hlayout) content should render in stacking zone
 		JQuery hlayoutCell = jq("$grid1").find(".z-grid-body tbody > tr.z-row:eq(0) td");
 		boolean hasCompositeContent = false;
 		for (int i = 0; i < hlayoutCell.length(); i++) {
@@ -228,7 +203,6 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		connect("/test2/F110-ZK-5409-responsive-grid-cell.zul");
 		waitResponse();
 
-		// Keep window wide enough to stay in TABLE mode
 		Dimension size = driver.manage().window().getSize();
 		driver.manage().window().setSize(new Dimension(1200, size.height));
 		waitResponse();
@@ -236,7 +210,6 @@ public class F110_ZK_5409_ResponsiveGridChildTest extends WebDriverTestCase {
 		JQuery textbox = jq("$tb1");
 		assertTrue(textbox.isVisible(), "Textbox should be visible in table mode");
 
-		// Clear existing value then type new
 		toElement(textbox).clear();
 		type(textbox.toWidget(), "new-value");
 		waitResponse();
