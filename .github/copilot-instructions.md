@@ -92,17 +92,25 @@ JavaDoc / TSDoc as usual (what it does, `Default`, `@since`), as many lines as i
 Do not write (and delete one you meet):
 - a comment the code already explains: it restates the name, the type, the next line or an
   obvious step, as a `// super` label above a single override does;
+- a section marker: a line heading a run of members (`//-- Object --//`, `//super//`), or a
+  rule line of dashes or `=` wherever it stands; a heading that says more than a name (a
+  design reference, a sentence) keeps those words as a plain `//` comment;
+- a `/*package*/` note;
 - a leftover from local development: commented-out code or debug output, `// test`,
   `// temp`, a note to self;
 - an empty comment (`/** */`, a bare `//`);
+- a comment in a LESS file, headings included, except a palette's first line naming it
+  (`// Amber`);
 - in a test2 test, a description the test or its ZUL page already shows (the header's
   Purpose / Description included), or a JavaDoc holding only `@author`.
 
 Never delete (this list wins over the one above):
-- the file header (the comment before `package`, where the copyright notice goes), except
-  a test2 header's Purpose / Description above;
+- the file header (the comment at the top of a file that carries the copyright notice,
+  before `package` in Java), except a test2 header's Purpose / Description above;
 - a ticket comment, in any past form (`//ZK-1234`, `Bug ZK-1234`, `B65-ZK-1234`,
   `Bug 1801028`);
+- a WCAG note; a new one opens with the ticket that adds it
+  (`// ZK-6084: WCAG 1.4.12 Text Spacing: …`);
 - anything in a third-party file (one carrying a third-party licence notice, a ZK file with
   copied code included); a change there is marked `// ZK-XXXX: reason`, and an upgrade
   re-applies every ZK marker;
@@ -110,8 +118,7 @@ Never delete (this list wins over the one above):
   and a comment that is a block's only content;
 - `public` / `protected` JavaDoc and TSDoc with content outside a test2 test, and
   `// IceBlue-only: <reason>` in a test2 test;
-- `TODO` / `FIXME`, `/*package*/`, and a section marker: a line heading a run of members
-  (`//-- Object --//`, or `//super` above several overrides).
+- `TODO` / `FIXME`.
 
 ## Testing Requirements
 
