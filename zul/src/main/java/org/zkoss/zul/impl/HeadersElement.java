@@ -74,8 +74,8 @@ public abstract class HeadersElement extends XulElement {
 		if (cmd.equals(ZulEvents.ON_COL_SIZE)) {
 			disableClientUpdate(true); //ZK-4077
 			try {
-				((MeshElement) this.getParent()).setSpan(false); //clear span
-				((MeshElement) this.getParent()).setSizedByContent(false); //clear sizedByContent
+				((MeshElement) this.getParent()).setSpan(false);
+				((MeshElement) this.getParent()).setSizedByContent(false);
 			} finally {
 				disableClientUpdate(false);
 			}

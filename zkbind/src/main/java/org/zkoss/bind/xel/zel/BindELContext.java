@@ -96,7 +96,7 @@ public class BindELContext extends XelELContext {
 	private static final String TMPBASE = "$TMPBASE$";
 
 	public static Property prepareProperty(Object base, String prop, Object value, BindContext ctx) {
-		if (ctx != null && prop.indexOf('[') >= 0) { //handle properties that containing [] indirect reference
+		if (ctx != null && prop.indexOf('[') >= 0) {
 			final Binder binder = ctx.getBinder();
 			final Component comp = ctx.getComponent();
 			Object old = null;
@@ -121,7 +121,6 @@ public class BindELContext extends XelELContext {
 		return new PropertyImpl(base, prop, value);
 	}
 
-	//check method annotation and collect NotifyChange annotation
 	public static Set<Property> getNotifys(Method m, Object base, String prop, Object value, BindContext ctx) {
 		//TODO, Dennis, do we really need to pass value here?
 		final Set<Property> notifys = new LinkedHashSet<Property>();
@@ -199,7 +198,6 @@ public class BindELContext extends XelELContext {
 		addNotifys(props, ctx);
 	}
 
-	//utility method to add notifys to BindContext
 	public static void addNotifys(Set<Property> props, BindContext ctx) {
 		if (ctx == null) {
 			return;
@@ -217,7 +215,6 @@ public class BindELContext extends XelELContext {
 		return (Set<Property>) ctx.getAttribute(BinderImpl.VALIDATES);
 	}
 
-	//utility method to add validates to BindContext
 	@SuppressWarnings("unused")
 	private static void addValidates(Set<Property> props, BindContext ctx) {
 		if (ctx == null) {
@@ -233,12 +230,12 @@ public class BindELContext extends XelELContext {
 
 	public static String toNodeString(Node next, StringBuilder path) {
 		if (next instanceof AstBracketSuffix) {
-			final String bracketString = toNodeString(next.jjtGetChild(0), new StringBuilder()); //recursive
+			final String bracketString = toNodeString(next.jjtGetChild(0), new StringBuilder());
 			path.append("[").append(bracketString).append("]");
 		} else if (next instanceof AstValue) {
 			for (int j = 0, len = next.jjtGetNumChildren(); j < len; ++j) {
 				final Node kid = next.jjtGetChild(j);
-				toNodeString(kid, path); //recursive
+				toNodeString(kid, path);
 			}
 		} else if (next instanceof AstDotSuffix) {
 			path.append(".").append(next.getImage());
@@ -248,7 +245,7 @@ public class BindELContext extends XelELContext {
 				if (j > 0)
 					subPath.append(',');
 				final Node kid = next.jjtGetChild(j);
-				toNodeString(kid, subPath); //recursive
+				toNodeString(kid, subPath);
 			}
 			path.append("(").append(subPath).append(")");
 		} else {
@@ -259,12 +256,12 @@ public class BindELContext extends XelELContext {
 
 	public static String toNodeString(Node next, StringBuffer path) {
 		if (next instanceof AstBracketSuffix) {
-			final String bracketString = toNodeString(next.jjtGetChild(0), new StringBuffer()); //recursive
+			final String bracketString = toNodeString(next.jjtGetChild(0), new StringBuffer());
 			path.append("[").append(bracketString).append("]");
 		} else if (next instanceof AstValue) {
 			for (int j = 0, len = next.jjtGetNumChildren(); j < len; ++j) {
 				final Node kid = next.jjtGetChild(j);
-				toNodeString(kid, path); //recursive
+				toNodeString(kid, path);
 			}
 		} else if (next instanceof AstDotSuffix) {
 			path.append(".").append(next.getImage());
@@ -274,7 +271,7 @@ public class BindELContext extends XelELContext {
 				if (j > 0)
 					subPath.append(',');
 				final Node kid = next.jjtGetChild(j);
-				toNodeString(kid, subPath); //recursive
+				toNodeString(kid, subPath);
 			}
 			path.append("(").append(subPath).append(")");
 		} else {
@@ -291,7 +288,6 @@ public class BindELContext extends XelELContext {
 		return prefix + (isBracket(field) ? "" : '.') + field;
 	}
 
-	//check method annotation and collect NotifyChange annotation
 	public static void addDependsOnTrackings(Method m, String basepath, List<String> srcpath, Binding binding,
 			BindContext ctx) {
 		final DependsOn annt = ViewModelAnnotationResolvers.getAnnotation(m, DependsOn.class);
@@ -344,7 +340,6 @@ public class BindELContext extends XelELContext {
 		final Binder binder = srcBinding.getBinder();
 		final BindEvaluatorX eval = binder.getEvaluatorX();
 
-		//parse depends on series
 		BindContext ctxparse = BindContextUtil.newBindContext(binder, srcBinding, false, null, srcComp, null);
 		ctxparse.setAttribute(BinderImpl.SRCPATH, srcPath);
 		ctxparse.setAttribute(BinderImpl.DEPENDS_ON_COMP, dependsOnComp);
@@ -362,11 +357,11 @@ public class BindELContext extends XelELContext {
 			return true;
 		}
 		final Class<? extends Object> cls = value.getClass();
-		return cls.isPrimitive() //value is primitive 
-				|| Primitives.toPrimitive(cls) != null //or a wrapper
-				|| value instanceof String //or a String
-				|| isAnnotatedImmutable(cls) //or an Immutable
-				|| cls.isEnum(); // value is enum class
+		return cls.isPrimitive()
+				|| Primitives.toPrimitive(cls) != null
+				|| value instanceof String
+				|| isAnnotatedImmutable(cls)
+				|| cls.isEnum();
 	}
 
 	public static String getModelName(Component comp) {

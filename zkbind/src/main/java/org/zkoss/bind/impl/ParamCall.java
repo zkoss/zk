@@ -246,7 +246,7 @@ public class ParamCall {
 
 		if (val == null) {
 			val = resolvePositionalOrNoAnnoParameter(paramType, method, index);
-		} else if (isDefaultVal) { // from default
+		} else if (isDefaultVal) {
 			Object positionalVal = resolvePositionalOrNoAnnoParameter(paramType, method, index);
 			if (positionalVal != null)
 				val = positionalVal;
@@ -271,7 +271,7 @@ public class ParamCall {
 				}
 				argIndex++;
 			}
-			if (val == null) { // check param names
+			if (val == null) {
 				String[] parameterNames = _PARANAMER.lookupParameterNames(method, false);
 				if (index < parameterNames.length) {
 					val = _bindingArgs.get(parameterNames[index]);
@@ -332,7 +332,6 @@ public class ParamCall {
 
 	public void setComponent(Component comp) {
 		_component = comp;
-		//scope param
 		_paramResolvers.put(ScopeParam.class, new ParamResolver<Annotation>() {
 
 			public Object resolveParameter(Annotation anno, Class<?> returnType, Supplier<String> parameterName) {
@@ -374,7 +373,6 @@ public class ParamCall {
 			}
 		});
 
-		//component
 		_paramResolvers.put(SelectorParam.class, new ParamResolver<Annotation>() {
 
 			public Object resolveParameter(Annotation anno, Class<?> returnType, Supplier<String> parameterName) {
@@ -403,7 +401,6 @@ public class ParamCall {
 
 	public void setExecution(Execution exec) {
 		_execution = exec;
-		//http param
 		_paramResolvers.put(QueryParam.class, new ParamResolver<Annotation>() {
 
 			public Object resolveParameter(Annotation anno, Class<?> returnType, Supplier<String> parameterName) {
@@ -444,7 +441,6 @@ public class ParamCall {
 			}
 		});
 
-		//execution
 		_paramResolvers.put(ExecutionParam.class, new ParamResolver<Annotation>() {
 
 			public Object resolveParameter(Annotation anno, Class<?> returnType, Supplier<String> parameterName) {
@@ -465,7 +461,6 @@ public class ParamCall {
 	class ContextObjects {
 		public Object get(ContextType type) {
 			switch (type) {
-			//bind contexts
 			case BIND_CONTEXT:
 				return _bindContext;
 			case BINDER:
@@ -474,7 +469,6 @@ public class ParamCall {
 				return _bindContext == null ? null : _bindContext.getCommandName();
 			case TRIGGER_EVENT:
 				return _bindContext == null ? null : _bindContext.getTriggerEvent();
-			//zk execution contexts
 			case EXECUTION:
 				return _execution;
 			case COMPONENT:

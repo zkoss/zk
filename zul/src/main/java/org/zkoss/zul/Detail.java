@@ -43,9 +43,7 @@ import org.zkoss.zul.impl.XulElement;
  */
 public class Detail extends XulElement {
 	private boolean _open;
-	/** The style used for the content block. */
 	private String _cntStyle;
-	/** The style class used for the content block. */
 	private String _cntscls;
 
 	static {

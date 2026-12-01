@@ -34,8 +34,8 @@ public class BindContextImpl implements BindContext, Serializable {
 	private final Binding _binding;
 	private final boolean _save;
 	private final String _command;
-	private final Component _component; //ZK context
-	private final Event _event; //ZK event
+	private final Component _component;
+	private final Event _event;
 	private final Map<Object, Object> _attrs;
 
 	public static final String COMMAND_ARGS = "$BC_CMDARGS$";

@@ -412,11 +412,11 @@ public class Treecol extends HeaderElement {
 			final TreeModel model = tree.getModel();
 			boolean isPagingMold = tree.inPagingMold();
 			int activePg = isPagingMold ? tree.getPaginal().getActivePage() : 0;
-			if (model != null) { //live data
+			if (model != null) {
 				if (!(model instanceof Sortable))
 					throw new UiException(Sortable.class + " must be implemented in " + model.getClass().getName());
 				((Sortable) model).sort(cmpr, ascending);
-			} else { //not live data
+			} else {
 				sort0(tree.getTreechildren(), cmpr);
 			}
 			if (isPagingMold)
@@ -429,7 +429,6 @@ public class Treecol extends HeaderElement {
 		}
 
 		_ignoreSort = true;
-		//maintain
 		for (Iterator it = tree.getTreecols().getChildren().iterator(); it.hasNext();) {
 			final Treecol col = (Treecol) it.next();
 			col.setSortDirection(col != this ? "natural" : ascending ? "ascending" : "descending");

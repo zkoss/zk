@@ -11,6 +11,5 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zul;
 
-/** Any serializable object. */
 class Mutex implements java.io.Serializable {
 }

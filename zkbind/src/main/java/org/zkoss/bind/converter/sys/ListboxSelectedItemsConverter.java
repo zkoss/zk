@@ -51,7 +51,6 @@ public class ListboxSelectedItemsConverter implements Converter, java.io.Seriali
 			if (model != null) {
 				((Selectable<Object>) model).setSelection(vals);
 			} else {
-				//no model case
 				for (final Iterator<?> it = lbx.getItems().iterator(); it.hasNext();) {
 					final Listitem li = (Listitem) it.next();
 					Object bean = li.getValue();
@@ -61,7 +60,7 @@ public class ListboxSelectedItemsConverter implements Converter, java.io.Seriali
 					}
 				}
 			}
-		} else if (model != null && !((Selectable<Object>) model).isSelectionEmpty()) { //model !=null and no selection
+		} else if (model != null && !((Selectable<Object>) model).isSelectionEmpty()) {
 			((Selectable<Object>) model).clearSelection();
 		}
 
@@ -85,7 +84,7 @@ public class ListboxSelectedItemsConverter implements Converter, java.io.Seriali
 						vals.add(o);
 					}
 				}
-			} else { //no model
+			} else {
 				final Set<Listitem> items = (Set<Listitem>) Classes.coerce(HashSet.class, val);
 				for (Listitem item : items) {
 					vals.add(item.getValue());

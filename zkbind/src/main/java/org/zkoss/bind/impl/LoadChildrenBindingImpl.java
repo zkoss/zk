@@ -51,15 +51,13 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 
 	@SuppressWarnings("unchecked")
 	public void load(BindContext ctx) {
-		final Component comp = getComponent(); //ctx.getComponent();
+		final Component comp = getComponent();
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		final BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
-		//get data from property
 		Object value = eval.getValue(ctx, comp, _accessInfo.getProperty());
 
 		final boolean activating = ((BinderCtrl) getBinder()).isActivating();
 
-		//use _converter to convert type if any
 		final Converter conv = getConverter();
 		Object old = value;
 		if (conv != null) {
@@ -70,7 +68,7 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 			//			addConverterDependsOnTrackings(conv, ctx);
 
 			if (activating)
-				return; //don't load to component if activating
+				return;
 			value = conv.coerceToUi(value, comp, ctx);
 			if (value == Converter.IGNORED_VALUE) {
 				if (collector != null) {
@@ -81,7 +79,7 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 			}
 		}
 		if (activating)
-			return; //don't load to component if activating
+			return;
 
 		// Bug B80-ZK-2927
 		final List<Component[]> cbrCompsList = (List<Component[]>) comp
@@ -107,7 +105,7 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 			boolean isUsingListModel = old instanceof ListModel;
 			if (isUsingListModel) {
 				Object model = comp.getAttribute(BinderCtrl.CHILDREN_BINDING_MODEL);
-				if (model != null && !old.equals(model)) //when model is changed
+				if (model != null && !old.equals(model))
 					comp.removeAttribute(BinderCtrl.CHILDREN_BINDING_RENDERED_COMPONENTS);
 				ListDataListener dataListener = new ChildrenBindingListDataListener(comp, ctx, conv);
 				((ListModel<?>) old).addListDataListener(dataListener);
@@ -156,7 +154,7 @@ public class LoadChildrenBindingImpl extends ChildrenBindingImpl implements Load
 	public void addDependsOnTrackings(List<String> srcpath, String basepath, String[] props) {
 		if (srcpath != null) {
 			final String src = BindELContext.pathToString(srcpath);
-			if (_doneDependsOn != null && _doneDependsOn.contains(src)) { //this method has already done @DependsOn in this binding
+			if (_doneDependsOn != null && _doneDependsOn.contains(src)) {
 				return;
 			}
 			_doneDependsOn = AllocUtil.inst.addSet(_doneDependsOn, src); //mark method as done @DependsOn; ZK-2289

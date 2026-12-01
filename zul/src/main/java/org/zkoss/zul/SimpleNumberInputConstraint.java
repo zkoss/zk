@@ -95,21 +95,21 @@ public abstract class SimpleNumberInputConstraint<T extends Number & Comparable<
         int maxIndex = constraint.indexOf("max");
 
         try {
-            if (minIndex >= 0 && maxIndex >= 0) { // have "min" & "max"
-                if (maxIndex > minIndex) { // min first
+            if (minIndex >= 0 && maxIndex >= 0) {
+                if (maxIndex > minIndex) {
                     _min = parseValue(constraint.substring(minIndex + 3, maxIndex).trim());
                     _max = parseValue(constraint.substring(maxIndex + 3).trim());
-                } else { // max first
+                } else {
                     _min = parseValue(constraint.substring(minIndex + 3).trim());
                     _max = parseValue(constraint.substring(maxIndex + 3, minIndex).trim());
                 }
                 if (_min.compareTo(_max) > 0)
                     throw new UiException("Constraint error: " + _min + " > " + _max);
                 return 0;
-            } else if (minIndex >= 0) { // only have "min"
+            } else if (minIndex >= 0) {
                 _min = parseValue(constraint.substring(minIndex + 3).trim());
                 return 0;
-            } else if (maxIndex >= 0) { // only have "max"
+            } else if (maxIndex >= 0) {
                 _max = parseValue(constraint.substring(maxIndex + 3).trim());
                 return 0;
             }

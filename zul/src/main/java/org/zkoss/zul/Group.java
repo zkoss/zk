@@ -315,9 +315,6 @@ public class Group extends Row {
 						: g != null && index == (g[0] + g[1]) && g[2] == -1 ? (j - 1) : gindex;
 	}
 
-	/**
-	 * An iterator used by _items.
-	 */
 	private class IterItems implements Iterator<Row> {
 		private final Iterator<Component> _it = getParent().getChildren().listIterator(getIndex() + 1);
 		private int _j;

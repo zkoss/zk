@@ -72,7 +72,6 @@ public class AnnotateBinder extends BinderImpl {
 		_initBindings = true;
 
 		new AnnotateBinderHelper(this).initComponentBindings(this.getView());
-		//mark this component was handled by binder after init
 		BinderUtil.markHandling(this.getView(), this);
 	}
 

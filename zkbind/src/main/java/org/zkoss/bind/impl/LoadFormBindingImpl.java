@@ -100,10 +100,10 @@ public class LoadFormBindingImpl extends FormBindingImpl implements LoadFormBind
 					final ExpressionX expr = getFieldExpression(eval, field);
 					if (expr != null) {
 						final Object value = eval.getValue(ctx, comp, expr);
-						if (!activating) { //don't load to form if activating
+						if (!activating) {
 							//ZK-911. Save into Form bean via expression(so will use form's AccessFieldName)
 							final ExpressionX formExpr = getFormExpression(eval, field);
-							eval.setValue(null, comp, formExpr, value); //formExprform.setField(field, value);
+							eval.setValue(null, comp, formExpr, value);
 						}
 					}
 				}
@@ -118,7 +118,7 @@ public class LoadFormBindingImpl extends FormBindingImpl implements LoadFormBind
 		}
 		
 		if (activating)
-			return; // don't notify change if activating
+			return;
 
 		binder.notifyChange(form, "."); //notify change of fx and fx.*
 		
@@ -166,7 +166,7 @@ public class LoadFormBindingImpl extends FormBindingImpl implements LoadFormBind
 	public void addDependsOnTrackings(List<String> srcpath, String basepath, String[] props) {
 		if (srcpath != null) {
 			final String src = BindELContext.pathToString(srcpath);
-			if (_doneDependsOn != null && _doneDependsOn.contains(src)) { //this method has already done @DependsOn in this binding
+			if (_doneDependsOn != null && _doneDependsOn.contains(src)) {
 				return;
 			}
 			_doneDependsOn = AllocUtil.inst.addSet(_doneDependsOn, src); //mark method as done @DependsOn; ZK-2289

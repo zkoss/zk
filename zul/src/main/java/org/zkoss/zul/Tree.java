@@ -205,13 +205,11 @@ public class Tree extends MeshElement {
 	private transient Treefoot _treefoot;
 	private transient Frozen _frozen;
 	private transient Treechildren _treechildren;
-	/** A list of selected items. */
 	private transient Set<Treeitem> _selItems;
 	/** The first selected item. */
 	private transient Treeitem _sel;
 	private transient Collection<Component> _heads;
 	private int _rows = 0;
-	/** The name. */
 	private String _name;
 	private boolean _multiple, _checkmark;
 	private boolean _vflex;
@@ -367,9 +365,6 @@ public class Tree extends MeshElement {
 		return map;
 	}
 
-	/**
-	 * Prepare the map of the visible items recursively in deep-first order.
-	 */
 	private <T extends Component> boolean getVisibleItemsDFS(List<T> list, Map<Treeitem, Boolean> map, int[] data) {
 		for (T cmp : list) {
 			if (cmp instanceof Treeitem) {
@@ -419,21 +414,21 @@ public class Tree extends MeshElement {
 			//we have to change model before detaching paging,
 			//since removeChild assumes it
 
-			if ("paging".equals(old)) { //change from paging
+			if ("paging".equals(old)) {
 				if (_paging != null) {
 					removePagingListener(_paging);
 					_paging.detach();
 				} else if (_pgi != null) {
 					removePagingListener(_pgi);
 				}
-				invalidate(); //paging mold -> non-paging mold
-			} else if (inPagingMold()) { //change to paging
+				invalidate();
+			} else if (inPagingMold()) {
 				if (_pgi != null)
 					addPagingListener(_pgi);
 				else
 					newInternalPaging();
 				setSizedByContent(false);
-				resetPosition(true); //non-paging mold -> paging mold
+				resetPosition(true);
 				if (_model instanceof Pageable) {
 					Pageable m = (Pageable) _model;
 					if (m.getPageSize() > 0) { //make sure value is valid, min page size is 1
@@ -492,7 +487,7 @@ public class Tree extends MeshElement {
 						_pgi = _paging;
 					} else
 						newInternalPaging();
-				} else { //_pgi != null
+				} else {
 					if (_pgi != _paging) {
 						if (_paging != null)
 							_paging.detach();
@@ -512,8 +507,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Creates the internal paging component.
-	 */
 	private void newInternalPaging() {
 		final Paging paging = new InternalPaging();
 		paging.setDetailed(true);
@@ -577,7 +570,6 @@ public class Tree extends MeshElement {
 					int size = pe.getPageable().getPageSize();
 					int mps = maxRodPageSize();
 
-					// if mps is less than 0, we don't store the index.
 					if (mps >= 0 && !_rodPagingIndex.contains(ap)) {
 						_rodPagingIndex.add(ap);
 					}
@@ -656,7 +648,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Adds the event listener for the onPaging event. */
 	private void addPagingListener(Paginal pgi) {
 		if (_pgListener == null)
 			_pgListener = new PGListener();
@@ -667,7 +658,6 @@ public class Tree extends MeshElement {
 		pgi.addEventListener("onPagingImpl", _pgImpListener);
 	}
 
-	/** Removes the event listener for the onPaging event. */
 	private void removePagingListener(Paginal pgi) {
 		if (_model instanceof PageableModel) {
 			((PageableModel) _model).removePagingEventListener((PagingListener) _pgListener);
@@ -1053,7 +1043,7 @@ public class Tree extends MeshElement {
 			if (prev != null && prev instanceof Treeitem) {
 				items.add(0, (Treeitem) prev);
 				inclusive = true;
-			} else { // go up a level when there's no more prev sibling
+			} else {
 				Component cmp = item.getParent().getParent();
 				if (cmp instanceof Treeitem) {
 					Treeitem parent = (Treeitem) cmp;
@@ -1346,12 +1336,10 @@ public class Tree extends MeshElement {
 		if (tchs == null || tchs.getParent() == this)
 			return; //already being processed by insertBefore
 
-		//main the selected status
 		for (Treeitem item : tchs.getItems())
 			fixNewChild(item);
 	}
 
-	/** Fixes the status of new added child. */
 	private void fixNewChild(Treeitem item) {
 		if (item.isSelected()) {
 			if (_sel != null && !_multiple) {
@@ -1370,7 +1358,6 @@ public class Tree extends MeshElement {
 		if (tchs == null || tchs.getParent() == this)
 			return; //already being processed by onChildRemoved
 
-		//main the selected status
 		boolean fixSel = false;
 		for (Treeitem item : tchs.getItems()) {
 			if (item.isSelected()) {
@@ -1378,7 +1365,7 @@ public class Tree extends MeshElement {
 				if (_sel == item) {
 					if (!_multiple) {
 						_sel = null;
-						return; //done
+						return;
 					}
 					fixSel = true;
 				}
@@ -1412,7 +1399,6 @@ public class Tree extends MeshElement {
 		super.onChildRemoved(child);
 	}
 
-	/** Fixes all info about the selected status. */
 	private void fixSelectedSet() {
 		_sel = null;
 		_selItems.clear();
@@ -1460,7 +1446,6 @@ public class Tree extends MeshElement {
 		final Tree clone = (Tree) super.clone();
 		clone.init();
 
-		// remove cached listeners
 		clone._pgListener = null;
 		clone._pgImpListener = null;
 
@@ -1578,9 +1563,6 @@ public class Tree extends MeshElement {
 		didActivate(_renderer);
 	}
 
-	/**
-	 * Handles when the tree model's content changed
-	 */
 	private void onTreeDataChange(TreeDataEvent event) {
 		// ZK-5504
 		if (SELECTIVE_COMPONENT_UPDATE == null) {
@@ -1698,16 +1680,12 @@ public class Tree extends MeshElement {
 					numberOfChild++;
 					Treeitem curItem = (Treeitem) cur;
 					if (partialSelections.contains(curItem.getValue())) {
-						// if 1 child is partial,
-						// then treecol should be partial, break directly
 						treecolShouldBePartial = true;
 						break;
 					} else {
 						if (curItem.isSelected())
 							selectedChild++;
 						else if (selectedChild != 0) {
-							// if current is empty, and at least 1 selected found,
-							// then treecol should be partial, break directly
 							treecolShouldBePartial = true;
 							break;
 						}
@@ -1747,21 +1725,13 @@ public class Tree extends MeshElement {
 		return tc;
 	}
 
-	/*
-	 * Handle Treedata insertion
-	 */
 	private void onTreeDataInsert(Component parent, Object node, int index) {
-		/*
-		 * Find the sibling to insertBefore; if there is no sibling or new item
-		 * is inserted at end.
-		 */
 		Treeitem newTi = newUnloadedItem();
 		Treechildren tc = treechildrenOf(parent);
 
 		//B50-ZK-721
 		if (!(parent instanceof Treeitem) || ((Treeitem) parent).isLoaded()) {
 			List<? extends Component> siblings = tc.getChildren();
-			// if there is no sibling or new item is inserted at end.
 			tc.insertBefore(newTi,
 					// Note: we don't use index >= size(); reason: it detects bug
 					siblings.isEmpty() || index == siblings.size() ? null : (Treeitem) siblings.get(index));
@@ -1769,9 +1739,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/*
-	 * Handle event that child is removed
-	 */
 	private void onTreeDataRemoved(Component parent, Object node, int index) {
 		final Treechildren tc = treechildrenOf(parent);
 		final List<? extends Component> items = tc.getChildren();
@@ -1782,9 +1749,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/*
-	 * Handle event that child's content is changed
-	 */
 	private void onTreeDataContentChange(Component parent, Object node, int index) {
 		List<? extends Component> items = treechildrenOf(parent).getChildren();
 
@@ -1829,7 +1793,7 @@ public class Tree extends MeshElement {
 	 */
 	protected Component getChildByPath(int[] path) {
 		if (path.length == 0)
-			return this; // return Tree
+			return this;
 
 		Treeitem item = getChildTreeitem(getTreechildren(), path[0]);
 		for (int j = 1; j < path.length && item != null; j++)
@@ -1845,9 +1809,6 @@ public class Tree extends MeshElement {
 		return i < 0 || i >= cs.size() ? null : (Treeitem) cs.get(i);
 	}
 
-	/*
-	 * Initial Tree data listener
-	 */
 	private void initDataListener() {
 		if (_dataListener == null)
 			_dataListener = new TreeDataListener() {
@@ -2046,7 +2007,7 @@ public class Tree extends MeshElement {
 		} finally {
 			renderer.doFinally();
 		}
-		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null); // notify the tree when items have been rendered.
+		Events.postEvent(ZulEvents.ON_AFTER_RENDER, this, null);
 	}
 
 	private int[] getPath0(Treechildren parent, int index) {
@@ -2115,9 +2076,6 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/*
-	 * Renders the direct children for the specified parent
-	 */
 	private void renderChildren(Renderer renderer, Treechildren parent, Object node) throws Throwable {
 		final int initSize = initRodSize();
 		for (int i = 0, j = _model.getChildCount(node); i < j; i++) {
@@ -2125,11 +2083,10 @@ public class Tree extends MeshElement {
 			ti.setParent(parent);
 			// Bug ZK-1696: must render all opened node to have correct page count
 			TreeOpenableModel model = (TreeOpenableModel) _model;
-			// render nodes when no ROD or within ROD range or opened node
 			if (initSize < 0 || i < initSize || model.isPathOpened(toChildPath(node, i))) {
 				Object childNode = _model.getChild(node, i);
 				renderChildren0(renderer, parent, ti, childNode, i);
-			} else { //render empty row
+			} else {
 				ti.appendChild(new Treerow());
 				ti.getTreerow().appendChild(new Treecell());
 			}
@@ -2215,8 +2172,6 @@ public class Tree extends MeshElement {
 		return ti;
 	}
 
-	/** Returns the renderer used to render items.
-	 */
 	@SuppressWarnings("rawtypes")
 	private TreeitemRenderer getRealRenderer() {
 		return _renderer != null ? _renderer : _defRend;
@@ -2325,7 +2280,7 @@ public class Tree extends MeshElement {
 			}
 			try {
 				try {
-					if (item.getTreerow() != null) // just in case
+					if (item.getTreerow() != null)
 						item.getTreerow().detach();
 					Treechildren tc = item.getTreechildren();
 					_renderer.render(item, node, index);
@@ -2476,14 +2431,14 @@ public class Tree extends MeshElement {
 		Treechildren tc = item.getTreechildren();
 		if (_model.isLeaf(node)) {
 			if (tc != null)
-				tc.detach(); //just in case
+				tc.detach();
 
 			//no children to render
 			//Note item already rendered, so no need:
 			//renderer.render(item, node);
 		} else {
 			if (tc != null)
-				tc.getChildren().clear(); //just in case
+				tc.getChildren().clear();
 			else {
 				tc = new Treechildren();
 				tc.setParent(item);
@@ -2507,7 +2462,7 @@ public class Tree extends MeshElement {
 			Treechildren tc = item.getTreechildren();
 			if (_model.isLeaf(node)) {
 				if (tc != null)
-					tc.detach(); //just in case
+					tc.detach();
 			} else {
 				if (tc == null) {
 					tc = new Treechildren();
@@ -2517,7 +2472,7 @@ public class Tree extends MeshElement {
 
 			final Renderer renderer = new Renderer();
 			try {
-				renderer.renderChangedItem(item, node, item.getIndex()); //re-render
+				renderer.renderChangedItem(item, node, item.getIndex());
 			} catch (Throwable ex) {
 				renderer.doCatch(ex);
 			} finally {
@@ -2539,7 +2494,7 @@ public class Tree extends MeshElement {
 			return;
 
 		if (items.isEmpty())
-			return; //nothing to do
+			return;
 
 		final Renderer renderer = new Renderer();
 		try {
@@ -2609,12 +2564,8 @@ public class Tree extends MeshElement {
 	public Treeitem renderItemByPath(int[] path) {
 		if (path == null || path.length == 0)
 			return null;
-		// Start from root-Tree
 		Treeitem ti = null;
 		List<? extends Component> children = this.getTreechildren().getChildren();
-		/*
-		 * Go through each stop in path and render corresponding treeitem
-		 */
 		for (int i = 0; i < path.length; i++) {
 			if (path[i] < 0 || path[i] >= children.size())
 				return null;
@@ -2877,7 +2828,6 @@ public class Tree extends MeshElement {
 				to = 0;
 			}
 
-			// remove the selection in other page
 			if (paging && (!isCheckmarkDeselectOther() || (isCheckmarkDeselectOther() && selectAll))) {
 				// use toArray() to prevent java.util.ConcurrentModificationException
 				for (Object item : realPrevSeldItems.toArray()) {
@@ -2962,7 +2912,7 @@ public class Tree extends MeshElement {
 				end = Math.min(getPaginal().getTotalSize(), end);
 				Treeitem item = getSelectedItem();
 				int sel = getVisibleIndexOfItem(item);
-				if (sel < 0 || sel < begin || sel >= end) { //not in selection range
+				if (sel < 0 || sel < begin || sel >= end) {
 					sel = size > oldsize ? (end - 1) : begin;
 				}
 				int newpg = sel / size;
@@ -3007,7 +2957,7 @@ public class Tree extends MeshElement {
 
 			int cnt = items.size();
 			if (cnt == 0)
-				return; //nothing to do
+				return;
 
 			int preloadsz = preloadSize();
 

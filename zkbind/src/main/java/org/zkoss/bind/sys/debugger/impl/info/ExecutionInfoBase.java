@@ -78,7 +78,6 @@ public class ExecutionInfoBase implements ExecutionInfo {
 		json.put(prop, val);
 	}
 
-	//utility method
 	protected static String toString(Object value, int len) {
 		String valstr = value == null ? null : value.toString();
 		if (valstr != null && valstr.length() > len) {

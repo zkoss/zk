@@ -65,7 +65,6 @@ public class Audio extends XulElement implements MediaElement {
 	protected List<String> _src = new ArrayList<>();
 	/** The audio. _src and _audio cannot be nonnull at the same time. */
 	private org.zkoss.sound.Audio _audio;
-	/** Count the version of {@link #_audio}. */
 	private byte _audver;
 	private boolean _autoplay, _controls, _loop, _muted;
 	private String _preload;

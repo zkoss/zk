@@ -162,7 +162,7 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 			if (inSubModel(value, _data[i])) {
 				data.add((E) _data[i]);
 				if (--nRows <= 0)
-					break; //done
+					break;
 			}
 		}
 		return new SimpleListModel<E>(data);

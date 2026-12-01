@@ -616,19 +616,19 @@ public class Datebox extends DateTimeFormatInputElement {
 			synchronized (_symbols) {
 				o = _symbols.get(locale);
 				if (o == null)
-					_symbols.put(locale, lock = new WaitLock()); //lock it
+					_symbols.put(locale, lock = new WaitLock());
 			}
 
 			if (o instanceof Map)
 				return (Map) o;
 			if (o == null)
-				break; //go to load the symbols
+				break;
 
 			//wait because some one is creating the servlet
 			if (!((WaitLock) o).waitUntilUnlock(5 * 60 * 1000))
 				log.warn("Take too long to wait loading localized symbol: " + locale
 						+ "\nTry to load again automatically...");
-		} //for(;;)
+		}
 
 		try {
 
@@ -728,7 +728,7 @@ public class Datebox extends DateTimeFormatInputElement {
 				smon[j] = df.format(cal.getTime());
 
 				if (zhlang) {
-					s2mon[j] = smon[0].length() >= 2 // remove the last char
+					s2mon[j] = smon[0].length() >= 2
 					? smon[j].substring(0, smon[j].length() - 1) : smon[j];
 				} else {
 					final int len = smon[j].length();

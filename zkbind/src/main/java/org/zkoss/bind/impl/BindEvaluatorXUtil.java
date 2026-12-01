@@ -57,7 +57,6 @@ public class BindEvaluatorXUtil {
 			final Entry<String, Object> entry = it.next();
 			final String key = entry.getKey();
 			final Object value = entry.getValue();
-			//evaluate the arg if it is an ExpressionX
 			final Object evalValue = value == null ? null
 					: (value instanceof ExpressionX) ? eval.getValue(ctx, comp, (ExpressionX) value) : value;
 			result.put(key, evalValue);
@@ -115,7 +114,6 @@ public class BindEvaluatorXUtil {
 			return null;
 		final int len = expression.length();
 		if (len > 2) {
-			// string only
 			if (expression.charAt(0) == '\'' && expression.charAt(len - 1) == '\'') {
 				String result = expression.substring(1, len - 1);
 				if (!result.contains("'"))

@@ -248,7 +248,6 @@ public class Timebox extends DateTimeFormatInputElement {
 	}
 
 	protected Object coerceFromString(String value) throws WrongValueException {
-		//null or empty string,
 		if (value == null || value.length() == 0) {
 			return null;
 		}

@@ -48,7 +48,7 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 			item.setLabel(Objects.toString(data));
 			item.setValue(data);
 		} else {
-			final ForEachStatus iterStatus = new AbstractForEachStatus() { //provide iteration status in this context
+			final ForEachStatus iterStatus = new AbstractForEachStatus() {
 				private static final long serialVersionUID = 1L;
 
 				public int getIndex() {
@@ -65,10 +65,10 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 			};
 
 			final String var = (String) tm.getParameters().get(EACH_ATTR);
-			final String varnm = var == null ? EACH_VAR : var; //var is not specified, default to "each"
+			final String varnm = var == null ? EACH_VAR : var;
 			final String itervar = (String) tm.getParameters().get(STATUS_ATTR);
 			final String itervarnm = itervar == null ? (var == null ? EACH_STATUS_VAR : varnm + STATUS_POST_VAR)
-					: itervar; //provide default value if not specified
+					: itervar;
 
 			//bug 1188, EL when nested var and itervar
 			Object oldVar = tabs.getAttribute(varnm);
@@ -118,7 +118,6 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 			//ZK-1787 When the viewModel tell binder to reload a list, the other component that bind a bean in the list will reload again
 			//move TEMPLATE_OBJECT (was set in resoloveTemplate) to current for check in addTemplateTracking
 			ntab.setAttribute(TemplateResolver.TEMPLATE_OBJECT, item.removeAttribute(TemplateResolver.TEMPLATE_OBJECT));
-			//add template dependency
 			addTemplateTracking(tabs, ntab, data, index, size);
 
 			if (ntab.getValue() == null) //template might set it
@@ -138,7 +137,7 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 		if (tm == null) {
 			item.appendChild(new Label(Objects.toString(data)));
 		} else {
-			final ForEachStatus iterStatus = new AbstractForEachStatus() { //provide iteration status in this context
+			final ForEachStatus iterStatus = new AbstractForEachStatus() {
 				private static final long serialVersionUID = 1L;
 
 				public int getIndex() {
@@ -155,10 +154,10 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 			};
 
 			final String var = (String) tm.getParameters().get(EACH_ATTR);
-			final String varnm = var == null ? EACH_VAR : var; //var is not specified, default to "each"
+			final String varnm = var == null ? EACH_VAR : var;
 			final String itervar = (String) tm.getParameters().get(STATUS_ATTR);
 			final String itervarnm = itervar == null ? (var == null ? EACH_STATUS_VAR : varnm + STATUS_POST_VAR)
-					: itervar; //provide default value if not specified
+					: itervar;
 
 			//bug 1188, EL when nested var and itervar
 			Object oldVar = tabpanels.getAttribute(varnm);
@@ -200,7 +199,6 @@ public class BindTabboxRenderer extends AbstractRenderer implements TabboxRender
 			//move TEMPLATE_OBJECT (was set in resoloveTemplate) to current for check in addTemplateTracking
 			ntabpanel.setAttribute(TemplateResolver.TEMPLATE_OBJECT,
 					item.removeAttribute(TemplateResolver.TEMPLATE_OBJECT));
-			//add template dependency
 			addTemplateTracking(tabpanels, ntabpanel, data, index, size);
 
 			item.setAttribute(Attributes.MODEL_RENDERAS, ntabpanel);

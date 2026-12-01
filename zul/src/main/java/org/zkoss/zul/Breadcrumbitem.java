@@ -100,7 +100,6 @@ public class Breadcrumbitem extends LabelImageElement implements Disable {
 	private String getEncodedHref() {
 		final Desktop dt = getDesktop();
 		return _href != null && dt != null ? dt.getExecution().encodeURL(_href) : null;
-		//if desktop is null, it doesn't belong to any execution
 	}
 
 	/** Returns the browsing context target (e.g., "_blank"). */

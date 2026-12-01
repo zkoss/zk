@@ -272,7 +272,7 @@ public class Script extends AbstractComponent {
 		if (_src == null)
 			return null;
 
-		final Desktop dt = getDesktop(); //it might not belong to any desktop
+		final Desktop dt = getDesktop();
 		return dt != null ? dt.getExecution().encodeURL(_src) : null;
 	}
 

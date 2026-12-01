@@ -91,7 +91,6 @@ public class TemplateResolverImpl implements TemplateResolver, /*Binding,*/ Seri
 		try {
 			//TODO set subtype to evaluation context, so can use it as a condition.
 
-			//prepare each and eachStatus
 			oldEach = eachComp.setAttribute(EACH_VAR, eachData);
 			oldStatus = eachComp.setAttribute(EACH_STATUS_VAR, new AbstractForEachStatus() {
 				private static final long serialVersionUID = 1L;
@@ -148,7 +147,7 @@ public class TemplateResolverImpl implements TemplateResolver, /*Binding,*/ Seri
 				template = lookupTemplate(eachComp, (String) value);
 			} else {
 				template = lookupTemplate(eachComp, (String) value + ":" + subType);
-				if (template == null) { //if not found, try lookup for value only
+				if (template == null) {
 					template = lookupTemplate(eachComp, (String) value);
 				}
 			}

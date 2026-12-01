@@ -559,7 +559,6 @@ public class Panel extends XulElement implements Framable {
 	public boolean insertBefore(Component newChild, Component refChild) {
 		if (newChild instanceof Caption) {
 			refChild = getFirstChild();
-			//always makes caption as the first child
 			if (super.insertBefore(newChild, refChild)) {
 				_caption = (Caption) newChild;
 				return true;

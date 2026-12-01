@@ -98,7 +98,6 @@ class PropertyBindingHandler extends AbstractBindingHandler {
 		addBinding(_saveAfterBindings, command, binding); //ZK-2289
 	}
 
-	//generic operation to save a property binding
 	private void doSaveBinding(Component comp, SavePropertyBinding binding, String command, Event evt,
 			Set<Property> notifys) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, true, command, binding.getComponent(),
@@ -124,7 +123,6 @@ class PropertyBindingHandler extends AbstractBindingHandler {
 		}
 	}
 
-	//generic operation to load a property binding
 	private void doLoadBinding(Component comp, LoadPropertyBinding binding, String command, Event evt) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, false, command, binding.getComponent(),
 				evt);
@@ -139,7 +137,6 @@ class PropertyBindingHandler extends AbstractBindingHandler {
 			doPrePhase(Phase.LOAD_BINDING, ctx);
 			binding.load(ctx);
 
-			//if there is a validator, clear the validation message after load
 			if (((BinderImpl) binding.getBinder()).hasValidator(binding.getComponent(), binding.getFieldName())) {
 				clearValidationMessages(binding.getBinder(), binding.getComponent(), binding.getFieldName());
 			}
@@ -178,9 +175,7 @@ class PropertyBindingHandler extends AbstractBindingHandler {
 		return true;
 	}
 
-	//validate a prompt save property binding
 	private boolean doValidateSaveEvent(Component comp, SavePropertyBinding binding, Event evt, Set<Property> notifys) {
-		//for a single binding, if it doesn't need to do validation, then we don't need to anything.
 		if (binding.hasValidator()) {
 			final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, true, null, binding.getComponent(),
 					evt);
@@ -310,31 +305,31 @@ class PropertyBindingHandler extends AbstractBindingHandler {
 	void removeBindings(BindingKey bkey, Set<Binding> removed) {
 		List<? extends Binding> bindingx;
 		if ((bindingx = _initBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
+			removed.addAll(bindingx);
 		}
 		if ((bindingx = _loadPromptBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
+			removed.addAll(bindingx);
 		}
 		if ((bindingx = _loadEventBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+evtnm -> bindings (load on event)
+			removed.addAll(bindingx);
 		}
 		if ((bindingx = _saveEventBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+evtnm -> bindings (save on event)
+			removed.addAll(bindingx);
 		}
 	}
 
 	void removeBindings(Collection<Binding> removes) {
 		for (List<LoadPropertyBinding> bindings : _loadAfterBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load after command)
+			bindings.removeAll(removes);
 		}
 		for (List<SavePropertyBinding> bindings : _saveAfterBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (save after command)
+			bindings.removeAll(removes);
 		}
 		for (List<LoadPropertyBinding> bindings : _loadBeforeBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load before command)
+			bindings.removeAll(removes);
 		}
 		for (List<SavePropertyBinding> bindings : _saveBeforeBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings save before command)
+			bindings.removeAll(removes);
 		}
 	}
 

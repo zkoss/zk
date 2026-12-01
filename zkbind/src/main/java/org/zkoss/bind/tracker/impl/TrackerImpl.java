@@ -80,7 +80,6 @@ public class TrackerImpl implements Tracker, Serializable {
 	}
 
 	public void addTracking(Component comp, String[] series, Binding binding) {
-		//Track only LoadBinding
 		if (!(binding instanceof LoadBinding)) {
 			return;
 		}
@@ -93,7 +92,6 @@ public class TrackerImpl implements Tracker, Serializable {
 
 	public void addDependsOn(Component srcComp, String[] srcSeries, Binding srcBinding, Component dependsOnComp,
 			String[] dependsOnSeries) {
-		//Track only LoadBinding
 		if (!(srcBinding instanceof LoadBinding)) {
 			return;
 		}
@@ -171,7 +169,6 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
-	//remove all specified nodes from the _nullMap 
 	protected void removeAllFromNullMap(Set<TrackerNode> removed) {
 		removeNodes(_nullMap.values(), removed);
 	}
@@ -286,7 +283,7 @@ public class TrackerImpl implements Tracker, Serializable {
 			if (nodes != null && !nodes.isEmpty()) {
 				getLoadBindingsPerProperty(nodes, prop, bindings, kidBindings, kidbases, visited);
 			}
-		} else { //base == null)
+		} else {
 			if ("*".equals(prop)) {
 				for (Set<TrackerNode> basenodes : _nullMap.values()) {
 					getNodesLoadBindings(basenodes, kidBindings, kidBindings, kidbases, visited);
@@ -298,13 +295,12 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 		if (kidBindings != null) {
 			for (Object kidbase : kidbases) {
-				collectLoadBindings(kidbase, "*", kidBindings, kidBindings, visited); //recursive, for kid base
+				collectLoadBindings(kidbase, "*", kidBindings, kidBindings, visited);
 			}
 		}
 	}
 
 	protected TrackerNode getTrackerNodePerComponentScript(Object comp, Object script) {
-		//locate head TrackerNodes of this component
 		final Map<Object, TrackerNode> bindingNodes = _compMap.get(comp);
 		return bindingNodes != null ? bindingNodes.get(script) : null;
 	}
@@ -374,11 +370,11 @@ public class TrackerImpl implements Tracker, Serializable {
 				}
 
 				if (value != null) {
-					for (TrackerNode node : propNodes) { //normal nodes
+					for (TrackerNode node : propNodes) {
 						addBeanMap(node, value, basePath);
 					}
-				} else { //value == null
-					for (TrackerNode node : propNodes) { //normal nodes
+				} else {
+					for (TrackerNode node : propNodes) {
 						removeAllBeanMap(node); //dependent nodes shall be null, too. Remove them from _beanMap
 					}
 				}
@@ -386,14 +382,10 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
-	//add node into the _beanMap
 	protected void addBeanMap(TrackerNode node, Object value, Object basePath) {
-		//add node into _beanMap
 		if (!testEqualsBean(node.getBean(), value)) {
-			//try to remove from the _beanMap
 			removeBeanMap(node);
 
-			//add into _beanMap
 			if (value.getClass().getAnnotation(Immutable.class) == null) {
 				Set<TrackerNode> nodes = _beanMap.get(value);
 				//ZK-2289
@@ -413,9 +405,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		removeNullMap(node);
 	}
 
-	//add head node into the _nullMap
 	private void addNullMap(TrackerNode node) {
-		//add node into _nullMap
 		final Object propName = node.getFieldScript();
 		final Set<TrackerNode> nodes = _nullMap.get(propName);
 		//ZK-2289
@@ -424,11 +414,9 @@ public class TrackerImpl implements Tracker, Serializable {
 			_nullMap.put(propName, nodes0);
 		}
 
-		//remove node from the _beanMap
 		removeBeanMap(node);
 	}
 
-	//remove head node from the _nullMap
 	private void removeNullMap(TrackerNode node) {
 		final Object propName = node.getFieldScript();
 		final Set<TrackerNode> nodes = _nullMap.get(propName);
@@ -440,24 +428,21 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
-	//remove this node and all its dependent nodes from _beanMap
 	private void removeAllBeanMap(TrackerNode node) {
 		removeBeanMap(node);
-		//all dependent node shall be removed, too.
 		final Set<TrackerNode> kidnodes = node.getDependents();
 		for (TrackerNode kid : kidnodes) {
 			removeBeanMap(kid);
 		}
 	}
 
-	//remove node from the _beanMap
 	protected void removeBeanMap(TrackerNode node) {
 		final Object value = node.getBean();
 		if (value != null) {
 			node.setBean(null);
 			final Set<TrackerNode> nodes = _beanMap.get(value);
 			if (nodes != null) {
-				nodes.remove(node); //remove this node from the _beanMap
+				nodes.remove(node);
 				if (nodes.isEmpty()) {
 					_equalBeansMap.remove(value); //sync the equalBeanMap 
 					_beanMap.remove(value);
@@ -479,7 +464,7 @@ public class TrackerImpl implements Tracker, Serializable {
 
 	private void getLoadBindings0(TrackerNode node, LinkedHashSet<LoadBinding> bindings, LinkedHashSet<LoadBinding> kidBindings,
 		  Set<Object> kidbases, Set<TrackerNode> visited) {
-		if (visited.contains(node)) { //already visited
+		if (visited.contains(node)) {
 			return;
 		}
 		visited.add(node);
@@ -491,27 +476,25 @@ public class TrackerImpl implements Tracker, Serializable {
 			refBinding.invalidateCache();
 			//ZK-950: The expression reference doesn't update while change the instant of the reference
 			//Have to load bindings that refer this ReferenceBinding as well
-			collectLoadBindings(refBinding, ".", bindings, kidBindings, visited); //recursive
+			collectLoadBindings(refBinding, ".", bindings, kidBindings, visited);
 		}
 
 		//bug #1: depends-on is not working in nested C->B->A when A changed
 		for (TrackerNode associate : node.getAssociates()) {
-			getLoadBindings0(associate, bindings, kidBindings, kidbases, visited); //recursive
+			getLoadBindings0(associate, bindings, kidBindings, kidbases, visited);
 		}
 
 		final Object kidbase = node.getBean();
 		if (kidbases != null && kidbase != null) {
 			kidbases.add(kidbase);
 		} else if (kidBindings != null) {
-			//check dependents
 			final Set<TrackerNode> nodes = node.getDirectDependents();
 			for (TrackerNode kid : nodes) {
-				getLoadBindings0(kid, kidBindings, kidBindings, null, visited); //recursive
+				getLoadBindings0(kid, kidBindings, kidBindings, null, visited);
 			}
 		}
 	}
 
-	//given base and postfix, found the associated TrackerNode. 
 	@SuppressWarnings("unused")
 	private Set<TrackerNode> getNodes(Object base, String postfix) {
 		Set<TrackerNode> nodes = getAllTrackerNodesByBean(base);
@@ -522,7 +505,6 @@ public class TrackerImpl implements Tracker, Serializable {
 		return nodes;
 	}
 
-	//get dependents of a group of TrackerNodes.
 	private Set<TrackerNode> getDependents(Set<TrackerNode> parentnodes, String prop) {
 		final Set<TrackerNode> kidnodes = new LinkedHashSet<TrackerNode>();
 		for (TrackerNode node : parentnodes) {
@@ -535,7 +517,6 @@ public class TrackerImpl implements Tracker, Serializable {
 		return kidnodes;
 	}
 
-	//remove all specified nodes from the _beanMap 
 	protected void removeAllFromBeanMap(Collection<TrackerNode> removed) {
 		final Collection<Entry<Object, Set<TrackerNode>>> nodesets = _beanMap.entrySet();
 		for (final Iterator<Entry<Object, Set<TrackerNode>>> it = nodesets.iterator(); it.hasNext();) {
@@ -566,7 +547,7 @@ public class TrackerImpl implements Tracker, Serializable {
 	}
 
 	private void getAllTrackerNodesByBean0(Object bean, Set<TrackerNode> results) {
-		final Set<Object> beans = _equalBeansMap.getEqualBeans(bean); //return a set of equal beans
+		final Set<Object> beans = _equalBeansMap.getEqualBeans(bean);
 		final Set<TrackerNode> nodes = new LinkedHashSet<TrackerNode>();
 		for (Object obj : beans) {
 			Set<TrackerNode> beanNodes = _beanMap.get(obj);
@@ -585,7 +566,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		for (TrackerNode node : nodes) {
 			final Set<ReferenceBinding> refBindings = node.getReferenceBindings();
 			for (ReferenceBinding refBinding : refBindings) {
-				getAllTrackerNodesByBean0(refBinding, results); //recursive
+				getAllTrackerNodesByBean0(refBinding, results);
 			}
 		}
 	}
@@ -624,7 +605,7 @@ public class TrackerImpl implements Tracker, Serializable {
 			for (Iterator<Entry<Object, EqualBeans>> it = _innerMap.entrySet().iterator(); it.hasNext();) {
 				final Entry<Object, EqualBeans> entry = it.next();
 				final EqualBeans beans = entry.getValue();
-				if (equalBeans.equals(beans)) { //found
+				if (equalBeans.equals(beans)) {
 					found = true;
 					continue;
 				}
@@ -635,7 +616,7 @@ public class TrackerImpl implements Tracker, Serializable {
 				//reput equalBeans (item inside might not equal to each other any more)
 				for (Object b : equalBeans.getBeans()) {
 					_identityMap.remove(b);
-					put(b); //recursive
+					put(b);
 				}
 			}
 		}
@@ -647,7 +628,7 @@ public class TrackerImpl implements Tracker, Serializable {
 				if (equalBeans != null) { //hashcode is changed
 					syncInnerMap(equalBeans, bean);
 					return;
-				} else { //a new bean
+				} else {
 					equalBeans = new EqualBeans(bean);
 					_innerMap.put(bean, equalBeans);
 				}
@@ -673,7 +654,7 @@ public class TrackerImpl implements Tracker, Serializable {
 					for (Iterator<Entry<Object, EqualBeans>> it = _innerMap.entrySet().iterator(); it.hasNext();) {
 						final Entry<Object, EqualBeans> entry = it.next();
 						final EqualBeans beans = entry.getValue();
-						if (equalBeans.equals(beans)) { //found
+						if (equalBeans.equals(beans)) {
 							found = true;
 							continue;
 						}
@@ -681,7 +662,7 @@ public class TrackerImpl implements Tracker, Serializable {
 					}
 					if (found) {
 						_innerMap = newMap;
-						removeFromEqualBeansAndReput(equalBeans, bean); //remove from EqualBeans
+						removeFromEqualBeansAndReput(equalBeans, bean);
 					}
 				}
 			}
@@ -760,7 +741,7 @@ public class TrackerImpl implements Tracker, Serializable {
 				for (final Iterator<Object> it = _beanSet.keySet().iterator(); it.hasNext();) {
 					final Object obj = it.next();
 					if (obj != null) {
-						_proxy = new WeakReference<Object>(obj); //migrate
+						_proxy = new WeakReference<Object>(obj);
 						break;
 					} else {
 						it.remove();
@@ -869,7 +850,7 @@ public class TrackerImpl implements Tracker, Serializable {
 
 	private void dumpAssociate(TrackerNode node, int spaces) {
 		if (node.getAssociates().isEmpty())
-			return; //don't dump if empty
+			return;
 		System.out.println(dumpSpace(spaces) + "[dependents:");
 		for (TrackerNode dependent : node.getAssociates()) {
 			dumpNode0(dependent, spaces + 4); //avoid recursive
@@ -879,7 +860,7 @@ public class TrackerImpl implements Tracker, Serializable {
 
 	private void dumpBindings(TrackerNode node, int spaces) {
 		if (node.getBindings().isEmpty())
-			return; //don't dump if empty
+			return;
 		System.out.println(dumpSpace(spaces) + "[bindings:");
 		for (Binding binding : node.getBindings()) {
 			dumpBinding(binding, spaces + 4);
@@ -903,7 +884,7 @@ public class TrackerImpl implements Tracker, Serializable {
 
 	private void dumpPropNameMapping(TrackerNode node, int spaces) {
 		if (node.getPropNameMapping().size() == 0)
-			return; //don't dump if empty
+			return;
 		System.out.println(dumpSpace(spaces) + "[propertys:");
 		for (Entry<Object, ?> entry : node.getPropNameMapping().entrySet()) {
 			dumpEntry(entry, spaces + 4);

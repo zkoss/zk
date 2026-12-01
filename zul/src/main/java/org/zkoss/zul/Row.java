@@ -298,7 +298,6 @@ public class Row extends XulElement {
 
 	public boolean insertBefore(Component newChild, Component refChild) {
 		if (newChild instanceof Detail) {
-			//move to the first child
 			refChild = getChildren().isEmpty() ? null : getChildren().get(0);
 			if (super.insertBefore(newChild, refChild)) {
 				_detail = (Detail) newChild;
@@ -332,7 +331,7 @@ public class Row extends XulElement {
 			final Object child = it.next();
 			if (child instanceof Detail) {
 				_detail = (Detail) child;
-				break; //done
+				break;
 			}
 		}
 	}

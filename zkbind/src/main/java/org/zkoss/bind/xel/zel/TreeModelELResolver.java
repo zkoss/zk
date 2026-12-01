@@ -86,7 +86,7 @@ public class TreeModelELResolver extends ELResolver {
 	}
 
 	public Class<?> getCommonPropertyType(ELContext context, Object base) {
-		if (base instanceof TreeModel<?>) { // implies base != null
+		if (base instanceof TreeModel<?>) {
 			return INTEGER_ARRAY.getClass();
 		}
 		return null;

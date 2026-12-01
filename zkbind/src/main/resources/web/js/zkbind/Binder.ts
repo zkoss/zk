@@ -10,10 +10,10 @@
 Copyright (C)  Potix Corporation. All Rights Reserved.
 */
 var _zkMatchMediaRegexPattern = /ZKMatchMedia=([^;]*)/,
-	_portrait: Record<string | number, boolean> = { '0': true, '180': true }, //default portrait definition
-	_initLandscape = jq.innerWidth() > jq.innerHeight(), // initial orientation is landscape or not
+	_portrait: Record<string | number, boolean> = { '0': true, '180': true },
+	_initLandscape = jq.innerWidth() > jq.innerHeight(),
 	// eslint-disable-next-line zk/preferStrictBooleanType
-	_initDefault = _portrait[window.orientation] as boolean | undefined; //default orientation
+	_initDefault = _portrait[window.orientation] as boolean | undefined;
 
 declare module '@zk/widget' {
 	interface Widget {

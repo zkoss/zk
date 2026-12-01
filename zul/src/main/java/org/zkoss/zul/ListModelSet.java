@@ -307,7 +307,7 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	public boolean removeAll(Collection<?> c) {
-		if (_set == c || this == c) { //special case
+		if (_set == c || this == c) {
 			clear();
 			return true;
 		}
@@ -327,7 +327,7 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	public boolean retainAll(Collection<?> c) {
-		if (_set == c || this == c) { //special case
+		if (_set == c || this == c) {
 			return false;
 		}
 		//bug #1819318 Problem while using SortedSet with Databinding

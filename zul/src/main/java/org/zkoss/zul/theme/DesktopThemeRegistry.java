@@ -29,7 +29,6 @@ import org.zkoss.web.theme.ThemeRegistry;
  */
 public class DesktopThemeRegistry implements ThemeRegistry {
 
-	// a mapping from theme name to Theme
 	private Map<String, Theme> _registry = new HashMap<String, Theme>();
 
 	/**

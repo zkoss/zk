@@ -333,7 +333,7 @@ public abstract class LabelImageElement extends LabelElement {
 					_auxinf.imgver, "c/" + image.getName(), image.getFormat());
 		}
 
-		final Desktop dt = getDesktop(); //it might not belong to any desktop
+		final Desktop dt = getDesktop();
 		return dt != null && _auxinf != null && _auxinf.image != null
 				? dt.getExecution().encodeURL((String) _auxinf.image) : null;
 	}
@@ -347,7 +347,7 @@ public abstract class LabelImageElement extends LabelElement {
 			return Utils.getDynamicMediaURI(this, _auxinf.hoverimgver, "h/" + image.getName(), image.getFormat());
 		}
 
-		final Desktop dt = getDesktop(); //it might not belong to any desktop
+		final Desktop dt = getDesktop();
 		return dt != null && _auxinf != null && _auxinf.hoverimg != null
 				? dt.getExecution().encodeURL((String) _auxinf.hoverimg) : null;
 	}
@@ -516,9 +516,7 @@ public abstract class LabelImageElement extends LabelElement {
 		private Object image;
 		/** The hover image; either String or Image. */
 		private Object hoverimg;
-		/** Count the version of {@link #image}. */
 		private byte imgver;
-		/** Count the version of {@link #hoverimg}. */
 		private byte hoverimgver;
 
 		private String iconSclass;

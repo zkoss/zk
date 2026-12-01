@@ -22,7 +22,6 @@ import org.zkoss.zk.ui.util.ForEachStatus;
  * @author dennis
  * @since 6.0.0
  */
-//it is immutable
 @Immutable
 public abstract class AbstractForEachStatus implements ForEachStatus, Serializable {
 	private static final long serialVersionUID = 1L;
@@ -32,7 +31,6 @@ public abstract class AbstractForEachStatus implements ForEachStatus, Serializab
 		return null;
 	}
 
-	//default 0
 	public Integer getBegin() {
 		return 0;
 	}

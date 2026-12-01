@@ -98,7 +98,6 @@ class FormBindingHandler extends AbstractBindingHandler {
 		}
 	}
 
-	//generic operation to save a property binding
 	private void doSaveBinding(Component comp, SaveFormBinding binding, String command, Event evt,
 			Set<Property> notifys) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, true, command, binding.getComponent(),
@@ -124,7 +123,6 @@ class FormBindingHandler extends AbstractBindingHandler {
 		}
 	}
 
-	//generic operation to load a property binding
 	private void doLoadBinding(Component comp, LoadFormBinding binding, String command) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, false, command, binding.getComponent(),
 				null);
@@ -139,7 +137,6 @@ class FormBindingHandler extends AbstractBindingHandler {
 			doPrePhase(Phase.LOAD_BINDING, ctx);
 			binding.load(ctx);
 
-			//if there is a validator, clear the validation message after load
 			if (((BinderImpl) binding.getBinder()).hasValidator(binding.getComponent(), binding.getFormId())) {
 				clearValidationMessages(binding.getBinder(), binding.getComponent(), binding.getFormId());
 			}
@@ -181,25 +178,25 @@ class FormBindingHandler extends AbstractBindingHandler {
 	void removeBindings(BindingKey bkey, Set<Binding> removed) {
 		List<? extends Binding> bindingx;
 		if ((bindingx = _initFormBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+_fieldExpr -> bindings (load _prompt)
+			removed.addAll(bindingx);
 		}
 		if ((bindingx = _loadFormPromptBindings.remove(bkey)) != null) {
-			removed.addAll(bindingx); //comp+formid -> bindings (load form _prompt)
+			removed.addAll(bindingx);
 		}
 	}
 
 	void removeBindings(Collection<Binding> removes) {
 		for (List<LoadFormBinding> bindings : _loadFormAfterBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load form after command)
+			bindings.removeAll(removes);
 		}
 		for (List<SaveFormBinding> bindings : _saveFormAfterBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (save form after command)
+			bindings.removeAll(removes);
 		}
 		for (List<LoadFormBinding> bindings : _loadFormBeforeBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (load form before command)
+			bindings.removeAll(removes);
 		}
 		for (List<SaveFormBinding> bindings : _saveFormBeforeBindings.values()) {
-			bindings.removeAll(removes); //command -> bindings (save form before command)
+			bindings.removeAll(removes);
 		}
 	}
 

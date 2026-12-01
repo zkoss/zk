@@ -277,7 +277,6 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		D last = null;
 		D curr = null;
 
-		//regroup native
 		for (int i = 0; i < _nativedata.length; i++) {
 			curr = _nativedata[i];
 			if (last == null || cmpr.compare(last, curr) != 0) {
@@ -288,7 +287,6 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 			last = _nativedata[i];
 		}
 
-		//prepare data,head & foot
 		List<D>[] gd = new List[group.size()];
 		group.toArray(gd);
 

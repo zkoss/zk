@@ -103,7 +103,7 @@ public class BindEvaluatorXImpl extends SimpleEvaluator implements BindEvaluator
 				if (ctx.getAttribute(BinderImpl.IGNORE_REF_VALUE) == null) //ZK-3185
 					xctx.setAttribute(BinderImpl.IGNORE_REF_VALUE, Boolean.TRUE);
 				Object val = expression.evaluate(xctx);
-				if (val instanceof ReferenceBindingImpl) { //get value-reference from ref-binding
+				if (val instanceof ReferenceBindingImpl) {
 					ref = ((ReferenceBindingImpl) val).getValueReference();
 				}
 			}
@@ -113,7 +113,6 @@ public class BindEvaluatorXImpl extends SimpleEvaluator implements BindEvaluator
 		}
 	}
 
-	//utility to create an XelContext associated to the reference
 	protected XelContext newXelContext(BindContext ctx, final Component comp) {
 		final FunctionMapper mapper = getFunctionMapper(comp);
 		//ZK-1795MVVM nested template may cause exception
@@ -127,7 +126,7 @@ public class BindEvaluatorXImpl extends SimpleEvaluator implements BindEvaluator
 			}
 		};
 
-		final XelContext xelc = new SimpleBindXelContext(comp, ctx != null ? ctx.getBinder() : null, resolver, mapper); //super.newXelContext(comp);
+		final XelContext xelc = new SimpleBindXelContext(comp, ctx != null ? ctx.getBinder() : null, resolver, mapper);
 
 		xelc.setAttribute(BinderImpl.BINDCTX, ctx);
 		if (ctx != null) {

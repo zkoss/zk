@@ -62,10 +62,10 @@ public abstract class IndirectBinding implements ReferenceBinding, Serializable 
 		ListModel model = getModel();
 		if (model instanceof ListModelArray) {
 			((ListModelArray<Object>) model).set(((ListModelArray<Object>) model).indexOf(getData()), value);
-			_data = value; // update it
+			_data = value;
 		} else if (model instanceof ListModelList<?>) {
 			((ListModelList<Object>) model).set(((ListModelList<Object>) model).indexOf(getData()), value);
-			_data = value; // update it
+			_data = value;
 		}
 	}
 

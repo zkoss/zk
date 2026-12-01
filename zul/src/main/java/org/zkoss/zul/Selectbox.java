@@ -206,7 +206,7 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 						doSelectionChanged();
 						return; //nothing changed so need to rerender
 					case ListDataEvent.MULTIPLE_CHANGED:
-						return; //nothing to do
+						return;
 					}
 					postOnInitRender();
 				}
@@ -223,15 +223,15 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 		}
 
 		if (_jsel >= 0 && smodel.isSelected(_model.getElementAt(_jsel)))
-			return; //nothing changed
+			return;
 
 		for (int i = 0, sz = _model.getSize(); i < sz; i++) {
 			if (smodel.isSelected(_model.getElementAt(i))) {
 				setSelectedIndex(i);
-				return; //done
+				return;
 			}
 		}
-		setSelectedIndex(-1); //just in case
+		setSelectedIndex(-1);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -388,7 +388,7 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 					throw new UiException("The model template must have exactly one item, not " + items.length);
 				if (!(items[0] instanceof Label))
 					throw new UiException("The model template can only support Label component, not " + items[0]);
-				items[0].detach(); //remove the label from owner
+				items[0].detach();
 				return ((Label) items[0]).getValue();
 			}
 		}
@@ -430,7 +430,6 @@ public class Selectbox extends HtmlBasedComponent implements Disable {
 
 	private void prepareDatas() {
 		if (_tmpdatas == null && _model != null && _model.getSize() > 0) {
-			// post onInitRender to rerender content
 			postOnInitRender();
 		}
 	}

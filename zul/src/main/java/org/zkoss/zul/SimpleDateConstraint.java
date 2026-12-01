@@ -137,7 +137,7 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 	}
 
 	private void checkValidConstraint(String constraint) {
-		int constraintFormatLength = "yyyyMMdd".length(); // default constraint format is yyyyMMdd
+		int constraintFormatLength = "yyyyMMdd".length();
 		String[] constraintParts = constraint.split(",");
 		Pattern numberStartWithKeyword = Pattern.compile("((?<=before |after |between |and )(\\d+))");
 		for (String part: constraintParts) {

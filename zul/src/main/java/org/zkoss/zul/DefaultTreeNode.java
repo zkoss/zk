@@ -35,10 +35,8 @@ public class DefaultTreeNode<E>
 		implements TreeNode<E>, Comparable<DefaultTreeNode<E>>, Cloneable, java.io.Serializable {
 	private DefaultTreeModel<E> _model;
 	private DefaultTreeNode<E> _parent;
-	/** List<DefaultTreeNode> */
 	private List<TreeNode<E>> _children;
 	private E _data;
-	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
 
 	/** Creates a branch (non-leaf) node.
@@ -166,7 +164,6 @@ public class DefaultTreeNode<E>
 		insert(child, getChildCount());
 	}
 
-	/** Checks if p is one of ancestors of this node. */
 	private static boolean isAncestor(TreeNode p, TreeNode c) {
 		do {
 			if (p == c)
@@ -211,7 +208,7 @@ public class DefaultTreeNode<E>
 			final TreeNodeChildrenList newkids = clone.new TreeNodeChildrenList();
 			clone._children = newkids;
 			for (final TreeNode node : _children) {
-				final DefaultTreeNode child = (DefaultTreeNode) node.clone(); //recursively
+				final DefaultTreeNode child = (DefaultTreeNode) node.clone();
 				child._parent = clone;
 				newkids._list.add(child); //added directly without firing events...
 			}
@@ -256,10 +253,8 @@ public class DefaultTreeNode<E>
 
 		protected void removeRange(int fromIndex, int toIndex) {
 			if (fromIndex == toIndex - 1) {
-				// single one
 				super.removeRange(fromIndex, toIndex);
 			} else {
-				// a batch mode
 				DefaultTreeModel<E> model = getModel();
 				List<int[]> paths = new ArrayList<>(toIndex - fromIndex + 1);
 				for (int i = 0, n = toIndex - fromIndex; i < n; i++) {

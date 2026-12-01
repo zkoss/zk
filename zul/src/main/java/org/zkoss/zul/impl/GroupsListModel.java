@@ -133,28 +133,19 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		return _model;
 	}
 
-	/** Returns the number of groups in the data model.
-	 */
 	int getGroupCount() {
 		return _gpofs.length;
 	}
 
-	/** Returns the number of items belong the specified group.
-	 */
 	int getChildCount(int groupIndex) {
 		int v = getNextOffset(groupIndex) - _gpofs[groupIndex] - 1;
 		return _gpfts[groupIndex] ? v - 1 : v;
 	}
 
-	/**
-	 * Returns whether the Group has a Groupfoot or not.
-	 */
 	boolean hasGroupfoot(int groupIndex) {
 		return _gpfts[groupIndex];
 	}
 
-	/** Returns the offset of the next group.
-	 */
 	private int getNextOffset(int groupIndex) {
 		return groupIndex >= (_gpofs.length - 1) ? _size : _gpofs[groupIndex + 1];
 	}
@@ -354,7 +345,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 					if (_gpfts[gi])
 						--j1; //exclude groupfoot
 				}
-				init(); //re-initialize the model information
+				init();
 				break;
 			case GroupsDataEvent.GROUPS_CHANGED:
 			case GroupsDataEvent.GROUPS_ADDED:
@@ -370,7 +361,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 						throw new IndexOutOfBoundsException("Group index not in 0.." + getGroupCount() + ", " + j1);
 					j1 = getNextOffset(j1) - 1; //include groupfoot
 				}
-				init(); //re-initialize the model information
+				init();
 				break;
 			case GroupsDataEvent.SELECTION_CHANGED:
 				type = ListDataEvent.SELECTION_CHANGED;
@@ -382,7 +373,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 				int index = event.getGroupIndex();
 				if (event.getModel().getChildCount(index) <= 0)
 					return;
-				init(); //re-initialize the model information
+				init();
 				boolean open = _gpopens[index];
 				if (open)
 					type = ListDataEvent.INTERVAL_ADDED;
@@ -398,7 +389,7 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 				type = ListDataEvent.ENABLE_CLIENT_UPDATE;
 				break;
 			default:
-				init(); //re-initialize the model information
+				init();
 				break;
 			}
 			fireEvent(type, j0, j1);
@@ -415,7 +406,6 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		/** Indicates the data is an element of a group. */
 		public static final byte ELEMENT = 2;
 
-		/** The index of the group. */
 		private int _groupIndex;
 		/** The offset of an element in a group.
 		 * It is meaningful only if its type is {@link #ELEMENT}.

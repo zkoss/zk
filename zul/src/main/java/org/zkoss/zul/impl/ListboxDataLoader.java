@@ -127,7 +127,7 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 			cnt = newsz - oldsz;
 			if (cnt < 0)
 				throw new UiException("Adding causes a smaller list?");
-			if (cnt == 0) //no change, nothing to do here
+			if (cnt == 0)
 				return;
 			boolean isInvalidated = false;
 			if ((oldsz <= 0 || cnt > INVALIDATE_THRESHOLD) && !inPagingMold()) {
@@ -160,7 +160,7 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 			cnt = oldsz - newsz;
 			if (cnt < 0)
 				throw new UiException("Removal causes a larger list?");
-			if (cnt == 0) //no change, nothing to do here
+			if (cnt == 0)
 				return;
 			if (min >= 0)
 				max = min + cnt - 1;
@@ -203,7 +203,7 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		final Execution execution = Executions.getCurrent();
 		final String uuid = _listbox.getUuid();
 		final boolean isDeferInitModel = execution != null && execution.getAttribute("zkoss.Listbox.deferInitModel_" + uuid) != null;
-		if (isDeferInitModel) return; // skip while defer loading a model
+		if (isDeferInitModel) return;
 
 		final Page page = _listbox.getPage();
 		if (execution != null && execution.isAsyncUpdate(page)) {
@@ -379,7 +379,6 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 
 				final Listitem nli = (Listitem) items[0];
 
-				//sync open state
 				if (nli instanceof Listgroup && item instanceof Listgroup) {
 					((Listgroup) nli).setOpen(((Listgroup) item).isOpen());
 				}
@@ -449,14 +448,14 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 					comp.detach();
 					comp = p;
 				}
-			} else { //ListModel
+			} else {
 				int addcnt = 0;
 				Component item = _listbox.getItemAtIndex(min);
 				while (--cnt >= 0) {
 					next = item.getNextSibling();
 
 					if (cnt < -newcnt) { //if shrink, -newcnt > 0
-						item.detach(); //remove extra
+						item.detach();
 					} else if (((Listitem) item).isLoaded()) {
 						if (renderer == null)
 							renderer = (ListitemRenderer) getRealRenderer();
@@ -464,12 +463,12 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 						// ZK-2450: cache selected Index and item, added them back after detach item
 						if (_pgi != null && ((Listitem) item).isSelected()) {
 							int index = ((Listitem) item).getIndex();
-							item.detach(); // always detach
+							item.detach();
 							Listitem newItem = newUnloadedItem(renderer, min);
 							_listbox.insertBefore(newItem, next);
 							_listbox.addItemToSelection(newItem);
 						} else {
-							item.detach(); //always detach
+							item.detach();
 							_listbox.insertBefore(newUnloadedItem(renderer, min), next);
 						}
 						++addcnt;

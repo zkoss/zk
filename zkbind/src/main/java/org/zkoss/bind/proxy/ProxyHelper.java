@@ -200,9 +200,6 @@ public class ProxyHelper {
 		return checkImmutable(origin.getClass());
 	}
 
-	/**
-	 * Checks if the target class is already proxied
-	 */
 	private static <T> Class<?> getTargetClassIfProxied(Class<T> clazz) {
 		if (ProxyFactory.isProxyClass(clazz))
 			clazz = (Class<T>) clazz.getSuperclass();
@@ -230,7 +227,7 @@ public class ProxyHelper {
 		}
 		for (Map.Entry<Class<?>, Boolean> clzInfo : _ignoredSuperClasses.entrySet()) {
 			if (clzInfo.getKey().isAssignableFrom(type)) {
-				_ignoredClasses.put(type, Boolean.TRUE); //cache
+				_ignoredClasses.put(type, Boolean.TRUE);
 				return true;
 			}
 		}
@@ -276,12 +273,10 @@ public class ProxyHelper {
 		if (type.isSealed())
 			throw new UiException("Cannot create a form proxy object:[" + type.getName() + "], a sealed class or interface cannot be proxied.");
 
-		// set super class
 		boolean isTypeInterface = type.isInterface();
 		if (!isTypeInterface)
 			factory.setSuperclass(type);
 
-		// set interface
 		int i = 0;
 		int len0 = interfaces != null ? interfaces.length : 0;
 		Class[] newArray = new Class[len0 + 3 + (isTypeInterface ? 1 : 0)];

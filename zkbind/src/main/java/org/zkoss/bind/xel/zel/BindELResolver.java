@@ -94,7 +94,7 @@ public class BindELResolver extends XelELResolver {
 		Object value = null;
 		if (base == null) {
 			if (_pathResolver == null) {
-				_pathResolver = new PathELResolver(); // init
+				_pathResolver = new PathELResolver();
 			}
 			_pathResolver.getValue(ctx, base, property);
 
@@ -223,7 +223,6 @@ public class BindELResolver extends XelELResolver {
 		return (Path) ctx.getContext(Path.class); //get path, see #PathResolver
 	}
 
-	//save value into equal beans
 	private void saveEqualBeans(ELContext elCtx, Object base, String prop, Object value) {
 		final BindELContext ctx = (BindELContext) ((EvaluationContext) elCtx).getELContext();
 
@@ -298,7 +297,6 @@ public class BindELResolver extends XelELResolver {
 			if (base != null) {
 				if (binding instanceof SaveBinding) {
 					if (nums == 0) { //a done save operation, form or not form
-						//handle equal beans
 						saveEqualBeans(elCtx, base, (String) propName, value);
 
 						//ZK-913 Value is reload after validation fail, 
@@ -331,7 +329,6 @@ public class BindELResolver extends XelELResolver {
 						}
 					}
 				} else if (!(base instanceof Form) && binding instanceof LoadBinding) { //no @DependsOn in Form bean
-					//parse @DependsOn and add into dependency tracking
 					final Method m = (Method) ctx.getContext(Method.class);
 					final Object mBase = ctx.getContext(MethodInfo.class);
 					if (m != null && mBase == base) {
@@ -339,7 +336,7 @@ public class BindELResolver extends XelELResolver {
 						if (prompt) {
 							//FormBinding shall not check @DependsOn() for dependent nodes
 							String basePath = path != null ? path.getTrackBasePath() : null;
-							boolean skipAddingDependsOn = (basePath == null || basePath.length() == 0); //Should ignore empty base
+							boolean skipAddingDependsOn = (basePath == null || basePath.length() == 0);
 							if (!skipAddingDependsOn && (!(binding instanceof LoadFormBindingImpl)
 									|| ((LoadFormBindingImpl) binding).getSeriesLength() <= path.size())) {
 								BindELContext.addDependsOnTrackings(m, basePath, path != null ? path.getTrackFieldsList() : null, 

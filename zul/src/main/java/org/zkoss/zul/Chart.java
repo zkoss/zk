@@ -146,23 +146,23 @@ public class Chart extends Imagemap {
 
 	//control variable
 	private boolean _smartDrawChart; //whether post the smartDraw event already?
-	private EventListener<Event> _smartDrawChartListener; //the smartDrawListener
+	private EventListener<Event> _smartDrawChartListener;
 	private ChartDataListener _dataListener;
 
 	private String _type = PIE; //chart type (pie, ring, bar, line, xy, etc)
-	private boolean _threeD; //whether a 3D chart
+	private boolean _threeD;
 
 	//chart related attributes
-	private String _title; //chart title
-	private int _intWidth = 400; //default to 400
-	private int _intHeight = 200; //default to 200
+	private String _title;
+	private int _intWidth = 400;
+	private int _intHeight = 200;
 	private String _xAxis;
 	private String _yAxis;
-	private boolean _showLegend = true; // wether show legend
-	private boolean _showTooltiptext = true; //wether show tooltiptext
-	private String _orient = "vertical"; //orient
-	private ChartAreaListener _areaListener; //callback function when chart area changed
-	private String _paneColor; // pane's color
+	private boolean _showLegend = true;
+	private boolean _showTooltiptext = true;
+	private String _orient = "vertical";
+	private ChartAreaListener _areaListener;
+	private String _paneColor;
 	private int[] _paneRGB = new int[] { 0xEE, 0xEE, 0xEE }; //pane red, green, blue (0 ~ 255, 0 ~ 255, 0 ~ 255)
 	private int _paneAlpha = 255; //pane alpha transparency (0 ~ 255, default to 255)
 
@@ -178,18 +178,18 @@ public class Chart extends Imagemap {
 	private String _dateFormat;
 
 	//chart data model
-	private ChartModel _model; //chart data model
+	private ChartModel _model;
 
 	//chart engine
 	private ChartEngine _engine; //chart engine. model and engine is related
 
 	//chart Font
-	private Font _titleFont; //chart's title font
-	private Font _legendFont; //chart's lengend font
-	private Font _xAxisTickFont; //chart's x axis tick number font
-	private Font _xAxisFont; //chart's x axis font
-	private Font _yAxisTickFont; //chart's y axis tick number font
-	private Font _yAxisFont; //chart's y axis font
+	private Font _titleFont;
+	private Font _legendFont;
+	private Font _xAxisTickFont;
+	private Font _xAxisFont;
+	private Font _yAxisTickFont;
+	private Font _yAxisFont;
 
 	public Chart() {
 		init();
@@ -678,7 +678,6 @@ public class Chart extends Imagemap {
 			initDataListener();
 		}
 
-		//Always redraw
 		smartDrawChart();
 	}
 	
@@ -894,7 +893,6 @@ public class Chart extends Imagemap {
 			_engine = engine;
 		}
 
-		//Always redraw
 		smartDrawChart();
 	}
 
@@ -958,7 +956,7 @@ public class Chart extends Imagemap {
 	 * mark a draw flag to inform that this Chart needs update.
 	 */
 	protected void smartDrawChart() {
-		if (_smartDrawChart) { //already mark smart draw
+		if (_smartDrawChart) {
 			return;
 		}
 		_smartDrawChart = true;

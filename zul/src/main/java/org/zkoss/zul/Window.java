@@ -87,17 +87,11 @@ public class Window extends XulElement implements Framable, IdSpace {
 	private int _mode = EMBEDDED;
 	/** Used for doModal. */
 	private Mutex _mutex = new Mutex();
-	/** The style used for the content block. */
 	private String _cntStyle;
-	/** The style class used for the content block. */
 	private String _cntSclass;
-	/** How to position the window. */
 	private String _pos;
-	/** Whether to show a close button. */
 	private boolean _closable;
-	/** Whether the window is sizable. */
 	private boolean _sizable;
-	/** Whether to show the shadow. */
 	private boolean _shadow = true;
 
 	private boolean _maximizable, _minimizable, _maximized, _minimized;
@@ -122,7 +116,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 	 * @see #HIGHLIGHTED
 	 */
 	public static final int MODAL = 1;
-	//Represent a modal when the event thread is disabled (internal)
 	private static final int MODAL_EVENT_THREAD_DISABLED = -100;
 	/** Makes the window as overlapped other components.
 	 */
@@ -597,7 +590,7 @@ public class Window extends XulElement implements Framable, IdSpace {
 				//handle it specially if it is used for displaying err
 				setMode(HIGHLIGHTED);
 			} else {
-				setMode(oldmode); //restore
+				setMode(oldmode);
 				setVisible(oldvisi);
 			}
 		} catch (Throwable ex) {
@@ -637,7 +630,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 		setNonModalMode(EMBEDDED);
 	}
 
-	/* Set non-modal mode. */
 	private void setNonModalMode(int mode) {
 		if (_mode != mode) {
 			if (_mode == MODAL)
@@ -913,7 +905,6 @@ public class Window extends XulElement implements Framable, IdSpace {
 	public boolean insertBefore(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			refChild = getFirstChild();
-			//always makes caption as the first child
 			if (super.insertBefore(child, refChild)) {
 				_caption = (Caption) child;
 				return true;

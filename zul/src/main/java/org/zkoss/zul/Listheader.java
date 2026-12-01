@@ -456,7 +456,7 @@ public class Listheader extends HeaderElement {
 			final ListModel model = box.getModel();
 			boolean isPagingMold = box.inPagingMold();
 			int activePg = isPagingMold ? box.getPaginal().getActivePage() : 0;
-			if (model != null) { //live data
+			if (model != null) {
 				if (model instanceof GroupsSortableModel) {
 					sortGroupsModel(box, (GroupsSortableModel) model, cmpr, ascending);
 				} else {
@@ -465,7 +465,7 @@ public class Listheader extends HeaderElement {
 								+ " must be implemented in " + model.getClass().getName());
 					sortListModel((Sortable) model, cmpr, ascending);
 				}
-			} else { //not live data
+			} else {
 				sort0(box, cmpr);
 			}
 			if (isPagingMold)
@@ -478,7 +478,6 @@ public class Listheader extends HeaderElement {
 		}
 
 		_ignoreSort = true;
-		//maintain
 		for (Iterator it = box.getListhead().getChildren().iterator(); it.hasNext();) {
 			final Listheader hd = (Listheader) it.next();
 			hd.setSortDirection(hd != this ? "natural" : ascending ? "ascending" : "descending");
@@ -493,7 +492,6 @@ public class Listheader extends HeaderElement {
 
 	private void fixDirection(Listbox listbox, boolean ascending) {
 		_ignoreSort = true;
-		//maintain
 		for (Iterator it = listbox.getListhead().getChildren().iterator(); it.hasNext();) {
 			final Listheader hd = (Listheader) it.next();
 			hd.setSortDirection(hd != this ? "natural" : ascending ? "ascending" : "descending");
@@ -535,12 +533,12 @@ public class Listheader extends HeaderElement {
 		try {
 			final ListModel model = listbox.getModel();
 			int index = listbox.getListhead().getChildren().indexOf(this);
-			if (model != null) { //live data
+			if (model != null) {
 				if (!(model instanceof GroupsSortableModel))
 					throw new UiException(
 							GroupsSortableModel.class + " must be implemented in " + model.getClass().getName());
 				groupGroupsModel((GroupsSortableModel) model, cmpr, ascending, index);
-			} else { // not live data
+			} else {
 				final List<Listitem> items = listbox.getItems();
 				if (items.isEmpty())
 					return false; //Avoid listbox with null group
@@ -563,7 +561,6 @@ public class Listheader extends HeaderElement {
 				Listitem previous = null;
 				for (Listitem item : children) {
 					if (previous == null || compare(cmprx, previous, item) != 0) {
-						//new group
 						final List<Listcell> cells = item.getChildren();
 						if (cells.size() < index)
 							throw new IndexOutOfBoundsException("Index: " + index + " but size: " + cells.size());

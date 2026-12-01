@@ -503,7 +503,6 @@ public abstract class XulElement extends HtmlBasedComponent {
 		private DeferredValue context;
 		/** The tooltip ID that will be shown when mouse-over. */
 		private DeferredValue tooltip;
-		/** What control and function keys to intercepts. */
 		private String ctrlKeys;
 
 		public Object clone() {

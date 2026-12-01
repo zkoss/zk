@@ -47,7 +47,7 @@ public class PathELResolver extends ELResolver {
 		}
 		Integer numOfKids;
 		Path path;
-		if (base == null) { //init
+		if (base == null) {
 			numOfKids = (Integer) ctx.getContext(AstIdentifier.class); //Number of siblings of AstIdentifier
 			path = new Path();
 		} else {
@@ -66,7 +66,7 @@ public class PathELResolver extends ELResolver {
 			path.add(toNodeString(ctx), Objects.toString(property));
 			ctx.putContext(Path.class, path);
 
-			if (nums > 0) { //still more property
+			if (nums > 0) {
 				_numOfKids.addFirst(numOfKids);
 				_paths.addFirst(path);
 			}

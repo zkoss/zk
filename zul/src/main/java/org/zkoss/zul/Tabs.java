@@ -102,7 +102,7 @@ public class Tabs extends XulElement {
 		final Tab newtab = (Tab) child;
 		if (!sel && newtab.isSelected()) {
 			if (newtab.getTabbox() != null) // B65-ZK-1597
-				newtab.setSelected(false); //reset it
+				newtab.setSelected(false);
 			else
 				newtab.setSelectedDirectly(false); //turn off first
 			sel = desel = true; //turn on later

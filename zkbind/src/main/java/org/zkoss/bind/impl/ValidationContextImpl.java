@@ -26,7 +26,7 @@ import org.zkoss.bind.ValidationContext;
  */
 public class ValidationContextImpl implements ValidationContext {
 
-	private boolean _valid = true; //default validation result is true
+	private boolean _valid = true;
 
 	//ZK-1819 ValidationContext support a new flag that can identify the value of single field whether is valid when use form binding
 	private boolean _localValid = true;

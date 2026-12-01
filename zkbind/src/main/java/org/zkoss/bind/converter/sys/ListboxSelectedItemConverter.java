@@ -48,7 +48,6 @@ public class ListboxSelectedItemConverter implements Converter, java.io.Serializ
 				((Selectable<Object>) model).addToSelection(val);
 				return IGNORED_VALUE;
 			} else {
-				//no model case
 				for (final Iterator<?> it = lbx.getItems().iterator(); it.hasNext();) {
 					final Listitem li = (Listitem) it.next();
 					Object bean = li.getValue();
@@ -57,10 +56,8 @@ public class ListboxSelectedItemConverter implements Converter, java.io.Serializ
 					}
 				}
 			}
-			//not in the item list
 		}
 
-		//nothing matched, clean the old selection
 		if (model != null) {
 			Set<Object> sels = ((Selectable<Object>) model).getSelection();
 			if (sels != null && sels.size() > 0)
@@ -82,7 +79,7 @@ public class ListboxSelectedItemConverter implements Converter, java.io.Serializ
 				if (selection == null || selection.size() == 0)
 					return null;
 				return selection.iterator().next();
-			} else { //no model
+			} else {
 				return ((Listitem) val).getValue();
 			}
 		}

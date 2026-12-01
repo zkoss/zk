@@ -131,7 +131,6 @@ public class BindComposer<T extends Component>
 	public void setViewModel(Object viewModel) {
 		_viewModel = viewModel;
 		if (this._binder != null) {
-			//do view model proxy
 			Object vm = this._binder.createViewModelProxyIfEnabled(_viewModel);
 			this._binder.setViewModel(vm);
 			_viewModel = vm;
@@ -186,7 +185,6 @@ public class BindComposer<T extends Component>
 		_viewModel = initViewModel(evalx, comp);
 		_binder = initBinder(evalx, comp);
 
-		//do view model proxy
 		if (!this.equals(_viewModel)) {
 			Object vmProxy = _binder.createViewModelProxyIfEnabled(_viewModel);
 			if (vmProxy != null) {
@@ -236,14 +234,12 @@ public class BindComposer<T extends Component>
 		}
 		_binder.initAnnotatedBindings();
 
-		// trigger ViewModel's @AfterCompose method.
 		new AbstractAnnotatedMethodInvoker<AfterCompose>(AfterCompose.class, _afterComposeMethodCache) {
 			protected boolean shouldLookupSuperclass(AfterCompose annotation) {
 				return annotation.superclass();
 			}
 		}.invokeMethod(_binder, getViewModelInitArgs(evalx, comp));
 
-		// call loadComponent
 		BinderKeeper keeper = BinderKeeper.getInstance(comp);
 		if (keeper.isRootBinder(_binder)) {
 			keeper.loadComponentForAllBinders();
@@ -291,7 +287,7 @@ public class BindComposer<T extends Component>
 			final String[] tagExpr = entry.getValue();
 			if ("value".equals(tag)) {
 				//ignore
-			} else { //other unknown tag, keep as arguments
+			} else {
 				if (args == null) {
 					args = new HashMap<String, String[]>();
 				}
@@ -532,12 +528,6 @@ public class BindComposer<T extends Component>
 	private static class BinderKeeper {
 		private static final String KEY_BINDER_KEEPER = "$BinderKeeper$";
 
-		/**
-		 * get a Binder Keeper or create it by demand.
-		 *
-		 * @param comp
-		 * @return
-		 */
 		static BinderKeeper getInstance(Component comp) {
 			BinderKeeper keeper = (BinderKeeper) comp.getAttribute(KEY_BINDER_KEEPER, true);
 			if (keeper == null) {
@@ -586,11 +576,6 @@ public class BindComposer<T extends Component>
 			}
 		}
 
-		/**
-		 * for Binder to load Component.
-		 *
-		 * @author Ian Y.T Tsai(zanyking)
-		 */
 		private static class Loader {
 			Binder binder;
 			Component comp;
@@ -605,11 +590,10 @@ public class BindComposer<T extends Component>
 				//ZK-1699, mark the comp and it's children are handling, to prevent load twice in include.src case 
 				BindUiLifeCycle.markLifeCycleHandling(comp);
 
-				//load data
 				binder.loadComponent(comp, true); //load all bindings
 			}
-		} //end of class...
-	} //end of class...
+		}
+	}
 
 	private BindingAnnotationInfoChecker getBindingAnnotationInfoChecker() {
 		DebuggerFactory factory = DebuggerFactory.getInstance();
@@ -649,4 +633,4 @@ public class BindComposer<T extends Component>
 		return false;
 	}
 
-} //end of class...
+}

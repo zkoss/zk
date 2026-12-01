@@ -65,7 +65,7 @@ public class PropertyExpression implements ExpressionX, java.io.Serializable {
 				if (propertyAccess != null) {
 					try {
 						propertyAccess.setValue(cmp, Classes.coerce(propertyAccess.getType(), value));
-						return; // done
+						return;
 					} catch (ClassCastException cce) {
 						// yes, ignore it here and use the old EL way.
 					}

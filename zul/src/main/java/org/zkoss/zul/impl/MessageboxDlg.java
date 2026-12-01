@@ -37,7 +37,6 @@ public class MessageboxDlg extends Window {
 	private Messagebox.Button[] _buttons;
 	/** Which button is pressed. */
 	private Messagebox.Button _result;
-	/** The event listener. */
 	private EventListener<ClickEvent> _listener;
 
 	public void onOK() throws Exception {
@@ -120,7 +119,7 @@ public class MessageboxDlg extends Window {
 			final ClickEvent evt = new ClickEvent(button.event, this, button);
 			_listener.onEvent(evt);
 			if (!evt.isPropagatable())
-				return; //no more processing
+				return;
 		}
 		detach();
 	}
@@ -137,7 +136,7 @@ public class MessageboxDlg extends Window {
 			try {
 				_listener.onEvent(evt);
 				if (!evt.isPropagatable())
-					return; //no more processing
+					return;
 			} catch (Exception ex) {
 				throw UiException.Aide.wrap(ex);
 			}

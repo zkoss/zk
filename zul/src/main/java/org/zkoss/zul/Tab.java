@@ -50,7 +50,6 @@ public class Tab extends LabelImageElement {
 	private static final Logger log = LoggerFactory.getLogger(Tab.class);
 
 	private boolean _selected;
-	/** Whether to show a close button. */
 	private boolean _closable;
 
 	private boolean _disabled;
@@ -239,7 +238,7 @@ public class Tab extends LabelImageElement {
 			// Note: we don't update it here but let its parent does the job
 			if (selected) { //Note that if already selected , tabbox will ignore it.
 				tabbox.setSelectedTab(this);
-			} else if (tabbox.getSelectedTab() == this) { //selected false and selected
+			} else if (tabbox.getSelectedTab() == this) {
 
 				//clean selected tab , not set any others selected , if user call setSelected(false) manually ,
 				//they should set another tab to be selected or no any tab will be selected.
@@ -338,7 +337,6 @@ public class Tab extends LabelImageElement {
 	public boolean insertBefore(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			refChild = getFirstChild();
-			//always makes caption as the first child
 			if (super.insertBefore(child, refChild)) {
 				_caption = (Caption) child;
 				invalidate();
@@ -443,7 +441,7 @@ public class Tab extends LabelImageElement {
 
 			final Set<Tab> selItems = evt.getSelectedItems();
 			if (selItems == null || selItems.size() != 1)
-				throw new UiException("Exactly one selected tab is required: " + selItems); // debug purpose
+				throw new UiException("Exactly one selected tab is required: " + selItems);
 
 			if (tabbox != null)
 				tabbox.selectTabDirectly((Tab) selItems.iterator().next(), true);

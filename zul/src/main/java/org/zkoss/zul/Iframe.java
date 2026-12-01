@@ -46,7 +46,6 @@ public class Iframe extends HtmlBasedComponent {
 	private String _src, _scrolling = "auto";
 	/** The media. _src and _media cannot be nonnull at the same time. */
 	private Media _media;
-	/** Count the version of {@link #_media}. */
 	private byte _medver;
 	/** Whether to hide when a popup or dropdown is placed on top of it. */
 	private boolean _autohide;

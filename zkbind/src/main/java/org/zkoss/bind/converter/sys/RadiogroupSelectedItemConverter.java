@@ -52,7 +52,6 @@ public class RadiogroupSelectedItemConverter implements Converter, java.io.Seria
 				((Selectable<Object>) model).addToSelection(val);
 				return IGNORED_VALUE;
 			} else {
-				//no model case
 				for (final Iterator<?> it = radiogroup.getItems().iterator(); it.hasNext();) {
 					final Radio radio = (Radio) it.next();
 					if (val.equals(radio.getValue())) {
@@ -60,10 +59,8 @@ public class RadiogroupSelectedItemConverter implements Converter, java.io.Seria
 					}
 				}
 			}
-			//not in the item list
 		}
 
-		//nothing matched, clean the old selection
 		if (model != null) {
 			Set<Object> sels = ((Selectable<Object>) model).getSelection();
 			if (sels != null && sels.size() > 0)
@@ -85,7 +82,7 @@ public class RadiogroupSelectedItemConverter implements Converter, java.io.Seria
 				if (selection == null || selection.size() == 0)
 					return null;
 				return selection.iterator().next();
-			} else { //no model
+			} else {
 				return ((Radio) val).getValue();
 			}
 		}

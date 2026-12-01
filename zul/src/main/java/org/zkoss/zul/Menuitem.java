@@ -264,7 +264,6 @@ public class Menuitem extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 	private String getEncodedHref() {
 		final Desktop dt = getDesktop();
 		return _auxinf != null && _auxinf.href != null && dt != null ? dt.getExecution().encodeURL(_auxinf.href) : null;
-		//if desktop is null, it doesn't belong to any execution
 	}
 
 	public void beforeParentChanged(Component parent) {

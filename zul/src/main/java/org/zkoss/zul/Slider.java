@@ -33,7 +33,6 @@ import org.zkoss.zul.impl.XulElement;
 public class Slider extends XulElement {
 	private String _orient = "horizontal", _mode = INTEGER;
 	private Double _curpos = 0.0, _minpos = 0.0, _maxpos = 100.0, _pginc = -1.0, _step = -1.0;
-	/** The name. */
 	private String _name;
 	private String _slidingtext = "{0}";
 

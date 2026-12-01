@@ -70,7 +70,6 @@ public class ChildrenBindingListDataListener implements ListDataListener, java.i
 				renderModelData(model, index0, index1);
 				cbrCompsList = (List<Component[]>) _owner.getAttribute(BinderCtrl.CHILDREN_BINDING_RENDERED_COMPONENTS);
 				int count = (index1 - index0) + 1;
-				//remove old
 				int oIndex = index1 + 1;
 				for (int i = 0; i < count; i++) {
 					Component[] oldComps = cbrCompsList.get(oIndex);
@@ -79,7 +78,7 @@ public class ChildrenBindingListDataListener implements ListDataListener, java.i
 					cbrCompsList.remove(oIndex);
 				}
 				refreshOwnerCBAttr = true;
-			} else //sync model
+			} else
 				syncModel(model);
 		} else if (type == ListDataEvent.INTERVAL_REMOVED) {
 			if (oldsz - newsz < 0)
@@ -103,7 +102,6 @@ public class ChildrenBindingListDataListener implements ListDataListener, java.i
 
 	@SuppressWarnings("unchecked")
 	private void syncModel(ListModel<?> model) {
-		//clear all
 		List<Component[]> cbrCompsList = (List<Component[]>) _owner
 				.getAttribute(BinderCtrl.CHILDREN_BINDING_RENDERED_COMPONENTS);
 		if (cbrCompsList != null) {

@@ -35,11 +35,11 @@ import org.zkoss.lang.Objects;
 public class FormImpl implements FormLegacy, FormLegacyExt, Serializable {
 	private static final long serialVersionUID = 1463169907348730644L;
 	
-	private final Set<String> _saveFieldNames; //field name for saving
-	private final Set<String> _loadFieldNames; //field name for loading
+	private final Set<String> _saveFieldNames;
+	private final Set<String> _loadFieldNames;
 	private final Map<String, Object> _fields; //field series -> value
 	private final Map<String, Object> _initFields; //field series -> value
-	private final Set<String> _dirtyFieldNames; //field name that is dirty
+	private final Set<String> _dirtyFieldNames;
 	private static final int INIT_CAPACITY = 32;
 	
 	private final FormStatus _status;
@@ -84,7 +84,7 @@ public class FormImpl implements FormLegacy, FormLegacyExt, Serializable {
 	public void setField(String field, Object value) {
 		_fields.put(field, value);
 		final Object init = _initFields.get(field);
-		if (!Objects.equals(init, value)) { //different from original
+		if (!Objects.equals(init, value)) {
 			_dirtyFieldNames.add(field);
 		} else {
 			_dirtyFieldNames.remove(field);

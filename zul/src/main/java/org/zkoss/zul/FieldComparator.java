@@ -43,13 +43,11 @@ import org.zkoss.zk.ui.UiException;
  */
 public class FieldComparator implements Comparator, Serializable {
 	private static final long serialVersionUID = 20090120111922L;
-	/** The field names collection. */
 	private Collection<FieldInfo> _fieldnames;
 	/** The cached field name string. */
 	private transient String _orderBy;
 	/** The original orderBy passed to the constructor. */
 	private String _rawOrderBy;
-	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
 	private boolean _ascending;
 
@@ -193,7 +191,7 @@ public class FieldComparator implements Comparator, Serializable {
 			//whether a String
 			String func = null;
 			final String ufn = field.toUpperCase();
-			if (ufn.startsWith("UPPER(") || ufn.startsWith("LOWER(")) { //with function
+			if (ufn.startsWith("UPPER(") || ufn.startsWith("LOWER(")) {
 				final int k = field.lastIndexOf(')');
 				if (k == 0) {
 					throw new UiException("No closing function ')' mark: " + field);
@@ -201,7 +199,7 @@ public class FieldComparator implements Comparator, Serializable {
 					throw new UiException("No data inside function: " + field);
 				} else {
 					fieldname = field.substring(6, k);
-					if ((k + 1) < field.length()) { //with asc
+					if ((k + 1) < field.length()) {
 						ascstr = field.substring(k + 1);
 						if (Strings.isBlank(ascstr)) {
 							ascstr = "asc";

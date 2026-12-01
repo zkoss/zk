@@ -31,7 +31,7 @@ import org.zkoss.zel.impl.lang.EvaluationContext;
  */
 public class ImplicitObjectELResolver extends ELResolver {
 
-	public static final String IMPLICIT_OBJECTS = "$IMPLICIT_OBJECTS$"; //the implicit objects
+	public static final String IMPLICIT_OBJECTS = "$IMPLICIT_OBJECTS$";
 
 	@SuppressWarnings("unchecked")
 	public Object getValue(ELContext context, Object base, Object property)

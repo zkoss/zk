@@ -38,12 +38,12 @@ public interface BinderCtrl {
 	/**
 	 * Default queue name of a binder to share the bean notification and global commands
 	 */
-	public static final String DEFAULT_QUEUE_NAME = "$ZKBIND_DEFQUE$"; //the associated event queue name
+	public static final String DEFAULT_QUEUE_NAME = "$ZKBIND_DEFQUE$";
 
 	/**
 	 * Default queue scope of a binder to share the bean notification and global commands
 	 */
-	public static final String DEFAULT_QUEUE_SCOPE = EventQueues.DESKTOP; //the associated event queue name
+	public static final String DEFAULT_QUEUE_SCOPE = EventQueues.DESKTOP;
 
 	/**
 	 * PhaseListener key
@@ -56,17 +56,17 @@ public interface BinderCtrl {
 	public static final String VIEWMODELID_BINDER_MAP_KEY = "org.zkoss.bind.vmId_binder";
 
 	//control keys
-	public static final String BINDING = "$BINDING$"; //a binding
-	public static final String BINDER = "$BINDER$"; //the binder
-	public static final String BINDCTX = "$BINDCTX$"; //bind context
+	public static final String BINDING = "$BINDING$";
+	public static final String BINDER = "$BINDER$";
+	public static final String BINDCTX = "$BINDCTX$";
 	public static final String VAR = "$VAR$"; //variable name in a collection
-	public static final String VM = "$VM$"; //the associated view model
+	public static final String VM = "$VM$";
 	public static final String NOTIFYS = "$NOTIFYS$"; //changed properties to be notified
 	public static final String VALIDATES = "$VALIDATES$"; //properties to be validated
 	public static final String SRCPATH = "$SRCPATH$"; //source path that trigger @DependsOn tracking
-	public static final String DEPENDS_ON_COMP = "$DEPENDS_ON_COMP"; //dependsOn component
+	public static final String DEPENDS_ON_COMP = "$DEPENDS_ON_COMP";
 	public static final String RENDERER_INSTALLED = "$RENDERER_INSTALLED$";
-	public static final String REMOVE_BINDINGS = "$REMOVE_BINDINGS$"; // a mark for removed bindings
+	public static final String REMOVE_BINDINGS = "$REMOVE_BINDINGS$";
 	public static final String IS_TEMPLATE_MODEL_ENABLED_ATTR = "$isTemplateModelEnabled$"; // for template model enable, internal use only
 
 	public static final String LOAD_FORM_EXPRESSION = "$LOAD_FORM_EXPR$"; //The attribute name of a loaded bean class, internal use only
@@ -78,8 +78,8 @@ public interface BinderCtrl {
 	public static final String INVALIDATE_REF_VALUE = "$INVALIDATE_REF_VALUE$"; //invalidate getting nested value form ref-binding when doing el evaluation.
 
 	public static final String SAVE_BASE = "$SAVE_BASE$"; //bean base of a save operation
-	public static final String ON_BIND_INIT = "onBindInit"; //do component binding initialization
-	public static final String ON_BIND_CLEAN = "onBindClean"; //do component binding clean up
+	public static final String ON_BIND_INIT = "onBindInit";
+	public static final String ON_BIND_CLEAN = "onBindClean";
 	public static final String MODEL = "$MODEL$"; //collection model for index tracking
 
 	//private control key

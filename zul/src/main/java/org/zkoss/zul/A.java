@@ -173,7 +173,6 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 	private String getEncodedHref() {
 		final Desktop dt = getDesktop();
 		return _auxinf != null && _auxinf.href != null && dt != null ? dt.getExecution().encodeURL(_auxinf.href) : null;
-		//if desktop is null, it doesn't belong to any execution
 	}
 
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {

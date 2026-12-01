@@ -72,7 +72,7 @@ import org.zkoss.zk.ui.event.Event;
 
 	//doCommand -> doValidate -> collectSaveBefore ->
 	private void collectSavePropertyBefore(Component comp, String command, Event evt, Set<Property> validates) {
-		final List<SavePropertyBinding> bindings = _infoProvider.getSaveBeforeBindings().get(command); //_saveBeforeBindings.get(command);
+		final List<SavePropertyBinding> bindings = _infoProvider.getSaveBeforeBindings().get(command);
 		if (bindings != null) {
 			for (SavePropertyBinding binding : bindings) {
 				collectSavePropertyBinding(comp, binding, command, evt, validates);
@@ -82,7 +82,7 @@ import org.zkoss.zk.ui.event.Event;
 
 	//doCommand -> doValidate -> collectSaveBefore ->
 	private void collectSaveFormBefore(Component comp, String command, Event evt, Set<Property> validates) {
-		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormBeforeBindings().get(command); //_saveFormBeforeBindings.get(command);
+		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormBeforeBindings().get(command);
 		if (bindings != null) {
 			for (SaveFormBinding binding : bindings) {
 				collectSaveFormBinding(comp, binding, command, evt, validates);
@@ -98,7 +98,7 @@ import org.zkoss.zk.ui.event.Event;
 
 	//doValidate -> collectSaveAfter ->
 	private void collectSavePropertyAfter(Component comp, String command, Event evt, Set<Property> validates) {
-		final List<SavePropertyBinding> bindings = _infoProvider.getSaveAfterBindings().get(command); //_saveAfterBindings.get(command);
+		final List<SavePropertyBinding> bindings = _infoProvider.getSaveAfterBindings().get(command);
 		if (bindings != null) {
 			for (SavePropertyBinding binding : bindings) {
 				collectSavePropertyBinding(comp, binding, command, evt, validates);
@@ -108,7 +108,7 @@ import org.zkoss.zk.ui.event.Event;
 
 	//doValidate -> collectSaveAfter ->
 	private void collectSaveFormAfter(Component comp, String command, Event evt, Set<Property> validates) {
-		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormAfterBindings().get(command); //_saveFormAfterBindings.get(command);
+		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormAfterBindings().get(command);
 		if (bindings != null) {
 			for (SaveFormBinding binding : bindings) {
 				collectSaveFormBinding(comp, binding, command, evt, validates);
@@ -129,7 +129,7 @@ import org.zkoss.zk.ui.event.Event;
 	//doCommand -> doValidate -> validateSaveBefore ->
 	private boolean validateSavePropertyBefore(Component comp, String command, Map<String, Property[]> validates,
 			boolean valid, Set<Property> notifys) {
-		final List<SavePropertyBinding> bindings = _infoProvider.getSaveBeforeBindings().get(command); //_saveBeforeBindings.get(command);
+		final List<SavePropertyBinding> bindings = _infoProvider.getSaveBeforeBindings().get(command);
 		boolean r = valid;
 		if (bindings != null) {
 			for (SavePropertyBinding binding : bindings) {
@@ -142,7 +142,7 @@ import org.zkoss.zk.ui.event.Event;
 	//doCommand -> doValidate -> validateSaveBefore ->
 	private boolean validateSaveFormBefore(Component comp, String command, Map<String, Property[]> validates,
 			boolean valid, Set<Property> notifys) {
-		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormBeforeBindings().get(command); //_saveFormBeforeBindings.get(command);
+		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormBeforeBindings().get(command);
 		boolean r = valid;
 		if (bindings != null) {
 			for (SaveFormBinding binding : bindings) {
@@ -163,7 +163,7 @@ import org.zkoss.zk.ui.event.Event;
 	//doCommand -> doValidate -> validateSaveBefore ->
 	private boolean validateSavePropertyAfter(Component comp, String command, Map<String, Property[]> validates,
 			boolean valid, Set<Property> notifys) {
-		final List<SavePropertyBinding> bindings = _infoProvider.getSaveAfterBindings().get(command); //_saveBeforeBindings.get(command);
+		final List<SavePropertyBinding> bindings = _infoProvider.getSaveAfterBindings().get(command);
 		boolean r = true;
 		if (bindings != null) {
 			for (SavePropertyBinding binding : bindings) {
@@ -176,7 +176,7 @@ import org.zkoss.zk.ui.event.Event;
 	//doCommand -> doValidate -> validateSaveBefore ->
 	private boolean validateSaveFormAfter(Component comp, String command, Map<String, Property[]> validates,
 			boolean valid, Set<Property> notifys) {
-		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormAfterBindings().get(command); //_saveFormBeforeBindings.get(command);
+		final List<SaveFormBinding> bindings = _infoProvider.getSaveFormAfterBindings().get(command);
 		boolean r = valid;
 		if (bindings != null) {
 			for (SaveFormBinding binding : bindings) {
@@ -186,7 +186,6 @@ import org.zkoss.zk.ui.event.Event;
 		return r;
 	}
 
-	//collect properties from a save-binding
 	private void collectSavePropertyBinding(Component comp, SavePropertyBinding binding, String command, Event evt,
 			Set<Property> validates, boolean checkFormFieldFromCollection) {
 		final BindContext ctx = BindContextUtil.newBindContext(_binder, binding, true, command, binding.getComponent(),
@@ -197,19 +196,17 @@ import org.zkoss.zk.ui.event.Event;
 		_mainPropertyCache.put(binding, p);
 		cp.add(p); //main property
 		if (checkFormFieldFromCollection) { //ZK-3185: Enable form validation with reference and collection binding
-			Property pc = ((SavePropertyBindingImpl) binding).getBasePropertyIfFromCollection(); //Check if field from collection
+			Property pc = ((SavePropertyBindingImpl) binding).getBasePropertyIfFromCollection();
 			if (pc != null) cp.add(pc);
 		}
-		validates.addAll(cp); //collect properties to be validated
+		validates.addAll(cp);
 	}
 
-	//collect properties from a save-binding
 	private void collectSavePropertyBinding(Component comp, SavePropertyBinding binding, String command, Event evt,
 											Set<Property> validates) {
 		collectSavePropertyBinding(comp, binding, command, evt, validates, false);
 	}
 
-	//collect properties form a save-form-binding
 	private void collectSaveFormBinding(Component comp, SaveFormBinding binding, String command, Event evt,
 			Set<Property> validates) {
 		//ZK-3185: Enable form validation with reference and collection binding
@@ -248,16 +245,14 @@ import org.zkoss.zk.ui.event.Event;
 
 		cp.add(p); // the main property
 		cp.addAll(binding.getValidates(ctx)); // the field properties in form
-		validates.addAll(cp); //collect properties to be validated
+		validates.addAll(cp);
 	}
 
-	//validate a save-binding
 	private boolean validateSavePropertyBinding(Component comp, SavePropertyBinding binding, String command,
 			Map<String, Property[]> validates, boolean valid, Set<Property> notifys) {
 		if (!binding.hasValidator())
 			return true;
 
-		//clear previous message before validation
 		if (((BinderImpl) binding.getBinder()).hasValidator(binding.getComponent(), binding.getFieldName())) {
 			clearValidationMessage(binding.getBinder(), binding.getComponent(), binding.getFieldName());
 		}
@@ -283,10 +278,8 @@ import org.zkoss.zk.ui.event.Event;
 		}
 	}
 
-	//validate a save-form-binding
 	private boolean validateSaveFormBinding(Component comp, SaveFormBinding binding, String command,
 			Map<String, Property[]> validates, boolean valid, Set<Property> notifys) {
-		//validate tracked savebinding
 		Set<SaveBinding> savebindings = ((BinderCtrl) binding.getBinder())
 				.getFormAssociatedSaveBindings(binding.getComponent());
 		boolean svalid = true;
@@ -301,7 +294,6 @@ import org.zkoss.zk.ui.event.Event;
 		if (!binding.hasValidator())
 			return svalid;
 
-		//clear previous message before validation
 		if (((BinderImpl) binding.getBinder()).hasValidator(binding.getComponent(), binding.getFormId())) {
 			clearValidationMessage(binding.getBinder(), binding.getComponent(), binding.getFormId());
 		}

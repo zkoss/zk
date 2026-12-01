@@ -42,7 +42,6 @@ public class SystemConverters {
 	private static boolean _init = false;
 
 	static void initBuiltinConverters() {
-		//built in formattedDate and formattedNumber
 		synchronized (_converters) {
 			set0("objectBoolean", new ObjectBooleanConverter());
 

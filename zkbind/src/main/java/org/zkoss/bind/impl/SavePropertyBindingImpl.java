@@ -96,8 +96,6 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 		if (_validator == null)
 			return null;
 
-		//		final BindContext ctx = BindContextUtil.newBindContext(getBinder(), this, false, null, getComponent(), null);
-		//		ctx.setAttribute(BinderImpl.IGNORE_TRACKER, Boolean.TRUE);//ignore tracker when doing el, we don't need to trace validator
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 
 		Object obj = eval.getValue(null, getComponent(), _validator);
@@ -118,13 +116,11 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 
 	private Object getComponentValue(BindContext ctx) {
 		if (!containsAttribute(ctx, COMPVALUE)) {
-			final Component comp = getComponent(); //ctx.getComponent();
+			final Component comp = getComponent();
 			final BindEvaluatorX eval = getBinder().getEvaluatorX();
 
-			//get data from component attribute
 			Object value = eval.getValue(null, comp, _fieldExpr);
 			setAttribute(ctx, COMPVALUENOCONVERT, value);
-			//use converter to convert type if any
 			@SuppressWarnings("unchecked")
 			final Converter<Object, Object, Component> conv = getConverter();
 			if (conv != null) {
@@ -142,7 +138,6 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 	public void save(BindContext ctx) {
 		final BindingExecutionInfoCollector collector = ((BinderCtrl) getBinder()).getBindingExecutionInfoCollector();
 		final Component comp = getComponent();
-		//get data from component attribute
 		Object value = getComponentValue(ctx);
 
 		if (value == Converter.IGNORED_VALUE) {
@@ -159,7 +154,6 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 					getPropertyString(), value, getArgs(), null));
 		}
 
-		//set data into bean property
 		final BindEvaluatorX eval = getBinder().getEvaluatorX();
 		eval.setValue(ctx, comp, _accessInfo.getProperty(), value);
 	}
@@ -186,7 +180,7 @@ public class SavePropertyBindingImpl extends PropertyBindingImpl implements Save
 				final String fieldName = _formFieldInfo._fieldName;
 				valref = new org.zkoss.xel.zel.ELXelExpression.ValueReferenceImpl(form, fieldName);
 			} else {
-				final Component comp = getComponent(); //ctx.getComponent();
+				final Component comp = getComponent();
 				final BindEvaluatorX eval = getBinder().getEvaluatorX();
 				valref = eval.getValueReference(ctx, comp, _accessInfo.getProperty());
 				if (valref == null) {

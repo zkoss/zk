@@ -87,7 +87,7 @@ public class Path {
 	 */
 	public String getTrackBasePath() {
 		final StringBuffer sb = new StringBuffer();
-		for (PathNode prop : path.subList(0, path.size() - 1)) { //remove the last one
+		for (PathNode prop : path.subList(0, path.size() - 1)) {
 			sb.append(prop.origin);
 		}
 		return sb.length() > 0 && sb.charAt(0) == '.' ? sb.substring(1) : sb.toString();

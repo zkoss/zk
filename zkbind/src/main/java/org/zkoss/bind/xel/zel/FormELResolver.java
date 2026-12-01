@@ -43,7 +43,7 @@ public class FormELResolver extends ELResolver {
 			final Path path = getPathList(ctx); //get path, see #PathResolver
 			
 			ctx.setPropertyResolved(true);
-			if (nums == 0) { //last property
+			if (nums == 0) {
 				final String fieldName = path.getAccessFieldName();
 				return ((FormLegacy) base).getField(fieldName);
 			} else {

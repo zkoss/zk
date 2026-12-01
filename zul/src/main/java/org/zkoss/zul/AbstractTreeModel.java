@@ -69,9 +69,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 
 	private static final Logger log = LoggerFactory.getLogger(AbstractTreeModel.class);
 
-	/**
-	 * The root object to be return by method {@link #getRoot()}.
-	 */
 	private E _root;
 	private transient List<TreeDataListener> _listeners = new LinkedList<TreeDataListener>();
 	private transient List<PagingListener> _pagingListeners = new ArrayList<PagingListener>();
@@ -164,8 +161,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return _root;
 	}
 
-	/** Sets the root of the tree model.
-	 */
 	void setRootDirectly(E root) {
 		_root = root;
 	}
@@ -267,7 +262,6 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return node;
 	}
 
-	//Retrieves the child count. Note: it won't call getChildCount if isLeaf
 	private int getChildCountOptimized(E parent) {
 		return isLeaf(parent) ? 0 : getChildCount(parent);
 	}
@@ -362,7 +356,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 						_selection.add(path);
 						fireSelectionChanged(path.path);
 					}
-					break; //done
+					break;
 				}
 			}
 		return added;
@@ -747,11 +741,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 			}
 
 			if (i == path.length) { //fully match prefix, should be removed
-				if (update == 1) //only for add case
+				if (update == 1)
 					this.path[i - 1] += update;
 				return true;
 			} else if (i == path.length - 1) { //different on last digit, sibling
-				if (this.path[i] > path[i]) //this.path is later
+				if (this.path[i] > path[i])
 					this.path[i] += update;
 				return false;
 			} else {
@@ -787,7 +781,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 			throw new WrongValueException("expecting positive non zero value, got: " + size);
 		}
 		
-		if (_pageSize == size) return; //no change
+		if (_pageSize == size) return;
 		
 		int oldPageSize = _pageSize;
 		_pageSize = size;
@@ -891,10 +885,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		if (pg > 0) {
 			int pc = _pageCount == -1 ? getPageCount() : _pageCount;
 			if (pg >= pc) {
-				pg = pc - 1; //set to last valid page
+				pg = pc - 1;
 			}
 		}
-		if (_activePage == pg) return; //no change
+		if (_activePage == pg) return;
 		
 		_activePage = pg;
 		for (PagingListener p : _pagingListeners) {
@@ -948,7 +942,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 				List<E> all = new LinkedList<>();
 				List<E> allNodes = model.getAllNodes();
 				for (E o : allNodes) {
-					if (isSelectable(o)) // check whether it can be selectable or not
+					if (isSelectable(o))
 						all.add(o);
 				}
 				// avoid scroll into view at client side.

@@ -44,31 +44,31 @@ import org.zkoss.zul.impl.CaptchaEngine;
 public class Captcha extends org.zkoss.zul.Image {
 	//control variable
 	private boolean _smartDrawCaptcha; //whether post the smartDraw event already?
-	private EventListener<Event> _smartDrawCaptchaListener; //the smartDrawListener
+	private EventListener<Event> _smartDrawCaptchaListener;
 
-	private static SecureRandom _random = new SecureRandom(); //random used for various operation
-	private static final String EXCLUDE = "0123456789IOilo"; //default exclude list
-	private static final int CHAR_START = '0'; //character start
-	private static final int CHAR_END = 'z'; //character end
-	private static final int CHAR_COUNT = CHAR_END - CHAR_START + 1; //charcater count
+	private static SecureRandom _random = new SecureRandom();
+	private static final String EXCLUDE = "0123456789IOilo";
+	private static final int CHAR_START = '0';
+	private static final int CHAR_END = 'z';
+	private static final int CHAR_COUNT = CHAR_END - CHAR_START + 1;
 	private static final Font[] DEFAULT_FONTS = new Font[] { new Font("Arial", Font.BOLD, 30),
 			new Font("Courier", Font.BOLD, 30) };
 
 	private int _intWidth = 200; //integer width in px
 	private int _intHeight = 50; //integer height in px
 
-	private String _fontColor = "#508093"; //font color that used to draw text
+	private String _fontColor = "#508093";
 	private int _fontRGB = 0x508093; //font color in 0xRRGGBB
 
 	private String _bgColor = "#FFFFFF"; //background color in #RRGGBB form
 	private int _bgRGB = 0xFFFFFF; //background color in 0xRRGGBB
 
-	private List<Font> _fonts = new ArrayList<Font>(9); //fonts that can be used to draw text
-	private int _len = 5; //text length, default 5
+	private List<Font> _fonts = new ArrayList<Font>(9);
+	private int _len = 5;
 	private String _exclude = null;
-	private String _value = ""; //captcha text value 
-	private boolean _noise, _frame; //whether generate noise
-	private CaptchaEngine _engine; //the captcha engine that generate the distortion image.
+	private String _value = "";
+	private boolean _noise, _frame;
+	private CaptchaEngine _engine;
 
 	public Captcha() {
 		setWidth("200px");
@@ -406,7 +406,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	 * mark a draw flag to inform that this Chart needs update.
 	 */
 	protected void smartDrawCaptcha() {
-		if (_smartDrawCaptcha) { //already mark smart draw
+		if (_smartDrawCaptcha) {
 			return;
 		}
 		_smartDrawCaptcha = true;
@@ -420,7 +420,6 @@ public class Captcha extends org.zkoss.zul.Image {
 						throw new UiException("captcha must specify height");
 
 					try {
-						//generate the distorted image based on the given text value
 						byte[] bytes = getCaptchaEngine().generateCaptcha(Captcha.this);
 						final AImage image = new AImage("captcha" + new Date().getTime(), bytes);
 						setContent(image);

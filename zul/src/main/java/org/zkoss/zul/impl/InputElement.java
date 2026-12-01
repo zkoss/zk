@@ -312,7 +312,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 			validate(val); //Bug 2946917: don't validate if not changed
 
 			errFound = _auxinf != null && _auxinf.errmsg != null;
-			clearErrorMessage(); //no error at all
+			clearErrorMessage();
 		}
 
 		if (!same) {
@@ -866,7 +866,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 			validate(value); //Bug 2946917: don't validate if not changed
 
 			errFound = _auxinf != null && _auxinf.errmsg != null;
-			clearErrorMessage(); //no error at all
+			clearErrorMessage();
 		}
 
 		if (!same) {
@@ -1123,7 +1123,6 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		 * not correct it yet).
 		 */
 		private String errmsg;
-		/** The name. */
 		private String name;
 		private int maxlength;
 		/** Whether to send onChange as soon as possible */
