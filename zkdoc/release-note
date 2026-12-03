@@ -2,6 +2,7 @@ ZK 11.0.0
 * Features
 
 * Bugs
+  ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
 
 * Upgrade Notes
   * Other Changes
