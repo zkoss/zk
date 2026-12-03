@@ -57,8 +57,6 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	 * @param end the end date (inclusive), or {@code null} for open end
 	 */
 	public DateRange(Date begin, Date end) {
-		// Defensive copy so the value object remains truly immutable even
-		// when callers retain a reference to the original mutable Date.
 		this._begin = (begin == null) ? null : new Date(begin.getTime());
 		this._end = (end == null) ? null : new Date(end.getTime());
 	}
@@ -178,9 +176,7 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 			return OptionalLong.empty();
 		long diffMs = _end.getTime() - _begin.getTime();
 		long days = TimeUnit.MILLISECONDS.toDays(diffMs);
-		// Branch on diffMs, not days. toDays() truncates toward zero, so
-		// a sub-24h inverted range yields days=0 with diffMs<0; checking
-		// days>=0 would wrongly classify it as forward and return +1.
+		// Branch on diffMs, not days: toDays() truncates toward zero, so a sub-24h inverted range has days == 0
 		return OptionalLong.of(diffMs >= 0 ? days + 1 : days - 1);
 	}
 
@@ -194,8 +190,6 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	public boolean overlaps(DateRange other) {
 		if (other == null || this.isEmpty() || other.isEmpty())
 			return false;
-		// this._begin <= other._end (or other._end == null) AND
-		// other._begin <= this._end (or this._end == null)
 		if (this._begin != null && other._end != null && this._begin.after(other._end))
 			return false;
 		if (other._begin != null && this._end != null && other._begin.after(this._end))
@@ -218,11 +212,6 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 		return Objects.hash(_begin, _end);
 	}
 
-	// Thread-safe formatter shared across instances; replaces the
-	// per-toString SimpleDateFormat allocation. UTC-anchored so logs are
-	// reproducible regardless of the JVM default zone, matching the
-	// LocalDate{,Time}Range / ZonedDateTimeRange siblings whose toString
-	// pulls through java.time's own formatters.
 	private static final DateTimeFormatter ISO_DATE_UTC = DateTimeFormatter
 			.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
@@ -251,9 +240,6 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 		return compareNullable(this._end, o._end);
 	}
 
-	/**
-	 * Null-aware comparison: {@code null} sorts before any non-{@code null} value.
-	 */
 	private static int compareNullable(Date a, Date b) {
 		if (a == b)
 			return 0;

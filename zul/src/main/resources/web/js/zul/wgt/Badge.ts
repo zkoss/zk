@@ -47,9 +47,6 @@ export class Badge extends zul.Widget {
 	 * undefined).
 	 */
 	setValue(value: string, opts?: Record<string, boolean>): this {
-		// Mirror Badge.java#setValue: empty string normalizes to undefined
-		// so getValue() and _shouldRenderIndicator() return consistent state
-		// on both sides of the wire.
 		const v: string | undefined = value === '' ? undefined : value,
 			o = this._value;
 		this._value = v;
@@ -68,9 +65,6 @@ export class Badge extends zul.Widget {
 	 * @param count - the count; must be non-negative.
 	 */
 	setCount(count: number, opts?: Record<string, boolean>): this {
-		// Mirror Badge.java#setCount: a counter badge has no signed value.
-		// Clamp + warn rather than throw — MVVM load() would otherwise
-		// collapse the entire pass on a single bad binding.
 		if (count < 0) {
 			zk.error('Badge: count cannot be negative — ' + count + ' clamped to 0');
 			count = 0;
@@ -94,8 +88,6 @@ export class Badge extends zul.Widget {
 	 * @param max - the maximum count; must be at least 1.
 	 */
 	setMax(max: number, opts?: Record<string, boolean>): this {
-		// Mirror Badge.java#setMax: cap < 1 makes the "{max}+" overflow
-		// indicator nonsensical (e.g., "0+" on count=1).
 		if (max < 1) {
 			zk.error('Badge: max must be >= 1 — ' + max + ' clamped to 1');
 			max = 1;
@@ -173,8 +165,6 @@ export class Badge extends zul.Widget {
 	 * "bottom_left".
 	 */
 	setPlacement(placement: string, opts?: Record<string, boolean>): this {
-		// Mirror Java's null→default coercion (Badge.setPlacement) and setSeverity
-		// above: a null push would otherwise drop the wrap-mode placement class.
 		if (placement == null) placement = 'top_right';
 		const o = this._placement;
 		this._placement = placement;
@@ -216,8 +206,7 @@ export class Badge extends zul.Widget {
 				indicator.className = indicatorCls;
 				n.appendChild(indicator);
 			}
-			// role="status" + contextual aria-label are layered on by the
-			// za11y add-on (EE); CE updates the visible indicator text only.
+			// role="status" and a contextual aria-label are layered on by the za11y add-on (EE)
 			indicator.textContent = this._indicatorText();
 		} else if (indicator) {
 			indicator.remove();
@@ -257,11 +246,6 @@ export class Badge extends zul.Widget {
 	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
-		// Switching between standalone and wrap mode is class-driven by
-		// `this.firstChild` at render time. A server-side appendChild after
-		// bind moves the badge into wrap mode but never recomputes the
-		// class — refresh it here so the indicator anchors to the placement
-		// corner instead of the standalone slot.
 		if (this.desktop) this.updateDomClass_();
 	}
 

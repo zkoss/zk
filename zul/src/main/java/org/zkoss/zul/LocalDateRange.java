@@ -39,7 +39,6 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	 * @param end the end date (inclusive), or {@code null}
 	 */
 	public LocalDateRange(LocalDate begin, LocalDate end) {
-		// LocalDate is itself immutable, so no defensive copy needed.
 		this._begin = begin;
 		this._end = end;
 	}

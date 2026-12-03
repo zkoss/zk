@@ -50,9 +50,6 @@ export class Avatar extends zul.LabelImageWidget {
 	 * @param shape - either "circle" or "square".
 	 */
 	setShape(shape: string, opts?: Record<string, boolean>): this {
-		// Mirror Java's null→default coercion so programmatic
-		// setShape(undefined) doesn't emit a literal class
-		// `z-avatar-undefined` that has no LESS rule.
 		if (shape == null) shape = 'circle';
 		const o = this._shape;
 		this._shape = shape;
@@ -133,9 +130,6 @@ export class Avatar extends zul.LabelImageWidget {
 	 * fresh / recovered URL is retried instead of staying on the fallback.
 	 */
 	override setImage(image: string, opts?: Record<string, boolean>): this {
-		// A new URL deserves a fresh load attempt: clear the prior load-failure
-		// flag so domContent_ renders the <img> again instead of staying on the
-		// icon/label fallback left over from a broken URL.
 		if (image !== this._image) this._imgError = false;
 		return super.setImage(image, opts);
 	}
@@ -153,13 +147,6 @@ export class Avatar extends zul.LabelImageWidget {
 	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
-		// Runtime image-load fallback: domContent_ resolves image→icon→label
-		// at render time, but once the <img> is in the DOM a 404 / DNS
-		// failure / expired CDN just shows the browser's broken-image
-		// glyph. Hook onerror so the icon or label fallback takes over
-		// — preserves the documented image→icon→label chain at runtime
-		// as well as render time.
-		//
 		// 'error' does NOT bubble, so listen in capture phase on root.
 		// A per-img listener with {once:true} would lapse silently on the
 		// second swap: LabelImageWidget.setImage mutates img.src directly
@@ -170,23 +157,12 @@ export class Avatar extends zul.LabelImageWidget {
 			this._onImgError = function (e: Event): void {
 				if (!self.desktop) return;
 				if (!(e.target instanceof HTMLImageElement)) return;
-				// Flag the failure (without touching _image) so the rerender
-				// skips the <img> and falls through to icon/label. _image is
-				// left intact so it stays consistent with the server and is
-				// not re-rendered as a broken <img> on the next invalidate —
-				// avoiding the per-round-trip flicker.
-				if (self._imgError) return; // already on fallback; no re-loop
+				if (self._imgError) return;
+				// Flag instead of clearing _image: it stays in sync with the server, and an invalidate won't redraw the broken <img>
 				self._imgError = true;
-				// rerender(-1) rebuilds IMMEDIATELY. The default rerender()
-				// defers to a timer, so the overflow re-apply below would run
-				// against the about-to-be-discarded old node and the rebuilt one
-				// would lose the marker (same trap as Avatar#setGap).
+				// rerender(-1) rebuilds now; a deferred rerender() would let _applyOverflow below mark the node about to be discarded
 				self.rerender(-1);
-				// If this avatar was hidden behind an Avatargroup's "+N"
-				// overflow, the rerender recreated its DOM without the group's
-				// data-ag-hidden marker — re-apply overflow so a broken-image
-				// avatar doesn't pop back into view while still counted in +N.
-				// Duck-typed to avoid an Avatar -> Avatargroup import cycle.
+				// The rebuilt node lost Avatargroup's data-ag-hidden marker; duck-typed to avoid an Avatar -> Avatargroup import cycle
 				var p = self.parent as unknown as { _applyOverflow?: () => void } | undefined;
 				if (p && typeof p._applyOverflow === 'function') p._applyOverflow();
 			};
@@ -216,9 +192,6 @@ export class Avatar extends zul.LabelImageWidget {
 	/** @internal */
 	override domContent_(): string {
 		var /*safe*/ img = this.domImage_();
-		// Skip the <img> after a runtime load failure (see bind_'s onerror).
-		// _image is kept intact for server consistency; _imgError is cleared by
-		// setImage() when the URL changes, so a new/recovered URL retries.
 		if (img && !this._imgError) return img;
 		var /*safe*/ icon = this.domIcon_();
 		if (icon) return icon;
