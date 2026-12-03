@@ -428,7 +428,7 @@ export namespace anima_global {
 			return this;
 		}
 		// Wraps the content of a element with an inner wrapper that copies position properties to avoid jumpy animation.
-		// The methods are borrowed from jquery-ui ui/effect.js, MIT license.
+		// The methods are borrowed from jQuery UI 1.12.1 ui/effect.js, Copyright jQuery Foundation and other contributors, MIT license.
 		/** @internal */
 		_createWrapper(element: JQuery): JQuery {
 			// ZK-5354: Update animation implementation to avoid iframe reloading

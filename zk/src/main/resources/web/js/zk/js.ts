@@ -11,6 +11,7 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 
 */
 Object.assign(String.prototype, {
+	// Derived from String#camelize of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 	$camel(this: string): string {
 		var parts = this.split('-'), len = parts.length;
 		if (len == 1) return parts[0];

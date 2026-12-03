@@ -83,6 +83,18 @@ def sbomVendored = [
 		 creator: [name: 'The Apache Software Foundation', url: ['https://commons.apache.org/proper/commons-codec/']], patched: true, multi: true],
 		[file: 'web/js/zk/drag.ts', name: 'script.aculo.us', purl: 'pkg:github/madrobby/scriptaculous', version: '2025-05-13T16:24:00+08:00', upstream: '1.7.0',
 		 stamp: /script\.aculo\.us/, licence: 'MIT', creator: [name: 'Thomas Fuchs', url: ['http://script.aculo.us']], patched: true, multi: true],
+		[file: 'web/js/zk/dom.ts', also: ['web/js/zk/js.ts'], name: 'prototype', purl: 'pkg:github/prototypejs/prototype', version: '2022-07-27T17:15:51+08:00', upstream: '1.5.0',
+		 stamp: /Sam Stephenson/, licence: 'MIT', creator: [name: 'Sam Stephenson', url: ['https://github.com/prototypejs/prototype']], patched: true, multi: true],
+		[file: 'web/js/zk/utl.ts', name: 'underscore', purl: 'pkg:npm/underscore', version: '2023-03-21T17:54:44+08:00', upstream: '1.9.1',
+		 stamp: /Jeremy Ashkenas/, licence: 'MIT', creator: [name: 'Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors', url: ['https://underscorejs.org']],
+		 patched: true, multi: true],
+		[file: 'web/js/zk/utl.ts', name: 'debounce', purl: 'pkg:npm/debounce', version: '2022-08-03T09:57:11+08:00', upstream: '1.2.1',
+		 stamp: /The Debounce Contributors/, licence: 'MIT', creator: [name: 'The Debounce Contributors', url: ['https://github.com/component/debounce']], patched: true, multi: true],
+		[file: 'web/js/zk/zk.ts', name: 'jquery-migrate', purl: 'pkg:npm/jquery-migrate', version: '2022-11-02T15:56:03+08:00', upstream: '1.4.1',
+		 stamp: /jQuery Migrate/, licence: 'MIT', creator: [name: 'jQuery Foundation and other contributors', url: ['https://github.com/jquery/jquery-migrate']],
+		 patched: true, multi: true],
+		[file: 'web/js/zk/anima.ts', name: 'jquery-ui', purl: 'pkg:npm/jquery-ui', version: '2023-09-07T12:40:09+08:00', upstream: '1.12.1',
+		 stamp: /jQuery UI/, licence: 'MIT', creator: [name: 'jQuery Foundation and other contributors', url: ['https://jqueryui.com']], patched: true, multi: true],
 	],
 	zcommon: [
 		// outside web/, so the scan below misses them
