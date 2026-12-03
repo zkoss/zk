@@ -9,6 +9,7 @@ ZK 11.0.0
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
     + ZK-6326: Refine the GitHub Actions workflows of zk and zkcml
+    + ZK-6353: Add third-party notices for code adapted from Prototype.js, Underscore.js and other projects
 
    --------
 ZK 11.0.0-Beta

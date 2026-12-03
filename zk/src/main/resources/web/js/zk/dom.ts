@@ -75,6 +75,7 @@ function _overflowElement(self: JQZK, recursive): [HTMLElement, HTMLElement][] {
 	return oels;
 }
 
+// Derived from Position.offsetParent of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 function _ofsParent(el: HTMLElement): HTMLElement {
 	if (el.offsetParent) return el.offsetParent as HTMLElement;
 	if (el == document.body) return el;
@@ -184,6 +185,7 @@ function _scrlIntoView(outer: HTMLElement | null, inner: HTMLElement | null, inf
 }
 
 
+// Derived from Position.cumulativeOffset of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 function _cmOffset(el: HTMLElement): zk.Offset {
 	var t = 0, l = 0, operaBug;
 	//Fix gecko difference, the offset of gecko excludes its border-width when its CSS position is relative or absolute
@@ -224,6 +226,7 @@ function _cmOffset(el: HTMLElement): zk.Offset {
 	} while (el);
 	return [l, t];
 }
+// Derived from Position.positionedOffset of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 function _posOffset(el: HTMLElement): zk.Offset {
 	if (zk.webkit && el instanceof HTMLTableRowElement && el.cells.length)
 		el = el.cells[0];
@@ -1107,6 +1110,7 @@ export class JQZK {
 	 * @see {@link revisedOffset}
 	 */
 	scrollOffset(): zk.Offset {
+		// Derived from Position.realOffset of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 		// eslint-disable-next-line zk/noNull
 		var el: HTMLElement | null = this.jq[0],
 			t = 0, l = 0;
@@ -1172,6 +1176,7 @@ export class JQZK {
 	 * @see {@link relativize}
 	 */
 	absolutize(): this {
+		// Derived from Position.absolutize of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 		var el = this.jq[0];
 		if (el.style.position == 'absolute') return this;
 
@@ -1190,6 +1195,7 @@ export class JQZK {
 	 * @see {@link absolutize}
 	 */
 	relativize(): this {
+		// Derived from Position.relativize of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 		var el = this.jq[0];
 		if (el.style.position == 'relative') return this;
 
@@ -1350,6 +1356,7 @@ export class JQZK {
 	 * @see {@link scrollOffset}
 	 */
 	viewportOffset(): zk.Offset {
+		// Derived from Position.page of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 		// eslint-disable-next-line zk/noNull
 		var t = 0, l = 0, el: HTMLElement | null = this.jq[0], p = el;
 		while (p) {

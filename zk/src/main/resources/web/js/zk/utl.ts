@@ -42,7 +42,7 @@ function _frames(ary: Window[], w: Window): void {
 }
 
 // The following escape map implementation is referred from Underscore.js 1.8.3
-// which is under MIT license
+// (c) 2009-2015 Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors, under MIT license
 // List of HTML entities for escaping.
 var escapeMap = {
 		'&': '&amp;',
@@ -808,7 +808,8 @@ export namespace utl_global {
 		 * when invoked repeatedly, will only actually call the original function at most once per every wait milliseconds.
 		 * Useful for rate-limiting events that occur faster than you can keep up with.
 		 *
-		 * Copied from underscore.js, MIT license.
+		 * Adapted from `_.throttle` of Underscore.js 1.9.1,
+		 * (c) 2009-2018 Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors, MIT license.
 		 *
 		 * @param func - the passed function
 		 * @param wait - wait milliseconds
@@ -850,7 +851,8 @@ export namespace utl_global {
 		 * which will postpone its execution until after wait milliseconds have elapsed since the last time it was invoked.
 		 * Useful for implementing behavior that should only happen after the input has stopped arriving.
 		 *
-		 * Copied from debounce, MIT license.
+		 * Adapted from debounce 1.2.1 (https://github.com/component/debounce),
+		 * Copyright (c) 2012-2018 The Debounce Contributors, MIT license.
 		 *
 		 * @param func - the passed function
 		 * @param wait - wait milliseconds
@@ -894,7 +896,9 @@ export namespace utl_global {
 		}
 		/**
 		 * Check if the two objects has the same value
-		 * ref: undersore isEqual
+		 *
+		 * Adapted from `_.isEqual` of Underscore.js 1.9.1,
+		 * (c) 2009-2018 Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors, MIT license.
 		 * @param a - object
 		 * @param b - object
 		 * @returns the two object is the same or not

@@ -1580,6 +1580,7 @@ function _ver(ver: string): number | string {
 }
 
 // jQuery 1.9 remove the jQuery.browser
+// jq.uaMatch and jq.browser are adapted from jQuery Migrate 1.4.1, Copyright jQuery Foundation and other contributors, MIT license
 jq.uaMatch = function (ua: string) {
 	ua = ua.toLowerCase();
 
