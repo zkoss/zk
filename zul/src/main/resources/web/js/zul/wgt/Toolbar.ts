@@ -199,7 +199,6 @@ export class Toolbar extends zul.Widget {
 		this._responsive = responsive;
 
 		if (o !== responsive || opts?.force) {
-			// the children render their labels differently under iconOnly
 			this.rerender();
 		}
 
@@ -369,7 +368,6 @@ export class Toolbar extends zul.Widget {
 	_syncIconOnly(): void {
 		const n = this.$n_(),
 			width = n.offsetWidth;
-		// hidden (display:none, collapsed tab): defer
 		if (width <= 0)
 			return;
 		const iconOnly = width < _DEFAULT_BREAKPOINTS.md;

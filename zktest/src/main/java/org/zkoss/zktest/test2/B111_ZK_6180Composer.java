@@ -55,7 +55,6 @@ public class B111_ZK_6180Composer extends SelectorComposer<Component> {
 		pgrid.getPagingChild().invalidate();
 	}
 
-	// replaces every row, then invalidates the rows so the client receives one outer of the rows
 	private void refill(Rows target, int count, boolean twoCells) {
 		target.getChildren().clear();
 		for (int i = 1; i <= count; i++) {
