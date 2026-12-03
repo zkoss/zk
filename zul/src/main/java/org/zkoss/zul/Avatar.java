@@ -102,11 +102,6 @@ public class Avatar extends LabelImageElement {
 	public void setGap(int gap) throws WrongValueException {
 		if (gap < 0)
 			throw new WrongValueException("gap must be non-negative: " + gap);
-		// Upper cap: a gap larger than the largest standard avatar's radius
-		// produces text that overflows or collapses below baseline. 24px
-		// matches the half-width of the `large` size (48px) — beyond that
-		// the initials lose meaning, so reject at the API boundary instead
-		// of relying on CSS clipping to mask the bug.
 		if (gap > 24)
 			throw new WrongValueException(
 					"gap must be at most 24 (px): " + gap);
@@ -124,9 +119,6 @@ public class Avatar extends LabelImageElement {
 	@Override
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
-		// Skip defaults: the widget already defaults to circle/medium, so an
-		// unchanged shape/size would only bloat the initial AU payload (matches
-		// the gap guard below).
 		if (!DEFAULT_SHAPE.equals(_shape))
 			render(renderer, "shape", _shape);
 		if (!DEFAULT_SIZE.equals(_size))

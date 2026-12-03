@@ -40,14 +40,8 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	 * as plain text.
 	 */
 	setHref(href: string, opts?: Record<string, boolean>): this {
-		// Mirror Breadcrumbitem.java#setHref: reject schemes that turn an
-		// <a href> into a script-execution or resource-exfiltration vector.
-		// Strip ASCII control characters before the prefix test because
-		// browsers strip 0x09 / 0x0A / 0x0D from URL schemes before parsing
-		// — without this, "java\tscript:..." would slip past the literal
-		// "javascript:" check but still execute in the resulting <a>.
 		if (href != null && href !== '') {
-			// Strip the same control-char set that Breadcrumbitem.java mirrors.
+			// Same control-char strip as Breadcrumbitem.java#setHref: browsers drop \t\n\r inside a scheme, so "java\tscript:" still runs
 			var t = href.replace(/[\x00-\x1F\x7F]/g, '').trim().toLowerCase(); // eslint-disable-line no-control-regex
 			if (t.startsWith('javascript:') || t.startsWith('vbscript:')
 					|| t.startsWith('blob:') || t.startsWith('filesystem:')
@@ -91,9 +85,7 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
 		this._disabled = disabled;
-		// rerender — not just updateDomClass_ — because the mold picks
-		// <a> vs <span> based on (_href && !_disabled). Class-only update
-		// would leave the wrong element type in the DOM.
+		// rerender, not updateDomClass_: the mold renders <a> or <span> by (_href && !_disabled)
 		if (o !== disabled || opts?.force) this.rerender();
 		return this;
 	}
@@ -109,19 +101,7 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
-		// A self-rerender (setLabel/setHref/setDisabled → rerender) rebuilds
-		// this item's <li> WITHOUT the parent's collapse markers (display:none
-		// + data-zk-bc-hidden), and the parent only applies collapse in its own
-		// bind_, which does not re-run on a child rerender. Re-apply it here —
-		// now that our new DOM is in place — so a previously-hidden item does
-		// not reappear in the middle of the bar. _applyCollapse is idempotent
-		// (it _undoCollapse's first) and rebuilds DOM only, so this can't loop.
-		//
-		// Guarded on _collapseReady so this fires only for a genuine post-mount
-		// child rerender: during the parent's INITIAL bind_, children bind
-		// before the parent runs (and flags) its own collapse pass, so they
-		// skip here and the parent does the single mount-time pass — avoiding
-		// O(N^2) redundant passes when N items mount together.
+		// A self-rerender drops the parent's collapse markers and Breadcrumb.bind_ does not re-run, so re-apply them here.
 		var bc = this.parent as unknown as
 				{ _applyCollapse?: () => void; _collapseReady?: boolean } | undefined;
 		if (bc && bc._collapseReady && typeof bc._applyCollapse === 'function')
