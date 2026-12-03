@@ -452,7 +452,6 @@ export class Codeeditor extends zul.Widget {
 	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let /*safe*/ cls = super.domClass_(no);
-		// the modifiers are derived from the zclass, so they go when the zclass does
 		if (!no?.zclass) {
 			if (this._isDark())
 				cls += ' ' + this.$s('dark');

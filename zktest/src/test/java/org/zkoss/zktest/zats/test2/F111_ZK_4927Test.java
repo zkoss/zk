@@ -51,7 +51,6 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 public class F111_ZK_4927Test extends WebDriverTestCase {
 	private static final String PAGE = "/test2/F111-ZK-4927.zul";
 
-	//-------- helpers --------//
 	private String contentEditable(String id) {
 		return getEval("jq('$" + id + " .cm-content')[0].contentEditable");
 	}
@@ -136,7 +135,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 				+ "w._cm.dispatch({selection: {anchor: 0, head: arguments[0].length}}); w._cm.focus();", value);
 	}
 
-	// ===== render: editor mounts (PE Runtime.init passed) + preview renders =====
 	@Test
 	public void editorMountsAndPreviewRenders() {
 		connect(PAGE);
@@ -148,7 +146,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(has("mdView", "table"), "GFM table not rendered");
 	}
 
-	// ===== preview: markdown features =====
 	@Test
 	public void previewRendersMarkdownElements() {
 		connect(PAGE);
@@ -166,7 +163,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(has("mdView", "li > label > input[type=checkbox][checked]"), "done task -> checked box");
 	}
 
-	// ===== raw HTML is escaped (preview pane only; the editor holds raw source as text) =====
 	@Test
 	public void rawHtmlEscaped() {
 		connect(PAGE);
@@ -179,7 +175,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(previewHtml("mdView").contains("&lt;style&gt;"), "raw HTML is shown as text");
 	}
 
-	// ===== mode: editor survives switch + correct modifier class =====
 	@Test
 	public void modeSwitchKeepsEditor() {
 		connect(PAGE);
@@ -192,7 +187,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		}
 	}
 
-	// ===== mode: pane layout =====
 	@Test
 	public void modeLayoutShowsHidesPanes() {
 		connect(PAGE);
@@ -211,7 +205,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertNotEquals("none", paneDisplay("mdEditor", "preview-pane"), "split: preview visible");
 	}
 
-	// ===== toolbar: the full set is always shown =====
 	@Test
 	public void toolbarAlwaysFull() {
 		connect(PAGE);
@@ -219,7 +212,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals(14, toolbarButtons("mdEditor"), "the full toolbar is always shown");
 	}
 
-	// ===== image: server-relative path resolved against the webapp context =====
 	@Test
 	public void imageSrcResolvedToBackendPath() {
 		connect(PAGE);
@@ -254,7 +246,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(r[2].endsWith("/zul/a.pdf;jsessionid=X#page=2"), r[2]);
 	}
 
-	// ===== toolbar: a button mutates the editor =====
 	@Test
 	public void toolbarBoldButtonInsertsMarkers() {
 		connect(PAGE);
@@ -264,7 +255,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("****", editorValue("mbTb"), "Bold button inserted the bold markers");
 	}
 
-	// ===== keyboard: Ctrl/Cmd+B =====
 	@Test
 	public void boldKeyboardShortcut() {
 		connect(PAGE);
@@ -298,7 +288,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 				"a readonly editor must not swallow the browser's own shortcut");
 	}
 
-	// ===== keyboard: Ctrl/Cmd+I wraps at the caret, not CodeMirror's Mod-i selectParentSyntax =====
 	@Test
 	public void italicShortcutWrapsAtCaret() {
 		connect(PAGE);
@@ -310,7 +299,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("one t**wo", editorValue("mbType"), mod + "+I inserted the markers at the caret");
 	}
 
-	// ===== toolbar: a line prefix applies to every selected line; a heading does not stack =====
 	@Test
 	public void prefixAppliesToEverySelectedLine() {
 		connect(PAGE);
@@ -354,7 +342,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("## xTitle", editorValue("mbTb"), "the caret moves behind the replaced marker");
 	}
 
-	// ===== toolbar: a block (fence, rule, table) sits on lines of its own =====
 	@Test
 	public void codeBlockFencesOnOwnLines() {
 		connect(PAGE);
@@ -589,7 +576,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 					id + ": a link in text cannot rely on colour alone");
 	}
 
-	// ===== the toolbar labels are localized through msgzul, with or without za11y =====
 	@Test
 	public void toolbarMessagesExported() {
 		connect(PAGE);
@@ -609,7 +595,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("probe", bold.getDomAttribute("title"));
 	}
 
-	// ===== setSclass rewrites className: the dark/disabled modifiers must survive =====
 	@Test
 	public void sclassKeepsDarkAndDisabled() {
 		connect(PAGE);
@@ -624,7 +609,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(jq("$ceDark").hasClass("x"), "codeeditor sclass applied");
 	}
 
-	// ===== events: focus / blur =====
 	@Test
 	public void focusAndBlurFireEvents() {
 		connect(PAGE);
@@ -659,7 +643,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("blurred", jq("$viewFocus").text(), "onBlur fired from the preview pane");
 	}
 
-	// ===== events: onChanging / onChange =====
 	@Test
 	public void typingFiresOnChanging() {
 		connect(PAGE);
@@ -679,7 +662,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(jq("$lblChange").text().contains("commitme"), "onChange committed on blur");
 	}
 
-	// ===== readonly / disabled =====
 	@Test
 	public void readonlyNotEditable() {
 		connect(PAGE);
@@ -746,7 +728,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("0", getEval("String(" + pane + ".querySelector('a').tabIndex)"), "re-enabled: the links are tabbable again");
 	}
 
-	// ===== readonly / disabled: the toolbar must not mutate the document =====
 	@Test
 	public void toolbarDisabledWhenLocked() {
 		connect(PAGE);
@@ -800,7 +781,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		}
 	}
 
-	// ===== colorScheme =====
 	@Test
 	public void darkThemeDiffersFromLight() {
 		connect(PAGE);
@@ -810,7 +790,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertNotEquals(light, dark, "dark theme renders a different editor background");
 	}
 
-	// ===== dynamic reconfiguration =====
 	@Test
 	public void dynamicModeToggle() {
 		connect(PAGE);
@@ -842,7 +821,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertEquals("# changed by server", editorValue("mbDyn"), "server setValue pushed to the editor");
 	}
 
-	// ===== live preview =====
 	@Test
 	public void previewUpdatesOnEdit() {
 		connect(PAGE);
@@ -852,7 +830,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 		assertTrue(previewHtml("mdEditor").contains("ZZUNIQUE"), "preview pane re-rendered with the new text");
 	}
 
-	// ===== two-way binding =====
 	@Test
 	public void twoWayBindingRoundTrips() {
 		connect(PAGE);
@@ -864,7 +841,6 @@ public class F111_ZK_4927Test extends WebDriverTestCase {
 				"mdeditor onChange saved to the VM and the bound preview reloaded");
 	}
 
-	// ===== app-supplied ARIA =====
 	@Test
 	public void appAriaLabelForwardedToEditor() {
 		connect(PAGE);

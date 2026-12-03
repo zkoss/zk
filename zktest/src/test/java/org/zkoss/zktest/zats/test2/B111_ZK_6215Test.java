@@ -72,7 +72,7 @@ public class B111_ZK_6215Test extends WebDriverTestCase {
 	public void testMaxposDigits() {
 		connect();
 		JQuery slider = jq("$maxposSlider");
-		hold(slider, 1, 1); // the whole track, to maxpos
+		hold(slider, 1, 1);
 		Assertions.assertEquals("1.05", jq("#zul_slidetip").text());
 		getActions().release().perform();
 		waitResponse();
@@ -126,7 +126,7 @@ public class B111_ZK_6215Test extends WebDriverTestCase {
 	@Test
 	public void testNoisyMaxposDigits() {
 		connect();
-		eval("zk.Widget.$(jq('$maxposSlider')).setMaxpos(0.1 * 3).setCurpos(0.1)"); // maxpos 0.30000000000000004
+		eval("zk.Widget.$(jq('$maxposSlider')).setMaxpos(0.1 * 3).setCurpos(0.1)");
 		waitResponse();
 		Assertions.assertEquals("0.1", jq("$maxposSlider").find(".z-slider-button").attr("title"));
 	}
@@ -134,7 +134,7 @@ public class B111_ZK_6215Test extends WebDriverTestCase {
 	@Test
 	public void testNoisyStepDigits() {
 		connect();
-		eval("zk.Widget.$(jq('$defaultStepSlider')).setStep(0.1 * 3).setCurpos(0.6)"); // step 0.30000000000000004
+		eval("zk.Widget.$(jq('$defaultStepSlider')).setStep(0.1 * 3).setCurpos(0.6)");
 		waitResponse();
 		Assertions.assertEquals("0.6", jq("$defaultStepSlider").find(".z-slider-button").attr("title"));
 	}

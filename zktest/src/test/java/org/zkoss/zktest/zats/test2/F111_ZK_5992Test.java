@@ -411,7 +411,6 @@ public class F111_ZK_5992Test extends WebDriverTestCase {
 				"a plugin button already inside a btnsDef dropdown must not be added again");
 	}
 
-	/** Fails if the vendored plugin CSS loses its {@code .trumbowyg-} to {@code .z-tbeditor-} re-prefix. */
 	@TestFactory
 	Stream<DynamicTest> cssPluginDropdownsAreLaidOutAsGrids() {
 		clearLibraryProperties();
@@ -515,7 +514,6 @@ public class F111_ZK_5992Test extends WebDriverTestCase {
 	public void historyThatFailedToLoadKeepsTheDefaultUndo() {
 		clearLibraryProperties();
 		Library.setProperty(LIB_PROP, "history");
-		// the custom path hosts no history plugin, so its script 404s
 		Library.setProperty(PLUGIN_PATH_PROP, CUSTOM_PLUGIN_PATH);
 		try {
 			connect("/test2/F111-ZK-5992-Lib.zul");
@@ -549,7 +547,6 @@ public class F111_ZK_5992Test extends WebDriverTestCase {
 	public void stylesheetIsRequestedAgainFromAWorkingPluginPath() {
 		clearLibraryProperties();
 		Library.setProperty(LIB_PROP, "colors");
-		// the custom path hosts no colors plugin, so its script and stylesheet 404
 		Library.setProperty(PLUGIN_PATH_PROP, CUSTOM_PLUGIN_PATH);
 		try {
 			connect("/test2/F111-ZK-5992-Lib.zul");
@@ -660,7 +657,6 @@ public class F111_ZK_5992Test extends WebDriverTestCase {
 				"the <pre> must hold the selected text, saw '" + preText(ed) + "'");
 	}
 
-	/** The marker must be a property or DOM API name: the shipped plugin is uglified, so locals are renamed. */
 	/** Browsers empty clipboardData once the paste event ends, so the data is cleared right after dispatching. */
 	private void assertCleanpasteCleansWordHtml() {
 		final String ed = "tb_cleanpaste";
@@ -703,6 +699,7 @@ public class F111_ZK_5992Test extends WebDriverTestCase {
 				"cleanpaste must keep the text and drop the handler, got " + html);
 	}
 
+	// the marker must be a property or DOM API name: the shipped plugin is uglified, so locals are renamed
 	private void assertPasteHandlerRegistered(String plugin, String sourceMarker) {
 		assertEquals("1", pasteHandlerCount("tb_" + plugin, sourceMarker),
 				"plugin '" + plugin + "' must register exactly its own paste handler"

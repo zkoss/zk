@@ -9,5 +9,4 @@
 
 Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 */
-// loads fine but registers no Trumbowyg plugin, like a wrong file behind a plugin URL
 window.zk5992NoRegRuns = (window.zk5992NoRegRuns || 0) + 1;

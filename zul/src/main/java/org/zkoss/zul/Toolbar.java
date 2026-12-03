@@ -242,7 +242,7 @@ public class Toolbar extends XulElement {
 	 * desktop and finally the {@code org.zkoss.zul.toolbar.responsive} library
 	 * property. An invalid fallback value is logged and clamped to null.
 	 */
-	/*package*/ String getEffectiveResponsive() {
+	String getEffectiveResponsive() {
 		if (_responsive != null)
 			return _responsive;
 		String v = Utils.getStringAttribute(this, "org.zkoss.zul.toolbar.responsive", null, true);
