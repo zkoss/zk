@@ -117,9 +117,6 @@ public class Confirmpopup extends Popup {
 	 * </ul>
 	 */
 	public void setIconSclass(String iconSclass) {
-		// null and "" are intentionally distinct: null means "use default",
-		// "" means "no icon". The empty string is preserved as the cleared
-		// sentinel; the renderer + client widget treat it as suppression.
 		String next = (iconSclass == null) ? DEFAULT_ICON_SCLASS : iconSclass;
 		if (!Objects.equals(_iconSclass, next)) {
 			_iconSclass = next;
@@ -222,10 +219,7 @@ public class Confirmpopup extends Popup {
 		super.renderProperties(renderer);
 		render(renderer, "title", _title);
 		render(renderer, "message", _message);
-		// "" is the "explicitly cleared" sentinel — the inherited render()
-		// helper would skip it (AbstractComponent.render treats empty as
-		// no-op), so call renderer.render() directly to push the empty
-		// string across the wire and let the client widget suppress the icon.
+		// render() drops "", so send the "no icon" sentinel through renderer.render() directly
 		if (!DEFAULT_ICON_SCLASS.equals(_iconSclass)) {
 			if (_iconSclass.isEmpty())
 				renderer.render("iconSclass", "");

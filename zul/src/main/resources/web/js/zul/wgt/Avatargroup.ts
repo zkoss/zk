@@ -38,11 +38,6 @@ export class Avatargroup extends zul.Widget {
 	 * @param maxItems - the maximum number of visible avatars, or 0 for unlimited.
 	 */
 	setMaxItems(maxItems: number, opts?: Record<string, boolean>): this {
-		// Mirror Avatargroup.java#setMaxItems, which throws on a negative value.
-		// A negative slips past _applyOverflow's `if (!max) return` unlimited
-		// guard and makes every `idx >= max` test true, hiding ALL avatars
-		// behind a "+N" badge. Clamp to 0 (unlimited) + warn rather than throw
-		// so a bad MVVM binding doesn't collapse the whole load() pass.
 		if (maxItems < 0) {
 			zk.error('Avatargroup: maxItems cannot be negative — '
 					+ maxItems + ' clamped to 0 (unlimited)');
@@ -70,9 +65,6 @@ export class Avatargroup extends zul.Widget {
 		this._size = size;
 		if (o !== size || opts?.force) {
 			this.updateDomClass_();
-			// The "+N" overflow indicator carries the cascaded size class
-			// applied at creation time — rebuild so its size matches the
-			// new cascade.
 			this._applyOverflow();
 		}
 		return this;
@@ -94,8 +86,6 @@ export class Avatargroup extends zul.Widget {
 		this._shape = shape;
 		if (o !== shape || opts?.force) {
 			this.updateDomClass_();
-			// Same reasoning as setSize — rebuild overflow so it inherits
-			// the new shape cascade.
 			this._applyOverflow();
 		}
 		return this;
@@ -134,10 +124,6 @@ export class Avatargroup extends zul.Widget {
 	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
-		// Re-run overflow accounting so the `+N` indicator and the
-		// data-ag-hidden flags reflect the new child count. Without this,
-		// a server-side appendChild after bind leaves the indicator stale
-		// (showing an old `+M` over a different visible set).
 		if (this.desktop) this._applyOverflow();
 	}
 
@@ -157,19 +143,12 @@ export class Avatargroup extends zul.Widget {
 		var max = this._maxItems;
 		if (!max) return;
 
-		// Only count children that are actually rendered. A server-side
-		// appendChild that fires onChildAdded_ before its DOM is in place
-		// would otherwise consume a maxItems slot with an unrendered ghost,
-		// pushing a real avatar into the hidden bucket and stranding it
-		// behind a "+N" indicator that doesn't match the visible count.
 		var idx = 0, hidden = 0;
 		for (var w: zk.Widget | undefined = this.firstChild; w; w = w.nextSibling) {
 			var n = w.$n();
 			if (!n) continue;
 			if (idx >= max) {
-				// Hide via the data attribute (CSS rule in avatargroup.less)
-				// rather than inline style, so an author's inline `display`
-				// survives an overflow re-accounting pass untouched.
+				// Hide via data-ag-hidden (rule in avatargroup.css), not inline display, so an author's inline display survives
 				n.setAttribute('data-ag-hidden', 'true');
 				hidden++;
 			}
@@ -183,8 +162,7 @@ export class Avatargroup extends zul.Widget {
 			ov.className = 'z-avatar ' + sizeClass + ' ' + shapeClass
 					+ ' ' + this.$s('overflow');
 			ov.textContent = '+' + hidden;
-			// role="img" + an "N more" aria-label for this overflow indicator
-			// are layered on by the za11y add-on (EE).
+			// role="img" and an "N more" aria-label for this indicator are layered on by the za11y add-on (EE)
 			groupNode.appendChild(ov);
 			this._overflowNode = ov;
 		}
@@ -194,10 +172,6 @@ export class Avatargroup extends zul.Widget {
 	_removeOverflow(): void {
 		var groupNode = this.$n();
 		if (groupNode) {
-			// Scope to direct children: avatars render as immediate children of
-			// the group root (avatargroup.js redraws them into it), and the
-			// marker is ours alone — :scope > avoids ever clearing a marker on a
-			// deeper, unrelated node should the subtree gain nesting later.
 			var hidden = groupNode.querySelectorAll(':scope > [data-ag-hidden]');
 			for (var i = 0; i < hidden.length; i++) {
 				var n = hidden[i] as HTMLElement;

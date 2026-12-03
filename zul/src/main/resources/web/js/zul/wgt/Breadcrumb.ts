@@ -77,11 +77,6 @@ export class Breadcrumb extends zul.Widget {
 	 * @param maxItems - the maximum number of items, or 0 to disable collapse.
 	 */
 	setMaxItems(maxItems: number, opts?: Record<string, boolean>): this {
-		// Mirror Breadcrumb.java#setMaxItems (0 = unlimited, otherwise >= 2).
-		// Clamp + warn rather than throw so a bad MVVM binding doesn't collapse
-		// the whole load() pass — the same client-lenient pattern as Avatar#setGap.
-		// A negative value disables collapse (0); maxItems = 1 cannot collapse
-		// below the first+last pair, so it snaps up to 2.
 		if (maxItems < 0 || maxItems === 1) {
 			const clamped = maxItems < 0 ? 0 : 2;
 			zk.error('Breadcrumb: maxItems must be 0 (unlimited) or >= 2 — '
@@ -105,8 +100,6 @@ export class Breadcrumb extends zul.Widget {
 	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
-		// A full (re)render starts collapsed regardless of any prior user
-		// expand — separator/maxItems changes route through here.
 		this._expanded = false;
 		this._applyCollapse();
 		this._collapseReady = true;
@@ -119,8 +112,6 @@ export class Breadcrumb extends zul.Widget {
 		this._collapseReady = false;
 		var root = this.$n();
 		if (root) this.domUnlisten_(root, 'onKeyDown', '_onKeyDown');
-		// Rerender tears down DOM entirely; explicit undo isn't strictly
-		// necessary, but cheap insurance against partial-rerender edge cases.
 		this._undoCollapse();
 		super.unbind_(skipper, after, keepRod);
 	}
@@ -140,11 +131,6 @@ export class Breadcrumb extends zul.Widget {
 				&& key !== 'Home' && key !== 'End') return;
 		var root = this.$n();
 		if (!root) return;
-		// Focusable atoms: each non-hidden item's <a href> (navigable items)
-		// or its <span tabindex="-1"> (current-page / disabled items), plus
-		// the expand-ellipsis button if present. Order matches DOM. Without
-		// the span branch, End would skip the current page entirely because
-		// the current item is rendered as <span> (no href).
 		var focusable = root.querySelectorAll(
 				':scope > ol > li:not([data-zk-bc-hidden]) > a[href], '
 				+ ':scope > ol > li:not([data-zk-bc-hidden]) > span[tabindex], '
@@ -183,15 +169,9 @@ export class Breadcrumb extends zul.Widget {
 			}
 		}
 		this._undoCollapse();
-		// Latch the expanded state so a subsequent child self-rerender (which
-		// re-runs _applyCollapse via Breadcrumbitem.bind_) does not snap the
-		// bar shut behind the user. Reset only by a full rerender (bind_).
+		// Latch: a child rerender re-runs _applyCollapse via Breadcrumbitem.bind_; only a full rerender (bind_) collapses again
 		this._expanded = true;
 		if (firstRevealed) {
-			// The first revealed item may be a navigable <a href> OR a
-			// current-page / disabled item the mold renders as <span tabindex>.
-			// Match both so focus is never lost after expanding (the ellipsis
-			// button that had focus was just removed by _undoCollapse).
 			var link = firstRevealed.querySelector<HTMLElement>('a[href], span[tabindex]');
 			if (link) link.focus();
 		}
@@ -243,14 +223,9 @@ export class Breadcrumb extends zul.Widget {
 	 * becomes visible again.
 	 */
 	_applyCollapse(): void {
-		// If the ellipsis button currently holds focus, a re-collapse rebuilds
-		// it (a different node) — capture that so we can restore keyboard focus
-		// to the fresh button instead of dropping it to <body>.
 		var hadEllipsisFocus = !!this._ellipsisBtn
 				&& document.activeElement === this._ellipsisBtn;
 		this._undoCollapse();
-		// The user expanded the bar — keep everything visible. (Reset on a full
-		// rerender via bind_.)
 		if (this._expanded) return;
 		var root = this.$n();
 		if (!root) return;
@@ -259,8 +234,6 @@ export class Breadcrumb extends zul.Widget {
 			var node = w.$n();
 			if (node) items.push(node);
 		}
-		// Canonical collapse arithmetic — see _collapseGeometry. hidden === 0
-		// means nothing to collapse (max disabled / too few items).
 		var count = items.length,
 			geo = this._collapseGeometry(count);
 		if (geo.hidden === 0) return;
@@ -269,8 +242,6 @@ export class Breadcrumb extends zul.Widget {
 			firstHidden = items[keepStart],
 			ol = firstHidden.parentElement;
 		if (!ol) return;
-		// Inject a separator + ellipsis at the start of the hidden range.
-		// Clone the first natural separator so icon/text style matches.
 		var /*safe*/ zclsHtml = this.getZclass(),
 			injectedSep: HTMLElement | undefined,
 			sampleSep = items[0].nextElementSibling,
@@ -282,28 +253,17 @@ export class Breadcrumb extends zul.Widget {
 		}
 		ellipsisLi.classList.add(zclsHtml + '-ellipsis');
 		ellipsisLi.dataset.zkBcInjected = 'ellipsis';
-		// Real <button> instead of passive text so keyboard users can
-		// Tab to it and Enter / Space to expand. CSS keeps the visual as
-		// just "…" but native button gives focus ring + activation.
 		var ellipsisBtn = document.createElement('button');
 		ellipsisBtn.type = 'button';
 		ellipsisBtn.textContent = '…';
 		// The "Show N more" aria-label is layered on by the za11y add-on (EE).
-		// Wire via the framework's domListen_ so the click is tracked in
-		// ZK's listener registry — _undoCollapse calls domUnlisten_ before
-		// removing the node, preventing the per-rebuild listener accretion
-		// that addEventListener would cause.
 		this.domListen_(ellipsisBtn, 'onClick', '_onExpand');
 		this._ellipsisBtn = ellipsisBtn;
 		ellipsisLi.appendChild(ellipsisBtn);
 		ol.insertBefore(ellipsisLi, injectedSep ?? firstHidden);
-		// Hide the items in the collapse range + the natural separator that
-		// follows each (skip the injected separator above).
 		for (var i = keepStart; i < count - keepEnd; i++) {
 			var li = items[i];
-			// Hide via the data attribute (CSS rule in breadcrumb.less) rather
-			// than inline style, so an author's inline `display` survives a
-			// collapse/expand cycle untouched.
+			// Hide via data-zk-bc-hidden (rule in breadcrumb.css), not inline display, so an author's inline display survives
 			li.dataset.zkBcHidden = 'true';
 			var nextSep = li.nextElementSibling as HTMLElement | undefined;
 			if (nextSep && nextSep.classList.contains(zclsHtml + '-separator')
@@ -311,9 +271,6 @@ export class Breadcrumb extends zul.Widget {
 				nextSep.dataset.zkBcHidden = 'true';
 			}
 		}
-		// Restore keyboard focus to the rebuilt ellipsis button if the old one
-		// (just removed by _undoCollapse) had it — keeps a keyboard/SR user in
-		// place when a child rerender triggers a re-collapse.
 		if (hadEllipsisFocus && this._ellipsisBtn) this._ellipsisBtn.focus();
 	}
 
@@ -321,8 +278,6 @@ export class Breadcrumb extends zul.Widget {
 	_undoCollapse(): void {
 		var root = this.$n();
 		if (!root) return;
-		// Unlisten the ellipsis button BEFORE removing it so ZK's listener
-		// registry doesn't keep a dangling reference to the detached node.
 		if (this._ellipsisBtn) {
 			this.domUnlisten_(this._ellipsisBtn, 'onClick', '_onExpand');
 			this._ellipsisBtn = undefined;
