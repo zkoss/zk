@@ -9,6 +9,7 @@ ZK 11.0.0
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
     + ZK-6326: Refine the GitHub Actions workflows of zk and zkcml
+    + ZK-6358: ESLint rules for TypeScript differ from zk's because zkcml's .eslintrc.js is a separate copy
 
    --------
 ZK 11.0.0-Beta
