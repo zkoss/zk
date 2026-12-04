@@ -358,12 +358,13 @@ subprojects {
 		setDuplicatesStrategy(DuplicatesStrategy.INCLUDE)
 
 		manifest {
+			def osgiVersion = aQute.bnd.osgi.Analyzer.cleanupVersion(version.toString())
 			def osgiHeaders = [
 				// OSGi Headers
 				"Bundle-ManifestVersion": "2",
 				"Bundle-Name": project.name,
 				"Bundle-SymbolicName": project.name,
-				"Bundle-Version": version,
+				"Bundle-Version": osgiVersion,
 				"Import-Package": "*;resolution:=optional",
 				"Specification-Version": version,
 				"Implementation-Version": version
@@ -412,7 +413,7 @@ subprojects {
 			// Build Export-Package string
 			if (!exportPackages.isEmpty()) {
 				def sortedPackages = exportPackages.sort()
-				def exportPackageValue = sortedPackages.collect { "${it};version=\"${version}\"" }.join(',')
+				def exportPackageValue = sortedPackages.collect { "${it};version=\"${osgiVersion}\"" }.join(',')
 				osgiHeaders."Export-Package" = exportPackageValue
 			}
 

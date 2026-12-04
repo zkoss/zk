@@ -36,6 +36,7 @@ task validateOSGiHeaders {
 		def failOnMissing = project.hasProperty('validateOSGi.failOnMissing') ?
 			project.property('validateOSGi.failOnMissing').toBoolean() : false
 		def expectedJavaVersion = JavaVersion.toVersion(jdkVersion)
+		def osgiVersionPattern = ~/^\d+(\.\d+(\.\d+(\.[A-Za-z0-9_-]+)?)?)?$/
 
 		// Helper function to validate a single JAR
 		def validateJar = { File jarFile, String projectName, boolean isEval ->
@@ -93,6 +94,8 @@ task validateOSGiHeaders {
 
 				if (!bundleVersion) {
 					projectErrors << "Missing Bundle-Version"
+				} else if (!(bundleVersion ==~ osgiVersionPattern)) {
+					projectErrors << "Invalid OSGi Bundle-Version '${bundleVersion}'"
 				}
 
 				// zkwebfragment is a web fragment with no Java code, so it doesn't need Export/Import-Package
@@ -130,6 +133,12 @@ task validateOSGiHeaders {
 					// Check for invalid character '!' which usually indicates failed exclusion logic
 					if (exportPackage.contains('!')) {
 						projectErrors << "Export-Package contains invalid character '!', possibly failed Bnd exclusion directive"
+					}
+					def badExportVersions = (exportPackage =~ /;\s*version\s*=\s*(?:"([^"]*)"|([^;,\s]+))/).collect { match ->
+						match[1] != null ? match[1] : match[2]
+					}.findAll { !(it ==~ osgiVersionPattern) }.unique()
+					if (badExportVersions) {
+						projectErrors << "Invalid OSGi Export-Package version(s): ${badExportVersions.join(', ')}"
 					}
 				}
 
