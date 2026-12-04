@@ -46,7 +46,7 @@ dependencyCheck {
 			skipDevDependencies = true
 		}
     }
-	skipConfigurations = ['checkstyle']
+	skipConfigurations = ['checkstyle', 'osgiRuntime', 'osgiVerifyDeps']
 	suppressionFile = "${rootDir}/owasp-suppressions.xml"
 }
 
@@ -96,6 +96,19 @@ apply {
 repositories {
 	mavenCentral()
 }
+
+configurations {
+	osgiRuntime
+	osgiVerifyDeps
+}
+
+dependencies {
+	osgiRuntime 'org.eclipse.platform:org.eclipse.osgi:3.23.100'
+	osgiVerifyDeps("javax.servlet:javax.servlet-api:${servletVersion}") { transitive = false }
+	osgiVerifyDeps project(':zk')
+}
+
+check.dependsOn(verifyOSGiRuntime)
 
 task buildESLintPlugin(type: NpmTask) {
 	dependsOn npm_install
@@ -278,8 +291,9 @@ subprojects {
 			# Import all packages as optional
 			Import-Package: *;resolution:=optional
 
-				# Don't include dependency classes
-				-noclassforname: true
+				-contract: !JavaPortlet,*
+				-noimportjava: true
+				-noclassforname: false
 
 				# Don't add extra bnd headers
 				-noextraheaders: true
@@ -292,13 +306,6 @@ subprojects {
 			if ("${project.name}" == 'zweb') {
 				bndInstructions += """
 					Import-Package: javax.servlet.annotation;resolution:=optional,*;resolution:=optional
-					# Exclude packages with invalid names (containing hyphens)
-					-exportcontents: !web.WEB-INF*,*;version=${version}
-				"""
-			} else if ("${project.name}" == 'zk') {
-				bndInstructions += """
-					# Exclude packages with invalid names (containing hyphens)
-					-exportcontents: !web.WEB-INF*,*;version=${version}
 				"""
 			} else if ("${project.name}" == 'zkbind') {
 				bndInstructions += """

@@ -1,9 +1,30 @@
 // Script for release
 
+// Verify CE OSGi bundles resolve and load key classes/resources in Equinox without portlet-api
+task verifyOSGiRuntime(type: Exec) {
+	description = 'Verifies CE OSGi bundles resolve in Equinox without portlet-api'
+	group = 'verification'
+	def ceModules = ['zcommon', 'zel', 'zweb', 'zweb-dsp', 'zk', 'zul', 'zhtml', 'zkbind', 'zkplus']
+	ceModules.each { dependsOn ":$it:jar" }
+	doFirst {
+		def ceJars = ceModules.collect { project(":$it").tasks.named('jar').get().archiveFile.get().asFile.absolutePath }
+		commandLine(
+			["${System.getProperty('java.home')}/bin/java",
+			 '-cp', configurations.osgiRuntime.asPath,
+			 file('scripts/OsgiResolveCheck.java').absolutePath]
+			+ ceJars
+			+ '--'
+			// only what the checks need; the CE bundles import every other package optionally
+			+ configurations.osgiVerifyDeps.files.findAll { it.name ==~ /(javax\.servlet-api|commons-fileupload2-\w+|commons-io)-\d.*\.jar/ }*.absolutePath
+		)
+	}
+}
+
 // Validate OSGi headers in all JARs before release
 task validateOSGiHeaders {
 	description = 'Validates that all JAR files contain correct OSGi manifest headers (run after building JARs)'
 	group = 'verification'
+	dependsOn(verifyOSGiRuntime)
 
 	// This task should run after JARs are built
 	mustRunAfter 'build'
@@ -182,6 +203,39 @@ task validateOSGiHeaders {
 						projectErrors << "Missing Fragment-Host header"
 					} else if (!fragmentHost.contains('zweb')) {
 						projectErrors << "Fragment-Host should reference 'zweb', got '${fragmentHost}'"
+					}
+				}
+
+				if (!isEval && !jarFile.name.endsWith('-sources.jar')) {
+					// an osgi.contract requirement is mandatory even when bnd derived it from an optional import
+					def contracts = ((attrs.getValue("Require-Capability") ?: '') =~ /osgi\.contract=(\w+)/).collect { it[1] }.unique()
+					if (contracts) {
+						projectErrors << "Require-Capability requires osgi.contract=${contracts.join(', ')}"
+					}
+				}
+
+				if (!zkcmlprojects.containsKey(projectName) && !isEval && !jarFile.name.endsWith('-sources.jar')) {
+					def parsePackages = { String header ->
+						header ? header.replaceAll(/"[^"]*"/, '').split(',').collect { it.split(';')[0].trim() }.findAll { it } : []
+					}
+					def importedPackages = parsePackages(importPackage)
+					def javaImports = importedPackages.findAll { it == 'java' || it.startsWith('java.') }
+					if (javaImports) {
+						projectErrors << "Import-Package must not import java.* packages: ${javaImports.take(5).join(', ')}${javaImports.size() > 5 ? " (+${javaImports.size() - 5})" : ''}"
+					}
+					def exportedPackages = parsePackages(exportPackage)
+					if (projectName == 'zweb' && !exportedPackages.contains('web.WEB-INF.tld.web')) {
+						projectErrors << "Export-Package missing web.WEB-INF.tld.web"
+					}
+					if (projectName == 'zk') {
+						if (!exportedPackages.contains('web.WEB-INF.tld.zk')) {
+							projectErrors << "Export-Package missing web.WEB-INF.tld.zk"
+						}
+						['org.apache.commons.fileupload2.javax', 'org.apache.commons.fileupload2.jakarta.servlet5'].each { pkg ->
+							if (!importedPackages.contains(pkg)) {
+								projectErrors << "Import-Package missing ${pkg}"
+							}
+						}
 					}
 				}
 
