@@ -3,6 +3,7 @@ ZK 11.0.0
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
+  ZK-6356: OSGi: the -sources.jar of a qualified version (11.0.0-Beta, 11.0.0.FL.20261203) and the EE Eval jars declare a Bundle-Version that an OSGi framework rejects
 
 * Upgrade Notes
   * Other Changes
