@@ -11,6 +11,7 @@ ZK 11.0.0
     + ZK-6326: Refine the GitHub Actions workflows of zk and zkcml
     + ZK-6353: Add third-party notices for code adapted from Prototype.js, Underscore.js and other projects
     + ZK-6357: Speed up the ZATS test runs of zktest and zephyr-test
+    + ZK-6359: ESLint type-checks with TypeScript 6.0.3 while tscheck compiles with zk's 5.3.3
 
    --------
 ZK 11.0.0-Beta
