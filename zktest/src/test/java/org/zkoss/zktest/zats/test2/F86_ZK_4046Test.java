@@ -20,8 +20,11 @@ import java.nio.file.StandardCopyOption;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
+// the page sets the org.zkoss.util.label.cache library property and does not restore it
+@ForkJVMTestOnly
 public class F86_ZK_4046Test extends WebDriverTestCase {
 	private Path lbl = Paths.get("./src/main/webapp/WEB-INF/zk-label.properties");
 	private Path lblBak = Paths.get("./src/main/webapp/WEB-INF/zk-label.properties.bak");

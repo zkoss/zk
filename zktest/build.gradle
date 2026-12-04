@@ -146,7 +146,7 @@ dependencies {
 	testImplementation 'org.eclipse.jetty:apache-jsp:10.0.11'
 	testImplementation 'org.junit.platform:junit-platform-launcher:1.9.0'
 	testImplementation 'xml-apis:xml-apis:1.4.01'
-	testImplementation 'org.zkoss.test:zk-webdriver:1.4.43.0.3'
+	testImplementation 'org.zkoss.test:zk-webdriver:1.4.43.0.4'
 
 	testImplementation "org.seleniumhq.selenium:selenium-java:4.43.0"
 
@@ -167,6 +167,28 @@ sourceSets {
 	}
 }
 
+// forkEvery = 1 forks a JVM for every candidate class before JUnit filters tags, so a tag-only task gets only the classes that may carry its tag
+def untaggedTestBases = ['BaseTestCase', 'WebDriverTestCase', 'DockerWebDriverTestCase', 'TouchWebDriverTestCase', 'FirefoxWebDriverTestCase',
+		'ZATSTestCase', 'ZutiBasicTestCase', 'TabletWebDriverTestCase', 'WcagTestCase'] as Set
+def tagCandidates = [:]
+def mayCarryTag = { String tag, FileTreeElement element ->
+	if (element.directory)
+		return true
+	def candidates = tagCandidates.computeIfAbsent(tag) {
+		def sources = fileTree('src/test/java') { include '**/*.java' }
+		sources.matching { untaggedTestBases.each { base -> include "**/${base}.java" } }.each { base ->
+			if (base.getText('UTF-8') =~ /@(?:${tag}\b|Tag\(\s*"${tag}"\s*\))/)
+				throw new GradleException("${base.name} carries ${tag}: remove it from untaggedTestBases in zktest/build.gradle")
+		}
+		sources.findAll { file ->
+			def source = file.getText('UTF-8')
+			source.contains(tag) || (source =~ /\b(?:extends|implements)\s+([\w.]+)/).collect { m -> m[1].tokenize('.').last() }
+					.any { type -> !untaggedTestBases.contains(type) }
+		}.collect { file -> sources.dir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/') - ~/\.java$/ } as Set
+	}
+	candidates.contains(element.relativePath.pathString - ~/(\$[^\/]*)?\.class$/)
+}
+
 task testGroupForkJVMTestOnly(type: Test) {
 
 	forkEvery = 1 // a new test process is started for every test class
@@ -176,6 +198,7 @@ task testGroupForkJVMTestOnly(type: Test) {
 
 
 	exclude 'org/zkoss/zktest/zats/wcag/**'
+	include { mayCarryTag('ForkJVMTestOnly', it) }
 
 	if (project.ext['zktestWithoutA11y'] != 'false') {
 		reports.junitXml.destination = file("$buildDir/test-results/no-A11Y/testGroupForkJVMTestOnly")
@@ -191,6 +214,7 @@ task testGroupForkJVMTestOnly(type: Test) {
 	}
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
+	systemProperty "zkWebdriverSkipTrailingWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -213,6 +237,7 @@ task testWCAGOnly(type: Test) {
 
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
+	systemProperty "zkWebdriverSkipTrailingWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -236,6 +261,7 @@ task testIceBlueOnly(type: Test) {
 		maxParallelForks = project.maxParallelForks as int
 
 	exclude 'org/zkoss/zktest/zats/wcag/**'
+	include { mayCarryTag('IceBlueOnly', it) }
 
 	if (project.ext['zktestWithoutA11y'] != 'false') {
 		reports.junitXml.destination = file("$buildDir/test-results/no-A11Y/testIceBlueOnly")
@@ -250,6 +276,7 @@ task testIceBlueOnly(type: Test) {
 	}
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
+	systemProperty "zkWebdriverSkipTrailingWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -268,7 +295,7 @@ task testIceBlueOnly(type: Test) {
 }
 
 test {
-	forkEvery = 1
+	forkEvery = 20 // reuse a test process for 20 test classes; ForkJVMTestOnly tests get their own
 	maxParallelForks = Runtime.runtime.availableProcessors().intdiv(4) ?: 1
 	if (project.hasProperty('maxParallelForks'))
 		maxParallelForks = project.maxParallelForks as int
@@ -287,6 +314,10 @@ test {
 	}
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
+	systemProperty "zkWebdriverSkipTrailingWait", "true"
+	// prints the JVM-wide state a class leaves for the next class in its JVM; zk.xml's F80_ZK_3351ClassLoader sets 3762-labels at every webapp start
+	systemProperty "zkWebdriverGlobalStateReport", "true"
+	systemProperty "zkWebdriverGlobalStateIgnoredKeys", "3762-labels"
 
 	// a way to pass -Dtags=...
 	options {

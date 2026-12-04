@@ -20,8 +20,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.logging.LogEntry;
 
+import org.zkoss.test.webdriver.ForkJVMTestOnly;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
+// sets the JVM default time zone and does not restore it
+@ForkJVMTestOnly
 public class F102_ZK_5946Test extends WebDriverTestCase {
 
     private static final String[] oldTimezoneMappings = new String[] {
