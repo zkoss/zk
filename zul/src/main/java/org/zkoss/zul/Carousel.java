@@ -39,12 +39,7 @@ public class Carousel extends XulElement {
 
 	static {
 		addClientEvent(Carousel.class, Events.ON_SELECT, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
-		// onChanging is sent before the active index actually changes — useful
-		// for lazy-loading the next slide's image, or for prefetch. Posted as an
-		// InputEvent: getValue() is the index being moved to (a String per the
-		// InputEvent contract — parse with Integer.parseInt), getPreviousValue()
-		// is the index being left (an Integer). Not cancelable: returning early
-		// or throwing from the handler does not abort the change.
+		// onChanging fires before the index changes and cannot veto it; getValue() is the target index (String), getPreviousValue() the old Integer
 		addClientEvent(Carousel.class, Events.ON_CHANGING, CE_DUPLICATE_IGNORE);
 	}
 
@@ -87,22 +82,14 @@ public class Carousel extends XulElement {
 	 *     it above the carousel's own {@code carouselitem} children.
 	 */
 	public void setActiveIndex(int activeIndex) throws WrongValueException {
-		// A negative index is wrong whatever the render state, so it is rejected
-		// before the guard below — deferring it would let a ZUL page store -1
-		// unchallenged, and renderProperties does not re-validate.
 		if (activeIndex < 0)
 			throw new WrongValueException("Out of bound: " + activeIndex);
-		// ZUL evaluates activeIndex="N" before the slides attach, so the upper
-		// bound has nothing to check against yet — store it and let
-		// renderProperties() clamp what it sends to the client. Same guard as
-		// zkmax Cardlayout / Stepbar.
 		if (!isInitialized()) {
 			_activeIndex = activeIndex;
 			return;
 		}
 		final int count = getChildren().size();
-		// An empty carousel accepts 0, the only index it could ever activate;
-		// rejecting it would make setActiveIndex(getActiveIndex()) throw.
+		// An empty carousel accepts 0, or setActiveIndex(getActiveIndex()) would throw
 		if (activeIndex >= count && !(count == 0 && activeIndex == 0))
 			throw new WrongValueException("Out of bound: " + activeIndex + " while size=" + count);
 		if (_activeIndex != activeIndex) {
@@ -297,12 +284,6 @@ public class Carousel extends XulElement {
 
 	@Override
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
-		// Ship the same clamped index getActiveIndex() reports, without
-		// mutating _activeIndex, so render stays side-effect-free and the
-		// stored value can grow back into range when slides attach later. The
-		// clamp matters only for ZUL pages where setActiveIndex(N) appears
-		// before the N-th carouselitem in the file; the setter and
-		// onChildRemoved handle the other paths.
 		final int effectiveIdx = getActiveIndex();
 		super.renderProperties(renderer);
 		render(renderer, "activeIndex", effectiveIdx);
@@ -335,31 +316,14 @@ public class Carousel extends XulElement {
 	@Override
 	public void onChildAdded(Component child) {
 		super.onChildAdded(child);
-		// Deliberately do NOT clamp `_activeIndex` here. ZUL evaluates
-		// `activeIndex="N"` before attaching children, and children arrive
-		// one at a time — re-clamping per add would force the value down on
-		// the first attach (e.g. `activeIndex=1` with two slides clamps to
-		// 0 when only the first slide has arrived) and never come back up.
-		// `getActiveIndex()` and `renderProperties` already clamp lazily at
-		// read time against the current child count, so the rendered state
-		// stays correct without mutating the stored value mid-add.
-		//
-		// Force a re-render so the client widget tears down + re-installs
-		// its head/tail clones around the new child set. Without this, a
-		// dynamic appendChild after bind_ lands AFTER the head clone in DOM
-		// order, breaking the loop-mode layout. The cost (one invalidate
-		// per add) is acceptable for carousels — programmatically adding
-		// a slide is expected to be a coarse-grained operation.
+		// No clamp here: children attach one by one after activeIndex="N" is set; getActiveIndex() clamps at read time.
+		// Rerender: the mold draws the arrows and dots from the child count, and the track has no cave for a native insert.
 		invalidate();
 	}
 
 	@Override
 	public void onChildRemoved(Component child) {
 		super.onChildRemoved(child);
-		// Keep _activeIndex within [0, size-1] when a slide is detached.
-		// Without this, removing the active or any earlier slide leaves
-		// _activeIndex pointing past the end and getSelectedItem() returns
-		// null while items still exist.
 		final int count = getChildren().size();
 		if (count == 0) {
 			if (_activeIndex != 0) {
@@ -370,54 +334,24 @@ public class Carousel extends XulElement {
 			_activeIndex = count - 1;
 			smartUpdate("activeIndex", _activeIndex);
 		}
-		// Same reasoning as onChildAdded — invalidate so the client
-		// rebuilds clones around the new child set.
 		invalidate();
 	}
 
 	@Override
 	public void service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
-		// Honor the framework's everError suppression for our matched commands
-		// too — without this short-circuit the validated Events.postEvent calls
-		// below would still fire inside an already-errored request chain,
-		// running late listeners against potentially-inconsistent state.
-		// Unmatched commands fall through to super, which has its own
-		// everError handling.
 		if (everError && (cmd.equals(Events.ON_SELECT) || cmd.equals(Events.ON_CHANGING)))
 			return;
 		if (cmd.equals(Events.ON_SELECT)) {
 			final Map<String, Object> data = request.getData();
-			// Guard against malformed AU payload (missing/non-integer index)
-			// and out-of-range values — the client may race the server's
-			// onChildRemoved. Only post onSelect when the index is genuinely
-			// usable; the alternatives are both worse:
-			//  - Falling through to super would dispatch the raw map, which
-			//    may carry attacker-controlled extra keys.
-			//  - Clamping to [0, count-1] would fire a listener targeting a
-			//    different slide than the user thinks they clicked.
-			// Listeners that need to know about the dropped click should
-			// reconcile via onChildRemoved / the next valid onSelect.
+			// Drop a bad or out-of-range index (the client may race onChildRemoved): clamping would select a slide the user did not click
 			final Object idxObj = data.get("index");
-			// Accept any Number — JSON parsers may decode small ints as
-			// Integer / Long / Double depending on size and configuration.
-			// Stripping to Integer-only would silently drop legitimate
-			// payloads from non-default parsers.
 			if (idxObj instanceof Number) {
 				final int idx = ((Number) idxObj).intValue();
 				final int count = getChildren().size();
 				if (idx >= 0 && idx < count) {
 					_activeIndex = idx;
-					// Post a SelectEvent so listeners with the conventional
-					// `onSelect(SelectEvent)` signature can call
-					// evt.getReference() / evt.getSelectedItems() and receive
-					// a typed Carouselitem instead of digging into the raw
-					// data map. The data map is still populated (with only
-					// the validated "index" key) so existing bindings such as
-					// `event.data.index` / `event.getData().get("index")`
-					// continue to resolve — rebuilding the map locally also
-					// strips any attacker-controlled extra keys that
-					// request.getData() may carry.
+					// Keep a data map holding only the validated index so event.data.index bindings still resolve
 					final Carouselitem item = (Carouselitem) getChildren().get(idx);
 					Events.postEvent(new org.zkoss.zk.ui.event.SelectEvent<Carouselitem, Object>(
 							Events.ON_SELECT, this,
@@ -435,16 +369,9 @@ public class Carousel extends XulElement {
 			if (fromObj instanceof Number && toObj instanceof Number) {
 				final int fromIdx = ((Number) fromObj).intValue();
 				final int toIdx = ((Number) toObj).intValue();
-				// Mirror the ON_SELECT range-check so listeners never see
-				// out-of-range indices from a hostile or racing client.
 				final int count = getChildren().size();
 				if (fromIdx >= 0 && fromIdx < count
 						&& toIdx >= 0 && toIdx < count) {
-					// Post an InputEvent so listeners read the change through
-					// the conventional onChanging contract: getValue() is the
-					// index being moved to, getPreviousValue() the index being
-					// left. Rebuilding the payload locally also drops any
-					// attacker-controlled extra keys request.getData() carries.
 					Events.postEvent(new InputEvent(Events.ON_CHANGING, this,
 							String.valueOf(toIdx), fromIdx));
 				}

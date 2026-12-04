@@ -219,10 +219,6 @@ public class Badge extends XulElement {
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
 		super.renderProperties(renderer);
 		render(renderer, "value", _value);
-		// Guard at the default (0) like every other property here; the client
-		// widget's _count also defaults to 0, so an unset badge needs no count
-		// in the payload. showZero is rendered separately, so the count==0 +
-		// showZero case still resolves to "0" client-side.
 		if (_count != 0)
 			render(renderer, "count", _count);
 		if (_max != DEFAULT_MAX)
