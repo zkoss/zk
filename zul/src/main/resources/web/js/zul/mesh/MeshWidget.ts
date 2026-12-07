@@ -417,6 +417,10 @@ function _cpCellWd(wgt: MeshWidget): void {
 	if (fakeRow)
 		src!.parentNode!.removeChild(src!);
 }
+function _wheelPixels(evt: WheelEvent, delta: number, pageSize: number): number {
+	return evt.deltaMode === 1 ? delta * 40 : evt.deltaMode === 2 ? delta * pageSize : delta;
+}
+
 function listenOnFitSize(wgt: MeshWidget): void {
 	if (wgt._rows && !wgt._rowsOnFitSize) {
 		zWatch.listen({ onFitSize: wgt });
@@ -1012,8 +1016,11 @@ export abstract class MeshWidget extends zul.Widget {
 			this.domListen_(ebody, 'onScroll', '_doScroll');
 			ebody.style.overflow = 'auto';
 
-			if (this.efrozen && !zk.mobile)
+			if (this.efrozen && !zk.mobile) {
 				jq(ebody).css('overflow-x', 'hidden'); // keep non line break
+				for (const n of [this.ehead, ebody, this.efoot])
+					n?.addEventListener('wheel', this.proxy(this._doHWheel), { passive: false });
+			}
 		}
 		zWatch.listen({ onSize: this, onResponse: this });
 	}
@@ -1028,7 +1035,7 @@ export abstract class MeshWidget extends zul.Widget {
 		if (this._nativebar && ebody) {
 			this.domUnlisten_(ebody, 'onScroll', '_doScroll');
 			if (this.efrozen)
-				jq(ebody).css('overflow-x', 'auto');
+				this._unbindFrozen();
 		}
 		super.unbind_(skipper, after, keepRod);
 	}
@@ -1340,6 +1347,46 @@ export abstract class MeshWidget extends zul.Widget {
 
 		if (this.frozen && hScrolled)
 			this.frozen.syncScrollByParentBody();
+	}
+
+	/** @internal */
+	_unbindFrozen(): void {
+		jq(this.ebody).css('overflow-x', 'auto');
+		for (const n of [this.ehead, this.ebody, this.efoot])
+			n?.removeEventListener('wheel', this.proxy(this._doHWheel));
+	}
+
+	/** @internal */
+	_doHWheel(evt: WheelEvent): void {
+		var scroll = this.frozen?.$n('scrollX');
+		if (!scroll || evt.defaultPrevented) return;
+		var horizontal = Math.abs(evt.deltaX) > Math.abs(evt.deltaY),
+			delta = horizontal ? evt.deltaX : (evt.shiftKey ? evt.deltaY : 0),
+			container = evt.currentTarget as HTMLElement,
+			target = evt.target as HTMLElement;
+		if (!delta || this._scrollerInside(target, container, delta)) return;
+		var oldLeft = scroll.scrollLeft;
+		scroll.scrollLeft += _wheelPixels(evt, delta, scroll.clientWidth);
+		if (scroll.scrollLeft != oldLeft) {
+			evt.preventDefault();
+			// preventDefault also cancels the native vertical part of a diagonal swipe
+			if (horizontal && evt.deltaY && container == this.ebody) {
+				var vscroll = this._scrollerInside(target, container, evt.deltaY, true) ?? container;
+				vscroll.scrollTop += _wheelPixels(evt, evt.deltaY, vscroll.clientHeight);
+			}
+		}
+	}
+
+	/** @internal */
+	_scrollerInside(target: HTMLElement, container: HTMLElement, delta: number, vertical?: boolean): HTMLElement | undefined {
+		for (var n: HTMLElement | undefined = target; n && n != container; n = n.parentElement ?? undefined) {
+			var room = vertical ? n.scrollHeight - n.clientHeight : n.scrollWidth - n.clientWidth,
+				pos = vertical ? n.scrollTop : n.scrollLeft;
+			if (room > 0 && /auto|scroll/.test(jq(n).css(vertical ? 'overflow-y' : 'overflow-x'))
+				&& (delta < 0 ? pos > 0 : pos < room))
+				return n;
+		}
+		return undefined;
 	}
 
 	/** @internal */
@@ -1822,8 +1869,11 @@ export abstract class MeshWidget extends zul.Widget {
 			this.heads.$remove(child as zul.mesh.HeadWidget);
 		} else if (child instanceof zul.mesh.Auxhead)
 			this.heads.$remove(child);
-		else if (child instanceof zul.mesh.Frozen)
+		else if (child instanceof zul.mesh.Frozen) {
+			if (this._nativebar && this.ebody && !this.childReplacing_)
+				this._unbindFrozen();
 			this.efrozen = undefined;
+		}
 	}
 
 	//bug# 3022669: listbox hflex="min" sizedByContent="true" not work
