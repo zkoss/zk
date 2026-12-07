@@ -263,3 +263,52 @@ test.describe('trailing button width', () => {
     });
   }
 });
+
+// Guard for borderlayout.css `.z-<region>-title:empty`.
+test.describe('borderlayout', () => {
+  const FIXTURE = '/pv/borderlayout-collapsed-guard.zul';
+  const TOLERANCE_PX = 1;
+  type Box = { left: number; right: number; top: number; bottom: number };
+  const centreX = (r: Box) => (r.left + r.right) / 2;
+  const centreY = (r: Box) => (r.top + r.bottom) / 2;
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+  });
+
+  // The collapsed bar, its expand icon and title, and whether the icon is what is painted at the bar's centre.
+  const collapsed = (page: Page, id: string) => page.evaluate((id) => {
+    const w = zk.Widget.$('$' + id);
+    const box = (sub: string) => {
+      const { left, right, top, bottom } = w.$n(sub).getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    const bar = box('colled');
+    const hits = document.elementsFromPoint((bar.left + bar.right) / 2, (bar.top + bar.bottom) / 2);
+    return { bar, icon: box('btned'), title: box('title'), iconAtCentre: hits.includes(w.$n('btned')) };
+  }, id);
+
+  for (const region of ['north', 'south']) {
+    test(`${region} — the expand icon of an untitled collapsed region is centred in its bar`, { tag: '@ZK-6363' }, async ({ page }) => {
+      const { bar, icon, iconAtCentre } = await collapsed(page, region);
+      expect(Math.abs(centreX(icon) - centreX(bar)), `bar centre ${centreX(bar)}, icon centre ${centreX(icon)}`)
+        .toBeLessThanOrEqual(TOLERANCE_PX);
+      expect(iconAtCentre, 'the expand icon is painted at the bar centre').toBe(true);
+    });
+
+    test(`${region} — a titled collapsed region keeps its expand icon before the title`, { tag: '@ZK-6363' }, async ({ page }) => {
+      const { bar, icon, title } = await collapsed(page, 'titled' + region[0].toUpperCase() + region.slice(1));
+      expect(title.right).toBeGreaterThan(title.left);
+      expect(icon.right).toBeLessThanOrEqual(title.left);
+      expect(centreX(icon)).toBeLessThan(centreX(bar));
+    });
+  }
+
+  test('east — the expand icon of an untitled collapsed region is centred in its bar', { tag: '@ZK-6363' }, async ({ page }) => {
+    const { bar, icon } = await collapsed(page, 'east');
+    expect(Math.abs(centreY(icon) - centreY(bar)), `bar centre ${centreY(bar)}, icon centre ${centreY(icon)}`)
+      .toBeLessThanOrEqual(TOLERANCE_PX);
+  });
+});

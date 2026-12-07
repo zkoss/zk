@@ -5,6 +5,7 @@ ZK 11.0.0
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
   ZK-6356: OSGi: the -sources.jar of a qualified version (11.0.0-Beta, 11.0.0.FL.20261203) and the EE Eval jars declare a Bundle-Version that an OSGi framework rejects
   ZK-6159: OSGi: bnd-generated manifest of the published CE bundles does not resolve in an OSGi runtime (Equinox)
+  ZK-6363: borderlayout: in Marble the expand icon of a collapsed north or south region without a title sits at the left instead of the centre
 
 * Upgrade Notes
   * Other Changes

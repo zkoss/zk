@@ -1,0 +1,19 @@
+<?page title="Collapsed borderlayout regions" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for alignment.spec.ts (borderlayout): collapsed north, south and east regions without a title, and
+     collapsed north and south regions with one. Lives under pv/ so gallery-scan, forced-colors-gallery and
+     font-size-equivalence do not pick it up as a page. -->
+<zk>
+<hlayout spacing="16px">
+    <borderlayout width="300px" height="300px">
+        <north id="north" collapsible="true" open="false"><label value="north content"/></north>
+        <south id="south" collapsible="true" open="false"><label value="south content"/></south>
+        <east id="east" collapsible="true" open="false" width="100px"><label value="east content"/></east>
+        <center><label value="center"/></center>
+    </borderlayout>
+    <borderlayout width="300px" height="300px">
+        <north id="titledNorth" title="North" collapsible="true" open="false"><label value="north content"/></north>
+        <south id="titledSouth" title="South" collapsible="true" open="false"><label value="south content"/></south>
+        <center><label value="center"/></center>
+    </borderlayout>
+</hlayout>
+</zk>
