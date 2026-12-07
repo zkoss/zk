@@ -362,6 +362,14 @@
     padding: var(--zk-spacing-4) 0;
 }
 
+/* An untitled region's empty title still takes the inline width Borderlayout.ts sets, plus the gap, pushing the icon off-centre. */
+.z-north-collapsed .z-north-title:empty,
+.z-south-collapsed .z-south-title:empty,
+.z-west-collapsed .z-west-title:empty,
+.z-east-collapsed .z-east-title:empty {
+    display: none;
+}
+
 .z-north-collapsed:hover,
 .z-south-collapsed:hover,
 .z-west-collapsed:hover,

@@ -36,6 +36,7 @@ module.exports = [
 			'*.config.js',
 			'.eslintrc.js',
 			'jsdoc/**',
+			'zkthemelab/src/test/**',
 		]
 	},
 
