@@ -7,6 +7,7 @@ ZK 11.0.0
   ZK-6159: OSGi: bnd-generated manifest of the published CE bundles does not resolve in an OSGi runtime (Equinox)
   ZK-6363: borderlayout: in Marble the expand icon of a collapsed north or south region without a title sits at the left instead of the centre
   ZK-6367: paging: in Marble compact density does not reduce the paging bar's padding, so the bar stays taller than the rows
+  ZK-6155: Shift+wheel (horizontal mouse wheel) does not scroll a Grid/Listbox/Tree horizontally when <frozen> is used
 
 * Upgrade Notes
   * Other Changes

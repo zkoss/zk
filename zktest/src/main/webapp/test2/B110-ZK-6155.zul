@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6155.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec  7 14:28:12 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Each mesh below has a frozen and is wider than its viewport.
+
+		Steps to reproduce:
+		1. Hover over the data area (not the bottom scrollbar), the header or the footer of each listbox, grid and tree.
+		2. Hold Shift and turn the mouse wheel, or scroll horizontally on a trackpad.
+
+		To verify the fix:
+		- Expected: the non-frozen columns scroll horizontally; the frozen columns stay pinned.
+		- Expected: a plain vertical wheel does not scroll horizontally.
+		- Expected: a diagonal trackpad swipe over the listbox data area scrolls both horizontally and vertically.
+		- Expected: after scrolling the listbox, "show start" prints the same start the frozen shows.
+		- Expected: the legacy (non-smooth) grid moves its frozen start instead.
+		- Expected: over the Notes cell of Alice, a horizontal wheel scrolls that cell, not the grid.
+		- Expected: a diagonal swipe (mostly right, a little down) over Alice's address scrolls the grid
+		  right and the address box down.
+		- Expected: after "detach the frozen" (also after "invalidate the frozen" first),
+		  the grid body scrolls horizontally on its own again.
+	</label>
+	<listbox id="lb" width="400px" rows="2" sizedByContent="true">
+		<frozen id="lbFrozen" columns="2" start="1"/>
+		<listhead>
+			<listheader label="Column 1"/>
+			<listheader label="Column 2"/>
+			<listheader label="Column 3"/>
+			<listheader label="Column 4"/>
+			<listheader label="Column 5"/>
+			<listheader label="Column 6"/>
+			<listheader label="Column 7"/>
+			<listheader label="Column 8"/>
+			<listheader label="Column 9"/>
+			<listheader label="Column 10"/>
+		</listhead>
+		<listitem forEach="1,2,3">
+			<listcell label="Item ${each} cell 1"/>
+			<listcell label="Item ${each} cell 2"/>
+			<listcell label="Item ${each} cell 3"/>
+			<listcell label="Item ${each} cell 4"/>
+			<listcell label="Item ${each} cell 5"/>
+			<listcell label="Item ${each} cell 6"/>
+			<listcell label="Item ${each} cell 7"/>
+			<listcell label="Item ${each} cell 8"/>
+			<listcell label="Item ${each} cell 9"/>
+			<listcell label="Item ${each} cell 10"/>
+		</listitem>
+	</listbox>
+	<button id="showStart" label="show start" onClick='start.setValue("" + lbFrozen.getStart())'/>
+	<label id="start"/>
+	<button id="invalidate" label="invalidate the frozen" onClick="grid.getFrozen().invalidate()"/>
+	<button id="detach" label="detach the frozen" onClick="grid.getFrozen().detach()"/>
+	<grid id="grid" width="500px">
+		<frozen columns="2"/>
+		<columns>
+			<column width="80px">ID</column>
+			<column width="80px">Name</column>
+			<column width="150px">Email</column>
+			<column width="150px">Phone</column>
+			<column width="200px">Address</column>
+			<column width="200px">Notes</column>
+		</columns>
+		<rows>
+			<row>
+				<label value="1"/>
+				<label value="Alice"/>
+				<label value="a@example.com"/>
+				<label value="555-0001"/>
+				<textbox id="memo" rows="2" width="150px">
+					<attribute name="value">1 Main St
+Apt 2
+Springfield
+Room 4
+Floor 5
+Desk 6</attribute>
+				</textbox>
+				<div id="inner" style="overflow-x: auto; width: 120px; white-space: nowrap">
+					<label value="VIP, a note far too long for its cell"/>
+				</div>
+			</row>
+		</rows>
+		<foot>
+			<footer>1</footer>
+			<footer>2</footer>
+			<footer>3</footer>
+			<footer>4</footer>
+			<footer>5</footer>
+			<footer>6</footer>
+		</foot>
+	</grid>
+	<grid id="grid2" width="500px">
+		<custom-attributes org.zkoss.zul.frozen.smooth="false"/>
+		<frozen columns="2"/>
+		<columns>
+			<column width="80px">ID</column>
+			<column width="80px">Name</column>
+			<column width="150px">Email</column>
+			<column width="150px">Phone</column>
+			<column width="200px">Address</column>
+			<column width="200px">Notes</column>
+		</columns>
+		<rows>
+			<row>
+				<label value="1"/>
+				<label value="Alice"/>
+				<label value="a@example.com"/>
+				<label value="555-0001"/>
+				<label value="1 Main St"/>
+				<label value="VIP"/>
+			</row>
+		</rows>
+	</grid>
+	<tree id="tree" width="500px">
+		<frozen columns="1"/>
+		<treecols>
+			<treecol width="120px">Name</treecol>
+			<treecol width="200px">Email</treecol>
+			<treecol width="200px">Phone</treecol>
+			<treecol width="200px">Address</treecol>
+		</treecols>
+		<treechildren>
+			<treeitem>
+				<treerow>
+					<treecell label="Alice"/>
+					<treecell label="a@example.com"/>
+					<treecell label="555-0001"/>
+					<treecell label="1 Main St"/>
+				</treerow>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>
