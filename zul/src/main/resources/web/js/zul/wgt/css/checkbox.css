@@ -38,6 +38,12 @@
     vertical-align: middle;
 }
 
+/* ZK-6364: a width does not widen the box past its content, so the content follows the parent's text-align; a CSS-flex item still grows */
+.z-checkbox:not(.z-flex-item),
+.z-radio:not(.z-flex-item) {
+    max-width: max-content;
+}
+
 /* ── Hide native input; still needed for focus / label association ─────────── */
 .z-checkbox input[type="checkbox"] {
     position: absolute;
@@ -378,20 +384,25 @@
      </span>
    Orient class: z-radiogroup-horizontal | z-radiogroup-vertical
    ─────────────────────────────────────────────────────────────────── */
-.z-radiogroup {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
+/* ZK-6364: a radiogroup stays an inline box, as in IceBlue, so a nested layout with a percentage width spans the line;
+   in a vertical one each radio is inline too, so the <br> its mold writes ends the line */
+.z-radiogroup-vertical .z-radio {
+    display: inline;
+    line-height: 0;
 }
 
-.z-radiogroup-horizontal {
-    flex-direction: row;
+.z-radiogroup-vertical .z-radio br {
+    display: inline;
 }
 
-.z-radiogroup-vertical {
-    flex-direction: column;
-    align-items: flex-start;
+.z-radiogroup-vertical .z-radio > input[type="radio"],
+.z-radiogroup-vertical .z-radio > .z-radio-content {
+    vertical-align: middle;
+}
+
+/* the input's margin box is the row's height, as min-height is for a flex radio */
+.z-radiogroup-vertical .z-radio > input[type="radio"] {
+    margin-block: calc((var(--zk-control-height) - 20px) / 2);
 }
 
 

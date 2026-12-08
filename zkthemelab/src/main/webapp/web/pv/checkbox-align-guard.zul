@@ -1,0 +1,24 @@
+<?page title="Checkbox alignment guard" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for alignment.spec.ts (checkbox in an aligned column). Lives under pv/ so gallery-scan,
+     forced-colors-gallery and font-size-equivalence do not pick it up as a page. -->
+<zk>
+<div sclass="z-p-8">
+    <radiogroup id="rg"/>
+    <grid sclass="checkbox-align-guard" width="500px">
+        <columns>
+            <column label="Center" align="center" width="240px"/>
+            <column label="Right" align="right" width="240px"/>
+        </columns>
+        <rows>
+            <row><checkbox sclass="cbx-default" width="96%" label="Label"/><checkbox sclass="cbx-default" width="96%" label="Label"/></row>
+            <row><checkbox sclass="cbx-switch" width="96%" mold="switch"/><checkbox sclass="cbx-switch" width="96%" mold="switch"/></row>
+            <row><checkbox sclass="cbx-toggle" width="96%" mold="toggle"/><checkbox sclass="cbx-toggle" width="96%" mold="toggle"/></row>
+            <row><radio sclass="cbx-radio" width="96%" radiogroup="rg" label="Radio"/><radio sclass="cbx-radio" width="96%" radiogroup="rg" label="Radio"/></row>
+        </rows>
+    </grid>
+    <div sclass="checkbox-flex-guard cbx-default" width="400px"><checkbox hflex="1" label="A"/><button label="B"/></div>
+    <div sclass="checkbox-flex-guard cbx-switch" width="400px"><checkbox hflex="1" mold="switch"/><button label="B"/></div>
+    <div sclass="checkbox-flex-guard cbx-toggle" width="400px"><checkbox hflex="1" mold="toggle"/><button label="B"/></div>
+    <div sclass="checkbox-flex-guard cbx-radio" width="400px"><radio hflex="1" radiogroup="rg" label="R"/><button label="B"/></div>
+</div>
+</zk>

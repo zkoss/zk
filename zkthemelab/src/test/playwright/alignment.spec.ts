@@ -114,6 +114,71 @@ test.describe('html table', () => {
   });
 });
 
+// Guard for `max-width: max-content` on `.z-checkbox`/`.z-radio` (checkbox.css, ZK-6364): a wider inline-flex root left
+// its content at the left edge, where the column align cannot place it; an hflex root, a CSS-flex item, still grows.
+test.describe('checkbox in an aligned column', () => {
+  const FIXTURE = '/pv/checkbox-align-guard.zul';
+  const TOLERANCE_PX = 1;
+  const CENTER = 1;
+  const RIGHT = 2;
+  const CASES = [
+    { widget: 'checkbox', what: 'a checkbox', sclass: 'cbx-default' },
+    { widget: 'checkbox', what: 'a switch', sclass: 'cbx-switch' },
+    { widget: 'checkbox', what: 'a toggle', sclass: 'cbx-toggle' },
+    { widget: 'radio', what: 'a radio', sclass: 'cbx-radio' },
+  ];
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+  });
+
+  // The root is not what the user sees; its in-flow children (the box or track and the label) are.
+  function gaps(page: Page, sclass: string, column: number): Promise<{ left: number; right: number }> {
+    return page.locator(`.checkbox-align-guard tr.z-row > td:nth-child(${column}) .${sclass}`).first().evaluate((root) => {
+      const cell = root.parentElement as HTMLElement;
+      const cellStyle = getComputedStyle(cell);
+      const cellBox = cell.getBoundingClientRect();
+      let left = Infinity;
+      let right = -Infinity;
+      for (const child of Array.from(root.children)) {
+        const style = getComputedStyle(child);
+        if (style.position === 'absolute' || style.display === 'none') continue;
+        const box = child.getBoundingClientRect();
+        left = Math.min(left, box.left - parseFloat(style.marginLeft));
+        right = Math.max(right, box.right + parseFloat(style.marginRight));
+      }
+      return {
+        left: left - cellBox.left - parseFloat(cellStyle.borderLeftWidth) - parseFloat(cellStyle.paddingLeft),
+        right: cellBox.right - parseFloat(cellStyle.borderRightWidth) - parseFloat(cellStyle.paddingRight) - right,
+      };
+    });
+  }
+
+  for (const { widget, what, sclass } of CASES) {
+    test(`${widget} — ${what} with a width is centred in a column with align="center"`, { tag: '@ZK-6364' }, async ({ page }) => {
+      const { left, right } = await gaps(page, sclass, CENTER);
+      expect(Math.abs(left - right) / 2, `left gap ${left}, right gap ${right}`).toBeLessThanOrEqual(TOLERANCE_PX);
+    });
+
+    test(`${widget} — ${what} with a width ends at the cell edge in a column with align="right"`, { tag: '@ZK-6364' }, async ({ page }) => {
+      const { left, right } = await gaps(page, sclass, RIGHT);
+      expect(right, `left gap ${left}, right gap ${right}`).toBeLessThanOrEqual(TOLERANCE_PX);
+    });
+
+    test(`${widget} — ${what} with hflex fills a CSS-flex row`, { tag: '@ZK-6364' }, async ({ page }) => {
+      const gap = await page.locator(`.checkbox-flex-guard.${sclass}`).evaluate((div) => {
+        const button = div.lastElementChild as HTMLElement;
+        const divStyle = getComputedStyle(div);
+        return div.getBoundingClientRect().right - parseFloat(divStyle.borderRightWidth) - parseFloat(divStyle.paddingRight)
+          - button.getBoundingClientRect().right - parseFloat(getComputedStyle(button).marginRight);
+      });
+      expect(gap, 'space right of the button').toBeLessThanOrEqual(TOLERANCE_PX);
+    });
+  }
+});
+
 // Guard for the inline-flex field widgets (ZK-6112, B50-3032885, B50-ZK-577). Two causes, both fixed by centring the
 // root (vertical-align: middle):
 //  - datebox, timebox, spinner, doublespinner, bandbox, inputgroup, timepicker, chosenbox, daterangebox: Safari 18 gives an inline-flex
