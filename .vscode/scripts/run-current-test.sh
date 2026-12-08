@@ -34,6 +34,8 @@ CLS="${CLS//\//.}"
 
 if grep -Eq '@ForkJVMTestOnly|@Tag\(\s*"ForkJVMTestOnly"' "${WS}/${RF}"; then
     TASK=testGroupForkJVMTestOnly
+elif grep -Eq '@Tag\(\s*"SchemaOnly"' "${WS}/${RF}"; then
+    TASK=testSchemaOnly
 else
     TASK=test
 fi

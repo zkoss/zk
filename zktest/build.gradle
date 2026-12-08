@@ -294,6 +294,33 @@ task testIceBlueOnly(type: Test) {
 	jvmArgs '-XX:MaxMetaspaceSize=1024m'
 }
 
+// ZK-6384: zk.xsd, zul.xsd and the metainfo XML checked against the code; plain JUnit, no server; test without --tests runs it last
+task testSchemaOnly(type: Test) {
+	include { mayCarryTag('SchemaOnly', it) }
+	outputs.upToDateWhen { false } // it reads the zk and zkcml source trees by path, which are not task inputs
+	// a test run narrowed by --tests checks those classes only; commandLineIncludePatterns is on Gradle's internal DefaultTestFilter
+	onlyIf { !gradle.taskGraph.hasTask(test) || test.filter.commandLineIncludePatterns.isEmpty() }
+
+	if (project.ext['zktestWithoutA11y'] != 'false')
+		reports.junitXml.destination = file("$buildDir/test-results/no-A11Y/testSchemaOnly")
+
+	useJUnitPlatform {
+		includeTags 'SchemaOnly'
+	}
+	systemProperty "zktest.zkDir", file('..').canonicalPath
+	systemProperty "zktest.zkcmlDir", file('../../zkcml').canonicalPath
+
+	// a way to pass -Dtags=...
+	options {
+		systemProperties(forwardedSystemProperties)
+	}
+
+	// for Jenkins' info
+	testLogging {
+		events("standardOut", "started", "passed", "skipped", "failed")
+	}
+}
+
 test {
 	forkEvery = 20 // reuse a test process for 20 test classes; ForkJVMTestOnly tests get their own
 	maxParallelForks = Runtime.runtime.availableProcessors().intdiv(4) ?: 1
@@ -305,11 +332,11 @@ test {
 	if (project.ext['zktestWithoutA11y'] != 'false') {
 		reports.junitXml.destination = file("$buildDir/test-results/no-A11Y/test")
 		useJUnitPlatform {
-			excludeTags 'WcagTestOnly', 'ForkJVMTestOnly', 'IceBlueOnly'
+			excludeTags 'WcagTestOnly', 'ForkJVMTestOnly', 'IceBlueOnly', 'SchemaOnly'
 		}
 	} else {
 		useJUnitPlatform {
-			excludeTags 'ForkJVMTestOnly', 'IceBlueOnly'
+			excludeTags 'ForkJVMTestOnly', 'IceBlueOnly', 'SchemaOnly'
 		}
 	}
 	systemProperty "zkWebdriverContextPath", "/zktest"
@@ -332,6 +359,8 @@ test {
 	maxHeapSize = "1024m"
 	jvmArgs '-XX:MaxMetaspaceSize=1024m'
 
+	finalizedBy testSchemaOnly // it is excluded above, so a run of test without --tests still checks the schemas
+
 	// jacoco coverage report
 	if (project.ext['zktestWithJacoco'] == 'true')
 		finalizedBy jacocoTestReport
@@ -348,7 +377,7 @@ task renameNoA11yTestResult (type: Copy) {
 	destinationDir = file("$buildDir/test-results/no-A11Y0")
 	from ("$buildDir/test-results/no-A11Y")
 	includeEmptyDirs false
-	include '**/*Test.xml'
+	include '**/*Test.xml', '**/*Test$*.xml'
 	filter {
 		String line -> line.replaceAll("testsuite name=\"(.[^\"]*)\"",
 				"testsuite name=\"\$1(NO_A11Y)\"")

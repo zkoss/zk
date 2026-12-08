@@ -53,6 +53,8 @@ while IFS= read -r cls; do
     if grep -Eq '@ForkJVMTestOnly|@Tag\(\s*"ForkJVMTestOnly"' "${WS}/${rf}"; then
         TASK_ARR+=("testGroupForkJVMTestOnly")
         NEEDS_DOCKER=1
+    elif grep -Eq '@Tag\(\s*"SchemaOnly"' "${WS}/${rf}"; then
+        TASK_ARR+=("testSchemaOnly")
     else
         TASK_ARR+=("test")
     fi

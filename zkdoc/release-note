@@ -18,6 +18,7 @@ ZK 11.0.0
     + ZK-6359: ESLint type-checks with TypeScript 6.0.3 while tscheck compiles with zk's 5.3.3
     + ZK-6358: ESLint rules for TypeScript differ from zk's because zkcml's .eslintrc.js is a separate copy
     + ZK-6355: Remove unused legacy bin/zklessChecker and zktest/Dockerfile
+    + ZK-6384: Check zk.xsd, zul.xsd and the metainfo XML against the code in a SchemaOnly zktest tier
 
    --------
 ZK 11.0.0-Beta
