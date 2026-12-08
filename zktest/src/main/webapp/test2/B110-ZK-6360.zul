@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6360.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 08 11:34:18 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<div style="height:calc(100vh - 80px)">
+		<label multiline="true">
+			The popup must fit in the viewport when a shown month needs six week rows
+			(August 2026 does, whether a week starts on Sunday or on Monday).
+
+			1. Open "before" and "reopen" once and close them with Cancel: they show
+				September / October 2026, five rows each.
+			2. Also open and cancel "rebuild" once: one month, September 2026.
+			3. Click "to August", then open "reopen" again: the popup gains a sixth row
+				and must still end inside the window, its Cancel button visible, with no
+				page scroll.
+			4. Open "before" again: the popup opens above the box and must not cover it.
+			5. Open "rebuild" again: now two months (August / September 2026), it must end
+				inside the window.
+			6. Reload, open "reopen" and click its left arrow: August 2026 gains a sixth row,
+				the popup keeps its height and must still end inside the window.
+		</label>
+	</div>
+	<hlayout>
+		<daterangebox id="before" format="yyyy-MM-dd" position="before_start"
+			onCreate="self.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 9, 10))"/>
+		<daterangebox id="reopen" format="yyyy-MM-dd"
+			onCreate="self.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 9, 10))"/>
+		<daterangebox id="rebuild" format="yyyy-MM-dd" numberOfMonths="1"
+			onCreate="self.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 9, 10))"/>
+		<button id="toAugust" label="to August">
+			<attribute name="onClick">
+				before.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 8, 10));
+				reopen.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 8, 10));
+				rebuild.setNumberOfMonths(2);
+				rebuild.setBeginValueInLocalDate(java.time.LocalDate.of(2026, 8, 10));
+			</attribute>
+		</button>
+	</hlayout>
+</zk>
