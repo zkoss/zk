@@ -82,8 +82,9 @@ customer's customization. When a token is meant to be overridable, **hoist its d
 preset could reach them.
 
 Corollary: **tokenize padding, not just `min-height`.** Window and panel headers are sized by
-their 16px vertical padding, not by a height token, so a height-only ladder cannot compress them.
-`--zk-header-padding-y` exists for exactly that reason.
+their 16px vertical padding, and the Paging bar by its 8px, not by a height token, so a height-only
+ladder cannot compress them. `--zk-header-padding-y` and `--zk-paging-padding-y` exist for exactly
+that reason.
 
 ## The z-index scale
 

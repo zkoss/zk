@@ -15,11 +15,12 @@
  *                               defined once so they survive a tier change.
  *   3. data-cell padding       — grid/listbox/tree cell padding knobs.
  *
- * To go compact: override the 5 rungs, --zk-header-padding-y and the cell-padding
- * knobs. The Layer 2 aliases marked "off-ladder" are a step below the rung they
- * follow (a smaller step in compact), so they move with the rungs. That smaller
- * step applies only under data-density="compact": a rung override at plain :root
- * keeps the default step, so it is a custom density, not the built-in compact.
+ * To go compact: override the 5 rungs, --zk-header-padding-y, --zk-paging-padding-y
+ * and the cell-padding knobs. The Layer 2 aliases marked "off-ladder" are a step
+ * below the rung they follow (a smaller step in compact), so they move with the
+ * rungs. That smaller step applies only under data-density="compact": a rung
+ * override at plain :root keeps the default step, so it is a custom density, not
+ * the built-in compact.
  * See doc/spec/data-dense-mode.md for the ready-made compact preset. Default values
  * below reproduce the comfortable desktop rendering exactly — change nothing
  * here for that.
@@ -42,6 +43,10 @@
        padding too. (groupbox/messagebox use 12px, where min-height is the floor.)
        Not derivable from a rung, so each density scope states it. */
     --zk-header-padding-y:       var(--zk-spacing-4);          /* 16 */
+
+    /* Paging bar VERTICAL padding: with the paging controls it sets the bar's
+       height, so compact shrinks it to the focus ring's reach. Not from a rung either. */
+    --zk-paging-padding-y:       var(--zk-spacing-2);          /* 8 */
 
     /* Fixed widths: not derived from a rung, so density does not scale them. */
     --zk-input-button-width:     32px;                         /* trailing button of every dropdown field */
@@ -98,9 +103,10 @@
    for one region (it nests). The Java helper MarbleDensity.apply(...) sets it.
 
    Only what the Layer 2 rule cannot derive is stated here: the 5 rungs,
-   --zk-header-padding-y, the cell padding, and a smaller step for the aliases
-   marked off-ladder. All other aliases are re-resolved from these rungs by the
-   Layer 2 rule on the same element. See doc/spec/data-dense-mode.md. */
+   --zk-header-padding-y, --zk-paging-padding-y, the cell padding, and a smaller
+   step for the aliases marked off-ladder. All other aliases are re-resolved from
+   these rungs by the Layer 2 rule on the same element. See
+   doc/spec/data-dense-mode.md. */
 [data-density="compact"] {
     --zk-control-height-xs: 24px;
     --zk-control-height-sm: 28px;
@@ -112,6 +118,8 @@
     --zk-button-height-lg: calc(var(--zk-control-height-lg) - 2px);
     --zk-menuitem-height: calc(var(--zk-control-height-md) - 2px);
     --zk-header-padding-y: 8px;
+    /* a paging button's focus ring reaches 4px (2px outline + 2px offset); Grid/Listbox/Tree clip at their padding box */
+    --zk-paging-padding-y: 4px;
 
     /* data-cell padding (biggest table-density lever) */
     --zk-grid-cell-padding: 6px 12px;
@@ -125,7 +133,7 @@
 
 /* ── Comfortable density — restores the defaults inside a compact scope ─────
    Without this block a region carrying data-density="comfortable" would keep
-   inheriting the compact rungs, header padding and cell padding of an ancestor
+   inheriting the compact rungs, header, paging and cell padding of an ancestor
    (or of <html> under org.zkoss.theme.marble.density=compact),
    because :root's defaults only apply where nothing closer re-points them. The
    Layer 2 rule supplies the aliases, off-ladder step included (the compact
@@ -138,6 +146,7 @@
     --zk-control-height-xl: 56px;
 
     --zk-header-padding-y: 16px;
+    --zk-paging-padding-y: 8px;
 
     --zk-grid-cell-padding: 16px;
     --zk-grid-detail-padding: 12px;

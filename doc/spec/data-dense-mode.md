@@ -27,7 +27,7 @@ The density system has three layers, all defined in
 
 Every component's CSS binds to a rung or an alias — never a raw px. Marble ships a
 `[data-density="compact"]` block (in _sizing.css) that re-points the five rungs, the values
-no rung drives (`--zk-header-padding-y` and the cell padding), and the aliases
+no rung drives (`--zk-header-padding-y`, `--zk-paging-padding-y` and the cell padding), and the aliases
 marked off-ladder (through their smaller compact step) to their compact values, so the attribute
 cascades through the whole theme at once. This mirrors
 how Salesforce Lightning (Comfy/Compact) and Ant Design (`controlHeight` seed) deliver
@@ -99,9 +99,10 @@ them (see the appendix).
 The default and compact value of every knob (the `--zk-control-height-*` ladder, the values that each density block states because no rung drives them, and the aliases marked `off-ladder`, which are derived from a rung and so take their value from it) is in [_sizing.css](../../zul/src/main/resources/web/zul/css/tokens/_sizing.css). Reasons (not in that file):
 
 - `--zk-tree-cell-padding` and `--zk-tree-header-padding` equal the grid and listbox values, so a tree row and header are as tall as a grid row and header.
+- `--zk-paging-padding-y` sets the height of a Paging bar with its controls. The compact value is the focus ring's reach (4px: 2px outline + 2px offset), the least padding that keeps a paging button's ring inside a Grid, Listbox or Tree, which clip at their padding box; the compact bar is 37px, between a compact row (32.5px) and a compact toolbar (40px).
 - `--zk-group-padding-y` equals a compact data cell. `--zk-group-padding-x` for a group of a checkmark Listbox stays at the comfortable value, so its checkbox and arrow stay under the row checkboxes.
 
-On a tablet the two group tokens keep their default values in compact as well (zkmax `tablet/_mesh.css`). Measured group row height at tablet default and at compact: 41px (Grid), 40.5px (Listbox).
+On a tablet the two group tokens and `--zk-paging-padding-y` keep their default values in compact as well (zkmax `tablet/_mesh.css`). Measured group row height at tablet default and at compact: 41px (Grid), 40.5px (Listbox).
 
 ### Finer control
 
