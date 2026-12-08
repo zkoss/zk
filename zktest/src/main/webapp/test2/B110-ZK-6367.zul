@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6367.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 08 11:13:23 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:ca="client/attribute">
+	<label multiline="true">
+		1. Compare the paging bar of each grid with its rows.
+		2. comfortable: the bar keeps its 8px vertical padding (49px tall).
+		3. compact: the bar's vertical padding drops to 4px (the bar is 37px tall).
+		4. nested comfortable inside compact: the bar is back to 8px.
+		5. Click the page input of each bar except the nested one, then press Tab: the focus ring of the next-page button is not cut off by the grid or listbox edge.
+	</label>
+	<vlayout spacing="24px">
+		<forEach items="${['comfortable','compact']}">
+			<div ca:data-density="${each}">
+				<label value="${each}"/>
+				<grid id="${each}" width="480px" mold="paging" pageSize="3">
+					<columns><column label="No"/><column label="Name"/></columns>
+					<rows>
+						<row><label value="1"/><label value="a"/></row>
+						<row><label value="2"/><label value="b"/></row>
+						<row><label value="3"/><label value="c"/></row>
+						<row><label value="4"/><label value="d"/></row>
+					</rows>
+				</grid>
+			</div>
+		</forEach>
+		<div ca:data-density="compact">
+			<div ca:data-density="comfortable">
+				<label value="comfortable inside compact"/>
+				<grid id="nested" width="480px" mold="paging" pageSize="3">
+					<columns><column label="No"/><column label="Name"/></columns>
+					<rows>
+						<row><label value="1"/><label value="a"/></row>
+						<row><label value="2"/><label value="b"/></row>
+						<row><label value="3"/><label value="c"/></row>
+						<row><label value="4"/><label value="d"/></row>
+					</rows>
+				</grid>
+			</div>
+		</div>
+		<div ca:data-density="compact">
+			<label value="compact, paging on top"/>
+			<listbox id="compactTop" width="480px" mold="paging" pageSize="3" pagingPosition="top">
+				<listhead><listheader label="No"/><listheader label="Name"/></listhead>
+				<listitem><listcell label="1"/><listcell label="a"/></listitem>
+				<listitem><listcell label="2"/><listcell label="b"/></listitem>
+				<listitem><listcell label="3"/><listcell label="c"/></listitem>
+				<listitem><listcell label="4"/><listcell label="d"/></listitem>
+			</listbox>
+		</div>
+	</vlayout>
+</zk>

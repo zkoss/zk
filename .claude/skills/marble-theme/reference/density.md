@@ -30,8 +30,8 @@ default tier, 2px in compact), so they follow that rung. Each one is marked `off
 in `tokens/_sizing.css`; that marker, not a list here, is the record of which aliases they are. The
 values no rung drives (for example `--zk-header-padding-y`) are stated in each density block instead.
 
-A normal customer flips only the 5 rungs plus the values that no rung drives (`--zk-header-padding-y`
-and the Layer 3 cell padding); every alias follows automatically.
+A normal customer flips only the 5 rungs plus the values that no rung drives (`--zk-header-padding-y`,
+`--zk-paging-padding-y` and the Layer 3 cell padding); every alias follows automatically.
 
 **Layer 3 — data-cell padding:** `--zk-grid-cell-padding`, `--zk-grid-detail-padding`, `--zk-listbox-cell-padding`,
 `--zk-tree-cell-padding`, `--zk-tree-header-padding`, and the group-row pair `--zk-group-padding-y`/`--zk-group-padding-x`.

@@ -12,7 +12,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    padding: var(--zk-spacing-2) var(--zk-spacing-4);
+    padding: var(--zk-paging-padding-y) var(--zk-spacing-4);
     font-family: var(--zk-typescale-font-family);
     font-size: var(--zk-typescale-body-medium-size);
     color: var(--zk-paging-fg);
