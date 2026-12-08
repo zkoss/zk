@@ -138,14 +138,17 @@ cd zktest && ./gradlew testGroupForkJVMTestOnly --tests "org.zkoss.zktest.zats.t
 # IceBlue-only tests (@Tag("IceBlueOnly")) are skipped by test; run them on purpose with
 cd zktest && ./gradlew testIceBlueOnly -PmaxParallelForks=1 --console=plain --no-daemon
 
-# Full test suite (excludes WCAG, ForkJVMTestOnly and IceBlueOnly)
+# Schema checks (@Tag("SchemaOnly")): zk.xsd, zul.xsd and the metainfo XML against the code; excluded from test; a run of test without --tests ends with it
+cd zktest && ./gradlew testSchemaOnly
+
+# Full test suite (excludes WCAG, ForkJVMTestOnly, IceBlueOnly and SchemaOnly; ends with testSchemaOnly)
 cd zktest && ./gradlew test
 
 # WCAG / accessibility tests (axe-core)
 cd zktest && ./gradlew testWCAGOnly
 ```
 
-**Important:** Check the test file for `@ForkJVMTestOnly` or `@Tag("ForkJVMTestOnly")` annotation to decide whether to use `test` or `testGroupForkJVMTestOnly`. Tests tagged `@Tag("IceBlueOnly")` assert IceBlue-specific behaviour and are skipped by `test` while the default theme is Marble — never delete or rewrite them (see `.claude/rules/iceblue-tests.md`).
+**Important:** Check the test file for `@ForkJVMTestOnly` or `@Tag("ForkJVMTestOnly")` annotation to decide whether to use `test` or `testGroupForkJVMTestOnly`; a class tagged `@Tag("SchemaOnly")` runs with `testSchemaOnly`. Tests tagged `@Tag("IceBlueOnly")` assert IceBlue-specific behaviour and are skipped by `test` while the default theme is Marble — never delete or rewrite them (see `.claude/rules/iceblue-tests.md`).
 
 ### Location & Naming Convention
 - Path: `zktest/src/test/java/org/zkoss/zktest/zats/test2/`
