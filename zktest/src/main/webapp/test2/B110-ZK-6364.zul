@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6364.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 8 11:13:19 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Each row holds the same control twice: in a column with align="center" and in one with align="right".
+		Expected: every checkbox, switch, toggle, radio and radiogroup (the vertical one with its radios stacked) sits in the middle of the first column and at the right edge
+		of the second, with or without width="96%", as in IceBlue.
+		Bug (ZK-6364): in Marble a control with a width sits at the left edge of the cell.
+		Below the grid, each control has hflex="1" in a 400px div: it fills the row, so the button sits at the right
+		end of the div.
+		Last, a radiogroup with width="100%" holds a vlayout, then a div, with width="100%", and a vertical one a vlayout:
+		each spans the whole 400px div.
+	</label>
+	<radiogroup id="rg"/>
+	<grid width="500px">
+		<columns>
+			<column label="Center" align="center" width="240px"/>
+			<column label="Right" align="right" width="240px"/>
+		</columns>
+		<rows>
+			<row><checkbox id="ctrlC" checked="true"/><checkbox id="ctrlR" checked="true"/></row>
+			<row><checkbox id="defC" width="96%" checked="true"/><checkbox id="defR" width="96%" checked="true"/></row>
+			<row><checkbox id="labC" width="96%" label="Label"/><checkbox id="labR" width="96%" label="Label"/></row>
+			<row><checkbox id="swC" width="96%" mold="switch"/><checkbox id="swR" width="96%" mold="switch"/></row>
+			<row><checkbox id="tgC" width="96%" mold="toggle"/><checkbox id="tgR" width="96%" mold="toggle"/></row>
+			<row><radio id="rdC" width="96%" radiogroup="rg" label="Radio"/><radio id="rdR" width="96%" radiogroup="rg" label="Radio"/></row>
+			<row>
+				<radiogroup id="grpC" width="96%"><radio label="Yes"/><radio label="No"/></radiogroup>
+				<radiogroup id="grpR" width="96%"><radio label="Yes"/><radio label="No"/></radiogroup>
+			</row>
+			<row>
+				<radiogroup id="grpVC" orient="vertical" width="96%"><radio label="Yes"/><radio label="No"/></radiogroup>
+				<radiogroup id="grpVR" orient="vertical" width="96%"><radio label="Yes"/><radio label="No"/></radiogroup>
+			</row>
+		</rows>
+	</grid>
+	<div id="fcb" width="400px"><checkbox hflex="1" label="A"/><button label="B"/></div>
+	<div id="fsw" width="400px"><checkbox hflex="1" mold="switch"/><button label="B"/></div>
+	<div id="ftg" width="400px"><checkbox hflex="1" mold="toggle"/><button label="B"/></div>
+	<div id="frd" width="400px"><radio hflex="1" radiogroup="rg" label="R"/><button label="B"/></div>
+	<div id="nestV" width="400px">
+		<radiogroup width="100%">
+			<vlayout id="nestVl" width="100%"><radio label="Yes"/><radio label="No"/></vlayout>
+		</radiogroup>
+	</div>
+	<div id="nestD" width="400px">
+		<radiogroup width="100%">
+			<div id="nestDd" width="100%"><radio label="Yes"/><radio label="No"/></div>
+		</radiogroup>
+	</div>
+	<div id="nestVV" width="400px">
+		<radiogroup orient="vertical" width="100%">
+			<vlayout id="nestVVl" width="100%"><radio label="Yes"/><radio label="No"/></vlayout>
+		</radiogroup>
+	</div>
+</zk>
