@@ -9,6 +9,7 @@ plugins {
 	id "org.sonarqube" version "4.4.1.3373"
 	id "org.owasp.dependencycheck" version "12.1.9"
 	id 'biz.aQute.bnd.builder' version '6.4.0' apply false
+	id 'de.thetaphi.forbiddenapis' version '3.11' apply false
 	id 'org.cyclonedx.bom' version '1.10.0'
 }
 
@@ -183,6 +184,12 @@ subprojects {
 		toolVersion '10.18.1'
 	}
 
+	apply plugin: 'de.thetaphi.forbiddenapis'
+	forbiddenApis {
+		// String concatenation, not a GString: the plugin casts each element to String
+		bundledSignatures = ['jdk-internal-' + jdkVersion, 'jdk-unsafe-' + jdkVersion, 'jdk-system-out']
+	}
+	tasks.named { it == 'forbiddenApisTest' }.configureEach { enabled = false }
 	// Not compileOnly: release.gradle copies compileOnly into each published POM as a provided dependency
 	plugins.withId('java') {
 		configurations {
