@@ -25,6 +25,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.net.URL;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -204,6 +205,7 @@ public class PageDefinitions {
 			_wapp = wapp;
 		}
 
+		@SuppressForbidden
 		protected PageDefinition parse(String path, File file, Object extra) throws Exception {
 			final Locator locator = extra != null ? (Locator) extra : getLocator(_wapp, path);
 			Parser parser = new Parser(_wapp, locator);

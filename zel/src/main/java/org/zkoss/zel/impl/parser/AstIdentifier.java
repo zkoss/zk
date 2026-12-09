@@ -18,6 +18,8 @@
 
 package org.zkoss.zel.impl.parser;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.zel.ELClass;
 import org.zkoss.zel.ELException;
 import org.zkoss.zel.MethodExpression;
@@ -61,6 +63,8 @@ public final class AstIdentifier extends SimpleNode {
     }
 
     
+    // ZK-6380: default-locale toLowerCase, as in Tomcat EL
+    @SuppressForbidden
     public Object getValue(EvaluationContext ctx) throws ELException {
         // Lambda parameters
         if (ctx.isLambdaArgument(this.image)) {

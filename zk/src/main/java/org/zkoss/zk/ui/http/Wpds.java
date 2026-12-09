@@ -31,6 +31,7 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.owasp.encoder.Encode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -203,6 +204,7 @@ public class Wpds {
 		return djs;
 	}
 
+	@SuppressForbidden
 	private static final String getDateJavaScript(Locale locale, int firstDayOfWeek) {
 		final StringBuffer sb = new StringBuffer(512);
 		final Calendar cal = Calendar.getInstance(locale);

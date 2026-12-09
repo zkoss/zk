@@ -11,6 +11,8 @@ Copyright (C) 2015 Potix Corporation. All Rights Reserved.
  */
 package org.zkoss.bind.impl;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.idom.Attribute;
 import org.zkoss.lang.Strings;
 import org.zkoss.zk.ui.event.Events;
@@ -41,6 +43,7 @@ public class ClientBinderCommandParser implements NamespaceParser {
 		return "native".equals(nsURI) || LanguageDefinition.NATIVE_NAMESPACE.equals(nsURI);
 	}
 
+	@SuppressForbidden
 	public boolean parse(Attribute attr, ComponentInfo compInfo, PageDefinition pgdef) throws Exception {
 		if (!(compInfo instanceof NativeInfo) && "".equals(attr.getNamespaceURI()))
 			return false; // not what we care.

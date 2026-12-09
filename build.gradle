@@ -183,6 +183,17 @@ subprojects {
 		toolVersion '10.18.1'
 	}
 
+	// Not compileOnly: release.gradle copies compileOnly into each published POM as a provided dependency
+	plugins.withId('java') {
+		configurations {
+			forbiddenApisAnnotation
+			compileClasspath.extendsFrom forbiddenApisAnnotation
+		}
+		dependencies {
+			forbiddenApisAnnotation 'de.thetaphi:forbiddenapis:3.11'
+		}
+	}
+
 	// eslint
 	task jscheck(type: NpmTask) {
 		dependsOn rootProject.tasks.named('npm_install')

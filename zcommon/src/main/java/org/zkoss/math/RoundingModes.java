@@ -18,6 +18,8 @@ package org.zkoss.math;
 
 import java.math.BigDecimal;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  * Utilities to handle the rounding mode.
  * @author tomyeh
@@ -82,6 +84,7 @@ public class RoundingModes {
 	<dd>Rounding mode to round away from zero.</dd>
 </dl>
 	 */
+	@SuppressForbidden
 	public static final int valueOf(String name) {
 		name = name.toUpperCase();
 		if ("CEILING".equals(name)) return BigDecimal.ROUND_CEILING;

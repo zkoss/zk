@@ -15,6 +15,7 @@ Copyright (C) 2001 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.idom;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.xml.sax.Locator;
 
 /**
@@ -333,6 +334,8 @@ public class Verifier {
 	/**
 	 * Checks whether a text is valid.
 	 */
+	// ZK-6380: default-locale String.format, as in jdom2's Verifier
+	@SuppressForbidden
 	public static final void checkCharacterData(String text, Locator loc) {
 		if (text == null)
 			throw new DOMException(DOMException.INVALID_CHARACTER_ERR,

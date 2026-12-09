@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.Enumeration;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -391,6 +392,7 @@ public abstract class AbstractWebApp implements WebApp, WebAppCtrl {
 	/** Loads the build identifier.
 	 * This method is used only Internally
 	 */
+	@SuppressForbidden
 	public static synchronized String loadBuild() {
 		if (_build == null) {
 			final String FILE = "/metainfo/zk/build";

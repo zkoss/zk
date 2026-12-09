@@ -37,6 +37,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.owasp.encoder.Encode;
 
 import org.zkoss.idom.Element;
@@ -1066,6 +1067,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		return name;
 	}
 
+	@SuppressForbidden
 	private byte[] processDynamicWpdWithSourceMapIfAny(HttpServletRequest request, HttpServletResponse response, String pkgWpd, String path) throws Exception {
 		List<String> dividedPaths = splitSourceMapJsPathIfAny(path);
 		StringBuilder sb = new StringBuilder();

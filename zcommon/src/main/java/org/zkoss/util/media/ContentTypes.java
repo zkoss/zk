@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.zkoss.lang.Library;
@@ -142,6 +143,7 @@ public class ContentTypes {
 			}
 		}
 	}
+	@SuppressForbidden
 	private static final boolean load(String flnm) {
 		final InputStream strm = ContentTypes.class.getResourceAsStream(flnm);
 		if (strm == null)

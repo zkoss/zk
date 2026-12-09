@@ -24,8 +24,10 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.servlet.RequestDispatcher;
@@ -196,7 +198,7 @@ public class ClassWebResource {
 	private static final long _expires;
 
 	static {
-		final Calendar cal = Calendar.getInstance();
+		final Calendar cal = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
 		cal.add(Calendar.DAY_OF_YEAR, 365);
 		_expires = cal.getTime().getTime();
 	}

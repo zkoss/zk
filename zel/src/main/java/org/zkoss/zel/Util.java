@@ -39,6 +39,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.zel.impl.util.ClassUtil;
 
 class Util {
@@ -59,6 +61,8 @@ class Util {
     }
 
 
+    // ZK-6380: default-locale MessageFormat and display name, as in Tomcat EL
+    @SuppressForbidden
     static String message(ELContext context, String name, Object... props) {
         Locale locale = null;
         if (context != null) {

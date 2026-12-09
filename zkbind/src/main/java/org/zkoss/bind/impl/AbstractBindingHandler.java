@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.bind.BindContext;
 import org.zkoss.bind.Binder;
 import org.zkoss.bind.Phase;
@@ -68,11 +70,13 @@ public abstract class AbstractBindingHandler implements Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	protected String getSaveBindingDebugInfo(String operation, Object... args) {
 		return MessageFormat.format(operation + ":binding.save() "
 				+ "comp=[{0}],binding=[{1}],command=[{2}],evt=[{3}],notifys=[{4}]", args);
 	}
 
+	@SuppressForbidden
 	protected String getLoadBindingDebugInfo(String operation, Object... args) {
 		return MessageFormat.format(operation + ":binding.load() "
 				+ "comp=[{0}],binding=[{1}],context=[{2}],command=[{3}]", args);

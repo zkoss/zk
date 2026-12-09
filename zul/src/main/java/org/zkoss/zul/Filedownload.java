@@ -28,6 +28,8 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.io.Files;
 import org.zkoss.util.media.AMedia;
 import org.zkoss.util.media.Media;
@@ -239,6 +241,7 @@ public class Filedownload {
 	 * @param zipFilename the name of the ZIP file (e.g., "download.zip")
 	 * @since 10.3.0
 	 */
+	@SuppressForbidden
 	public static void saveAsZip(Map<Media, String> mediaMap, String zipFilename) {
 		if (mediaMap == null || mediaMap.isEmpty())
 			return;

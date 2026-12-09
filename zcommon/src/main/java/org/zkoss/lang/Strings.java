@@ -18,6 +18,7 @@ package org.zkoss.lang;
 
 import java.io.UnsupportedEncodingException;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.owasp.encoder.Encode;
 
 import org.zkoss.mesg.MCommon;
@@ -594,6 +595,7 @@ public class Strings {
 	 * <p>This is a method helper for JDK 5</p>
 	 * @since 8.0.2
 	 */
+	@SuppressForbidden
 	public static final String toString(byte[] data) {
 		try {
 			return new String(data, "UTF-8");
