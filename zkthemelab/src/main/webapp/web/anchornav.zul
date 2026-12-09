@@ -13,15 +13,15 @@
                     <a ca:data-anchornav-target="$win3">Third Window</a>
                 </div>
             </anchornav>
-            <div id="win1" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:skyblue">
+            <div id="win1" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:light-dark(skyblue, color-mix(in oklab, skyblue 30%, var(--zk-color-surface)))">
                 <div sclass="z-mb-2"><label sclass="z-fw-medium" value="1. First Section"/></div>
                 Hello world.
             </div>
-            <div id="win2" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:coral">
+            <div id="win2" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:light-dark(coral, color-mix(in oklab, coral 30%, var(--zk-color-surface)))">
                 <div sclass="z-mb-2"><label sclass="z-fw-medium" value="2. Second Section"/></div>
                 Welcome to ZK world.
             </div>
-            <div id="win3" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:bisque">
+            <div id="win3" sclass="z-mt-6 z-p-4 z-border z-rounded" style="height:200px;background:light-dark(bisque, color-mix(in oklab, bisque 30%, var(--zk-color-surface)))">
                 <div sclass="z-mb-2"><label sclass="z-fw-medium" value="3. Third Section"/></div>
                 Welcome to ZK world.
             </div>

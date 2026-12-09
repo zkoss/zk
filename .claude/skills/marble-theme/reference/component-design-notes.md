@@ -46,7 +46,7 @@ Three parts must keep a real box, because WScroll reads their size or `offsetTop
   and the label are separated only by a whitespace text node, which collapses in the flex box); the
   `:has(br)` rule sets its own smaller stacked gap that wins on specificity.
 - A filled `.z-button` darkens on hover and press: the state layer is `--zk-state-darken-color` (through
-  `--zk-button-overlay-color`) at opacity 0.16 on hover and 0.24 when pressed (hard-coded in `button.css`, above the global
+  `--zk-button-overlay-color`; lighter than black in dark, where the label is dark) at opacity 0.16 on hover and 0.24 when pressed (hard-coded in `button.css`, above the global
   `--zk-state-hover-opacity`), and hover lifts to `--zk-elevation-2`. `.z-button-dark` keeps `--zk-color-on-dark` (lightens)
   and `.z-button-light` keeps `--zk-color-on-light`. Flat variants (outlined, text,
   icon) are excluded and do not change elevation. The layer sits under the content (`isolation: isolate` on the button, `z-index: -1` on `::before`),
@@ -97,7 +97,7 @@ Guarded by `zkthemelab/src/test/playwright/popup-width.spec.ts` (fixture `pv/dat
 
 A coachmark hosts arbitrary widgets, so Marble keeps the card neutral: it is an MD3 rich tooltip, and
 `.z-coachmark-content` uses a neutral surface (`--zk-coachmark-bg`, which is
-`--zk-color-surface-container-low`; text `--zk-coachmark-fg`). Prominence comes from the elevation
+`--zk-color-surface-container-low` in light and `--zk-color-surface-container` in dark; text `--zk-coachmark-fg`). Prominence comes from the elevation
 shadow on the dark scrim (`z-modal-mask` coloured by `--zk-color-scrim`), not from a brand fill. A
 coloured card would need per-widget colour inversion for the nested `.z-button` and `.z-combobutton`;
 the neutral card avoids that, so nested filled controls keep their standard styling and Marble ships
@@ -120,7 +120,7 @@ no inversion rules.
 
 CodeMirror injects its base theme as an unlayered `<style>`, which outranks every `@layer`, so
 `codeeditor.css` uses `!important` only on the few properties CodeMirror sets (gutters, `.cm-scroller`
-font and line-height, the focused-editor outline). The focus ring is drawn on `.z-codeeditor::after`
+font and line-height, the focused-editor outline, the caret colour in dark). The focus ring is drawn on `.z-codeeditor::after`
 (root `position: relative; overflow: hidden`, `pointer-events: none`) rather than as an inset
 box-shadow on the root: an inset shadow paints under the children, and CodeMirror's gutters (light)
 and `.cm-editor` (dark surface) are opaque and flush against the border. Measured 2026-09-08 with the
@@ -128,11 +128,10 @@ ring on the root: the light editor showed 2px on three sides and 1px along the g
 editor lost the ring on all four sides. `getComputedStyle(root)` reported the same box-shadow in the
 broken state, so the guards in `screenshot.spec.ts` measure painted pixels.
 
-The caret is not styled. `.cm-cursor` / `.cm-dropCursor` come from CodeMirror's `drawSelection`, which
-the CE build does not include, so rules for them were dead and were removed. The browser's native
-caret paints (pure black on light, pure white on dark); this is an accepted deviation decided
-2026-09-08. If it is revisited, set `caret-color` on `.cm-content`, not a `.cm-cursor` rule.
-(`zul/.../code/css/codeeditor.css`)
+The caret shape is the browser's: `.cm-cursor` / `.cm-dropCursor` come from CodeMirror's
+`drawSelection`, which the CE build does not include. Its colour is `caret-color` on `.cm-content`, which
+CodeMirror's base theme sets; on a dark page the default editor overrides it, so the caret follows the
+scheme (`codeeditor-dark.spec.ts`). (`zul/.../code/css/codeeditor.css`)
 
 ## colorbox
 

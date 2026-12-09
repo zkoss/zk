@@ -1,7 +1,7 @@
 <?page title="Navbar popup title guard" contentType="text/html;charset=UTF-8"?>
 <!-- Fixture for navbar-popup-title.spec.ts: a collapsed navbar whose nav opens a popup with a
-     title. Lives under pv/ so gallery-scan, forced-colors-gallery and font-size-equivalence do not
-     pick it up as a page. -->
+     title, and one in an overlapped window. Lives under pv/ so gallery-scan, forced-colors-gallery
+     and font-size-equivalence do not pick it up as a page. -->
 <zk xmlns:h="native">
 <h:div class="z-p-8">
     <navbar orient="vertical" collapsed="true">
@@ -12,4 +12,12 @@
         </nav>
     </navbar>
 </h:div>
+<window title="Overlapped" mode="overlapped" border="normal" width="480px" height="240px">
+    <navbar orient="vertical" collapsed="true" width="60px">
+        <nav label="Reports" iconSclass="z-icon-chart-bar">
+            <navitem label="Monthly"/>
+            <navitem label="Yearly"/>
+        </nav>
+    </navbar>
+</window>
 </zk>

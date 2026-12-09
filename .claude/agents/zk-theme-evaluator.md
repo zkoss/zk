@@ -417,7 +417,7 @@ Add a `## Layout regressions` subsection to the report listing each `lr-<n>` row
 
 ### 3e. Cross-cutting probes (run after §3c, BEFORE §3d)
 
-Marble carries theme-wide features beyond MD3 appearance — Component Theme Variables, density/compact mode, forced-colors guards, brand-override token discipline. Their per-component obligations are declared in the contract's `## Cross-cutting features` section (fields `ctv:` / `density:` / `fc-risk:` / `brand-allowed-literals:` / `tablet:`); the obligations, roles, and this id vocabulary are defined in `doc/spec/new-component-checklist.md`.
+Marble carries theme-wide features beyond MD3 appearance — Component Theme Variables, density/compact mode, forced-colors guards, brand-override token discipline, the dark color scheme. Their per-component obligations are declared in the contract's `## Cross-cutting features` section (its fields are those of the template in `doc/spec/new-component-checklist.md`); the obligations, roles, and this id vocabulary are defined there, and its `x-*` table names every probe.
 
 - **No section (legacy contract)**: emit every `x-*` row as `SKIPPED (legacy contract)` in the report's Cross-cutting subsection and continue — legacy components are grandfathered (their CTV state is whether `zul/src/main/resources/web/zul/css/tokens/_component-theme.css` has the component's block).
 - **Section present**: run the probes below. `x-*` ids count toward `failing-set` like any other row and are always **component-rooted** (never `TOKEN_FIX_REQUIRED`). A feature declared `N/A` / `none` → its rows are `SKIPPED (contract N/A)` — a recorded decision, not a gap.
@@ -446,7 +446,7 @@ PASS iff exit 0 AND ≥ 1 test ran. **"No tests found" is a FAIL** — it means 
 
 **x-fc-capture** — forced-colors snapshot for this page:
 ```bash
-cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project=forced-colors-gallery -g "^<component>$"
+cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project=forced-colors-gallery -g " <component>$"
 ```
 PASS iff `zkthemelab/doc/screenshots/<component>-forced-colors.png` exists with size > 0. Append that path to `visual_artefacts` so §3d reviews it — and when `fc-risk` names risks, §3d MUST check each named risk in that snapshot (mask glyphs still visible? focus/selection still distinguishable?). Additionally, if the latest `tasks/harness/gen-reports/<component>.md` touched `tokens/_forced-colors.css`, run `cd zkthemelab && npm run test:forced-colors` and FAIL this row if the suite is red
 (the script and Playwright live in `zkthemelab/package.json`, not the repo root) (central-guard regression).
@@ -454,6 +454,8 @@ PASS iff `zkthemelab/doc/screenshots/<component>-forced-colors.png` exists with 
 **x-brand-decl** — declaration-level token discipline (computed-value equality is NOT enough):
 1. `grep -nE "#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|oklch\(" <shared-css-file>` — discard comment lines and matches that are `var(--zk-…)`-rooted (including `oklch(from var(--zk-…))` derivations). Every remaining color literal must be whitelisted in the contract's `brand-allowed-literals`; any other hit → FAIL with the line numbers.
 2. For every Expected-values row flagged `token-rooted? yes`, grep the shared-css-file and confirm the declaration cites that token. A hardcoded literal that merely equals the token's value passes §3b but FAILs here — that drift is exactly what breaks brand-override.
+
+**x-dark** (when `dark:` is not `N/A`): run it as the `x-*` table of `doc/spec/new-component-checklist.md` says.
 
 `tablet: needs-specific` carries no probe — add a report note that the `tablet` Playwright project must be run for this component before release (out of evaluator scope).
 
@@ -702,7 +704,7 @@ Allowed:
 - `Write` / `Edit` for:
   - `tasks/harness/eval-reports/*.md`
   - `zkthemelab/doc/screenshots/<component>-*` (flat visual artefacts — `<component>-<scenario>.png`)
-- `Bash` for `curl` health-check, the §3a `npx playwright screenshot` capture fallback, and the §3e cross-cutting runs (`npx playwright test --project=component-theme-variables|forced-colors-gallery`, `npm run test:forced-colors`, grep of the `shared-css-file`)
+- `Bash` for `curl` health-check, the §3a `npx playwright screenshot` capture fallback, and the §3e cross-cutting runs (`npx playwright test` with the projects the `x-*` table of `doc/spec/new-component-checklist.md` names, `npm run test:forced-colors`, grep of the `shared-css-file`)
 
 Forbidden:
 - Any write outside `tasks/harness/eval-reports/` and `zkthemelab/doc/screenshots/`

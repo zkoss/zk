@@ -42,7 +42,7 @@
     overflow: hidden;
     background-color: var(--zk-color-surface-container-low);
     border-inline-end: 1px solid var(--zk-color-outline-variant);
-    box-shadow: 2px 0 4px -1px color-mix(in srgb, var(--zk-color-shadow, #000) 12%, transparent);
+    box-shadow: 2px 0 4px -1px rgb(0 0 0 / 0.12);
     min-height: 12px;
 }
 
@@ -236,7 +236,12 @@
 .z-treecol.z-frozen-col:not(:has(+ .z-frozen-col)),
 .z-treecell.z-frozen-col:not(:has(+ .z-frozen-col)) {
     border-inline-end: 1px solid var(--zk-color-outline-variant);
-    box-shadow: 2px 0 4px -1px color-mix(in srgb, var(--zk-color-shadow, #000) 12%, transparent);
+    box-shadow: 2px 0 4px -1px rgb(0 0 0 / 0.12);
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-frozen-body,
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) :is(.z-column, .z-row-inner, .z-listheader, .z-listcell, .z-treecol, .z-treecell).z-frozen-col:not(:has(+ .z-frozen-col)) {
+    box-shadow: 2px 0 4px -1px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
 }
 
 /* Frozen/scrollable boundary on the BODY cells (header cells are handled above).

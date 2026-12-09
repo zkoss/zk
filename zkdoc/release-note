@@ -2,6 +2,7 @@ ZK 11.0.0
 * Features
   ZK-6365: Marble: add tokens for the checkbox box size and border width
   ZK-6373: Move the Theme Pack and WCAG themes to zkmax, selectable with org.zkoss.theme.preferred
+  ZK-6361: Support a dark theme for Marble
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
@@ -39,6 +40,13 @@ ZK 11.0.0
     warning is logged and the default theme is used.
   + A ZUL page served from a web-fragment jar is decoded by its XML encoding declaration, else as UTF-8,
     no longer with the platform charset; a page saved in another encoding must declare it.
+  + Marble needs Chrome or Edge 122+, Safari 18+ (macOS and iOS) or Firefox 128+, and its dark
+    color scheme Chrome or Edge 123+; an older browser computes some theme colors incorrectly. See
+    the browser compatibility of oklch() (relative syntax) and light-dark() on MDN:
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark
+  + Marble's light scheme changes too: badges take the fill and white label of the filled buttons, and
+    notifications, toasts and errorboxes take a light tint of their status color.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice

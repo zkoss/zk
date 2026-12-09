@@ -230,7 +230,7 @@ test.describe('checkbox', () => {
         const mold = wrap.querySelector('.z-checkbox-mold') as HTMLElement;
         const cs = getComputedStyle(mold);
         const after = getComputedStyle(mold, '::after');
-        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.backgroundImage };
+        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.maskImage };
       };
       return { on: read('.z-checkbox-tristate-on'), ind: read('.z-checkbox-tristate-indeterminate') };
     });
@@ -242,7 +242,6 @@ test.describe('checkbox', () => {
     // Both reveal their ::after glyph.
     expect(r.on!.afterDisplay).toBe('block');
     expect(r.ind!.afterDisplay).toBe('block');
-    // And the two glyphs differ (checkmark vs dash) — this is what makes them distinguishable.
     expect(r.on!.afterImage, 'checkmark glyph present').not.toBe('none');
     expect(r.ind!.afterImage, 'dash glyph present').not.toBe('none');
     expect(r.on!.afterImage, 'checked and indeterminate glyphs must differ').not.toBe(r.ind!.afterImage);
@@ -1525,7 +1524,7 @@ test.describe('toast', () => {
 // -------------------------------------------------------
 // `.z-popup-tooltip` is the dark MUI-style tooltip (rgba(97,97,97,0.92) + white).
 // It only renders when a <popup> carries sclass="z-popup-tooltip" — exercised on
-// the /popup.zul "Dark tooltip" section, NOT via plain `tooltip=` (which yields a
+// the /popup.zul "Tooltip style" section, NOT via plain `tooltip=` (which yields a
 // white popup). The popup is detached to <body> and animated, so a screenshot is
 // flaky; a computed-style assertion is the robust regression guard for the dark fill.
 // (Note: `.z-tooltip` in misc.css shares the same value but has no ZUL usage —
@@ -2445,8 +2444,6 @@ test.describe('chosenbox dropdown', () => {
 // the theme's pill radius (--zk-shape-corner-full) + standard easing
 // (--zk-motion-easing-standard = cubic-bezier(0.4, 0, 0.2, 1)). Thumb COLOURS are
 // a deliberate "bolder draggable thumb" choice and are intentionally NOT asserted.
-// The State Gallery at the top of scrollbar.zul always renders a real
-// `.z-scrollbar-indicator`, so this is deterministic regardless of ZK's JS init.
 // -------------------------------------------------------
 test.describe('scrollbar', () => {
   test.beforeEach(async ({ page }) => {
@@ -2456,6 +2453,7 @@ test.describe('scrollbar', () => {
   });
 
   test('simulated-thumb-md3-radius-and-easing', async ({ page }) => {
+    await page.locator('.z-scrollbar-indicator').first().waitFor({ state: 'attached' });
     const probe = await page.evaluate(() => {
       const el = document.querySelector('.z-scrollbar-indicator');
       if (!el) throw new Error('No .z-scrollbar-indicator found on /scrollbar.zul');
@@ -2468,6 +2466,24 @@ test.describe('scrollbar', () => {
     expect(probe.timing, `thumb transition easing should be the MD3 standard curve, got "${probe.timing}"`).toContain('cubic-bezier(0.4, 0, 0.2, 1)');
   });
 
+  test('dragging each demo thumb scrolls its grid', async ({ page }) => {
+    for (const embed of ['false', 'true']) {
+      const grid = page.locator(`.z-grid[data-embedscrollbar="${embed}"]`);
+      const body = grid.locator('.z-grid-body');
+      for (const [bar, dx, dy, offset] of [['vertical', 0, 40, 'scrollTop'], ['horizontal', 40, 0, 'scrollLeft']] as const) {
+        await body.hover();
+        const thumb = grid.locator(`.z-scrollbar-${bar} .z-scrollbar-indicator`);
+        await thumb.hover();
+        const box = (await thumb.boundingBox())!;
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 8 });
+        await page.mouse.up();
+        await expect.poll(() => body.evaluate((el, key) => el[key], offset), { message: `embed=${embed} ${bar} thumb drag` })
+          .toBeGreaterThan(0);
+      }
+    }
+  });
+
   // MD3 gap: in EMBEDDED mode (data-embedscrollbar=true)
   // the rest `*-embed` rail and the hover `.z-scrollbar` bar disagreed on their cross-axis
   // offset, so the bar jumped ~5px laterally on mouse-over (rest center 3px vs hover 8px
@@ -2476,9 +2492,9 @@ test.describe('scrollbar', () => {
   // (track + arrows fade in), it must not move. ZK's scroll-sync pins both the bar and the
   // *-embed rail to the same cross-axis anchor inline, so the fix is thickness/inset (size
   // the embed to the track width + edge-anchor the track) — see the scrollbar skill. The
-  // embedded grid is the 2nd .z-grid on the page (overlay / embedded / native).
+  // embedded grid is the one marked data-embedscrollbar=true.
   test('embed-rail-and-hover-thumb-share-cross-axis-no-jump', async ({ page }) => {
-    const grid = page.locator('.z-grid').nth(1);
+    const grid = page.locator('.z-grid[data-embedscrollbar="true"]');
     await grid.scrollIntoViewIfNeeded();
     await grid.locator('.z-scrollbar-vertical-embed').waitFor({ state: 'attached' });
 

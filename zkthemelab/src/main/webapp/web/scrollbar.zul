@@ -6,42 +6,6 @@
 <h:div class="z-p-8">
     <h:div class="z-border-bottom z-mb-8 z-pb-3"><h:span class="z-text-2xl z-fw-medium z-text-on-surface">Scrollbar</h:span></h:div>
 
-    <h:div class="z-mb-8">
-        <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-3"><h:span class="z-text-md z-fw-bold z-text-secondary">Scrollbar — State Gallery</h:span></h:div>
-
-        <!-- This gallery mirrors the live zul.Scrollbar DOM, which emits the FA-style
-             caret-up/down/left/right icon classes (aliased to chevrons via FA_TO_LUCIDE)
-             — keep them verbatim so the mockup matches the real widget; do NOT rename to chevron. -->
-        <h:div class="z-d-flex z-flex-wrap z-gap-6 z-items-start z-py-4 z-mb-2">
-            <h:div class="z-d-flex z-flex-col z-items-center z-gap-2">
-                <h:div class="z-text-uppercase z-text-center"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Vertical</h:span></h:div>
-                <h:div style="position:relative;width:16px;height:120px;background:var(--zk-color-surface-container-low);border-radius:4px;">
-                    <h:div class="z-scrollbar z-scrollbar-vertical" style="display:block;right:0;">
-                        <h:div class="z-scrollbar-up"><h:i class="z-icon-caret-up"/></h:div>
-                        <h:div class="z-scrollbar-wrapper" style="top:12px;bottom:12px;">
-                            <h:div class="z-scrollbar-rail"/>
-                            <h:div class="z-scrollbar-indicator" style="height:40px;top:10px;"/>
-                        </h:div>
-                        <h:div class="z-scrollbar-down"><h:i class="z-icon-caret-down"/></h:div>
-                    </h:div>
-                </h:div>
-            </h:div>
-            <h:div class="z-d-flex z-flex-col z-items-center z-gap-2">
-                <h:div class="z-text-uppercase z-text-center"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Horizontal</h:span></h:div>
-                <h:div style="position:relative;width:120px;height:16px;background:var(--zk-color-surface-container-low);border-radius:4px;">
-                    <h:div class="z-scrollbar z-scrollbar-horizontal" style="display:block;bottom:0;">
-                        <h:div class="z-scrollbar-left"><h:i class="z-icon-caret-left"/></h:div>
-                        <h:div class="z-scrollbar-wrapper" style="left:12px;right:12px;width:auto;">
-                            <h:div class="z-scrollbar-rail"/>
-                            <h:div class="z-scrollbar-indicator" style="width:40px;left:10px;"/>
-                        </h:div>
-                        <h:div class="z-scrollbar-right"><h:i class="z-icon-caret-right"/></h:div>
-                    </h:div>
-                </h:div>
-            </h:div>
-        </h:div>
-    </h:div>
-
     <h:div class="z-mb-6">
         <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-4"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Default (Mouse Over)</h:span></h:div>
         <h:div class="z-d-flex z-items-start z-gap-8 z-py-4 z-border-bottom">

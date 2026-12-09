@@ -1,0 +1,12 @@
+<?page title="Notification fill" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for color.spec.ts (notification): an info, a warning and an error notification, each anchored to a
+     button so it draws its pointer. Lives under pv/ so gallery-scan and forced-colors-gallery do not pick it up. -->
+<zk>
+<zscript>import org.zkoss.zk.ui.util.Notification;</zscript>
+<vlayout spacing="96px" style="padding: 32px">
+    <button id="infoRef" label="Info"/>
+    <button id="warningRef" label="Warning"/>
+    <button id="errorRef" label="Error"/>
+</vlayout>
+<div onCreate='Notification.show("Info message", "info", infoRef, "end_center", 0); Notification.show("Warning message", "warning", warningRef, "end_center", 0); Notification.show("Error message", "error", errorRef, "end_center", 0);'/>
+</zk>

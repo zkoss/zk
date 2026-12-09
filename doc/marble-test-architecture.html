@@ -208,10 +208,11 @@ footer code { font-size: 11.5px; }
       </ul>
     </div>
     <div class="card">
-      <h3>品牌色與緊湊密度</h3>
+      <h3>品牌色、緊湊密度與深色</h3>
       <ul>
         <li><b>brand</b>：<code>data-brand="copper"</code> 下掃描全部頁面，找「沒跟著主色變」的像素；另有部分頁的分區截圖</li>
         <li><b>compact</b>：部分頁的分區截圖，加全部頁面兩種密度的控制項高度檢查</li>
+        <li><b>dark</b>：token 與對比檢查、部分頁的分區截圖；<b>dark-gallery</b> 以深色載入各頁，找殘留的亮色區塊與看不清的文字</li>
       </ul>
     </div>
     <div class="card">
@@ -272,7 +273,7 @@ footer code { font-size: 11.5px; }
       <text class="s" x="750" y="185" text-anchor="middle">只改文件 · 彙整頁只在自己被改時才測</text>
     </svg>
   </div>
-  <p class="caption">class 索引（<code>zkthemelab/doc/class-index.json</code>）由 <code>build-class-index.mjs</code> 產生，涵蓋頂層頁、<code>pv/</code> 與 <code>utility/</code> 的頁；新增頁面後要重跑。整檔解析 <code>combobox.css</code> 會選出超過門檻（全部測試的 2/3）的測試，所以回答全測；改 token 檔也直接回答全測。只改單一規則時，選出的測試只有整檔解析的一小部分。</p>
+  <p class="caption">class 索引（<code>zkthemelab/doc/class-index.json</code>）由 <code>build-class-index.mjs</code> 產生，涵蓋頂層頁、<code>pv/</code> 與 <code>utility/</code> 的頁；新增頁面後要重跑。整檔解析 <code>combobox.css</code> 會選出超過門檻（全部測試的 2/3）的測試，所以回答全測；改 token 檔也直接回答全測（只改 <code>light-dark()</code> 的深色值時除外，只選深色相關的 project 加淺色的守門 project，清單見 <code>DARK_TOKEN_PROJECTS</code>）。只改單一規則時，選出的測試只有整檔解析的一小部分。</p>
 </section>
 
 <section>
@@ -356,6 +357,8 @@ footer code { font-size: 11.5px; }
         <tr><td>平板版跑掉<small>tablet project，iPad UA</small></td>
           <td class="dot h1c"><i class="full"></i></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td></tr>
         <tr><td>換品牌色或 compact 密度後，有元件沒跟著變或高度不對<small>brand、compact project；靜止畫面，色彩只比對主色家族</small></td>
+          <td class="dot h1c"><i class="full"></i></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td></tr>
+        <tr><td>深色下留有亮色區塊，或文字看不清<small>dark、dark-gallery project；靜止畫面加部分彈出層</small></td>
           <td class="dot h1c"><i class="full"></i></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td></tr>
         <tr><td>觸控尺寸、focus ring 被裁、疊層順序、高對比模式</td>
           <td class="dot h1c"><i class="full"></i></td><td class="dot h2c"><i class="part"></i></td><td class="dot"><span class="none">—</span></td><td class="dot"><span class="none">—</span></td></tr>

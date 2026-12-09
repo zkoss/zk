@@ -5,9 +5,9 @@ description: >-
   the default look-and-feel in ZK 11.0. Use this whenever the work touches Marble's CSS, tokens
   or theme architecture: implementing or refining a component's styles; adding, renaming or
   auditing a `--zk-*` token; wiring a new `.css.dsp` output; a component rendering unstyled or
-  a stylesheet 404-ing; brand-colour or seed overrides; compact/data-dense density; z-index and
-  stacking questions; running the preview app or the Playwright visual-regression suite; filing a
-  ZK bug found while theming; or asking how Marble's vocabulary relates to the older IceBlue
+  a stylesheet 404-ing; brand-colour or seed overrides; the dark colour scheme; compact/data-dense
+  density; z-index and stacking questions; running the preview app or the Playwright
+  visual-regression suite; filing a ZK bug found while theming; or asking how Marble's vocabulary relates to the older IceBlue
   theme. Also use it when someone asks "how does this theme get built", "where does this CSS
   end up", "which port is the preview app on", or "why is there an `!important` here" — even if
   they never say "Marble". Also covers auditing CSS hygiene — orphan tokens, hardcoded colours,
@@ -180,6 +180,7 @@ on the unedited CSS, edit, rebuild, then `npm run baseline:compare -- <same args
 | `reference/layers.md` | Anything touching `@layer`, the reset, the icon rules, or a surviving `!important` |
 | `reference/zul-authoring.md` | Writing or fixing a preview page; a page that 404s or 500s; text that will not take a font; a flex row that stacks |
 | `reference/brand-override.md` | A customer wants to rebrand by overriding one seed colour |
+| `doc/spec/dark-mode.md` | The dark scheme: a knob that needs a dark value, a floating surface, an adopter's override in dark |
 | `reference/density.md` | Compact / data-dense mode; anything about control heights |
 | `reference/css-dsp.md` | Adding or renaming a CSS file; a component renders unstyled; a stylesheet 404s |
 | `reference/verification.md` | Running the preview app, the Playwright suite, or screenshot baselines; the tablet gate; A/B against another theme |

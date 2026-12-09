@@ -459,7 +459,7 @@
    element, so it must not change the body's position or display: a flex, absolutely positioned body re-lays
    out its pads and rows and shrinks scrollHeight mid-scroll (B96-ZK-4834). */
 .z-grid-loading {
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: rgb(from var(--zk-color-surface) r g b / 0.6);
 }
 
 /* ─── Footer row ─────────────────────────────────────────────────────────── */

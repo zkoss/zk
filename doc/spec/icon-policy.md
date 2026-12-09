@@ -240,7 +240,7 @@ node_modules/lucide-static/icons/{name}.svg  EXISTS   (a Lucide name)
 Why both: a name that only one theme draws shows a blank icon in the other theme, which is easy to misread as a theme defect. The same name is enough; the glyphs may look different between the two themes.
 
 - **Both kinds are allowed, provided (b) also holds**: a Lucide name *or* a ZK built-in FA/custom class name. ZK widget JS emits FA-style names (`caret-down`, `angle-up`, `times`, …) and the build serves a real `.z-icon-{fa}` rule for each. A Lucide-only name that IceBlue does not draw is not allowed on preview pages; `settings` and `trash-2` are examples (neither is listed in `scripts/iceblue-icon-names.txt`).
-- **Static mockups**: a static mockup of a widget's DOM SHOULD use the exact name the widget emits, so it matches the live widget (e.g. `scrollbar.zul`'s State Gallery, which mirrors `zul.Scrollbar`; `toast.zul` and `notification.zul` use `exclamation-circle` and `times-circle`; `errorbox.zul` uses `exclamation-triangle`).
+- **Static mockups**: a static mockup of a widget's DOM SHOULD use the exact name the widget emits, so it matches the live widget (e.g. `toast.zul` and `notification.zul` use `exclamation-circle` and `times-circle`; `errorbox.zul` uses `exclamation-triangle`).
 - **Forbidden**: invented / misspelled names (`my-custom-icon`), and any name that fails (a) or (b).
 - **Preferred for new content**: when you have a free choice, use a name that meets both conditions. Prefer the Lucide name directly when IceBlue also draws it (it is self-documenting); reach for an FA alias only when reproducing what ZK emits. The theme does not extend Lucide — if a glyph you want isn't in Lucide and isn't a ZK-emitted alias, pick a different Lucide icon.
 

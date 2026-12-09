@@ -16,7 +16,7 @@ Under `@media (forced-colors: active)` (Windows High-Contrast Mode; also emulabl
 | `box-shadow` inset focus ring on text inputs (datebox/timebox/spinner/bandbox) | `box-shadow` stripped; the 1px border and its focus color both collapse to one system color | **No visible focus change** on keyboard focus |
 | `box-shadow` elevation on popups / windows / menus | `box-shadow` stripped | **Boundary invisible** — floating surfaces merge into the page |
 | Selected row = `primary-container` bg + `on-primary-container` text | both forced to system colors | Selection **indistinguishable** from unselected |
-| Checkbox checked = `primary` box + baked white SVG check | box bg forced to `Canvas`; baked white glyph does **not** follow | **Invisible check** — cannot tell checked from unchecked |
+| Checkbox checked = `primary` box + check glyph (a mask painted with `--zk-color-on-primary`) | box bg and glyph fill forced to `Canvas` | **Invisible check** — cannot tell checked from unchecked |
 | Masked Lucide/SVG glyphs = `background-color: currentColor` + `mask-image` (the theme's whole icon system) | `background-color` force-mapped to `Canvas` (page bg), **not** the foreground | **Every icon vanishes** — same-as-background shape (e.g. spinner up/down arrows) |
 | `::before`/`::after` state-layer hover tints | pseudo `background-color` dropped | Hover/pressed feedback gone *(cosmetic — not restored)* |
 
@@ -32,6 +32,8 @@ Why one central file instead of per-component guards:
 - All selectors are global ZK class names, so no component-local context is needed.
 - Single file = one place to review, and one place to re-verify survives CleanCSS minification.
 
+**Light scheme.** The block sets `color-scheme: light` on a root that carries `data-color-scheme`: the OS owns the palette, and the pairs opted out in (2b) keep their light values in every scheme.
+
 **System colors only.** Inside the media block, colors use CSS system-color keywords (`Canvas`, `CanvasText`, `Highlight`, `HighlightText`, `ButtonText`, `GrayText`) — the only palette honored in forced-colors mode. `--zk-color-*` custom properties are *not* reset by forced-colors, but any real color they feed (background, border, outline, box-shadow) is force-mapped or stripped, so brand tokens must not be relied on here.
 
 ## What the guard restores
@@ -43,7 +45,7 @@ Blocks are labelled with the same codes used in the comments of `tokens/_forced-
 - **(1c) Invalid inputs** → `border-style: double; border-width: 3px` on a control that carries its own border, a double-border overlay on a wrapper. Invalid state is otherwise signalled *only* by a red border colour, which force-maps to `CanvasText` (identical to a valid field). Border **width and style survive** the remap while colour does not, so a double border is the non-colour error affordance. Focus stays on `outline` (1b) so the two signals never collide. Covers the input components (intbox/decimalbox/doublebox/longbox/textbox on the control; datebox/timebox/timepicker/spinner/doublespinner via `:has()` on the wrapper; bandbox and daterangebox on the wrapper, and combobox on the wrapper). **The invalid input is as large as the valid one (1c-size, 1c-wrapper):** a control gives the 2px its border gained to its padding (`calc(var(--zk-spacing-3) - 2px)`), so the text keeps its x; a wrapper (datebox, timebox, timepicker, spinner, doublespinner, bandbox, combobox, daterangebox) keeps its 1px border and draws the 3px double border on an out-of-flow `::before` at `inset: -1px`, because the min-height of its children, which differs per density and on a tablet, pins the content box. Measured width x height, valid = invalid, in default, compact and tablet density (before: +4 wide on every control, +4 x +4 on every wrapper, +2 wide on the combobox input and root). Guard: `an invalid <input> is as large as the valid one` in `forced-colors.spec.ts` (fixture `pv/invalid-size-guard.zul`; the tablet cases run in `forced-colors-tablet`).
 - **(1d) Triangle beak pointers** → `forced-color-adjust: none` on `.z-coachmark-pointer`, `.z-confirmpopup-arrow`, `.z-errorbox-pointer`. These are CSS triangles (transparent border sides + one coloured); forced-colors force-maps the transparent sides to `CanvasText`, collapsing the beak into an opaque square. Opting out preserves the transparency so the triangle shape survives. (`forced-color-adjust` inherits, so setting it on the arrow element also covers its `::before`/`::after` triangle layers.)
 - **(2a) Selected rows / tinted selections** → `background-color: Highlight; color: HighlightText` on selected `.z-listitem` / `.z-treerow` (and their cell content), plus paging current page, nav item, accordion selected tab, searchbox row, organigram node. A **UA "backplate"** paints an opaque Canvas rectangle behind inline text on these fills (hiding the near-white label); a companion `forced-color-adjust: none` on the label text kills it. The **calendar selected day** opts out too, so its primary-disc / on-primary-number pairing is reproduced (the unscoped selector also covers the portallayout-embedded calendar).
-- **(2b) Compound glyph indicators** → `forced-color-adjust: none` on the checked/indeterminate `.z-checkbox-mold` (+ its `::after`) and the selected-row / select-all check icons. A *designed fill+glyph pairing* (blue box + white check) whose contrast is guaranteed by design; opting out keeps it legible rather than letting the box flip to `Canvas` under a check that can't follow.
+- **(2b) Compound glyph indicators** → `forced-color-adjust: none` on the checked/indeterminate `.z-checkbox-mold` (+ its `::after`) and the selected-row / select-all check icons. A *designed fill+glyph pairing* (blue box + white check) whose contrast is guaranteed by design; opting out keeps it legible; otherwise the box and the check would both flip to `Canvas` and the check would vanish.
 - **(2d) Masked icon glyphs** → `background-color: CanvasText` on every glyph painted as a `background-color: currentColor` fill clipped by a `mask-image`: the `z-icon-*` family through attribute selectors on the class name, and any component that paints such a mask on a class of its own (the selectors are in the (2d) block of `_forced-colors.css`). Forced-colors force-maps `background-color` to `Canvas`, not to the foreground, so without this every icon vanishes; the fill is re-pointed at the foreground. Content icons on a Highlight fill get `HighlightText`. Check/radio indicators are excluded (handled by 2b/2f). Being *unlayered* it beats higher-specificity component rules (e.g. `.z-combobox-button .z-icon-caret-down::before`).
 - **(2e) Masked glyphs painted outside the generic path** → `background-color: CanvasText` on a masked glyph that is painted on the element itself, or on a class that is not a `z-icon-*` class, so the 2d path never reaches it. For example, the combobox caret fills the element itself, not its `::before`; the signature toolbar glyph and the camera recording hints have no `z-icon` class; the stepbar complete-check is a `z-icon-check`, which 2d excludes. The selectors are in the (2e), (2e-cont), (2e-disabled) and (2e-disabled-text) blocks of `_forced-colors.css`; the tbeditor and dnd rules that follow them carry no block label. A disabled paging button's glyph, including the « » chevrons of the OS mold, is re-pointed to `GrayText` (2e-disabled) so it does not read as enabled; the text of a disabled paging (the disabled text of the default mold and the disabled non-selected anchors of the OS mold) is `GrayText` as well (2e-disabled-text); the tbeditor toolbar SVG glyphs get `opacity: 1` (their `opacity: 0.6` in the component CSS greys the CanvasText fill). The dnd drop glyph (`.z-drop-icon`) in the allow and disallow drop states additionally needs `forced-color-adjust: none` (Chromium force-maps its background even with a system-color keyword).
 - **(2f) Radio dots** → `forced-color-adjust: none` on the standalone `.z-radio` dot and the listbox/tree `.z-icon-radio` dot (excluded from 2d, absent from 2b), so the checked dot keeps its designed ring+dot contrast.
@@ -57,7 +59,7 @@ Blocks are labelled with the same codes used in the comments of `tokens/_forced-
 ## Intentionally NOT handled
 
 - **`::before`/`::after` state-layer hover/pressed tints** — cosmetic feedback, not information loss. Focus (outline) and selection (Highlight) carry the necessary state.
-- **Baked-gray dropdown chevrons** (`datebox`/`selectbox`, `stroke='%23666'` in a `background-image` data-URI) keep their fixed color. The input remains usable (border + focus outline survive); recoloring would require converting the data-URI to a `mask-image`. Known minor limitation.
+- **Baked-gray dropdown chevrons** (`chevron-down-gray.svg` as the `background-image` of the native selects) keep their fixed color. The input remains usable (border + focus outline survive); recoloring would require painting the image through a `mask-image`. Known minor limitation.
 
 ## Resolved ambiguous cases (2026-07-16)
 
@@ -112,7 +114,7 @@ Marble uses a CSS `forced-colors` override, **not** a separate dedicated high-co
 - **Microsoft Fluent** moved *away* from a dedicated high-contrast theme toward standard `forced-colors` + system colors (Edge blog, 2020).
 - **PrimeFaces/PrimeNG, GWT, Wicket** have no systematic forced-colors layer.
 
-Consequently, the "dedicated high-contrast theme" line in [`design-decisions.md`](design-decisions.md) is marked **won't-do** (same disposition as dark mode): shipping the forced-colors override *is* the modern way to meet the requirement.
+Consequently, the "dedicated high-contrast theme" line in [`design-decisions.md`](design-decisions.md) is marked **won't-do**: shipping the forced-colors override *is* the modern way to meet the requirement.
 
 ## Extending to a new component
 
@@ -130,7 +132,7 @@ wiring. The process:
    | invalid state shown only by a border colour | add its invalid selector to the **(1c) double-border** list |
    | CSS-triangle pointer (transparent borders + one colour) | add it to the **(1d) `forced-color-adjust: none`** pointer list |
    | selected-row/item tint | add its selected selector to the **(2a) Highlight/HighlightText** list (+ the backplate opt-out) |
-   | baked-color SVG check/glyph indicator | add its selector to the **(2b) `forced-color-adjust: none`** list |
+   | glyph mask painted with its own color on a filled box | add the selectors of the box **and** of its glyph to the **(2b) `forced-color-adjust: none`** list |
    | masked glyph (`mask-image` + `background-color: currentColor`) | add its selector to the **(2d)** icon-fill list (`background-color: CanvasText`, or `HighlightText` on a selection fill); **(2e)** if painted on the element/non-`z-icon` class |
    | tinted "checked/on" toggle with no border | add its checked selector to the **(3a) border** list |
    | whole shape painted with `background-color` | add it to the **(4) shape-fill** list (`GrayText` track / `Highlight` value) |
@@ -161,7 +163,7 @@ force-maps `background-color` to `Canvas` (page bg), so every masked icon went
 invisible. Fixed centrally (block 2d in "What the guard restores"); the pattern to look for is
 the `mask-image` + `currentColor` combo, and computed-style probes confirm
 spinner/combobox/datebox/rating/tree/colorbox/paging glyphs paint at the foreground while the
-baked check/radio boxes stay untouched. A component already listed for another block (e.g.
+filled check/radio boxes stay untouched. A component already listed for another block (e.g.
 combobox, datebox, tree, paging) can still carry an unlisted masked icon, so check each
 component by inspection.
 

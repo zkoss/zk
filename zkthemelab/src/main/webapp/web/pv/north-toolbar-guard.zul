@@ -1,0 +1,60 @@
+<?page title="North toolbar" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for dark-mode.spec.ts: the controls a toolbar inside <north> can hold, plus a narrow toolbar
+     whose overflow button shows, a filled part and a filled toolbar, and a tabbox's toolbar in north and center. -->
+<zk>
+<borderlayout height="520px">
+    <north size="380px">
+        <div>
+            <toolbar>
+                <label value="App title"/>
+                <menubar>
+                    <menu label="Menu"><menupopup><menuitem label="Sub item"/></menupopup></menu>
+                    <menuitem label="Menu item"/>
+                </menubar>
+                <checkbox label="Checkbox"/>
+                <radiogroup><radio label="Radio"/></radiogroup>
+                <toolbarbutton label="Button"/>
+                <toolbarbutton label="Toggled" mode="toggle" checked="true"/>
+                <combobutton label="Combo" mold="toolbar"><menupopup><menuitem label="Choice"/></menupopup></combobutton>
+                <div sclass="z-bg-error">
+                    <label value="Filled label"/>
+                    <span>Filled span</span>
+                    <toolbarbutton label="Filled button"/>
+                </div>
+            </toolbar>
+            <toolbar width="160px" overflowPopup="true">
+                <toolbarbutton label="Overflow one"/>
+                <toolbarbutton label="Overflow two"/>
+                <toolbarbutton label="Overflow three"/>
+            </toolbar>
+            <toolbar sclass="z-bg-primary">
+                <label value="Filled bar"/>
+                <toolbarbutton label="Plain"/>
+                <toolbarbutton label="On" mode="toggle" checked="true"/>
+                <menubar>
+                    <menu label="Bar menu"><menupopup><menuitem label="Sub item"/></menupopup></menu>
+                    <menuitem label="Bar item"/>
+                </menubar>
+            </toolbar>
+            <tabbox height="90px">
+                <tabs><tab label="Tab"/></tabs>
+                <toolbar>
+                    <label value="Tools"/>
+                    <toolbarbutton label="Act"/>
+                </toolbar>
+                <tabpanels><tabpanel>Panel</tabpanel></tabpanels>
+            </tabbox>
+        </div>
+    </north>
+    <center>
+        <tabbox height="90px">
+            <tabs><tab label="Tab"/></tabs>
+            <toolbar>
+                <label value="Tools"/>
+                <toolbarbutton label="Act"/>
+            </toolbar>
+            <tabpanels><tabpanel>Panel</tabpanel></tabpanels>
+        </tabbox>
+    </center>
+</borderlayout>
+</zk>

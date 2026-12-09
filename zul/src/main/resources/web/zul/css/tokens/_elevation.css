@@ -35,3 +35,23 @@
     --zk-elevation-dropdown: var(--zk-elevation-2);
     --zk-elevation-dialog: var(--zk-elevation-3);
 }
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+    --zk-elevation-1:
+        0px 1px 3px 0px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)),
+        0px 1px 2px 0px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6));
+    --zk-elevation-2:
+        0px 2px 6px 0px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)),
+        0px 1px 2px 0px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6));
+    --zk-elevation-3:
+        0px 4px 12px 0px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)),
+        0px 2px 4px 0px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6));
+    --zk-elevation-4:
+        0px 6px 16px 0px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6)),
+        0px 3px 6px 0px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5));
+    --zk-elevation-5:
+        0px 8px 24px 0px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6)),
+        0px 4px 8px 0px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5));
+    --zk-elevation-card: 0 1px 3px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5));
+    --zk-elevation-resting: light-dark(rgba(50, 50, 93, 0.024), rgba(0, 0, 0, 0.3)) 0px 2px 5px -1px, light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.4)) 0px 1px 3px -1px;
+}

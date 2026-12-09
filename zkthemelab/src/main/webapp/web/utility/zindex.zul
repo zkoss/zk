@@ -20,7 +20,7 @@
     <div sclass="z-h4 z-mt-4 z-mb-4">Part 1 · The scale (<h:code>--zk-index-*</h:code> tokens)</div>
 
     <div sclass="z-text-sm z-text-secondary z-mb-3">
-        Defined in <h:code>tokens/_zindex.css</h:code> (values equal the pre-existing hard-coded numbers — naming them is zero visual change). <h:b>Load-bearing</h:b> = CSS is the real stacking authority (the element is not a ZK float).
+        Defined in <h:code>tokens/_zindex.css</h:code> (values equal the pre-existing hard-coded numbers — naming them is zero visual change — except --zk-index-nav-popup, raised to IceBlue's 88000). <h:b>Load-bearing</h:b> = CSS is the real stacking authority (the element is not a ZK float).
     </div>
     <div sclass="z-d-grid z-grid-cols-auto z-gap-x-4 z-gap-y-2 z-mb-8 z-items-center" style="--zk-cols: 3; --zk-col-min: 130px">
         <div sclass="z-text-uppercase"><label sclass="z-text-xs z-fw-semibold z-text-secondary" value="Token"/></div>

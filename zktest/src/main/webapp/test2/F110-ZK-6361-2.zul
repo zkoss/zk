@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 14 15:20:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		This page calls MarbleColorScheme.apply(DARK) while it is created: delete the zkColorScheme cookie and open it,
+		and the html element of the page's own response already carries data-color-scheme="dark" (no flash of light).
+	</label>
+	<zscript>org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.DARK);</zscript>
+</zk>

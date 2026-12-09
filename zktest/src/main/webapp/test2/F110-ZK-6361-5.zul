@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-5.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 23 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?root-attributes data-color-scheme="dark"?>
+<zk>
+	<label multiline="true">
+		This dark page builds a part without a page while it is created: the part reads DARK.
+		Click "include": the label next to it shows DARK DARK, though the included page sets no scheme.
+	</label>
+	<div id="host"/>
+	<zscript><![CDATA[
+		Component[] parts = Executions.getCurrent().createComponentsDirectly(
+				"<zk><label id=\"part\"/>"
+						+ "<zscript>part.setValue(\"\" + org.zkoss.zul.theme.MarbleColorScheme.getScheme());</zscript></zk>",
+				"zul", null);
+		for (int i = 0; i < parts.length; i++)
+			parts[i].setParent(host);
+	]]></zscript>
+	<button id="include" label="include">
+		<attribute name="onClick"><![CDATA[
+			Executions.getCurrent().include(new java.io.StringWriter(), "/test2/F110-ZK-6361.zul", null, 0);
+			included.setValue(org.zkoss.zul.theme.MarbleColorScheme.getScheme() + " " + org.zkoss.zul.theme.MarbleColorScheme.getResolvedScheme());
+		]]></attribute>
+	</button>
+	<label id="included"/>
+</zk>

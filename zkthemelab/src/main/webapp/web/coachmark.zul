@@ -9,7 +9,7 @@
             <button id="infoButton" label="Information" />
             <coachmark target="infoButton" onTargetClick="self.close()">
                 <label>Welcome! Click here for more information!</label>
-                <button style="display: block;margin: 10px auto 0" label="Got it!" onClick="self.parent.close()"/>
+                <button style="display: block;margin: 10px 0 0" label="Got it!" onClick="self.parent.close()"/>
             </coachmark>
         </div>
     </div>
@@ -20,12 +20,14 @@
             <button id="cbTarget" label="Show coachmark with combobutton" onClick="cbMark.open()" />
             <coachmark id="cbMark" target="cbTarget" visible="false">
                 <label>Pick an action to continue:</label>
-                <combobutton label="Actions" style="display: block;margin: 10px auto 0">
-                    <menupopup>
-                        <menuitem label="Edit"/>
-                        <menuitem label="Delete"/>
-                    </menupopup>
-                </combobutton>
+                <div sclass="z-mt-3">
+                    <combobutton label="Actions">
+                        <menupopup>
+                            <menuitem label="Edit"/>
+                            <menuitem label="Delete"/>
+                        </menupopup>
+                    </combobutton>
+                </div>
             </coachmark>
         </div>
     </div>
@@ -43,15 +45,15 @@
 
         <coachmark id="tourMark1" target="tourStep1" next="tourMark2" onTargetClick="self.next()" visible="false">
             <label>Step 1 of 3 — Start here. This is the first stop on the tour.</label>
-            <button style="display: block;margin: 10px auto 0" label="Next" onClick="self.parent.next()"/>
+            <button style="display: block;margin: 10px 0 0" label="Next" onClick="self.parent.next()"/>
         </coachmark>
         <coachmark id="tourMark2" target="tourStep2" next="tourMark3" onTargetClick="self.next()" visible="false">
             <label>Step 2 of 3 — Now look over here. Keep going.</label>
-            <button style="display: block;margin: 10px auto 0" label="Next" onClick="self.parent.next()"/>
+            <button style="display: block;margin: 10px 0 0" label="Next" onClick="self.parent.next()"/>
         </coachmark>
         <coachmark id="tourMark3" target="tourStep3" onTargetClick="self.close()" visible="false">
             <label>Step 3 of 3 — All done! You've finished the tour.</label>
-            <button style="display: block;margin: 10px auto 0" label="Finish" onClick="self.parent.close()"/>
+            <button style="display: block;margin: 10px 0 0" label="Finish" onClick="self.parent.close()"/>
         </coachmark>
     </div>
 

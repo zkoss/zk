@@ -134,6 +134,13 @@
     background: radial-gradient(circle at 35% 35%, var(--zk-color-primary-container), var(--zk-color-primary) 60%, var(--zk-color-on-primary-container) 100%);
 }
 
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-slider-sphere .z-slider-button {
+    background: radial-gradient(circle at 35% 35%,
+        light-dark(var(--zk-color-primary-container), var(--zk-color-on-primary-container)),
+        var(--zk-color-primary) 60%,
+        light-dark(var(--zk-color-on-primary-container), var(--zk-color-primary-container)) 100%);
+}
+
 /* ── Knob mold (PE) ───────────────────────────────────── */
 /* SVG arc strokes — stroke-width and arc geometry are JS-controlled (NOT CSS-themable) */
 .z-slider-knob-svg {

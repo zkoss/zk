@@ -15,8 +15,8 @@
  * the real stacking authority. Everything else keeps its cosmetic CSS fallback
  * (1000–2000 range) and is documented as fallback-only in doc/spec/zindex-scale.md.
  *
- * Values equal the pre-existing hard-coded numbers — naming them is zero visual
- * regression. Three hard constraints must hold (see the spec):
+ * Values equal the pre-existing hard-coded numbers (zero visual regression), except
+ * --zk-index-nav-popup, raised to IceBlue's 88000. Three hard constraints must hold (see the spec):
  *   1. busy-mask  <  busy-loading      (busy scrim never covers its own spinner)
  *   2. loading    >  .z-modal-mask 1400 (JS derives the paired mask as loading − 1)
  *   3. error must outrank absolutely everything, incl. the runtime 1800+N counter
@@ -33,6 +33,7 @@
     --zk-index-loading: 1450;      /* global "please wait" — MUST stay > 1400 */
     --zk-index-loadingbar: 2000;   /* top progress bar (never made _floating) */
     --zk-index-slider-tooltip: 60000; /* slider drag tooltip (static, no float) */
+    --zk-index-nav-popup: 88000;   /* collapsed navbar popup and title, moved to body: above the floating 1800+N, as IceBlue */
     --zk-index-busy-mask: 89000;   /* per-widget busy scrim — MUST stay < busy-loading */
     --zk-index-busy-loading: 89500;/* per-widget busy spinner (sits above its scrim) */
     --zk-index-log: 99000;         /* zk.log debug box (zk.ts doLog sets no inline z-index) */
