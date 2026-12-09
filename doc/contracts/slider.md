@@ -57,7 +57,7 @@ visual-goal: simple input — M-rows for track+thumb geometry and knob SVG visib
 | c8b | `.z-slider-popup` | border-radius | `var(--zk-shape-corner-extra-small)` | `doc/spec/DESIGN.md` "Corner Radii" — small floating chip uses extra-small corner |
 | c8c | `.z-slider-popup` | box-shadow | `var(--zk-elevation-1)` | `doc/spec/DESIGN.md` "Elevation / Shadow" — floating tooltip lifts with elevation-1 |
 | c9 | `.z-slider-button:active` | box-shadow | `0 0 0 14px color-mix(in srgb, var(--zk-color-primary) 16%, transparent)` | MUI Slider.css line 193 — Mui-active uses 14px spread at 16%; ZK has no drag class so `:active` is the fallback |
-| c10 | `.z-slider-sphere .z-slider-button` | background | `radial-gradient(circle at 35% 35%, var(--zk-color-primary-container), var(--zk-color-primary) 60%, var(--zk-color-on-primary-container) 100%)` | sphere mold: `.z-slider-sphere` root class confirmed in Slider.ts `domClass_()` lines 315-316 |
+| c10 | `.z-slider-sphere .z-slider-button` | background | `radial-gradient(circle at 35% 35%, var(--zk-color-primary-container), var(--zk-color-primary) 60%, var(--zk-color-on-primary-container) 100%)`; in dark the first and the last stop swap | sphere mold: `.z-slider-sphere` root class confirmed in Slider.ts `domClass_()` lines 315-316 |
 | c10a | `.z-slider-sphere .z-slider-button` | width / height | `20px` (same as default thumb) | iceblue baseline — sphere thumb matches default thumb size; no size override |
 
 ### Knob mold (PE) — CSS-themable properties only

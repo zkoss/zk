@@ -44,3 +44,16 @@ test('the popup title and list form one surface', async ({ page }) => {
   expect(m.listTop).toBe('0px');
   expect(m.listBottom).toBe(m.titleTop);
 });
+
+test('navbar — the popup of a collapsed navbar in an overlapped window opens above the window', { tag: '@ZK-6361' }, async ({ page }) => {
+  // the window takes an inline z-index from 1800 up (zk.Widget's _topZIndex)
+  await page.locator('.z-window .z-navbar-collapsed .z-nav').click();
+  await expect(page.locator('.z-nav-popup')).toBeVisible();
+  for (const selector of ['.z-nav-text-popup', '.z-nav-popup']) {
+    const onTop = await page.locator(selector).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    expect.soft(onTop, `${selector} is painted above the window`).toBe(true);
+  }
+});

@@ -75,7 +75,7 @@
 }
 
 .z-timebox-input::placeholder {
-    color: var(--zk-color-on-surface-variant);
+    color: var(--zk-color-on-surface-muted);
     opacity: 1;
 }
 
@@ -174,7 +174,7 @@
     opacity: var(--zk-state-disabled-opacity);
     cursor: default;
     background-color: var(--zk-color-surface-container-low);
-    border-color: var(--zk-color-outline-variant);
+    border-color: var(--zk-color-disabled-outline);
 }
 
 /* ZK-6406: a disabled field takes the pointer, so its tooltip shows; its trigger shows no hand cursor. */

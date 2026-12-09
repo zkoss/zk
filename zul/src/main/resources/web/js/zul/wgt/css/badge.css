@@ -13,9 +13,9 @@
    part of the badge's own box and an overflow:hidden ancestor (a groupbox,
    a card, a clipping div) cannot cut it off. The reserved space is the price.
    Theming: the indicator resolves --zk-badge-bg / --zk-badge-fg / --zk-badge-radius
-   (base defaults at :root in tokens/_component-theme.css). --zk-badge-fg / -radius
-   apply to every badge; --zk-badge-bg controls the default (info) fill and is
-   region/inline overridable, while non-default severities pin their own fill. */
+   (base defaults at :root in tokens/_component-theme.css). --zk-badge-radius
+   applies to every badge; --zk-badge-bg / -fg control the default (info) fill and
+   label and are region/inline overridable, while non-default severities pin their own. */
 
 @layer zk-components {
 .z-badge {
@@ -127,13 +127,10 @@
     padding-bottom: 4px;
 }
 
-/* Severity → indicator color. info is the widget default and is intentionally
-   NOT emitted here: it flows through the base --zk-badge-bg (info) declared at
-   :root, so a default badge stays region/inline overridable. The non-default
-   severities set --zk-badge-bg per-variant on the indicator (which shadows a
-   :root/inline override — expected, they carry their semantic color). */
-.z-badge-success > .z-badge-indicator   { --zk-badge-bg: var(--zk-color-status-success); }
-.z-badge-warning > .z-badge-indicator   { --zk-badge-bg: var(--zk-color-status-warning); }
-.z-badge-error > .z-badge-indicator     { --zk-badge-bg: var(--zk-color-status-error); }
-.z-badge-neutral > .z-badge-indicator { --zk-badge-bg: var(--zk-color-status-neutral); }
+/* Severity → fill and label, the filled-button pairs (button.css). info, the default, has no rule:
+   it flows through the :root --zk-badge-bg/-fg, so a default badge stays region/inline overridable. */
+.z-badge-success > .z-badge-indicator { --zk-badge-bg: var(--zk-color-success);             --zk-badge-fg: var(--zk-color-on-success); }
+.z-badge-warning > .z-badge-indicator { --zk-badge-bg: var(--zk-color-warning-fill);        --zk-badge-fg: var(--zk-color-on-warning); }
+.z-badge-error > .z-badge-indicator   { --zk-badge-bg: var(--zk-color-error);               --zk-badge-fg: var(--zk-color-on-error); }
+.z-badge-neutral > .z-badge-indicator { --zk-badge-bg: var(--zk-color-status-neutral-fill); --zk-badge-fg: var(--zk-color-on-status); }
 }

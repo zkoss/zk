@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-1.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec  9 17:17:28 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?root-attributes data-color-scheme="light"?>
+<zk>
+	<label multiline="true">
+		Set org.zkoss.theme.marble.colorScheme=dark in zk.xml and open this page: the html element keeps the page's own
+		data-color-scheme="light" and the page stays light; MarbleColorScheme.getScheme() below reads LIGHT.
+	</label>
+	<label id="initial"/>
+	<zscript>initial.setValue("" + org.zkoss.zul.theme.MarbleColorScheme.getScheme());</zscript>
+	<button id="query" label="query" onClick='queried.setValue("" + org.zkoss.zul.theme.MarbleColorScheme.getScheme())'/>
+	<label id="queried"/>
+</zk>

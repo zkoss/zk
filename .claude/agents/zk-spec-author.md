@@ -66,7 +66,7 @@ You receive a single argument: `<comp>` (e.g. `stepbar`). Required reads, in pri
 6. **MD3 tokens** at `zul/src/main/resources/web/zul/css/tokens/_{colors,elevation,motion,shape,spacing,typography}.css`. The contract's expected-values column must cite a `var(--zk-…)` token when one exists; raw values only as a last resort.
 7. **Skill index** at `.claude/skills/zk-component-rules/SKILL.md`. After you create the new component file, you MUST update this index.
 8. **Theme rules** at `doc/spec/DESIGN.md`.
-9. **Cross-cutting checklist** at `doc/spec/new-component-checklist.md` — defines the mandatory `## Cross-cutting features` contract section (§6 below) and the obligations behind each field. When filling it in, also consult the feature specs it links: `doc/spec/component-theme-variables.md` (knob vocabulary — list existing knobs with the grep command in "Listing a component's variables", and take the vocabulary rules from "State model sets the knob vocabulary"), `doc/spec/data-dense-mode.md` + `tokens/_sizing.css` (ladder/alias tokens), `doc/spec/forced-colors.md` (WHCM risk triage), `doc/spec/brand-override.md`.
+9. **Cross-cutting checklist** at `doc/spec/new-component-checklist.md` — defines the mandatory `## Cross-cutting features` contract section (§6 below) and the obligations behind each field. When filling it in, also consult the feature specs it links: `doc/spec/component-theme-variables.md` (knob vocabulary — list existing knobs with the grep command in "Listing a component's variables", and take the vocabulary rules from "State model sets the knob vocabulary"), `doc/spec/data-dense-mode.md` + `tokens/_sizing.css` (ladder/alias tokens), `doc/spec/forced-colors.md` (WHCM risk triage), `doc/spec/brand-override.md`, `doc/spec/dark-mode.md` (knobs that need a dark value).
 
 ## Workflow
 
@@ -291,7 +291,7 @@ Rule: each row gives the `--zk-*` variable (not the resolved value next to it, w
 
 ## Cross-cutting features
 
-<!-- MANDATORY — all five subsections, fixed field names; N/A requires a rationale.
+<!-- MANDATORY — every subsection of the checklist's template, fixed field names; N/A requires a rationale.
      Obligations, roles, and the x-* verification procedures are defined in
      doc/spec/new-component-checklist.md (read it plus the linked feature specs
      before filling this in). -->
@@ -314,6 +314,9 @@ brand-allowed-literals: none | <literal — reason>
 
 ### Tablet
 tablet: central-touch-rules | needs-specific — <what> | N/A — <rationale>
+
+### Dark color scheme
+dark: token-rooted | dark-values — <knob: dark value, reason> | N/A — <rationale>
 
 ## States to evaluate
 - [ ] default
@@ -413,11 +416,12 @@ grep -nE "^\.z-|^\s+├─|^\s+└─|^\s+│" doc/contracts/<comp>.md
 grep -E "^rules:|^contract-approved:" doc/contracts/<comp>.md
 # Must return both lines.
 
-# Contract must carry the mandatory Cross-cutting features section (all five fields)
+# Contract must carry the mandatory Cross-cutting features section
 grep -c "^## Cross-cutting features" doc/contracts/<comp>.md
 # Must return 1.
-grep -E "^(ctv|density|fc-risk|brand-allowed-literals|tablet):" doc/contracts/<comp>.md
-# Must return exactly 5 lines, none still holding template placeholders like "<rationale>".
+awk '/^## /{f=/^## Cross-cutting features/} f && /^[a-z-]+:/' doc/contracts/<comp>.md
+# Must show the first field of every subsection of the template in doc/spec/new-component-checklist.md,
+# none still holding template placeholders like "<rationale>".
 
 # Contract HTML must exist
 test -f doc/contracts/<comp>.html

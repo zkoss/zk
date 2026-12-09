@@ -140,7 +140,7 @@ plus a recommended option, the principle that could not settle it, and the cost.
 - **E6** Filing a Jira, posting a comment, pushing, or any other outward action: always confirmed with the Marble maintainer before it happens.
 - **E7** The request stays ambiguous after reproducing its narrowest reading.
 - **E8** A contrast floor (V10) cannot be met without E4.
-- **E9** The request touches a won't-do in `doc/spec/design-decisions.md` (dark mode, a separate
+- **E9** The request touches a won't-do in `doc/spec/design-decisions.md` (a separate
   high-contrast theme, the deprecated font properties).
 - **E10** A fix still fails after three rounds, or a regression cannot be attributed.
 

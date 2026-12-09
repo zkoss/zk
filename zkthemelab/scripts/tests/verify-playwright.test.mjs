@@ -11,7 +11,7 @@ import { installFakeNpx, makeTempDir, readInvocations, removeTempDir, run, scrip
 
 const SCRIPT = scriptUnderTest('verify-playwright.mjs', 'VERIFY_PLAYWRIGHT_SCRIPT');
 const PLAYWRIGHT_PREFIX = ['playwright', 'test', '--config', 'src/test/playwright/playwright.config.ts'];
-const ALL_PROJECTS = ['chromium', 'compact', 'forced-colors-gallery', 'smoke', 'popup', 'tablet'];
+const ALL_PROJECTS = ['chromium', 'compact', 'dark', 'forced-colors-gallery', 'smoke', 'popup', 'tablet'];
 const UNSAFE_ENV = ['UPDATE_FONT_BASELINE', 'FOCUS_SCAN_UPDATE', 'POPUP_MAX_DIFF', 'POPUP_THRESHOLD', 'CSS_COVERAGE'];
 
 let tempRoot;
@@ -235,7 +235,7 @@ describe('the arguments of the two runs', () => {
 
     const [run1, run2] = sandbox.runs().map((call) => call.args);
     assert.deepEqual(run1.slice(0, 4), PLAYWRIGHT_PREFIX);
-    assert.deepEqual(projectsOf(run1), ['chromium', 'compact']);
+    assert.deepEqual(projectsOf(run1), ['chromium', 'compact', 'dark']);
     assert.deepEqual(optionValues(run1, '--update-snapshots'), ['none']);
     assert.ok(!run1.includes('--ignore-snapshots'), 'run 1 compares screenshots');
     assert.deepEqual(projectsOf(run2), ['smoke', 'popup', 'tablet']);

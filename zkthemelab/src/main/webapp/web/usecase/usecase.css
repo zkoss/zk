@@ -11,6 +11,14 @@ body {
     background-color: var(--zk-color-surface-container);
 }
 
+.z-center-body > div > .z-bg-surface-container-low {
+    box-sizing: border-box;
+    min-height: 100%;
+}
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-center-body > div > .z-bg-surface-container-low {
+    background-color: light-dark(var(--zk-color-surface-container-low), var(--zk-color-surface));
+}
+
 /* ============================================
    Index — Mira-Style Sidebar Shell
    ============================================ */
@@ -70,3 +78,53 @@ body {
     overflow-x: auto;
 }
 
+
+/* Dark Mode showcase (usecase/dark-mode.zul): the two panels force a scheme through
+   color-scheme; color/background are set here because they are inherited from <body>. */
+.dm-page {
+    max-width: 1080px;
+    margin: 0 auto;
+    width: 100%;
+}
+.dm-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+.dm-lede {
+    max-width: 62ch;
+}
+.dm-segment {
+    display: flex;
+    gap: 20px;
+}
+.dm-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    border: 1px solid var(--zk-color-outline-variant);
+    border-radius: var(--zk-shape-card);
+    overflow: hidden;
+}
+.dm-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    color: var(--zk-color-on-surface);
+    background-color: var(--zk-color-surface);
+}
+/* A light root has no dark value to switch to, so there is no dark panel to compare. */
+:root:not([data-color-scheme="dark"], [data-color-scheme="auto"]) .dm-panel + .dm-panel {
+    display: none;
+}
+.dm-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+.dm-pair-code {
+    gap: 32px;
+}

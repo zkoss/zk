@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { cssToRgba, readTokens, Rgba, setScheme } from './dark-scan';
 
 // Disabled state: a disabled part that does nothing when clicked looks disabled, and no hover highlight
 // suggests otherwise. Each component keeps its own fixture and helpers inside its describe.
@@ -58,6 +59,31 @@ test.describe('treeitem', () => {
         .not.toBe(atRest);
       await hover(page, `${tree}Off`);
       await expect.poll(() => borderColor(page, `${tree}Off`)).toBe(atRest);
+    });
+  }
+});
+
+// Guard for tbeditor.css: Trumbowyg puts z-tbeditor-disabled on the box itself, not on an ancestor of it.
+// Fixture: web/pv/tbeditor-disabled-guard.zul
+test.describe('tbeditor', () => {
+  const FIXTURE = '/pv/tbeditor-disabled-guard.zul';
+  const TOKEN = '--zk-color-outline-variant';
+
+  const boxBorder = async (page: Page, id: string): Promise<Rgba> =>
+    cssToRgba(page, await page.evaluate((id) =>
+      getComputedStyle(zk.Widget.$('$' + id).$n().querySelector('.z-tbeditor-box')).borderTopColor, id));
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  for (const scheme of [null, 'dark']) {
+    test(`tbeditor — a disabled editor draws its border in outline-variant in ${scheme ?? 'light'}`, { tag: '@ZK-6361' }, async ({ page }) => {
+      await setScheme(page, scheme);
+      const outlineVariant = (await readTokens(page, [TOKEN]))[TOKEN];
+      expect(await boxBorder(page, 'enabled'), 'an enabled box keeps its own border').not.toEqual(outlineVariant);
+      expect(await boxBorder(page, 'disabled'), 'the disabled box border').toEqual(outlineVariant);
     });
   }
 });

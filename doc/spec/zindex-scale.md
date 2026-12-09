@@ -21,11 +21,12 @@
 
 ## 1. Token 尺度 `--zk-index-*`
 
-定義於 `tokens/_zindex.css`(unlayered `:root`,bundle 進 `norm.css.dsp`)。**值 = 原本硬編碼的數字**,命名它們是零視覺回歸。
+定義於 `tokens/_zindex.css`(unlayered `:root`,bundle 進 `norm.css.dsp`)。**值 = 原本硬編碼的數字**,命名它們是零視覺回歸;唯一例外是 `--zk-index-nav-popup`,取 IceBlue 的 88000,讓 collapsed navbar 的 pop-up 壓過浮動 window。
 
 | Token | 值 | 用途 | 性質 |
 |-------|----|------|------|
 | `--zk-index-nav` | 1000 | navbar 下拉 | **load-bearing**(nav 非 floating widget) |
+| `--zk-index-nav-popup` | 88000 | collapsed navbar 移到 body 的 popup 與標題 | **load-bearing**(非 floating widget,須壓過 runtime 的 1800+N,同 IceBlue 的 88000;< `--zk-index-busy-mask`) |
 | `--zk-index-float-fallback` | 1800 | = ZK runtime base;ZK-managed 浮層的誠實 fallback、App overlay 的參考點 | 參考常數 |
 | `--zk-index-loading` | 1450 | 全域「請稍候」 | **load-bearing**(JS 回讀,見 §3) |
 | `--zk-index-loadingbar` | 2000 | 頂部進度條 | **load-bearing**(非 floating) |
@@ -117,7 +118,7 @@
 - `--zk-index-error` > max(`--zk-index-busy-loading`, `--zk-index-loadingbar`)。
 
 ```bash
-npx playwright test -c zkthemelab/src/test/playwright/playwright.config.ts --project=zindex
+cd zkthemelab && npx playwright test -c src/test/playwright/playwright.config.ts --project=zindex
 ```
 
 ---

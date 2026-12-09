@@ -52,16 +52,16 @@ The tbeditor renders as a single bordered box with a light surface-variant toolb
 | editor-2 | `.z-tbeditor-editor` | color | `var(--zk-color-on-surface)` | DESIGN.md "Surface Palette" |
 | editor-3 | `.z-tbeditor-editor` | font-size | `var(--zk-typescale-body-medium-size)` | DESIGN.md "Typography" |
 | editor-4 | `.z-tbeditor-editor` | padding | `var(--zk-spacing-4)` | DESIGN.md "Spacing Scale" |
-| editor-5 | `.z-tbeditor-editor[contenteditable=true]:empty:not(:focus)::before` | color | `var(--zk-color-disabled)` | DESIGN.md "Surface Palette" (placeholder text) |
+| editor-5 | `.z-tbeditor-editor[contenteditable=true]:empty:not(:focus)::before` | color | `var(--zk-color-on-surface-muted)` | DESIGN.md "Surface Palette" (placeholder text) |
 | dis-1 | `.z-tbeditor-disabled .z-tbeditor-button-pane button:not(.z-tbeditor-not-disable)` | opacity | `0.38` | tbeditor.css (hard-coded); icons use the same 0.38 as the alpha in `--zk-color-disabled` |
 | dis-2 | `.z-tbeditor-disabled .z-tbeditor-button-pane button:not(.z-tbeditor-not-disable)` | cursor | `default` | usability |
-| dis-3 | `.z-tbeditor-disabled .z-tbeditor-box` | border-color | `var(--zk-color-outline-variant)` | DESIGN.md "Surface Palette" |
+| dis-3 | `.z-tbeditor-box.z-tbeditor-disabled` | border-color | `var(--zk-color-outline-variant)` | DESIGN.md "Surface Palette" |
 | full-1 | `.z-tbeditor-fullscreen` | box-shadow | `var(--zk-elevation-3)` | DESIGN.md "Elevation / Shadow" |
-| drop-1 | `.z-tbeditor-dropdown` | background-color | `var(--zk-color-surface)` | DESIGN.md "Surface Palette" |
+| drop-1 | `.z-tbeditor-dropdown` | background-color | `var(--zk-tbeditor-popup-bg)` (→ `--zk-color-surface`; in dark `--zk-color-surface-container`) | DESIGN.md "Surface Palette" |
 | drop-2 | `.z-tbeditor-dropdown` | border | `1px solid var(--zk-color-outline-variant)` | DESIGN.md "Surface Palette" |
 | drop-3 | `.z-tbeditor-dropdown` | border-radius | `var(--zk-shape-corner-small)` | DESIGN.md "Corner Radii" |
 | drop-4 | `.z-tbeditor-dropdown` | box-shadow | `var(--zk-elevation-2)` | DESIGN.md "Elevation / Shadow" |
-| drop-5 | `.z-tbeditor-dropdown button:hover, .z-tbeditor-dropdown button:focus` | background-color | `var(--zk-color-surface-container)` | DESIGN.md "Surface Palette" |
+| drop-5 | `.z-tbeditor-dropdown button:hover, .z-tbeditor-dropdown button:focus` | background-color | `var(--zk-color-surface-container)`; in dark `rgb(from var(--zk-color-on-surface) r g b / 0.08)` | DESIGN.md "Surface Palette" |
 | drop-6 | `.z-tbeditor-dropdown button` | color | `var(--zk-color-on-surface)` | DESIGN.md "Surface Palette" |
 
 ## State matrix
@@ -85,8 +85,7 @@ The tbeditor renders as a single bordered box with a light surface-variant toolb
 - [ ] toolbar button hover (primary-tinted background layer)
 - [ ] toolbar button active/toggled (bold, italic, etc. pressed)
 - [ ] HTML-source mode (editor hidden, textarea shown — `.z-tbeditor-editor-hidden`)
-
-> Not evaluatable: the **disabled** state is **unreachable from ZUL** — `Tbeditor` (zkmax) extends `XulElement` and exposes only `setValue`/`setConfig` (no `setDisabled`), so `disabled="true"` throws an HTTP 500 at compose time. The `dis-1`/`dis-2`/`dis-3` CSS rows above are retained for reference only.
+- [ ] disabled (`dis-1`/`dis-2`/`dis-3`) — reachable only through `config`, a map with `disabled: true` (`zkthemelab` page `pv/tbeditor-disabled-guard.zul`): `Tbeditor` (zkmax) extends `XulElement` and has no `setDisabled`, so `disabled="true"` throws an HTTP 500 at compose time
 - [ ] fullscreen (`.z-tbeditor-fullscreen` — elevation-3 shadow, no border)
 - [ ] dropdown open (`.z-tbeditor-dropdown` visible below a button)
 

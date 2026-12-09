@@ -132,6 +132,11 @@
     border-right-color: var(--zk-confirmpopup-bg);
 }
 
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-confirmpopup-placement-top > .z-confirmpopup-arrow::before { border-top-color: light-dark(var(--zk-confirmpopup-border-color), var(--zk-confirmpopup-bg)); }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-confirmpopup-placement-bottom > .z-confirmpopup-arrow::before { border-bottom-color: light-dark(var(--zk-confirmpopup-border-color), var(--zk-confirmpopup-bg)); }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-confirmpopup-placement-left > .z-confirmpopup-arrow::before { border-left-color: light-dark(var(--zk-confirmpopup-border-color), var(--zk-confirmpopup-bg)); }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-confirmpopup-placement-right > .z-confirmpopup-arrow::before { border-right-color: light-dark(var(--zk-confirmpopup-border-color), var(--zk-confirmpopup-bg)); }
+
 /* ─── Header (optional) — DialogTitle analog ─────────────────────────── */
 .z-confirmpopup-header {
     padding: var(--zk-spacing-3) var(--zk-spacing-4);

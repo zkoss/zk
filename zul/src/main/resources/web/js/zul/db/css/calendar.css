@@ -218,7 +218,7 @@
    selects the day and moves to its month), so they are lighter than the shown month's
    on-surface days but keep 4.5:1 (WCAG 1.4.3); only a disabled one is also faded. */
 .z-calendar-cell.z-calendar-outside:not(.z-calendar-disabled) {
-    color: var(--zk-color-on-surface-variant);
+    color: var(--zk-color-on-surface-muted);
 }
 .z-calendar-cell.z-calendar-outside.z-calendar-disabled {
     opacity: 0.38;

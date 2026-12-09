@@ -224,6 +224,9 @@ reach the collapsed items, so a missed tap has no fallback. The tablet bundle
 the unchanged "…" glyph, the same way every other small icon-only control in the tablet
 bundle grows its hit area without growing its visible mark.
 
+### Dark color scheme
+dark: token-rooted
+
 ## States to evaluate
 - [ ] default (link items + plain-text separator)
 - [ ] link-hover

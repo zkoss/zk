@@ -9,7 +9,7 @@
 
 | Layer | What it is | Where it's documented |
 |-------|-----------|------------------------|
-| **A. Runnable test suite** (Playwright) | Automated checks against the live preview app: visual baselines, computed-style guards, smoke, framework classes, reset scoping, tablet, popups, brand and density. | [marble-test-architecture.html](marble-test-architecture.html), this guide |
+| **A. Runnable test suite** (Playwright) | Automated checks against the live preview app: visual baselines, computed-style guards, smoke, framework classes, reset scoping, tablet, popups, brand, density and the dark scheme. | [marble-test-architecture.html](marble-test-architecture.html), this guide |
 | **B. AI verification harness** | The human+agent loop that authors and signs off component design: contracts, evaluator/generator agents, dual gates. | [harness-decisions.md](../.claude/skills/marble-theme/reference/harness-decisions.md), [harness-playbook.md](../.claude/skills/marble-theme/reference/harness-playbook.md), [zk-component-rules skill](../.claude/skills/zk-component-rules/SKILL.md) |
 
 Layer B decides whether a component "looks right"; Layer A keeps it from silently regressing.

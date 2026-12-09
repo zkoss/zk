@@ -12,7 +12,7 @@
             </h:div>
             <h:div class="z-d-flex z-flex-col z-items-start z-gap-2">
                 <h:div><h:span class="z-text-xs z-text-secondary">Toggle orientation</h:span></h:div>
-                <checkbox label="Vertical orient" onCheck='fsb.orient=self.checked?"vertical":"horizontal"' />
+                <checkbox label="Vertical orient" onCheck='fsb.orient=self.checked?"vertical":"horizontal"; fsb.labelEdge=self.checked?"right":"bottom"' />
             </h:div>
         </h:div>
     </h:div>

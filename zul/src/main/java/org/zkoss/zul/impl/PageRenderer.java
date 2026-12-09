@@ -36,6 +36,8 @@ import org.zkoss.zk.ui.sys.ExecutionsCtrl;
 import org.zkoss.zk.ui.sys.HtmlPageRenders;
 import org.zkoss.zk.ui.sys.PageCtrl;
 import org.zkoss.zul.theme.MarbleBrand.Brand;
+import org.zkoss.zul.theme.MarbleColorScheme;
+import org.zkoss.zul.theme.MarbleColorScheme.Scheme;
 import org.zkoss.zul.theme.MarbleDensity.Density;
 
 /**
@@ -47,7 +49,8 @@ import org.zkoss.zul.theme.MarbleDensity.Density;
  * page that has its own HTML and BODY tags ({@link #renderComplete}).
  * The whole document also carries the Marble theme defaults set by the library
  * properties {@code org.zkoss.theme.marble.density} and
- * {@code org.zkoss.theme.marble.brand}.
+ * {@code org.zkoss.theme.marble.brand}, and the colour scheme (the
+ * {@code org.zkoss.theme.marble.colorScheme} property and the user's stored choice).
  *
  * @author tomyeh
  * @since 5.0.0
@@ -60,6 +63,7 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 	private static final Pattern HEX_COLOR_PATTERN = Pattern.compile("#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})");
 	private static final Pattern DENSITY_ATTRIBUTE_PATTERN = Pattern.compile("(?i)(?:^|\\s)data-density\\s*=");
 	private static final Pattern BRAND_ATTRIBUTE_PATTERN = Pattern.compile("(?i)(?:^|\\s)data-brand\\s*=");
+	private static final Pattern COLOR_SCHEME_ATTRIBUTE_PATTERN = Pattern.compile("(?i)(?:^|\\s)data-color-scheme\\s*=");
 
 	public void render(Page page, Writer out) throws IOException {
 		final Execution exec = Executions.getCurrent();
@@ -95,7 +99,10 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 
 		final PageCtrl pageCtrl = (PageCtrl) page;
 		final String rootAttrs = pageCtrl.getRootAttributes();
-		final MarbleThemeDefaults themeDefaults = parseThemeDefaults();
+		final MarbleThemeDefaults configured = parseThemeDefaults();
+		final Scheme scheme = MarbleColorScheme.getScheme();
+		final MarbleThemeDefaults themeDefaults = new MarbleThemeDefaults(configured.density, configured.brand,
+				configured.primaryColor, scheme == Scheme.LIGHT ? null : scheme.token());
 		write(out, HtmlPageRenders.outFirstLine(exec, page)); //might null
 		write(out, HtmlPageRenders.outDocType(exec, page)); //might null
 		final Double number = exec.getBrowser("mobile");
@@ -179,7 +186,7 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 					brand = b.token();
 			}
 		}
-		return new MarbleThemeDefaults(density, brand, primaryColor);
+		return new MarbleThemeDefaults(density, brand, primaryColor, null);
 	}
 
 	/** Returns the attributes to append to the html element, or null if none.
@@ -191,17 +198,21 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 			sb.append(" data-density=\"").append(themeDefaults.density).append('"');
 		if (themeDefaults.brand != null && !containsAttribute(rootAttrs, BRAND_ATTRIBUTE_PATTERN))
 			sb.append(" data-brand=\"").append(themeDefaults.brand).append('"');
+		if (themeDefaults.colorScheme != null && !containsAttribute(rootAttrs, COLOR_SCHEME_ATTRIBUTE_PATTERN))
+			sb.append(" data-color-scheme=\"").append(themeDefaults.colorScheme).append('"');
 		return sb.length() > 0 ? sb.toString() : null;
 	}
 
 	/** Returns the style overriding the primary seed, or null if no brand color is configured.
-	 * It must follow the theme stylesheets.
+	 * It must follow the theme stylesheets; its dark rule repeats the dark seed formula of tokens/_colors.css.
 	 */
 	static String outThemeStyle(MarbleThemeDefaults themeDefaults) {
-		if (themeDefaults.primaryColor == null)
+		final String seed = themeDefaults.primaryColor;
+		if (seed == null)
 			return null;
-		return HtmlPageRenders.outCspNonceAttr(
-				"<style>:root{--zk-color-primary:" + themeDefaults.primaryColor + "}</style>\n");
+		return HtmlPageRenders.outCspNonceAttr("<style>:root{--zk-color-primary:" + seed + "}"
+				+ ":root:where([data-color-scheme=dark],[data-color-scheme=auto]){--zk-color-primary:light-dark("
+				+ seed + ",oklch(from " + seed + " 0.83 min(0.09, c) h))}</style>\n");
 	}
 
 	private static Density findDensity(String token) {
@@ -229,7 +240,8 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		return rootAttrs != null && pattern.matcher(rootAttrs).find();
 	}
 
-	/** The Marble defaults read from zk.xml library properties; a null field means "not configured".
+	/** The Marble defaults to render; a null field means "not configured", except
+	 * {@link #colorScheme}, the scheme to render: null for light.
 	 * Values are validated, so they are safe to render without encoding.
 	 */
 	static final class MarbleThemeDefaults {
@@ -239,11 +251,13 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		final String brand;
 		/** A validated #rgb or #rrggbb primary seed. */
 		final String primaryColor;
+		final String colorScheme;
 
-		MarbleThemeDefaults(String density, String brand, String primaryColor) {
+		MarbleThemeDefaults(String density, String brand, String primaryColor, String colorScheme) {
 			this.density = density;
 			this.brand = brand;
 			this.primaryColor = primaryColor;
+			this.colorScheme = colorScheme;
 		}
 	}
 
@@ -279,6 +293,7 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		if (!au) {
 			out.write(HtmlPageRenders.outLangStyleSheets(exec, null, null));
 			out.write(HtmlPageRenders.outLangJavaScripts(exec, null, null));
+			MarbleColorScheme.getScheme(); // ZK-6361: under AUTO, listens for the client's report
 		}
 
 		HtmlPageRenders.outPageContent(exec, page, out, au);
@@ -299,6 +314,7 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		write(out, HtmlPageRenders.outFirstLine(exec, page)); //might null
 		write(out, HtmlPageRenders.outDocType(exec, page)); //might null
 		HtmlPageRenders.setContentType(exec, page);
+		MarbleColorScheme.getScheme(); // ZK-6361: under AUTO, listens for the client's report
 
 		for (Component root = page.getFirstRoot(); root != null; root = root.getNextSibling())
 			((ComponentCtrl) root).redraw(out);

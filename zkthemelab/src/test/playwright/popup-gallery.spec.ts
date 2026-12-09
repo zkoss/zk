@@ -1,4 +1,5 @@
 import { test, expect, Locator, Page } from '@playwright/test';
+import { cssToRgba, readTokens, setScheme } from './dark-scan';
 
 // Pixel baselines of the pop-up layers and API-created elements that a goto-and-shoot gallery
 // never paints: they exist only after a user opens them. One describe per preview page, named
@@ -725,8 +726,9 @@ async function holdDataLoadingRequests(page: Page): Promise<() => void> {
 }
 
 /** Scroll the body of a ROD widget with the mouse wheel and read the overlay while the request is held. */
-async function expectRodLoadingOverlay(page: Page, bodyClass: string, loadingClass: string): Promise<void> {
+async function expectRodLoadingOverlay(page: Page, bodyClass: string, loadingClass: string, scheme: 'light' | 'dark' = 'light'): Promise<void> {
   await openPage(page, '/pv/popup-rod-fixtures.zul');
+  if (scheme === 'dark') await setScheme(page, 'dark');
   const body = page.locator(`.${bodyClass}`);
   // The pads that stand in for the rows not rendered yet arrive a moment after the widget is bound.
   await expect.poll(() => body.evaluate(el => el.scrollHeight > 2 * el.clientHeight)).toBe(true);
@@ -735,8 +737,12 @@ async function expectRodLoadingOverlay(page: Page, bodyClass: string, loadingCla
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(0, 3000);
   await expect(body).toHaveClass(new RegExp(loadingClass));
-  // 60 % white over the rows: the one declaration every rule of this overlay keeps.
-  await expect(body).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.6)');
+  // 60 % of the surface over the rows, compared as numbers (a relative colour serialises as color(srgb …), ±1 canvas round trip).
+  const surface = (await readTokens(page, ['--zk-color-surface']))['--zk-color-surface'];
+  const overlay = await cssToRgba(page, await body.evaluate(el => getComputedStyle(el).backgroundColor));
+  const what = `${scheme} overlay rgba(${overlay}) is the surface rgb(${surface.slice(0, 3)}) at 0.6`;
+  expect(overlay[3], what).toBeCloseTo(0.6, 2);
+  expect(overlay.slice(0, 3).every((c, i) => Math.abs(c - surface[i]) <= 1), what).toBe(true);
   release();
   await expect(body).not.toHaveClass(new RegExp(loadingClass));
 }
@@ -745,17 +751,29 @@ test.describe('grid', () => {
   test('grid.zul: scroll a ROD grid to show the loading overlay (pv/popup-rod-fixtures.zul)', async ({ page }) => {
     await expectRodLoadingOverlay(page, 'z-grid-body', 'z-grid-loading');
   });
+
+  test('grid.zul: the loading overlay of a ROD grid takes the dark surface (pv/popup-rod-fixtures.zul)', async ({ page }) => {
+    await expectRodLoadingOverlay(page, 'z-grid-body', 'z-grid-loading', 'dark');
+  });
 });
 
 test.describe('listbox', () => {
   test('listbox.zul: scroll a ROD listbox to show the loading overlay (pv/popup-rod-fixtures.zul)', async ({ page }) => {
     await expectRodLoadingOverlay(page, 'z-listbox-body', 'z-listbox-loading');
   });
+
+  test('listbox.zul: the loading overlay of a ROD listbox takes the dark surface (pv/popup-rod-fixtures.zul)', async ({ page }) => {
+    await expectRodLoadingOverlay(page, 'z-listbox-body', 'z-listbox-loading', 'dark');
+  });
 });
 
 test.describe('tree', () => {
   test('tree.zul: scroll a ROD tree to show the loading overlay (pv/popup-rod-fixtures.zul)', async ({ page }) => {
     await expectRodLoadingOverlay(page, 'z-tree-body', 'z-tree-loading');
+  });
+
+  test('tree.zul: the loading overlay of a ROD tree takes the dark surface (pv/popup-rod-fixtures.zul)', async ({ page }) => {
+    await expectRodLoadingOverlay(page, 'z-tree-body', 'z-tree-loading', 'dark');
   });
 });
 

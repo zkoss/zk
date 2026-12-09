@@ -66,6 +66,13 @@ gains `describe.serial`, a `beforeAll` its tests rely on, or a module-level obje
    CSS and `_layer-order.css`. Without `--base` (bare paths) there is nothing to compare, so the usual path rules
    still apply. Non-CSS triggers (`.wcs`, `lang.xml`, gradle, fonts) are unchanged. Implementation:
    `isCommentOnlyCssChange` in `select-tests.mjs`.
+   0b. A changed token file (`zul/.../css/tokens/*.css`, with `--base`) that differs from its base only in the second
+   (dark) argument of `light-dark()` declarations of a top-level `[data-color-scheme=dark]` rule selects
+   `DARK_TOKEN_PROJECTS`: every project whose specs read a dark value, plus the light screenshot projects as the guard
+   that the light palette did not move. A change to a light value (the first argument), `color-scheme`, `@media print`, forced colors
+   or any rule outside the dark blocks stays a full run (step 1). Implementation: `isDarkBranchOnlyChange` and
+   `DARK_TOKEN_PROJECTS` in `select-tests.mjs`. A component CSS change needs no rule of its own: `dark-gallery` names
+   its tests after the page, so step 3 selects the page's dark-gallery tests with its other tests.
 1. Full-run triggers: token/base/utility CSS (except comment/whitespace-only changes, see step 0), `_layer-order.css`
    (same exception), any `.wcs`, `lang.xml`/`lang-addon.xml`, CSS build scripts, `*.gradle`, font files,
    `playwright.config.ts`, `package.json`/lockfiles.
@@ -87,7 +94,7 @@ gains `describe.serial`, a `beforeAll` its tests rely on, or a module-level obje
    exception, see "Aggregate pages".
 5. Spec file -> that spec only. Baseline PNG -> the page named by its file name; a gallery baseline
    (`<page>-gallery.png`, the sectioned `<page>-<NN>-<slug>.png`, or the slug-less
-   `<page>-<name>-<NN>.png` such as `window-overlapped-00.png`) -> only that page's desktop gallery tests. `<page>-compact-<NN>-<slug>.png` and `<page>-brand-<NN>-<slug>.png` -> only that page's `compact-gallery` / `brand-gallery` test (`variantGalleryOfBaseline`). `zkthemelab/doc/*.json` -> the specs reading it.
+   `<page>-<name>-<NN>.png` such as `window-overlapped-00.png`) -> only that page's desktop gallery tests. `<page>-compact-<NN>-<slug>.png`, `<page>-brand-<NN>-<slug>.png` and `<page>-dark-<NN>-<slug>.png` -> only that page's `compact-gallery` / `brand-gallery` / `dark-gallery` test (`variantGalleryOfBaseline`). `zkthemelab/doc/*.json` -> the specs reading it.
 6. Widget source (`<Name>.ts`) -> pages containing `z-<name>`.
 7. Anything else -> `full`.
 

@@ -50,8 +50,8 @@ it with per-component tests that run on each component's own preview page.
 
 **Call them "Component Theming Variables", and use "knob" as the informal shorthand.** They were
 once called an "API", which is a stretch: there is no imperative surface, it is purely declarative
-CSS. Reserve "API" for `MarbleBrand` / `MarbleDensity`, which are genuine Java runtime APIs with
-a call surface. The industry term closest to this feature is Salesforce's "styling hooks"; MDN,
+CSS. Reserve "API" for `MarbleBrand` / `MarbleDensity` / `MarbleColorScheme`, which are genuine Java
+runtime APIs with a call surface. The industry term closest to this feature is Salesforce's "styling hooks"; MDN,
 Shoelace and Ionic simply call them CSS custom properties.
 
 What makes the set a contract rather than just variables:
@@ -91,11 +91,13 @@ that reason.
 The governing principle is **do not fabricate a ladder**. ZK's runtime assigns floating widgets a
 base of **1800** and rewrites `z-index` inline, so most cosmetic float values in CSS only apply
 for a single pre-paint moment. `tokens/_zindex.css` therefore tokenizes only the values that CSS
-genuinely decides, at their existing values (zero regression):
+genuinely decides, at their existing values (zero regression), except `--zk-index-nav-popup`, raised to
+IceBlue's 88000:
 
 | Token | Value | Owner |
 |---|---|---|
 | `--zk-index-nav` | 1000 | CSS |
+| `--zk-index-nav-popup` | 88000 | CSS (a collapsed navbar's popup and title, moved to body: above the floating 1800+N, as IceBlue) |
 | `--zk-index-loading` | 1450 | CSS |
 | `--zk-index-loadingbar` | 2000 | CSS |
 | `--zk-index-slider-tooltip` | 60000 | CSS |

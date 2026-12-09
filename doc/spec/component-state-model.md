@@ -20,7 +20,11 @@ Applies to **combobox, datebox, bandbox, timepicker, daterangebox**.
 
 Grey / `--zk-state-disabled-opacity` opacity is the reserved language of `disabled` — it communicates "not interactive." NEVER apply it to a control the user can still operate. Appearance must honestly reflect interactivity.
 
-Every disabled single-line field (textbox and the numeric boxes, combobox, bandbox, datebox, timebox, spinner, doublespinner, timepicker, daterangebox, chosenbox, searchbox, selectbox, cascader, colorbox) draws the same disabled surface: `--zk-color-surface-container-low` fill, `--zk-color-outline-variant` border at rest and on hover, dimmed by `--zk-state-disabled-opacity`. One disabled field beside a textbox then reads as disabled instead of as an enabled one that is merely faded.
+Every disabled single-line field (textbox and the numeric boxes, combobox, bandbox, datebox, timebox, spinner, doublespinner, timepicker, daterangebox, chosenbox, searchbox, selectbox, cascader, colorbox) draws the same disabled surface: `--zk-color-surface-container-low` fill, `--zk-color-disabled-outline` border (`--zk-color-outline-variant` in light) at rest and on hover, dimmed by `--zk-state-disabled-opacity`. One disabled field beside a textbox then reads as disabled instead of as an enabled one that is merely faded.
+
+**Dark exception.** In the dark scheme (`data-color-scheme="dark"`, and `auto` on a dark OS) `--zk-color-disabled-outline` is `--zk-color-outline`, the enabled field's border, still dimmed once by the same opacity: dimmed twice, outline-variant all but vanished on the dark page (about 1.2:1 against it; the outline gives about 1.9:1). Fill, text and opacity stay as in light. The token carries the difference, so no field has a dark rule of its own and whatever wins over the disabled border in light wins in dark too. Light, and `auto` on a light OS, keep outline-variant.
+
+This is an accepted MD3 deviation: MD3 draws a disabled outlined field's border in on-surface at 12% in both schemes; in dark Marble keeps the stronger cue so a disabled field stays visible as a field.
 
 ## 4. Step / status dots
 

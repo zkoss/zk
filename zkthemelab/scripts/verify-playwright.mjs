@@ -3,7 +3,7 @@
 // known-failures file: README.md ("Verify Marble with one command").
 //
 // Two runs, because only some projects compare screenshots:
-//   run 1: chromium + compact, screenshots compared (--update-snapshots=none)
+//   run 1: chromium + compact + dark, screenshots compared (--update-snapshots=none)
 //   run 2: every other project except forced-colors-gallery, screenshots ignored
 // The script takes no -g, no --update-snapshots and no project list on purpose: a narrowed or
 // rewriting run is not the verification (verification.md, "Running Playwright - flags that bite").
@@ -18,7 +18,7 @@ const KNOWN_FAILURES_FILE = path.join(ZKTHEMELAB_DIR, 'src/test/playwright/known
 const DEFAULT_OUT_DIR = path.join(ZKTHEMELAB_DIR, 'test-results/verify');
 const DEFAULT_PREVIEW_URL = 'http://127.0.0.1:8085';
 
-const SCREENSHOT_PROJECTS = ['chromium', 'compact'];
+const SCREENSHOT_PROJECTS = ['chromium', 'compact', 'dark'];
 // Writes PNGs into doc/screenshots instead of comparing against them.
 const NEVER_RUN_PROJECTS = ['forced-colors-gallery'];
 // Each one rewrites a tracked baseline, loosens a comparison or writes files when set.

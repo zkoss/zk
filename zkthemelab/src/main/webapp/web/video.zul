@@ -6,7 +6,7 @@
         <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-4"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Player</h:span></h:div>
         <h:div class="z-py-3 z-d-flex z-flex-col z-gap-4">
             <h:div><h:span class="z-text-xs z-text-secondary">Note: provide a valid video URL via src attribute (e.g. an .mp4 file).</h:span></h:div>
-            <video id="video" width="480px" src="~./media/video.mp4" poster="~./img/ZK-Logo.gif" controls="true"/>
+            <video id="video" width="480px" src="/web/media/video.mp4" poster="${execution.contextPath}/web/img/ZK-Logo.gif" controls="true"/>
         </h:div>
     </h:div>
     <h:div class="z-mb-6">
