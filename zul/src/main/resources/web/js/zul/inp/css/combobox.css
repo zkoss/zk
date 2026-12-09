@@ -72,6 +72,9 @@
     color: var(--zk-color-on-surface-variant);
     opacity: 1;
 }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-combobox-input::placeholder {
+    color: light-dark(var(--zk-color-on-surface-variant), color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent));
+}
 
 /* ─── Dropdown arrow icon (ZK renders z-icon-caret-down, Lucide has chevron-down) ─── */
 .z-combobox-icon,
@@ -231,6 +234,10 @@
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+}
+
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) :is(.z-combobox[disabled], .z-combobox.z-combobox-disabled) {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
 }
 
 /* ─── Invalid variant ─────────────────────────────────────────────────────── */

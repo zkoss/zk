@@ -73,6 +73,23 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'dark',
+      testMatch: /(?:dark-(?:mode|md3|ee)|codeeditor-dark)\.spec\.ts/,
+      expect: { toHaveScreenshot: { threshold: 0.02 } },
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'dark-gallery',
+      testMatch: /dark-gallery\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // dark-gallery.spec.ts under the mobile UA of TABLET_USE, which loads zkmax tablet.css.
+      name: 'dark-gallery-tablet',
+      testMatch: /dark-gallery\.spec\.ts/,
+      use: TABLET_USE,
+    },
+    {
       // Compact density (<html data-density="compact">): sectioned screenshots of the representative pages and the
       // height of every ladder-tier control against its alias. See compact-density.spec.ts.
       name: 'compact',

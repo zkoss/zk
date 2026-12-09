@@ -34,19 +34,19 @@
             <button label="Open Left" onClick="dleft.open()"/>
             <drawer id="dleft" title="Left Drawer" position="left">
                 <label value="Drawer slides in from the left."/>
-                <button label="Close" onClick="dleft.close()"/>
+                <div sclass="z-mt-3"><button label="Close" onClick="dleft.close()"/></div>
             </drawer>
 
             <button label="Open Top" onClick="dtop.open()"/>
             <drawer id="dtop" title="Top Drawer" position="top">
                 <label value="Drawer slides in from the top."/>
-                <button label="Close" onClick="dtop.close()"/>
+                <div sclass="z-mt-3"><button label="Close" onClick="dtop.close()"/></div>
             </drawer>
 
             <button label="Open Bottom" onClick="dbottom.open()"/>
             <drawer id="dbottom" title="Bottom Drawer" position="bottom">
                 <label value="Drawer slides in from the bottom."/>
-                <button label="Close" onClick="dbottom.close()"/>
+                <div sclass="z-mt-3"><button label="Close" onClick="dbottom.close()"/></div>
             </drawer>
         </h:div>
     </h:div>
@@ -57,7 +57,7 @@
             <button label="No Mask" onClick="dnomask.open()"/>
             <drawer id="dnomask" title="No Mask" mask="false">
                 <label value="Backdrop overlay is disabled."/>
-                <button label="Close" onClick="dnomask.close()"/>
+                <div sclass="z-mt-3"><button label="Close" onClick="dnomask.close()"/></div>
             </drawer>
 
             <button label="Close Button" onClick="dnoclosable.open()"/>

@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { AGGREGATE_PAGES } from './aggregate-pages';
 import { expectVariantSectionShots, VARIANT_PAGES } from './variant-gallery';
+import { DARK, readElementColors, setScheme } from './dark-scan';
 
 // Compact density guard (doc/spec/data-dense-mode.md).
 //
@@ -492,5 +493,22 @@ test.describe('density-rung-override', () => {
     expect(overridden.button, 'button height follows --zk-control-height-md').toBe(expected);
     expect(overridden.menuitem, 'menuitem height follows --zk-control-height-md').toBe(expected);
     expect(overridden.button - byDefault.button, 'button moved by the rung delta').toBe(overridden.menuitem - byDefault.menuitem);
+  });
+});
+
+test.describe('compact-dark', () => {
+  test('textbox — compact keeps its heights in dark and dark keeps its surfaces in compact', async ({ page }) => {
+    await page.goto('/textbox.zul', { waitUntil: 'networkidle' });
+    await page.evaluate(applyCompact);
+    await setScheme(page, null);
+    const heights = () => page.evaluate(() => Array.from(document.querySelectorAll('.z-textbox, .z-button'))
+      .slice(0, 12).map(e => e.getBoundingClientRect().height));
+    const light = await heights();
+    const lightInput = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--zk-input-height').trim());
+    await setScheme(page, 'dark');
+    expect(await heights(), 'control heights in compact dark').toEqual(light);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--zk-input-height').trim())).toBe(lightInput);
+    const { bg } = await readElementColors(page, '.z-textbox');
+    expect(DARK(bg), `textbox surface rgb(${bg.slice(0, 3)}) in compact dark`).toBe(true);
   });
 });

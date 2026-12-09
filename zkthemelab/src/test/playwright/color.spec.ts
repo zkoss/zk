@@ -1,7 +1,37 @@
 import { test, expect, Page } from '@playwright/test';
+import { contrast, cssToRgba, readTokens, Rgba, setScheme } from './dark-scan';
 
-// Colour: a component takes its container's text colour, and the notification containers keep
-// distinct hues. Each component keeps its own fixture and helpers inside its describe.
+// Colour: a component takes its container's text colour, warning and error containers keep distinct hues,
+// and status surfaces keep legible pairs in both schemes. Each component keeps its fixture inside its describe.
+
+const SCHEMES = [null, 'dark'] as const;
+const schemeName = (scheme: string | null) => scheme ?? 'light';
+
+// The colour `color-mix(in oklab, <tone> <share>, <surface>)` resolves to: a status surface's fill in that scheme.
+async function tint(page: Page, tone: string, scheme: string | null): Promise<Rgba> {
+  return cssToRgba(page, await page.evaluate((value) => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = value;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return resolved;
+  }, `color-mix(in oklab, var(${tone}) ${scheme ? 22 : 8}%, var(--zk-color-surface))`));
+}
+
+// A status card's resolved background, text and icon colours, and its pointer's colour when it has one.
+async function cardColors(page: Page, root: string, content: string, icon: string, pointer?: string) {
+  const css = await page.locator(root).first().evaluate((el, [c, i, p]) => {
+    const pointerEl = p ? el.querySelector(p) : null;
+    const side = pointerEl && ['Top', 'Right', 'Bottom', 'Left']
+      .map(s => getComputedStyle(pointerEl).getPropertyValue(`border-${s.toLowerCase()}-color`))
+      .find(v => v !== 'rgba(0, 0, 0, 0)');
+    return { bg: getComputedStyle(el.querySelector(c)!).backgroundColor, fg: getComputedStyle(el.querySelector(c)!).color,
+      icon: getComputedStyle(el.querySelector(i)!).color, pointer: side ?? null };
+  }, [content, icon, pointer ?? '']);
+  const rgba = (v: string) => cssToRgba(page, v);
+  return { bg: await rgba(css.bg), fg: await rgba(css.fg), icon: await rgba(css.icon), pointer: css.pointer ? await rgba(css.pointer) : null };
+}
 
 // Guard for Label colour: a label inherits its container's colour, so no theme rule may set a
 // colour on .z-label. IceBlue sets none either (ZK-6112).
@@ -33,9 +63,9 @@ test.describe('label', () => {
 });
 
 // Guard for tokens/_colors.css `--zk-color-warning-container` (ZK-6112, zkdemo B7 Z6): the container
-// turns the warning seed hue 35° toward yellow so a warning notification no longer reads as the same
+// turns the warning seed hue 35° toward yellow so a warning container no longer reads as the same
 // peach as an error one. With the seed's own hue the two sat 13° apart.
-// Fixture: web/pv/warning-container-guard.zul
+// Fixtures: web/pv/warning-container-guard.zul, web/pv/notification-fill-guard.zul
 test.describe('notification', () => {
   const FIXTURE = '/pv/warning-container-guard.zul';
   const MIN_HUE_GAP = 30;
@@ -57,8 +87,15 @@ test.describe('notification', () => {
     await expect(page.locator('.z-notification-error .z-notification-content')).toBeVisible();
   }
 
-  const bg = (page: Page, type: string) => page.locator(`.z-notification-${type} .z-notification-content`)
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  // The notification fills mix a status tone into the surface, so the guard reads the container tokens themselves.
+  const bg = (page: Page, type: string) => page.evaluate((t) => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = `var(--zk-color-${t}-container)`;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return resolved;
+  }, type);
 
   test('warning and error notification containers are at least 30° apart in hue', async ({ page }) => {
     await open(page);
@@ -78,6 +115,71 @@ test.describe('notification', () => {
     const warning = oklch(await bg(page, 'warning'));
     expect(Math.abs(warning.h - (seed.h + HUE_TURN)), `seed h ${seed.h}, container h ${warning.h}`)
       .toBeLessThanOrEqual(TOLERANCE_DEG);
+  });
+
+  test('notification — each type is a light tint of its status tone, the pointer takes the fill, text and icon stay legible', { tag: ['@ZK-6361', '@marble-issue-111'] }, async ({ page }) => {
+    const resp = await page.goto('/pv/notification-fill-guard.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    await expect(page.locator('.z-notification-pointer:visible')).toHaveCount(3);
+    for (const scheme of SCHEMES) {
+      await setScheme(page, scheme);
+      for (const [type, tone] of [['info', '--zk-color-status-info'], ['warning', '--zk-color-status-warning'], ['error', '--zk-color-error']]) {
+        const at = `${schemeName(scheme)} ${type}`;
+        const card = await cardColors(page, `.z-notification-${type}`, '.z-notification-content', ':scope > .z-notification-icon', '.z-notification-pointer');
+        expect(card.bg, `${at}: fill`).toEqual(await tint(page, tone, scheme));
+        expect(card.pointer, `${at}: pointer`).toEqual(card.bg);
+        expect(contrast(card.fg, card.bg), `${at}: text`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(card.icon, card.bg), `${at}: icon`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+});
+
+// The toast takes the same status surfaces as the notification (notification.css, toast.css).
+test.describe('toast', () => {
+  test('toast — each type is a light tint of its status tone, as the notification is, with legible text and icon', { tag: ['@ZK-6361', '@marble-issue-111'] }, async ({ page }) => {
+    const resp = await page.goto('/toast.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    for (const scheme of SCHEMES) {
+      await setScheme(page, scheme);
+      for (const [type, tone] of [['info', '--zk-color-status-info'], ['warning', '--zk-color-status-warning'], ['error', '--zk-color-error']]) {
+        const at = `${schemeName(scheme)} ${type}`;
+        const card = await cardColors(page, `.z-toast-${type}`, '.z-toast-content', ':scope > .z-toast-icon');
+        expect(card.bg, `${at}: fill`).toEqual(await tint(page, tone, scheme));
+        expect(contrast(card.fg, card.bg), `${at}: text`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(card.icon, card.bg), `${at}: icon`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+});
+
+// A badge carries the same fill and label pair as the filled button of its severity (button.css), so a count reads
+// as white on a capped fill in light and dark on a light fill in dark.
+test.describe('badge', () => {
+  const PAIRS: [string, string, string][] = [
+    ['success', '--zk-color-success', '--zk-color-on-success'],
+    ['warning', '--zk-color-warning-fill', '--zk-color-on-warning'],
+    ['error', '--zk-color-error', '--zk-color-on-error'],
+    ['info', '--zk-color-status-info-fill', '--zk-color-on-status'],
+    ['neutral', '--zk-color-status-neutral-fill', '--zk-color-on-status'],
+  ];
+
+  test('badge — each severity takes its filled-button pair and a count clears 4.5:1 in both schemes', { tag: ['@ZK-6361', '@marble-issue-95'] }, async ({ page }) => {
+    const resp = await page.goto('/badge.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    for (const scheme of SCHEMES) {
+      await setScheme(page, scheme);
+      for (const [severity, fill, label] of PAIRS) {
+        const at = `${schemeName(scheme)} ${severity}`;
+        const indicator = page.locator(`.z-badge-${severity}:not(.z-badge-dot) > .z-badge-indicator`).first();
+        const css = await indicator.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
+        const [bg, fg]: Rgba[] = [await cssToRgba(page, css[0]), await cssToRgba(page, css[1])];
+        const tokens = await readTokens(page, [fill, label]);
+        expect(bg, `${at}: fill`).toEqual(tokens[fill]);
+        expect(fg, `${at}: count`).toEqual(tokens[label]);
+        expect(contrast(fg, bg), `${at}: count on fill`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
 

@@ -70,7 +70,11 @@ public class CookieThemeResolver implements ThemeResolver {
 	 * @since 6.5.2
 	 */
 	public void setTheme(HttpServletRequest request, HttpServletResponse response, String themeName) {
-		Cookie cookie = new Cookie(THEME_COOKIE_KEY, themeName);
+		addCookie(request, response, THEME_COOKIE_KEY, themeName);
+	}
+
+	static void addCookie(HttpServletRequest request, HttpServletResponse response, String name, String value) {
+		Cookie cookie = new Cookie(name, value);
 		cookie.setHttpOnly(true); // prevent XSS attack
 		if (request.isSecure()) {
 			cookie.setSecure(true);

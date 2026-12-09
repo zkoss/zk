@@ -20,6 +20,26 @@ jq(function () {
 	jq(document.body).addClass(tname);
 });
 
+// ZK-6361: under data-color-scheme="auto", tell MarbleColorScheme#getResolvedScheme what the browser paints;
+// deferred, so it rides the next request instead of making one
+var _sentColorScheme: string | undefined;
+function reportColorScheme(): void {
+	if (document.documentElement.getAttribute('data-color-scheme') != 'auto')
+		return;
+	const scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	if (scheme != _sentColorScheme) {
+		_sentColorScheme = scheme;
+		zAu.send(new zk.Event(undefined, 'colorScheme', {scheme}), -1);
+	}
+}
+jq(function () {
+	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reportColorScheme);
+	// a wrapper: the build's function exposure does not rewrite a constructor argument
+	new MutationObserver(() => reportColorScheme()).observe(document.documentElement,
+		{attributes: true, attributeFilter: ['data-color-scheme']});
+	zk.afterMount(reportColorScheme);
+});
+
 var $alert = jq.alert,
 	icons = {QUESTION: 'z-messagebox-icon z-messagebox-question',
 		EXCLAMATION: 'z-messagebox-icon z-messagebox-exclamation',

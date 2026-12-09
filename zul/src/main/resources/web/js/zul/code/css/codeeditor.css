@@ -32,15 +32,12 @@
      extension in via `_extraExtensions`.
    · selection — Marble styles no `::selection` anywhere, so the editor keeps the
      browser/CodeMirror default like every other input.
-   · the caret — `.cm-cursor` / `.cm-dropCursor` are created by CodeMirror's
+   · the caret shape — `.cm-cursor` / `.cm-dropCursor` are created by CodeMirror's
      `drawSelection` extension, and the CE build's `_baseExtensions()` does not
      include it (verified in the shipped jar, and 0 such nodes in a live focused
      editor, 2026-09-08). Rules for them were dead code and have been removed.
      What actually paints is the BROWSER's native caret, governed by `caret-color`
-     on `.cm-content`; it resolves to the UA default (pure black on light, pure
-     white on dark) rather than the theme foregrounds, and that is an accepted
-     deviation, not an oversight — decided 2026-09-08. If it is ever
-     revisited, the fix is `caret-color` on `.cm-content`, NOT a `.cm-cursor` rule.
+     on `.cm-content`.
    · the dark syntax palette (`--zk-codeeditor-token-*`) — those ten colors live in
      the widget JS with VS Code Dark+ literals as `var()` fallbacks, so re-declaring
      them here would duplicate ZK core values with no consumer in CSS. See the
@@ -128,6 +125,19 @@
     line-height: var(--zk-typescale-body-medium-line-height) !important;
 }
 
+/* light-dark() follows the used color-scheme, which a page may set dark itself; only Marble's dark scheme switches the default editor. */
+.z-codeeditor:not(.z-codeeditor-dark) {
+    color-scheme: light;
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-codeeditor:not(.z-codeeditor-dark) {
+    color-scheme: inherit;
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-codeeditor:not(.z-codeeditor-dark) .cm-content {
+    caret-color: light-dark(CanvasText, var(--zk-codeeditor-fg)) !important;
+}
+
 /* CodeMirror draws its own `outline: 1px dotted #212121` on the focused editor,
    which would sit inside — and clash with — the ring the root already draws. */
 .z-codeeditor .cm-editor.cm-focused {
@@ -194,6 +204,10 @@
     background-color: var(--zk-codeeditor-background) !important;
     color: var(--zk-codeeditor-gutter-color) !important;
     border-right-color: transparent !important;
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-codeeditor-dark .cm-gutters {
+    border-right-color: light-dark(transparent, var(--zk-codeeditor-gutter-border-color)) !important;
 }
 
 /* ─── Disabled ───────────────────────────────────────────────────────────── */

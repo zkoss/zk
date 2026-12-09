@@ -35,7 +35,7 @@ Pure CSS relative-color syntax. Read the background's OKLCH lightness `l`, emit 
 
 `clamp(0, (threshold - l) * infinity, 1)` collapses to lightness **1** (white) when `l < threshold`
 and **0** (black) when `l > threshold`; chroma/hue `0 0` make it grayscale.
-- **Browser support = Marble's baseline exactly**: Chrome 119+, Safari 16.4+, Firefox 128+.
+- **Browser support = Marble's baseline exactly**: Chrome 122+, Safari 18+, Firefox 128+.
 - The background must live in a CSS variable (`--bg`) so `oklch(from …)` can read it.
 - Limitations: a hard black/white step (not WCAG-optimal per hue), and it doesn't handle
   translucent backgrounds.

@@ -12,7 +12,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 import { EditorState, Compartment, type Extension } from '@codemirror/state';
 import { EditorView, lineNumbers, keymap } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { syntaxHighlighting, defaultHighlightStyle, HighlightStyle, indentUnit } from '@codemirror/language';
+import { syntaxHighlighting, HighlightStyle, indentUnit } from '@codemirror/language';
 import { tags } from '@lezer/highlight'; // CodeMirror's highlight-tag vocabulary; a hard peer of @codemirror/language
 import { xml } from '@codemirror/lang-xml';
 import { java } from '@codemirror/lang-java';
@@ -24,8 +24,7 @@ import { sql } from '@codemirror/lang-sql';
 import { markdown } from '@codemirror/lang-markdown';
 
 /**
- * Dark-surface syntax palette, used when the editor renders dark; light mode
- * keeps CodeMirror's `defaultHighlightStyle`. Colors are VS Code Dark+ inspired
+ * Dark-surface syntax palette, used when the editor renders dark. Colors are VS Code Dark+ inspired
  * to read well on the `#1e1e1e` surface, and each is themeable through a
  * `--zk-codeeditor-token-*` custom property (see the theme profiles), with the
  * literal as the fallback when no theme overrides it.
@@ -41,6 +40,33 @@ const darkHighlightStyle = HighlightStyle.define([
 	{ tag: tags.tagName, color: 'var(--zk-codeeditor-token-tag, #569cd6)' },
 	{ tag: tags.attributeName, color: 'var(--zk-codeeditor-token-attribute, #9cdcfe)' },
 	{ tag: [tags.meta, tags.regexp, tags.escape], color: 'var(--zk-codeeditor-token-meta, #d16969)' },
+]);
+
+// Chrome 122 has no light-dark(), and its light scheme must keep the light color.
+function lightDark(light: string, dark: string): string {
+	return CSS.supports('color', 'light-dark(#000, #fff)') ? `light-dark(${light}, ${dark})` : light;
+}
+
+const lightHighlightStyle = HighlightStyle.define([
+	{ tag: tags.meta, color: lightDark('#404740', 'var(--zk-codeeditor-token-meta, #d16969)') },
+	{ tag: tags.link, textDecoration: 'underline' },
+	{ tag: tags.heading, textDecoration: 'underline', fontWeight: 'bold' },
+	{ tag: tags.emphasis, fontStyle: 'italic' },
+	{ tag: tags.strong, fontWeight: 'bold' },
+	{ tag: tags.strikethrough, textDecoration: 'line-through' },
+	{ tag: tags.keyword, color: lightDark('#708', 'var(--zk-codeeditor-token-keyword, #569cd6)') },
+	{ tag: [tags.atom, tags.bool, tags.url, tags.contentSeparator, tags.labelName], color: lightDark('#219', 'var(--zk-codeeditor-token-number, #b5cea8)') },
+	{ tag: [tags.literal, tags.inserted], color: lightDark('#164', 'var(--zk-codeeditor-token-number, #b5cea8)') },
+	{ tag: [tags.string, tags.deleted], color: lightDark('#a11', 'var(--zk-codeeditor-token-string, #ce9178)') },
+	{ tag: [tags.regexp, tags.escape, tags.special(tags.string)], color: lightDark('#e40', 'var(--zk-codeeditor-token-meta, #d16969)') },
+	{ tag: tags.definition(tags.variableName), color: lightDark('#00f', 'var(--zk-codeeditor-token-variable, #9cdcfe)') },
+	{ tag: tags.local(tags.variableName), color: lightDark('#30a', 'var(--zk-codeeditor-token-variable, #9cdcfe)') },
+	{ tag: [tags.typeName, tags.namespace], color: lightDark('#085', 'var(--zk-codeeditor-token-type, #4ec9b0)') },
+	{ tag: tags.className, color: lightDark('#167', 'var(--zk-codeeditor-token-type, #4ec9b0)') },
+	{ tag: [tags.special(tags.variableName), tags.macroName], color: lightDark('#256', 'var(--zk-codeeditor-token-variable, #9cdcfe)') },
+	{ tag: tags.definition(tags.propertyName), color: lightDark('#00c', 'var(--zk-codeeditor-token-variable, #9cdcfe)') },
+	{ tag: tags.comment, color: lightDark('#940', 'var(--zk-codeeditor-token-comment, #6a9955)') },
+	{ tag: tags.invalid, color: '#f00' },
 ]);
 
 /**
@@ -221,8 +247,9 @@ export class Codeeditor extends zul.Widget {
 	}
 
 	/**
-	 * Sets the editor color scheme, the editor's own light/dark surface rather
-	 * than the page theme.
+	 * Sets the editor color scheme. The default `light` editor takes the page's surface
+	 * and follows its color scheme, so it renders dark on a page in Marble's dark color
+	 * scheme; `dark` renders the dark editor whatever the page's color scheme.
 	 * @param colorScheme - `light` (the default) or `dark`.
 	 */
 	setColorScheme(colorScheme: string, opts?: Record<string, boolean>): this {
@@ -432,7 +459,7 @@ export class Codeeditor extends zul.Widget {
 	_themeExtension(): Extension {
 		return this._isDark()
 			? [EditorView.theme({}, { dark: true }), syntaxHighlighting(darkHighlightStyle)]
-			: syntaxHighlighting(defaultHighlightStyle);
+			: syntaxHighlighting(lightHighlightStyle);
 	}
 
 	/** @internal toggles the `z-codeeditor-dark` modifier so the LESS surface rules apply. */

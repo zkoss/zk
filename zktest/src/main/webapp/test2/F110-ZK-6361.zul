@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec  9 17:17:28 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "dark": the page turns dark without a reload.
+		2. Open the combobox: its pop-up is dark.
+		3. Click "light", then "open popup", then "dark" inside the pop-up: the open pop-up turns dark too.
+		4. Click "auto": the page follows the operating system's light or dark preference.
+		5. Set org.zkoss.theme.marble.colorScheme=dark in zk.xml and reload: the page is dark from the first paint.
+		6. Click "light" and reload: the chosen scheme wins over zk.xml and the page stays light.
+		7. Click "query": it shows the configured scheme and the painted one (getScheme, getResolvedScheme).
+		Under "auto", the painted one is null until the browser reports its preference with the next request.
+	</label>
+	<hlayout>
+		<label id="initial"/>
+		<button id="query" label="query" onClick="queried.setValue(describe())"/>
+		<label id="queried"/>
+	</hlayout>
+	<hlayout>
+		<button id="dark" label="dark" onClick="org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.DARK)"/>
+		<button id="light" label="light" onClick="org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.LIGHT)"/>
+		<button id="auto" label="auto" onClick="org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.AUTO)"/>
+		<button id="opener" label="open popup" onClick='pp.open(self, "after_start")'/>
+	</hlayout>
+	<combobox id="cb">
+		<comboitem label="one"/>
+		<comboitem label="two"/>
+	</combobox>
+	<popup id="pp">
+		<vlayout>
+			<label value="an open pop-up"/>
+			<button id="darkInPopup" label="dark" onClick="org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.DARK)"/>
+		</vlayout>
+	</popup>
+	<zscript><![CDATA[
+		String describe() {
+			return "" + org.zkoss.zul.theme.MarbleColorScheme.getScheme() + " "
+					+ org.zkoss.zul.theme.MarbleColorScheme.getResolvedScheme();
+		}
+		initial.setValue(describe());
+	]]></zscript>
+</zk>

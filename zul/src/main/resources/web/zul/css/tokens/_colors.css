@@ -175,11 +175,13 @@
     /* info: hue 231, not 243 (marble-issue#2) — the old #0288d1 sat 17° from the
        primary hue and was hard to tell apart from it. L 0.56 keeps every path this
        token feeds above its floor: white on the solid 4.54:1, the token as text on
-       a white surface 4.54:1, and the notification icon on its own 12% tint 3.88:1
+       a white surface 4.54:1, and the notification icon on its own 8% tint 4.12:1
        (WCAG 1.4.11 wants 3:1 for non-text). Do not lighten it. */
     --zk-color-status-info:    #007fab;
     --zk-color-status-neutral: #9e9e9e;
     --zk-color-on-status:      #ffffff;
+    --zk-color-status-info-container:    oklch(from var(--zk-color-status-info) 0.91 calc(c * 0.44) h);
+    --zk-color-on-status-info-container: oklch(from var(--zk-color-status-info) 0.38 calc(c * 0.78) h);
 
     /* -----------------------------------------------------------------------
      * Filled-surface variants (`-fill`) — cap OKLCh lightness at 0.54 so white
@@ -192,12 +194,13 @@
      *
      * Membership = one fill per `.z-bg-*` variant: the five semantic roles
      * (primary/secondary/success/warning/error) plus `status-info` (info has no
-     * brand role). success/warning fills derive from the ROLE seed, not the
-     * lighter `status-*` accent, keeping the utility lineage consistent.
+     * brand role), and `status-neutral` for the neutral badge. success/warning
+     * fills derive from the ROLE seed, not the lighter `status-*` accent, keeping
+     * the utility lineage consistent.
      *
      * Raw seeds/status stay full-strength everywhere else (text, links, borders,
-     * icons, progress/loading bars, badges) where bright is correct and there is
-     * no text on top. 0.54 is the highest cap where every hue — incl. worst-case
+     * icons, progress/loading bars) where bright is correct and there is no text
+     * on top. 0.54 is the highest cap where every hue — incl. worst-case
      * cyan/lime — clears AA; see doc/spec/brand-override.md.
      * --------------------------------------------------------------------- */
     --zk-color-primary-fill:     oklch(from var(--zk-color-primary)     min(l, 0.54) c h);
@@ -206,6 +209,7 @@
     --zk-color-warning-fill:     oklch(from var(--zk-color-warning)     min(l, 0.54) c h);
     --zk-color-error-fill:       oklch(from var(--zk-color-error)       min(l, 0.54) c h);
     --zk-color-status-info-fill: oklch(from var(--zk-color-status-info) min(l, 0.54) c h);
+    --zk-color-status-neutral-fill: oklch(from var(--zk-color-status-neutral) min(l, 0.54) c h);
 }
 
 /* -----------------------------------------------------------------------
@@ -229,3 +233,95 @@
  * --------------------------------------------------------------------- */
 :root[data-brand="slate"]  { --zk-color-primary: #506274; }
 :root[data-brand="copper"] { --zk-color-primary: #b45309; }
+
+/* Each light branch must equal the light declaration above; the presets below and PageRenderer repeat the seed's
+   dark tone; :root specificity, so an adopter's later :root override still wins. */
+:root:where([data-color-scheme="light"]) { color-scheme: light; }
+:root:where([data-color-scheme="dark"])  { color-scheme: dark; }
+:root:where([data-color-scheme="auto"])  { color-scheme: light dark; }
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+    --zk-color-primary: light-dark(#376fd0, oklch(from #376fd0 0.83 min(0.09, c) h));
+    --zk-color-on-primary: light-dark(#ffffff, oklch(from var(--zk-color-primary) clamp(0.31, (0.6 - l) * 1000, 1) calc(c * clamp(0, (l - 0.6) * 1000, 1)) h));
+    --zk-color-primary-container: light-dark(oklch(from var(--zk-color-primary) 0.92 calc(c * 0.25) h), oklch(from var(--zk-color-primary) 0.4 c h));
+    --zk-color-on-primary-container: light-dark(oklch(from var(--zk-color-primary) 0.23 calc(c * 0.45) h), oklch(from var(--zk-color-primary) 0.915 calc(c * 0.48) h));
+
+    --zk-color-secondary: light-dark(oklch(from var(--zk-color-primary) 0.54 calc(c * 0.41) h), oklch(from var(--zk-color-primary) 0.83 calc(c * 0.4) h));
+    --zk-color-on-secondary: light-dark(#ffffff, oklch(from var(--zk-color-secondary) clamp(0.31, (0.6 - l) * 1000, 1) calc(c * clamp(0, (l - 0.6) * 1000, 1)) h));
+    --zk-color-secondary-container: light-dark(oklch(from var(--zk-color-secondary) 0.87 calc(c * 0.48) h), oklch(from var(--zk-color-secondary) 0.4 c h));
+    --zk-color-on-secondary-container: light-dark(oklch(from var(--zk-color-secondary) 0.235 calc(c * 0.48) h), oklch(from var(--zk-color-secondary) 0.915 c h));
+
+    --zk-color-error: light-dark(#d32f2f, oklch(from #d32f2f 0.84 calc(c * 0.45) h));
+    --zk-color-on-error: light-dark(#ffffff, oklch(from var(--zk-color-error) clamp(0.33, (0.6 - l) * 1000, 1) calc(c * 1.47 * clamp(0, (l - 0.6) * 1000, 1)) h));
+    --zk-color-error-container: light-dark(oklch(from var(--zk-color-error) 0.89 calc(c * 0.28) h), oklch(from var(--zk-color-error) 0.42 calc(c * 1.9) h));
+    --zk-color-on-error-container: light-dark(oklch(from var(--zk-color-error) 0.375 calc(c * 0.77) h), oklch(from var(--zk-color-error) 0.92 calc(c * 0.47) h));
+
+    --zk-color-warning: light-dark(#bd3f00, oklch(from #bd3f00 0.84 calc(c * 0.55) calc(h + 35)));
+    --zk-color-on-warning: light-dark(#ffffff, oklch(from var(--zk-color-warning) clamp(0.32, (0.6 - l) * 1000, 1) calc(c * 1.07 * clamp(0, (l - 0.6) * 1000, 1)) h));
+    --zk-color-warning-container: light-dark(oklch(from var(--zk-color-warning) 0.92 calc(c * 0.38) calc(h + 35)), oklch(from var(--zk-color-warning) 0.41 calc(c * 1.38) h));
+    --zk-color-on-warning-container: light-dark(oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h), oklch(from var(--zk-color-warning) 0.92 calc(c * 0.46) h));
+
+    --zk-color-success: light-dark(#2e7d32, oklch(from #2e7d32 0.81 calc(c * 1.06) h));
+    --zk-color-on-success: light-dark(#ffffff, oklch(from var(--zk-color-success) clamp(0.3, (0.6 - l) * 1000, 1) calc(c * 0.66 * clamp(0, (l - 0.6) * 1000, 1)) h));
+    --zk-color-success-container: light-dark(oklch(from var(--zk-color-success) 0.90 calc(c * 0.33) h), oklch(from var(--zk-color-success) 0.38 calc(c * 0.84) h));
+    --zk-color-on-success-container: light-dark(oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h), oklch(from var(--zk-color-success) 0.9 c h));
+
+    --zk-color-background: light-dark(#ffffff, oklch(0.185 0.008 255));
+    --zk-color-on-background: light-dark(rgba(0, 0, 0, 0.87), oklch(0.92 0.006 255));
+    --zk-color-surface: light-dark(#ffffff, oklch(0.185 0.008 255));
+    --zk-color-on-surface: light-dark(rgba(0, 0, 0, 0.87), oklch(0.92 0.006 255));
+    --zk-color-surface-variant: light-dark(#f0f4fa, oklch(0.245 0.01 255));
+    --zk-color-on-surface-variant: light-dark(rgba(0, 0, 0, 0.6), oklch(0.83 0.01 255));
+
+    --zk-color-surface-container-lowest: light-dark(#ffffff, oklch(0.165 0.008 255));
+    --zk-color-surface-container-low: light-dark(#f7f9fc, oklch(0.225 0.01 255));
+    --zk-color-surface-container: light-dark(#f0f4fa, oklch(0.245 0.01 255));
+    --zk-color-surface-container-high: light-dark(#e8eef7, oklch(0.285 0.01 255));
+    --zk-color-surface-container-highest: light-dark(#e0e8f4, oklch(0.33 0.012 255));
+
+    --zk-color-outline: light-dark(rgba(0, 0, 0, 0.45), oklch(0.67 0.01 255));
+    --zk-color-outline-variant: light-dark(rgba(0, 0, 0, 0.12), oklch(0.38 0.01 255));
+
+    --zk-color-inverse-surface: light-dark(#2d3748, oklch(0.91 0.008 255));
+    --zk-color-inverse-on-surface: light-dark(#f0f4fa, oklch(0.31 0.01 255));
+    --zk-color-inverse-primary: light-dark(oklch(from var(--zk-color-primary) 0.81 calc(c * 0.58) h), oklch(from var(--zk-color-primary) 0.49 c h));
+
+    --zk-color-disabled: light-dark(rgba(0, 0, 0, 0.38), oklch(0.92 0.006 255 / 0.38));
+    --zk-color-disabled-container: light-dark(rgba(0, 0, 0, 0.12), oklch(0.92 0.006 255 / 0.12));
+
+    --zk-color-status-success: light-dark(#4caf50, oklch(from #4caf50 0.8 calc(c * 0.8) h));
+    --zk-color-status-warning: light-dark(#ff9800, oklch(from #ff9800 0.82 c h));
+    --zk-color-status-error: light-dark(#ef5350, oklch(from #ef5350 0.76 calc(c * 0.8) h));
+    --zk-color-status-info: light-dark(#007fab, oklch(from #007fab 0.82 calc(c * 0.94) h));
+    --zk-color-status-neutral: light-dark(#9e9e9e, oklch(0.72 0 0));
+    --zk-color-on-status: light-dark(#ffffff, oklch(0.31 0.01 255));
+    --zk-color-status-info-container: light-dark(oklch(from var(--zk-color-status-info) 0.91 calc(c * 0.44) h), oklch(from var(--zk-color-status-info) 0.39 calc(c * 0.75) h));
+    --zk-color-on-status-info-container: light-dark(oklch(from var(--zk-color-status-info) 0.38 calc(c * 0.78) h), oklch(from var(--zk-color-status-info) 0.91 calc(c * 0.47) h));
+
+    --zk-color-light: light-dark(#f5f5f5, var(--zk-color-inverse-surface));
+    --zk-color-on-light: light-dark(#333333, var(--zk-color-inverse-on-surface));
+    --zk-color-dark: light-dark(#212121, var(--zk-color-surface-container-highest));
+    --zk-color-on-dark: light-dark(#ffffff, var(--zk-color-on-surface));
+
+    /* The 0.72 floor keeps a mid-toned adopter seed light enough for a dark on-<role>. */
+    --zk-color-primary-fill: light-dark(oklch(from var(--zk-color-primary) min(l, 0.54) c h), oklch(from var(--zk-color-primary) max(l, 0.72) c h));
+    --zk-color-secondary-fill: light-dark(oklch(from var(--zk-color-secondary) min(l, 0.54) c h), oklch(from var(--zk-color-secondary) max(l, 0.72) c h));
+    --zk-color-success-fill: light-dark(oklch(from var(--zk-color-success) min(l, 0.54) c h), oklch(from var(--zk-color-success) max(l, 0.72) c h));
+    --zk-color-warning-fill: light-dark(oklch(from var(--zk-color-warning) min(l, 0.54) c h), oklch(from var(--zk-color-warning) max(l, 0.72) c h));
+    --zk-color-error-fill: light-dark(oklch(from var(--zk-color-error) min(l, 0.54) c h), oklch(from var(--zk-color-error) max(l, 0.72) c h));
+    --zk-color-status-info-fill: light-dark(oklch(from var(--zk-color-status-info) min(l, 0.54) c h), oklch(from var(--zk-color-status-info) max(l, 0.72) c h));
+    --zk-color-status-neutral-fill: light-dark(oklch(from var(--zk-color-status-neutral) min(l, 0.54) c h), oklch(from var(--zk-color-status-neutral) max(l, 0.72) c h));
+}
+
+:root[data-brand="slate"]:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+    --zk-color-primary: light-dark(#506274, oklch(from #506274 0.83 min(0.09, c) h));
+}
+:root[data-brand="copper"]:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+    --zk-color-primary: light-dark(#b45309, oklch(from #b45309 0.83 min(0.09, c) h));
+    /* The derived 0.4 chroma scale leaves copper's secondary greyer than MD3's tone-80 secondary. */
+    --zk-color-secondary: light-dark(oklch(from var(--zk-color-primary) 0.54 calc(c * 0.41) h), oklch(0.83 0.054 48));
+}
+
+@media print {
+    :root:where([data-color-scheme]) { color-scheme: light; }
+}

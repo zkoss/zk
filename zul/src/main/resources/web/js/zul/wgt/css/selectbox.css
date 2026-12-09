@@ -77,6 +77,10 @@
     border-color: var(--zk-color-outline-variant);
 }
 
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) :is(.z-selectbox[disabled], .z-selectbox:disabled) {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
+}
+
 /* ───────────────────────────────────────────────────────────────────────
    Customizable Select (HTML spec — Chrome 130+).
    https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select
@@ -148,6 +152,10 @@
             transform var(--zk-motion-duration-standard) var(--zk-motion-easing-standard),
             display var(--zk-motion-duration-standard) allow-discrete,
             overlay var(--zk-motion-duration-standard) allow-discrete;
+    }
+
+    :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-selectbox::picker(select) {
+        background-color: light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
     }
 
     .z-selectbox:open::picker(select) {

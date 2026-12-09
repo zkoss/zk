@@ -78,6 +78,9 @@
     color: var(--zk-color-on-surface-variant);
     opacity: 1;
 }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-timebox-input::placeholder {
+    color: light-dark(var(--zk-color-on-surface-variant), color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent));
+}
 
 /* When ZK JS sets invalid on input child, propagate border to wrapper */
 .z-timebox:has(.z-timebox-invalid) {
@@ -175,5 +178,9 @@
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+}
+
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) .z-timebox.z-timebox-disabled {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
 }
 }

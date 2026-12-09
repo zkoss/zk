@@ -184,6 +184,10 @@
     z-index: var(--zk-index-error);
 }
 
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-error {
+    background-color: light-dark(var(--zk-color-surface), var(--zk-color-surface-container-high));
+}
+
 .z-error #zk_err-p {
     display: flex;
     align-items: center;

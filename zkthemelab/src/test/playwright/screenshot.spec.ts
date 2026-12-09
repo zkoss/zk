@@ -230,7 +230,7 @@ test.describe('checkbox', () => {
         const mold = wrap.querySelector('.z-checkbox-mold') as HTMLElement;
         const cs = getComputedStyle(mold);
         const after = getComputedStyle(mold, '::after');
-        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.backgroundImage };
+        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.maskImage };
       };
       return { on: read('.z-checkbox-tristate-on'), ind: read('.z-checkbox-tristate-indeterminate') };
     });
@@ -242,7 +242,6 @@ test.describe('checkbox', () => {
     // Both reveal their ::after glyph.
     expect(r.on!.afterDisplay).toBe('block');
     expect(r.ind!.afterDisplay).toBe('block');
-    // And the two glyphs differ (checkmark vs dash) — this is what makes them distinguishable.
     expect(r.on!.afterImage, 'checkmark glyph present').not.toBe('none');
     expect(r.ind!.afterImage, 'dash glyph present').not.toBe('none');
     expect(r.on!.afterImage, 'checked and indeterminate glyphs must differ').not.toBe(r.ind!.afterImage);
@@ -1525,7 +1524,7 @@ test.describe('toast', () => {
 // -------------------------------------------------------
 // `.z-popup-tooltip` is the dark MUI-style tooltip (rgba(97,97,97,0.92) + white).
 // It only renders when a <popup> carries sclass="z-popup-tooltip" — exercised on
-// the /popup.zul "Dark tooltip" section, NOT via plain `tooltip=` (which yields a
+// the /popup.zul "Tooltip style" section, NOT via plain `tooltip=` (which yields a
 // white popup). The popup is detached to <body> and animated, so a screenshot is
 // flaky; a computed-style assertion is the robust regression guard for the dark fill.
 // (Note: `.z-tooltip` in misc.css shares the same value but has no ZUL usage —

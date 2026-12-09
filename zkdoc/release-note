@@ -1,5 +1,6 @@
 ZK 11.0.0
 * Features
+  ZK-6361: Support a dark theme for Marble
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
@@ -16,6 +17,11 @@ ZK 11.0.0
   ZK-6407: Marble: a moved Window stays offset when embedded again
 
 * Upgrade Notes
+  + Marble needs Chrome or Edge 122+, Safari 18+ (macOS and iOS) or Firefox 128+, and its dark
+    color scheme Chrome or Edge 123+; an older browser computes some theme colors incorrectly. See
+    the browser compatibility of oklch() (relative syntax) and light-dark() on MDN:
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice

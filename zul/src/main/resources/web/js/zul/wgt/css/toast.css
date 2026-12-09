@@ -103,13 +103,13 @@
 /* warning */
 /* on-*-container, not status-*: with the accent stripe gone the icon is the
    primary severity cue, and the bright status tone sat at 1.6:1 against its own
-   container tint — below the 3:1 WCAG 1.4.11 floor for non-text UI.
+   tint — below the 3:1 WCAG 1.4.11 floor for non-text UI.
    The message text and close glyph stay neutral (on-surface, as notification
    does) so the icon is the only chromatic mark and actually reads as the cue. */
 .z-toast-warning .z-toast-icon                    { color: var(--zk-color-on-warning-container); }
 .z-toast-warning .z-toast-close > .z-toast-icon   { color: var(--zk-color-on-surface); }
 .z-toast-warning .z-toast-content {
-    background-color: var(--zk-color-warning-container);
+    background-color: var(--zk-toast-warning-bg);
     color: var(--zk-color-on-surface);
 }
 
@@ -117,7 +117,7 @@
 .z-toast-error .z-toast-icon                      { color: var(--zk-color-on-error-container); }
 .z-toast-error .z-toast-close > .z-toast-icon     { color: var(--zk-color-on-surface); }
 .z-toast-error .z-toast-content {
-    background-color: var(--zk-color-error-container);
+    background-color: var(--zk-toast-error-bg);
     color: var(--zk-color-on-surface);
 }
 

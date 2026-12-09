@@ -7,7 +7,7 @@
     <h:div class="z-border-bottom z-mb-8 z-pb-3"><h:span class="z-text-2xl z-fw-medium z-text-on-surface">Scrollbar</h:span></h:div>
 
     <h:div class="z-mb-8">
-        <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-3"><h:span class="z-text-md z-fw-bold z-text-secondary">Scrollbar — State Gallery</h:span></h:div>
+        <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-3"><h:span class="z-text-md z-fw-bold z-text-secondary">Scrollbar — State Gallery (static preview, not interactive)</h:span></h:div>
 
         <!-- This gallery mirrors the live zul.Scrollbar DOM, which emits the FA-style
              caret-up/down/left/right icon classes (aliased to chevrons via FA_TO_LUCIDE)

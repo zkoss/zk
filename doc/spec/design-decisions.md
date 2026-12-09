@@ -2,11 +2,11 @@
 
 Records the deliberate scope boundaries and won't-do decisions for the theme, with the durable rationale for each.
 
-## 1. Dark mode — won't-do
+## 1. Dark mode — opt-in color scheme (ZK-6361)
 
-Marble ships **light only**. In enterprise internal systems (ERP/CRM/HRM) dark mode is a real but minority, high-friction request: high information density reads worse on dark, status-color semantics degrade under the desaturation dark mode forces for accessibility, and bright office ambient light turns dark screens into mirrors. The ROI — re-deriving elevation, re-tuning every chart and status color, and full contrast re-verification — does not justify the spend. This is an accepted divergence from the benchmark frameworks, not a backlog item.
+Marble ships a **dark color scheme next to the light default**; light stays the default and an app opts in with `data-color-scheme` (`dark`, or `auto` to follow the OS) through the `org.zkoss.theme.marble.colorScheme` library property, `<?root-attributes?>` or the `MarbleColorScheme` helper. The earlier won't-do weighed the cost of re-deriving elevation, status colors and contrast for every component; the token layer made that cost bounded: the dark palette re-declares only the role tokens in `light-dark()` and the `--zk-<comp>-*` knobs follow, elevation is carried by surface tone, and the status colors keep their semantics at MD3's dark tones.
 
-**Pragmatic partial path (only if ever revisited):** dashboard/monitoring modules only — never transactional grids or forms. The centralized `tokens/_colors.css` layer makes authoring a dark palette cheap; the real cost is re-verifying every component in dark.
+Light stays the default: the arguments against dark for dense transactional screens in bright offices still hold for the default, so an app opts in. The scheme is whole-app, not per region, like the brand presets. It covers Marble only; IceBlue and the Theme Pack stay light (ZK-6373). Contract, token model and verification: [dark-mode.md](dark-mode.md).
 
 ## 2. Dedicated high-contrast theme — won't-do
 

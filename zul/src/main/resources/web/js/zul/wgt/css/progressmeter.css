@@ -73,4 +73,11 @@
 .z-progressmeter-error.z-progressmeter {
     background-color: var(--zk-color-error-container);
 }
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-progressmeter-warning.z-progressmeter {
+    background-color: light-dark(var(--zk-color-warning-container), color-mix(in srgb, var(--zk-color-status-warning) 20%, transparent));
+}
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-progressmeter-error.z-progressmeter {
+    background-color: light-dark(var(--zk-color-error-container), color-mix(in srgb, var(--zk-color-status-error) 20%, transparent));
+}
 }
