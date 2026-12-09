@@ -19,6 +19,8 @@ package org.zkoss.zul;
 import java.util.Comparator;
 import java.util.List;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  * A comparator used to compare {@link Listitem}, if not live data,
  * or the data themselves, if live data.
@@ -259,6 +261,7 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 		return v1.compareTo(v2);
 	}
 
+	@SuppressForbidden
 	private Object handleCase(Object c) {
 		if (_igcase) {
 			if (c instanceof String)

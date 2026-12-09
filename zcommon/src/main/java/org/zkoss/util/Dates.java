@@ -22,6 +22,8 @@ import java.util.Calendar;
 import java.util.TimeZone;
 import java.util.Locale;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  * Utilities for java.util.Date
  *
@@ -114,6 +116,7 @@ public class Dates {
 	 * month of the specified date and TimeZone.
 	 * If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date beginOfMonth(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -138,6 +141,7 @@ public class Dates {
 	 * month of the specified date and TimeZone.
 	 * If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date endOfMonth(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -157,6 +161,7 @@ public class Dates {
 	 * Whether the given date in the specified TimeZone is the last day of that 
 	 * month. If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static boolean isEndOfMonth(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -173,6 +178,7 @@ public class Dates {
 	 * Whether the given date in the specified TimeZone is the first day of that 
 	 * month. If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static boolean isBeginOfMonth(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -187,6 +193,7 @@ public class Dates {
 	 * the specified date and TimeZone. If TimeZone is null, meaning use Default
 	 * TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date beginOfDate(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -207,6 +214,7 @@ public class Dates {
 	 * the specified date and TimeZone. If TimeZone is null, meaning use Default
 	 * TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date endOfDate(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -234,6 +242,7 @@ public class Dates {
 	 * month of the specified date and TimeZone.
 	 * If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date beginOfYear(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -256,6 +265,7 @@ public class Dates {
 	 * month of the specified date and TimeZone.
 	 * If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static Date endOfYear(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -279,6 +289,7 @@ public class Dates {
 	 * Given a date, a proper TimeZone, return the two month int. e.g. 1, 3, 5, 7, 9, 11.
 	 * If TimeZone is null, meaning use default TimeZone of the JVM.
 	 */
+	@SuppressForbidden
 	final public static short twoMonthShort(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -295,6 +306,7 @@ public class Dates {
 	 * @param tz The time zone; if null, the current time zone is assumed.
 	 * @see #localizedYearOfDate
 	 */
+	@SuppressForbidden
 	public static final int yearOfDate(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -332,6 +344,7 @@ public class Dates {
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
 	 */
+	@SuppressForbidden
 	public static final int monthOfDate(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -346,6 +359,7 @@ public class Dates {
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
 	 */
+	@SuppressForbidden
 	public static final int monthOfDatePlus1(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -360,6 +374,7 @@ public class Dates {
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
 	 */
+	@SuppressForbidden
 	public static final int dayMonthOfDate(Date when, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -377,6 +392,7 @@ public class Dates {
 	 * @param field The time field.
 	 * @param amount The amount of date or time to be added to the field.
 	 */
+	@SuppressForbidden
 	public static final Date add(Date when, TimeZone tz, int field, int amount) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();
@@ -399,6 +415,7 @@ public class Dates {
 	 * @param field The time field; e.g., Calendar.DATE, Calendar.YEAR, it's default value is Calendar.DATE
 	 * @param date1 The date1.
 	 */
+	@SuppressForbidden
 	public static final long
 	subtract(Date date2, TimeZone tz, int field, Date date1) {
 		if (tz == null)
@@ -490,6 +507,7 @@ public class Dates {
 	 * @param timePart The time part date.
 	 * @param tz The time zone.
 	 */
+	@SuppressForbidden
 	public static final Date merge(Date datePart, Date timePart, TimeZone tz) {
 		if (tz == null)
 			tz = TimeZones.getCurrent();

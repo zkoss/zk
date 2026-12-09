@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.lang.Strings;
 import org.zkoss.lang.reflect.Fields;
 import org.zkoss.util.CollectionsX;
@@ -166,6 +168,7 @@ public class FieldComparator implements Comparator, Serializable {
 		return o;
 	}
 
+	@SuppressForbidden
 	private Object handleFunction(Object c, String func) {
 		if ("UPPER".equals(func)) {
 			if (c instanceof String)
@@ -181,6 +184,7 @@ public class FieldComparator implements Comparator, Serializable {
 		return c;
 	}
 
+	@SuppressForbidden
 	private Collection<FieldInfo> parseFieldNames(String fieldnames, boolean ascending) {
 		final Collection<String> fields = CollectionsX.parse(new ArrayList<String>(), fieldnames, ',');
 		final List<FieldInfo> results = new ArrayList<FieldInfo>(fields.size());

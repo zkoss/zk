@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.concurrent.TimeUnit;
@@ -213,7 +214,7 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	}
 
 	private static final DateTimeFormatter ISO_DATE_UTC = DateTimeFormatter
-			.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
+			.ofPattern("yyyy-MM-dd", Locale.ROOT).withZone(ZoneOffset.UTC);
 
 	/**
 	 * Returns a debug representation in the form {@code "yyyy-MM-dd ~ yyyy-MM-dd"}.

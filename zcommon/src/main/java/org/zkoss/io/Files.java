@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.io.FileNotFoundException;
 import java.util.Locale;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 
 import org.zkoss.util.Locales;
@@ -120,6 +121,7 @@ public class Files {
 	 * @param reader the source
 	 * @param charset the charset; null as default (ISO-8859-1).
 	 */
+	@SuppressForbidden
 	public static final void copy(File dst, Reader reader, String charset)
 	throws IOException {
 		final File parent = dst.getParentFile();

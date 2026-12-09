@@ -33,6 +33,7 @@ import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.apache.commons.fileupload2.core.AbstractFileUpload;
 import org.apache.commons.fileupload2.core.RequestContext;
 
@@ -78,6 +79,8 @@ class ServletRequestContext implements RequestContext {
 	}
 
 	@Override
+	// ZK-6380: default-locale String.format, as in Commons FileUpload
+	@SuppressForbidden
 	public String toString() {
 		return String.format("ContentLength=%s, ContentType=%s",
 				this.getContentLength(),

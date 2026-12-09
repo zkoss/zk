@@ -11,6 +11,8 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zk.ui.ext;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.zk.ui.util.Configuration;
 
 /**
@@ -99,6 +101,7 @@ public interface Uploadable {
 		SERVER_EXCEPTION;
 
 		@Override
+		@SuppressForbidden
 		public String toString() {
 			return this.name().toLowerCase().replace('_', '-');
 		}

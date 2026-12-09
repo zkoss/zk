@@ -17,6 +17,8 @@ package org.zkoss.zul;
 import java.util.Comparator;
 import java.util.List;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  * A comparator used to compare {@link Row}, if not live data,
  * or the data themselves, if live data.
@@ -182,6 +184,7 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 		return v1.compareTo(v2);
 	}
 
+	@SuppressForbidden
 	private Object handleCase(Object c) {
 		if (c instanceof Label)
 			c = ((Label) c).getValue();

@@ -26,6 +26,7 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.http.HttpServletRequest;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -136,6 +137,7 @@ public class ThemeFns {
 		return grad(direction, getBrowser(), colors.split(";")).replace(";", "");
 	}
 
+	@SuppressForbidden
 	private static String grad(String dir, Browser template, String[] colors) {
 		if ("|ver|hor|diag-|diag+|rad|".indexOf("|" + dir + "|") == -1)
 			throw new IllegalArgumentException("Type must be ver, hor, diag-, diag+, or rad.");
@@ -229,6 +231,7 @@ public class ThemeFns {
 
 	private static String CSS_TEMPLATE_W3C = "\t %1$s:\t%2$s;";
 
+	@SuppressForbidden
 	private static String applyCSS(String styleName, String styleValue) {
 		Browser browser = getBrowser();
 		if (!Strings.isEmpty(browser.getPrefix())) {
@@ -416,6 +419,7 @@ public class ThemeFns {
 		return path;
 	}
 
+	@SuppressForbidden
 	private static void log(String msg) {
 		Logger log = LoggerFactory.getLogger("global");
 		if (log.isErrorEnabled())

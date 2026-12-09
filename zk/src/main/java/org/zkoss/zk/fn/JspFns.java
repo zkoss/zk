@@ -19,6 +19,8 @@ package org.zkoss.zk.fn;
 import java.io.StringWriter;
 import java.util.Calendar;
 import java.util.Iterator;
+import java.util.Locale;
+import java.util.TimeZone;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
@@ -161,7 +163,7 @@ public class JspFns {
 		if (prop == null || !"false".equals(Library.getProperty(prop))) {
 			response.setHeader("Cache-Control", "public, max-age=" + hours * 3600); //unit: seconds
 
-			final Calendar cal = Calendar.getInstance();
+			final Calendar cal = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
 			cal.add(cal.HOUR, hours);
 			response.setDateHeader("Expires", cal.getTime().getTime());
 			response.setDateHeader("Last-Modified", LAST_MODIFIED);
@@ -188,7 +190,7 @@ public class JspFns {
 		if (prop == null || !"false".equals(Library.getProperty(prop))) {
 			response.setHeader("Cache-Control", "public, max-age=" + hours * 3600); //unit: seconds
 
-			final Calendar cal = Calendar.getInstance();
+			final Calendar cal = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
 			cal.add(cal.HOUR, hours);
 			response.setDateHeader("Expires", cal.getTime().getTime());
 			response.setDateHeader("Last-Modified", LAST_MODIFIED);

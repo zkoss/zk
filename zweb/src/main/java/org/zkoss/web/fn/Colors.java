@@ -16,6 +16,8 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.web.fn;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  *
  * @author simonpai
@@ -78,6 +80,7 @@ class Colors {
 		return "rgba(" + color[0] + ", " + color[1] + ", " + color[2] + ", " + color[3] + ")";
 	}
 
+	@SuppressForbidden
 	public static String getHexString(Color c) {
 		String hex = Integer.toHexString(c.getRGB() & 0x00ffffff).toUpperCase();
 		hex = repeat('0', 6 - hex.length()) + hex;
@@ -86,6 +89,7 @@ class Colors {
 		return '#' + hex + (alpha < 0 ? "" : (" (" + alpha + "%)"));
 	}
 
+	@SuppressForbidden
 	public static String getIEHexString(Color c) {
 		String hex = Integer.toHexString(c.getRGB() & 0x00ffffff).toUpperCase();
 		hex = repeat('0', 6 - hex.length()) + hex;

@@ -30,6 +30,7 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -163,6 +164,7 @@ public class DHtmlLayoutFilter implements Filter {
 		return sb.toString();
 	}
 
+	@SuppressForbidden
 	private static boolean shallFilter(String pubId) {
 		pubId = pubId.toUpperCase();
 		int j = pubId.indexOf("//DTD");

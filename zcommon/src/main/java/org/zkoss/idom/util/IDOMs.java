@@ -32,6 +32,7 @@ import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.zkoss.idom.Attribute;
@@ -237,6 +238,7 @@ public class IDOMs {
 	 * To generate XML, uses {@link Transformer} or {@link #toString}.
 	 * @see #toString
 	 */
+	@SuppressForbidden
 	public static final void dumpTree(Group group) {
 		dumpTree(System.out, group);
 	}
@@ -246,6 +248,7 @@ public class IDOMs {
 	 * To generate XML, uses {@link Transformer} or {@link #toString}.
 	 * @see #toString
 	 */
+	@SuppressForbidden
 	public static final void dumpTree(PrintStream s, Group group) {
 		dumpTree(new PrintWriter(s, true), group);
 	}

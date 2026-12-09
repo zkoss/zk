@@ -24,6 +24,8 @@ import java.util.Optional;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.util.Locales;
 import org.zkoss.util.TimeZones;
 import org.zkoss.zk.ui.Component;
@@ -103,6 +105,7 @@ public class SimpleLocalTimeConstraint extends AbstractSimpleDateTimeConstraint<
 		super(constraint);
 	}
 
+	@SuppressForbidden
 	protected void fixConstraint() {
 		if ((_flags & NO_FUTURE) != 0 && _end == null)
 			_end = LocalTime.now();

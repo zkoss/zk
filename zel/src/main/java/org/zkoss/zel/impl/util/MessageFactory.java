@@ -19,13 +19,21 @@ package org.zkoss.zel.impl.util;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 /**
  * @author Jacob Hookom [jacob@hookom.net]
  */
 public final class MessageFactory {
 
     protected static final ResourceBundle bundle =
-            ResourceBundle.getBundle("org.zkoss.zel.impl.Messages");
+            loadBundle();
+
+    // ZK-6380: default-locale bundle as in Tomcat EL, loaded in a method to keep the suppression off the class
+    @SuppressForbidden
+    private static ResourceBundle loadBundle() {
+        return ResourceBundle.getBundle("org.zkoss.zel.impl.Messages");
+    }
 
     public MessageFactory() {
         super();
@@ -35,6 +43,8 @@ public final class MessageFactory {
         return bundle.getString(key);
     }
 
+    // ZK-6380: default-locale MessageFormat, as in Tomcat EL
+    @SuppressForbidden
     public static String get(final String key, final Object... args) {
         String value = get(key);
         if (value == null) {

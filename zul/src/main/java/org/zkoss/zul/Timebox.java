@@ -31,6 +31,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.json.JavaScriptValue;
 import org.zkoss.lang.Library;
 import org.zkoss.lang.Objects;
@@ -286,6 +288,7 @@ public class Timebox extends DateTimeFormatInputElement {
 		return null;
 	}
 
+	@SuppressForbidden
 	private Object[] getRealSymbols() {
 		if (_locale != null) {
 			final String localeName = _locale.toString();

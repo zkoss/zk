@@ -42,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -609,6 +610,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	 * Internal use
 	 * @hidden for Javadoc
 	 */
+	@SuppressForbidden
 	public static Map loadSymbols(Locale locale) {
 		WaitLock lock = null;
 		for (;;) {

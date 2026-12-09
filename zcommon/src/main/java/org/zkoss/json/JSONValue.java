@@ -10,6 +10,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.json.parser.JSONParser;
 
 
@@ -194,6 +196,8 @@ public class JSONValue {
      * @param s - Must not be null.
      * @param sb
      */
+    // ZK-6380: default-locale toUpperCase, as in json-simple
+    @SuppressForbidden
     static void escape(String s, StringBuffer sb) {
 		for(int i=0;i<s.length();i++){
 			char ch=s.charAt(i);

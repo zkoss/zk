@@ -17,6 +17,8 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.bind.BindContext;
 import org.zkoss.bind.Converter;
 import org.zkoss.bind.sys.Binding;
@@ -58,6 +60,7 @@ public class FormattedTimeConverter implements Converter, Serializable {
 	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. format)
 	 * @return the converted Date
 	 */
+	@SuppressForbidden
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		final String format = (String) ctx.getConverterArg("format");
 		if (format == null)

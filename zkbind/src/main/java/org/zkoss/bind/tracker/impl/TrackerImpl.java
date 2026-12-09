@@ -26,6 +26,8 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
+
 import org.zkoss.bind.annotation.Immutable;
 import org.zkoss.bind.impl.AllocUtil;
 import org.zkoss.bind.impl.IndirectBinding;
@@ -770,6 +772,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		dumpEqualBeansMap();
 	}
 
+	@SuppressForbidden
 	private void dumpBeanMap(boolean dumpNodes) {
 		System.out.println("******* _beanMap: *********");
 		System.out.println("******* size: " + _beanMap.size());
@@ -788,6 +791,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	private void dumpCompMap(boolean dumpNodes) {
 		System.out.println("******* _compMap: *********");
 		System.out.println("******* size: " + _compMap.size());
@@ -803,6 +807,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	private void dumpNullMap(boolean dumpNodes) {
 		System.out.println("******* _nullMap: *********");
 		System.out.println("******* size: " + _nullMap.size());
@@ -817,6 +822,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	private void dumpEqualBeansMap() {
 		System.out.println("******* _equalBeansMap: *********");
 		System.out.println("******* size: " + _equalBeansMap.size());
@@ -835,6 +841,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	private void dumpNode(TrackerNode node, int spaces) {
 		System.out.println(dumpSpace(spaces) + node.getFieldScript() + ":" + node.getBean());
 		dumpBindings(node, spaces);
@@ -842,12 +849,14 @@ public class TrackerImpl implements Tracker, Serializable {
 		dumpAssociate(node, spaces);
 	}
 
+	@SuppressForbidden
 	private void dumpNode0(TrackerNode node, int spaces) {
 		System.out.println(dumpSpace(spaces) + node.getFieldScript() + ":" + node.getBean());
 		dumpBindings(node, spaces);
 		dumpPropNameMapping(node, spaces);
 	}
 
+	@SuppressForbidden
 	private void dumpAssociate(TrackerNode node, int spaces) {
 		if (node.getAssociates().isEmpty())
 			return;
@@ -858,6 +867,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		System.out.println(dumpSpace(spaces) + "]");
 	}
 
+	@SuppressForbidden
 	private void dumpBindings(TrackerNode node, int spaces) {
 		if (node.getBindings().isEmpty())
 			return;
@@ -868,6 +878,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		System.out.println(dumpSpace(spaces) + "]");
 	}
 
+	@SuppressForbidden
 	private void dumpBinding(Binding binding, int spaces) {
 		if (binding instanceof PropertyBinding) {
 			System.out.println(dumpSpace(spaces) + ((PropertyBinding) binding).getPropertyString() + ":" + binding);
@@ -882,6 +893,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		}
 	}
 
+	@SuppressForbidden
 	private void dumpPropNameMapping(TrackerNode node, int spaces) {
 		if (node.getPropNameMapping().size() == 0)
 			return;
@@ -892,6 +904,7 @@ public class TrackerImpl implements Tracker, Serializable {
 		System.out.println(dumpSpace(spaces) + "]");
 	}
 
+	@SuppressForbidden
 	private void dumpEntry(Entry<Object, ?> entry, int spaces) {
 		System.out.println(dumpSpace(spaces) + entry.getKey() + "=" + entry.getValue());
 	}

@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.zkoss.idom.Document;
@@ -177,6 +178,7 @@ public class ClassLocator implements XMLResourcesLocator {
 		return ambigComps;
 	}
 
+	@SuppressForbidden
 	private static void warningMessage(String message, String[] args, boolean strict) {
 		if (strict) {
 			String f = message.replace("{}", "%s");
