@@ -121,14 +121,14 @@
 
 /* ─── Semantic variants ─────────────────────────────────────────────────── */
 
-/* Fills and pointer arrows use the same container tokens as toast. Each arrow is
+/* Fills and pointer arrows use the same status tints as toast. Each arrow is
    the solid colour of its severity's content fill, so the pointer reads as part of
    the card and no elevation shadow shows through it. */
 
 /* info — the default type (Notification.show() turns a null type into "info"), so
    it reads the --zk-notification-bg/-fg knobs and the pointer arrows follow the fill
-   (same as toast). warning/error keep their semantic containers. */
-/* status-info mixed 20% toward on-surface: the raw tone is 3.88:1 on this fill,
+   (same as toast). warning/error read their own -warning-bg/-error-bg knobs. */
+/* status-info mixed 20% toward on-surface: the raw tone is 4.12:1 on this fill,
    below the 4.5:1 floor. */
 .z-notification-info .z-notification-icon          { color: color-mix(in srgb, var(--zk-color-status-info) 80%, var(--zk-color-on-surface)); }
 .z-notification-info .z-notification-close > .z-notification-icon { color: var(--zk-color-on-surface); }
@@ -144,27 +144,27 @@
 /* warning */
 /* on-*-container, not status-*: with the accent stripe gone the icon is the
    primary severity cue, and the bright status tone sat at 1.9:1 against its own
-   container tint — below the 3:1 WCAG 1.4.11 floor for non-text UI. */
+   tint — below the 3:1 WCAG 1.4.11 floor for non-text UI. */
 .z-notification-warning .z-notification-icon          { color: var(--zk-color-on-warning-container); }
 .z-notification-warning .z-notification-close > .z-notification-icon { color: var(--zk-color-on-surface); }
 .z-notification-warning .z-notification-content {
-    background-color: var(--zk-color-warning-container);
+    background-color: var(--zk-notification-warning-bg);
     color: var(--zk-color-on-surface);
 }
-.z-notification-warning .z-notification-left  { border-right-color:  var(--zk-color-warning-container); }
-.z-notification-warning .z-notification-right { border-left-color:   var(--zk-color-warning-container); }
-.z-notification-warning .z-notification-up    { border-bottom-color: var(--zk-color-warning-container); }
-.z-notification-warning .z-notification-down  { border-top-color:    var(--zk-color-warning-container); }
+.z-notification-warning .z-notification-left  { border-right-color:  var(--zk-notification-warning-bg); }
+.z-notification-warning .z-notification-right { border-left-color:   var(--zk-notification-warning-bg); }
+.z-notification-warning .z-notification-up    { border-bottom-color: var(--zk-notification-warning-bg); }
+.z-notification-warning .z-notification-down  { border-top-color:    var(--zk-notification-warning-bg); }
 
 /* error */
 .z-notification-error .z-notification-icon          { color: var(--zk-color-on-error-container); }
 .z-notification-error .z-notification-close > .z-notification-icon { color: var(--zk-color-on-surface); }
 .z-notification-error .z-notification-content {
-    background-color: var(--zk-color-error-container);
+    background-color: var(--zk-notification-error-bg);
     color: var(--zk-color-on-surface);
 }
-.z-notification-error .z-notification-left  { border-right-color:  var(--zk-color-error-container); }
-.z-notification-error .z-notification-right { border-left-color:   var(--zk-color-error-container); }
-.z-notification-error .z-notification-up    { border-bottom-color: var(--zk-color-error-container); }
-.z-notification-error .z-notification-down  { border-top-color:    var(--zk-color-error-container); }
+.z-notification-error .z-notification-left  { border-right-color:  var(--zk-notification-error-bg); }
+.z-notification-error .z-notification-right { border-left-color:   var(--zk-notification-error-bg); }
+.z-notification-error .z-notification-up    { border-bottom-color: var(--zk-notification-error-bg); }
+.z-notification-error .z-notification-down  { border-top-color:    var(--zk-notification-error-bg); }
 }

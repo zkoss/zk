@@ -18,7 +18,8 @@ zk-version: 10.2.1-jakarta
 | c2 | `.z-checkbox-mold` | border | `var(--zk-checkbox-border-width)` (default 2px) solid `var(--zk-checkbox-border-color)` (unchecked) |
 | c3 | `.z-checkbox-mold` | border-radius | `var(--zk-checkbox-radius)` (checkbox) or 50% (radio) |
 | c4 | `.z-checkbox-on > .z-checkbox-mold` | background-color | `var(--zk-checkbox-accent)` |
-| c5 | `.z-checkbox-on > .z-checkbox-mold` | content/check-mark | white check icon |
+| c5 | `.z-checkbox-on > .z-checkbox-mold` | content/check-mark | check icon, a mask painted with `--zk-color-on-primary` |
+| c5a | `.z-checkbox-disabled.z-checkbox-on > .z-checkbox-mold::after` (also indeterminate) | background-color | `var(--zk-color-surface)`, cut out of the `--zk-color-on-surface` box whatever `--zk-color-on-primary` is |
 | c6 | `.z-checkbox-off:hover > .z-checkbox-mold::before` | opacity | `var(--zk-state-hover-opacity)` (state layer) |
 | c7 | `.z-checkbox:has(input[type="checkbox"]:focus-visible) > .z-checkbox-mold` | outline / shadow | focus ring |
 | c8 | `.z-checkbox-disabled > .z-checkbox-mold` | opacity | `var(--zk-state-disabled-opacity)` |
@@ -79,7 +80,7 @@ checked = checkmark on a primary fill, indeterminate = dash on a primary fill.
 | tr1 | `.z-checkbox-tristate-off > .z-checkbox-mold` | background / `::after` | transparent box, outline border; `::after` display none (no glyph) |
 | tr2 | `.z-checkbox-tristate-on > .z-checkbox-mold` | background / `::after` | `var(--zk-color-primary)` fill; `::after` display block = **checkmark** SVG |
 | tr3 | `.z-checkbox-tristate-indeterminate > .z-checkbox-mold` | background / `::after` | `var(--zk-color-primary)` fill; `::after` display block = **dash** SVG |
-| tr4 | tr2 vs tr3 | `::after` background-image | must **differ** (checkmark ≠ dash) — the two states are not interchangeable |
+| tr4 | tr2 vs tr3 | `::after` mask-image | must **differ** (checkmark ≠ dash) — the two states are not interchangeable |
 | tr5 | `.z-checkbox-disabled.z-checkbox-tristate-{on,indeterminate}` | opacity | `var(--zk-state-disabled-opacity)` |
 
 ## States to evaluate

@@ -74,7 +74,7 @@
     pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
-    border-color: var(--zk-color-outline-variant);
+    border-color: var(--zk-color-disabled-outline);
 }
 
 /* ───────────────────────────────────────────────────────────────────────
@@ -148,6 +148,10 @@
             transform var(--zk-motion-duration-standard) var(--zk-motion-easing-standard),
             display var(--zk-motion-duration-standard) allow-discrete,
             overlay var(--zk-motion-duration-standard) allow-discrete;
+    }
+
+    :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-selectbox::picker(select) {
+        background-color: light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
     }
 
     .z-selectbox:open::picker(select) {

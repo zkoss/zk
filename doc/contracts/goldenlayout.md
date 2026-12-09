@@ -81,7 +81,7 @@ Header height sync (structural invariant): `GoldenLayout.ts bind_` snapshots the
 
 When `areas` is set (e.g. `"AAB / AAB / CCD"`), the resulting grid honors the implied flex ratios: a 2-cell-wide area is `~2×` the width of a 1-cell-wide neighbor; a 2-cell-tall area is `~2×` the height of a 1-cell-tall neighbor.
 
-The drag-proxy tab (`.z-goldenlayout-dragProxy`) lifts the dragged tab out with `elevation-2` shadow and the `primary` underline to confirm identity during drag. The drop-target indicator (`.z-goldenlayout-dropTargetIndicator`) uses a 1px dashed `primary` border with a 10% `primary` fill (light blue tint) to mark the landing zone — matches the north / east / south / west / stack drop affordance shown in the ZKDoc reference images. The overflow dropdown (`.z-goldenlayout-dropdown`) uses `surface` background, `elevation-2` shadow, `corner-small` radius, and `surface-container-high` hover on list items.
+The drag-proxy tab (`.z-goldenlayout-dragProxy`) lifts the dragged tab out with `elevation-2` shadow and the `primary` underline to confirm identity during drag. The drop-target indicator (`.z-goldenlayout-dropTargetIndicator`) uses a 1px dashed `primary` border with a 10% `primary` fill (light blue tint) to mark the landing zone — matches the north / east / south / west / stack drop affordance shown in the ZKDoc reference images. The overflow dropdown (`.z-goldenlayout-dropdown`) uses `surface` background (`surface-container` in dark), `elevation-2` shadow, `corner-small` radius, and `surface-container-high` hover on list items.
 
 Transitions on tab label color, splitter background, and icon color use the `--zk-motion-duration-standard` duration with `standard` easing.
 
@@ -229,7 +229,7 @@ Outcome-level predicates that gate `VERIFIED`: failing any row blocks VERIFIED e
 | proxy-5 | `.z-goldenlayout-dragProxy > .lm_content` | background-color | `var(--zk-color-surface)` | `doc/spec/DESIGN.md` "Brand & Status Colors" |
 | drop-1 | `.z-goldenlayout-dropTargetIndicator` | border | `1px dashed var(--zk-color-primary)` | `doc/spec/DESIGN.md` "Brand & Status Colors" (iceblue: colorPrimary) |
 | drop-2 | `.z-goldenlayout-dropTargetIndicator .lm_inner` | background-color | `color-mix(in srgb, var(--zk-color-primary) 10%, transparent)` | `doc/spec/DESIGN.md` "Brand & Status Colors" (iceblue: rgba(0,147,249,0.15)) |
-| dd-1 | `.z-goldenlayout-dropdown` | background-color | `var(--zk-color-surface)` | `doc/spec/DESIGN.md` "Brand & Status Colors" |
+| dd-1 | `.z-goldenlayout-dropdown` | background-color | `var(--zk-color-surface)`; `var(--zk-color-surface-container)` in dark | `doc/spec/DESIGN.md` "Brand & Status Colors" |
 | dd-2 | `.z-goldenlayout-dropdown` | box-shadow | `var(--zk-elevation-2)` | `doc/spec/DESIGN.md` "Elevation / Shadow" (iceblue: 0 2px 4px rgba(0,0,0,0.5)) |
 | dd-3 | `.z-goldenlayout-dropdown` | border-radius | `var(--zk-shape-corner-small)` | `doc/spec/DESIGN.md` "Corner Radii" |
 | dd-4 | `.z-goldenlayout-dropdown` | padding | `var(--zk-spacing-1)` | `doc/spec/DESIGN.md` "Spacing Scale (4dp baseline)" (iceblue: 4px) |
@@ -283,7 +283,7 @@ Outcome-level predicates that gate `VERIFIED`: failing any row blocks VERIFIED e
 - [ ] maximised stack — stack fills full layout area
 - [ ] drag proxy — elevation-2 shadow on tab and content ghost
 - [ ] drop target indicator — dashed primary border, 10% primary fill
-- [ ] overflow dropdown — surface background, elevation-2, corner-small
+- [ ] overflow dropdown — surface background (surface-container in dark), elevation-2, corner-small
 
 ## T3 wrapper boundary
 

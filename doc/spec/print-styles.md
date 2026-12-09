@@ -59,6 +59,7 @@
 
 | 行為 | 選擇器（摘要） | 為什麼 |
 |------|---------------|--------|
+| 固定淺色 | `:root:where([data-color-scheme])` → `color-scheme:light`（`tokens/_colors.css` 檔尾） | 紙本一律淺色：`light-dark()` 取淺色值 |
 | 隱藏浮層 chrome | `.z-modal-mask, .z-toast-position-wrapper, .z-loadingbar-position, .z-drawer, .z-window-resize-faker, .z-panel-move-block, .z-panel-resize-faker, .z-error` → `display:none` | modal 遮罩、拖拉 / 縮放 faker、toast、loading bar、drawer、浮動 error panel 都不該印在紙上 |
 | 解除 sticky header | `.z-{grid,listbox,tree}.z-sticky-header .z-*-header` → `position:static` | 讓長表格跨頁分頁，而非每頁都釘住表頭 |
 | 展開卷軸區 | `.z-grid-body, .z-listbox-body, .z-tree-body` → `overflow:visible; height:auto; max-height:none` | 讓完整資料集印出，而非只印螢幕上的卷軸視窗 |
@@ -106,7 +107,7 @@
 - `.z-elevation-2` 表面在 print 下 `box-shadow:none`（screen 下有陰影）。
 
 ```bash
-npx playwright test -c zkthemelab/src/test/playwright/playwright.config.ts --project=print
+cd zkthemelab && npx playwright test -c src/test/playwright/playwright.config.ts --project=print
 ```
 
 ---

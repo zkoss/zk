@@ -104,9 +104,7 @@ state-layer overlay (the usual mechanism, doc/spec/DESIGN.md "State-Layer Overla
 (`--zk-color-inverse-on-surface`), so a standard light-tinted overlay would lighten the
 dark scrim toward white — the wrong direction for a "press this" affordance.
 `--zk-carousel-arrow-bg-hover` is instead its own literal, deliberately-darker
-translucent-black knob (matching the existing precedent of
-`--zk-grid-row-hover-bg`/`--zk-combobox-item-hover-bg`, both literal rgba hover knobs, not
-derived from a base token) — this is the one non-token-rooted color value in the whole
+translucent-black knob — this is the one non-token-rooted color value in the whole
 component, and it exists because "darken an already-translucent overlay" has no
 equivalent token today. The hover fill change is itself transitioned
 (`background-color var(--zk-motion-duration-standard) var(--zk-motion-easing-standard)`,
@@ -324,14 +322,15 @@ Ten knobs covering every color role the Design Contract identifies: one shape kn
 doc/spec/DESIGN.md "Corner Radii" container/control rule, so one knob moves both together; see c1/c27) and
 nine color knobs split three ways by overlay region (arrow / indicator /
 label), each region pairing a "dark voice" (defaults to `--zk-color-scrim`) with a "light
-voice" (defaults to `--zk-color-inverse-on-surface`, not the brand-coupled
+voice" (defaults to `--zk-color-inverse-on-surface`, and to `--zk-color-on-surface` in dark, not the brand-coupled
 `--zk-color-on-primary`; see Design Contract), except the active
 indicator pill (`-indicator-active-bg` / `-indicator-active-ring`, primary / on-primary) and
-`-arrow-bg-hover`, which is the one literal (non-token-rooted) default, matching the
-existing `--zk-grid-row-hover-bg`-style hover-literal precedent. The indicator has four
+`-arrow-bg-hover`, which is the one literal (non-token-rooted) default, a hand-picked
+darkening of the scrim. The indicator has four
 knobs, one per paint: `-indicator-bg` (resting fill), `-indicator-ring` (resting ring),
 `-indicator-active-bg` (active pill fill, primary) and `-indicator-active-ring` (active ring,
-on-primary); the active pair is the one place the overlay uses brand tokens.
+on-primary); the active pair is the only pair of knobs that defaults to brand tokens; the focus ring,
+and in dark its halo, use them too.
 Hover/focus/disabled opacities and the
 chevron/dot geometry itself stay on base tokens or literal geometry, not knob-driven (same
 convention as button/input/rating) — the one exception is the indicator's hover cue
@@ -416,9 +415,8 @@ need to be revisited.
 
 ### Brand override
 brand-allowed-literals: `rgba(0, 0, 0, 0.65)` — `--zk-carousel-arrow-bg-hover`'s default,
-  reason: matches the established `--zk-grid-row-hover-bg` / `--zk-combobox-item-hover-bg`
-  literal-hover-color precedent (a hand-picked darkening of the scrim token with no
-  existing token to derive from); it is a **knob default**, so a brand/region override can
+  reason: a hand-picked darkening of the scrim token, with no existing token to derive
+  from; it is a **knob default**, so a brand/region override can
   still replace it outright — this is not an un-overridable hardcoded value, merely a
   non-token-rooted *default*.
 
@@ -440,6 +438,11 @@ identical growth pattern applied to every other small icon-only control in the
 tablet bundle (and the same precedent breadcrumb's ellipsis button cites). The underlying
 pointer-drag swipe gesture (`Carousel.ts`'s Pointer Events handling) is unaffected either
 way — it works identically at any tap-target size.
+
+### Dark color scheme
+dark: dark-values — `--zk-carousel-arrow-fg`, `--zk-carousel-indicator-ring`, `--zk-carousel-label-fg`:
+`--zk-color-on-surface`, because `--zk-color-inverse-on-surface` turns dark there while the scrim stays dark.
+The 2px halo behind the focus ring of an arrow or indicator is `--zk-color-on-primary`, the dark partner of the ring.
 
 ## States to evaluate
 - [ ] default (root frame, clipped + rounded)

@@ -1031,6 +1031,7 @@ export namespace au_global {
 			for (let j = 0, aureq: zk.Event | undefined; aureq = es.shift(); ++j) {
 				if ((aureq.opts || {}).uri != uri) {
 					es.unshift(aureq);
+					sendPending = true; // ZK-6361: else it waits until something else is sent
 					break;
 				}
 

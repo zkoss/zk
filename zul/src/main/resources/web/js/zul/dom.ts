@@ -20,6 +20,47 @@ jq(function () {
 	jq(document.body).addClass(tname);
 });
 
+// ZK-6361: under data-color-scheme="auto", tell MarbleColorScheme#getResolvedScheme what the browser paints;
+// it waits for the next request to the server
+var _sentColorScheme: string | undefined,
+	_schemeSid: number | undefined,
+	// one event for all reports: one still waiting then carries the newest scheme
+	_schemeReport = new zk.Event(undefined, 'z_colorScheme', {}, {implicit: true, ignorable: true});
+function reportColorScheme(): void {
+	// a cloud-mode stateless page has no desktop on the server after the GET
+	if (zk.isLoaded('stateless') && stateless.cloudMode
+		|| document.documentElement.getAttribute('data-color-scheme') != 'auto')
+		return;
+	const scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	if (scheme != _sentColorScheme) {
+		_sentColorScheme = scheme;
+		_schemeReport.data = {scheme};
+		// ZK-6361: EE stateless sets a root as target, which the server may have replaced since
+		_schemeReport.target = undefined!;
+		zAu.sendAhead(_schemeReport, -1);
+	}
+}
+// ZK-6361: the report is ignorable, so a failed request drops it; its sid is still current at the next one
+function resendColorScheme(): void {
+	if (Object.values(zk.Desktop.all).some(dt => zAu.getAuRequests(dt).includes(_schemeReport)))
+		_schemeSid = zAu.seqId;
+	else if (_schemeSid == zAu.seqId) {
+		_schemeReport.target = undefined!;
+		zAu.send(_schemeReport, -1);
+	}
+}
+jq(function () {
+	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reportColorScheme);
+	zWatch.listen({onSend: ['', resendColorScheme]});
+	// a wrapper: the build's function exposure does not rewrite a constructor argument
+	new MutationObserver(() => {
+		_sentColorScheme = undefined; // the server keeps no scheme reported before its first apply(AUTO)
+		reportColorScheme();
+	}).observe(document.documentElement, {attributes: true, attributeFilter: ['data-color-scheme']});
+	// ZK-6361: cloudMode is set by a page AU command; other pages report ahead of mount-time requests
+	zk.afterMount(() => zk.isLoaded('stateless') ? zk._apac(reportColorScheme) : reportColorScheme());
+});
+
 var $alert = jq.alert,
 	icons = {QUESTION: 'z-messagebox-icon z-messagebox-question',
 		EXCLAMATION: 'z-messagebox-icon z-messagebox-exclamation',

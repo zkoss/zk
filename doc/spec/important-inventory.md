@@ -69,7 +69,7 @@ The current count is computed, not recorded here: run `.claude/skills/marble-the
 - `zul/css/tokens/_motion.css` ×4 — `prefers-reduced-motion` universal reset (WCAG 2.3.3); `1ms` (not `0`) is deliberate.
 
 **Beats a third-party stylesheet injected UNLAYERED at runtime (no layer can win):**
-- `zul/code/css/codeeditor.css` ×9 — CodeMirror 6 injects its base theme through a StyleModule
+- `zul/code/css/codeeditor.css` — CodeMirror 6 injects its base theme through a StyleModule
   `<style>` in `<head>`. Those rules are **unlayered**, and an unlayered author declaration
   outranks every cascade layer, so nothing in `@layer zk-components` can beat them on
   specificity — `!important` is the only lever. Each was A/B-tested live on the running
@@ -87,6 +87,11 @@ The current count is computed, not recorded here: run `.claude/skills/marble-the
   | `-dark .cm-gutters { background-color }` | `#1e1e1e` | `#f7f9fc` | `.ͼ3 .cm-gutters` |
   | `-dark .cm-gutters { color }` | `rgb(133,133,133)` | `rgba(0,0,0,.6)` | `.ͼ3 .cm-gutters` |
   | `-dark .cm-gutters { border-right-color }` | `transparent` | `rgba(0,0,0,.12)` | `.ͼ3 .cm-gutters` |
+  | `.cm-content { caret-color }`, default editor on a dark page | `--zk-codeeditor-fg` | `black` | `.ͼ2 .cm-content` |
+  | `-dark .cm-gutters { border-right-color }` on a dark page | `--zk-codeeditor-gutter-border-color` | `transparent` | the theme's own `!important` on `-dark .cm-gutters` |
+
+  The last two rows were measured 2026-12-23 the same way. `codeeditor-dark.spec.ts` guards the caret;
+  no test reads the dark gutter's border.
 
   This is a **new irreducibility class** for this theme: every earlier survivor beats an inline
   style ZK's own JS wrote, or a same-layer rule. Re-test if ZK ever wraps the widget's injected

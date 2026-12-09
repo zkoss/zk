@@ -196,7 +196,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <li>Aggregate pages (<code>scripts/aggregate-pages.json</code>) are skipped; they combine many components.</li>
         <li>Pages a richer spec already owns are skipped to avoid duplicate baselines; tablet scans only the pages that have no hand-written tablet case.</li>
       </ul>
-      <p class="who">gallery-scan, brand residual scan, compact heights, font-size equivalence, focus-ring scan, tablet, forced-colors-gallery</p>
+      <p class="who">gallery-scan, brand residual scan, compact heights, font-size equivalence, focus-ring scan, tablet, forced-colors-gallery, dark-gallery</p>
     </div>
     <div class="mode list">
       <h3>Curated list</h3>
@@ -206,7 +206,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <li>Shared lists live in helpers, such as <code>VARIANT_PAGES</code> in <code>variant-gallery.ts</code>.</li>
         <li>A new component is not covered until it is added.</li>
       </ul>
-      <p class="who">screenshot (depth states), tablet's hand-written cases, popup-gallery, interaction-states, compact/brand variant gallery, component-theme-variables, forced-colors, hit-target, render-smoke</p>
+      <p class="who">screenshot (depth states), tablet's hand-written cases, popup-gallery, interaction-states, compact/brand/dark variant gallery, component-theme-variables, forced-colors, hit-target, render-smoke</p>
     </div>
     <div class="mode fix">
       <h3>Guard fixture</h3>
@@ -250,7 +250,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <div class="layer">
       <div><div class="name">Environment</div><div class="q">Does it survive a different context?</div></div>
       <div>The same pages under another device, mode or theme. Each environment is a Playwright project with its own <code>use</code> settings, so it multiplies a column instead of adding a row. A spec whose few tests need the tablet tags them <code>@tablet</code>; a sibling <code>&lt;project&gt;-tablet</code> project runs only those under the shared tablet settings, and the desktop project leaves them out.
-        <div class="chips"><span class="chip">tablet (mobile UA + touch)</span><span class="chip">@tablet sibling projects</span><span class="chip">forced-colors (emulated)</span><span class="chip">print media</span><span class="chip">compact density</span><span class="chip">brand seed</span><span class="chip">iceblue cookie</span><span class="chip">fake camera</span></div></div>
+        <div class="chips"><span class="chip">tablet (mobile UA + touch)</span><span class="chip">@tablet sibling projects</span><span class="chip">forced-colors (emulated)</span><span class="chip">print media</span><span class="chip">compact density</span><span class="chip">brand seed</span><span class="chip">dark color scheme</span><span class="chip">iceblue cookie</span><span class="chip">fake camera</span></div></div>
     </div>
   </div>
 </section>
@@ -310,7 +310,9 @@ flowchart TD
 flowchart TD
   C["Changed files<br/>(--base diff, zk and zkcml)"] --> K{"What kind of file?"}
   K -->|"docs, comments-only CSS"| N["none"]
-  K -->|"tokens, base, utility CSS,<br/>lang.xml, .wcs, build, config"| F["full run: scripts/verify-playwright.mjs<br/>(maintainer decides when)"]
+  K -->|"any other token change,<br/>base, utility CSS,<br/>lang.xml, .wcs, build, config"| F["full run: scripts/verify-playwright.mjs<br/>(maintainer decides when)"]
+  K -->|"token file: only dark<br/>light-dark() values"| DT["DARK_TOKEN_PROJECTS<br/>(select-tests.mjs)"]
+  DT --> S
   K -->|"component CSS / widget .ts"| R["Changed rules → .z-* classes"]
   K -->|"component CSS / widget .ts"| OWN["Own pages: &lt;comp&gt;.zul<br/>and every pv/&lt;comp&gt;-*.zul"]
   OWN --> PG

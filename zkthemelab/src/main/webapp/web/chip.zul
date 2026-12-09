@@ -49,7 +49,7 @@
     <h:div>
         <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-3"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Custom color (style hook)</h:span></h:div>
         <h:div class="z-d-flex z-gap-3 z-flex-wrap z-items-center">
-            <chip label="Custom" style="--zk-chip-bg:#ede7f6;--zk-chip-border:#d1c4e9;--zk-chip-color:#5e35b1"/>
+            <chip label="Custom" style="--zk-chip-bg:light-dark(#ede7f6, color-mix(in oklab, #7e57c2 16%, var(--zk-color-surface)));--zk-chip-border:light-dark(#d1c4e9, color-mix(in oklab, #7e57c2 36%, var(--zk-color-surface)));--zk-chip-color:light-dark(#5e35b1, #d1c4e9)"/>
         </h:div>
     </h:div>
 </h:div>

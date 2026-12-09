@@ -89,12 +89,13 @@ After reading references, in your contract step explicitly state which sibling r
 
 ### 1.6. Cross-cutting scope (only when the failing-set contains `x-*` ids)
 
-When the eval report's failing-set contains cross-cutting ids (`x-ctv-*`, `x-density`, `x-fc-*`, `x-brand-decl` — defined in `doc/spec/new-component-checklist.md`), the contract's `## Cross-cutting features` section drives the fix, and your write scope extends to exactly these files (nothing else):
+When the eval report's failing-set contains cross-cutting ids (`x-ctv-*`, `x-density`, `x-fc-*`, `x-dark`, `x-brand-decl` — defined in `doc/spec/new-component-checklist.md`), the contract's `## Cross-cutting features` section drives the fix, and your write scope extends to exactly these files (nothing else):
 
 - `x-ctv-*` (contract declares `ctv: shipped`): read `doc/spec/component-theme-variables.md` (Recipe + CTV-1…9) first. Hoist the contract's `ctv-knobs` defaults into `zul/css/tokens/_component-theme.css` (CTV-5 — never declare defaults on the component element), consume them in the component CSS, add the component's test to `zkthemelab/src/test/playwright/component-theme-variables.spec.ts` (stock values, then a `:root` override, on the component's own preview page; see an existing test for the pattern) — **test titles MUST contain the component name** (the Evaluator runs them filtered with `-g "<component>"`; a mismatched title reads as "no tests found" and fails `x-ctv-suite`). Every default must equal the value the component used before (CTV-1: declaring nothing changes nothing). Note: the spec tests you write are a regression net, not the gate — the Evaluator probes the knobs independently.
 - `x-density` (contract declares `density: bound`): re-point the component's height/padding to the contract's `density-tokens`. If the contract names an alias that doesn't exist yet, add it to `zul/css/tokens/_sizing.css` (semantic alias layer only — never change ladder rung values).
 - `x-fc-*` (contract lists `fc-guards`): add exactly the contract-named guards to `zul/css/tokens/_forced-colors.css` (central, unlayered — match the file's existing patterns).
 - `x-brand-decl`: replace un-whitelisted color literals in the component CSS with `var(--zk-*)` tokens (or `oklch(from var(--zk-…))` derivations per `doc/spec/brand-override.md`).
+- `x-dark`: the knob's dark value goes into the dark block of `zul/css/tokens/_component-theme.css`, as `light-dark(<light value>, <dark value>)`.
 
 `## Cross-cutting features` decisions are maintainer-approved contract ground truth like everything else — a declared `N/A` is not yours to overturn, and an undeclared knob axis is not yours to invent.
 

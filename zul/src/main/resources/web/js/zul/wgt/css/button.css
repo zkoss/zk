@@ -143,6 +143,14 @@
 .z-button-dark.z-button::before { background-color: var(--zk-color-on-dark); }
 .z-button-light.z-button::before { background-color: var(--zk-color-on-light); }
 
+/* An outline, not a border: it adds no width. */
+@media (forced-colors: none) {
+    :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-button-dark.z-button:not(:focus-visible):not([disabled]) {
+        outline: 1px solid light-dark(transparent, var(--zk-color-outline));
+        outline-offset: -1px;
+    }
+}
+
 /* Disabled overrides for contained color variants (spec 0,3,0 > 0,2,0 variant rules) */
 .z-button-secondary.z-button[disabled],
 .z-button-success.z-button[disabled],

@@ -93,16 +93,11 @@
     transition: opacity var(--zk-motion-duration-short2) var(--zk-motion-easing-standard);
 }
 
-/* Checkmark icon (SVG via ::after) */
 .z-checkbox-mold::after {
     content: '';
     position: absolute;
     inset: 0;
     display: none;
-    background-image: url(~./zul/img/marble/checkbox-check.svg);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
     pointer-events: none;
 }
 
@@ -137,6 +132,9 @@
 .z-checkbox-on > .z-checkbox-mold::after,
 .z-checkbox-tristate-on > .z-checkbox-mold::after {
     display: block;
+    background-color: var(--zk-color-on-primary);
+    -webkit-mask: url(~./zul/img/marble/checkbox-check.svg) center / contain no-repeat;
+    mask: url(~./zul/img/marble/checkbox-check.svg) center / contain no-repeat;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -156,7 +154,9 @@
 .z-checkbox-indeterminate > .z-checkbox-mold::after,
 .z-checkbox-tristate-indeterminate > .z-checkbox-mold::after {
     display: block;
-    background-image: url(~./zul/img/marble/checkbox-indeterminate.svg);
+    background-color: var(--zk-color-on-primary);
+    -webkit-mask: url(~./zul/img/marble/checkbox-indeterminate.svg) center / contain no-repeat;
+    mask: url(~./zul/img/marble/checkbox-indeterminate.svg) center / contain no-repeat;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -218,6 +218,11 @@
     background-color: var(--zk-color-on-surface);
     border-color: transparent;
     opacity: var(--zk-state-disabled-opacity);
+}
+
+/* The mark is cut out of the on-surface box (MD3: surface), whatever a brand's on-primary is. */
+.z-checkbox-disabled:is(.z-checkbox-on, .z-checkbox-indeterminate) > .z-checkbox-mold::after {
+    background-color: var(--zk-color-surface);
 }
 
 /* Disabled label text */

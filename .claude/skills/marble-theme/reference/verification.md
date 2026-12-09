@@ -89,7 +89,7 @@ runs locally only; it is not wired to CI or Jenkins.
 
 When the maintainer asks for the full suite, run `PREVIEW_URL=<url> node scripts/verify-playwright.mjs`
 from `zkthemelab/` instead of assembling the Playwright commands by hand. It runs the two fixed runs
-(`chromium` and `compact` with screenshots compared; every other project except
+(the projects of its `SCREENSHOT_PROJECTS` with screenshots compared; every other project except
 `forced-colors-gallery` with `--ignore-snapshots`), never writes a baseline, and prints only the
 failures that are not in `src/test/playwright/known-failures.json`. Exit code 0 means no new
 failure; a new failure is rerun once, up to the script's rerun limit, to show whether it is flaky. Add an entry to

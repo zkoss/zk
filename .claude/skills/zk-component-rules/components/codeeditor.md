@@ -60,6 +60,10 @@ that callback runs.
   resolves these independently; CodeMirror's `HighlightStyle` API consumes the resulting string
   and applies it as inline `style` per token span. A theme's own CSS file has no rule that
   consumes these names at all (see the theme contract for the exact spellings and defaults).
+  Except for invalid text, the `light` style writes each colour as
+  `light-dark(<literal>, <one of these names>)`, using every name but function, tag and attribute, so
+  the `light` editor takes them only where its used `color-scheme` is dark. That is for the theme's
+  CSS to decide.
 - `readonly="true"` → no class; editable compartment only (see State classes above).
 - `lineNumbers` (boolean, default `true`) → gates whether the entire `.cm-gutters` subtree exists
   in the DOM at all. `false` removes it outright, it is not display:none'd.
@@ -127,10 +131,10 @@ that callback runs.
   caret through them.** They are created by CodeMirror's `drawSelection` extension, and
   `_baseExtensions()` does not include it — same fixed-extension-set fact as `.cm-activeLine`
   above. A rule for them is dead CSS. What paints instead is the **browser's native
-  caret**, governed by `caret-color` on `.cm-content` — and `caret-color` does NOT inherit from
-  `color`, so it falls back to the UA default (measured: pure `rgb(0,0,0)` on a light surface,
-  pure `rgb(255,255,255)` on dark) regardless of what the surrounding text colour is. Any theme
-  that wants a palette-matched caret must set `caret-color` explicitly. If `drawSelection` ever enters the extension set the nodes reappear and
+  caret**, governed by `caret-color` on `.cm-content`, which CodeMirror's own base theme sets
+  (black, and white in its dark theme), so it does not follow the surrounding `color`. A theme
+  that sets `caret-color` in a cascade layer needs `!important` against CodeMirror's unlayered rule. If
+  `drawSelection` ever enters the extension set the nodes reappear and
   are coloured via `border-left-color`, not `background-color`/`color`.
 - An author-supplied `aria-label`/`aria-labelledby` on the ZK root is read once at mount time and
   **additionally** applied onto CodeMirror's own `contentDOM` via `EditorView.contentAttributes` —

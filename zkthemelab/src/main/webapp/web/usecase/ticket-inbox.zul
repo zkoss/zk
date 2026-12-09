@@ -82,7 +82,7 @@
             </div>
 
             <div sclass="z-d-flex z-flex-col z-gap-3 z-flex-1 z-min-h-0 z-overflow-auto">
-                <div sclass="z-bg-surface-container-low z-rounded-md z-p-3">
+                <div sclass="z-bg-surface-container z-rounded-md z-p-3">
                     <label value="After resetting my password I get 'invalid credentials' even with the new one." sclass="z-d-block"/>
                     <label value="Dana · 10:24" sclass="z-text-xs z-text-secondary"/>
                 </div>

@@ -13,9 +13,9 @@ under [`../`](../).
 | Spec | What it governs |
 |------|-----------------|
 | [DESIGN.md](DESIGN.md) | Root design-language rulebook — surface palette, text colors, elevation hierarchy |
-| [design-decisions.md](design-decisions.md) | Scope & won't-do decisions — dark mode, dedicated high-contrast theme, RTL backlog, theme priority, absent font props, ZK version support, mesh empty area (ZK-5921) |
+| [design-decisions.md](design-decisions.md) | Scope & won't-do decisions — dark mode as an opt-in scheme, dedicated high-contrast theme, RTL backlog, theme priority, absent font props, ZK version support, mesh empty area (ZK-5921) |
 | [component-state-model.md](component-state-model.md) | Readonly vs disabled state model — popup controls render readonly as active, grey reserved for disabled |
-| [new-component-checklist.md](new-component-checklist.md) | **Cross-cutting Definition of Done** for new components — CTV / brand / forced-colors / density / tablet obligations per harness role; the mandatory contract `## Cross-cutting features` section + `x-*` check-id vocabulary |
+| [new-component-checklist.md](new-component-checklist.md) | **Cross-cutting Definition of Done** for new components — CTV / brand / forced-colors / density / tablet / dark-scheme obligations per harness role; the mandatory contract `## Cross-cutting features` section + `x-*` check-id vocabulary |
 | [brand-override.md](brand-override.md) | Brand-color override: seed one token (`--zk-color-primary`) → containers/overlays derive via `oklch(from …)` absolute tone |
 | [auto-contrast-text.md](auto-contrast-text.md) | Auto-contrast text color — why Marble pairs tokens + caps fills one-directionally instead of computing light-vs-dark text; the `contrast-color()` / relative-`oklch()` options and their browser status |
 | [component-theme-variables.md](component-theme-variables.md) | **Component Theme Variables** — per-component appearance variables (`--zk-<comp>-*`) restyle one component (fill/border/radius/state) at `:root` or a region without forking; cascade/load-order rules, conformance criteria (CTV-1…9) and exceptions to the family conventions |
@@ -28,6 +28,7 @@ under [`../`](../).
 | [icon-index.md](icon-index.md) | Auto-generated canonical lookup of valid `z-icon-*` names + FA aliases (the reference data `icon-policy.md` governs; regenerate via `npm run build:icon-catalog`) |
 | [css-dsp-file-structure.md](css-dsp-file-structure.md) | The required `*.css.dsp` output files the theme must produce |
 | [reset-scoping.md](reset-scoping.md) | `org.zkoss.zul.theme.browserDefault` reset-CSS scoping for JS-Embed host pages |
+| [dark-mode.md](dark-mode.md) | Dark color scheme via `data-color-scheme="dark\|auto"` (library property, `<?root-attributes?>`, `MarbleColorScheme`); role tokens re-declared in `light-dark()` under `:root:where()`; floating surfaces by tone; print, forced colors and codeeditor behaviour; adopter overrides and brand seeds; verification layers |
 | [data-dense-mode.md](data-dense-mode.md) | Compact density via `data-density="compact"`; control-height ladder + alias layer |
 | [tablet-design-overview.md](tablet-design-overview.md) | Tablet/mobile responsive theme layer (`tablet.css.dsp`) |
 | [responsive-design.md](responsive-design.md) | Responsive utility system — `z-grid-fill` auto-fit + `z-grid-cols-auto`; intrinsic/auto-fit over Bootstrap Grid |

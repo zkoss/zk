@@ -117,7 +117,7 @@
 - `--zk-index-error` > max(`--zk-index-busy-loading`, `--zk-index-loadingbar`)。
 
 ```bash
-npx playwright test -c zkthemelab/src/test/playwright/playwright.config.ts --project=zindex
+cd zkthemelab && npx playwright test -c src/test/playwright/playwright.config.ts --project=zindex
 ```
 
 ---

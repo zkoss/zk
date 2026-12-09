@@ -1,0 +1,141 @@
+<?page title="Dark Mode"?>
+<zk>
+<style src="~./usecase/usecase.css"/>
+<div hflex="1" sclass="z-d-flex z-flex-col z-p-4 z-bg-surface-container-low"
+     viewModel="@id('svm') @init('zk.example.ColorSchemeSwitcherVM')">
+
+  <div sclass="dm-page z-d-flex z-flex-col z-gap-5">
+
+    <div sclass="dm-head">
+        <div sclass="z-d-flex z-flex-col z-gap-1">
+            <label value="Dark Mode" sclass="z-h2"/>
+            <label sclass="z-text-sm z-text-secondary dm-lede"
+                   value="Every Marble component has a light and a dark look. Set one scheme for the whole app, or let it follow the operating system."/>
+        </div>
+        <radiogroup sclass="dm-segment" orient="horizontal" selectedIndex="@load(svm.currentScheme eq 'light' ? 0 : svm.currentScheme eq 'dark' ? 1 : 2)"
+                    onCheck="Clients.resize(compare)">
+            <radio label="Light" onCheck="@command('switchScheme', scheme='light')"/>
+            <radio label="Dark" onCheck="@command('switchScheme', scheme='dark')"/>
+            <radio label="Auto" onCheck="@command('switchScheme', scheme='auto')"/>
+        </radiogroup>
+    </div>
+
+    <!-- The switch shows the second panel by CSS alone, so ZK has to be told to size its widgets again. -->
+    <div id="compare" sclass="dm-compare">
+        <div forEach="${['light', 'dark']}" sclass="dm-panel" style="color-scheme:${each}">
+            <label value="${each eq 'light' ? 'Light' : 'Dark'}" sclass="z-text-sm z-fw-medium z-text-secondary"/>
+            <div sclass="z-d-flex z-flex-row z-flex-wrap z-gap-2 z-items-center">
+                <button label="Save" sclass="z-button-primary"/>
+                <button label="Cancel" sclass="z-button-outlined"/>
+                <button label="Learn more" sclass="z-button-text"/>
+            </div>
+            <div sclass="z-d-flex z-flex-row z-flex-wrap z-gap-4 z-items-center">
+                <textbox value="Focus me" width="150px"/>
+                <checkbox mold="switch" checked="true" label="Notify me"/>
+                <checkbox checked="true" label="Remember"/>
+            </div>
+            <slider curpos="60" hflex="1"/>
+            <div sclass="z-d-flex z-flex-row z-flex-wrap z-gap-2 z-items-center">
+                <chip label="Info" severity="info"/>
+                <chip label="Success" severity="success"/>
+                <chip label="Warning" severity="warning"/>
+                <chip label="Danger" severity="error"/>
+            </div>
+            <listbox hflex="1" rows="3">
+                <listhead>
+                    <listheader label="Name"/>
+                    <listheader label="Role"/>
+                </listhead>
+                <listitem selected="true">
+                    <listcell label="Ada Lovelace"/>
+                    <listcell label="Admin"/>
+                </listitem>
+                <listitem>
+                    <listcell label="Grace Hopper"/>
+                    <listcell label="Editor"/>
+                </listitem>
+                <listitem>
+                    <listcell label="Alan Turing"/>
+                    <listcell label="Viewer"/>
+                </listitem>
+            </listbox>
+        </div>
+    </div>
+
+    <div sclass="dm-pair">
+        <div sclass="z-paper z-d-flex z-flex-col z-gap-3"
+             viewModel="@id('bvm') @init('zk.example.BrandSwitcherVM')">
+            <label value="Brand presets" sclass="z-text-lg z-fw-medium z-text-on-surface"/>
+            <label sclass="z-text-sm z-text-secondary"
+                   value="Each preset has its own dark tone, so any brand works in either scheme."/>
+            <div sclass="z-d-flex z-flex-row z-flex-wrap z-gap-4">
+                <div sclass="z-d-flex z-flex-col z-items-center z-gap-1" style="cursor:pointer"
+                     onClick="@command('switchBrand', brand='default')">
+                    <div sclass="@load(bvm.currentBrand eq 'default' ? 'brand-swatch brand-swatch-active' : 'brand-swatch')"
+                         style="background-color:#376fd0"/>
+                    <label value="Blue" sclass="z-text-xs z-fw-medium"/>
+                </div>
+                <div sclass="z-d-flex z-flex-col z-items-center z-gap-1" style="cursor:pointer"
+                     onClick="@command('switchBrand', brand='slate')">
+                    <div sclass="@load(bvm.currentBrand eq 'slate' ? 'brand-swatch brand-swatch-active' : 'brand-swatch')"
+                         style="background-color:#506274"/>
+                    <label value="Slate" sclass="z-text-xs z-fw-medium"/>
+                </div>
+                <div sclass="z-d-flex z-flex-col z-items-center z-gap-1" style="cursor:pointer"
+                     onClick="@command('switchBrand', brand='copper')">
+                    <div sclass="@load(bvm.currentBrand eq 'copper' ? 'brand-swatch brand-swatch-active' : 'brand-swatch')"
+                         style="background-color:#b45309"/>
+                    <label value="Copper" sclass="z-text-xs z-fw-medium"/>
+                </div>
+            </div>
+        </div>
+
+        <div sclass="z-paper z-d-flex z-flex-col z-gap-3">
+            <label value="Pop-ups sit a tone above the page" sclass="z-text-lg z-fw-medium z-text-on-surface"/>
+            <label sclass="z-text-sm z-text-secondary"
+                   value="In dark, the menu is lighter than the card behind it, so it stays readable."/>
+            <combobox value="Editor" width="200px" open="true">
+                <comboitem label="Admin"/>
+                <comboitem label="Editor"/>
+                <comboitem label="Viewer"/>
+            </combobox>
+        </div>
+    </div>
+
+    <div sclass="z-paper z-d-flex z-flex-col z-gap-4">
+        <label value="Use it in your app" sclass="z-text-lg z-fw-medium z-text-on-surface"/>
+        <div sclass="dm-pair dm-pair-code">
+            <div sclass="z-d-flex z-flex-col z-gap-2">
+                <label value="Fix one scheme in zk.xml" sclass="z-fw-medium"/>
+                <label sclass="z-text-sm z-text-secondary"
+                       value="The page renders in that scheme from the first paint."/>
+                <div sclass="z-bg-surface-variant z-rounded z-p-3">
+                    <label sclass="brand-code" pre="true"><attribute name="value"><![CDATA[<library-property>
+    <name>org.zkoss.theme.marble.colorScheme</name>
+    <value>auto</value>   <!-- light | dark | auto -->
+</library-property>]]></attribute></label>
+                </div>
+            </div>
+
+            <div sclass="z-d-flex z-flex-col z-gap-2">
+                <label value="Let users switch while the app runs" sclass="z-fw-medium"/>
+                <label sclass="z-text-sm z-text-secondary"
+                       value="Call MarbleColorScheme from any event listener or MVVM command. The switch above does this."/>
+                <div sclass="z-bg-surface-variant z-rounded z-p-3">
+                    <label sclass="brand-code" pre="true"><attribute name="value">import org.zkoss.zul.theme.MarbleColorScheme;
+
+MarbleColorScheme.apply(MarbleColorScheme.Scheme.DARK);
+MarbleColorScheme.apply(MarbleColorScheme.Scheme.AUTO);   // follow the OS
+MarbleColorScheme.apply(MarbleColorScheme.Scheme.LIGHT);</attribute></label>
+                </div>
+            </div>
+        </div>
+
+        <label sclass="z-text-xs z-text-secondary"
+               value="An app that sets its own --zk-color-primary in CSS adds one dark rule for it. See doc/spec/brand-override.md and doc/spec/dark-mode.md."/>
+    </div>
+
+  </div>
+
+</div>
+</zk>

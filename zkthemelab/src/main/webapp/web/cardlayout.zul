@@ -9,9 +9,9 @@
              (widgets carry no default margins — see doc/spec/spacing-policy.md). -->
         <div sclass="z-py-3 z-vstack">
             <cardlayout id="card" width="300px" height="200px" selectedIndex="1" sclass="z-border">
-                <div vflex="1" hflex="1" style="background-color:yellow;padding:20px">Card 1</div>
-                <div vflex="1" hflex="1" style="background-color:green;color:white;padding:20px">Card 2</div>
-                <div vflex="1" hflex="1" style="background-color:skyblue;padding:20px">Card 3</div>
+                <div vflex="1" hflex="1" style="background-color:light-dark(yellow, color-mix(in oklab, yellow 30%, var(--zk-color-surface)));padding:20px">Card 1</div>
+                <div vflex="1" hflex="1" style="background-color:light-dark(green, color-mix(in oklab, green 30%, var(--zk-color-surface)));color:white;padding:20px">Card 2</div>
+                <div vflex="1" hflex="1" style="background-color:light-dark(skyblue, color-mix(in oklab, skyblue 30%, var(--zk-color-surface)));padding:20px">Card 3</div>
             </cardlayout>
             <!-- Horizontal button row: wrap in z-hstack (flex + gap).
                  Mirrors Bootstrap .hstack and SwiftUI HStack.

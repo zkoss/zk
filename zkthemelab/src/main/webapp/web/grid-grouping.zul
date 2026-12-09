@@ -20,21 +20,21 @@
                         <label value="Dell E4500 2.2GHz"/>
                         <label value="Intel Core 2 Duo"/>
                         <label value="2GB RAM"/>
-                        <label value="$261.00" style="color:green"/>
+                        <label value="$261.00" style="color:var(--zk-color-success)"/>
                         <label value="500GB"/>
                     </row>
                     <row>
                         <label value="XP-Pro Slim Dell-Inspiron-530-s"/>
                         <label value="Intel Core 2 Duo"/>
                         <label value="2GB RAM"/>
-                        <label value="$498.93" style="color:green"/>
+                        <label value="$498.93" style="color:var(--zk-color-success)"/>
                         <label value="500GB"/>
                     </row>
                     <row>
                         <label value="Dell P4 3.2 GHz"/>
                         <label value="Intel Pentium 4"/>
                         <label value="4GB RAM"/>
-                        <label value="$377.99" style="color:green"/>
+                        <label value="$377.99" style="color:var(--zk-color-success)"/>
                         <label value="500GB"/>
                     </row>
                     <group label="Compaq"/>
@@ -42,14 +42,14 @@
                         <label value="Compaq SR5113WM"/>
                         <label value="Intel Core Duo"/>
                         <label value="1GB RAM"/>
-                        <label value="$279.00" style="color:green"/>
+                        <label value="$279.00" style="color:var(--zk-color-success)"/>
                         <label value="160GB"/>
                     </row>
                     <row>
                         <label value="Compaq HP XW4200"/>
                         <label value="Intel Pentium 4"/>
                         <label value="4GB RAM"/>
-                        <label value="$980" style="color:green"/>
+                        <label value="$980" style="color:var(--zk-color-success)"/>
                         <label value="500GB"/>
                     </row>
                     <groupfoot>

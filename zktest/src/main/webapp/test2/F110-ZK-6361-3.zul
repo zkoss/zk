@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-3.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 17:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?page complete="true"?>
+<html data-color-scheme="auto" xmlns="http://www.zkoss.org/2005/zk/native"
+	xmlns:u="http://www.zkoss.org/2005/zul"
+	xmlns:zk="http://www.zkoss.org/2005/zk">
+	<head>
+		<title>F110-ZK-6361-3 a page with its own html tag</title>
+		<zkhead/>
+	</head>
+	<body>
+		<u:label multiline="true">
+			This page puts data-color-scheme="auto" on its own html tag. Click "auto", then "query": it shows AUTO and the
+			palette the browser paints, LIGHT or DARK.
+		</u:label>
+		<u:button id="auto" label="auto" onClick="org.zkoss.zul.theme.MarbleColorScheme.apply(org.zkoss.zul.theme.MarbleColorScheme.Scheme.AUTO)"/>
+		<u:button id="query" label="query" onClick="queried.setValue(&quot;&quot; + org.zkoss.zul.theme.MarbleColorScheme.getScheme() + &quot; &quot; + org.zkoss.zul.theme.MarbleColorScheme.getResolvedScheme())"/>
+		<u:label id="queried"/>
+	</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-7.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 23 15:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?root-attributes data-color-scheme="light"?>
+<zk>
+	<zscript><![CDATA[
+		org.zkoss.zul.theme.MarbleColorScheme.getScheme();
+		execution.forward("/test2/F110-ZK-6361.zul");
+	]]></zscript>
+	Open F110-ZK-6361-4.zul?to=-7&amp;apply=dark: the page it ends on is dark.
+</zk>

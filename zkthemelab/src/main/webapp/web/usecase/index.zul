@@ -32,6 +32,7 @@
                     <navitem label="Account Settings"     selected="@load(vm.currentPage eq '~./usecase/account-settings.zul')" onClick="@command('navigate', page='~./usecase/account-settings.zul')" />
                     <navitem label="Sign-In"              selected="@load(vm.currentPage eq '~./usecase/sign-in.zul')" onClick="@command('navigate', page='~./usecase/sign-in.zul')" />
                     <navitem label="Brand Presets"        selected="@load(vm.currentPage eq '~./usecase/brand-switcher.zul')" onClick="@command('navigate', page='~./usecase/brand-switcher.zul')" />
+                    <navitem label="Dark Mode"            selected="@load(vm.currentPage eq '~./usecase/dark-mode.zul')" onClick="@command('navigate', page='~./usecase/dark-mode.zul')" />
                 </nav>
                 <nav label="Inputs" open="@load(vm.openNavLabel eq 'Inputs')">
                     <navitem label="Bandbox"          selected="@load(vm.currentPage eq '~./bandbox.zul')" onClick="@command('navigate', page='~./bandbox.zul')" />

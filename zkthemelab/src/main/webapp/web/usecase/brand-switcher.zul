@@ -58,7 +58,7 @@
                    sclass="z-text-sm z-text-on-surface"/>
         </div>
         <label sclass="z-text-xs z-text-secondary"
-               value="Heads-up: a very light color needs a dark --zk-color-on-primary so white button text stays legible (see the caveat below). Mid-to-dark colors work with no extra step."/>
+               value="Heads-up: a very light color needs a dark --zk-color-on-primary so white button text stays legible (see the caveat below). Mid-to-dark colors need no extra step in the light scheme."/>
     </div>
 
     <!-- Live preview -->

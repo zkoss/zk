@@ -245,8 +245,10 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	}
 
 	/**
-	 * Sets the editor color scheme. This is the editor's own light/dark surface,
-	 * not the page theme selected through {@link org.zkoss.zul.theme.Themes}.
+	 * Sets the editor color scheme. The default {@code light} editor takes the page's
+	 * surface and follows its color scheme: on a page in Marble's dark color scheme it
+	 * renders dark, with the dark syntax palette. {@code dark} renders the dark editor
+	 * whatever the page's color scheme.
 	 *
 	 * @param colorScheme {@code light} or {@code dark}; {@code null} resets it to
 	 * the default {@code "light"}.

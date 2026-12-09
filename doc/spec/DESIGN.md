@@ -15,7 +15,7 @@ Page background is `--zk-color-background`; cards, panels and inputs sit on `--z
 
 ## 2. Text Colors
 
-Primary text is `--zk-color-on-surface`; secondary text and placeholder use `--zk-color-on-surface-variant`; disabled text uses `--zk-color-disabled`. Values: `tokens/_colors.css`.
+Primary text is `--zk-color-on-surface`; secondary text uses `--zk-color-on-surface-variant`; a component that styles a placeholder gives it `--zk-color-on-surface-muted`, which a calendar's outside-month day uses too; disabled text uses `--zk-color-disabled`. Values: `tokens/_colors.css`.
 
 ---
 
@@ -24,29 +24,32 @@ Primary text is `--zk-color-on-surface`; secondary text and placeholder use `--z
 Reasons (not in the token file):
 
 - **Warning** is one tone for text *and* fill, because the former `#ed6c02` failed 4.5:1 contrast as text.
-- **On-status** (`--zk-color-on-status`) is the text color on a capped status fill, used by `.z-bg-info` and `.z-button-info`. Badges carry a dark label instead (`--zk-badge-fg`), because their fills are bright tones.
-- **Secondary** and every `*-container` are derived from the primary seed (`oklch(from …)`), not set by hand.
+- **On-status** (`--zk-color-on-status`) is the text color on a capped status fill, used by `.z-bg-info`, `.z-button-info` and the info and neutral badges. A badge takes the fill and label pair of the filled button of its severity, so it reads as a small filled button in both schemes.
+- **Secondary** is derived from the primary seed, and every `*-container` from its own role, except the warning and info ones, which are tints of `--zk-color-status-warning` and `--zk-color-status-info` (see Brand-color override below). None is set by hand.
 
 The five semantic **roles** (primary / secondary / success / warning / error) each carry
 the full quartet (`<role>` / `on-<role>` / `<role>-container` / `on-<role>-container`) plus
 a `-fill`, and back both the `.z-bg-<role>`/`.z-text-<role>` utilities and the button
 color variants. The **status** palette (`status-success/warning/error/info/neutral`) is an
-independent, brighter accent set reserved for badges, chips, progressmeter, notification
-and toast. `info`/`neutral` have no brand role and live only in the status palette.
+independent, brighter accent set. `info`/`neutral` have no brand role and exist only in this
+palette. Its success, warning and error members are for chips and the progressmeter
+(`--zk-color-warning-container` also tints with the warning one); everything else takes those from the role.
 
 Chip and badge specs live in `js/zul/wgt/css/chip.css` and `native-modern-ui-components.md`.
 
 ### Brand-color override
 
-The four semantic roles (primary / secondary / error / warning) are **seeds**. Each
-role's `*-container` and `on-*-container` partners are **derived from the seed via
+The semantic roles primary, error, warning and success are **seeds**; secondary is derived from
+primary. Each role's `*-container` and `on-*-container` partners are **derived from the seed via
 `oklch(from <seed> L c h)`** — pinning an absolute tone so the tint lands at a
 consistent lightness for *any* brand hue — so overriding one seed (`--zk-color-primary`)
-at `:root` re-tints the whole palette: containers, overlays, focus ring,
-selected-row/alert/badge tints. See [brand-override.md](brand-override.md) for the full
+at `:root` re-tints the whole palette: containers, overlays, focus ring and
+selected-row tints. The error, warning, success and info containers are light tints over the
+surface instead of a pinned tone: error and success of their seed, warning and info of
+`--zk-color-status-warning` and `--zk-color-status-info`. See [brand-override.md](brand-override.md) for the full
 customer contract, the (now solid-fill-only) contrast caveat, and the per-role tones.
 
-**Coachmark card is a neutral surface.** `--zk-coachmark-bg` is `--zk-color-surface-container-low` and the text is `--zk-coachmark-fg` (`on-surface`), like the other popup-family components (`tokens/_component-theme.css:824`). The pointer triangle takes the same `--zk-coachmark-bg`, so card and pointer cannot differ. The page behind it is dimmed by `z-modal-mask`, coloured by `--zk-color-scrim` (`js/zul/wgt/css/misc.css:140-142`).
+**Coachmark card is a neutral surface.** `--zk-coachmark-bg` is `--zk-color-surface-container-low` (`--zk-color-surface-container` in dark) and the text is `--zk-coachmark-fg` (`on-surface`), like the other popup-family components (`tokens/_component-theme.css`). The pointer triangle takes the same `--zk-coachmark-bg`, so card and pointer cannot differ. The page behind it is dimmed by `z-modal-mask`, coloured by `--zk-color-scrim` (`js/zul/wgt/css/misc.css:140-142`).
 
 ---
 
@@ -114,7 +117,7 @@ Apply via a `::before` pseudo-element with `background: currentColor` and `opaci
 
 Opacities are the `--zk-state-*-opacity` tokens (hover, focus, pressed, dragged, disabled, disabled-container); values: `tokens/_colors.css`.
 
-Filled Button and Combobutton are the exception: every filled variant uses fixed hover and pressed strengths, and the layer sits under the content. The layer is `--zk-state-darken-color` by default (through `--zk-button-overlay-color` / `--zk-combobutton-overlay-color`), except on `.z-button-dark` and `.z-button-light`, which keep their own on-color. See `.claude/skills/marble-theme/reference/component-design-notes.md` (button, combobutton).
+Filled Button and Combobutton are the exception: every filled variant uses fixed hover and pressed strengths, and the layer sits under the content. The layer is `--zk-state-darken-color` by default (through `--zk-button-overlay-color` / `--zk-combobutton-overlay-color`), except on `.z-button-dark` and `.z-button-light`, which keep their own on-color. In dark `--zk-state-darken-color` is lighter than black, because a filled button's label is dark there and a full black layer takes it under 4.5:1. See `.claude/skills/marble-theme/reference/component-design-notes.md` (button, combobutton).
 
 For surfaces (rows, list items) prefer a solid color on hover instead of the overlay.
 
@@ -136,7 +139,7 @@ The theme honors the OS "reduce motion" setting (WCAG 2.1 SC 2.3.3, *Animation f
 
 ### Forced colors / Windows High-Contrast Mode (`forced-colors`) — *implemented 2026-07-14*
 
-The theme honors `@media (forced-colors: active)` (Windows High-Contrast Mode; also Chrome/Edge/Firefox emulation). In this mode the OS replaces the palette with a small set of **system colors** and **strips every `box-shadow`**, which would otherwise erase Marble's `box-shadow`-based input focus rings and popup/window elevation, and would flip the checkbox/selected-row indicators to system colors while their baked-in glyphs did not follow. A single central, **unlayered** guard block in `tokens/_forced-colors.css` (bundled into `norm.css.dsp`) restores them. Full spec: [forced-colors.md](forced-colors.md).
+The theme honors `@media (forced-colors: active)` (Windows High-Contrast Mode; also Chrome/Edge/Firefox emulation). In this mode the OS replaces the palette with a small set of **system colors** and **strips every `box-shadow`**, which would otherwise erase Marble's `box-shadow`-based input focus rings and popup/window elevation, and would flip both the box and the glyph of the checkbox/selected-row indicators (a mask painted with `background-color`) to `Canvas`, hiding the check. A single central, **unlayered** guard block in `tokens/_forced-colors.css` (bundled into `norm.css.dsp`) restores them. Full spec: [forced-colors.md](forced-colors.md).
 
 - **Mechanism:** unlayered rules beat every `@layer zk-*` component rule, so the guards override component styles **without `!important`** and without editing the component files. Colors use CSS system-color keywords only (`Canvas`/`CanvasText`/`Highlight`/`HighlightText`/`ButtonText`/`GrayText`).
 - **What it restores:** real `border` on elevation-only surfaces (window/panel/popups/menupopup/listbox/grid/card); a real `outline` on text-input `:focus-within` (datebox/timebox/spinner/bandbox/combobox); `Highlight`/`HighlightText` on selected list/tree rows; `forced-color-adjust: none` on the checkbox check + selected-row check (a designed fill+glyph pairing the OS palette would break); a `ButtonText` border on all buttons.

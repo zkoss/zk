@@ -21,7 +21,7 @@ preview: ${PREVIEW_URL}/messagebox.zul
 
 | id | selector | property | expected |
 |----|----------|----------|----------|
-| c1 | `.z-messagebox-window` | background-color | `var(--zk-messagebox-bg)` (surface) |
+| c1 | `.z-messagebox-window` | background-color | `var(--zk-messagebox-bg)` (→ `--zk-color-surface`; in dark `--zk-color-surface-container-high`) |
 | c2 | `.z-messagebox-window` | border-radius | `var(--zk-messagebox-radius)` (dialog shape) |
 | c3 | `.z-messagebox-window` | box-shadow | `var(--zk-messagebox-elevation)` (dialog elevation) |
 | c4 | `.z-messagebox-icon` | size | 28px |

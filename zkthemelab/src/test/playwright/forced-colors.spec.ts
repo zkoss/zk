@@ -77,6 +77,17 @@ test.describe('forced-colors (Windows High-Contrast) a11y guards', () => {
     expect(fca).toBe('none');
   });
 
+  for (const state of ['on', 'indeterminate']) {
+    test(`checkbox — the tristate ${state} glyph stays visible on its box`, async ({ page }) => {
+      await page.goto('/checkbox.zul', { waitUntil: 'domcontentloaded' });
+      const mold = page.locator(`.z-checkbox-tristate-${state}:not(.z-checkbox-disabled) > .z-checkbox-mold`).first();
+      await mold.waitFor({ timeout: 10000 });
+      const { box, glyph } = await mold.evaluate(el => ({
+        box: getComputedStyle(el).backgroundColor, glyph: getComputedStyle(el, '::after').backgroundColor }));
+      expect(glyph, `glyph over box ${box}`).not.toBe(box);
+    });
+  }
+
   test('text-input focus draws a real outline (box-shadow focus ring is stripped)', async ({ page }) => {
     await page.goto('/datebox.zul', { waitUntil: 'domcontentloaded' });
     const input = page.locator('.z-datebox-input').first();
@@ -201,39 +212,41 @@ test.describe('forced-colors (Windows High-Contrast) a11y guards', () => {
     expect(iconFill).toBe(canvasText);
   });
 
-  test('selected list check keeps its baked box (icon-fill guard must not clobber it)', async ({ page }) => {
-    // The selected-row check is a baked-SVG box (opted out via forced-color-adjust),
-    // NOT a mask-currentColor glyph — the icon-fill guard excludes check/radio so it
-    // stays a filled box, not a flat CanvasText square.
+  test('selected list check keeps its box and tick (icon-fill guard must not clobber them)', async ({ page }) => {
+    // The selected-row check is a filled box (::before) and a tick, a mask on ::after; both opt out through (2b).
+    // The icon-fill guard excludes check/radio, so the box is not a flat CanvasText square.
     await page.goto('/listbox.zul', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.z-listitem', { timeout: 10000 });
     await page.locator('.z-listitem').first().click();
     await page.waitForTimeout(200);
     const check = await page.locator('.z-listitem.z-listitem-selected .z-icon-check')
       .first().evaluate(el => {
-        const cs = getComputedStyle(el, '::before');
-        return { fca: cs.forcedColorAdjust, bgImg: cs.backgroundImage };
+        const box = getComputedStyle(el, '::before');
+        const glyph = getComputedStyle(el, '::after');
+        return { fca: box.forcedColorAdjust, glyphFca: glyph.forcedColorAdjust, glyph: glyph.maskImage };
       }).catch(() => null);
-    // If the checkmark column is present, it must remain a baked box (has a bg image
-    // and is opted out of the OS palette), not a flat filled square.
+    // If the checkmark column is present, the box and its glyph (a mask on ::after) are
+    // opted out of the OS palette, so it stays a filled box with a tick, not a flat square.
     if (check) {
       expect(check.fca).toBe('none');
-      expect(check.bgImg).not.toBe('none');
+      expect(check.glyphFca).toBe('none');
+      expect(check.glyph).toContain('check-white');
     }
   });
 
   // Without the (2b) line for a selected group, the group checkbox is a white box with a white tick.
-  test('a selected Listbox group checkbox keeps its baked box (forced-color-adjust: none)', async ({ page }) => {
+  test('a selected Listbox group checkbox keeps its box and tick (forced-color-adjust: none)', async ({ page }) => {
     await page.goto('/pv/mesh-header-footer-guard.zul', { waitUntil: 'domcontentloaded' });
     const group = page.locator('.mhf-listbox-group-select tr.z-listgroup:not(.z-listgroup-disabled)').first();
     await group.locator('span.z-listgroup-checkable').click();
     await expect(group).toHaveClass(/z-listgroup-selected/);
     const check = await group.locator('i.z-listgroup-icon.z-icon-check').evaluate(el => {
-      const cs = getComputedStyle(el, '::before');
-      return { fca: cs.forcedColorAdjust, bgImg: cs.backgroundImage };
+      const glyph = getComputedStyle(el, '::after');
+      return { fca: getComputedStyle(el, '::before').forcedColorAdjust, glyphFca: glyph.forcedColorAdjust, glyph: glyph.maskImage };
     });
     expect(check.fca).toBe('none');
-    expect(check.bgImg).toContain('check-white');
+    expect(check.glyphFca).toBe('none');
+    expect(check.glyph).toContain('check-white');
   });
 
   test('accordion selected tab uses the system selection color', async ({ page }) => {

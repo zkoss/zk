@@ -43,7 +43,7 @@ single-selection checkmark case.
 | id | check | selector | property | expected | method |
 |----|-------|----------|----------|----------|--------|
 | cm1 | multi → real checkbox box | `.z-listitem-checkbox .z-listitem-icon.z-icon-check::before` | border-width / border-radius | border ≈ `1.5px` solid `var(--zk-color-outline)`; `border-radius: 2px`; `mask-image: none` | computedStyle |
-| cm2 | multi selected → filled box | `.z-listitem-selected .z-listitem-icon.z-icon-check::before` | background-color | `var(--zk-color-primary)` with a checkmark `background-image` | computedStyle |
+| cm2 | multi selected → filled box | `.z-listitem-selected .z-listitem-icon.z-icon-check::before` | background-color | `var(--zk-color-primary)`; the checkmark is the `mask-image` of `::after`, painted with `--zk-color-on-primary` | computedStyle |
 | cm3 | single → real radio circle | `.z-listitem-radio .z-listitem-icon.z-icon-radio::before` | border-radius | `50%` (circle), `mask-image: none`, NOT `rgba(0,0,0,.87)` flat glyph | computedStyle |
 | cm4 | single selected → filled dot | `.z-listitem-radio.z-listitem-selected .z-listitem-icon.z-icon-radio::before` (or `::after`) | — | border-color/inner-dot = `--zk-color-primary` | computedStyle |
 | cm5 | header checkbox aligned with row | `.z-listheader-icon.z-icon-check` vs `.z-listitem-icon.z-icon-check` | center X | `Math.round(headerIcon.centerX) === Math.round(rowIcon.centerX)` (±1px) | getBoundingClientRect |
