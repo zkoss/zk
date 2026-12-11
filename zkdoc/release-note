@@ -10,6 +10,7 @@ ZK 11.0.0
   ZK-6155: Shift+wheel (horizontal mouse wheel) does not scroll a Grid/Listbox/Tree horizontally when <frozen> is used
   ZK-6360: Daterangebox: popup runs past the bottom of the viewport when a shown month needs six week rows
   ZK-6364: checkbox: in Marble a checkbox with a width is not centred in a column with align="center"
+  ZK-6401: Chip and Avatargroup stay light on a dark Theme Pack palette (Amber) applied to IceBlue
 
 * Upgrade Notes
   * Other Changes
