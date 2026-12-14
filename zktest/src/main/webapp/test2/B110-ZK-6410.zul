@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6410.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 14 15:15:29 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open this page in Chrome on Android, or in Chrome's device mode with an Android device.
+		Tap "+1" twice quickly: the count should read 2.
+	</label>
+	<separator/>
+	<button id="plus" label="+1" onClick='count.setValue(String.valueOf(Integer.parseInt(count.getValue()) + 1))'/>
+	<label id="count" value="0"/>
+</zk>
