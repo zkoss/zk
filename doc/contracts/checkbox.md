@@ -60,7 +60,7 @@ class naming" (`z-checkbox-toggle-on`). Sizing stays MUI-compact (32×32, r4).
 | id | selector | property | expected |
 |----|----------|----------|----------|
 | tg1 | `.z-checkbox-toggle > .z-checkbox-mold` | width × height | 32 × 32px |
-| tg2 | mold (off) | border / border-radius | 1px solid `var(--zk-color-outline-variant)` / 4px |
+| tg2 | mold (off) | border / border-radius | 1px solid `var(--zk-color-outline)` / 4px |
 | tg3 | mold (off) | background | transparent; hover (non-disabled) = on-surface 8% state layer |
 | tg4 | `.z-checkbox-toggle-on > .z-checkbox-mold` | background / border / shadow / content | solid `var(--zk-color-primary)`; border-color primary; box-shadow none (no inset); NO injected glyph (`::after` display none) |
 | tg6 | on hover (non-disabled) | background | on-primary 8% state layer over primary (`color-mix(… var(--zk-color-on-primary) 8%, var(--zk-color-primary))` — filled-button convention) |
