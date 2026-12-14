@@ -741,7 +741,6 @@ jq(function () {
 		return wgt.afterKeyDown_(wevt, true);
 	}
 
-	var lastTimestamp, lastTarget;
 	jq(document)
 		.keydown(function (evt) {
 			const wgt = Widget.$(evt, {child: true})!,
@@ -838,21 +837,12 @@ jq(function () {
 		.click(function (evt) {
 			if (zk.Draggable.ignoreClick()) return;
 
-			if (zk.android
-				&& (lastTimestamp && lastTimestamp + 400 > evt.timeStamp)
-				&& (lastTarget && lastTarget == evt.target)) { //fix android 4.1.1 fire twice or more
-				return;
-			} else {
-				lastTimestamp = evt.timeStamp;
-				lastTarget = evt.target;
+			zjq._fixClick(evt);
 
-				zjq._fixClick(evt);
-
-				if (evt.which == 1)
-					_doEvt(new zk.Event(Widget.$(evt, {child: true}),
-						'onClick', evt.mouseData(), {}, evt));
-				//don't return anything. Otherwise, it replaces event.returnValue in IE (Bug 1541132)
-			}
+			if (evt.which == 1)
+				_doEvt(new zk.Event(Widget.$(evt, {child: true}),
+					'onClick', evt.mouseData(), {}, evt));
+			//don't return anything. Otherwise, it replaces event.returnValue in IE (Bug 1541132)
 		})
 		.on('zdblclick', function (evt: JQuery.DoubleClickEvent) {
 			if (zk.Draggable.ignoreClick()) return;
