@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6408.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 14 14:53:11 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the unchecked toggle's border stands out from the page, at least 3:1 (WCAG 1.4.11).
+		Bug (ZK-6408): in Marble the border is about 1.3:1, so the box is hard to see.
+	</label>
+	<checkbox id="tg" mold="toggle" label="Notifications"/>
+</zk>

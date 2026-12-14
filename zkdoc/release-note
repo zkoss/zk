@@ -12,6 +12,7 @@ ZK 11.0.0
   ZK-6364: checkbox: in Marble a checkbox with a width is not centred in a column with align="center"
   ZK-6401: Chip and Avatargroup stay light on a dark Theme Pack palette (Amber) applied to IceBlue
   ZK-6410: Android: a second quick tap on the same element is ignored
+  ZK-6408: Checkbox in Marble the off toggle's border is 1.3:1 against the page, below WCAG 1.4.11's 3:1
 
 * Upgrade Notes
   * Other Changes
