@@ -3,6 +3,9 @@ name: zk-build
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # setup-gradle writes its cache only from master; pull requests restore it
+  push:
+    branches: [ "master" ]
 
 permissions:
   contents: read
@@ -21,6 +24,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 17
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Use Node.js 20 LTS
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -31,6 +36,8 @@ jobs:
           ./gradlew clean build
 
   lint:
+    # the master push only fills build's Gradle cache
+    if: github.event_name == 'pull_request'
 
     runs-on: ubuntu-latest
 
