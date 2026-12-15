@@ -1,0 +1,18 @@
+<?page title="Cascader slide" contentType="text/html;charset=UTF-8"?>
+<zk>
+<zscript><![CDATA[
+    import org.zkoss.zul.DefaultTreeModel;
+    import org.zkoss.zul.DefaultTreeNode;
+    import org.zkoss.zul.TreeNode;
+    import java.util.Arrays;
+
+    DefaultTreeModel model = new DefaultTreeModel(new DefaultTreeNode("ROOT",
+        Arrays.asList(new DefaultTreeNode[]{
+            new DefaultTreeNode("Japan", Arrays.asList(new TreeNode[]{new DefaultTreeNode("Tokyo")})),
+            new DefaultTreeNode("USA"),
+            new DefaultTreeNode("Taiwan")})));
+]]></zscript>
+<div sclass="z-p-8">
+    <cascader id="cascader" width="220px" model="${model}"/>
+</div>
+</zk>

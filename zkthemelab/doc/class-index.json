@@ -9863,6 +9863,21 @@
    "z-p-8",
    "z-page"
   ],
+  "pv/cascader-slide-guard.zul": [
+   "z-cascader",
+   "z-cascader-cave",
+   "z-cascader-icon",
+   "z-cascader-item",
+   "z-cascader-label",
+   "z-cascader-placeholder",
+   "z-cascader-popup",
+   "z-cascader-shadow",
+   "z-div",
+   "z-icon-caret-down",
+   "z-icon-caret-right",
+   "z-p-8",
+   "z-page"
+  ],
   "pv/checkbox-align-guard.zul": [
    "z-button",
    "z-checkbox",
