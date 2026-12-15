@@ -7,7 +7,7 @@
 	History:
 		Fri Jul 2 12:00:24 CST 2021, Created by jameschu
 
-Copyright (C) 2017 2021 Corporation. All Rights Reserved.
+Copyright (C) 2017 2021 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zk.ui.event;
 
