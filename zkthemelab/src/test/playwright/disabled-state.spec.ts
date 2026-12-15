@@ -433,3 +433,54 @@ test.describe('disabled fields', () => {
     });
   }
 });
+
+test.describe('checkbox molds', () => {
+  const FIXTURE = '/pv/checkbox-toggle-disabled-guard.zul';
+  const DISABLED_OPACITY = 0.38;
+  const MOLD = '.z-checkbox-mold';
+
+  // the part's opacity times every ancestor's: what the eye sees
+  const opacity = (page: Page, id: string, part: string): Promise<number> =>
+    page.evaluate(([id, part]) => {
+      let opacity = 1;
+      for (let n: Element | null = zk.Widget.$('$' + id).$n().querySelector(part); n; n = n.parentElement)
+        opacity *= parseFloat(getComputedStyle(n).opacity);
+      return Math.round(opacity * 100) / 100;
+    }, [id, part]);
+  const labelOpacity = (page: Page, id: string): Promise<number> => opacity(page, id, '.z-checkbox-content');
+  const moldStyle = (page: Page, id: string, pseudo: string, prop: string): Promise<string> =>
+    page.evaluate(([id, mold, pseudo, prop]) =>
+      getComputedStyle(zk.Widget.$('$' + id).$n().querySelector(mold), pseudo).getPropertyValue(prop),
+    [id, MOLD, pseudo, prop]);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('checkbox toggle — a disabled toggle dims its label like the default and switch molds', { tag: '@ZK-6412' }, async ({ page }) => {
+    expect(await labelOpacity(page, 'defaultOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'switchOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOnChecked')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleEnabled')).toBe(1);
+  });
+
+  test('checkbox — a disabled tristate looks like the disabled default mold and shows no hover ring', { tag: '@ZK-6412' }, async ({ page }) => {
+    for (const id of ['tristateOff', 'tristateOn', 'tristateIndeterminate'])
+      expect.soft(await labelOpacity(page, id), `${id} label`).toBe(DISABLED_OPACITY);
+    expect.soft(await labelOpacity(page, 'tristateEnabled'), 'enabled tristate label').toBe(1);
+    expect.soft(await opacity(page, 'tristateOff', MOLD), 'tristate box').toBe(await opacity(page, 'defaultOff', MOLD));
+    expect.soft(await opacity(page, 'tristateOn', MOLD), 'checked tristate box').toBe(await opacity(page, 'defaultOn', MOLD));
+    expect.soft(await moldStyle(page, 'tristateOn', '::after', 'background-color'), 'checked tristate mark')
+      .toBe(await moldStyle(page, 'defaultOn', '::after', 'background-color'));
+    expect.soft(await moldStyle(page, 'tristateIndeterminate', '::after', 'background-color'), 'indeterminate tristate mark')
+      .toBe(await moldStyle(page, 'defaultIndeterminate', '::after', 'background-color'));
+
+    const mold = page.locator(`[id="${await page.evaluate(() => zk.Widget.$('$tristateOff').uuid)}"] > ${MOLD}`);
+    await mold.hover();
+    expect(await mold.evaluate((element) => element.matches(':hover')), 'the pointer is on the box').toBe(true);
+    await page.waitForTimeout(500);
+    expect(await moldStyle(page, 'tristateOff', '::before', 'opacity'), 'hover ring').toBe('0');
+  });
+});

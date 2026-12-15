@@ -115,7 +115,7 @@
 /* ═══════════════════════════════════════════════════════════════════
    Checked state  (.z-checkbox-on on wrapper)
    The `tristate` mold emits mold-PREFIXED state classes
-   (.z-checkbox-tristate-on / -indeterminate) — see the checkbox skill entry —
+   (.z-checkbox-tristate-on / -indeterminate / -disabled) — see the checkbox skill entry —
    so every default-mold state selector below is paired with its tristate twin.
    ═══════════════════════════════════════════════════════════════════ */
 .z-checkbox-on > .z-checkbox-mold,
@@ -164,15 +164,15 @@
    ═══════════════════════════════════════════════════════════════════ */
 /* Unchecked hover */
 .z-checkbox-off:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before,
-.z-checkbox-tristate-off:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before {
+.z-checkbox-tristate-off:not(.z-checkbox-tristate-disabled):hover > .z-checkbox-mold::before {
     opacity: var(--zk-state-hover-opacity);
 }
 
 /* Checked/indeterminate hover */
 .z-checkbox-on:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before,
 .z-checkbox-indeterminate:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before,
-.z-checkbox-tristate-on:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before,
-.z-checkbox-tristate-indeterminate:not(.z-checkbox-disabled):hover > .z-checkbox-mold::before {
+.z-checkbox-tristate-on:not(.z-checkbox-tristate-disabled):hover > .z-checkbox-mold::before,
+.z-checkbox-tristate-indeterminate:not(.z-checkbox-tristate-disabled):hover > .z-checkbox-mold::before {
     opacity: var(--zk-state-hover-opacity);
 }
 
@@ -190,22 +190,23 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Disabled state  (.z-checkbox-disabled on wrapper)
+   Disabled state  (.z-checkbox-disabled, or .z-checkbox-tristate-disabled, on wrapper)
    ═══════════════════════════════════════════════════════════════════ */
-.z-checkbox-disabled {
+.z-checkbox-disabled,
+.z-checkbox-tristate-disabled {
     cursor: default;
 }
 
 /* Disabled unchecked */
 .z-checkbox-disabled.z-checkbox-off > .z-checkbox-mold,
-.z-checkbox-disabled.z-checkbox-tristate-off > .z-checkbox-mold {
+.z-checkbox-tristate-disabled.z-checkbox-tristate-off > .z-checkbox-mold {
     border-color: var(--zk-color-on-surface);
     opacity: var(--zk-state-disabled-opacity);
 }
 
 /* Disabled checked */
 .z-checkbox-disabled.z-checkbox-on > .z-checkbox-mold,
-.z-checkbox-disabled.z-checkbox-tristate-on > .z-checkbox-mold {
+.z-checkbox-tristate-disabled.z-checkbox-tristate-on > .z-checkbox-mold {
     background-color: var(--zk-color-on-surface);
     border-color: transparent;
     opacity: var(--zk-state-disabled-opacity);
@@ -213,19 +214,21 @@
 
 /* Disabled indeterminate */
 .z-checkbox-disabled.z-checkbox-indeterminate > .z-checkbox-mold,
-.z-checkbox-disabled.z-checkbox-tristate-indeterminate > .z-checkbox-mold {
+.z-checkbox-tristate-disabled.z-checkbox-tristate-indeterminate > .z-checkbox-mold {
     background-color: var(--zk-color-on-surface);
     border-color: transparent;
     opacity: var(--zk-state-disabled-opacity);
 }
 
 /* The mark is cut out of the on-surface box (MD3: surface), whatever a brand's on-primary is. */
-.z-checkbox-disabled:is(.z-checkbox-on, .z-checkbox-indeterminate) > .z-checkbox-mold::after {
+.z-checkbox-disabled:is(.z-checkbox-on, .z-checkbox-indeterminate) > .z-checkbox-mold::after,
+.z-checkbox-tristate-disabled:is(.z-checkbox-tristate-on, .z-checkbox-tristate-indeterminate) > .z-checkbox-mold::after {
     background-color: var(--zk-color-surface);
 }
 
 /* Disabled label text */
-.z-checkbox-disabled > .z-checkbox-content {
+.z-checkbox-disabled > .z-checkbox-content,
+.z-checkbox-tristate-disabled > .z-checkbox-content {
     opacity: var(--zk-state-disabled-opacity);
 }
 
@@ -609,9 +612,6 @@
 /* Disabled */
 .z-checkbox-toggle-disabled {
     cursor: default;
-}
-
-.z-checkbox-toggle-disabled > .z-checkbox-mold {
     opacity: var(--zk-state-disabled-opacity);
 }
 }

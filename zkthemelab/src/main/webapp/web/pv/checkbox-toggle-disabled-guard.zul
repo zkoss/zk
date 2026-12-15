@@ -1,0 +1,17 @@
+<?page title="Checkbox toggle disabled" contentType="text/html;charset=UTF-8"?>
+<zk>
+<!-- a brand whose on-primary differs from surface, so a disabled mark painted with on-primary shows -->
+<vlayout spacing="16px" style="--zk-color-on-primary: #1f1f1f">
+    <checkbox id="defaultOff" label="Checkbox disabled" disabled="true"/>
+    <checkbox id="defaultOn" label="Checkbox disabled, checked" checked="true" disabled="true"/>
+    <checkbox id="defaultIndeterminate" label="Checkbox disabled, indeterminate" indeterminate="true" disabled="true"/>
+    <checkbox id="switchOff" mold="switch" label="Switch disabled" disabled="true"/>
+    <checkbox id="toggleOff" mold="toggle" label="Toggle disabled" disabled="true"/>
+    <checkbox id="toggleOnChecked" mold="toggle" label="Toggle disabled, checked" checked="true" disabled="true"/>
+    <checkbox id="toggleEnabled" mold="toggle" label="Toggle enabled"/>
+    <checkbox id="tristateOff" mold="tristate" label="Tristate disabled" disabled="true"/>
+    <checkbox id="tristateOn" mold="tristate" label="Tristate disabled, checked" checked="true" disabled="true"/>
+    <checkbox id="tristateIndeterminate" mold="tristate" label="Tristate disabled, indeterminate" indeterminate="true" disabled="true"/>
+    <checkbox id="tristateEnabled" mold="tristate" label="Tristate enabled"/>
+</vlayout>
+</zk>
