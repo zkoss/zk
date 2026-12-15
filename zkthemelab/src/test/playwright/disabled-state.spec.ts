@@ -186,3 +186,28 @@ test.describe('chip', () => {
     await expect.poll(() => closeOpacity(page, 'disabled')).toBe(expected);
   });
 });
+
+test.describe('combobutton toolbar', () => {
+  const FIXTURE = '/pv/combobutton-toolbar-disabled-guard.zul';
+
+  const colors = (page: Page, id: string): Promise<{ border: string; divider: string }> =>
+    page.evaluate((id) => {
+      const root = zk.Widget.$('$' + id).$n();
+      return {
+        border: getComputedStyle(root).borderTopColor,
+        divider: getComputedStyle(root.querySelector('.z-combobutton-button')).borderLeftColor,
+      };
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('combobutton toolbar — a disabled root border takes the divider\'s disabled colour', { tag: '@ZK-6414' }, async ({ page }) => {
+    const enabled = await colors(page, 'enabled');
+    const disabled = await colors(page, 'disabled');
+    expect(disabled.border).toBe(disabled.divider);
+    expect(disabled.border).not.toBe(enabled.border);
+  });
+});

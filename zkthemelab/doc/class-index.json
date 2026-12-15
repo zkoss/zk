@@ -9972,6 +9972,18 @@
    "z-p-8",
    "z-page"
   ],
+  "pv/combobutton-toolbar-disabled-guard.zul": [
+   "z-combobutton",
+   "z-combobutton-button",
+   "z-combobutton-content",
+   "z-combobutton-icon",
+   "z-combobutton-text",
+   "z-combobutton-toolbar",
+   "z-hlayout",
+   "z-hlayout-inner",
+   "z-icon-caret-down",
+   "z-page"
+  ],
   "pv/compact-ring-guard.zul": [
    "z-checkbox",
    "z-checkbox-content",
