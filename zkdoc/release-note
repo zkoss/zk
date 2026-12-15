@@ -17,6 +17,7 @@ ZK 11.0.0
   ZK-6407: Marble: a moved Window stays offset when embedded again
   ZK-6412: Checkbox: toggle mold keeps its label at full opacity when disabled
   ZK-6413: Chip: close icon of a disabled closable chip is dimmed twice and nearly invisible
+  ZK-6414: Combobutton: toolbar mold keeps its enabled border colour when disabled
 
 * Upgrade Notes
   + Marble needs Chrome or Edge 122+, Safari 18+ (macOS and iOS) or Firefox 128+, and its dark
