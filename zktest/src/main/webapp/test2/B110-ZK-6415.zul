@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6415.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 15 13:18:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Click the cascader. Expected: while the popup slides down, its first column is already as wide as when the slide ends;
+		it does not start at 160px and jump.
+	</label>
+	<zscript><![CDATA[
+		import org.zkoss.zul.DefaultTreeModel;
+		import org.zkoss.zul.DefaultTreeNode;
+		import org.zkoss.zul.TreeNode;
+
+		DefaultTreeModel model = new DefaultTreeModel(new DefaultTreeNode("ROOT", Arrays.asList(new TreeNode[] {
+				new DefaultTreeNode("Japan", Arrays.asList(new TreeNode[] {new DefaultTreeNode("Tokyo")})),
+				new DefaultTreeNode("USA"),
+				new DefaultTreeNode("Taiwan")})));
+	]]></zscript>
+	<cascader id="cascader" width="220px" model="${model}"/>
+</zk>
