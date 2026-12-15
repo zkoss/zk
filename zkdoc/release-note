@@ -29,6 +29,7 @@ ZK 11.0.0
   ZK-6406: Marble: disabled fields show no tooltip
   ZK-6417: Bandbox: no onBlur in Firefox/Safari from its popup's Listbox
   ZK-6412: Checkbox: toggle mold keeps its label at full opacity when disabled
+  ZK-6413: Chip: close icon of a disabled closable chip is dimmed twice and nearly invisible
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
