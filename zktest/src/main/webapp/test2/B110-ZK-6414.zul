@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6414.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 15 13:18:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the disabled toolbar combobutton's outer border has the same disabled colour as its divider, unlike the enabled one.
+	</label>
+	<hlayout>
+		<combobutton id="enabled" label="Enabled" mold="toolbar"/>
+		<combobutton id="disabled" label="Disabled" mold="toolbar" disabled="true"/>
+	</hlayout>
+</zk>
