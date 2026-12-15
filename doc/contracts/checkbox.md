@@ -81,7 +81,7 @@ checked = checkmark on a primary fill, indeterminate = dash on a primary fill.
 | tr2 | `.z-checkbox-tristate-on > .z-checkbox-mold` | background / `::after` | `var(--zk-color-primary)` fill; `::after` display block = **checkmark** SVG |
 | tr3 | `.z-checkbox-tristate-indeterminate > .z-checkbox-mold` | background / `::after` | `var(--zk-color-primary)` fill; `::after` display block = **dash** SVG |
 | tr4 | tr2 vs tr3 | `::after` mask-image | must **differ** (checkmark ≠ dash) — the two states are not interchangeable |
-| tr5 | `.z-checkbox-disabled.z-checkbox-tristate-{on,indeterminate}` | opacity | `var(--zk-state-disabled-opacity)` |
+| tr5 | `.z-checkbox-tristate-disabled.z-checkbox-tristate-{off,on,indeterminate}` (never `.z-checkbox-disabled`) | box and label opacity, mark, hover | as the default mold's disabled state (c8, c5a): `var(--zk-state-disabled-opacity)`, `--zk-color-surface` mark, no hover state layer |
 
 ## States to evaluate
 - [ ] unchecked, checked, indeterminate (if supported), hover, focus-visible, disabled

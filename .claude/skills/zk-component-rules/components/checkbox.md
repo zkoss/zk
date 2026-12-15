@@ -37,6 +37,7 @@ otherwise (`getClassNameByState_()`):
 - `.z-checkbox-toggle-off` ✓ (toggle when unchecked)
 - `.z-checkbox-toggle-on` ✓
 - `.z-checkbox-tristate-off` / `.z-checkbox-tristate-on` / `.z-checkbox-tristate-indeterminate` ✓ (tristate)
+- `.z-checkbox-tristate-disabled` ✓ (tristate when disabled; it never carries `.z-checkbox-disabled`)
 - `.z-checkbox-on` / `.z-checkbox-off` ✓ (default mold: the prefix is empty, so the state class is `$s('on')` / `$s('off')`)
 
 When writing CSS for switch / toggle / **tristate**, **always include the mold in the state class**.
