@@ -9940,6 +9940,17 @@
    "z-vlayout",
    "z-vlayout-inner"
   ],
+  "pv/chip-disabled-close-guard.zul": [
+   "z-chip",
+   "z-chip-closable",
+   "z-chip-close",
+   "z-chip-disabled",
+   "z-chip-info",
+   "z-hlayout",
+   "z-hlayout-inner",
+   "z-icon-times",
+   "z-page"
+  ],
   "pv/chosenbox-inplace-guard.zul": [
    "z-chosenbox",
    "z-chosenbox-button",

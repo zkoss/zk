@@ -22,6 +22,7 @@ ZK 11.0.0
   ZK-6387: zul.xsd does not declare attributes and events that components support
   ZK-6422: Window: a modal window ends 1px left of centre in Firefox
   ZK-6412: Checkbox: toggle mold keeps its label at full opacity when disabled
+  ZK-6413: Chip: close icon of a disabled closable chip is dimmed twice and nearly invisible
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven

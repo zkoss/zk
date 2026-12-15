@@ -1,0 +1,7 @@
+<?page title="Chip disabled close" contentType="text/html;charset=UTF-8"?>
+<zk>
+<hlayout spacing="16px">
+    <chip id="enabled" label="Closable" closable="true"/>
+    <chip id="disabled" label="Disabled closable" closable="true" disabled="true"/>
+</hlayout>
+</zk>
