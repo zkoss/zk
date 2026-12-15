@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6413.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 15 13:18:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the disabled chip's close icon is dimmed once, by the chip: it is as faint as the enabled chip's close icon
+		times the chip's disabled opacity, not fainter.
+	</label>
+	<hlayout>
+		<chip id="enabled" label="Closable" closable="true"/>
+		<chip id="disabled" label="Disabled closable" closable="true" disabled="true"/>
+	</hlayout>
+</zk>
