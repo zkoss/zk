@@ -9922,6 +9922,24 @@
    "z-vlayout",
    "z-vlayout-inner"
   ],
+  "pv/checkbox-toggle-disabled-guard.zul": [
+   "z-checkbox",
+   "z-checkbox-content",
+   "z-checkbox-default",
+   "z-checkbox-disabled",
+   "z-checkbox-mold",
+   "z-checkbox-off",
+   "z-checkbox-switch",
+   "z-checkbox-switch-disabled",
+   "z-checkbox-switch-off",
+   "z-checkbox-toggle",
+   "z-checkbox-toggle-disabled",
+   "z-checkbox-toggle-off",
+   "z-checkbox-toggle-on",
+   "z-page",
+   "z-vlayout",
+   "z-vlayout-inner"
+  ],
   "pv/chosenbox-inplace-guard.zul": [
    "z-chosenbox",
    "z-chosenbox-button",

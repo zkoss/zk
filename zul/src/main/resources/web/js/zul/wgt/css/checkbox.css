@@ -615,9 +615,6 @@
 .z-checkbox-toggle-disabled {
     cursor: not-allowed;
     pointer-events: none;
-}
-
-.z-checkbox-toggle-disabled > .z-checkbox-mold {
     opacity: var(--zk-state-disabled-opacity);
 }
 }
