@@ -134,3 +134,29 @@ test.describe('checkbox toggle', () => {
     expect(await labelOpacity(page, 'toggleEnabled')).toBe(1);
   });
 });
+
+test.describe('chip', () => {
+  const FIXTURE = '/pv/chip-disabled-close-guard.zul';
+
+  const closeOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => {
+      let opacity = 1;
+      for (let n: Element | null = zk.Widget.$('$' + id).$n().querySelector('.z-chip-close'); n; n = n.parentElement)
+        opacity *= parseFloat(getComputedStyle(n).opacity);
+      return Math.round(opacity * 1000) / 1000;
+    }, id);
+
+  const chipOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => parseFloat(getComputedStyle(zk.Widget.$('$' + id).$n()).opacity), id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('chip — a disabled chip dims its close icon only once', { tag: '@ZK-6413' }, async ({ page }) => {
+    const enabled = await closeOpacity(page, 'enabled');
+    const expected = Math.round(enabled * await chipOpacity(page, 'disabled') * 1000) / 1000;
+    await expect.poll(() => closeOpacity(page, 'disabled')).toBe(expected);
+  });
+});
