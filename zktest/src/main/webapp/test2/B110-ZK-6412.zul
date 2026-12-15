@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6412.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 15 13:18:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the disabled toggle's label is dimmed like the disabled checkbox and switch labels; the enabled toggle's is not.
+	</label>
+	<vlayout>
+		<checkbox id="defaultOff" label="Checkbox disabled" disabled="true"/>
+		<checkbox id="switchOff" mold="switch" label="Switch disabled" disabled="true"/>
+		<checkbox id="toggleOff" mold="toggle" label="Toggle disabled" disabled="true"/>
+		<checkbox id="toggleOn" mold="toggle" label="Toggle disabled, checked" checked="true" disabled="true"/>
+		<checkbox id="toggleEnabled" mold="toggle" label="Toggle enabled"/>
+	</vlayout>
+</zk>

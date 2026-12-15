@@ -108,3 +108,29 @@ test.describe('disabled fields', () => {
     });
   }
 });
+
+test.describe('checkbox toggle', () => {
+  const FIXTURE = '/pv/checkbox-toggle-disabled-guard.zul';
+  const DISABLED_OPACITY = 0.38;
+
+  const labelOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => {
+      let opacity = 1;
+      for (let n: Element | null = zk.Widget.$('$' + id).$n().querySelector('.z-checkbox-content'); n; n = n.parentElement)
+        opacity *= parseFloat(getComputedStyle(n).opacity);
+      return Math.round(opacity * 100) / 100;
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('checkbox toggle — a disabled toggle dims its label like the default and switch molds', { tag: '@ZK-6412' }, async ({ page }) => {
+    expect(await labelOpacity(page, 'defaultOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'switchOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOnChecked')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleEnabled')).toBe(1);
+  });
+});
