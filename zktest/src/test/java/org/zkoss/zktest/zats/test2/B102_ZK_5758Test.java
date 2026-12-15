@@ -7,7 +7,7 @@
 	History:
 		Wed Apr 23 17:00:55 CST 2025, Created by jameschu
 
-Copyright (C) 2024 2025 Corporation. All Rights Reserved.
+Copyright (C) 2024 2025 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zktest.zats.test2;
 

@@ -60,3 +60,25 @@ jobs:
       - name: Test eslint-plugin-zk
         run: npm test -w eslint-plugin-zk
 
+  comment-ratchet:
+    # the master push only fills build's Gradle cache
+    if: github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Use Node.js 20 LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm ci
+      - name: Check comments
+        run: npm run check:comments -- --base HEAD^1
+      - name: Test check-comments
+        run: node --test scripts/check-comments.test.mjs
+

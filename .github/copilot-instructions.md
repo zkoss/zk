@@ -86,6 +86,17 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what C
 Write a comment only for what the code cannot show (a decision, a trap, a unit, a reason);
 a comment that cites a ticket is one line, `// ZK-XXXX: reason`.
 
+A new inline comment in Java, TS, JS or CSS is at most two lines: three or more consecutive
+comment lines (`//` lines and `/* */` comments on adjacent lines count together; a `/**`
+doc comment on a module-level declaration or a class member is not counted) is not written,
+commented-out code included. The file header, lint and tool directives and third-party files
+are exempt; an existing longer comment is not rewritten for this alone, but rewording most of
+one counts as writing it anew.
+CI enforces these rules with a ratchet (`npm run check:comments`; baseline counts and
+whole-file third-party/generated exemptions live in `config/comment-baseline.json`); after
+removing existing violations, run `npm run check:comments -- --update` to record the new
+counts, which the check requires to match.
+
 These rules cover code comments, not API docs: a new `public` / `protected` member gets its
 JavaDoc / TSDoc as usual (what it does, `Default`, `@since`), as many lines as it needs.
 
@@ -189,7 +200,7 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 - The zktest test sources are a separate compile target: after adding or renaming a test class, or a composer a page needs, run `cd zktest && ./gradlew compileTestJava`. The root build and CI never compile them, so a file name that does not match its `public class` surfaces only there.
 
 ## CI
-- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip, runs `npm run lint:css` and the `eslint-plugin-zk` tests. Jenkins and the local gate verify the CE+EE pair, those four rules and `tsc` included.
+- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip, runs `npm run lint:css` and the `eslint-plugin-zk` tests, and runs the comment ratchet (`npm run check:comments`) and its tests in a separate `comment-ratchet` job. Jenkins and the local gate verify the CE+EE pair, those four rules and `tsc` included.
 - `check-pr-files.yml` stays on `pull_request_target` (it reads the PR through the API and writes labels, never checking out PR code), so a PR runs the base branch's copy: a change to it takes effect only once it merges. GitHub blocks `pull_request_target` on a public repository unless an Actions event policy allows it; a blocked run ends as `startup_failure`.
 - `zk-build.yml` and `codeql.yml` run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
 - `codeql.yml` analyses Java and TypeScript with `build-mode: none` (nothing is compiled), and its `init` step runs before that `sed`. Take its code-scanning results, or their absence, as no proof either way; verify locally.
