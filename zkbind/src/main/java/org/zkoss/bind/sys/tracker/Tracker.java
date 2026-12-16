@@ -62,7 +62,7 @@ public interface Tracker {
 	 * @param script the field script
 	 * @param propName the resolved property name from the field script
 	 * @param value the value of the property
-	 * @param basePath the basePath script prior to the <tt>script</tt> field script (Since 8.0)
+	 * @param basePath the basePath script prior to the <code>script</code> field script (Since 8.0)
 	 */
 	public void tieValue(Object comp, Object base, Object script, Object propName, Object value, Object basePath);
 

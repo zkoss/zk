@@ -53,11 +53,11 @@ public class JSONParser {
         handlerStatusStack = null;
     }
     
+    // ZK-6386: drop @throws IOException, which reset(Reader) does not declare (doclint error)
     /**
      * Reset the parser to the initial state with a new character reader.
      * 
      * @param in - The new character reader.
-     * @throws IOException
      * @throws ParseException
      */
 	public void reset(Reader in){

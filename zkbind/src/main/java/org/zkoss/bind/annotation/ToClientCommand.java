@@ -19,7 +19,7 @@ import java.lang.annotation.Target;
 /**
  * Notify a command to client.
  * <p>
- * The value of the annotation can accept <tt>"*"</tt> to allow all commands to
+ * The value of the annotation can accept <code>"*"</code> to allow all commands to
  * client.
  * 
  * @author jumperchen

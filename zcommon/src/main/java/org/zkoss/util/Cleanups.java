@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * <p>Notice that this utility is introduced mainly to resolve
  * the memory lead issue if an application is hot re-deployed.
  * A typical example is to stop any pooled threads.
- * <h3>How to use:</h3>
+ * <h2>How to use:</h2>
  * <p>First, register the cleanup with {@link #add}.</p>
  * <p>Second, invoke {@link #cleanup} when necessary, such as when the application
  * is stopping</p>.

@@ -99,8 +99,8 @@ public interface Group extends Item {
 	 * <p>Note: only Element-type children are returned, since others
 	 * have no name.
 	 *
-	 * <p><code><pre>getChildren().add(getElementIndex(0, "pre:name"),
-	 *    new Element("pre:another"));</pre></code>
+	 * <pre><code>getChildren().add(getElementIndex(0, "pre:name"),
+	 *    new Element("pre:another"));</code></pre>
 	 *
 	 * @param indexFrom the index to start searching from; 0 for beginning
 	 * @param tname the tag name (i.e., Namespaceable.getName)

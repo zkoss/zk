@@ -316,7 +316,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Position the popup datebox to the specified location.
 	 * @param position where to position. Default: <code>after_start</code>
-	 * Allowed values:</br>
+	 * Allowed values:<br>
 	 * <ul>
 	 * 	<li><b>before_start</b><br/> the element appears above the anchor, aligned to the left.</li>
 	 * 	<li><b>before_center</b><br/> the element appears above the anchor, aligned to the center.</li>
@@ -357,7 +357,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	Since 5.0.7, you could specify one of the following reserved words,
 	and {@link DateFormats#getDateFormat} or {@link DateFormats#getDateTimeFormat}
 	will be used to retrieve the real format.
-	<table border=0 cellspacing=3 cellpadding=0>
+	<table>
+	<caption>Format length options</caption>
 	<tr>
 	<td>short</td>
 	<td>{@link DateFormats#getDateFormat} with {@link DateFormat#SHORT}</td>
@@ -382,20 +383,21 @@ public class Datebox extends DateTimeFormatInputElement {
 	the short time styling.
 
 	<p>In additions, the format could be a combination of the following pattern letters:
-	<table border=0 cellspacing=3 cellpadding=0>
+	<table>
+	<caption>Pattern letters</caption>
 
-	 <tr bgcolor="#ccccff">
-	     <th align=left>Letter
-	     <th align=left>Date or Time Component
-	     <th align=left>Presentation
-	     <th align=left>Examples
+	 <tr>
+	     <th>Letter
+	     <th>Date or Time Component
+	     <th>Presentation
+	     <th>Examples
 	 <tr>
 	     <td><code>G</code>
 	     <td>Era designator
 	     <td><a href="#text">Text</a>
 	     <td><code>AD</code>
 
-	 <tr bgcolor="#eeeeff">
+	 <tr>
 	     <td><code>y</code>
 	     <td>Year
 	     <td><a href="#year">Year</a>
@@ -406,7 +408,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	     <td>Month in year
 	     <td><a href="#month">Month</a>
 	     <td><code>July</code>; <code>Jul</code>; <code>07</code>
-	 <tr bgcolor="#eeeeff">
+	 <tr>
 	     <td><code>w</code>
 	     <td>Week in year (starting at 1)
 	     <td><a href="#number">Number</a>
@@ -417,7 +419,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	     <td>Week in month (starting at 1)
 	     <td><a href="#number">Number</a>
 	     <td><code>2</code>
-	 <tr bgcolor="#eeeeff">
+	 <tr>
 
 	     <td><code>D</code>
 	     <td>Day in year (starting at 1)
@@ -429,7 +431,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	     <td><a href="#number">Number</a>
 
 	     <td><code>10</code>
-	 <tr bgcolor="#eeeeff">
+	 <tr>
 	     <td><code>F</code>
 	     <td>Day of week in month
 	     <td><a href="#number">Number</a>
@@ -509,7 +511,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	 *
 	 * <p>Notice that if {@link #getDisplayedTimeZones} was called with
 	 * a non-empty list, the time zone must be one of it.
-	 * Otherwise (including <code>tzone</tt> is null),
+	 * Otherwise (including <code>tzone</code> is null),
 	 * the first timezone is selected.
 	 */
 	public void setTimeZone(TimeZone tzone) {

@@ -107,7 +107,8 @@ public class Timebox extends DateTimeFormatInputElement {
 	Since 5.0.7, you could specify one of the following reserved words,
 	and {@link DateFormats#getTimeFormat}
 	will be used to retrieve the real format.
-	<table border=0 cellspacing=3 cellpadding=0>
+	<table>
+	<caption>Format length options</caption>
 	<tr>
 	<td>short</td>
 	<td>{@link DateFormats#getTimeFormat} with {@link DateFormat#SHORT}</td>
@@ -127,15 +128,16 @@ public class Timebox extends DateTimeFormatInputElement {
 	</table>
 
 	<p>In additions, the format could be a combination of the following pattern letters:
-	<table border=0 cellspacing=3 cellpadding=0>
+	<table>
+	<caption>Pattern letters</caption>
 
-	 <tr bgcolor="#ccccff">
-	     <th align=left>Letter
-	     <th align=left>Date or Time Component
-	     <th align=left>Presentation
-	     <th align=left>Examples
 	 <tr>
-	*     <tr bgcolor="#eeeeff">
+	     <th>Letter
+	     <th>Date or Time Component
+	     <th>Presentation
+	     <th>Examples
+	 <tr>
+	*     <tr>
 	*         <td><code>a</code>
 	*         <td>Am/pm marker
 	*         <td><a href="#text">Text</a>
@@ -145,7 +147,7 @@ public class Timebox extends DateTimeFormatInputElement {
 	*         <td>Hour in day (0-23)
 	*         <td><a href="#number">Number</a>
 	*         <td><code>0</code>
-	*     <tr bgcolor="#eeeeff">
+	*     <tr>
 	*         <td><code>k</code>
 	*         <td>Hour in day (1-24)
 	*         <td><a href="#number">Number</a>
@@ -155,7 +157,7 @@ public class Timebox extends DateTimeFormatInputElement {
 	*         <td>Hour in am/pm (0-11)
 	*         <td><a href="#number">Number</a>
 	*         <td><code>0</code>
-	*     <tr bgcolor="#eeeeff">
+	*     <tr>
 	*         <td><code>h</code>
 	*         <td>Hour in am/pm (1-12)
 	*         <td><a href="#number">Number</a>
@@ -165,7 +167,7 @@ public class Timebox extends DateTimeFormatInputElement {
 	*         <td>Minute in hour
 	*         <td><a href="#number">Number</a>
 	*         <td><code>30</code>
-	*     <tr bgcolor="#eeeeff">
+	*     <tr>
 	*         <td><code>s</code>
 	*         <td>Second in minute
 	*         <td><a href="#number">Number</a>

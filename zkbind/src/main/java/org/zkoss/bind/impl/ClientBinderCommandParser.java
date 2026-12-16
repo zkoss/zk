@@ -23,7 +23,7 @@ import org.zkoss.zk.ui.metainfo.NativeInfo;
 import org.zkoss.zk.ui.metainfo.PageDefinition;
 
 /**
- * A client binder command parser for <tt>@command</tt> and <tt>@global-command</tt>
+ * A client binder command parser for <code>@command</code> and <code>@global-command</code>
  * 
  * @author jumperchen
  * @since 8.0.0

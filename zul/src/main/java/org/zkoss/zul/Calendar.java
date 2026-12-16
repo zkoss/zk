@@ -46,7 +46,7 @@ import org.zkoss.zul.mesg.MZul;
  *
  * <p>Default {@link #getZclass}: z-calendar. (since 3.5.0)
  *
- * <h3>Support display the week number within the current year</h3>
+ * <h2>Support display the week number within the current year</h2>
  * Events: onWeekClick
  * <p>
  * For example

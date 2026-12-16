@@ -89,7 +89,6 @@ public class JpaUtil {
 	 *&lt;/preference&gt;
 	 * </code></pre>
 	 * 
-	 * </p>
 	 * 
 	 * @return EntityManagerFactory
 	 */
@@ -99,7 +98,7 @@ public class JpaUtil {
 
 	/**
 	 * Create or return the EntityManagerFactory for the specified persistence
-	 * unit name. </br>*Notice:If the EntityManagerFactory with specified
+	 * unit name. <br>*Notice:If the EntityManagerFactory with specified
 	 * persistence unit is not created yet, a new one will be created.
 	 * 
 	 * @param puName Persistence unit name
@@ -111,7 +110,7 @@ public class JpaUtil {
 
 	/**
 	 * Create the EntityManagerFactory for the specified persistence unit and
-	 * defined properties. </br>*Notice: It always creates a new
+	 * defined properties. <br>*Notice: It always creates a new
 	 * EntityManagerFactory unless properties is null.
 	 * 
 	 * @param puName Persistence unit name
@@ -134,7 +133,6 @@ public class JpaUtil {
 	 *&lt;/preference&gt;
 	 * </code></pre>
 	 * 
-	 * </p>
 	 * @return EntityManager
 	 */
 	public static EntityManager getEntityManager() {
@@ -142,7 +140,7 @@ public class JpaUtil {
 	}
 
 	/**
-	 * Returns or create an EntityManager for the specified persistence unit name. </br>*Notice:If
+	 * Returns or create an EntityManager for the specified persistence unit name. <br>*Notice:If
 	 * the EntityManagerFactory with specified persistence unit is not created
 	 * before, a new one will be created automatically.
 	 * <p>The EntityManager get by this method is guaranteed to be the same within one Execution for the
@@ -187,7 +185,7 @@ public class JpaUtil {
 
 	/**
 	 * Returns an EntityManager for the specified persistence unit name and
-	 * defined properties. </br>*Notice: It always creates a new EntityManagerFactory
+	 * defined properties. <br>*Notice: It always creates a new EntityManagerFactory
 	 * and thus a new EntityManager unless properties is null.
 	 * 
 	 * @param puName -

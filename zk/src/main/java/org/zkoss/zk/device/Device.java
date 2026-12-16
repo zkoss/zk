@@ -88,7 +88,7 @@ public interface Device {
 	 * <p>Default: {@link org.zkoss.zk.ui.impl.PollingServerPush}.
 	 *
 	 * <p>If ZK EE (with zkmax.jar) is loaded,
-	 * the COMET-based server push ({@link org.zkoss.zkmax.ui.comet.CometServerPush})
+	 * the COMET-based server push ({@code org.zkoss.zkmax.ui.comet.CometServerPush})
 	 * is the default.
 	 * @return the previous class, or null if not available.
 	 * @since 3.0.0

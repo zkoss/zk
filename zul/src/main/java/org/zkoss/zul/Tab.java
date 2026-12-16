@@ -37,7 +37,7 @@ import org.zkoss.zul.impl.LabelImageElement;
  * <p>
  * Default {@link #getZclass}: z-tab. (since 3.5.0)
  *
- * <h3>Support child component</h3>
+ * <h2>Support child component</h2>
  * {@link Caption} child component is allowed.
  * [ZK EE]
  * [Since 6.5.0]

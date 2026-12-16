@@ -22,7 +22,7 @@ package org.zkoss.zk.ui.util;
  * when composing every its child component.
  *
  * <p>For example,
- * <pre></code>
+ * <pre><code>
  *&lt;window apply="FooComposer"&gt;
  *  &lt;div&gt;
  *    &lt;textbox/&gt;

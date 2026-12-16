@@ -226,9 +226,9 @@ public class JspFns {
 	 * {@link JspFns#setCSSCacheControl(ServletContext, HttpServletRequest, HttpServletResponse)}
 	 * instead.
 	 *
-	 * <p>It first check if <tt>org.zkoss.web.classWebResource.cache</tt>
+	 * <p>It first check if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off, and then check how many hours specified in
-	 * <tt>org.zkoss.web.classWebResource.cache.CSS.hours</tt>.
+	 * <code>org.zkoss.web.classWebResource.cache.CSS.hours</code>.
 	 * If it is turned off or the value of hours is non-positive, nothing is generated
 	 * Otherwise, it generates the header with the specified hours
 	 * (default: 8760).
@@ -243,9 +243,9 @@ public class JspFns {
 	/** Sets the Cache-Control, Expires, and Etag headers for the CSS files
 	 * of class Web resources.
 	 *
-	 * <p>It first check if <tt>org.zkoss.web.classWebResource.cache</tt>
+	 * <p>It first check if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off, and then check how many hours specified in
-	 * <tt>org.zkoss.web.classWebResource.cache.CSS.hours</tt>.
+	 * <code>org.zkoss.web.classWebResource.cache.CSS.hours</code>.
 	 * If it is turned off or the value of hours is non-positive, nothing is generated
 	 * Otherwise, it generates the header with the specified hours
 	 * (default: 8760).
@@ -278,7 +278,7 @@ public class JspFns {
 	 * a heuristic to determine whether to fetch the item from cache or not. Use
 	 * {@link JspFns#setCWRCacheControl(ServletContext, HttpServletRequest, HttpServletResponse)}
 	 * instead.
-	 * It checks if <tt>org.zkoss.web.classWebResource.cache</tt>
+	 * It checks if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off. If not, it generates the headers.
 	 * <p>Notice that, for the CSS files, please use {@link #setCSSCacheControl}
 	 * instead.
@@ -289,7 +289,7 @@ public class JspFns {
 	}
 
 	/** Sets the Cache-Control, Expires, and Etag headers for class Web resources.
-	 * It checks if <tt>org.zkoss.web.classWebResource.cache</tt>
+	 * It checks if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off. If not, it generates the headers.
 	 * <p>Notice that, for the CSS files, please use {@link #setCSSCacheControl}
 	 * instead.

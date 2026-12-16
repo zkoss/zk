@@ -39,7 +39,7 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
  * a root component of the page.</p>
  * 
  * <p>This Composition manager is useful when you need to do layout injection or you want to 
- * design a common page template across multiple pages.<p>
+ * design a common page template across multiple pages.</p>
  * <ul>
  * <li>You first design a template with "insert" components telling where the insert points are.
  * Each insert component has to be given a distinguish joinId in a page(e.g. &lt;window self="@{insert(content)}"/&gt;

@@ -23,7 +23,7 @@ import org.zkoss.util.media.Media;
  * if a component might have viewable parts other than HTML (WML, XAML
  * or any client language). A typical example is an image and an audio.
  *
- * <h3>How it works:</h3>
+ * <h2>How it works:</h2>
  *
  * <ol>
  * <li>DynamicMedia component first invoke {@link org.zkoss.zk.ui.Desktop#getDynamicMediaURI}

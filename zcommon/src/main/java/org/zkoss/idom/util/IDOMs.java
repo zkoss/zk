@@ -121,6 +121,7 @@ public class IDOMs {
 	 *   &lt;name&gt;any&lt;/name&gt;
 	 *   &lt;vaue&gt;any&lt;/vaue&gt;
 	 * &lt;/type&gt;
+	 * </code></pre>
 	 *
 	 * @return the map after parsed (never null). An empty map is returned
 	 * if no parameter is defined. The map is in the same order of the element tree.
@@ -278,7 +279,7 @@ public class IDOMs {
 	 * <p>It assumes the version info is specified in the document in
 	 * the following format:
 	 *
-	 * <pre></code>
+	 * <pre><code>
 &lt;version&gt;
 	&lt;version-class&gt;org.zkoss.zul.Version&lt;/version-class&gt;
 	&lt;version-uid&gt;3.0.0&lt;/version-uid&gt;

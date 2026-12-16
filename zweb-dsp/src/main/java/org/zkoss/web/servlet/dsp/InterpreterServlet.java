@@ -60,7 +60,7 @@ import org.zkoss.xel.taglib.Taglibs;
  * Default: UTF-8.</dd>
  * <dt>class-resource</dt>
  * <dd>Whether to search the class loader if a resource is not found
- * in the Web application (i.e., ServletContext).</dd>
+ * in the Web application (i.e., ServletContext).
  * Default: false.</dd>
  * </dl>
  *

@@ -23,7 +23,7 @@ import org.zkoss.zk.ui.Session;
  * can re-use the same desktop (by implementing this interface).
  * It is useful if the page takes a lot of time to prepare.
  *
- * <p>A typical implementation (such as {@link org.zkoss.zkmax.ui.util.DesktopRecycle})
+ * <p>A typical implementation (such as {@code org.zkoss.zkmax.ui.util.DesktopRecycle})
  * caches the desktop when {@link #beforeRemove} is called,
  * and then return it if {@link #beforeService} matches it.
  *

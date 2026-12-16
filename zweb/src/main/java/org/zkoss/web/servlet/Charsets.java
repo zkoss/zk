@@ -66,7 +66,7 @@ public class Charsets {
 	 *	  ....
 	 * } finally {
 	 *    cleanup(request, old);
-	 * }
+	 * }</code></pre>
 	 *
 	 * <p>It is OK to call this method multiple time, since it is smart
 	 * enough to ignore redundant calls.

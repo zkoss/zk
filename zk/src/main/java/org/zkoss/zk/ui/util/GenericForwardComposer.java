@@ -89,12 +89,12 @@ public abstract class GenericForwardComposer<T extends Component> extends Generi
 	 * on the library variables called <code>org.zkoss.zk.ui.composer.autowire.zscript</code>
 	 * and <code>org.zkoss.zk.ui.composer.autowire.xel</code>.
 	 * Furthermore, if not specified, their values are default to <b>false</b>, i.e., 
-	 * they shall <tt>not</tt> be wired (i.e., shall be ignored)
+	 * they shall <code>not</code> be wired (i.e., shall be ignored)
 	 * <p>If you want to control whether to wire ZSCRIPT's or XEL's variable
 	 * explicitly, you could use
 	 * {@link #GenericForwardComposer(char,boolean,boolean)} instead.
 	 *
-	 * <h2>Version Difference</h2>
+	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, this constructor is the same as
 	 * <code>GenericForwardComposer('$', false, false)</code><br/>
 	 * In other words, it is default to wire (i.e., shall <i>not</i> ignore).
@@ -113,12 +113,12 @@ public abstract class GenericForwardComposer<T extends Component> extends Generi
 	 * on the library variables called <code>org.zkoss.zk.ui.composer.autowire.zscript</code>
 	 * and <code>org.zkoss.zk.ui.composer.autowire.xel</code>.
 	 * Furthermore, if not specified, their values are default to <b>false</b>, i.e., 
-	 * they shall <tt>not</tt> be wired (i.e., shall be ignored)
+	 * they shall <code>not</code> be wired (i.e., shall be ignored)
 	 * <p>If you want to control whether to wire ZSCRIPT's or XEL's variable
 	 * explicitly, you could use
 	 * {@link #GenericForwardComposer(char,boolean,boolean)} instead.
 	 *
-	 * <h2>Version Difference</h2>
+	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, this constructor is the same as
 	 * <code>GenericForwardComposer('$', false, false)</code><br/>
 	 * In other words, it is default to wire (i.e., shall <i>not</i> ignore).

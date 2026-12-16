@@ -315,7 +315,7 @@ public class BindELContext extends XelELContext {
 
 	/**
 	 * Prepare the dependsOn nodes
-	 * @param srcBinding associated binding of the source dependent field; e.g. <label id="full" value="@bind(vm.fullname)"/>
+	 * @param srcBinding associated binding of the source dependent field; e.g. {@code <label id="full" value="@bind(vm.fullname)"/>}
 	 * @param srcPath the source dependent field name series in list. e.g. "vm", "fullname" for "vm.fullname". 
 	 * @param dependsOnBasepath the base path for the depends-on field; e.g. the "vm" of the "vm.firstname"
 	 * @param dependsOnProp the property name of the depends-on field; e.g. the "firstname" of the "vm.firstname"
@@ -329,9 +329,9 @@ public class BindELContext extends XelELContext {
 
 	/**
 	 * Prepare the dependsOn nodes
-	 * @param srcBinding the binding with the source dependent field; e.g. <label id="full" value="@load(vm.fullname)"/>
+	 * @param srcBinding the binding with the source dependent field; e.g. {@code <label id="full" value="@load(vm.fullname)"/>}
 	 * @param srcPath the source dependent field name series in list; e.g. ["vm", "fullname"] for "vm.fullname".
-	 * @param srcComp the source component associated with the binding; e.g. <label>
+	 * @param srcComp the source component associated with the binding; e.g. {@code <label>}
 	 * @param dependsOnPath the depends-on property name series; e.g. "vm.firstname" 
 	 * @param dependsOnComp the depends-on component associated with the depends-on property name series binding; e.g. "vm.firstname"
 	 */

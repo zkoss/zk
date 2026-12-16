@@ -48,7 +48,7 @@ import org.zkoss.zsoup.select.Elements;
 /**
  * A HTML tree builder for parsing a content of a page into a idom tree.
  * <p>
- * The default parsing engine is to use <tt>zsoup</tt> library.
+ * The default parsing engine is to use <code>zsoup</code> library.
  * 
  * @author jumperchen
  * @since 8.0.0

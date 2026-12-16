@@ -289,7 +289,7 @@ public interface ComponentCtrl {
 	 * {@link #getAnnotations(String, String)} will return a two-element
 	 * collections.
 	 *
-	 * <p>Notice that the property is <t>not</t> limited the 'real' property.
+	 * <p>Notice that the property is not limited the 'real' property.
 	 * For example, the following statement is correct though
 	 * <code>button</code> doesn't have <code>setFoo</code> method.
 	 * And, you can retrieve it by use of this method (<code>getAnnotation("foo", "bind")</code>)
@@ -314,7 +314,7 @@ public interface ComponentCtrl {
 	/** Returns the annotations associated with the definition of the specified
 	 * property. It never returns null.
 	 *
-	 * <p>Notice that the property is <t>not</t> limited the 'real' property.
+	 * <p>Notice that the property is not limited the 'real' property.
 	 * For example, the following statement is correct though
 	 * <code>button</code> doesn't have <code>setFoo</code> method.
 	 * And, you can retrieve it by use of this method (<code>getAnnotation("foo", "bind")</code>)

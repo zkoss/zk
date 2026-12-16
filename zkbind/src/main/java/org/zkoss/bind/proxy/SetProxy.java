@@ -17,7 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * This class provides a proxy implementation of the <tt>Set</tt> interface. 
+ * This class provides a proxy implementation of the <code>Set</code> interface. 
  * @author jumperchen
  * @since 8.0.0
  */

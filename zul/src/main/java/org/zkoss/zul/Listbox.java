@@ -166,7 +166,7 @@ import org.zkoss.zul.impl.XulElement;
  * To have a list box without stripping, you can specify a non-existent style
  * class to {@link #setOddRowSclass}.
  *
- * <h3>Clustering and Serialization</h3>
+ * <h2>Clustering and Serialization</h2>
  *
  * <p>
  * When used in a clustering environment, you have to make
@@ -174,7 +174,7 @@ import org.zkoss.zul.impl.XulElement;
  * {@link #setModel}) either serializable or re-assign them when
  * {@link #sessionDidActivate} is called.
  *
- * <h3>Render on Demand (rod)</h3>
+ * <h2>Render on Demand (rod)</h2>
  * [ZK EE]
  * [Since 5.0.0]
  *
@@ -235,49 +235,49 @@ import org.zkoss.zul.impl.XulElement;
  * rather than on the {@link Listitem} of the {@link Listbox} if you use the
  * {@link ListModel} and ROD.</p>
  *
- * <h3>Custom Attributes</h3>
+ * <h2>Custom Attributes</h2>
  * <dl>
  * <dt>org.zkoss.zul.listbox.rightSelect</dt>
  * <dd>Specifies whether the selection shall be toggled when user right clicks on
- * item, if the checkmark ({@link #isCheckmark}) is enabled.</br>
+ * item, if the checkmark ({@link #isCheckmark}) is enabled.<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
  * <dt>org.zkoss.zul.listbox.rod</dt>
- * <dd>Specifies whether to enable ROD (render-on-demand).</br>
+ * <dd>Specifies whether to enable ROD (render-on-demand).<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
- * <dt>org.zkoss.zul.listbox.autoSort</dt>.(since 5.0.7)
- * <dd>Specifies whether to sort the model when the following cases:</br>
+ * <dt>org.zkoss.zul.listbox.autoSort (since 5.0.7)</dt>
+ * <dd>Specifies whether to sort the model when the following cases:<br>
  * <ol>
  * <li>{@link #setModel} is called and {@link Listheader#setSortDirection} is set.</li>
  * <li>{@link Listheader#setSortDirection} is called.</li>
  * <li>Model receives {@link ListDataEvent} and {@link Listheader#setSortDirection} is set.</li>
  * </ol>
  * If you want to ignore sort when receiving {@link ListDataEvent},
- * you can specifies the value as "ignore.change".</br>
+ * you can specifies the value as "ignore.change".<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
- * </dl>
  * <dt>org.zkoss.zul.listbox.groupSelect</dt>
  * <dd>Specifies whether Listgroups under this Listbox are selectable. Notice that
  * you could specify this attribute in any of its ancestor's attributes. It will
  * be inherited. Default value is false.</dd>
  *
- * <dt>org.zkoss.zul.listbox.preloadSize</dt>.(since 5.0.8)
+ * <dt>org.zkoss.zul.listbox.preloadSize (since 5.0.8)</dt>
  * <dd>Specifies the number of items to preload when receiving
  * the rendering request from the client.
  * <p>It is used only if live data ({@link #setModel(ListModel)} and
  * not paging ({@link #getPagingChild}).</dd>
  *
- * <dt>org.zkoss.zul.listbox.initRodSize</dt>.(since 5.0.8)
+ * <dt>org.zkoss.zul.listbox.initRodSize (since 5.0.8)</dt>
  * <dd>Specifies the number of items rendered when the Listbox first render.
  * <p>
  * It is used only if live data ({@link #setModel(ListModel)} and not paging
  * ({@link #getPagingChild}).</dd>
  *
- * <dt>org.zkoss.zul.listbox.selectOnHighlight.disabled</dt>.(since 7.0.4)
+ * <dt>org.zkoss.zul.listbox.selectOnHighlight.disabled (since 7.0.4)</dt>
  * <dd>Sets whether to disable select functionality when highlighting text
  * content with mouse dragging or not.</dd>
+ * </dl>
  *
  * @author tomyeh
  * @see ListModel

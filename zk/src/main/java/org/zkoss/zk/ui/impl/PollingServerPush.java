@@ -48,6 +48,7 @@ import org.zkoss.zk.ui.util.Configuration;
  * took 1 second to process, then the client polling will be delayed
  * for <code>1 x factor</code> seconds. Default: 5.
  * The larger the factor is, the longer delay it tends to be.</dd>
+ * </dl>
  *
  * <p>Another way to control the frequency is to instantiate an instance
  * with {@link #PollingServerPush(int, int, int)}, and then assign it

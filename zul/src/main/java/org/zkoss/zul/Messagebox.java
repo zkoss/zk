@@ -326,6 +326,7 @@ public class Messagebox {
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
 	 * and so on.
 	 * <table border="1">
+	 *<caption>Buttons and their event names</caption>
 	 *<tr><td>Button Name</td><td>Event Name</td></tr>
 	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
 	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
@@ -397,6 +398,7 @@ public class Messagebox {
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
 	 * and so on.
 	 * <table border="1">
+	 *<caption>Buttons and their event names</caption>
 	 *<tr><td>Button</td><td>Event Name</td></tr>
 	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
 	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
@@ -485,6 +487,7 @@ public class Messagebox {
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
 	 * and so on.
 	 * <table border="1">
+	 *<caption>Buttons and their event names</caption>
 	 *<tr><td>Button</td><td>Event Name</td></tr>
 	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
 	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
@@ -565,6 +568,7 @@ public class Messagebox {
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
 	 * and so on.
 	 * <table border="1">
+	 *<caption>Buttons and their event names</caption>
 	 *<tr><td>Button</td><td>Event Name</td></tr>
 	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
 	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
@@ -635,6 +639,7 @@ public class Messagebox {
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
 	 * and so on.
 	 * <table border="1">
+	 *<caption>Buttons and their event names</caption>
 	 *<tr><td>Button</td><td>Event Name</td></tr>
 	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
 	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>

@@ -43,7 +43,6 @@ public interface MessageLoader {
 	 * For the first circumstances, current Execution does not have access to
 	 * {@link Desktop} and {@link Page} instance. Hence, programmer must notice
 	 * that they cannot use many of Execution's API.
-	 * </p>
 	 * 
 	 * @param out StringBuffer to output
 	 * @param exec current Execution

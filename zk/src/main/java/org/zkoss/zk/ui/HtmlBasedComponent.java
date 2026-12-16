@@ -818,7 +818,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * tags and children.
 	 *
 	 * <p>See also
-	 * <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Component Development/Server-side/Property_Rendering">ZK Client-side Reference: Property Rendering</a>
+	 * <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Component_Development/Server-side/Property_Rendering">ZK Client-side Reference: Property Rendering</a>
 	 * @since 5.0.0
 	 */
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {

@@ -81,7 +81,7 @@ import org.zkoss.zk.ui.util.DesktopRecycle;
  * </code></pre>
  *
  * <strong>Note:</strong> The url-pattern of richlet-mapping should start with
- * <tt>/zk</tt> in this example which is the filter-mapping mapping to.
+ * <code>/zk</code> in this example which is the filter-mapping mapping to.
  *
  * <p>Init parameters:
  *

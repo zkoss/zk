@@ -218,7 +218,7 @@ public class HtmlPageRenders {
 	 * Notice that {@link #outPageContent} will invoke this method automatically.
 	 * @param directJS whether to generate JS directly.
 	 * If true, it generates <code>"x,y"</code> where x and y are assumed to the responses.
-	 * If false, it generates <code>&lt;script&gt;zkac(x,y);&lt;/script&gt;</pre></code>
+	 * If false, it generates <code>&lt;script&gt;zkac(x,y);&lt;/script&gt;</code>
 	 * @since 5.0.2
 	 */
 	public static final String outResponseJavaScripts(Execution exec, boolean directJS) {

@@ -97,7 +97,7 @@ public class Html extends XulElement {
 	 * <p>Deriving class can override it to return whatever it wants
 	 * other than null.
 	 *
-	 * <h3>Security Note</h3>
+	 * <h4>Security Note</h4>
 	 * <p>Unlike other methods, the content assigned to this method
 	 * is generated directly to the browser without escaping.
 	 * Thus, it is better not to have something input by the user to avoid

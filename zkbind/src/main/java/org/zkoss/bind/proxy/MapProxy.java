@@ -35,7 +35,7 @@ import org.zkoss.bind.sys.SavePropertyBinding;
 import org.zkoss.util.Pair;
 
 /**
- * A proxy object to implement <tt>Map</tt>
+ * A proxy object to implement <code>Map</code>
  * 
  * @author jumperchen
  * @since 8.0.0

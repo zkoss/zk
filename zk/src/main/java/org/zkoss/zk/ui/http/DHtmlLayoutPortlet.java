@@ -74,7 +74,7 @@ import org.zkoss.zk.ui.util.DesktopRecycle;
 /**
  * The portlet used to process the request for a ZUML page.
  *
- * <h3>Notes:</h3>
+ * <h2>Notes:</h2>
  * <ul>
  * <li>The portlet looks for the path of the ZUML page from the following locations:
  * <ol>

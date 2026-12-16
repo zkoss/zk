@@ -29,7 +29,7 @@ import org.zkoss.xel.XelException;
  * Some generic utility for use with CDI.
  * <p>Applicable to CDI version 1.1 or later</p>
  * <p> To specify a different JNDI name for the bean manager, please specify them
- * in zk.xml as follows. (By default is <tt>CDI.current().getBeanManager()</tt>) since
+ * in zk.xml as follows. (By default is <code>CDI.current().getBeanManager()</code>) since
  * 10.2.0.
  * <pre>{@code
  *	<library-property>

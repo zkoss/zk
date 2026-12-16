@@ -49,7 +49,7 @@ import org.zkoss.io.NullInputStream;
 public class AAudio implements Audio, java.io.Serializable {
 	/** Used if you want to implement a media whose input stream is created
 	 * dynamically each time {@link #getStreamData} is called.
-	 * @see #AAudio(String,,InputStream)
+	 * @see #AAudio(String, InputStream)
 	 */
 	protected static final InputStream DYNAMIC_STREAM = new NullInputStream();
 

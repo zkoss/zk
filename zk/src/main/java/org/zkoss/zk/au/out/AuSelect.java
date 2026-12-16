@@ -20,7 +20,7 @@ import org.zkoss.zk.ui.Component;
 /**
  * A response to select a portion of the specified component at the client.
  * <p>data[0]: the uuid of the component to select<br/>
- * data[1]: the start position (optional)</br>
+ * data[1]: the start position (optional)<br>
  * data[2]: the end position (optional)
  * 
  * @author tomyeh

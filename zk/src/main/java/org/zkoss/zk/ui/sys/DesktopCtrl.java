@@ -104,7 +104,7 @@ public interface DesktopCtrl {
 	 * <p>It is used internally and developers shall not invoke it
 	 * explicitly.
 	 * @return false always since 10.0.0 (Deprecated: <s>whether UUID is recycled. If true, the caller shall
-	 * reset UUID of the give component.)
+	 * reset UUID of the give component.</s>)
 	 * @since 5.0.4
 	 */
 	public boolean removeComponent(Component comp);

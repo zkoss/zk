@@ -20,7 +20,7 @@ import org.zkoss.zk.xel.Evaluator;
 
 /**
  * The evaluator reference based on language definition.
- * Used by {@link LangaugeDefinition} only.
+ * Used by {@link LanguageDefinition} only.
  *
  * @author tomyeh
  * @since 3.0.0

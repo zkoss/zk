@@ -69,7 +69,7 @@ public interface ComponentDefinition extends Cloneable {
 	 *
 	 * <p>On the other hand, if {@link #getTextAs} returns a non-empty string,
 	 * say, "content", then
-	 * "Hi Text" is assigned to the content property of <code>comp</comp>.
+	 * "Hi Text" is assigned to the content property of <code>comp</code>.
 	 * In other words, it is equivalent to
 	 *
 	 *<pre><code>&lt;comp content="Hi Text"/&gt;
