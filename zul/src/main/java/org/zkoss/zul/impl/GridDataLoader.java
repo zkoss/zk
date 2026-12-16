@@ -46,7 +46,10 @@ import org.zkoss.zul.ext.Paginal;
 import org.zkoss.zul.impl.GroupsListModel.GroupDataInfo;
 
 /**
- * Generic {@link Grid} data loader.
+ * The default {@link DataLoader} of a {@link Grid}.
+ * It creates an unloaded {@link Row} for every item of the model, which the grid
+ * renders later with {@link #getRealRenderer}; in the {@code paging} mold only the
+ * rows of the active page are sent to the client.
  * @author henrichen
  * @since 5.0.0
  */
@@ -183,7 +186,14 @@ public class GridDataLoader implements DataLoader, Cropper {
 		}
 	}
 
-	/** Creates a new and unloaded row. */
+	/** Creates an unloaded row, group or group foot for the given item of the model,
+	 * with one placeholder cell.
+	 * @param renderer the renderer returned by {@link #getRealRenderer}; a
+	 * {@link RowRendererExt} may create the row and the cell, and a {@link GroupRendererExt}
+	 * the group or group foot
+	 * @param index the index of the item in the model
+	 * @return the new row
+	 */
 	protected Component newUnloadedItem(Object renderer, int index) {
 		final RowRenderer renderer0 = (RowRenderer) renderer;
 		final ListModel model = ((Grid) getOwner()).getModel();
@@ -475,6 +485,9 @@ public class GridDataLoader implements DataLoader, Cropper {
 		}
 	}
 
+	/** Returns whether the grid is in the {@code paging} mold.
+	 * @return true if the mold of the grid is {@code paging}
+	 */
 	protected boolean inPagingMold() {
 		return "paging".equals(_grid.getMold());
 	}
@@ -504,6 +517,11 @@ public class GridDataLoader implements DataLoader, Cropper {
 		return getAvailableAtClient(ofs, pgsz);
 	}
 
+	/** Returns the visible rows within the given range, skipping the rows of a closed group.
+	 * @param offset the number of visible rows to skip
+	 * @param limit the maximum number of rows to return
+	 * @return the rows available at the client
+	 */
 	protected Set<? extends Component> getAvailableAtClient(int offset, int limit) {
 		final Set<Component> avail = new LinkedHashSet<Component>(32);
 		final Rows rows = _grid.getRows();

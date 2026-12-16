@@ -30,6 +30,7 @@ ZK 11.0.0
     + ZK-6380: Run forbiddenapis in the Gradle check of zk and zkcml
     + ZK-6386: Enable doclint for the release Javadoc of zk and zkcml and tighten the Javadoc rules once the class docs are reviewed
     + ZK-6369: Agent docs restate the code and rules a script can check, so they drift and cost context
+    + ZK-6385: Review the content of the public Javadoc and TSDoc in zk and zkcml
 
    --------
 ZK 11.0.0-Beta

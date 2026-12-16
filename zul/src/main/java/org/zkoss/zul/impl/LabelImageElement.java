@@ -32,61 +32,66 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A XUL element with a label ({@link #getLabel})
- * and an image ({@link #getImage}).
- * <p>
- * [Since 6.0.0]
- * <p>To turn on the preload image function for this component, you have to specify the component's
- * attribute map with key "org.zkoss.zul.image.preload" to true. That is, for
- * example, if in a zul file, you shall specify &lt;custom-attributes&gt; of the
- * component like this:</p>
+ * A skeletal implementation of a component that shows a label ({@link #getLabel}),
+ * an image ({@link #getImage}), a hover image ({@link #getHoverImage}) and
+ * font icons ({@link #getIconSclass}), such as {@link org.zkoss.zul.Button}.
  *
- * <pre><code> &lt;button ...&gt;
- *     &lt;custom-attributes org.zkoss.zul.image.preload=&quot;true&quot;/&gt;
- * &lt;/button&gt;
- * </code></pre>
+ * <p>Since 6.0.0, the image can be preloaded: set the custom attribute
+ * {@code org.zkoss.zul.image.preload} to true on the component, or on an
+ * ancestor to cover all its descendants:
  *
- * Or specify it onto the root component.
- * For example,
- * <pre><code> &lt;window ...&gt;
- *     &lt;custom-attributes org.zkoss.zul.image.preload=&quot;true&quot;/&gt;
- *     &lt;button .../&gt;
- * &lt;/window&gt;
- * </code></pre>
- * [Since 6.5.2]
- * <p>Preload image function is also configurable from zk.xml by setting library properties.
- * For example,
- * <pre><code> &lt;library-property/&gt;
- *     &lt;name&gt;org.zkoss.zul.image.preload&lt;/name/&gt;
- *     &lt;value&gt;true&lt;/value/&gt;
- * &lt;/library-property/&gt;
- * </code></pre>
+ * <pre>{@code
+ * <window>
+ *     <custom-attributes org.zkoss.zul.image.preload="true"/>
+ *     <button image="/img/add.png"/>
+ * </window>
+ * }</pre>
+ *
+ * <p>Since 6.5.2, it can also be turned on for the whole application with a
+ * library property in {@code zk.xml}:
+ *
+ * <pre>{@code
+ * <library-property>
+ *     <name>org.zkoss.zul.image.preload</name>
+ *     <value>true</value>
+ * </library-property>
+ * }</pre>
  *
  * @author tomyeh
  */
 public abstract class LabelImageElement extends LabelElement {
 	private AuxInfo _auxinf;
 
+	/**
+	 * Constructs a component with no label and no image.
+	 */
 	protected LabelImageElement() {
 	}
 
-	/** @since 5.0.0
+	/** Constructs a component with the given label and image.
+	 * @param label the label; see {@link #setLabel}
+	 * @param image the URI of the image; see {@link #setImage}
+	 * @since 5.0.0
 	 */
 	protected LabelImageElement(String label, String image) {
 		setLabel(label);
 		setImage(image);
 	}
 
-	/** @since 5.0.0
+	/** Constructs a component with the given label.
+	 * @param label the label; see {@link #setLabel}
+	 * @since 5.0.0
 	 */
 	protected LabelImageElement(String label) {
 		setLabel(label);
 	}
 
 	/**
-	 * Sets the icon font, if iconSclasses is set, iconSclass will be ignored, iconSclasses will take precedence over iconSclass
-	 * @param iconSclass a CSS class name for the icon font
+	 * Sets the CSS class of the font icon shown with the label.
+	 * @param iconSclass the CSS class of the icon, such as {@code z-icon-home};
+	 * "" is converted to null
 	 * @since 7.0.0
+	 * @see #getIconSclass
 	 */
 	public void setIconSclass(String iconSclass) {
 		if (iconSclass != null && iconSclass.isEmpty())
@@ -98,9 +103,10 @@ public abstract class LabelImageElement extends LabelElement {
 	}
 
 	/**
-	 * Sets multiple icons font, if iconSclasses is set, iconSclass will be ignored, iconSclasses will take precedence over iconSclass
-	 * @param iconSclasses a CSS class name String array for the icon font
+	 * Sets the CSS classes of several font icons shown with the label.
+	 * @param iconSclasses the CSS class of each icon
 	 * @since 10.0.0
+	 * @see #getIconSclasses
 	 */
 	public void setIconSclasses(String[] iconSclasses) {
 		if (!Objects.equals(_auxinf != null ? _auxinf.iconSclasses : null, iconSclasses)) {
@@ -110,25 +116,38 @@ public abstract class LabelImageElement extends LabelElement {
 	}
 
 	/**
-	 * Returns the icon font
+	 * Returns the CSS class of the font icon shown with the label.
+	 * {@link #getIconSclasses}, if set, takes precedence over it.
+	 * <p>Default: null.
+	 * @return the CSS class, or null if none
 	 * @since 7.0.0
+	 * @see #setIconSclass
 	 */
 	public String getIconSclass() {
 		return _auxinf != null && _auxinf.iconSclass instanceof String ? _auxinf.iconSclass : null;
 	}
 
 	/**
-	 * Returns the icon font String array
+	 * Returns the CSS classes of the font icons shown with the label.
+	 * If set, they take precedence over {@link #getIconSclass}.
+	 * <p>When the component shows its icons, a single class is rendered as one {@code <i>}
+	 * element, as {@link #getIconSclass} is. Two or more are rendered as one {@code <i>}
+	 * element per non-empty class, in array order, inside a single
+	 * {@code <span class="z-icon-stack">}.
+	 * <p>Default: null.
+	 * @return the CSS classes, or null if none
 	 * @since 10.0.0
+	 * @see #setIconSclasses
 	 */
 	public String[] getIconSclasses() {
 		return _auxinf != null && _auxinf.iconSclasses instanceof String[] ? _auxinf.iconSclasses : null;
 	}
 
 	/**
-	 * Sets the iconTooltip, if iconTooltips is set, iconTooltip will be ignored, iconTooltips will take precedence over iconTooltip
-	 * @param iconTooltip a content String for iconTooltip
+	 * Sets the tooltip (the {@code title}) of the font icon.
+	 * @param iconTooltip the tooltip; "" is converted to null
 	 * @since 10.0.0
+	 * @see #getIconTooltip
 	 */
 	public void setIconTooltip(String iconTooltip) {
 		if (iconTooltip != null && iconTooltip.isEmpty())
@@ -140,9 +159,11 @@ public abstract class LabelImageElement extends LabelElement {
 	}
 
 	/**
-	 * Sets multiple iconTooltips, if iconTooltips is set, iconTooltip will be ignored, iconTooltips will take precedence over iconTooltip
-	 * @param iconTooltips a content String array for iconTooltip
+	 * Sets the tooltips of the font icons; the tooltip at an index belongs to the icon
+	 * at the same index of {@link #getIconSclasses}.
+	 * @param iconTooltips the tooltip of each icon
 	 * @since 10.0.0
+	 * @see #getIconTooltips
 	 */
 	public void setIconTooltips(String[] iconTooltips) {
 		if (!Objects.equals(_auxinf != null ? _auxinf.iconTooltips : null, iconTooltips)) {
@@ -152,33 +173,44 @@ public abstract class LabelImageElement extends LabelElement {
 	}
 
 	/**
-	 * Returns the iconTooltip content
+	 * Returns the tooltip (the {@code title}) of the font icon.
+	 * {@link #getIconTooltips}, if set, takes precedence over it.
+	 * <p>Default: null.
+	 * @return the tooltip, or null if none
 	 * @since 10.0.0
+	 * @see #setIconTooltip
 	 */
 	public String getIconTooltip() {
 		return _auxinf != null && _auxinf.iconTooltip instanceof String ? _auxinf.iconTooltip : null;
 	}
 
 	/**
-	 * Returns the iconTooltip content String array
+	 * Returns the tooltips of the font icons, one for each icon of {@link #getIconSclasses}.
+	 * If set, they take precedence over {@link #getIconTooltip}.
+	 * <p>Default: null.
+	 * @return the tooltips, or null if none
 	 * @since 10.0.0
+	 * @see #setIconTooltips
 	 */
 	public String[] getIconTooltips() {
 		return _auxinf != null && _auxinf.iconTooltips instanceof String[] ? _auxinf.iconTooltips : null;
 	}
 
-	/** Returns the image URI.
+	/** Returns the URI of the image, or null if there is none or the image is
+	 * given by {@link #setImageContent(Image)}.
 	 * <p>Default: null.
+	 * @return the URI, or null if none or the image content is set
+	 * @see #setImage
 	 */
 	public String getImage() {
 		return _auxinf != null && _auxinf.image instanceof String ? (String) _auxinf.image : null;
 	}
 
-	/** Sets the image URI.
-	 * <p>Calling this method implies setImageContent(null).
-	 * In other words, the last invocation of {@link #setImage} overrides
-	 * the previous {@link #setImageContent}, if any.
-	 * The image would hide if src == null </p>
+	/** Sets the URI of the image.
+	 * <p>It replaces the content set by {@link #setImageContent}, if any:
+	 * whichever of the two is called last wins.
+	 * @param src the URI of the image; null or "" hides the image
+	 * @see #getImage
 	 * @see #setImageContent(Image)
 	 * @see #setImageContent(RenderedImage)
 	 */
@@ -191,13 +223,13 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	/** Sets the content directly.
-	 * <p>Default: null.
+	/** Sets the content of the image directly.
 	 *
-	 * <p>Calling this method implies setImage(null).
-	 * In other words, the last invocation of {@link #setImageContent} overrides
-	 * the previous {@link #setImage}, if any.
-	 * @param image the image to display.
+	 * <p>It replaces the URI set by {@link #setImage}, if any:
+	 * whichever of the two is called last wins. Setting new content makes the
+	 * browser reload the image.
+	 * @param image the image to display, or null to hide it
+	 * @see #getImageContent
 	 * @see #setImage
 	 */
 	public void setImageContent(Image image) {
@@ -209,14 +241,16 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	/** Sets the content directly with the rendered image.
-	 * It actually encodes the rendered image to an PNG image
+	/** Sets the content of the image directly with a rendered image.
+	 * It encodes the rendered image as a PNG image
 	 * ({@link org.zkoss.image.Image}) with {@link Images#encode},
-	 * and then invoke {@link #setImageContent(org.zkoss.image.Image)}.
+	 * and then calls {@link #setImageContent(org.zkoss.image.Image)}.
 	 *
-	 * <p>If you want more control such as different format, quality,
-	 * and naming, you can use {@link Images} directly.
+	 * <p>For more control, such as another format, the quality or the name,
+	 * use {@link Images} directly.
 	 *
+	 * @param image the image to display
+	 * @throws UiException if the image cannot be encoded
 	 * @since 3.0.7
 	 */
 	public void setImageContent(RenderedImage image) {
@@ -227,32 +261,38 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	/** Returns the image content
+	/** Returns the content of the image
 	 * set by {@link #setImageContent(Image)}
 	 * or {@link #setImageContent(RenderedImage)}.
 	 *
-	 * <p>Note: it won't load the content specified by {@link #setImage}.
-	 * Actually, it returns null if {@link #setImage} was called.
+	 * <p>Note: it does not load the image given by {@link #setImage};
+	 * it returns null if {@link #setImage} was called last.
+	 * <p>Default: null.
+	 * @return the image, or null if none or the URI is set
+	 * @see #setImageContent(Image)
 	 */
 	public Image getImageContent() {
 		return _auxinf != null && _auxinf.image instanceof Image ? (Image) _auxinf.image : null;
 	}
 
-	/** Returns the URI of the hover image.
-	 * The hover image is used when the mouse is moving over this component.
+	/** Returns the URI of the hover image, which is shown while the mouse is over
+	 * this component, or null if there is none or it is given by
+	 * {@link #setHoverImageContent(Image)}.
 	 * <p>Default: null.
+	 * @return the URI, or null if none or the image content is set
 	 * @since 3.5.0
+	 * @see #setHoverImage
 	 */
 	public String getHoverImage() {
 		return _auxinf != null && _auxinf.hoverimg instanceof String ? (String) _auxinf.hoverimg : null;
 	}
 
-	/** Sets the image URI.
-	 * The hover image is used when the mouse is moving over this component.
-	 * <p>Calling this method implies setHoverImageContent(null).
-	 * In other words, the last invocation of {@link #setHoverImage} overrides
-	 * the previous {@link #setHoverImageContent}, if any.
+	/** Sets the URI of the hover image, which is shown while the mouse is over this component.
+	 * <p>It replaces the content set by {@link #setHoverImageContent}, if any:
+	 * whichever of the two is called last wins.
+	 * @param src the URI of the hover image; "" is converted to null
 	 * @since 3.5.0
+	 * @see #getHoverImage
 	 */
 	public void setHoverImage(String src) {
 		if (src != null && src.length() == 0)
@@ -267,23 +307,26 @@ public abstract class LabelImageElement extends LabelElement {
 	 * set by {@link #setHoverImageContent(Image)}
 	 * or {@link #setHoverImageContent(RenderedImage)}.
 	 *
-	 * <p>Note: it won't load the content specified by {@link #setImage}.
-	 * Actually, it returns null if {@link #setImage} was called.
+	 * <p>Note: it does not load the image given by {@link #setHoverImage};
+	 * it returns null if {@link #setHoverImage} was called last.
+	 * <p>Default: null.
+	 * @return the image, or null if none or the URI is set
 	 * @since 5.0.8
+	 * @see #setHoverImageContent(Image)
 	 */
 	public Image getHoverImageContent() {
 		return _auxinf != null && _auxinf.hoverimg instanceof Image ? (Image) _auxinf.hoverimg : null;
 	}
 
 	/** Sets the content of the hover image directly.
-	 * The hover image is used when the mouse is moving over this component.
-	 * <p>Default: null.
+	 * The hover image is shown while the mouse is over this component.
 	 *
-	 * <p>Calling this method implies setHoverImage(null).
-	 * In other words, the last invocation of {@link #setHoverImageContent} overrides
-	 * the previous {@link #setHoverImage}, if any.
-	 * @param image the image to display.
+	 * <p>It replaces the URI set by {@link #setHoverImage}, if any:
+	 * whichever of the two is called last wins. Setting new content makes the
+	 * browser reload the image.
+	 * @param image the image to display, or null for none
 	 * @since 3.5.0
+	 * @see #getHoverImageContent
 	 */
 	public void setHoverImageContent(Image image) {
 		if ((_auxinf != null ? _auxinf.hoverimg : null) != image) {
@@ -294,15 +337,17 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	/** Sets the content of the hover image directly with the rendered image.
-	 * The hover image is used when the mouse is moving over this component.
+	/** Sets the content of the hover image directly with a rendered image.
+	 * The hover image is shown while the mouse is over this component.
 	 *
-	 * <p>It actually encodes the rendered image to an PNG image
+	 * <p>It encodes the rendered image as a PNG image
 	 * ({@link org.zkoss.image.Image}) with {@link Images#encode},
-	 * and then invoke {@link #setHoverImageContent(org.zkoss.image.Image)}.
+	 * and then calls {@link #setHoverImageContent(org.zkoss.image.Image)}.
 	 *
-	 * <p>If you want more control such as different format, quality,
-	 * and naming, you can use {@link Images} directly.
+	 * <p>For more control, such as another format, the quality or the name,
+	 * use {@link Images} directly.
+	 * @param image the image to display
+	 * @throws UiException if the image cannot be encoded
 	 * @since 3.5.0
 	 */
 	public void setHoverImageContent(RenderedImage image) {
@@ -313,9 +358,9 @@ public abstract class LabelImageElement extends LabelElement {
 		}
 	}
 
-	/** Returns whether the image is available.
-	 * In other words, it return true if {@link #setImage} or
-	 * {@link #setImageContent(org.zkoss.image.Image)} is called with non-null.
+	/** Returns whether an image is assigned, that is, whether {@link #setImage} or
+	 * {@link #setImageContent(org.zkoss.image.Image)} was called last with a non-null value.
+	 * @return true if an image is assigned
 	 */
 	public boolean isImageAssigned() {
 		return _auxinf != null && _auxinf.image != null;

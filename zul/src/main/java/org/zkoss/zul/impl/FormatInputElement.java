@@ -25,21 +25,30 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A skeletal implementation for an input box with format.
+ * A skeletal implementation of an input component that formats its value, such as
+ * {@link org.zkoss.zul.Datebox} and {@link org.zkoss.zul.Decimalbox}.
+ * A subclass decides which patterns {@link #setFormat} accepts.
  *
  * @author tomyeh
  */
 public abstract class FormatInputElement extends InputElement {
 	private String _format;
 
-	/** Returns the format of the input component.
-	 * <p>Default: null (used what is defined in the inherited implementation).
+	/** Returns the format of this input.
+	 * <p>Default: null, which means the subclass's default format is used.
+	 * @return the format, or null for the subclass's default
+	 * @see #setFormat
 	 */
 	public String getFormat() {
 		return _format;
 	}
 
-	/** Sets the format to the input component.
+	/** Sets the format of this input, and sends the format and the current value to
+	 * the client again; the client shows the value in the new format.
+	 * @param format the format, or null to use the default format;
+	 * the accepted patterns depend on the subclass
+	 * @throws WrongValueException if a subclass rejects the format
+	 * @see #getFormat
 	 */
 	public void setFormat(String format) throws WrongValueException {
 		if (!Objects.equals(_format, format)) {
@@ -57,11 +66,12 @@ public abstract class FormatInputElement extends InputElement {
 		super.renderProperties(renderer);
 	}
 
-	/** Returns the real format.
-	 * <p>Default: return {@link #getFormat}.
-	 * It is designed to allow the deriving class to provide another layer of
-	 * abstraction. For example, {@link org.zkoss.zul.Datebox#setFormat}
-	 * accepts short to denote the short format.
+	/** Returns the format actually applied, which is the one sent to the client.
+	 * <p>Default: {@link #getFormat}.
+	 * A subclass overrides it to resolve a format alias. For example,
+	 * {@link org.zkoss.zul.Datebox#setFormat} accepts {@code short} for the
+	 * locale's short date format.
+	 * @return the format actually applied
 	 * @since 5.0.7
 	 */
 	protected String getRealFormat() {

@@ -18,28 +18,31 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul.impl;
 
 /**
- * Denote the status whether a on-demand-loading item is loaded. 
- * It is used because ListboxDataLoader/GridDataLoader is located in
- * a different package.
+ * Tracks whether an item that is loaded on demand has been rendered.
+ * The {@code ExtraCtrl} of a {@link org.zkoss.zul.Listitem} or
+ * {@link org.zkoss.zul.Row} implements it, so that {@link ListboxDataLoader}
+ * and {@link GridDataLoader} can reach that state from another package.
  * @author henrichen
  * @since 5.0
  */
 public interface LoadStatus {
 	/**
-	 * Sets whether the on-demand-loading item is loaded.
-	 * @param loaded true to set the item as loaded.
+	 * Sets whether the item is loaded.
+	 * @param loaded true to mark the item as loaded
+	 * @see #isLoaded()
 	 */
 	public void setLoaded(boolean loaded);
 
 	/**
-	 * Returns whether the on-demand-loading item is loaded.
-	 * @return loaded true to set the item as loaded.
+	 * Returns whether the item is loaded.
+	 * @return true if the item is loaded
 	 */
 	public boolean isLoaded();
 
 	/**
-	 * Sets the index of the loaded item (so client known row's index).
-	 * @param index the loaded item
+	 * Sets the index of the item, so the client knows the position of an item
+	 * that is not loaded yet.
+	 * @param index the index of the item in its list
 	 */
 	public void setIndex(int index);
 }

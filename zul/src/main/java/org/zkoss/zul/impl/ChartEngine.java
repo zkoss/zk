@@ -17,10 +17,12 @@ Copyright (C) 2006 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul.impl;
 
 /**
- * Chart engine is an engine that do the real chart rendering.
+ * Renders the image of a {@link org.zkoss.zul.Chart}.
  *
- * This interface defines the chart engine for components like {@link org.zkoss.zul.Chart}
- * use to get the value of each data and the size of the chart data.
+ * <p>A chart uses the engine given to {@link org.zkoss.zul.Chart#setEngine(ChartEngine)};
+ * without one, it instantiates the class named by the library property
+ * {@code org.zkoss.zul.chart.engine.class}. ZK PE and EE set this property; without
+ * it, {@link org.zkoss.zul.Chart#getEngine} throws {@link org.zkoss.zk.ui.UiException}.
  *
  * @author henrichen
  * @see org.zkoss.zul.Chart
@@ -29,8 +31,10 @@ package org.zkoss.zul.impl;
  */
 public interface ChartEngine {
 	/**
-	 * Draw the chart and render into image format as an byte array.
-	 * @param data the data used in drawing a chart; depends on implementation.
+	 * Draws the chart and returns it as an encoded image.
+	 * @param data the data to draw; its type depends on the implementation, and
+	 * {@link org.zkoss.zul.Chart} passes itself
+	 * @return the encoded image
 	 */
 	public byte[] drawChart(Object data);
 }
