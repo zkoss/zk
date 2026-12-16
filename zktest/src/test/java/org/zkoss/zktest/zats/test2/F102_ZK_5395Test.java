@@ -20,6 +20,8 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
 @Tag("WcagTestOnly")
+// IceBlue-only: asserts IceBlue's box-shadow focus ring on the listbox; Marble's za11y sheet draws an outline ring instead
+@Tag("IceBlueOnly")
 public class F102_ZK_5395Test extends WebDriverTestCase {
 
     @Test

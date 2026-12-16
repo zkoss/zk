@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Keys;
 
 import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
@@ -126,6 +127,9 @@ public class F110_ZK_6110_ResponsiveListboxTest extends WebDriverTestCase {
 		waitResponse();
 		assertTrue(jq("$lb1").hasClass("z-listbox--stacking"), "stacking when narrow");
 		click(jq(".z-listbox-body tbody > tr.z-listitem:eq(0)"));
+		waitResponse();
+		// The card ring is keyboard-only (:focus-visible): a mouse click alone does not draw it under za11y
+		getActions().sendKeys(Keys.ARROW_DOWN).perform();
 		waitResponse();
 		JQuery focused = jq(".z-listbox-body tbody > tr.z-listitem-focus");
 		assertTrue(focused.exists());

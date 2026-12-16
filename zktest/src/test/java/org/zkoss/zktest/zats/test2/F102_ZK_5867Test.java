@@ -20,6 +20,8 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
 @Tag("WcagTestOnly")
+// IceBlue-only: asserts IceBlue's box-shadow focus ring on the radio and checkbox inputs; Marble draws an outline ring, on the checkbox's mold
+@Tag("IceBlueOnly")
 public class F102_ZK_5867Test extends WebDriverTestCase {
 
     @Test

@@ -20,6 +20,8 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
 @Tag("WcagTestOnly")
+// IceBlue-only: asserts IceBlue's box-shadow focus ring on the nav items; Marble draws an outline ring instead
+@Tag("IceBlueOnly")
 public class F102_ZK_5521Test extends WebDriverTestCase {
 
     @Test
