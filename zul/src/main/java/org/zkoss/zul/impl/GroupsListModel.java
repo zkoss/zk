@@ -36,14 +36,21 @@ import org.zkoss.zul.ext.Selectable;
 import org.zkoss.zul.ext.SelectionControl;
 
 /**
- * Encapsulates {@link org.zkoss.zul.GroupsModel} as an instance of {@link org.zkoss.zul.ListModel}
- * such that it is easier to handle by {@link org.zkoss.zul.Listbox} and 
- * {@link org.zkoss.zul.Group}.
+ * Wraps a {@link org.zkoss.zul.GroupsModel} as a {@link org.zkoss.zul.ListModel},
+ * so that a {@link org.zkoss.zul.Listbox} or {@link org.zkoss.zul.Grid} can render
+ * it as a flat list.
+ *
+ * <p>Each group contributes its head, its children and its foot, if any, in this
+ * order. The children of a closed group are not part of the list: they count
+ * neither in {@link #getSize} nor in the indexes of {@link #getElementAt}.
+ * Selection is delegated to the wrapped model when it implements
+ * {@link Selectable}. Create an instance with {@link #toListModel}.
  *
  * @author tomyeh
  * @since 3.5.0
  */
 public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implements GroupsSelectableModel<Object> {
+	/** The wrapped groups model. */
 	protected GroupsModel<D, G, F> _model;
 	private transient int _size;
 	/** An array of the group offset.
@@ -61,8 +68,13 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 	/** groupInfo list used in {@link Rows} */
 	private transient List<int[]> _gpinfo;
 
-	/** Returns the list model ({@link org.zkoss.zul.ListModel}) representing the given
-	 * groups model.
+	/** Returns a list model that represents the given groups model.
+	 * @param model the groups model to wrap
+	 * @param <D> the type of each item of data in a group
+	 * @param <G> the type of the group header
+	 * @param <F> the type of the group footer
+	 * @return the list model; it also implements {@link GroupsSortableModel} if
+	 * the given model does
 	 * @since 6.0.0
 	 */
 	public static <D, G, F> GroupsListModel<D, G, F> toListModel(GroupsModel<D, G, F> model) {
@@ -71,6 +83,10 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		return new GroupsListModel<D, G, F>(model);
 	}
 
+	/** Constructs a list model that wraps the given groups model and listens to its changes.
+	 * Use {@link #toListModel} to create an instance.
+	 * @param model the groups model to wrap
+	 */
 	protected GroupsListModel(GroupsModel<D, G, F> model) {
 		_model = model;
 		init();
@@ -98,8 +114,8 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 	}
 
 	/**
-	 * Clean up internal listener,
-	 * it will be called when components changing model.
+	 * Removes the listener this list model registered on the wrapped groups model.
+	 * The owner component calls it when it is given another model.
 	 *
 	 * @since 8.6.0
 	 */
@@ -108,6 +124,13 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 			_model.removeGroupsDataListener(_listener);
 	}
 
+	/**
+	 * Returns the layout of every group in this list model.
+	 * Each element is an array of three numbers: the index of the group head,
+	 * the number of items of the group (head and foot included), and the index
+	 * of the group foot, or -1 if the group has no foot.
+	 * @return the layout of the groups, in group order
+	 */
 	public List<int[]> getGroupsInfos() {
 		_gpinfo = new LinkedList<int[]>();
 		for (int j = 0; j < _gpofs.length; ++j) {
@@ -119,16 +142,18 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 	}
 
 	/**
-	 * Returns the offset from 0 that a group in this ListModel.
-	 * <p>For example, _gpofs[2] is the offset of group 2 (the third group)
-	 * in this ListModel.
-	 * @param groupIndex the group index
-	 * @return the offset from 0 that a group in this ListModel.
+	 * Returns the index of the given group's head in this list model.
+	 * <p>For example, {@code getGroupOffset(2)} is the index of the third group's head.
+	 * @param groupIndex the index of the group
+	 * @return the index of the group's head in this list model
 	 */
 	public int getGroupOffset(int groupIndex) {
 		return _gpofs[groupIndex];
 	}
 
+	/** Returns the wrapped groups model.
+	 * @return the groups model given to {@link #toListModel}
+	 */
 	public GroupsModel<D, G, F> getGroupsModel() {
 		return _model;
 	}
@@ -151,7 +176,12 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 	}
 
 	/**
-	 * Returns the group info of given index
+	 * Returns what the item at the given index of this list model is: a group head,
+	 * a group foot or a child, the index of its group and, for a child, its offset
+	 * within the group.
+	 * @param index the index of the item in this list model
+	 * @return the information of the item, a {@link GroupDataInfo}
+	 * @throws IndexOutOfBoundsException if the index is negative or not less than {@link #getSize}
 	 */
 	public GroupingInfo getDataInfo(int index) {
 		if (index < 0 || index >= _size)
@@ -310,12 +340,19 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		return clone;
 	}
 
+	/** Sets whether the groups are selectable, if the wrapped model implements
+	 * {@link GroupsSelectableModel}; otherwise does nothing.
+	 * @see #isGroupSelectable
+	 */
 	public void setGroupSelectable(boolean groupSelectable) {
 		if (_model instanceof GroupsSelectableModel) {
 			((GroupsSelectableModel) _model).setGroupSelectable(groupSelectable);
 		}
 	}
 
+	/** Returns whether the groups are selectable, as the wrapped model says if it
+	 * implements {@link GroupsSelectableModel}; otherwise false.
+	 */
 	public boolean isGroupSelectable() {
 		if (_model instanceof GroupsSelectableModel) {
 			return ((GroupsSelectableModel) _model).isGroupSelectable();
@@ -396,7 +433,8 @@ public class GroupsListModel<D, G, F> extends AbstractListModel<Object> implemen
 		}
 	}
 
-	/** The group information returned by {@link GroupsListModel#getDataInfo}.
+	/** The information of an item in a {@link GroupsListModel}, returned by
+	 * {@link GroupsListModel#getDataInfo}. It is immutable.
 	 */
 	public static class GroupDataInfo implements GroupingInfo {
 		/** Indicates the data is a group (a.k.a., the head of the group). */

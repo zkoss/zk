@@ -28,7 +28,12 @@ import org.zkoss.zul.Messagebox.ClickEvent;
 import org.zkoss.zul.Window;
 
 /**
- * Used with {@link Messagebox} to implement a message box.
+ * The window that {@link Messagebox#show} creates from its template to show a
+ * message box: modal if the event processing thread is enabled, otherwise
+ * highlighted. It creates the buttons, ends with the button the user
+ * clicks ({@link #getResult}) and notifies the listener given to
+ * {@link Messagebox#show} with a {@link ClickEvent}. It is used only by
+ * component developers.
  *
  * @author tomyeh
  */
@@ -39,6 +44,10 @@ public class MessageboxDlg extends Window {
 	private Messagebox.Button _result;
 	private EventListener<ClickEvent> _listener;
 
+	/** Handles the Enter key: ends this dialog with OK, YES or RETRY, the first of them
+	 * that this dialog has.
+	 * @throws Exception if the listener throws one
+	 */
 	public void onOK() throws Exception {
 		if (contains(Messagebox.Button.OK))
 			endModal(Messagebox.Button.OK);
@@ -48,6 +57,10 @@ public class MessageboxDlg extends Window {
 			endModal(Messagebox.Button.RETRY);
 	}
 
+	/** Handles the Esc key: ends this dialog with OK if it is the only button, or
+	 * else with CANCEL, NO or ABORT, the first of them that this dialog has.
+	 * @throws Exception if the listener throws one
+	 */
 	public void onCancel() throws Exception {
 		if (_buttons.length == 1 && _buttons[0] == Messagebox.Button.OK)
 			endModal(Messagebox.Button.OK);
@@ -66,10 +79,14 @@ public class MessageboxDlg extends Window {
 		return false;
 	}
 
-	/** Sets what buttons are allowed.
+	/** Sets the buttons of this dialog, and creates them in the fellow {@code buttons}
+	 * unless it already has children.
 	 * Each button created here carries the template's {@code button.sclass} plus
 	 * {@code z-messagebox-button-<kind>}, the lower-cased {@link Messagebox.Button} name,
 	 * e.g. {@code z-messagebox-button-cancel} (since 11.0.0).
+	 * @param buttons the buttons, in display order
+	 * @param btnLabels the label of each button, or null to use the default labels;
+	 * a missing or null label also uses the default
 	 */
 	public void setButtons(Messagebox.Button[] buttons, String[] btnLabels) {
 		_buttons = buttons;
@@ -90,17 +107,16 @@ public class MessageboxDlg extends Window {
 		}
 	}
 
-	/** Sets the event listener.
-	 * @param listener the event listener. If null, no invocation at all.
+	/** Sets the listener notified when a button is clicked or this dialog is closed.
+	 * @param listener the event listener, or null for none
 	 * @since 3.0.4
 	 */
 	public void setEventListener(EventListener<ClickEvent> listener) {
 		_listener = listener;
 	}
 
-	/** Sets the focus.
-	 * @param button the button to gain the focus. If 0, the default one
-	 * (i.e., the first one) is assumed.
+	/** Moves the focus to the given button.
+	 * @param button the button to gain the focus; null does nothing
 	 * @since 3.0.0
 	 */
 	public void setFocus(Messagebox.Button button) {
@@ -111,7 +127,11 @@ public class MessageboxDlg extends Window {
 		}
 	}
 
-	/** Called only internally.
+	/** Ends this dialog with the given button. Internal use only.
+	 * <p>It sets {@link #getResult} and notifies the listener with a {@link ClickEvent};
+	 * unless the listener stops the event's propagation, the dialog is detached.
+	 * @param button the button that ends the dialog
+	 * @throws Exception if the listener throws one
 	 */
 	public void endModal(Messagebox.Button button) throws Exception {
 		_result = button;
@@ -124,12 +144,17 @@ public class MessageboxDlg extends Window {
 		detach();
 	}
 
-	/** Returns the result which is the button being pressed.
+	/** Returns the button that ended this dialog.
+	 * @return the button, or null if no button has ended it
 	 */
 	public Messagebox.Button getResult() {
 		return _result;
 	}
 
+	/** Notifies the listener with a {@link ClickEvent} that has no button, and closes
+	 * this dialog unless the listener stops the event's propagation.
+	 * @throws UiException if the listener throws an exception
+	 */
 	public void onClose() {
 		if (_listener != null) {
 			final ClickEvent evt = new ClickEvent(Events.ON_CLOSE, this, null);
@@ -145,13 +170,18 @@ public class MessageboxDlg extends Window {
 	}
 
 	/**
-	 * Represents a button on the message box.
+	 * A button of the message box; a click on it ends the dialog with its
+	 * {@link Messagebox.Button}.
 	 * @since 3.0.4
 	 */
 	public static class Button extends org.zkoss.zul.Button {
 		private Messagebox.Button _button;
 
-		/** Sets the label's information and label. */
+		/** Sets the kind of this button and its label. It also sets the ID to
+		 * {@code btn} followed by the button's ID.
+		 * @param button the kind of button
+		 * @param label the label, or null to use the default label of the button
+		 */
 		public void setButton(Messagebox.Button button, String label) {
 			_button = button;
 			setLabel(label != null ? label : Messages.get(_button.label));
@@ -160,11 +190,17 @@ public class MessageboxDlg extends Window {
 				setWidth("auto");
 		}
 
-		/** Sets the label's information with a default label. */
+		/** Sets the kind of this button, with its default label.
+		 * @param button the kind of button
+		 */
 		public void setButton(Messagebox.Button button) {
 			setButton(button, null);
 		}
 
+		/**
+		 * Ends the message box with the kind of this button.
+		 * @throws Exception if the listener throws one
+		 */
 		public void onClick() throws Exception {
 			((MessageboxDlg) getSpaceOwner()).endModal(_button);
 		}
