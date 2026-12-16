@@ -48,18 +48,30 @@ import org.zkoss.zk.ui.select.impl.Reflections.FieldRunner;
 import org.zkoss.zk.ui.select.impl.Reflections.MethodRunner;
 
 /**
- * A collection of selector related utilities. 
+ * Utilities that find components by CSS-like selectors, and that wire components,
+ * variables and event listeners into a controller by the annotations
+ * {@link Wire &#64;Wire}, {@link WireVariable &#64;WireVariable} and
+ * {@link Listen &#64;Listen}.
+ *
+ * <p>{@link SelectorComposer} calls the wiring methods for you; call them directly only
+ * to wire an object that is not a {@link SelectorComposer}. For the selector syntax, see
+ * {@link SelectorComposer}.
+ *
+ * <p>The {@code find} and {@code iterable} methods select from the given component and
+ * all its descendants, or from all the components of the given page. Selecting with an
+ * empty selector throws {@link IllegalArgumentException}; selecting with a malformed
+ * selector, or one that uses an unknown pseudo class, throws {@link UiException}.
  * @since 6.0.0
  * @author simonpai
  */
 public class Selectors {
 
 	/**
-	 * Returns an Iterable that iterates through all Components matched by the
-	 * selector. 
-	 * @param page the reference page for selector
+	 * Returns an {@link Iterable} over the components of the page that the selector matches.
+	 * The components are matched lazily, while the iterator advances.
+	 * @param page the page to select from
 	 * @param selector the selector string
-	 * @return an Iterable of Component
+	 * @return an {@link Iterable} of the matched components
 	 */
 	public static Iterable<Component> iterable(final Page page, final String selector) {
 		return new Iterable<Component>() {
@@ -70,11 +82,12 @@ public class Selectors {
 	}
 
 	/**
-	 * Returns an Iterable that iterates through all Components matched by the
-	 * selector. 
-	 * @param root the reference component for selector
+	 * Returns an {@link Iterable} over the components that the selector matches, among
+	 * {@code root} and its descendants. The components are matched lazily, while the
+	 * iterator advances.
+	 * @param root the component to select from
 	 * @param selector the selector string
-	 * @return an Iterable of Component
+	 * @return an {@link Iterable} of the matched components
 	 */
 	public static Iterable<Component> iterable(final Component root, final String selector) {
 		return new Iterable<Component>() {
@@ -85,29 +98,33 @@ public class Selectors {
 	}
 
 	/**
-	 * Returns a list of Components that match the selector.
-	 * @param page the reference page for selector
+	 * Returns the components of the page that the selector matches.
+	 * @param page the page to select from
 	 * @param selector the selector string
-	 * @return a List of Component
+	 * @return a new list of the matched components, empty if none
 	 */
 	public static List<Component> find(Page page, String selector) {
 		return toList(iterable(page, selector));
 	}
 
 	/**
-	 * Returns a list of Components that match the selector.
-	 * @param root the reference component for selector
+	 * Returns the components that the selector matches, among {@code root} and its
+	 * descendants.
+	 * <p>For example, {@code Selectors.find(win, "button.primary")} returns the buttons
+	 * with the sclass {@code primary} in {@code win}.
+	 * @param root the component to select from
 	 * @param selector the selector string
-	 * @return a List of Component
+	 * @return a new list of the matched components, empty if none
 	 */
 	public static List<Component> find(Component root, String selector) {
 		return toList(iterable(root, selector));
 	}
 
 	/**
-	 * Returns a list of Components that match the selector (from the first page of current Desktop).
+	 * Returns the components of the first page of the current desktop that the selector
+	 * matches. It must be called in an execution.
 	 * @param selector the selector string
-	 * @return a List of Component
+	 * @return a new list of the matched components, empty if none
 	 * @since 9.5.0
 	 */
 	public static List<Component> find(String selector) {
@@ -116,47 +133,85 @@ public class Selectors {
 
 
 	/**
-	 * Wire variables to controller, including XEL variables, implicit variables.
-	 * @param component the reference component
-	 * @param controller the controller object to be injected with variables
+	 * Wires the {@link WireVariable &#64;WireVariable} fields and setters of the controller.
+	 * <p>The name to resolve is the annotation's value. If it is empty and the member's
+	 * type is exactly {@link Execution}, {@link Page}, {@link Desktop}, {@link Session},
+	 * {@link WebApp} or {@code org.slf4j.Logger}, the name is {@code execution},
+	 * {@code page}, {@code desktop}, {@code session}, {@code application} or {@code log}
+	 * respectively; otherwise, it is the field name or the setter's property name.
+	 * The value is the first of these that is assignable to the member's type: the first
+	 * non-null value that the variable resolvers of the component's page return
+	 * ({@link Page#addVariableResolver}), the value of each of the {@code extraResolvers}
+	 * in turn, and the implicit object of the component. A field is left unchanged if no
+	 * value is found.
+	 * @param component the component whose page and implicit objects are used
+	 * @param controller the object whose members are wired
+	 * @param extraResolvers the variable resolvers to look up after the page's, or null
+	 * @throws UiException if a member is static, a setter does not take exactly one
+	 * parameter, or a setter whose name is needed is not named {@code setXxx}
 	 */
 	public static void wireVariables(Component component, Object controller, List<VariableResolver> extraResolvers) {
 		new Wirer(controller, false).wireVariables(new ComponentFunctor(component), extraResolvers);
 	}
 
 	/**
-	 * Wire variables to controller, including XEL variables, implicit variables.
-	 * @param page the reference page
-	 * @param controller the controller object to be injected with variables
+	 * Wires the {@link WireVariable &#64;WireVariable} fields and setters of the controller,
+	 * as {@link #wireVariables(Component, Object, List)} does, but against the given page:
+	 * its variable resolvers and its implicit objects.
+	 * @param page the page whose variables and implicit objects are used
+	 * @param controller the object whose members are wired
+	 * @param extraResolvers the variable resolvers to look up after the page's, or null
+	 * @throws UiException if a member is static, a setter does not take exactly one
+	 * parameter, or a setter whose name is needed is not named {@code setXxx}
 	 */
 	public static void wireVariables(Page page, Object controller, List<VariableResolver> extraResolvers) {
 		new Wirer(controller, false).wireVariables(new PageFunctor(page), extraResolvers);
 	}
 
 	/**
-	 * Wire components to controller.
-	 * @param component the reference component for selector
-	 * @param controller the controller object to be injected with variables
-	 * @param ignoreNonNull ignore wiring when the value of the field is a 
-	 * Component (non-null) or a non-empty Collection.
+	 * Wires the {@link Wire &#64;Wire} fields and setters of the controller with the
+	 * components among {@code component} and its descendants.
+	 * <p>With a selector, a member whose type is an array or a {@link Collection} receives
+	 * every matched component of its element type; for a collection field, the existing
+	 * collection is cleared and refilled, or a new one is created if it is null. Any other
+	 * member receives the first matched component of its type; such a field is set to null
+	 * if none matches.
+	 * Without a selector, a field receives the fellow of {@code component} whose ID is the
+	 * field name, if the fellow's type fits; otherwise the field is left unchanged.
+	 * @param component the component to select from
+	 * @param controller the object whose members are wired
+	 * @param ignoreNonNull whether to skip a field whose value is not null, except an
+	 * empty collection; setters are always called
+	 * @throws UiException if a member is static, a setter does not take exactly one
+	 * parameter, or a collection cannot be instantiated
 	 */
 	public static void wireComponents(Component component, Object controller, boolean ignoreNonNull) {
 		new Wirer(controller, false).wireComponents(new ComponentFunctor(component), ignoreNonNull);
 	}
 
 	/**
-	 * Wire components to controller.
-	 * @param page the reference page for selector
-	 * @param controller the controller object to be injected with variables
-	 * @param ignoreNonNull ignore wiring when the value of the field is a 
-	 * Component (non-null) or a non-empty Collection.
+	 * Wires the {@link Wire &#64;Wire} fields and setters of the controller with the
+	 * components of the given page, as {@link #wireComponents(Component, Object, boolean)}
+	 * does.
+	 * @param page the page to select from
+	 * @param controller the object whose members are wired
+	 * @param ignoreNonNull whether to skip a field whose value is not null, except an
+	 * empty collection; setters are always called
+	 * @throws UiException if a member is static, a setter does not take exactly one
+	 * parameter, or a collection cannot be instantiated
 	 */
 	public static void wireComponents(Page page, Object controller, boolean ignoreNonNull) {
 		new Wirer(controller, false).wireComponents(new PageFunctor(page), ignoreNonNull);
 	}
 
 	/**
-	 * Rewire the variables on session activation
+	 * Wires again, after the session is activated, the {@link WireVariable &#64;WireVariable}
+	 * members whose {@link WireVariable#rewireOnActivate()} is true and those of type
+	 * {@link Session} or {@link WebApp}, as {@link #wireVariables(Component, Object, List)}
+	 * does.
+	 * @param component the component whose page and implicit objects are used
+	 * @param controller the object whose members are wired
+	 * @param extraResolvers the variable resolvers to look up after the page's, or null
 	 * @since 7.0.7
 	 */
 	public static void rewireVariablesOnActivate(Component component, Object controller,
@@ -165,7 +220,12 @@ public class Selectors {
 	}
 
 	/**
-	 * Rewire the components on session activation
+	 * Wires again, after the session is activated, the {@link Wire &#64;Wire} members whose
+	 * {@link Wire#rewireOnActivate()} is true, as
+	 * {@link #wireComponents(Component, Object, boolean)} does with {@code ignoreNonNull}
+	 * false.
+	 * @param component the component to select from
+	 * @param controller the object whose members are wired
 	 * @since 7.0.7
 	 */
 	public static void rewireComponentsOnActivate(Component component, Object controller) {
@@ -173,9 +233,16 @@ public class Selectors {
 	}
 
 	/**
-	 * Add event listeners to components based on the controller.
-	 * @param component the reference component for selector 
-	 * @param controller the controller of event listening methods
+	 * Registers each {@link Listen &#64;Listen} method of the controller as an event
+	 * listener of the components it selects among {@code component} and its descendants.
+	 * A method is registered at most once for the same component and event, so this method
+	 * can be called again to cover components created later.
+	 * @param component the component to select from
+	 * @param controller the object whose public methods are scanned
+	 * @throws UiException if a method is static or takes more than one parameter, or a pair
+	 * in its {@code @Listen} value has an event name that does not start with {@code on}
+	 * and an uppercase letter, or a selector that is empty and followed by {@code ;}, or
+	 * a selector that cannot be parsed
 	 */
 	public static void wireEventListeners(final Component component, final Object controller) {
 		wireEventListeners0(component, controller, false);
@@ -243,13 +310,15 @@ public class Selectors {
 		return set;
 	}
 
-	/** Creates a list of instances of {@link VariableResolver} based
-	 * on the annotation of the given class.
-	 * If no such annotation is found, an empty list is returned.
-	 * @param cls the class to look for the annotation.
-	 * @param untilClass the class to stop the searching.
-	 * By default, it will look for the annotation of the super class if not found.
-	 * Ignored if null.
+	/** Instantiates the variable resolvers listed by
+	 * {@link org.zkoss.zk.ui.select.annotation.VariableResolver &#64;VariableResolver} on the
+	 * given class and its superclasses, from the class upward, each with its public
+	 * no-argument constructor.
+	 * @param cls the class to start from
+	 * @param untilClass the superclass at which to stop, excluded; null to go up to
+	 * {@link Object}
+	 * @return a new list of the resolvers, empty if no class has the annotation
+	 * @throws UiException if a resolver cannot be instantiated
 	 */
 	public static List<VariableResolver> newVariableResolvers(Class<?> cls, Class<?> untilClass) {
 		final List<VariableResolver> resolvers = new ArrayList<VariableResolver>();
@@ -644,12 +713,19 @@ public class Selectors {
 		return list.toArray((T[]) Array.newInstance(clazz, 0));
 	}
 
-	// Cannot be serialized
+	/** The event listener that {@link Selectors#wireEventListeners} registers for a
+	 * {@link Listen &#64;Listen} method: it invokes the method on the controller, passing
+	 * the event if the method takes a parameter. It is not serializable.
+	 */
 	public static class ComposerEventListener implements EventListener<Event> {
 
 		private final Method _ctrlMethod;
 		private final Object _ctrl;
 
+		/** Creates a listener that invokes the given method on the given controller.
+		 * @param method the method to invoke, taking no parameter or the event
+		 * @param controller the object to invoke the method on
+		 */
 		public ComposerEventListener(Method method, Object controller) {
 			_ctrlMethod = method;
 			_ctrl = controller;

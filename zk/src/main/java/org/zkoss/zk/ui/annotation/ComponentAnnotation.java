@@ -13,53 +13,54 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation for specifying ZK component's annotations
- * ({@link org.zkoss.zk.ui.sys.ComponentCtrl#getAnnotations}).
+ * Declares, in the Java class of a component, the annotations that a ZUML page could
+ * declare on the component's attributes (see
+ * {@link org.zkoss.zk.ui.sys.ComponentCtrl#getAnnotations}). A custom component typically
+ * uses it to tell the data binder how to load and save one of its properties.
  *
- * <p>For example, you could specify component's annotations as follows:
+ * <p>On a public getter or setter, the annotations apply to the property of the method:
  * <pre><code>
-&#064;ComponentAnnotation(
- "&#064;ZKBIND(ACCESS=both, SAVE_EVENT=onChange, LOAD_REPLACEMENT=rawValue, LOAD_TYPE=java.lang.String")
-public String getValue() {
-    //...
-}</code></pre>
+ * &#64;ComponentAnnotation("&#64;ZKBIND(ACCESS=both, SAVE_EVENT=onEdited)")
+ * public String getValue() {
+ *     return super.getValue();
+ * }
+ * </code></pre>
  *
- * <p>The syntax of the value is the same as
- * <a href="http://books.zkoss.org/wiki/ZK%20Developer%27s%20Reference/Annotations/Annotate%20in%20ZUML">ZUML's annotations</a>.
- * Like ZUML, if you have multiple annotations, you can specify it in the same string.
- * For example,
-<pre><code>
-&#064;ComponentAnnotation("&#064;bind(datasource='author', value='selected') &#064;validate({cond1,cond2})")
-public String getValue() {</code></pre>
- *
- * <p>However, for better readability, you can split it into multiple strings.
- * They are equivalent. For example,
-<pre><code>
-&#064;ComponentAnnotation({
- "&#064;bind(datasource='author', value='selected')"
- "&#064;validate({cond1,cond2})"})
-public String getValue() {</code></pre>
- *
- * <p>If the component's Java class doesn't have the getter or setter
- * for the given property, you can specify the annotations at the class level
- * by prefixing the annotation with the property name and a colon. For example,
+ * <p>On the class, an annotation prefixed with a property name and a colon applies to that
+ * property, for example, a property whose getter and setter are inherited; without the
+ * prefix, it applies to the component itself:
  * <pre><code>
-&#064;ComponentAnnotation({
- "selectedItem: &#064;ZKBIND(ACCESS=both, SAVE_EVENT=onSelect)",
- "openedItem: &#064;ZKBIND(ACCESS=load, LOAD_EVENT=onOpen)")
-public class Foo extends AbstractComponent {
-    ....
-}</code></pre>
+ * &#64;ComponentAnnotation("value:&#64;ZKBIND(ACCESS=both, SAVE_EVENT=onOK, LOAD_REPLACEMENT=rawValue, LOAD_TYPE=java.lang.String)")
+ * public class MyTextbox extends Textbox {
+ * }
+ * </code></pre>
  *
- * <p>Notice, only the public getter and setter methods (i.e., getXxx, setXxx and
- * isXxx) are scanned when loading the component annotations.
- * Thus, if the method doesn't fit, you have to specify at the class level.
+ * <p>Each string uses the syntax of annotations in ZUML and may hold several annotations.
+ * Splitting them into several strings is equivalent, so either of these declarations can be
+ * used, with the same result:
+ * <pre><code>
+ * &#64;ComponentAnnotation("&#64;ZKBIND(ACCESS=both, SAVE_EVENT=onEdited) &#64;myAnnot(level=high)")
+ * // or
+ * &#64;ComponentAnnotation({"&#64;ZKBIND(ACCESS=both, SAVE_EVENT=onEdited)", "&#64;myAnnot(level=high)"})
+ * </code></pre>
  *
+ * <p>Only a public method named {@code getXxx} or {@code isXxx} without parameters, or
+ * {@code setXxx} with one parameter, can be annotated; annotating any other method throws
+ * {@link org.zkoss.zk.ui.UiException} when the component's annotations are loaded. Use
+ * the class-level form for such a property. A component class inherits the annotations
+ * declared on its superclasses.
+ *
+ * @see <a href="https://docs.zkoss.org/zk_dev_ref/annotations/annotate_in_zuml">Annotate in ZUML</a>
  * @author tomyeh
  * @since 6.0.1
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.TYPE, ElementType.METHOD })
 public @interface ComponentAnnotation {
+	/**
+	 * The annotations, in the syntax of annotations in ZUML. On the class, each string may
+	 * start with a property name and a colon to apply to that property.
+	 * @return the annotation strings, each parsed as annotations in ZUML
+	 */
 	String[] value();
 }
