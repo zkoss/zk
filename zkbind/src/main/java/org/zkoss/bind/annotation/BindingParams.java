@@ -17,30 +17,30 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker annotation to identify the name of a parameter of a method.<br/>
- * The value of this parameter, which is a Bean object, will be created
- * with properties from the current binding arguments.
- *
- * Example:
+ * Binds a parameter of a view model method to a new bean filled from the binding arguments.
+ * The binder creates the bean with the no-argument constructor of the parameter type and, for each
+ * bean property whose name matches a binding argument, calls its setter with the argument converted to
+ * the property type; properties with no matching argument keep their initial values.
+ * <p>Example:
+ * <pre>{@code
+ * <button label="Greeting" onClick="@command('greeting-bean', firstName='John', lastName='Smith', age=47)"/>
+ * }</pre>
  * <pre><code>
- * POJO:
- * public class Product {
- *     private int id;
- *     private String label;
- *     // Getters &amp; setters are omitted
+ * public class Person {
+ *     private String firstName;
+ *     private String lastName;
+ *     private int age;
+ *     // getters and setters omitted
  * }
  *
- * ZUL:
- * &lt;button onClick="&#064;command('addProduct', id=1, label='Water')"/&gt;
- *
- * VM:
- * public class MyVM {
- *   &#064;Command
- *   public void addProduct(&#064;BindingParams Product product) {
- *   }
+ * public class GreetingVM {
+ *     &#64;Command("greeting-bean")
+ *     public void greetingBean(&#64;BindingParams Person person) {
+ *         Clients.log(String.format("Greetings, %s %s!", person.getFirstName(), person.getLastName()));
+ *     }
  * }
  * </code></pre>
- * 
+ *
  * @see Init
  * @see Command
  * @see BindingParam

@@ -17,9 +17,12 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker annotation to identify the name of a parameter of a method. <br/>
- * The value of this parameter is getting from current execution's attribute.
- * 
+ * Binds a parameter of a view model method to an attribute of the current execution
+ * ({@link org.zkoss.zk.ui.Execution#getAttribute(String)}), that is, a request-scope attribute.
+ * The binder converts the value to the type of the parameter; the parameter is {@code null} if there
+ * is no such attribute, unless a positional or name-matched binding argument, or {@link Default}, supplies a value;
+ * a primitive parameter must have one, or the call fails.
+ *
  * @see Init
  * @see Command
  * @author dennis
@@ -29,9 +32,11 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExecutionParam {
 	/**
-	 * name of the parameter.
-	 * Since 9.5.0, it can be omitted if name is the same as the annotated parameter.
-	 * @return name of the parameter
+	 * The name of the attribute. If empty, the name of the annotated parameter is used
+	 * (since 9.5.0); the class must then be compiled with {@code -parameters} or {@code -g},
+	 * otherwise the binder throws a {@link org.zkoss.zk.ui.UiException}.
+	 * <p>Default: {@code ""}.
+	 * @return the name of the attribute, or {@code ""} to use the parameter name
 	 */
 	String value() default "";
 }

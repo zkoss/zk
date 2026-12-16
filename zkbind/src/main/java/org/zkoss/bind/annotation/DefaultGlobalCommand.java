@@ -17,12 +17,19 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker annotation to identify a global command method. 
- * When a global command send to a view model, it will check GlobalCommand method first, if no GlobalCommand method was found, then it will check
- * DefaultGlobalCommand method.<br/>
- * A DefaultGlobalCommand method could also use with {@link BindingParam} and others to assign a binding argument as its parameter, 
- * and {@link Default} to assign a default value if the argument is null.
- * 
+ * Marks the public view model method that handles every global command that no
+ * {@link GlobalCommand} method of the view model handles. A view model can have at most one
+ * {@code @DefaultGlobalCommand} method; the binder throws a {@link org.zkoss.zk.ui.UiException} if it
+ * finds more. The parameters can be bound like those of a {@code @GlobalCommand} method, and
+ * {@code @ContextParam(ContextType.COMMAND_NAME)} gives the name of the global command.
+ * <p>Example:
+ * <pre><code>
+ * &#64;DefaultGlobalCommand
+ * public void unknownGlobalCommand(&#64;ContextParam(ContextType.COMMAND_NAME) String cmdName) {
+ *     Clients.log(String.format("GlobalCommand [%s] unknown!", cmdName));
+ * }
+ * </code></pre>
+ *
  * @see GlobalCommand
  * @see BindingParam
  * @see ExecutionParam

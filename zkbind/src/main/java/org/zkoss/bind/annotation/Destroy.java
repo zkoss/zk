@@ -17,32 +17,36 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * <p>
- * Marker annotation to identify a destroy method. <br/>
- * Only one (could be zero) destroy method is allowed in a particular class.
- * If a component is bound with a viewModel which has @Destroy methods,
- * The @Destroy method would be executed before the component detaching, or before the page or desktop which has this component being destroyed.
- * If it is triggered by detach, the @Destroy method can interact with UI,
- * but if it is triggered by destroying page or desktop, the @Destroy method won't interact with UI.
- * If you want binder to call super class's Destroy method also, you have to set {@link #superclass()} to true,
- * and super class's Destroy method will be called last.
- * You could annotate it on the type if the class doesn't has a Destroy method but super-class has.
- * </p>
- * <p>
- * For example, in class hierarchy A(has @Destroy) &lt;- B(no @Destroy) &lt;- C(has @Destroy, superclass true) &lt;- D (has @Destroy, superclass false).  D is the last one. <br/>
- * If A is the view model, will call A.Destroy only<br/>
- * If B is the view model, no method will be called <br/>
- * If C is the view model, will call C.Destroy  <br/>
- * If D is the view model, will call D.Destroy then C.Destroy  <br/>
- * </p>
- *
- * <p> <b>Exception</b>: if {@link #superclass()} was been set to true and your initial method
- * is an overridden method to it's super's initial method, ex:<br>
- * <code> X.m1() &lt;- Y.m1() </code><br>
- * Binder will throw an exception due to the conflict of java language's overriding nature.<br>
- * </p>
- *
- * <code>@Destroy public void doDestroy()</code><br>
+ * Marks the view model method that the binder calls when its view goes away: before the view
+ * component, or one of its ancestors, is detached, or before the page or desktop that contains it is
+ * destroyed. A method called on detach can still update components; one called because the page or
+ * desktop is destroyed must not touch the UI.
+ * <p>A class can carry at most one {@code @Destroy}, either on one method or on the class itself;
+ * the binder throws a {@link org.zkoss.zk.ui.UiException} if it finds more.
+ * <p><b>Inheritance:</b> the binder starts with the class of the view model and, as long as the
+ * {@code @Destroy} found there has {@link #superclass()} set to {@code true}, continues with the
+ * superclass; it stops at the first class with no {@code @Destroy} or with {@code superclass} set to
+ * {@code false}. The methods found are called subclass first, so the superclass's method is called
+ * last. A class that has no such method of its own can still have its superclass's called by
+ * carrying {@code @Destroy(superclass = true)} on the class.
+ * <p>Given {@code D extends C extends B extends A}, where A has {@code @Destroy}, B has none,
+ * C has {@code @Destroy(superclass = true)} and D has {@code @Destroy}:
+ * <ul>
+ * <li>D as the view model: only D's method is called.</li>
+ * <li>C as the view model: only C's method is called, since B has no {@code @Destroy}.</li>
+ * <li>B as the view model: no method is called.</li>
+ * <li>A as the view model: A's method.</li>
+ * </ul>
+ * <p>If a method found this way overrides the {@code @Destroy} method of a superclass that is also
+ * found, the binder logs a warning; since Java dispatches both calls to the overriding method, that
+ * method is called twice.
+ * <p>Example:
+ * <pre><code>
+ * &#64;Destroy
+ * public void cleanup() {
+ *     // release what the view model holds
+ * }
+ * </code></pre>
  *
  * @author klyve
  * @since 8.5.2
@@ -51,5 +55,10 @@ import java.lang.annotation.Target;
 @Target ({ ElementType.METHOD, ElementType.TYPE })
 @Retention (RetentionPolicy.RUNTIME)
 public @interface Destroy {
+	/**
+	 * Whether the binder also calls the {@code @Destroy} method of the superclass, after this one.
+	 * <p>Default: {@code false}.
+	 * @return {@code true} to continue with the superclass
+	 */
 	boolean superclass() default false;
 }

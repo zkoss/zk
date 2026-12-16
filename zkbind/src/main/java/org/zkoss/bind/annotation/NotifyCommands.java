@@ -17,7 +17,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Notify a set of commands to either server or client.
+ * Groups several {@link NotifyCommand} annotations on one view model class, for example to watch
+ * several expressions.
  * @author jumperchen
  * @since 8.0.0
  * @see NotifyCommand
@@ -25,5 +26,10 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NotifyCommands {
+	/**
+	 * The {@link NotifyCommand} annotations.
+	 * <p>Default: empty.
+	 * @return the annotations
+	 */
 	NotifyCommand[] value() default {};
 }

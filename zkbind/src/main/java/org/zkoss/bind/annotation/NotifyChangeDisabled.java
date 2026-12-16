@@ -17,7 +17,17 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * To disable the default notify change when binder sets a property.
+ * Turns off the change notification that the binder posts by default for the property of a setter
+ * when a binding saves the property through that setter, so its bindings are not reloaded. A method
+ * cannot carry both this annotation and {@link NotifyChange} or {@link SmartNotifyChange}; the binder
+ * throws a {@link org.zkoss.zk.ui.UiException} if it does.
+ * <p>Example:
+ * <pre><code>
+ * &#64;NotifyChangeDisabled
+ * public void setVal1(String val1) {
+ *     this.val1 = val1;
+ * }
+ * </code></pre>
  * @author henrichen
  *
  * @see NotifyChange
