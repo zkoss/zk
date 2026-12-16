@@ -23,15 +23,21 @@ import org.zkoss.lang.SystemException;
 import org.zkoss.lang.reflect.Fields;
 
 /**
- * ThreadLocal related utilities. 
+ * Utilities to access the {@link ThreadLocal} held in a static field of a
+ * class by reflection, even if the field is private.
+ * {@link ThreadLocalListener} uses it to copy such values between threads.
  *
  * @author henrichen
  * @since 3.0.6
  */
 public class ThreadLocals {
-	/** Given class name and static ThreadLocal field name, return the associated ThreadLocal.
-	 * @param clsname the class name
-	 * @param fldname the ThreadLocal field name
+	/** Returns the {@link ThreadLocal} held in the given static field of the
+	 * class of the given name.
+	 * The class is loaded by the current thread's context class loader.
+	 * @param clsname the fully qualified class name.
+	 * @param fldname the name of the static field holding the ThreadLocal.
+	 * @return the ThreadLocal held in the field.
+	 * @throws SystemException if the class or the field is not found.
 	 */
 	public static ThreadLocal getThreadLocal(String clsname, String fldname) {
 		try {
@@ -42,9 +48,12 @@ public class ThreadLocals {
 		}
 	}
 
-	/** Given class and static ThreadLocal field name, return the associated ThreadLocal.
-	 * @param cls the class
-	 * @param fldname the ThreadLocal field name.
+	/** Returns the {@link ThreadLocal} held in the given static field of the
+	 * given class.
+	 * @param cls the class declaring the field.
+	 * @param fldname the name of the static field holding the ThreadLocal.
+	 * @return the ThreadLocal held in the field.
+	 * @throws SystemException if the field is not found.
 	 */
 	public static ThreadLocal getThreadLocal(Class cls, String fldname) {
 		Field fld = null;

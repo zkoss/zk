@@ -29,8 +29,28 @@ import org.zkoss.xel.XelContext;
 import org.zkoss.xel.XelException;
 
 /**
- * Generic CDI EL named managed bean resolver.
- * <p>Applicable to CDI version 1.0 or later</p>
+ * A variable resolver that resolves a variable name to the CDI bean with that
+ * name, such as a bean annotated with {@code @Named}, so ZUL EL expressions,
+ * data binding and composers can use CDI beans.
+ *
+ * <p>Alternative beans are ignored. If no bean has the name, the variable is
+ * not resolved (null is returned); if more than one non-alternative bean has
+ * it, an {@link XelException} is thrown. The bean manager is the one returned
+ * by {@link CDIUtil#getBeanManager}.
+ *
+ * <p>Declare it in a ZUL page:
+ * <pre>{@code
+ * <?variable-resolver class="org.zkoss.zkplus.cdi.DelegatingVariableResolver"?>
+ * }</pre>
+ * <p>or on a composer or view model class:
+ * <pre><code>
+ * &#64;VariableResolver(org.zkoss.zkplus.cdi.DelegatingVariableResolver.class)
+ * public class MyViewModel {
+ *     &#64;WireVariable
+ *     private Hello hello; // a CDI bean annotated with &#64;Named
+ * }
+ * </code></pre>
+ * <p>Applicable to CDI version 1.1 or later</p>
  * @author henrichen
  *
  */
@@ -38,6 +58,10 @@ public class DelegatingVariableResolver implements VariableResolverX {
 
 	private BeanManager _beanMgr;
 
+	/** Constructs the resolver with the bean manager returned by
+	 * {@link CDIUtil#getBeanManager}.
+	 * @throws XelException if the JNDI lookup of the bean manager fails.
+	 */
 	public DelegatingVariableResolver() {
 		_beanMgr = CDIUtil.getBeanManager();
 	}

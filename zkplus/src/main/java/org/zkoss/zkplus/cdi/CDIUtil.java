@@ -26,16 +26,18 @@ import org.zkoss.lang.Library;
 import org.zkoss.xel.XelException;
 
 /**
- * Some generic utility for use with CDI.
+ * Utilities for use with CDI, such as locating the CDI {@link BeanManager}
+ * that {@link DelegatingVariableResolver} resolves beans with.
  * <p>Applicable to CDI version 1.1 or later</p>
- * <p> To specify a different JNDI name for the bean manager, please specify them
- * in zk.xml as follows. (By default is <code>CDI.current().getBeanManager()</code>) since
- * 10.2.0.
+ * <p>By default, the bean manager is {@code CDI.current().getBeanManager()}
+ * (since 10.2.0). To look it up by a JNDI name instead, specify the name in
+ * the library property {@code org.zkoss.zkplus.cdi.beanManager.jndiName} in
+ * {@code WEB-INF/zk.xml}:
  * <pre>{@code
- *	<library-property>
- *		<name>org.zkoss.zkplus.cdi.beanManager.jndiName</name>
- *		<value>java:comp/env/BeanManager</value>
- *	</library-property>
+ * <library-property>
+ *     <name>org.zkoss.zkplus.cdi.beanManager.jndiName</name>
+ *     <value>java:comp/env/BeanManager</value>
+ * </library-property>
  * }</pre>
  * @author henrichen
  *
@@ -44,6 +46,10 @@ public class CDIUtil {
 	private static BeanManager _manager;
 
 	/** Returns the CDI BeanManager.
+	 * The bean manager is located the first time, as described in the class
+	 * description, and the same instance is returned afterwards.
+	 * @return the bean manager.
+	 * @throws XelException if the JNDI lookup fails.
 	 */
 	public static BeanManager getBeanManager() {
 		if (_manager != null)

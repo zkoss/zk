@@ -26,13 +26,20 @@ import org.zkoss.zk.ui.WebApp;
 import org.zkoss.zk.ui.WebApps;
 
 /**
- * SpringUtil, a Spring utility.
+ * Utilities to access the Spring web application context and its beans from
+ * the current ZK web application.
  * <p>Applicable to Spring Framework version 2.x or later</p>
  * @author henrichen
  */
 public class SpringUtil {
 	/**
-	 * Get the spring application context.
+	 * Returns the Spring web application context of the current ZK web
+	 * application.
+	 * @return the root web application context.
+	 * @throws UiException if it is not called in a ZK web application.
+	 * @throws IllegalStateException if no root web application context is
+	 * registered, as {@link WebApplicationContextUtils#getRequiredWebApplicationContext}
+	 * does.
 	 */
 	public static ApplicationContext getApplicationContext() {
 		WebApp webApp = WebApps.getCurrent();
@@ -45,7 +52,9 @@ public class SpringUtil {
 	}
 
 	/**
-	 * Get the spring bean by the specified name.
+	 * Returns the Spring bean of the specified name.
+	 * @param name the bean name.
+	 * @return the bean, or null if there is no bean of that name.
 	 */
 	public static Object getBean(String name) {
 		Object o = null;
@@ -60,7 +69,11 @@ public class SpringUtil {
 	}
 
 	/**
-	 * Get the spring bean by the specified name and class.
+	 * Returns the Spring bean of the specified name and type.
+	 * @param name the bean name.
+	 * @param cls the type the bean must match.
+	 * @return the bean, or null if there is no bean of that name or it does
+	 * not match the type.
 	 */
 	public static Object getBean(String name, Class cls) {
 		Object o = null;

@@ -41,51 +41,54 @@ import org.zkoss.zk.ui.event.EventThreadInit;
 import org.zkoss.zk.ui.event.EventThreadResume;
 
 /**
- * <p>Listener to make sure servlet thread and ZK event thread got the same ThreadLocal values. You 
- * have to declare this listener in WEB-INF/zk.xml as follows.</p>
- * <pre><code>
- * 	&lt;listener&gt;
- *		&lt;description&gt;ThreadLocal Synchronization Listener&lt;/description&gt;
- *		&lt;listener-class&gt;org.zkoss.zkplus.util.ThreadLocalListener&lt;/listener-class&gt;
- *	&lt;/listener&gt;
- * </code></pre>
- * <p>Besides that, you have to specify what ThreadLocal variables you want to sync. They are also 
- * specified in WEB-INF/zk.xml file in the form as below.</p>
- * <pre><code>
- *  &lt;preference&gt;
- *    &lt;name&gt;ThreadLocal&lt;/name&gt;
- *    &lt;value&gt;
- *			class1=field1,field2,...;
- *			class2=field1,field2,...;
- *			...
- *    &lt;/value&gt;
- *  &lt;/preference&gt;
- * </code></pre>
- * <p>For example, to support synchronizing Spring's thread bounded resources, you have to specify the following 
- * ThreadLocal variables:</p>
- * <pre><code>
- *	&lt;preference&gt;
- *		&lt;name&gt;ThreadLocal&lt;/name&gt;
- *		&lt;value&gt;
- *		org.springframework.transaction.support.TransactionSynchronizationManager=resources,synchronizations,currentTransactionName,currentTransactionReadOnly,actualTransactionActive;
- *		org.springframework.orm.hibernate3.SessionFactoryUtils=deferredCloseHolder;
- *		org.springframework.transaction.interceptor.TransactionAspectSupport=transactionInfoHolder; &lt;!-- ver. 2+ --&gt;
- *		&lt;!--org.springframework.transaction.interceptor.TransactionAspectSupport=currentTransactionInfo; ver. 1.28 --&gt;
- *		&lt;/value&gt;
- *	&lt;/preference&gt;
- * </code></pre>
- * <p>In additions to using the application preference, you can specify it
- * in the library property called <code>zkplus.util.ThreadLocalListener.fieldsMap</code>.
+ * An event thread listener that copies the values of the configured
+ * {@link ThreadLocal} variables between the servlet thread and the event
+ * processing thread, so that code handling an event sees the same
+ * thread-bound values as the servlet thread.
+ *
+ * <p>It has an effect only when the event processing thread is enabled
+ * ({@code <disable-event-thread>false</disable-event-thread>} in
+ * {@code <system-config>}, deprecated since 10.0.0); otherwise every
+ * callback does nothing.
+ *
+ * <p>Declare it in {@code WEB-INF/zk.xml}:
+ * <pre>{@code
+ * <listener>
+ *     <listener-class>org.zkoss.zkplus.util.ThreadLocalListener</listener-class>
+ * </listener>
+ * }</pre>
+ * <p>Then specify the static ThreadLocal fields to copy in a preference
+ * called {@code ThreadLocal}, also in {@code WEB-INF/zk.xml}: one entry per
+ * class, separated by semicolons, each a fully qualified class name, an equal
+ * sign and the field names separated by commas.
+ * <pre>{@code
+ * <preference>
+ *     <name>ThreadLocal</name>
+ *     <value>
+ *         class1=field1,field2,...;
+ *         class2=field1,field2,...
+ *     </value>
+ * </preference>
+ * }</pre>
+ * <p>For example, to copy Spring's thread-bound transaction resources:
+ * <pre>{@code
+ * <preference>
+ *     <name>ThreadLocal</name>
+ *     <value>
+ *         org.springframework.transaction.support.TransactionSynchronizationManager=resources,synchronizations,currentTransactionName,currentTransactionReadOnly,actualTransactionActive;
+ *         org.springframework.transaction.interceptor.TransactionAspectSupport=transactionInfoHolder
+ *     </value>
+ * </preference>
+ * }</pre>
+ * <p>For a Spring bean with {@code scope="session"}, add the following entry
+ * to the same value, since Spring handles the bean's scope with these
+ * ThreadLocal variables:
+ * <pre>{@code
+ * org.springframework.web.context.request.RequestContextHolder=requestAttributesHolder,inheritableRequestAttributesHolder
+ * }</pre>
+ * <p>Instead of the preference, you can specify the same value in the
+ * library property called {@code zkplus.util.ThreadLocalListener.fieldsMap}.
  * The preference has the higher priority.
- * <p>Another example, when you specify the Spring's bean as scope="session", you have to specify the following
- * ThreadLocal variables since Spring 2.0 use RequestContextHolder to handle the bean's scope.</p>
- * <pre><code>
- *	&lt;preference&gt;
- *	&lt;name&gt;ThreadLocal&lt;/name&gt;
- *	&lt;value&gt;
- *		org.springframework.web.context.request.RequestContextHolder=requestAttributesHolder,inheritableRequestAttributesHolder;
- *	&lt;/value&gt;
- * </code></pre>
  *
  * @author henrichen
  * @since 2.4.1
@@ -96,6 +99,11 @@ public class ThreadLocalListener implements EventThreadInit, EventThreadCleanup,
 	private Map<String, Object[]> _threadLocalsMap; //(class name, ThreadLocal_Contents[] for fields)
 	private final boolean _enabled; //whether event thread enabled
 
+	/** Constructs the listener; ZK calls it in an execution.
+	 * The first instance of a web application parses the ThreadLocal fields
+	 * from the preference or the library property and caches them as a
+	 * web application attribute; later instances reuse that cache.
+	 */
 	public ThreadLocalListener() {
 		final WebApp app = Executions.getCurrent().getDesktop().getWebApp();
 		_fieldsMap = cast((Map) app.getAttribute("zkplus.util.ThreadLocalListener.fieldsMap"));
