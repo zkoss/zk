@@ -56,7 +56,10 @@ import org.zkoss.zul.ext.Paginal;
 import org.zkoss.zul.impl.GroupsListModel.GroupDataInfo;
 
 /**
- * Generic {@link Listbox} data loader.
+ * The default {@link DataLoader} of a {@link Listbox}.
+ * It creates an unloaded {@link Listitem} for every item of the model, which the
+ * listbox renders later with {@link #getRealRenderer}; in the {@code paging} mold only
+ * the items of the active page are sent to the client.
  * @author henrichen
  * @since 5.0.0
  */
@@ -92,8 +95,8 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 	private Boolean SELECTIVE_COMPONENT_UPDATE = null; // since 10.2.0
 
 	/**
-	 * updates the status of the changed group.
-	 * @param event
+	 * Opens or closes the listgroup whose state changed in the model.
+	 * @param event the change of the model
 	 * @since 8.0.4
 	 */
 	public void doGroupsDataChange(GroupsDataEvent event) {
@@ -217,7 +220,14 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		}
 	}
 
-	/** Creates an new and unloaded listitem. */
+	/** Creates an unloaded listitem, listgroup or listgroupfoot for the given item of
+	 * the model, with one placeholder cell.
+	 * @param renderer the renderer returned by {@link #getRealRenderer}; a
+	 * {@link ListitemRendererExt} may create the item and the cell, and a
+	 * {@link ListgroupRendererExt} the listgroup or listgroupfoot
+	 * @param index the index of the item in the model
+	 * @return the new listitem
+	 */
 	protected final Listitem newUnloadedItem(ListitemRenderer renderer, int index) {
 		final ListModel model = _listbox.getModel();
 		Listitem item = null;
@@ -499,10 +509,16 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		}
 	}
 
+	/** Returns whether the listbox is in the {@code paging} mold.
+	 * @return true if the mold of the listbox is {@code paging}
+	 */
 	protected boolean inPagingMold() {
 		return "paging".equals(_listbox.getMold());
 	}
 
+	/** Returns whether the listbox is in the {@code select} mold.
+	 * @return true if the mold of the listbox is {@code select}
+	 */
 	protected boolean inSelectMold() {
 		return "select".equals(_listbox.getMold());
 	}
@@ -522,16 +538,21 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		//we have to test >= rather than >
 	}
 
-	/** Retrieves the children available at client.
-	 * <p>It can not be overridden. Rather, override {@link #getAvailableAtClient(boolean)} instead.
+	/** Returns the children available at the client.
+	 * <p>It cannot be overridden; override {@link #getAvailableAtClient(boolean)} instead.
 	 */
 	public final Set<? extends Component> getAvailableAtClient() {
 		return getAvailableAtClient(false);
 	}
 
-	/** Retrieves the children available at client with more control.
-	 * <p>Derived class shall override this method rather than {@link #getAvailableAtClient()}.
-	 * @param itemOnly whether to return only {@link Listitem} and derives.
+	/** Returns the children available at the client.
+	 * <p>Default: no listitem while the listitems are being invalidated and the
+	 * listbox itself is not, the items of the active page in the {@code paging} mold,
+	 * or null when the listbox does not crop its items.
+	 * <p>A derived class overrides this method rather than {@link #getAvailableAtClient()}.
+	 * @param itemOnly whether to return only {@link Listitem} and its subclasses, leaving
+	 * out the heads, the listfoot, the paging and the frozen
+	 * @return the children available at the client, or null if all are
 	 * @since 5.0.10
 	 */
 	protected Set<? extends Component> getAvailableAtClient(boolean itemOnly) {
@@ -548,8 +569,13 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		return getAvailableAtClient(ofs, pgsz, itemOnly);
 	}
 
-	/** Retrieves the children available at the client within the given range.
-	 * @param itemOnly whether to return only {@link Listitem} and derives.
+	/** Returns the children available at the client within the given range of
+	 * visible items, skipping the items of a closed listgroup.
+	 * @param offset the number of visible items to skip
+	 * @param limit the maximum number of items to return
+	 * @param itemOnly whether to return only {@link Listitem} and its subclasses, leaving
+	 * out the heads, the listfoot, the paging and the frozen
+	 * @return the children available at the client
 	 * @since 5.0.10
 	 */
 	protected Set<? extends Component> getAvailableAtClient(int offset, int limit, boolean itemOnly) {
@@ -598,6 +624,9 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 		return _listbox;
 	}
 
+	/** Internal use only.
+	 * @hidden
+	 */
 	protected static class DeferredRedraw implements DeferredValue {
 		private final Collection<? extends Component> _items;
 

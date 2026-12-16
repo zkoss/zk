@@ -22,49 +22,59 @@ import org.zkoss.zul.event.GroupsDataEvent;
 import org.zkoss.zul.event.ListDataEvent;
 
 /**
- * DataLoader is used with {@link org.zkoss.zul.Grid}, {@link org.zkoss.zul.Listbox}
- * to handle data loading from model to server and then to client side.
- *  
+ * Loads the data of a {@link org.zkoss.zul.Grid} or {@link org.zkoss.zul.Listbox}
+ * from its model into components, and keeps those components in sync with the model.
+ *
+ * <p>The owner creates its loader itself: {@link ListboxDataLoader} and
+ * {@link GridDataLoader} by default, or, when render on demand is enabled, the
+ * class named by the library property {@code org.zkoss.zul.listbox.DataLoader.class}
+ * or {@code org.zkoss.zul.grid.DataLoader.class}. It is used only by component developers.
+ *
  * @author henrichen
  * @since 5.0.0
  */
 public interface DataLoader {
 	/**
-	 * Callback from the owner component and give a chance to initialize things. 
-	 * @param owner the owner component of this DataLoader.
+	 * Called by the owner component to initialize this loader.
+	 * @param owner the owner component of this loader
+	 * @param offset the offset of the first item to load
+	 * @param limit the number of items to load initially
 	 */
 	public void init(Component owner, int offset, int limit);
 
 	/**
-	 * Callback from the owner component and give a chance to reset things.
+	 * Called by the owner component to reset this loader, before the owner
+	 * discards it.
 	 */
 	public void reset();
 
 	/**
-	 * Returns the associated owner component of this DataLoader. 
+	 * Returns the owner component of this loader.
+	 * @return the owner given to {@link #init}
 	 */
 	public Component getOwner();
 
 	/**
-	 * Returns the requested <b>visible</b> offset of the current loaded data chunk.
-	 * @return the requested <b>visible</b> offset of the current loaded data chunk.
+	 * Returns the offset of the first <b>visible</b> item in the data chunk loaded now.
+	 * @return the offset of the first visible item
 	 */
 	public int getOffset();
 
 	/**
-	 * Returns the required <b>visible</b> limit size of the current loaded data chunk to be shown on the screen.
-	 * @return the required <b>visible</b> limit size of the current loaded data chunk to be shown on the screen.
+	 * Returns how many <b>visible</b> items of the data chunk loaded now are shown on the screen.
+	 * @return the number of visible items to show
 	 */
 	public int getLimit();
 
 	/**
-	 * Handle event when ListDataEvent is fired from owner component.
+	 * Updates the owner component after the model fires a {@link ListDataEvent}.
+	 * @param event the change of the model
 	 */
 	public void doListDataChange(ListDataEvent event);
 
 	/**
-	 * Handle event when GroupsDataEvent is fired from owner component.
-	 * @param event the corresponding GroupsDataEvent
+	 * Updates the owner component after the model fires a {@link GroupsDataEvent}.
+	 * @param event the change of the model
 	 * @since 8.0.4
 	 */
 	public void doGroupsDataChange(GroupsDataEvent event);
@@ -75,24 +85,31 @@ public interface DataLoader {
 	 */
 	public int getTotalSize();
 
-	/** Synchronizes the owner component to be consistent with the specified model.
-	 * 
-	 * @param offset the starting index of the range to do data synchronize.
-	 * @param limit the size of the range to do data synchronize. -1 means the current range.
+	/** Synchronizes the owner component with its model within the given range.
+	 *
+	 * @param offset the index of the first item to synchronize; a negative value lets the
+	 * implementation choose where to start, such as 0 or the first item of the active page
+	 * @param limit the number of items to synchronize; -1 means the current range
 	 */
 	public void syncModel(int offset, int limit);
 
-	/** Used to update some extra control information to the client.
+	/** Sends extra control information, such as the offset and the total size, to the client;
+	 * a loader with nothing extra to send does nothing.
 	 */
 	public void updateModelInfo();
 
-	/** Return the renderer to do rendering.
-	 * 
+	/** Returns the renderer used to render each item: the renderer set on
+	 * the owner or, without one, a default renderer that applies the owner's
+	 * {@code model} template, or shows each item as a string when there is no template.
+	 * @return a {@code RowRenderer} for a grid, a {@code ListitemRenderer} for a listbox
 	 */
 	public Object getRealRenderer();
 
 	/**
-	 * Sets whether to always load all items from ListModel. 
+	 * Sets whether to load all items of the model rather than only the visible ones.
+	 * The owner calls it with its own setting, such as
+	 * {@link org.zkoss.zul.Listbox#renderAll()}; a loader that loads all items anyway ignores it.
+	 * @param b true to load all items
 	 */
 	public void setLoadAll(boolean b);
 }

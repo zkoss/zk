@@ -36,27 +36,35 @@ import org.zkoss.zul.AbstractSimpleDateTimeConstraint;
 import org.zkoss.zul.Constraint;
 
 /**
- * A skeletal implementation for date/time type input box.
+ * A skeletal implementation of an input component that holds a date, a time or both,
+ * such as {@link org.zkoss.zul.Datebox} and {@link org.zkoss.zul.Timebox}.
+ * The value is a {@link Date}; the {@code getValueInXxx} and {@code setValueInXxx}
+ * methods convert it from and to the {@code java.time} types with {@link #getTimeZone}.
  *
  * @author rudyhuang
  * @since 9.0.0
  */
 public abstract class DateTimeFormatInputElement extends FormatInputElement {
+	/** The locale; see {@link #getLocale}. */
 	protected Locale _locale;
+	/** The time zone; see {@link #getTimeZone}. */
 	protected TimeZone _tzone = TimeZones.getCurrent();
 
-	/** Returns the locale associated with this component,
-	 * or null if {@link Locales#getCurrent} is preferred.
+	/** Returns the locale used to identify the format of this component, such as the
+	 * names of the months.
+	 * <p>Default: null, which means the current locale ({@link Locales#getCurrent}) is used.
+	 * @return the locale, or null for the current locale
 	 * @since 5.0.7
+	 * @see #setLocale(Locale)
 	 */
 	public Locale getLocale() {
 		return _locale;
 	}
 
-	/** Sets the locale used to identify the format of this component.
-	 * <p>Default: null (i.e., {@link Locales#getCurrent}, the current locale
-	 * is assumed)
+	/** Sets the locale used to identify the format of this component, and re-renders it.
+	 * @param locale the locale, or null to use the current locale
 	 * @since 5.0.7
+	 * @see #getLocale
 	 */
 	public void setLocale(Locale locale) {
 		if (!Objects.equals(_locale, locale)) {
@@ -65,29 +73,32 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 		}
 	}
 
-	/** Sets the locale used to identify the format of this component.
-	 * <p>Default: null (i.e., {@link Locales#getCurrent}, the current locale
-	 * is assumed)
+	/** Sets the locale by its name, such as {@code de_DE}.
+	 * @param locale the name of the locale; null or "" to use the current locale
 	 * @since 5.0.7
+	 * @see #setLocale(Locale)
 	 */
 	public void setLocale(String locale) {
 		setLocale(locale != null && locale.length() > 0 ? Locales.getLocale(locale) : null);
 	}
 
 	/**
-	 * Returns the time zone that this component belongs to, or null if the
-	 * default time zone is used.
-	 * <p>
-	 * The default time zone is determined by {@link TimeZones#getCurrent}.
+	 * Returns the time zone this component interprets and formats its value in.
+	 * <p>Default: the current time zone ({@link TimeZones#getCurrent}) when the
+	 * component is created.
+	 * @return the time zone
+	 * @see #setTimeZone(TimeZone)
 	 */
 	public TimeZone getTimeZone() {
 		return _tzone;
 	}
 
-	/** Sets the time zone that this component belongs to, or null if
-	 * the default time zone is used.
-
-	 * <p>The default time zone is determined by {@link TimeZones#getCurrent}.
+	/** Sets the time zone this component interprets and formats its value in.
+	 * It also applies the time zone to the constraint, if it is an
+	 * {@link AbstractSimpleDateTimeConstraint}, and sends the time zone and the
+	 * value to the client.
+	 * @param tzone the time zone; null is not supported
+	 * @see #getTimeZone
 	 */
 	public void setTimeZone(TimeZone tzone) {
 		if (_tzone != tzone) {
@@ -100,22 +111,28 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 		}
 	}
 
-	/** Sets the time zone that this component belongs to, or null if
-	 * the default time zone is used.
-	 * <p>The default time zone is determined by {@link TimeZones#getCurrent}.
-	 * @param id the time zone's ID, such as "America/Los_Angeles".
-	 * The time zone will be retrieved by calling TimeZone.getTimeZone(id).
+	/** Sets the time zone by its ID.
+	 * @param id the ID of the time zone, such as "America/Los_Angeles", resolved by
+	 * {@link TimeZone#getTimeZone(String)}; an unknown ID gives GMT
+	 * @see #setTimeZone(TimeZone)
 	 */
 	public void setTimeZone(String id) {
 		setTimeZone(TimeZone.getTimeZone(id));
 	}
 
+	/** Returns {@link #getTimeZone} as a {@link ZoneId}, or the system default zone
+	 * if it is null.
+	 * @return the zone used to convert the value from and to the {@code java.time} types
+	 */
 	protected ZoneId getZoneId() {
 		return Optional.ofNullable(getTimeZone())
 				.map(TimeZone::toZoneId)
 				.orElse(ZoneId.systemDefault());
 	}
 
+	/** Sets the constraint, and applies {@link #getTimeZone} to it if it is an
+	 * {@link AbstractSimpleDateTimeConstraint}.
+	 */
 	@Override
 	public void setConstraint(Constraint constr) {
 		if (constr instanceof AbstractSimpleDateTimeConstraint) {
@@ -125,27 +142,31 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Returns the value (in Date), might be null unless a constraint stops it.
+	 * Returns the value as a {@link Date}, or null if it is empty and no constraint
+	 * forbids that.
 	 *
+	 * @return the value, or null if it is empty
 	 * @exception WrongValueException
-	 *                if user entered a wrong value
+	 *                if the user entered a wrong value
+	 * @see #setValue(Date)
 	 */
 	public Date getValue() throws WrongValueException {
 		return (Date) getTargetValue();
 	}
 
 	/**
-	 * Sets the value (in Date).
+	 * Sets the value as a {@link Date}, after validating it with the constraint.
 	 *
 	 * @exception WrongValueException
-	 *                if value is wrong
-	 * @param value the date to be assigned to this component.<br/>
-	 * Notice that, if this component does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	 *                if the value violates the constraint
+	 * @param value the date to assign, or null to clear the value.
+	 * If this component does not let users select the time
+	 * (that is, its format has only the year, the month and the day), set the
+	 * hours, minutes, seconds and milliseconds of the date to zero
+	 * (in the time zone of this component, {@link #getTimeZone}), so it works more
+	 * easily with other libraries, such as SQL.
+	 * {@link org.zkoss.util.Dates} has utilities to simplify the task.
+	 * @see #getValue
 	 */
 	public void setValue(Date value) throws WrongValueException {
 		validate(value);
@@ -153,27 +174,28 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Returns the value (in ZonedDateTime), might be null unless a constraint stops it.
+	 * Returns the value as a {@link ZonedDateTime} in {@link #getZoneId}, or null
+	 * if it is empty and no constraint forbids that.
 	 *
-	 * @exception WrongValueException if user entered a wrong value
+	 * @return the value, or null if it is empty
+	 * @exception WrongValueException if the user entered a wrong value
 	 * @since 9.0.0
+	 * @see #setValueInZonedDateTime
 	 */
 	public ZonedDateTime getValueInZonedDateTime() throws WrongValueException {
 		return toZonedDateTime((Date) getTargetValue());
 	}
 
 	/**
-	 * Sets the value (in ZonedDateTime).
+	 * Sets the value as a {@link ZonedDateTime}. A non-null value also sets
+	 * {@link #getTimeZone} to the zone of the value.
 	 *
-	 * @exception WrongValueException if value is wrong
-	 * @param value the date to be assigned to this component.<br/>
-	 * Notice that, if this component does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	 * @exception WrongValueException if the value violates the constraint
+	 * @param value the date and time to assign, or null to clear the value; if this
+	 * component does not let users select the time, see {@link #setValue(Date)}
 	 * @since 9.0.0
+	 * @see #getValueInZonedDateTime
+	 * @see #setValue(Date)
 	 */
 	public void setValueInZonedDateTime(ZonedDateTime value) throws WrongValueException {
 		if (value != null) {
@@ -183,10 +205,13 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Returns the value (in LocalDateTime), might be null unless a constraint stops it.
+	 * Returns the value as a {@link LocalDateTime} in {@link #getZoneId}, or null
+	 * if it is empty and no constraint forbids that.
 	 *
-	 * @exception WrongValueException if user entered a wrong value
+	 * @return the value, or null if it is empty
+	 * @exception WrongValueException if the user entered a wrong value
 	 * @since 9.0.0
+	 * @see #setValueInLocalDateTime
 	 */
 	public LocalDateTime getValueInLocalDateTime() throws WrongValueException {
 		final ZonedDateTime value = getValueInZonedDateTime();
@@ -194,27 +219,27 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Sets the value (in LocalDateTime).
+	 * Sets the value as a {@link LocalDateTime}, interpreted in {@link #getZoneId}.
 	 *
-	 * @exception WrongValueException if value is wrong
-	 * @param value the date to be assigned to this component.<br/>
-	 * Notice that, if this component does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	 * @exception WrongValueException if the value violates the constraint
+	 * @param value the date and time to assign, or null to clear the value; if this
+	 * component does not let users select the time, see {@link #setValue(Date)}
 	 * @since 9.0.0
+	 * @see #getValueInLocalDateTime
+	 * @see #setValue(Date)
 	 */
 	public void setValueInLocalDateTime(LocalDateTime value) throws WrongValueException {
 		setValue(toDate(value));
 	}
 
 	/**
-	 * Returns the value (in LocalDate), might be null unless a constraint stops it.
+	 * Returns the date of the value as a {@link LocalDate} in {@link #getZoneId}, or null
+	 * if it is empty and no constraint forbids that.
 	 *
-	 * @exception WrongValueException if user entered a wrong value
+	 * @return the date of the value, or null if it is empty
+	 * @exception WrongValueException if the user entered a wrong value
 	 * @since 9.0.0
+	 * @see #setValueInLocalDate
 	 */
 	public LocalDate getValueInLocalDate() throws WrongValueException {
 		final ZonedDateTime value = getValueInZonedDateTime();
@@ -222,27 +247,26 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Sets the value (in LocalDate).
+	 * Sets the value as a {@link LocalDate}, at the start of that day in {@link #getZoneId}.
 	 *
-	 * @exception WrongValueException if value is wrong
-	 * @param value the date to be assigned to this component.<br/>
-	 * Notice that, if this component does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	 * @exception WrongValueException if the value violates the constraint
+	 * @param value the date to assign, or null to clear the value
 	 * @since 9.0.0
+	 * @see #getValueInLocalDate
+	 * @see #setValue(Date)
 	 */
 	public void setValueInLocalDate(LocalDate value) throws WrongValueException {
 		setValue(toDate(value));
 	}
 
 	/**
-	 * Returns the value (in LocalTime), might be null unless a constraint stops it.
+	 * Returns the time of the value as a {@link LocalTime} in {@link #getZoneId}, or null
+	 * if it is empty and no constraint forbids that.
 	 *
-	 * @exception WrongValueException if user entered a wrong value
+	 * @return the time of the value, or null if it is empty
+	 * @exception WrongValueException if the user entered a wrong value
 	 * @since 9.0.0
+	 * @see #setValueInLocalTime
 	 */
 	public LocalTime getValueInLocalTime() throws WrongValueException {
 		final ZonedDateTime value = getValueInZonedDateTime();
@@ -250,34 +274,48 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Sets the value (in LocalTime).
+	 * Sets the value as a {@link LocalTime}, on the date of the current value or, if the
+	 * value is empty, on today, in {@link #getZoneId}.
 	 *
-	 * @exception WrongValueException if value is wrong
-	 * @param value the date to be assigned to this component.<br/>
-	 * Notice that, if this component does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	 * @exception WrongValueException if the value violates the constraint
+	 * @param value the time to assign, or null to clear the value
 	 * @since 9.0.0
+	 * @see #getValueInLocalTime
+	 * @see #setValue(Date)
 	 */
 	public void setValueInLocalTime(LocalTime value) throws WrongValueException {
 		setValue(toDate(value));
 	}
 
+	/** Converts a date to a {@link ZonedDateTime} in {@link #getZoneId}.
+	 * @param value the date, or null
+	 * @return the converted value, or null if {@code value} is null
+	 */
 	protected ZonedDateTime toZonedDateTime(Date value) {
 		return value == null ? null : ZonedDateTime.ofInstant(value.toInstant(), getZoneId());
 	}
 
+	/** Converts a {@link LocalDateTime}, interpreted in {@link #getZoneId}, to a date.
+	 * @param value the date and time, or null
+	 * @return the converted value, or null if {@code value} is null
+	 */
 	protected Date toDate(LocalDateTime value) {
 		return value == null ? null : Date.from(value.atZone(getZoneId()).toInstant());
 	}
 
+	/** Converts a {@link LocalDate} to a date at the start of that day in {@link #getZoneId}.
+	 * @param value the date, or null
+	 * @return the converted value, or null if {@code value} is null
+	 */
 	protected Date toDate(LocalDate value) {
 		return value == null ? null : toDate(value.atStartOfDay());
 	}
 
+	/** Converts a {@link LocalTime} to a date, on the date of the current raw value or,
+	 * if it is null, on today, in {@link #getZoneId}.
+	 * @param value the time, or null
+	 * @return the converted value, or null if {@code value} is null
+	 */
 	protected Date toDate(LocalTime value) {
 		final Date rawValue = (Date) getRawValue();
 		return value == null ? null : toDate(
@@ -439,6 +477,8 @@ public abstract class DateTimeFormatInputElement extends FormatInputElement {
 	 *     </li>
 	 * </ol>
 	 * @param tzone the timezone to be formatted
+	 * @return the ID of the time zone, converted to the IANA ID where a mapping exists;
+	 * other IDs are returned as they are
 	 * @hidden for Javadoc
 	 */
 	public static String getFormattedTimeZone(TimeZone tzone) {

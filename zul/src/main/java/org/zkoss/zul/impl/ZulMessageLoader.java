@@ -23,7 +23,10 @@ import org.zkoss.zk.ui.Execution;
 import org.zkoss.zk.ui.metainfo.MessageLoader;
 
 /**
- * ZUL implementation of MessageLoader
+ * Loads the client-side messages of the ZUL language ({@code msgzul}), and the
+ * locale-dependent server messages they use, as JavaScript.
+ * It is registered by the {@code message-loader-class} element of the ZUL
+ * language definition.
  * @author simonpai
  * @since 5.0.11
  */

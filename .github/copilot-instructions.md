@@ -99,6 +99,9 @@ counts, which the check requires to match.
 
 These rules cover code comments, not API docs: a new `public` / `protected` member gets its
 JavaDoc / TSDoc as usual (what it does, `Default`, `@since`), as many lines as it needs.
+A getter / setter pair is documented once: the getter states the value, its `Default` and what
+the property means; the setter states the accepted values, their normalisation (`""` to null),
+side effects and `@throws`, and links back with `@see #getXxx`.
 
 Do not write (and delete one you meet):
 - a comment the code already explains: it restates the name, the type, the next line or an
