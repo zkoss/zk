@@ -72,7 +72,65 @@ import org.zkoss.zk.ui.util.ComposerExt;
 import org.zkoss.zk.ui.util.ConventionWires;
 
 /**
- * Base composer to apply ZK Bind.
+ * The composer that turns a component into the root of an MVVM binding: it creates the
+ * view model and the {@link Binder}, then parses and loads the data binding annotations
+ * ({@code @bind}, {@code @load}, {@code @save}, {@code @command} and so on) of the component
+ * and its descendants.
+ *
+ * <p>A component that has a {@code viewModel} attribute and no {@code apply} attribute gets
+ * this composer automatically; the library property
+ * {@code org.zkoss.bind.defaultComposer.class} names another class to apply instead. To
+ * combine it with another composer, list both, as in
+ * {@code apply="foo.MyComposer, org.zkoss.bind.BindComposer"}; naming this composer alone in
+ * {@code apply} together with {@code viewModel} logs a warning, since it is applied anyway.
+ * The composer reads these annotations of the component:
+ * <ul>
+ * <li>{@code viewModel="@id('vm') @init(...)"}: the view model, given as an instance, a
+ * {@link Class} or a class name; it is stored as a component attribute under the given id.
+ * Without it, this composer itself is the view model.</li>
+ * <li>{@code binder="@id('b') @init(...)"}: optional; the binder name (default
+ * {@code "binder"}), and the binder as an instance, a class or a class name (default an
+ * {@link AnnotateBinder}, or the class named by the library property
+ * {@code org.zkoss.bind.AnnotateBinder.class}), with the {@code queueName} and
+ * {@code queueScope} of its event queue, which a binder class receives through its
+ * {@code (String, String)} constructor.</li>
+ * <li>{@code validationMessages="@id('vmsgs') @init(...)"}: optional; the name under which
+ * the validation messages are stored, so a page can show them with
+ * {@code @load(vmsgs[component])}, and optionally a custom {@link ValidationMessages} as an
+ * instance, a class or a class name. Without {@code @id}, no validation messages are
+ * kept.</li>
+ * </ul>
+ *
+ * <p>For example:
+ * <pre>{@code
+ * <window viewModel="@id('vm') @init('foo.MyViewModel')">
+ *     <button label="toggle" onClick="@command('toggleWriteProtected')"/>
+ *     <textbox value="@bind(vm.textA)" disabled="@load(vm.writeProtected)"/>
+ * </window>
+ * }</pre>
+ * <pre><code>
+ * public class MyViewModel {
+ *     private boolean writeProtected = true;
+ *     private String textA = "Start text";
+ *
+ *     public boolean isWriteProtected() {
+ *         return writeProtected;
+ *     }
+ *
+ *     &#64;Command &#64;NotifyChange("writeProtected")
+ *     public void toggleWriteProtected() {
+ *         writeProtected = !writeProtected;
+ *     }
+ *
+ *     public String getTextA() {
+ *         return textA;
+ *     }
+ *
+ *     public void setTextA(String textA) {
+ *         this.textA = textA;
+ *     }
+ * }
+ * </code></pre>
  *
  * @author henrichen
  * @since 6.0.0
@@ -85,11 +143,33 @@ public class BindComposer<T extends Component>
 
 	private static final Logger _log = LoggerFactory.getLogger(BindComposer.class);
 
+	/**
+	 * The name of the component attribute that holds the id of the view model, that is, the
+	 * name given by {@code viewModel="@id(...)"}.
+	 */
 	public static final String VM_ID = "$VM_ID$";
+	/**
+	 * The name of the component attribute that holds the name of the binder, that is, the
+	 * name given by {@code binder="@id(...)"}, or {@code "binder"} by default.
+	 */
 	public static final String BINDER_ID = "$BINDER_ID$";
 
+	/**
+	 * The prefix of the AU command that the client binder sends to execute a command of
+	 * the view model.
+	 * @see #service(AuRequest, boolean)
+	 */
 	public static final String ON_BIND_COMMAND = "onBindCommand$";
+	/**
+	 * The prefix of the AU command that the client binder sends to post a global command.
+	 * @see #service(AuRequest, boolean)
+	 */
 	public static final String ON_BIND_GLOBAL_COMMAND = "onBindGlobalCommand$";
+	/**
+	 * The prefix of the AU command that the client binder sends to execute a command with
+	 * an uploaded file.
+	 * @see #service(AuRequest, boolean)
+	 */
 	public static final String ON_BIND_COMMAND_UPLOAD = "onBindCommandUpload$";
 
 	private Object _viewModel;
@@ -99,16 +179,24 @@ public class BindComposer<T extends Component>
 	private final Map<String, Validator> _validators;
 	private final BindEvaluatorX evalx;
 
+	/** The name of the {@code @id} annotation. */
 	protected static final String ID_ANNO = "id";
+	/** The name of the {@code @init} annotation. */
 	protected static final String INIT_ANNO = "init";
 
+	/** The name of the default annotation attribute, as in {@code @init(value)}. */
 	protected static final String VALUE_ANNO_ATTR = "value";
 
+	/** The name of the component attribute that declares the view model. */
 	protected static final String VIEW_MODEL_ATTR = "viewModel";
+	/** The name of the component attribute that declares the binder; also the default binder name. */
 	protected static final String BINDER_ATTR = "binder";
+	/** The name of the component attribute that declares the validation messages. */
 	protected static final String VALIDATION_MESSAGES_ATTR = "validationMessages";
 
+	/** The {@code binder="@init(queueName=...)"} attribute that names the event queue of the binder. */
 	protected static final String QUEUE_NAME_ANNO_ATTR = "queueName";
+	/** The {@code binder="@init(queueScope=...)"} attribute that sets the event queue scope of the binder. */
 	protected static final String QUEUE_SCOPE_ANNO_ATTR = "queueScope";
 
 	private static final Map<Class<?>, List<Method>> _afterComposeMethodCache = BinderImpl.DISABLE_METHOD_CACHE ? new EmptyCacheMap() : new CacheMap<Class<?>, List<Method>>(
@@ -116,6 +204,11 @@ public class BindComposer<T extends Component>
 	private static final Map<Class<?>, List<Method>> _historyPopStateMethodCache = BinderImpl.DISABLE_METHOD_CACHE ? new EmptyCacheMap() : new CacheMap<Class<?>, List<Method>>(
 			600, CacheMap.DEFAULT_LIFETIME);
 
+	/**
+	 * Creates a composer whose view model is the composer itself, until the
+	 * {@code viewModel} annotation of the applied component or {@link #setViewModel(Object)}
+	 * names another one.
+	 */
 	public BindComposer() {
 		setViewModel(this);
 		_converters = new HashMap<String, Converter>(8);
@@ -123,11 +216,21 @@ public class BindComposer<T extends Component>
 		evalx = BindEvaluatorXUtil.createEvaluator(null);
 	}
 
+	/**
+	 * Returns the binder that this composer created for the applied component.
+	 * <p>Default: {@code null} until {@link #doBeforeComposeChildren(Component)} creates it.
+	 * @return the binder, or {@code null} if it is not created yet
+	 */
 	public Binder getBinder() {
 		return _binder;
 	}
 
-	//can assign a separate view model, default to this
+	/**
+	 * Sets the view model. If the binder already exists, the view model is also set to the
+	 * binder, wrapped in a proxy when the binder creates one for it.
+	 * @param viewModel the view model
+	 * @see #getViewModel()
+	 */
 	public void setViewModel(Object viewModel) {
 		_viewModel = viewModel;
 		if (this._binder != null) {
@@ -137,24 +240,67 @@ public class BindComposer<T extends Component>
 		}
 	}
 
+	/**
+	 * Returns the view model, which may be a proxy that the binder created for it.
+	 * <p>Default: this composer, replaced by the view model that the {@code viewModel}
+	 * annotation of the applied component creates.
+	 * @return the view model
+	 * @see #setViewModel(Object)
+	 */
 	public Object getViewModel() {
 		return _viewModel;
 	}
 
+	/**
+	 * Returns the converter registered with {@link #addConverter(String, Converter)} under
+	 * the given name.
+	 * <p>The binder calls the {@code getConverter(String)} method of the view model to
+	 * resolve a converter name such as {@code @converter('myConverter')}, so this registry is
+	 * used only while this composer is the view model, that is, when the applied component
+	 * has no {@code viewModel} annotation. A name that is not found here falls back to the
+	 * built-in converters.
+	 * @param name the converter name
+	 * @return the converter, or {@code null} if none is registered under the name
+	 */
 	public Converter getConverter(String name) {
 		Converter conv = _converters.get(name);
 		return conv;
 	}
 
+	/**
+	 * Returns the validator registered with {@link #addValidator(String, Validator)} under
+	 * the given name.
+	 * <p>The binder calls the {@code getValidator(String)} method of the view model to
+	 * resolve a validator name such as {@code @validator('myValidator')}, so this registry is
+	 * used only while this composer is the view model, that is, when the applied component
+	 * has no {@code viewModel} annotation. A name that is not found here falls back to the
+	 * built-in validators.
+	 * @param name the validator name
+	 * @return the validator, or {@code null} if none is registered under the name
+	 */
 	public Validator getValidator(String name) {
 		Validator validator = _validators.get(name);
 		return validator;
 	}
 
+	/**
+	 * Registers a converter under the given name, replacing any converter registered under
+	 * the same name.
+	 * @param name the converter name, used as in {@code @converter('name')}
+	 * @param converter the converter
+	 * @see #getConverter(String)
+	 */
 	public void addConverter(String name, Converter converter) {
 		_converters.put(name, converter);
 	}
 
+	/**
+	 * Registers a validator under the given name, replacing any validator registered under
+	 * the same name.
+	 * @param name the validator name, used as in {@code @validator('name')}
+	 * @param validator the validator
+	 * @see #getValidator(String)
+	 */
 	public void addValidator(String name, Validator validator) {
 		_validators.put(name, validator);
 	}
@@ -163,6 +309,15 @@ public class BindComposer<T extends Component>
 		return compInfo;
 	}
 
+	/**
+	 * Creates the view model, the binder and the validation messages from the annotations of
+	 * the component, wires the variables of the view model and initializes the binder, which
+	 * calls the {@link org.zkoss.bind.annotation.Init &#64;Init} methods of the view model.
+	 * If the component is not attached to a page yet, this is deferred until it is attached.
+	 * @param comp the component this composer is applied to
+	 * @throws Exception if the view model, the binder or the validation messages cannot be
+	 * created or initialized
+	 */
 	public void doBeforeComposeChildren(final Component comp) throws Exception {
 		//ZK-3831
 		if (comp.getPage() == null) {
@@ -214,6 +369,20 @@ public class BindComposer<T extends Component>
 		ConventionWires.wireController(comp, this);
 	}
 
+	/**
+	 * Parses the binding annotations of the component and its descendants and calls the
+	 * {@link AfterCompose &#64;AfterCompose} methods of the view model. If this is the
+	 * outermost binder, it then loads into the components the bindings of this binder and of
+	 * every binder nested in its component; a nested binder's bindings are not loaded yet when
+	 * its own {@code doAfterCompose} returns, but when the outermost one's does. It also
+	 * registers this composer as the {@link AuService} of the component and, if the view
+	 * model has a {@link HistoryPopState &#64;HistoryPopState} method, listens to the history
+	 * pop-state event of the page. If the component is not attached to a page yet, this is
+	 * deferred until it is attached.
+	 * @param comp the component this composer is applied to
+	 * @throws Exception if the bindings cannot be initialized or an {@code @AfterCompose}
+	 * method fails
+	 */
 	public void doAfterCompose(final T comp) throws Exception {
 		//ZK-3831
 		if (comp.getPage() == null) {
@@ -502,11 +671,22 @@ public class BindComposer<T extends Component>
 		// ignore
 	}
 
+	/**
+	 * Notifies the binder that a property of a bean has changed, so the bindings that
+	 * depend on it are reloaded. A shortcut of {@link Binder#notifyChange(Object, String)}.
+	 * @param bean the bean whose property has changed
+	 * @param property the name of the changed property
+	 */
 	public void notifyChange(Object bean, String property) {
 		getBinder().notifyChange(bean, property);
 	}
 
 	// Bug fixed for B70-ZK-2843
+	/**
+	 * Wires the variables of the view model again after the session is activated, for
+	 * example after it is deserialized in a cluster.
+	 * @param comp the component this composer is applied to
+	 */
 	public void didActivate(Component comp) {
 		Selectors.rewireVariablesOnActivate(comp, this.getViewModel(),
 				Selectors.newVariableResolvers(BindUtils.getViewModelClass(_viewModel), null));
@@ -600,6 +780,18 @@ public class BindComposer<T extends Component>
 		return factory == null ? null : factory.getAnnotationInfoChecker();
 	}
 
+	/**
+	 * Handles the AU requests that the client binder sends: a command
+	 * ({@link #ON_BIND_COMMAND}), a global command ({@link #ON_BIND_GLOBAL_COMMAND}) or a
+	 * command with an uploaded file ({@link #ON_BIND_COMMAND_UPLOAD}). The command is
+	 * executed only if the view model class allows it with
+	 * {@link ToServerCommand &#64;ToServerCommand} (where {@code "*"} allows every command)
+	 * or binds it with {@link org.zkoss.bind.annotation.MatchMedia &#64;MatchMedia}.
+	 * @param request the AU request
+	 * @param everError whether any error ever occurred before this request is processed
+	 * @return {@code true} if the request is one of the client binder commands, whether or not
+	 * it is allowed; {@code false} to let other services handle it
+	 */
 	public boolean service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
 		if (cmd.startsWith(ON_BIND_COMMAND) || cmd.startsWith(ON_BIND_GLOBAL_COMMAND) || cmd.startsWith(ON_BIND_COMMAND_UPLOAD)) {

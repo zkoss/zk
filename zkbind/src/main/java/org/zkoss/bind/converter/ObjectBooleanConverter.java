@@ -20,7 +20,9 @@ import org.zkoss.lang.Objects;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Converter to convert boolean to Object.
+ * The built-in converter, named {@code 'objectBoolean'}, that converts between a
+ * {@link Boolean} property and two objects of a component attribute, given by the
+ * {@code true} and {@code false} converter arguments.
  * @author henrichen
  * @since 6.0.0
  */
@@ -28,11 +30,13 @@ public class ObjectBooleanConverter implements Converter, Serializable {
 	private static final long serialVersionUID = 1463169907348730644L;
 
 	/**
-	 * Given an object value and return whether it is a "true" object.
-	 * @param val the object to be checked if a true object
-	 * @param comp associated Component
-	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. true and false)
-	 * @return the converted Boolean object
+	 * Returns whether the given object equals the {@code true} argument.
+	 * @param val the object to check
+	 * @param comp the associated component
+	 * @param ctx the bind context, which provides the {@link Binding} and the {@code true}
+	 * converter argument
+	 * @return {@link Boolean#TRUE} if {@code val} equals the {@code true} argument (both
+	 * {@code null} included), {@link Boolean#FALSE} otherwise
 	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		final Object trueObj = ctx.getConverterArg("true");
@@ -40,11 +44,13 @@ public class ObjectBooleanConverter implements Converter, Serializable {
 	}
 
 	/**
-	 * Given a Boolean value and return associated "true" object if true; or "false" object if null or false
-	 * @param val the boolean value to be checked.
-	 * @param comp associate Component
-	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. true and false)
-	 * @return the converted "true" object if true; or "false" object if null or false.
+	 * Returns the {@code true} argument if the given value is {@code true}, or the
+	 * {@code false} argument if it is {@code false} or {@code null}.
+	 * @param val the {@link Boolean} value
+	 * @param comp the associated component
+	 * @param ctx the bind context, which provides the {@link Binding} and the {@code true} and
+	 * {@code false} converter arguments
+	 * @return the {@code true} or the {@code false} argument
 	 */
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		final Object trueObj = ctx.getConverterArg("true");

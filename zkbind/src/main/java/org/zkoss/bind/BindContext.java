@@ -18,93 +18,107 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.event.Event;
 
 /**
- * Binding Context
+ * The context of one binding operation, such as a load, a save, a validation or a command:
+ * it gives access to the binder, the binding, the component, the triggering event, and the
+ * arguments given to the command, the binding, the converter and the validator.
+ * A {@link Converter} receives it in {@code coerceToUi} and {@code coerceToBean}, and a
+ * {@link PhaseListener} in {@code prePhase} and {@code postPhase}.
  * @author henrichen
  * @since 6.0.0
  */
 public interface BindContext {
-	/** 
-	 * Returns associated Binder of this Bind context.
-	 * @return associated Binder of this Bind context.
+	/**
+	 * Returns the binder of this context.
+	 * @return the binder
 	 */
 	public Binder getBinder();
 
 	/**
-	 * Returns associated Binding of this Bind context.
-	 * @return associated Binding of this Bind context.
+	 * Returns the binding of this context.
+	 * @return the binding, or {@code null} if the operation does not involve one binding,
+	 * such as a global command
 	 */
 	public Binding getBinding();
 
 	/**
-	 * Returns value of the given key in this Bind Context.
-	 * @param key the key to the value.
-	 * @return value of the given key in this Bind Context.
+	 * Returns the value of the given key in this context.
+	 * @param key the key
+	 * @return the value, or {@code null} if none
+	 * @see #setAttribute(Object, Object)
 	 */
 	public Object getAttribute(Object key);
 
 	/**
-	 * Sets given value to the given key in this Bind context. 
-	 * @param key the key to the value
+	 * Sets the value of the given key in this context. The contexts that ZK's binders create
+	 * remove the key when the value is {@code null}.
+	 * @param key the key
 	 * @param value the value
-	 * @return previous value that associated with the given key.
+	 * @return the previous value of the key, or {@code null} if none
+	 * @see #getAttribute(Object)
 	 */
 	public Object setAttribute(Object key, Object value);
 
 	/**
-	 * Returns a copy of all attributes in this Bind context.
-	 * @return a copy of all attributes in this Bind context.
+	 * Returns all attributes of this context.
+	 * @return a read-only view of the attributes
 	 */
 	public Map<Object, Object> getAttributes();
 
 	/**
-	 * Returns whether currently is doing save operation.
-	 * @return whether currently is doing save operation.
+	 * Returns whether the operation is a save.
+	 * @return {@code true} if saving a value to the view model
 	 */
 	public boolean isSave();
 
 	/**
-	 * Returns associated command name of this Bind Context; null if not involved.
-	 * @return associated command name of this Bind Context; null if not involved.
+	 * Returns the name of the command of this context.
+	 * @return the command name, or {@code null} if no command is involved; during
+	 * {@link Phase#INITIAL_BINDING}, the name of the component attribute whose bindings are being created
 	 */
 	public String getCommandName();
 
 	/**
-	 * Returns the associated component context.
-	 * @return the associated component context.
+	 * Returns the component of this context.
+	 * @return the component
 	 */
 	public Component getComponent();
 
 	/**
-	 * Returns associated event that trigger the associated command; null if not involved.
-	 * @return associated event that trigger the associated command; null if not involved.
+	 * Returns the event that triggered the operation, such as the event that triggered a
+	 * command.
+	 * @return the event, or {@code null} if no event is involved
 	 */
 	public Event getTriggerEvent();
 
 	/**
-	 * Returns command arg value of the given key in this Bind Context.
-	 * @param key the key to the value.
-	 * @return value of command arg of the given key in this Bind Context.
+	 * Returns the command argument of the given name, as in
+	 * {@code @command('save', item=each)}.
+	 * @param key the argument name
+	 * @return the argument value, or {@code null} if none
 	 */
 	public Object getCommandArg(String key);
 
 	/**
-	 * Returns binding arg value of the given key in this Bind Context.
-	 * @param key the key to the value.
-	 * @return value of binding arg of the given key in this Bind Context.
+	 * Returns the binding argument of the given name, as in
+	 * {@code @load(vm.name, myArg='a')}.
+	 * @param key the argument name
+	 * @return the argument value, or {@code null} if none
 	 */
 	public Object getBindingArg(String key);
 
 	/**
-	 * Returns converter arg value of the given key in this Bind Context.
-	 * @param key the key to the value.
-	 * @return value of converter arg of the given key in this Bind Context.
+	 * Returns the converter argument of the given name, as in
+	 * {@code @converter('formattedDate', format='yyyy/MM/dd')}.
+	 * @param key the argument name
+	 * @return the argument value, or {@code null} if none
 	 */
 	public Object getConverterArg(String key);
 
 	/**
-	 * Returns validator arg value of the given key in this Bind Context.
-	 * @param key the key to the value.
-	 * @return value of validator arg of the given key in this Bind Context.
+	 * Returns the validator argument of the given name, as in
+	 * {@code @validator('beanValidator', key='fn')}.
+	 * @param key the argument name
+	 * @return the argument value, or {@code null} if none
 	 */
 	public Object getValidatorArg(String key);
 }

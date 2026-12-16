@@ -24,36 +24,38 @@ import java.util.Set;
 @Deprecated
 public interface FormLegacyExt {
 	/**
-	 * @return the status object of this form
+	 * Returns the status of this form.
+	 * @return the form status
 	 */
 	public FormStatus getStatus();
 	
 	/**
-	 * Add a field name for loading from this Form.
-	 * @param fieldName field name to be loaded from.
+	 * Adds a field to load from this form.
+	 * @param fieldName the field name
 	 */
 	public void addLoadFieldName(String fieldName);
 	
 	/**
-	 * Add a field name for saving into this Form.
-	 * @param fieldName field name to be saved into.
+	 * Adds a field to save into this form.
+	 * @param fieldName the field name
 	 */
 	public void addSaveFieldName(String fieldName);
 	
 	/**
-	 * Returns all field names that this Form bean is care about for loading value from the real bean.
-	 * @return all field names that this Form bean is care about for loading value from the real bean.
+	 * Returns the names of the fields that this form loads from the real bean.
+	 * @return the field names
 	 */
 	public Set<String> getLoadFieldNames();
 	
 	/**
-	 * Returns all those field name that this Form bean is care about for saving value into the real bean.
-	 * @return all those field name that this Form bean is care about for saving value into the real bean.
+	 * Returns the names of the fields that this form saves into the real bean.
+	 * @return the field names
 	 */
 	public Set<String> getSaveFieldNames();
 	
 	/**
-	 * Reset the dirty data, reload initValue value from field
+	 * Marks the form as not modified: the current values of the fields become their initial
+	 * values.
 	 */
 	public void resetDirty();
 	

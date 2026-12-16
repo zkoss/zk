@@ -24,51 +24,56 @@ import org.zkoss.bind.Property;
 import org.zkoss.bind.ValidationContext;
 
 /**
- * A <a href="http://jcp.org/en/jsr/detail?id=303">JSR 303</a> compatible validator for a property-binding.<p>  
- * Notice : Before use this validator, you have to configure your environment (depends on the implementation you chosen). 
- * Here is a article <a href="http://books.zkoss.org/wiki/Small_Talks/2011/May/Integrate_ZK_with_JSR_303:_Bean_Validation#How_to_use_Bean_Validation_in_your_ZK_application">Integrate ZK with JSR 303: Bean Validation</a> 
- * talks about how to set up JSR 303 in ZK with Hibernate implementation.
- * <p> 
- * It validates a single property of a bean and sets the invalid message by 
- * {@link AbstractValidator#addInvalidMessage(ValidationContext, String)}. <p>
- * Since 8.5, you can assign a self-defined message key by appending a key parameter.
- * <p>
- * 
- * To use this class, you have to add <code>@validator('beanValidator')</code> or <code>@validator('org.zkoss.bind.validator.BeanValidator')</code> to the property-binding
- * <p> 
- * <b>Example</b>
+ * The built-in validator, named {@code 'beanValidator'}, that validates the value of a
+ * property binding against the Bean Validation
+ * (<a href="https://jcp.org/en/jsr/detail?id=303">JSR 303</a>) constraints declared on the
+ * bean property, such as {@code @NotEmpty} on {@code User.lastName}. It requires a Bean
+ * Validation implementation, such as Hibernate Validator, on the class path.
+ *
+ * <p>Use it with {@code @validator('beanValidator')} or
+ * {@code @validator('org.zkoss.bind.validator.BeanValidator')} on a property binding. The
+ * message of each violated constraint is added as an invalid message, as
+ * {@link AbstractValidator} describes. These validator arguments are supported:
+ * <ul>
+ * <li>{@code key}: since 8.5, the key under which the messages are stored, so a page can
+ * show them by key.</li>
+ * <li>{@code groups}: an array of the validation groups ({@code Class[]}) to validate.</li>
+ * </ul>
+ *
+ * <p>For example:
  * <pre>{@code
- * <grid width="600px">
- *   <textbox id="tb" value="@bind(vm.person.firstName) @validator('beanValidator')"/>
- *   <label value="@load(vmsgs[tb])"/> 
- * </grid>
+ * <window viewModel="@id('vm') @init('foo.UserVM')" validationMessages="@id('vmsgs')">
+ *     <textbox id="tb2" value="@bind(vm.user.lastName) @validator('beanValidator')"/>
+ *     <label value="@load(vmsgs[tb2])"/>
+ *     <textbox value="@bind(vm.user.firstName) @validator('beanValidator', key='fn')"/>
+ *     <label value="@load(vmsgs['fn'])"/>
+ * </window>
  * }</pre>
- * <pre>{@code
- * <grid width="600px">
- *   <textbox value="@bind(vm.person.firstName) @validator('beanValidator', key='fn')"/>
- *   <label value="@load(vmsgs['fn'])"/>
- * </grid>
- * }</pre>
- * 
- * <b>Note</b><p>
- * It doesn't supports to validate a property of a form which properties are load from a bean,
- * if you want to validate the form property of the bean, you could use <code>org.zkoss.zkmax.bind.BeanValodator</code>
+ *
+ * <p>It cannot validate a property of a form, which belongs to the form rather than to the
+ * bean; the EE subclass {@code org.zkoss.zkmax.bind.BeanValidator} supports it, and in ZK EE
+ * the name {@code 'beanValidator'} resolves to that subclass.
  * @author dennis
  * @since 6.0.0
  */
 public class BeanValidator extends AbstractValidator {
 
+	/**
+	 * Returns the Bean Validation validator to use.
+	 * <p>Default: the shared validator of {@link BeanValidations#getValidator()}.
+	 * @return the Bean Validation validator
+	 */
 	protected Validator getValidator() {
 		return BeanValidations.getValidator();
 	}
 
 	/**
-	 * Validate the value 
-	 * @param clz the class of bean
-	 * @param property the property of bean
-	 * @param value the value to be validated.
-	 * @param groups the validation groups (since 8.0.0)
-	 * @return the ConstraintViolation set.
+	 * Validates a value against the constraints of a bean property.
+	 * @param clz the bean class
+	 * @param property the name of the bean property
+	 * @param value the value to validate
+	 * @param groups the validation groups, or {@code null} for the default group (since 8.0.0)
+	 * @return the constraint violations, empty if the value is valid
 	 *  @since 6.0.1
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -78,6 +83,12 @@ public class BeanValidator extends AbstractValidator {
 		return getValidator().validateValue(clz, property, value);
 	}
 	
+	/**
+	 * Validates the value of the main property of the context against the constraints of its
+	 * bean property, in the validation groups given by the {@code groups} validator argument,
+	 * if any, and adds a message for each violation.
+	 * @param ctx the validation context
+	 */
 	public void validate(ValidationContext ctx) {
 		final Property p = ctx.getProperty();
 		final Object base = p.getBase();
@@ -95,9 +106,9 @@ public class BeanValidator extends AbstractValidator {
 	}
 
 	/**
-	 * Sort the violations, make multiple violation order more predictable.
-	 * By default, sort it by the constraint name. 
-	 * @param viloations
+	 * Sorts the violations, so that the order of several messages is predictable.
+	 * <p>Default: sorts them by the text of their constraint annotations.
+	 * @param viloations the violations to sort in place
 	 */
 	protected void sort(List<ConstraintViolation<?>> viloations) {
 		Collections.sort(viloations, new Comparator<ConstraintViolation<?>>() {
@@ -111,12 +122,13 @@ public class BeanValidator extends AbstractValidator {
 	}
 
 	/**
-	 * Get the bean class of the base object and property to validate. <br/>
-	 * By default, it returns the class of base object directly.
+	 * Returns the bean class and the property name to validate against.
+	 * <p>Default: the class of the base object, and the property unchanged.
 	 * @param ctx the validation context
 	 * @param base the base object
 	 * @param property the property to validate
-	 * @return a object array, the first item is the bean class of base object, 2nd item is the tuned property regards to the bean class
+	 * @return an array of two items: the bean class, and the property name relative to that
+	 * class
 	 * @since 6.0.1
 	 */
 
@@ -126,9 +138,12 @@ public class BeanValidator extends AbstractValidator {
 	}
 
 	/**
-	 * Handle hibernate ConstraintViolation. by default, it add to invalid messages.
-	 * @param ctx
-	 * @param violations
+	 * Handles the constraint violations.
+	 * <p>Default: adds the message of each violation as an invalid message under the
+	 * {@code key} validator argument; several messages are first sorted by
+	 * {@link #sort(List)}.
+	 * @param ctx the validation context
+	 * @param violations the violations, possibly empty
 	 * @since 6.0.1
 	 */
 	protected void handleConstraintViolation(ValidationContext ctx, Set<ConstraintViolation<?>> violations) {
