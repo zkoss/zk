@@ -37,7 +37,31 @@ import org.zkoss.zk.ui.sys.WebAppCtrl;
 import org.zkoss.zk.xel.Evaluator;
 
 /**
- * Utilities to access {@link Execution}.
+ * Utilities to access the current {@link Execution}, i.e., the execution
+ * serving the request that the current thread is processing, and shortcuts
+ * of its most common methods.
+ *
+ * <p>The current execution is available in any thread serving a request,
+ * such as in an event listener, a composer or a view model; it is null in a
+ * working thread. A working thread must activate a desktop first
+ * ({@link #activate}) or schedule a task ({@link #schedule}) to update
+ * its components.
+ *
+ * <p>For example, a composer can create a modal window from another ZUL
+ * page:
+ * <pre><code>
+ * public class MyComposer extends SelectorComposer&lt;Window&gt; {
+ *     &#64;Listen("onClick = #open")
+ *     public void open() {
+ *         Window win = (Window) Executions.createComponents("/dialog.zul", null, null);
+ *         win.setClosable(true);
+ *         win.doModal();
+ *     }
+ * }
+ * </code></pre>
+ * Java code can read a request parameter with
+ * {@code Executions.getCurrent().getParameter("name")}, and a ZUL page with
+ * {@code ${param.name}}.
  *
  * @author tomyeh
  */
@@ -45,21 +69,24 @@ public class Executions {
 	/** Stores the current {@link Execution}. */
 	protected static final ThreadLocal<Execution> _exec = new ThreadLocal<Execution>();
 
-	/** Returns the current execution.
+	/** Returns the current execution, or null if the current thread is not
+	 * serving a request (such as a working thread).
+	 * @return the current execution, or null if none
 	 */
 	public static final Execution getCurrent() {
 		return _exec.get();
 	}
 
 	/** Returns the evaluator of the current execution.
-	 * It is usually used to parse the expression into {@link org.zkoss.xel.Expression}
-	 * or used with {@link org.zkoss.zk.xel.ExValue}.
-	 * for performance improvement.
+	 * It is usually used to parse an expression into an {@link org.zkoss.xel.Expression},
+	 * or with {@link org.zkoss.zk.xel.ExValue},
+	 * to improve performance.
 	 *
-	 * @param page the page that this evaluator is associated.
+	 * @param page the page that this evaluator is associated with.
 	 * If null, the current page and then the first page is assumed.
 	 * @param expfcls the implementation of {@link ExpressionFactory},
-	 * or null to use the default ({@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}.
+	 * or null to use the default ({@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}).
+	 * @return the evaluator of the current execution
 	 * @since 3.0.0
 	 */
 	public static final Evaluator getEvaluator(Page page, Class<? extends ExpressionFactory> expfcls) {
@@ -67,31 +94,36 @@ public class Executions {
 	}
 
 	/** Returns the evaluator of the current execution.
-	 * It is a shortcut of getEvaluator(comp != null ? comp.getPage(): null)
+	 * It is a shortcut of {@code getEvaluator(comp != null ? comp.getPage() : null, expfcls)}.
 	 *
 	 * @param comp the component to retrieve the page for the evaluator
 	 * @param expfcls the implementation of {@link ExpressionFactory},
-	 * or null to use the default ({@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}.
+	 * or null to use the default ({@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}).
+	 * @return the evaluator of the current execution
 	 * @since 3.0.0
 	 */
 	public static final Evaluator getEvaluator(Component comp, Class<? extends ExpressionFactory> expfcls) {
 		return getCurrent().getEvaluator(comp, expfcls);
 	}
 
-	/** Evaluates the specified expression by use of the current context
-	 * ({@link #getCurrent}).
+	/** Evaluates the specified expression with the current execution
+	 * ({@link #getCurrent}), such as {@code evaluate(comp, "${self.id}", String.class)}.
 	 *
-	 * <p>The function mapper is retrieved from component's page's function
-	 * mapper ({@link Page#getFunctionMapper}).
-	 * If null, the current page, if any, is used to retrieve
+	 * <p>The function mapper is retrieved from the function mapper of the
+	 * component's page ({@link Page#getFunctionMapper}).
+	 * If the component is null, the current page, if any, is used to retrieve
 	 * the mapper.
 	 *
 	 * <p>For better performance, you can use the instance returned by
-	 *{@link #getEvaluator} to parse and cached the parsed expression.
-	 * {@link org.zkoss.zk.xel.ExValue} is a utility class to simply
+	 * {@link #getEvaluator} to parse and cache the parsed expression.
+	 * {@link org.zkoss.zk.xel.ExValue} is a utility class to simplify
 	 * the task.
 	 *
-	 * @param comp as the self variable (ignored if null)
+	 * @param comp used as the self variable (ignored if null)
+	 * @param expr the expression to evaluate
+	 * @param expectedType the type that the result is coerced to
+	 * @return the result of the evaluation, coerced to the expected type
+	 * @see Execution#evaluate(Component, String, Class)
 	 */
 	public static final Object evaluate(Component comp, String expr, Class expectedType) {
 		return getCurrent().evaluate(comp, expr, expectedType);
@@ -100,45 +132,56 @@ public class Executions {
 	/** Evaluates the specified expression with the resolver of the current
 	 * execution ({@link #getCurrent}).
 	 *
-	 * <p>The function mapper is retrieved from page's function
+	 * <p>The function mapper is retrieved from the page's function
 	 * mapper ({@link Page#getFunctionMapper}).
-	 * If null, the current page, if any, is used to retrieve
+	 * If the page is null, the current page, if any, is used to retrieve
 	 * the mapper.
 	 *
 	 * <p>For better performance, you can use the instance returned by
-	 *{@link #getEvaluator} to parse and cached the parsed expression.
-	 * {@link org.zkoss.zk.xel.ExValue} is a utility class to simply
+	 * {@link #getEvaluator} to parse and cache the parsed expression.
+	 * {@link org.zkoss.zk.xel.ExValue} is a utility class to simplify
 	 * the task.
 	 *
 	 * @param page used as the self variable and to retrieve the function
-	 * mapper if funmap is not defined. Ignored if null.
+	 * mapper. Ignored if null.
+	 * @param expr the expression to evaluate
+	 * @param expectedType the type that the result is coerced to
+	 * @return the result of the evaluation, coerced to the expected type
+	 * @see Execution#evaluate(Page, String, Class)
 	 */
 	public static final Object evaluate(Page page, String expr, Class expectedType) {
 		return getCurrent().evaluate(page, expr, expectedType);
 	}
 
-	/** Encodes the specified URL.
+	/** Encodes the specified URL with the current execution: a URI starting
+	 * with "/" is prefixed with the context path, and the servlet container
+	 * may append the session ID (see {@link Execution#encodeURL}).
 	 *
-	 * <p>It resolves "*" contained in URI, if any, to the proper Locale,
+	 * <p>It resolves "*" contained in the URI, if any, to the proper Locale
 	 * and the browser code.
 	 * Refer to {@link org.zkoss.web.servlet.Servlets#locate(javax.servlet.ServletContext, ServletRequest, String, Locator)}
-	 * for details. 
+	 * for details.
 	 *
+	 * @param uri the URI to encode
+	 * @return the encoded URL
 	 * @exception NullPointerException if the current execution is not
 	 * available.
-	 * @see #encodeURL
+	 * @see Execution#encodeURL
 	 */
 	public static final String encodeURL(String uri) {
 		return getCurrent().encodeURL(uri);
 	}
 
-	/**  Encodes the specified URL into an instance of {@link URL}.
-	 * It is similar to {@link #encodeURL}, except it returns an instance
-	 * of {@link URL}.
+	/** Encodes the specified URL into an instance of {@link URL}.
+	 * It is similar to {@link #encodeURL}, except it returns an absolute
+	 * {@link URL} (prefixed with the scheme, server name and port of the
+	 * current request if the encoded URL is not absolute).
 	 *
+	 * @param uri the URI to encode
+	 * @return the encoded absolute URL
 	 * @exception NullPointerException if the current execution is not
 	 * available.
-	 * @exception MalformedURLException if failed to convert it to
+	 * @exception MalformedURLException if it fails to convert to
 	 * a legal {@link URL}
 	 * @since 3.5.0
 	 */
@@ -158,15 +201,18 @@ public class Executions {
 		return new URL(uri);
 	}
 
-	/** Creates components from a page file specified by an URI.
+	/** Creates components from a page file specified by a URI.
 	 * Shortcut to {@link Execution#createComponents(String, Component, Map)}.
 	 *
+	 * @param uri the URI of the page file, such as "/foo/dialog.zul".
+	 * A relative URI is resolved against the current directory
+	 * ({@link Desktop#getCurrentDirectory}).
 	 * @param parent the parent component, or null if you want it to be
 	 * a root component. If parent is null, the page is assumed to be
 	 * the current page, which is determined by the execution context.
 	 * In other words, the new component will be the root component
 	 * of the current page if parent is null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return the first component being created.
@@ -185,7 +231,7 @@ public class Executions {
 	 * the current page, which is determined by the execution context.
 	 * In other words, the new component will be the root component
 	 * of the current page if parent is null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return the first component being created.
@@ -200,15 +246,15 @@ public class Executions {
 	 *
 	 * <p>Unlike {@link #createComponents(PageDefinition,Component,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param pagedef the page definition to use. It cannot be null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
@@ -225,23 +271,24 @@ public class Executions {
 	}
 
 	/** Creates components that don't belong to any page
-	 * from a page file specified by an URI.
+	 * from a page file specified by a URI.
 	 *
 	 * <p>It loads the page definition from the specified URI (by
-	 * use {@link #getPageDefinition} ), and then
+	 * use of {@link #getPageDefinition}), and then
 	 * invokes {@link #createComponents(WebApp,PageDefinition,Map)}
 	 * to create components.
 	 *
 	 * <p>Unlike {@link #createComponents(String,Component,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
+	 * @param uri the URI of the page file, such as "/foo/dialog.zul"
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
@@ -261,12 +308,14 @@ public class Executions {
 	}
 
 	/** Creates components that belong to the given page
-	 * from a page file specified by an URI.
+	 * from a page file specified by a URI.
 	 *
-	 * @param page the page, or null if you want it to attach the created components.
+	 * @param uri the URI of the page file, such as "/foo/dialog.zul"
+	 * @param page the page to attach the created components to, or null
+	 * not to attach them to any page.
 	 * @param resolver the variable resolver used to resolve variables.
 	 * Ignored if null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
@@ -283,11 +332,11 @@ public class Executions {
 	/** Creates components from the raw content specified by a string.
 	 * Shortcut to {@link Execution#createComponentsDirectly(String, String, Component, Map)}.
 	 *
-	 * @param content the raw content of the page. It must be a XML and
-	 * compliant to the page format (such as ZUL).
+	 * @param content the raw content of the page. It must be XML and
+	 * compliant with the page format (such as ZUL).
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
@@ -296,7 +345,7 @@ public class Executions {
 	 * the current page, which is determined by the execution context.
 	 * In other words, the new component will be the root component
 	 * of the current page if parent is null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return the first component being created.
@@ -315,8 +364,8 @@ public class Executions {
 	 *
 	 * @param content the raw content in DOM.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
@@ -325,7 +374,7 @@ public class Executions {
 	 * the current page, which is determined by the execution context.
 	 * In other words, the new component will be the root component
 	 * of the current page if parent is null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return the first component being created.
@@ -342,15 +391,15 @@ public class Executions {
 	/** Creates components from the raw content read from the specified reader.
 	 * Shortcut to {@link Execution#createComponentsDirectly(Reader, String, Component, Map)}.
 	 *
-	 * <p>The raw content is loader and parsed to a page defintion by use of
+	 * <p>It loads and parses the raw content into a page definition by use of
 	 * {@link Execution#getPageDefinitionDirectly(Reader, String)}, and then
 	 * invokes {@link #createComponents(PageDefinition,Component,Map)}
 	 * to create components.
 	 *
 	 * @param reader the reader to retrieve the raw content.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
@@ -359,10 +408,11 @@ public class Executions {
 	 * the current page, which is determined by the execution context.
 	 * In other words, the new component will be the root component
 	 * of the current page if parent is null.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return the first component being created.
+	 * @throws IOException if it fails to read the raw content from the reader
 	 * @see #createComponents(PageDefinition, Component, Map)
 	 * @see #createComponents(String, Component, Map)
 	 * @see #createComponentsDirectly(Document, String, Component, Map)
@@ -383,21 +433,21 @@ public class Executions {
 	 *
 	 * <p>Unlike {@link #createComponentsDirectly(String,String,Component,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param content the raw content of the page. It must be in ZUML.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
@@ -426,21 +476,21 @@ public class Executions {
 	 *
 	 * <p>Unlike {@link #createComponentsDirectly(Document,String,Component,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param content the raw content in DOM.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
@@ -462,33 +512,32 @@ public class Executions {
 	/** Creates components that don't belong to any page
 	 * from the raw content read from the specified reader.
 	 *
-	 * <p>Unl
-	 *
-	 * <p>The raw content is loaded and parsed to a page definition by use of
+	 * <p>It loads and parses the raw content into a page definition by use of
 	 * {@link #getPageDefinitionDirectly(WebApp,Reader,String)}, and then
 	 * invokes {@link #createComponents(WebApp,PageDefinition,Map)}
 	 * to create components.
 	 *
 	 * <p>Unlike {@link #createComponentsDirectly(Reader,String,Component,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param reader the reader to retrieve the raw content in ZUML.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
-	 * @param arg a map of parameters that is accessible by the arg variable
+	 * @param arg a map of parameters that is accessible as the arg variable
 	 * in EL, or by {@link Execution#getArg}.
 	 * Ignored if null.
 	 * @return all top-level components being created.
+	 * @throws IOException if it fails to read the raw content from the reader
 	 * @see #createComponents(WebApp, PageDefinition, Map)
 	 * @see #createComponents(WebApp, String, Map)
 	 * @see #createComponentsDirectly(WebApp, Document, String, Map)
@@ -505,18 +554,19 @@ public class Executions {
 		}
 	}
 
-	/** Returns the page definition from the page file specified by an URI.
+	/** Returns the page definition from the page file specified by a URI.
 	 *
 	 * <p>Like {@link #createComponents(WebApp,PageDefinition,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param uri the URI of the page file.
+	 * @return the page definition loaded from the URI
 	 *
 	 * @see #getPageDefinitionDirectly(WebApp, String, String)
 	 * @see #getPageDefinitionDirectly(WebApp, Document, String)
@@ -536,20 +586,21 @@ public class Executions {
 	 *
 	 * <p>Like {@link #createComponents(WebApp,PageDefinition,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param content the raw content of the page. It must be in ZUML.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @return the page definition converted from the content
 	 * @see #getPageDefinitionDirectly(WebApp, Document, String)
 	 * @see #getPageDefinitionDirectly(WebApp, Reader, String)
 	 * @see #getPageDefinition
@@ -568,20 +619,21 @@ public class Executions {
 	 *
 	 * <p>Like {@link #createComponentsDirectly(WebApp,Document,String,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param content the raw content of the page in DOM.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @return the page definition converted from the content
 	 * @see #getPageDefinitionDirectly(WebApp, String, String)
 	 * @see #getPageDefinitionDirectly(WebApp, Reader, String)
 	 * @see #getPageDefinition
@@ -601,20 +653,22 @@ public class Executions {
 	 *
 	 * <p>Like {@link #createComponentsDirectly(WebApp,Reader,String,Map)},
 	 * this method can be invoked without the current execution, such as
-	 * a working thread. In this case, the wapp argument must be specified.
+	 * in a working thread. In this case, the wapp argument must be specified.
 	 *
 	 * @param wapp the Web application. It is optional and used only if
 	 * no current execution (e.g., in a working thread).
 	 * The instance of {@link WebApp} can be retrieved by use of {@link org.zkoss.zk.ui.http.WebManager#getWebApp},
 	 * while the instance of {@link org.zkoss.zk.ui.http.WebManager} can be retrieved
-	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}
+	 * by {@link org.zkoss.zk.ui.http.WebManager#getWebManager}.
 	 * @param reader used to input the raw content of the page. It must be in ZUML.
 	 * @param extension the default extension if the content doesn't specify
-	 * an language. In other words, if
-	 * the content doesn't specify an language, {@link LanguageDefinition#getByExtension}
+	 * a language. In other words, if
+	 * the content doesn't specify a language, {@link LanguageDefinition#getByExtension}
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @return the page definition converted from the content
+	 * @throws IOException if it fails to read the raw content from the reader
 	 * @see #getPageDefinitionDirectly(WebApp, String, String)
 	 * @see #getPageDefinitionDirectly(WebApp, Document, String)
 	 * @see #getPageDefinition
@@ -659,8 +713,8 @@ public class Executions {
 	}
 
 	/** Sends a temporary redirect response to the client using the specified
-	 * redirect location URL by use of the current execution,
-	 * {@link #getCurrent}.
+	 * redirect location URL, by use of the current execution
+	 * ({@link #getCurrent}).
 	 *
 	 * <p>After calling this method, the caller shall end the processing
 	 * immediately (by returning). All pending requests and events will
@@ -673,8 +727,10 @@ public class Executions {
 		getCurrent().sendRedirect(uri);
 	}
 
-	/** A shortcut of Executions.getCurrent().include(page).
+	/** Includes a page. A shortcut of {@code Executions.getCurrent().include(page)}.
 	 *
+	 * @param page the URI of the page to include
+	 * @throws IOException if it fails to include the page
 	 * @see Execution#include(java.io.Writer,String,Map,int)
 	 * @see Execution#include(String)
 	 */
@@ -682,8 +738,11 @@ public class Executions {
 		getCurrent().include(page);
 	}
 
-	/** A shortcut of Executions.getCurrent().forward(page).
+	/** Forwards to another page. A shortcut of
+	 * {@code Executions.getCurrent().forward(page)}.
 	 *
+	 * @param page the URI of the page to forward to
+	 * @throws IOException if it fails to forward to the page
 	 * @see Execution#forward(java.io.Writer,String,Map,int)
 	 * @see Execution#forward(String)
 	 */
@@ -691,28 +750,36 @@ public class Executions {
 		getCurrent().forward(page);
 	}
 
-	/** Suspends the current processing of an event and wait until the
-	 * other thread invokes {@link #notify(Object)}, {@link #notifyAll(Object)},
+	/** Suspends the current processing of an event and waits until
+	 * another thread invokes {@link #notify(Object)}, {@link #notifyAll(Object)},
 	 * {@link #notify(Desktop, Object)} or {@link #notifyAll(Desktop, Object)}
 	 * for the specified object.
 	 *
 	 * <p>It can only be called when the current thread is processing an event.
-	 * And, when called, the current processing is suspended and ZK continues
-	 * to process the next event and finally render the result.
+	 * When called, the current processing is suspended, and ZK continues
+	 * to process the next event and finally renders the result.
 	 *
-	 * <p>It is typical use to implement a modal dialog where it won't return
-	 * until the modal dialog ends.
+	 * <p>It is typically used to implement a modal dialog that doesn't return
+	 * until the dialog ends.
+	 *
+	 * <p>Note: it requires the event processing thread, which is disabled
+	 * by default ({@link org.zkoss.zk.ui.util.Configuration#isEventThreadEnabled},
+	 * deprecated since 10.0.0). Otherwise, it throws {@link UiException}.
 	 *
 	 * @param mutex any non-null object to identify what to notify.
-	 * It must be same object passed to {@link #notify(Desktop, Object)}.
-	 * If there is racing issue, you have to enclose it with
-	 * <code>synchronized</code> (though it is optional).
-	 * @exception UiException if it is called not during event processing.
+	 * It must be the same object passed to {@link #notify(Desktop, Object)}.
+	 * If there is a race condition, enclose it with
+	 * {@code synchronized} (though it is optional).
+	 * @exception IllegalStateException if there is no current execution.
+	 * @exception UiException if the current thread is not an event processing
+	 * thread (such as when the event processing thread is disabled).
+	 * @throws InterruptedException if the suspended event processing thread is ceased
+	 * before it is notified
 	 * @exception SuspendNotAllowedException if there are too many suspended
-	 * exceptions.
-	 * Deployers can control the maximal allowed number of suspended exceptions
-	 * by specifying <code>max-suspended-thread</code> in <code>zk.xml</code>,
-	 * or invoking {@link org.zkoss.zk.ui.util.Configuration#setMaxSuspendedThreads}.
+	 * threads.
+	 * Deployers can control the maximum number of suspended threads
+	 * by specifying {@code max-suspended-thread} in {@code zk.xml},
+	 * or by calling {@link org.zkoss.zk.ui.util.Configuration#setMaxSuspendedThreads}.
 	 */
 	public static final void wait(Object mutex) throws InterruptedException, SuspendNotAllowedException {
 		getUiEngine().wait(mutex);
@@ -722,19 +789,18 @@ public class Executions {
 	 * specified object.
 	 *
 	 * <p>Unlike {@link #notify(Desktop, Object)}, this method can be invoked only
-	 * in the event listener that processing the same desktop.
-	 * In addition, this method can be called under the event listener.
+	 * in an event listener that is processing the same desktop.
 	 *
-	 * <p>Use {@link #notify(Desktop, Object)} if you want to notify in other
+	 * <p>Use {@link #notify(Desktop, Object)} if you want to notify from another
 	 * thread, such as a working thread.
 	 *
 	 * @param mutex any non-null object to identify what to notify.
-	 * It must be same object passed to {@link #wait}.
-	 * If there is racing issue, you have to enclose it with
-	 * <code>synchronized</code> (though it is optional).
+	 * It must be the same object passed to {@link #wait}.
+	 * If there is a race condition, enclose it with
+	 * {@code synchronized} (though it is optional).
 	 * @see #notify(Desktop, Object)
 	 * @see #notifyAll(Object)
-	 * @exception UiException if it is called not during event processing.
+	 * @exception IllegalStateException if there is no current execution.
 	 */
 	public static final void notify(Object mutex) {
 		getUiEngine().notify(mutex);
@@ -749,35 +815,32 @@ public class Executions {
 	 *
 	 * <p>Notice: if this method is NOT called in an event processing thread,
 	 * the resumed thread won't execute until the next request is received.
-	 * To enforce it happen, you might use the timer component (found in ZUL).
+	 * To make it happen sooner, you can use the timer component (found in ZUL).
 	 *
-	 * <p>Notice: to resolve racing issue, you usually need to follow
+	 * <p>Notice: to avoid a race condition, you usually need to follow
 	 * this pattern.
-	 * <pre><code>
-	//Event Handling Thread
-	synchronized (mutex) {
-	final WorkingThread worker = new WorkingThread(desktop);
-	synchronized (mutex) {
-		worker.start();
-		Executions.wait(mutex);
-	}
-	....
-	}
-	//Working Thread
-	public void run() {
-	....
-	synchronized (mutex) {
-		Executions.notify(desktop, mutex);
-	}
-	}
-	 </code></pre>
+	 * <pre>{@code
+	 * // in the event listener
+	 * final WorkingThread worker = new WorkingThread(desktop);
+	 * synchronized (mutex) {
+	 *     worker.start();
+	 *     Executions.wait(mutex);
+	 * }
+	 * // in the working thread
+	 * public void run() {
+	 *     // ...
+	 *     synchronized (mutex) {
+	 *         Executions.notify(desktop, mutex);
+	 *     }
+	 * }
+	 * }</pre>
 	 *
-	 * @param desktop the desktop which the suspended thread is processing.
-	 * It must be the same desktop of the suspended thread.
+	 * @param desktop the desktop that the suspended thread is processing.
+	 * It must be the same desktop as that of the suspended thread.
 	 * @param mutex any non-null object to identify what to notify.
-	 * It must be same object passed to {@link #wait}.
-	 * If there is racing issue, you have to enclose it with
-	 * <code>synchronized</code> (though it is optional).
+	 * It must be the same object passed to {@link #wait}.
+	 * If there is a race condition, enclose it with
+	 * {@code synchronized} (though it is optional).
 	 * @see #notify(Object)
 	 * @see #notifyAll(Desktop, Object)
 	 */
@@ -785,23 +848,22 @@ public class Executions {
 		getUiEngine(desktop).notify(desktop, mutex);
 	}
 
-	/** Wakes up all event processing thread that are waiting on the
+	/** Wakes up all event processing threads that are waiting on the
 	 * specified object.
 	 *
-	 * <p>Unlike {@link #notify(Desktop, Object)}, this method can be invoked only
-	 * in the event listener that processing the same desktop.
-	 * In addition, this method can be called under the event listener.
+	 * <p>Unlike {@link #notifyAll(Desktop, Object)}, this method can be invoked only
+	 * in an event listener that is processing the same desktop.
 	 *
-	 * <p>Use {@link #notifyAll(Desktop, Object)} if you want to notify in other
+	 * <p>Use {@link #notifyAll(Desktop, Object)} if you want to notify from another
 	 * thread, such as a working thread.
 	 *
 	 * @param mutex any non-null object to identify what to notify.
-	 * It must be same object passed to {@link #wait}.
-	 * If there is racing issue, you have to enclose it with
-	 * <code>synchronized</code> (though it is optional).
+	 * It must be the same object passed to {@link #wait}.
+	 * If there is a race condition, enclose it with
+	 * {@code synchronized} (though it is optional).
 	 * @see #notify(Desktop, Object)
-	 * @see #notifyAll(Object)
-	 * @exception UiException if it is called not during event processing.
+	 * @see #notifyAll(Desktop, Object)
+	 * @exception IllegalStateException if there is no current execution.
 	 */
 	public static final void notifyAll(Object mutex) {
 		getUiEngine().notifyAll(mutex);
@@ -811,42 +873,24 @@ public class Executions {
 	 * that are waiting on the specified object.
 	 *
 	 * <p>Unlike {@link #notifyAll(Object)}, this method can be called any time.
-	 * It is designed to let working threads resume an event processing
-	 * thread.
+	 * It is designed to let working threads resume event processing
+	 * threads.
 	 *
 	 * <p>Notice: if this method is NOT called in an event processing thread,
-	 * the resumed thread won't execute until the next request is received.
-	 * To enforce it happen, you might use the timer component (found in ZUL).
+	 * the resumed threads won't execute until the next request is received.
+	 * To make it happen sooner, you can use the timer component (found in ZUL).
 	 *
-	 * <p>Notice: to resolve racing issue, you usually need to follow
-	 * this pattern.
-	 * <pre><code>
-	//Event Handling Thread
-	synchronized (mutex) {
-	final WorkingThread worker = new WorkingThread(desktop);
-	synchronized (mutex) {
-		worker.start();
-		Executions.wait(mutex);
-	}
-	....
-	}
-	//Working Thread
-	public void run() {
-	....
-	synchronized (mutex) {
-		Executions.notifyAll(desktop, mutex);
-	}
-	}
-	 </code></pre>
+	 * <p>Notice: to avoid a race condition, follow the same pattern as
+	 * {@link #notify(Desktop, Object)}, calling
+	 * {@code Executions.notifyAll(desktop, mutex)} in the working thread.
 	 *
-	 * @param desktop the desktop which the suspended thread is processing.
-	 * It must be the same desktop of the suspended thread.
+	 * @param desktop the desktop that the suspended threads are processing.
 	 * @param mutex any non-null object to identify what to notify.
-	 * It must be same object passed to {@link #wait}.
-	 * If there is racing issue, you have to enclose it with
-	 * <code>synchronized</code> (though it is optional).
-	 * @see #notify(Object)
-	 * @see #notifyAll(Desktop, Object)
+	 * It must be the same object passed to {@link #wait}.
+	 * If there is a race condition, enclose it with
+	 * {@code synchronized} (though it is optional).
+	 * @see #notifyAll(Object)
+	 * @see #notify(Desktop, Object)
 	 */
 	public static final void notifyAll(Desktop desktop, Object mutex) {
 		getUiEngine(desktop).notifyAll(desktop, mutex);
@@ -858,7 +902,7 @@ public class Executions {
 	 *
 	 * <p>The task is executed when the server push of the given desktop
 	 * is granted. The task is executed asynchronously. That is, this method
-	 * return without waiting for the task to be executed.
+	 * returns without waiting for the task to be executed.
 	 *
 	 * <p>The task is executed in the thread serving the server-push request,
 	 * so no additional thread will be created. It is safe to use in a clustering
@@ -872,17 +916,28 @@ public class Executions {
 	 * to the event listener of the given desktop. It can be called even
 	 * if there is no current execution.
 	 *
-	 * <p>Alternative to {@link #schedule}, you could use {@link #activate}/{@link #deactivate}
+	 * <p>As an alternative to {@link #schedule}, you can use {@link #activate}/{@link #deactivate}
 	 * if you prefer something to be done synchronously.
 	 *
-	 * <p>The server-push is disabled by default. To use it, you have to enable
+	 * <p>Server push is disabled by default. To use it, you have to enable
 	 * it first with {@link Desktop#enableServerPush} for the given desktop.
-	 * Once enabled, you can use as many as server-push threads you like
+	 * Once enabled, you can use as many server-push threads as you like
 	 * (for the desktop with the server-push feature enabled).
 	 *
+	 * <p>For example:
+	 * <pre>{@code
+	 * desktop.enableServerPush(true); // such as in doAfterCompose
+	 * CompletableFuture.runAsync(() ->
+	 *     Executions.schedule(desktop,
+	 *         event -> hlayout.appendChild(new Label(taskId)),
+	 *         new Event("myEvent")));
+	 * }</pre>
+	 *
+	 * @param <T> the type of the event
+	 * @param desktop the desktop whose components the task accesses
 	 * @param task the task to execute
 	 * @param event the event to be passed to the task (i.e., the event listener).
-	 * It could null or any instance as long as the task recognizes it.
+	 * It could be null or any instance as long as the task recognizes it.
 	 * @exception IllegalStateException if the server push is not enabled.
 	 * @exception DesktopUnavailableException if the desktop is removed
 	 * (when activating).
@@ -892,78 +947,89 @@ public class Executions {
 		((DesktopCtrl) desktop).scheduleServerPush(task, event);
 	}
 
-	/** Activates a thread to allow it access the given desktop synchronously.
+	/** Activates the current thread to allow it to access the given desktop synchronously.
 	 * It causes the current thread to wait until the desktop is available
 	 * to access, the desktop no longer exists,
 	 * or some other thread interrupts this thread.
 	 *
-	 * <p>Alternative to {@link #activate}/{@link #deactivate}, you could use
+	 * <p>As an alternative to {@link #activate}/{@link #deactivate}, you can use
 	 * {@link #schedule} to execute a task under server push. {@link #schedule} is
-	 * asynchronous, while {@link #activate}/{@link #deactivate} is synchronous
+	 * asynchronous, while {@link #activate}/{@link #deactivate} is synchronous.
 	 *
 	 * <p>Like {@link #schedule}, this method can be called anywhere, not limited
 	 * to the event listener of the given desktop. It can be called even
 	 * if there is no current execution.
 	 *
-	 * <p>The server-push is disabled by default. To use it, you have to enable
+	 * <p>Server push is disabled by default. To use it, you have to enable
 	 * it first with {@link Desktop#enableServerPush} for the given desktop.
-	 * Once enabled, you can use as many as server-push threads you like
+	 * Once enabled, you can use as many server-push threads as you like
 	 * (for the desktop with the server-push feature enabled).
 	 *
-	 * <p>Before a thread, not running in the event listener of the given desktop,
-	 * can access the desktop, you have to activate it first by {@link #activate}.
-	 * Once this method returns, the thread is activated and it, like
+	 * <p>Before a thread that is not running in an event listener of the given
+	 * desktop can access the desktop, it has to activate it with this method.
+	 * Once this method returns, the thread is activated and, like
 	 * an event listener of the given desktop, can manipulate the desktop directly.
 	 *
 	 * <p>A typical use pattern:
 	 *
-	 * <pre><code>class MyWorkingThread extends Thread {
-	 *  public void run() {
-	 *    while (anything_to_publish) {
-	 *       //prepare something to publish
-	 *       //you can create new components and manipulate them before
-	 *       //activation, as long as they are not attached to the desktop
-	 *
-	 *       Executions.activate(desktop);
-	 *       try {
-	 *         try {
-	 *           //activated
-	 *           //manipulate the components that are attached the desktop
-	 *         } finally {
-	 *           Executions.deactivate(desktop)
+	 * <pre>{@code
+	 * class MyWorkingThread extends Thread {
+	 *     public void run() {
+	 *         while (anythingToPublish()) {
+	 *             // prepare something to publish; you can create new components
+	 *             // and manipulate them before activation, as long as they are
+	 *             // not attached to the desktop
+	 *             try {
+	 *                 Executions.activate(desktop);
+	 *                 try {
+	 *                     // manipulate the components attached to the desktop
+	 *                 } finally {
+	 *                     Executions.deactivate(desktop);
+	 *                 }
+	 *             } catch (DesktopUnavailableException ex) {
+	 *                 // clean up, since the desktop is gone
+	 *                 return;
+	 *             } catch (InterruptedException ex) {
+	 *                 Thread.currentThread().interrupt();
+	 *                 return;
+	 *             }
 	 *         }
-	 *       } catch (DesktopUnavailableException ex) {
-	 *         //clean up (since desktop is dead)
-	 *       }
-	 *   }
+	 *     }
 	 * }
-	 *}</code></pre>
+	 * }</pre>
 	 *
-	 * <p>Note: the access of components is sequentialized. That is,
+	 * <p>Note: access to components is serialized. That is,
 	 * at most one thread is activated. All others, including
 	 * the event listeners, have to wait until it is deactivated
 	 * (i.e., until {@link #deactivate} is called).
-	 * Thus, it is better to minimize the time remaining activated.
+	 * Thus, it is better to minimize the time it remains activated.
 	 * A typical practice is to create new components and manipulate them
-	 * before activated. Then, you have to only attach them after activated.
+	 * before activation, and then only attach them after activation.
 	 *
-	 * <pre><code> Tree tree = new Tree();
-	 * new Treechildren().setParent(tree); //initialize the tree
-	 * Exections.activate(desktop);
+	 * <pre>{@code
+	 * Tree tree = new Tree();
+	 * new Treechildren().setParent(tree); // initialize the tree
+	 * Executions.activate(desktop);
 	 * try {
-	 *   tree.setPage(page); //assume page is a page of desktop
-	 *</code></pre>
+	 *     tree.setPage(page); // assume page is a page of the desktop
+	 * } finally {
+	 *     Executions.deactivate(desktop);
+	 * }
+	 * }</pre>
 	 *
-	 * <p>Note: you don't need to invoke this method in the event listener
-	 * since it is already activated when an event listen starts execution.
+	 * <p>Note: do not invoke this method in an event listener of the same
+	 * desktop: the desktop is already activated when an event listener starts,
+	 * and this method throws {@link IllegalStateException}.
 	 *
-	 * <p> Note: When you call this method, ZK framework would require a lock on the
-	 * thread. In the rare case that the framework, at the same time, is waiting
-	 * on the release of another lock from your application, then a deadlock
-	 * would result.
+	 * <p>Note: when you call this method, the ZK framework acquires a lock on
+	 * the desktop. In the rare case that the framework is, at the same time, waiting
+	 * for your application to release another lock, a deadlock
+	 * results.
 	 *
-	 * @exception InterruptedException if it is interrupted by other thread
-	 * @exception IllegalStateException if the server push is not enabled.
+	 * @param desktop the desktop to activate
+	 * @exception InterruptedException if it is interrupted by another thread
+	 * @exception IllegalStateException if the server push is not enabled,
+	 * or if it is called in an event listener of the given desktop.
 	 * @exception DesktopUnavailableException if the desktop is removed
 	 * (when activating).
 	 * @since 3.0.0
@@ -972,26 +1038,28 @@ public class Executions {
 		activate(desktop, 0);
 	}
 
-	/** Activates a thread to allow it access the given desktop synchronously,
-	 * or until a certain amount of time has elapsed.
+	/** Activates the current thread to allow it to access the given desktop
+	 * synchronously, waiting at most the given time.
 	 * It causes the current thread to wait until the desktop is available
 	 * to access, the desktop no longer exists,
 	 * some other thread interrupts this thread,
-	 * or a certain amount of real time has elapsed.
-	 * <p> Note: When you call this method, ZK framework would require a lock on the
-	 * thread. In the rare case that the framework, at the same time, is waiting
-	 * on the release of another lock from your application, then a deadlock
-	 * would result.
+	 * or the given amount of real time has elapsed.
+	 * <p>Note: when you call this method, the ZK framework acquires a lock on
+	 * the desktop. In the rare case that the framework is, at the same time, waiting
+	 * for your application to release another lock, a deadlock
+	 * results.
 	 *
+	 * @param desktop the desktop to activate
 	 * @param timeout the maximum time to wait in milliseconds.
-	 * Ignored (i.e., never timeout) if non-positive.
-	 * @return whether it is activated or it is timeout.
-	 * The only reason it returns false is timeout.
-	 * @exception InterruptedException if it is interrupted by other thread
+	 * Ignored (i.e., never time out) if non-positive.
+	 * @return whether it is activated; false if it timed out.
+	 * The only reason it returns false is a timeout.
+	 * @exception InterruptedException if it is interrupted by another thread
 	 * @exception DesktopUnavailableException if the desktop is removed
 	 * (when activating).
 	 * @exception IllegalStateException if the server push is not
-	 * enabled for this desktop yet ({@link Desktop#enableServerPush}).
+	 * enabled for this desktop yet ({@link Desktop#enableServerPush}),
+	 * or if it is called in an event listener of the given desktop.
 	 * @since 3.0.0
 	 * @see #activate(Desktop)
 	 * @see #deactivate
@@ -1001,7 +1069,10 @@ public class Executions {
 		return ((DesktopCtrl) desktop).activateServerPush(timeout);
 	}
 
-	/** Deactivates a thread that has invoked {@link #activate} successfully.
+	/** Deactivates the current thread that has invoked {@link #activate} successfully,
+	 * so that other threads and event listeners can access the desktop.
+	 * Call it in a {@code finally} block.
+	 * @param desktop the desktop to deactivate
 	 * @since 3.0.0
 	 * @see #activate(Desktop)
 	 * @see #activate(Desktop, long)

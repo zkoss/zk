@@ -36,7 +36,14 @@ import org.zkoss.zk.ui.sys.ShadowElementsCtrl;
 import org.zkoss.zk.ui.util.Callback;
 
 /**
- * A skeleton of shadow element that represents as a <i>shadow</i> tree.
+ * A skeletal implementation of a shadow element for HTML-based clients.
+ *
+ * <p>Shadow elements form a <i>shadow</i> tree attached to a shadow host
+ * ({@link #getShadowHost}). A shadow element itself is not rendered;
+ * it creates components (the distributed children) as children of the host,
+ * and keeps track of them as an insertion range, from {@link #getFirstInsertion}
+ * to {@link #getLastInsertion}. A derived class implements {@link #isEffective}
+ * and {@link #compose}.
  *
  * @author jumperchen
  * @since 8.0.0
@@ -48,16 +55,20 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	private Component _lastInsertion;
 	private Component _nextInsertion;
 	private Component _previousInsertion;
+	/** Whether {@link #afterCompose} has been called. */
 	protected boolean _afterComposed = false;
 
 	private Component _host;
 
+	/** The name of the event posted to the shadow host to rebuild its shadow trees
+	 * after the other events of the execution are processed.
+	 */
 	protected static String ON_REBUILD_SHADOW_TREE_LATER = "onRebuildShadowTreeLater";
 
-	/**internal used only*/
+	/** Internal use only. */
 	public static String FOREACH_IN_RENDER = "$FOREACH$_IN_RENDER";
 
-	/**internal used only*/
+	/** Internal use only. */
 	public static String SKIP_DISTRIBUTED_CHILDREN_PROPERTY_CHANGE = "skipDistributedChildrenPropertyChange";
 
 	public Object resolveVariable(Component child, String name, boolean recurse) {
@@ -86,7 +97,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns the next component before this shadow, if any. (it will invoke recursively from its parent.)
+	 * Returns the first component after the insertion range of this shadow element, if any.
+	 * If there is none, it asks the parent shadow element recursively.
+	 * @return the component, or null if none
 	 */
 	public Component getNextInsertionComponentIfAny() {
 		if (_nextInsertion == null) {
@@ -106,7 +119,13 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns the first component before this shadow, if any. (it will invoke recursively from its parent.)
+	 * Returns the component that precedes this shadow element's insertions, if any.
+	 * <p>If the previous insertion is a shadow element, it returns that element's last
+	 * insertion, or asks that element recursively if it has none; if it is a component,
+	 * it returns that component. If there is no previous insertion, it returns instead
+	 * the next sibling of {@link #getFirstInsertion},
+	 * or asks the parent shadow element recursively if there is none.
+	 * @return the component, or null if none
 	 */
 	public Component getPreviousInsertionComponentIfAny() {
 		if (_previousInsertion == null) {
@@ -124,6 +143,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		return _previousInsertion;
 	}
 
+	/** Called when this shadow element is attached to the given shadow host.
+	 * It registers the listener of {@link #ON_REBUILD_SHADOW_TREE_LATER} to the host,
+	 * if not registered yet.
+	 * @param host the shadow host
+	 */
 	protected void onHostAttached(Component host) {
 		Iterable<EventListener<? extends Event>> eventListeners = host.getEventListeners(ON_REBUILD_SHADOW_TREE_LATER);
 		if (!eventListeners.iterator().hasNext()) {
@@ -151,6 +175,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Called when this shadow element is detached from the given shadow host.
+	 * It removes the listener of {@link #ON_REBUILD_SHADOW_TREE_LATER} if the host
+	 * has no shadow root left.
+	 * @param host the shadow host
+	 */
 	protected void onHostDetached(Component host) {
 		if (host instanceof ComponentCtrl) {
 			if (((ComponentCtrl) host).getShadowRoots().isEmpty()) {
@@ -164,21 +193,24 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns the next insertion point, it may be a component, a shadow element, or null.
+	 * Returns the next insertion point, which may be a component, a shadow element, or null.
 	 */
 	public Component getNextInsertion() {
 		return _nextInsertion;
 	}
 
 	/**
-	 * Returns the previous insertion point, it may be a component, a shadow element, or null.
+	 * Returns the previous insertion point, which may be a component, a shadow element, or null.
 	 */
 	public Component getPreviousInsertion() {
 		return _previousInsertion;
 	}
 
 	/**
-	 * Updates the given previous insertion to this shadow element. (Internal use only)
+	 * Internal use only.
+	 * Sets the previous insertion of this shadow element.
+	 * If it is a shadow element, its next insertion is set to this shadow element.
+	 * @param newPreviousInsertion the new previous insertion
 	 * @since 10.0.0
 	 */
 	public void updatePreviousInsertion(Component newPreviousInsertion) {
@@ -193,7 +225,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Updates the given first insertion to this shadow element. (Internal use only)
+	 * Internal use only.
+	 * Sets the first insertion of this shadow element.
+	 * @param newFirstInsertion the new first insertion
 	 * @since 10.0.0
 	 */
 	public void updateFirstInsertion(Component newFirstInsertion) {
@@ -201,7 +235,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Updates the given next insertion to this shadow element. (Internal use only)
+	 * Internal use only.
+	 * Sets the next insertion of this shadow element.
+	 * If it is a shadow element, its previous insertion is set to this shadow element.
+	 * @param newNextInsertion the new next insertion
 	 * @since 10.0.0
 	 */
 	public void updateNextInsertion(Component newNextInsertion) {
@@ -216,7 +253,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Updates the given last insertion to this shadow element. (Internal use only)
+	 * Internal use only.
+	 * Sets the last insertion of this shadow element.
+	 * @param newLastInsertion the new last insertion
 	 * @since 10.0.0
 	 */
 	public void updateLastInsertion(Component newLastInsertion) {
@@ -224,19 +263,27 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns the first component of its insertion range.
+	 * Returns the first component of its insertion range, or null if the range is empty.
 	 */
 	public Component getFirstInsertion() {
 		return _firstInsertion;
 	}
 
 	/**
-	 * Returns the last component of its insertion range.
+	 * Returns the last component of its insertion range, or null if the range is empty.
 	 */
 	public Component getLastInsertion() {
 		return _lastInsertion;
 	}
 
+	/**
+	 * Sets the shadow host of this shadow element, making it a shadow root of the host.
+	 * @param host the shadow host
+	 * @param insertBefore the component or shadow element before which the insertion point
+	 * is added, or null to add it at the end
+	 * @throws UiException if this shadow element has a parent shadow element, host is null,
+	 * or this shadow element already has a shadow host
+	 */
 	public void setShadowHost(Component host, Component insertBefore) {
 		if (getParent() != null) {
 			throw new UiException("As a shadow child cannot be a shadow root. [" + this + "]");
@@ -313,7 +360,8 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Removes the relation points between shadow host and this shadow element.
+	 * Detaches this shadow element from its shadow host or parent shadow element,
+	 * and clears its insertion points.
 	 */
 	public void detach() {
 		Component prevhost = getShadowHostIfAny();
@@ -338,6 +386,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Changes the parent shadow element.
+	 * @param parent the parent shadow element, or null to detach
+	 * @throws UiException if this is a shadow root (it has a shadow host) and parent is not null
+	 */
 	public void setParent(Component parent) {
 		Component host = getShadowHostIfAny();
 
@@ -375,6 +427,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		super.setParent(parent);
 	}
 
+	/** Checks the new parent before it is changed.
+	 * @throws UiException if parent is not a shadow element, or this is a shadow root
+	 * and parent is not null
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null) {
 			if (!(parent instanceof ShadowElement))
@@ -386,6 +442,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		super.beforeParentChanged(parent);
 	}
 
+	/** Checks the child before it is added, and links its insertion points.
+	 * @throws UiException if child or refChild is not a shadow element
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof ShadowElement))
 			throw new UiException("Unsupported child for shadow element: " + child);
@@ -457,6 +516,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		return distributedIndexInfo;
 	}
 
+	/** Not supported: a shadow element is not rendered at the client.
+	 * Use {@code getShadowHost().invalidate()} instead.
+	 * @throws UnsupportedOperationException always
+	 */
 	public void invalidate() {
 		throw new UnsupportedOperationException(
 				"Unsupported for shadow element's invalidation, please use getShadowHost().invalidate() instead.");
@@ -509,6 +572,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Internal use only.
+	 * Extends the insertion range of this shadow element, and of its ancestors,
+	 * to cover the given range of components.
+	 * @param firstChild the first component of the range; null does nothing
+	 * @param lastChild the last component of the range
+	 */
 	protected void stretchRange(Component firstChild, Component lastChild) {
 		if (firstChild != null) {
 			boolean isEdge = false;
@@ -536,6 +605,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Internal use only.
+	 * Shrinks the insertion range of this shadow element, and of its ancestors,
+	 * to exclude the given range of components at either edge.
+	 * @param firstChild the first component of the range; null does nothing
+	 * @param lastChild the last component of the range
+	 */
 	protected void shrinkRange(Component firstChild, Component lastChild) {
 		if (firstChild != null) {
 			boolean isEdge = false;
@@ -567,6 +642,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		return clone;
 	}
 
+	/** Internal use only.
+	 * Points the insertions of this cloned shadow element to the corresponding
+	 * components of the cloned shadow host, and sets that host.
+	 * @param cloneHost the clone of the shadow host
+	 */
 	protected void initClone(AbstractComponent cloneHost) {
 		if (_previousInsertion != null) {
 			if (_previousInsertion instanceof ShadowElement) {
@@ -599,23 +679,21 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Creates the distributed children after apply dynamic properties
+	 * Creates the distributed children after the dynamic properties are applied.
 	 * <p>
-	 * If a shadow element is created by ZK loader, this method is invoked
-	 * automatically. Developers rarely need to invoke this method.
+	 * If a shadow element is created by the ZK loader, this method is invoked
+	 * automatically, so developers rarely need to invoke it.
 	 * <p>
-	 * Default: it invokes {@link #compose} to compose the shadow element.
-	 * <p>
-	 * The method will invoke the following methods in order.
+	 * Default: it does the following, once only:
 	 * <ol>
-	 * <li>Check if {@link #isEffective()} to be true.</li>
-	 * <li>If true, invokes {@link #compose} method to create the distributed
-	 * children, otherwise, nothing happened.</li>
+	 * <li>Checks whether {@link #isEffective()} is true.</li>
+	 * <li>If true, invokes {@link #compose} to create the distributed
+	 * children; otherwise, nothing happens.</li>
 	 * </ol>
 	 * <p>
-	 * Instead of overriding this method, it is suggested to override
-	 * {@link #compose}, since all other methods depend on {@link #compose}
-	 * (rather than {@link #afterCompose}).
+	 * Override {@link #compose} rather than this method, since all other
+	 * methods depend on {@link #compose}, not on {@link #afterCompose}.
+	 * @throws UiException if the shadow element is effective but has no shadow host
 	 */
 	public void afterCompose() {
 		if (!_afterComposed) { // don't do it twice, if it has a child.
@@ -646,6 +724,12 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Internal use only.
+	 * Links two insertion points: sets the previous insertion of target if it is a shadow element,
+	 * and the next insertion of prevInsertion if it is a shadow element.
+	 * @param target the insertion point after prevInsertion
+	 * @param prevInsertion the insertion point before target
+	 */
 	protected static void setPrevInsertion(Component target, Component prevInsertion) {
 		if (target == prevInsertion)
 			return;
@@ -660,8 +744,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Merge the all sub-tree into the parent's insertions, unlike
-	 * {@link #appendChild(Component)}
+	 * Merges the child shadow elements into the parent shadow element, or into the
+	 * shadow host as shadow roots if this is a shadow root, so this shadow element
+	 * can be removed while its children stay. Unlike {@link #appendChild(Component)},
+	 * it keeps the insertion points of the children.
 	 */
 	protected void mergeSubTree() {
 		List<HtmlShadowElement> children = getChildren();
@@ -725,10 +811,13 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Merge the host into the current shadow, unlike
-	 * {@link #setShadowHost(Component, Component)}
+	 * Moves this shadow element out of its parent shadow element and adds it to the given host
+	 * as a shadow root, before the former parent.
+	 * Unlike {@link #setShadowHost(Component, Component)}, it keeps the insertion points.
 	 *
-	 * @param host
+	 * @param host the shadow host
+	 * @return false if host is already the shadow host of this shadow element; true otherwise
+	 * @throws UiException if host is null, or this shadow element has no parent
 	 */
 	public boolean mergeToHost(Component host) {
 		if (host == null)
@@ -774,10 +863,13 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Rebuilds the shadow tree if the shadow element contains a dynamic value,
-	 * it should be alive, otherwise, it will be detached.
-	 * @throws ConcurrentModificationException if caller use the same collection,
-	 * it may throw this exception when merging sub-tree.
+	 * Rebuilds the shadow tree under this shadow element.
+	 * <p>In HtmlShadowElement, it rebuilds the children first. A shadow element that
+	 * contains a dynamic value ({@link #isDynamicValue()}) stays alive; otherwise, its
+	 * children are merged into its parent ({@link #mergeSubTree}) and it is detached.
+	 * A subclass may override it to decide differently which elements stay alive.
+	 * @throws ConcurrentModificationException if the caller iterates the same collection
+	 * of children while the subtree is merged
 	 */
 	protected void rebuildSubShadowTree() {
 		List<HtmlShadowElement> children = getChildren();
@@ -791,17 +883,20 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns whether the shadow element is effective
+	 * Returns whether the shadow element is effective, i.e., whether {@link #afterCompose}
+	 * calls {@link #compose} to create the distributed children.
+	 * For example, a conditional shadow element is not effective if its condition is false.
+	 * @return true if the distributed children are to be created
 	 */
 	protected abstract boolean isEffective();
 
 	/**
-	 * Composes the shadow element. It is called by {@link #afterCompose} if the
-	 * shadow host is not null. Otherwise, it will skip this method call.
+	 * Composes the shadow element, i.e., creates the distributed children in the shadow host.
+	 * It is called by {@link #afterCompose} if {@link #isEffective} is true.
 	 * <p>
-	 * The second invocation is ignored. If you want to recreate child
-	 * components, use {@link #recreate()} instead.
-	 * @param host the shadow host component, never null.
+	 * {@link #afterCompose} calls it once only. To recreate the
+	 * distributed children, use {@link #recreate()} instead.
+	 * @param host the shadow host component, never null
 	 */
 	protected abstract void compose(Component host);
 
@@ -975,7 +1070,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/** Default: does nothing.
-	 * @see ComponentCtrl#onChildAdded
+	 * @see ComponentCtrl#onChildRemoved
 	 */
 	public void onHostChildRemoved(Component child) {
 	}
@@ -1049,6 +1144,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Internal use only. Casts the object to a shadow element without checking.
+	 * @param <T> the shadow element type to cast to
+	 * @param o the object
+	 * @return the same object, cast to the shadow element type
+	 */
 	@SuppressWarnings("unchecked")
 	protected static <T extends HtmlShadowElement> T asShadow(Object o) {
 		return (T) o;
@@ -1228,44 +1328,56 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * A help class for an insertion direction.
+	 * The position of a component relative to the insertion range of a shadow element,
+	 * returned by {@link HtmlShadowElement#inRange}.
 	 * @author jumperchen
 	 */
 	public enum Direction {
 		/**
-		 * It indicates the direction of the target is inserted before the previous insertion
+		 * The target is before the previous insertion.
 		 */
 		BEFORE_PREVIOUS,
 		/**
-		 * It indicates the direction of the target is the same as the previous insertion
+		 * The target is the previous insertion.
 		 */
 		PREVIOUS,
 		/**
-		 * It indicates the direction of the target is the same as the first insertion
+		 * The target is the first insertion.
 		 */
 		FIRST,
 		/**
-		 * It indicates the direction of the target is inserted in its descendant insertion range
+		 * The target is inside the insertion range, between the first and the last insertion.
 		 */
 		IN_RANGE,
 		/**
-		 * It indicates the direction of the target is the same as the last insertion
+		 * The target is the last insertion.
 		 */
 		LAST,
 		/**
-		 * It indicates the direction of the target is the same as the next insertion
+		 * The target is the next insertion.
 		 */
 		NEXT,
 		/**
-		 * It indicates the direction of the target is inserted after the next insertion
+		 * The target is after the next insertion.
 		 */
 		AFTER_NEXT,
 		/**
-		 * It cannot indicate the direction of the target where it should be inserted.
+		 * The position of the target cannot be determined.
 		 */
 		UNKNOWN
 	}
 
+	/** Internal use only.
+	 * Returns the index of the insertion among the children of its parent,
+	 * looking it up in cacheMap and filling cacheMap with the indexes of all those children.
+	 * @param owner the shadow element the insertion belongs to; if null, an orphan
+	 * insertion always throws
+	 * @param insertion the insertion point
+	 * @param cacheMap the cache of the indexes of components
+	 * @return the index, or -1 if insertion is null or a shadow element
+	 * @throws IllegalStateException if insertion has no parent and either owner is null
+	 * or insertion is not a shadow root
+	 */
 	public static int getIndex(ShadowElement owner, Component insertion, Map<Component, Integer> cacheMap) {
 		if (insertion == null)
 			return -1;
@@ -1300,9 +1412,10 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Returns the direction of the target component according to the given shadow element.
+	 * Returns the position of the target component relative to the insertion range of the given shadow element.
 	 * @param se the shadow element
-	 * @param target the target to check.
+	 * @param target the target to check
+	 * @return the position, never null
 	 */
 	public static Direction inRange(HtmlShadowElement se, Component target) {
 		Component hostIfAny = se.getShadowHostIfAny();
@@ -1412,8 +1525,11 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
-	/** Detaches all child components and then recreate them by use of
-	 * {@link #compose}.
+	/** Recreates the content of this shadow element.
+	 * <p>In HtmlShadowElement, it removes the distributed children and the child shadow
+	 * elements, and then recreates them with {@link #afterCompose}; it does nothing if
+	 * {@link #afterCompose} has not been called. A subclass may override it, such as to
+	 * recreate the content through its parent shadow element.
 	 */
 	public void recreate() {
 		if (_afterComposed) {
@@ -1423,6 +1539,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Removes all child shadow elements and detaches the distributed children
+	 * of this shadow element, leaving its insertion range empty.
+	 */
 	public void clearChildren() {
 		AbstractComponent hostIfAny = (AbstractComponent) getShadowHostIfAny();
 		try {
@@ -1485,6 +1604,9 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
+	/** Internal use only. Removes this shadow element from its parent shadow element.
+	 * @throws UiException if there is no parent shadow element
+	 */
 	protected void removeFromParent() {
 		if (_parent == null) {
 			throw new UiException("The parent shadow cannot be null.");
@@ -1638,21 +1760,24 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		}
 	}
 
-	// refer to AnnotateBinderHelper.INIT_ANNO
+	/** The name of the data-binding annotation {@code @init}, the same as {@code AnnotateBinderHelper.INIT_ANNO}. */
 	protected static final String INIT_ANNO = "init";
-	// refer to AnnotateBinderHelper.BIND_ANNO
+	/** The name of the data-binding annotation {@code @bind}, the same as {@code AnnotateBinderHelper.BIND_ANNO}. */
 	protected static final String BIND_ANNO = "bind";
-	// refer to AnnotateBinderHelper.BIND_ANNO
+	/** The name of the data-binding annotation {@code @load}, the same as {@code AnnotateBinderHelper.LOAD_ANNO}. */
 	protected static final String LOAD_ANNO = "load";
-	// refer to AnnotateBinderHelper.SAVE_ANNO
+	/** The name of the data-binding annotation {@code @save}, the same as {@code AnnotateBinderHelper.SAVE_ANNO}. */
 	protected static final String SAVE_ANNO = "save";
-	// refer to AnnotateBinderHelper.REFERENCE_ANNO
+	/** The name of the data-binding annotation {@code @ref}, the same as {@code AnnotateBinderHelper.REFERENCE_ANNO}. */
 	protected static final String REFERENCE_ANNO = "ref";
-	// refer to BinderImpl.BINDER
+	/** The attribute name of the binder, the same as {@code org.zkoss.bind.sys.BinderCtrl.BINDER}. */
 	protected static final String BINDER = "$BINDER$";
 
 	/**
-	 * Returns whether the property name contains with a dynamic value.
+	 * Returns whether the property has a dynamic value, i.e., it is annotated with
+	 * {@code @init}, {@code @bind}, {@code @load}, {@code @save} or {@code @ref}.
+	 * @param propName the property name
+	 * @return true if the property has a dynamic value
 	 */
 	protected boolean isDynamicValue(String propName) {
 		final ComponentCtrl compCtrl = this;
@@ -1687,14 +1812,18 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		return _dynamicValue == null ? Boolean.FALSE : _dynamicValue.booleanValue();
 	}
 
+	/** Whether this shadow element contains a dynamic value; null means
+	 * it is detected from the annotations when {@link #isDynamicValue()} is called.
+	 */
 	protected Boolean _dynamicValue;
 
 	/**
-	 * Sets whether the shadow element contains a dynamic value, if true means the
-	 * shadow element cannot be destroyed after evaluated, if false it will detect
-	 * its attribute automatically.
-	 * <p>Default: false (auto detection)</p>
+	 * Sets whether the shadow element contains a dynamic value. If true, the
+	 * shadow element is not destroyed after it is evaluated; if false, whether it
+	 * contains a dynamic value is detected from its annotations.
+	 * @param dynamicValue whether the shadow element contains a dynamic value
 	 * @since 8.0.1
+	 * @see #isDynamicValue()
 	 */
 	public void setDynamicValue(boolean dynamicValue) {
 		if (dynamicValue)
@@ -1732,7 +1861,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Internal use
+	 * Internal use only.
 	 * @since 10.0.0
 	 */
 	public Map<Component, Integer> initIndexCacheMap(Component host) {
@@ -1740,7 +1869,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Internal use
+	 * Internal use only.
 	 * @since 10.0.0
 	 */
 	public Map<Component, Integer> getIndexCacheMap(Component host) {
@@ -1748,7 +1877,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 	}
 
 	/**
-	 * Internal use
+	 * Internal use only.
 	 * @since 10.0.0
 	 */
 	public void destroyIndexCacheMap(Component host) {

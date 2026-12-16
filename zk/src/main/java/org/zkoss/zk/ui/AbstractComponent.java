@@ -111,7 +111,40 @@ import org.zkoss.zk.ui.util.ComponentSerializationListener;
 import org.zkoss.zk.ui.util.Template;
 
 /**
- * A skeletal implementation of {@link Component}.
+ * A skeletal implementation of {@link Component}, which custom components
+ * extend (usually through {@link HtmlBasedComponent}) rather than implementing
+ * {@link Component} directly.
+ *
+ * <p>A component keeps its state at the server, and its widget shows it at
+ * the client:
+ * <ul>
+ * <li>{@link #renderProperties} renders all the properties when the widget
+ * is created, such as at page creation or after {@link #invalidate}.
+ * An override calls {@code super.renderProperties(renderer)} first, and then
+ * {@link #render(ContentRenderer, String, Object)} for each property.</li>
+ * <li>A setter calls {@link #smartUpdate(String, Object)} to send the new
+ * value to the widget at the end of the execution, without re-creating
+ * the widget.</li>
+ * </ul>
+ *
+ * <p>For example, a component with a {@code value} property, as
+ * {@code org.zkoss.zul.Label} does:
+ * <pre>{@code
+ * public void setValue(String value) {
+ *     if (value == null)
+ *         value = "";
+ *     if (!Objects.equals(_value, value)) {
+ *         _value = value;
+ *         smartUpdate("value", _value);
+ *     }
+ * }
+ *
+ * protected void renderProperties(ContentRenderer renderer) throws IOException {
+ *     super.renderProperties(renderer);
+ *     render(renderer, "value", _value);
+ * }
+ * }</pre>
+ * At the client, both call the widget's {@code setValue}.
  *
  * @author tomyeh
  */
@@ -142,7 +175,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	private Map<String, ShadowElement> _shadowIdMap; //to speed up id only shadow selector
 	private boolean _initialized;
 
-	/** Constructs a component with auto-generated ID.
+	/** Constructs a component with the component definition of this class
+	 * (or the one it is being created from in a ZUML page), and applies the
+	 * custom attributes of that definition.
+	 * Its ID is empty, and its UUID is generated when it is needed.
 	 * @since 3.0.7 (becomes public)
 	 */
 	public AbstractComponent() {
@@ -192,17 +228,17 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Constructs a dummy component that is not associated
 	 * with any component definition.
-	 * @param useless an useless argument (it is ignored but used
-	 * to distinguish the default constructor)
+	 * @param useless a useless argument (it is ignored but used
+	 * to distinguish this constructor from the default one)
 	 * @since 6.0.0
 	 */
 	protected AbstractComponent(boolean useless) {
 		_def = ComponentsCtrl.DUMMY;
 	}
 
-	/** The default implementation for {@link #getChildren}.
-	 * It is suggested to extend this class if you want to override
-	 * {@link #getChildren} to instantiate your own instance.
+	/** The default implementation of the list returned by {@link #getChildren}.
+	 * If you override {@link #getChildren} to return your own list,
+	 * extend this class.
 	 * @since 3.5.1
 	 */
 	protected class Children extends AbstractSequentialList<Component> {
@@ -451,17 +487,16 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * <p>Default: it notifies {@link UiEngine} to update the component
 	 * at the client (usually remove-and-add).
 	 *
-	 * <p>It is designed to let derived classes overriding this method
+	 * <p>It is designed to let derived classes override this method
 	 * to disable this update. However, you rarely need to override it.
-	 * One possible but rare case: the component's
-	 * visual part at the client updates the visual representation
-	 * at the client and then notify the component at the server
-	 * to update its children accordingly. In this case, it is redundant
-	 * if we ask UI Engine to send the updates to client.
+	 * One possible but rare case: the widget at the client updates the
+	 * visual representation itself, and then notifies the component at the
+	 * server to update its children accordingly. In this case, it is redundant
+	 * to ask the UI engine to send the updates to the client.
 	 *
-	 * @param oldparent the parent before moved.
+	 * @param oldparent the parent before the move.
 	 * The new parent can be found by calling {@link #getParent}.
-	 * @param oldpg the parent before moved.
+	 * @param oldpg the page before the move.
 	 * @param newpg the new page. {@link #getPage} might return
 	 * the old page.
 	 */
@@ -1063,6 +1098,14 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
+	/** Called by {@link #getShadowVariable(Component, String, boolean)} to
+	 * look up the shadow variable. Internal use only.
+	 * @param baseChild the base component to seek the variable
+	 * @param name the variable name
+	 * @param recurse whether to look up the parent components (and the shadow
+	 * host of a shadow element without a parent) until found
+	 * @return the value, or null if not found
+	 */
 	protected Object getShadowVariable0(Component baseChild, String name, boolean recurse) {
 		try {
 			_variableSeeking = true;
@@ -1422,14 +1465,14 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		_chdinf.nChild += diff;
 	}
 
-	/** Replace the specified component with this component in
-	 * the component tree. In other words, the parent of the given
-	 * component will become the parent of this components, so
-	 * are siblings and children. Furthermore, comp will be detached
-	 * at the end.
+	/** Replaces the specified component with this component in
+	 * the component tree. In other words, this component takes the place
+	 * of the given component: it gets the parent, siblings, UUID and ID of
+	 * comp, and its children if bChildren is true.
+	 * Furthermore, comp will be detached at the end.
 	 *
 	 * <p>Notice that the replacement won't change anything at the client.
-	 * It is the caller'job to maintain the consistency between the server
+	 * It is the caller's job to maintain the consistency between the server
 	 * and the client.
 	 *
 	 * <p>This method is rarely used.
@@ -1443,7 +1486,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * If true, the event listeners and handlers, if any, will be registered
 	 * to this stub component. In other words, the event will be processed.
 	 * However, it is a stub component, rather than the original one.
-	 * I means the event is the most generic format: an instance of
+	 * It means the event is in the most generic format: an instance of
 	 * {@link org.zkoss.zk.ui.event.Event} (rather than MouseEvent or others).
 	 * @param bChildren whether to have the children of the given component.<br/>
 	 * If false, this component won't have any children, and all UUID of children
@@ -1524,8 +1567,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Appends a child to the end of all children.
-	 * It calls {@link #insertBefore} with refChild to be null.
-	 * Derives cannot override this method, and they shall override
+	 * It calls {@link #insertBefore} with a null refChild.
+	 * Derived classes shall not override this method; override
 	 * {@link #insertBefore} instead.
 	 */
 	public boolean appendChild(Component child) { //Yes, final; see below
@@ -1569,21 +1612,23 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Returns whether this component can have a child.
-	 * <p>Default: return true (means it can have children).
+	 * <p>Default: true (it can have children).
+	 * @return whether this component can have a child
 	 */
 	protected boolean isChildable() {
 		return true;
 	}
 
 	/** Returns a live list of children.
-	 * By live we mean the developer could add or remove a child by manipulating the returned list directly.
+	 * By live, we mean the developer could add or remove a child by manipulating the returned list directly.
 	 * <p>Default: instantiates and returns an instance of {@link Children}.
 	 */
 	public <T extends Component> List<T> getChildren() {
 		return (List<T>) new Children();
 	}
 
-	/** Returns the root of the specified component.
+	/** Returns the root of this component, i.e., the topmost ancestor,
+	 * or this component itself if it has no parent.
 	 */
 	public Component getRoot() {
 		for (Component comp = this;;) {
@@ -1610,6 +1655,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	/** Changes the visibility directly without sending any update to the client.
 	 * It is the caller's responsibility to maintain the consistency.
 	 * It is rarely called. In most cases, you shall use {@link #setVisible} instead.
+	 * @param visible whether this component is visible
 	 * @since 5.0.4
 	 */
 	protected void setVisibleDirectly(boolean visible) {
@@ -1663,7 +1709,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Causes a response to be sent to the client.
-	 * It is the same as <code>response(response.getOverrideKey(), response)</code>
+	 * It is the same as {@code response(response.getOverrideKey(), response)}.
 	 *
 	 * <p>If {@link AuResponse#getDepends} is not null, the response
 	 * depends on the existence of the component returned by
@@ -1677,8 +1723,9 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * Typical examples include setting the focus, selecting the text and so on.
 	 *
 	 * <p>It can be called only in the request-processing and event-processing
-	 * phases; excluding the redrawing phase.
+	 * phases, excluding the redrawing phase.
 	 *
+	 * @param response the response to send
 	 * @since 5.0.2
 	 * @see #response(String, AuResponse)
 	 */
@@ -1686,8 +1733,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		response(response.getOverrideKey(), response);
 	}
 
-	/** Causes a response to be sent to the client by overriding the key
-	 * returned by {@link AuResponse#getOverrideKey}).
+	/** Causes a response to be sent to the client with the given key,
+	 * instead of the key returned by {@link AuResponse#getOverrideKey}.
 	 *
 	 * <p>If {@link AuResponse#getDepends} is not null, the response
 	 * depends on the existence of the component returned by
@@ -1701,25 +1748,26 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * Typical examples include setting the focus, selecting the text and so on.
 	 *
 	 * <p>It can be called only in the request-processing and event-processing
-	 * phases; excluding the redrawing phase.
+	 * phases, excluding the redrawing phase.
 	 *
 	 * @param key could be anything.
 	 * The second invocation of this method
 	 * in the same execution with the same key and the same depends
 	 * ({@link AuResponse#getDepends}) will override the previous one.
 	 * However, if key is null, it won't override any other. All responses
-	 * with key == null will be sent.<br/>
-	 * Notice that if {@link AuResponse#getDepends} is null, then be careful
-	 * of the key you used since it is shared in the same execution
-	 * (rather than a particular component).
+	 * with a null key will be sent.<br>
+	 * Notice that if {@link AuResponse#getDepends} is null, be careful
+	 * of the key you use, since it is shared in the same execution
+	 * (rather than by a particular component).
+	 * @param response the response to send
 	 * @since 5.0.0 (become protected)
 	 */
 	protected void response(String key, AuResponse response) {
 		response(key, response, 0);
 	}
 
-	/** Causes a response to be sent to the client by overriding the key
-	 * returned by {@link AuResponse#getOverrideKey}).
+	/** Causes a response to be sent to the client with the given key,
+	 * instead of the key returned by {@link AuResponse#getOverrideKey}.
 	 *
 	 * <p>If {@link AuResponse#getDepends} is not null, the response
 	 * depends on the existence of the component returned by
@@ -1733,22 +1781,23 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * Typical examples include setting the focus, selecting the text and so on.
 	 *
 	 * <p>It can be called only in the request-processing and event-processing
-	 * phases; excluding the redrawing phase.
+	 * phases, excluding the redrawing phase.
 	 *
 	 * @param key could be anything.
 	 * The second invocation of this method
 	 * in the same execution with the same key and the same depends
 	 * ({@link AuResponse#getDepends}) will override the previous one.
 	 * However, if key is null, it won't override any other. All responses
-	 * with key == null will be sent.<br/>
-	 * Notice that if {@link AuResponse#getDepends} is null, then be careful
-	 * of the key you used since it is shared in the same execution
-	 * (rather than a particular component).
-	 * @param priority The higher priority, the earlier the update is executed.
+	 * with a null key will be sent.<br>
+	 * Notice that if {@link AuResponse#getDepends} is null, be careful
+	 * of the key you use, since it is shared in the same execution
+	 * (rather than by a particular component).
+	 * @param response the response to send
+	 * @param priority the higher the priority, the earlier the update is executed.
 	 * The priority of {@link #response(AuResponse)}
-	 *  and {@link #response(String, AuResponse)} is assumed to be 0.
-	 * <p>If the priority is the same, the update is executed in the order
-	 * of first-in-first out.
+	 * and {@link #response(String, AuResponse)} is assumed to be 0.
+	 * If the priority is the same, the updates are executed in the order
+	 * of first-in-first-out.
 	 * @since 6.0.1
 	 */
 	protected void response(String key, AuResponse response, int priority) {
@@ -1773,48 +1822,45 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * <p>This method has no effect if {@link #invalidate()} is ever invoked
 	 * (in the same execution), since {@link #invalidate()} assumes
 	 * the whole content shall be redrawn and all smart updates to
-	 * this components can be ignored,
+	 * this component can be ignored.
 	 *
-	 * <p>Once {@link #invalidate} is called, all invocations to {@link #smartUpdate(String, Object)}
-	 * will then be ignored, and {@link #redraw} will be invoked later.
+	 * <p>Once {@link #invalidate} is called, all invocations of {@link #smartUpdate(String, Object)}
+	 * are ignored, and {@link #redraw} will be invoked later.
 	 *
 	 * <p>It can be called only in the request-processing and event-processing
-	 * phases; excluding the redrawing phase.
+	 * phases, excluding the redrawing phase.
 	 *
-	 * <p>There are two ways to draw a component, one is to invoke
+	 * <p>There are two ways to draw a component: one is to invoke
 	 * {@link Component#invalidate()}, and the other is {@link #smartUpdate(String, Object)}.
-	 * While {@link Component#invalidate()} causes the whole content to redraw,
-	 * {@link #smartUpdate(String, Object)} let component developer control which part
-	 * to redraw.
+	 * While {@link Component#invalidate()} causes the whole content to be redrawn,
+	 * {@link #smartUpdate(String, Object)} lets component developers control which part
+	 * to redraw. See the class description for an example.
 	 *
+	 * @param attr the name of the widget property to update, such as
+	 * {@code "value"}; the widget's setter, such as {@code setValue}, is called
 	 * @param value the new value.
 	 * If it is {@link org.zkoss.zk.au.DeferredValue}, the value
 	 * will be retrieved (by calling {@link org.zkoss.zk.au.DeferredValue#getValue})
-	 * in the rendering phase. It is useful if the value can not be determined now.
-	 * <p>For some old application servers (example, Websphere 5.1),
-	 * {@link Execution#encodeURL} cannot be called in the event processing
-	 * thread. So, the developers have to use {@link org.zkoss.zk.au.DeferredValue}
-	 * or disable the use of the event processing thread
-	 * (by use of <code>disable-event-thread</code> in zk.xml).
+	 * in the rendering phase. It is useful if the value cannot be determined now.
 	 * <p>If you want to generate the JavaScript code directly (i.e.,
 	 * the value is a valid JavaScript snippet), you can use
 	 * {@link JavaScriptValue}. Notice that the JavaScript code will be evaluated
-	 * before assigning it to the widget.
+	 * before it is assigned to the widget.
 	 * <p>If the value is a Date object, a special pattern will be generated
 	 * (a.k.a., marshaling)
 	 * to ensure it can be unmarshalled back correctly at the client.
 	 * Notice that it is marshalled to a string based
 	 * on {@link org.zkoss.util.TimeZones#getCurrent}, and then
 	 * unmarshalled back at the client. In other words, if the client
-	 * is in different time-zone, the value returned by getTime() might
+	 * is in a different time zone, the value returned by getTime() might
 	 * be different. However, the value will remain the same if
-	 * the client marshalled the Date object back.
-	 * In other words, it assumes the browser's time zone from enduser's
-	 * perspective (not really browser's setting) shall be the same
+	 * the client marshals the Date object back.
+	 * In other words, it assumes the browser's time zone from the end user's
+	 * perspective (not really the browser's setting) is the same
 	 * as {@link org.zkoss.util.TimeZones#getCurrent}.
 	 * <p>If the value is a component, a special pattern will be generated
 	 * to ensure it can be unmarshalled back correctly at the client.
-	 * <p>In addition, the value can be any kind of objects that
+	 * <p>In addition, the value can be any kind of object that
 	 * the client accepts (marshaled by JSON) (see also {@link org.zkoss.json.JSONAware}).
 	 * @since 5.0.0 (become protected)
 	 * @see #updateByClient
@@ -1824,21 +1870,23 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		smartUpdate(attr, value, false);
 	}
 
-	/** Smart-updates a property of the peer widget with the given value
-	 * that allows caller to decide whether to append or overwrite.
+	/** Smart-updates a property of the peer widget with the given value,
+	 * and lets the caller decide whether to append or overwrite.
 	 * In other words, {@link #smartUpdate(String, Object)} is a shortcut of
-	 * <code>smartUpdate(attr, value, false)</code>.
+	 * {@code smartUpdate(attr, value, false)}.
 	 *
-	 * <p>For example, if you invoke <code>smartUpdate("attr", "value1")</code>
-	 * and <code>smartUpdate("attr", "value2")</code>, then only <code>value2</code>
+	 * <p>For example, if you invoke {@code smartUpdate("attr", "value1")}
+	 * and {@code smartUpdate("attr", "value2")}, then only {@code value2}
 	 * will be sent to the client.
-	 * <p>However, if you invoke <code>smartUpdate("attr", "value1", true)</code>
-	 * and <code>smartUpdate("attr", "value2", true)</code>,
-	 * then both <code>value1</code> and <code>value2</code>
-	 * will be sent to the client. In other words, <code>wgt.setAttr("value1")</code>
-	 * and <code>wgt.setAttr("value2")</code> will be invoked at the client
+	 * <p>However, if you invoke {@code smartUpdate("attr", "value1", true)}
+	 * and {@code smartUpdate("attr", "value2", true)},
+	 * then both {@code value1} and {@code value2}
+	 * will be sent to the client. In other words, {@code wgt.setAttr("value1")}
+	 * and {@code wgt.setAttr("value2")} will be invoked at the client
 	 * accordingly.
 	 *
+	 * @param attr the name of the widget property to update
+	 * @param value the new value; see {@link #smartUpdate(String, Object)}
 	 * @param append whether to append the updates of properties with the same
 	 * name. If false, only the last value of the same property will be sent
 	 * to the client.
@@ -1850,56 +1898,70 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			getAttachedUiEngine().addSmartUpdate(this, attr, value, append);
 	}
 
-	/** A special smart update to update a value in int.
+	/** Smart-updates a property of the peer widget with an int value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, int value) {
 		smartUpdate(attr, new Integer(value));
 	}
 
-	/** A special smart update to update a value in long.
+	/** Smart-updates a property of the peer widget with a long value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, long value) {
 		smartUpdate(attr, new Long(value));
 	}
 
-	/** A special smart update to update a value in byte.
+	/** Smart-updates a property of the peer widget with a byte value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, byte value) {
 		smartUpdate(attr, new Byte(value));
 	}
 
-	/** A special smart update to update a value in character.
+	/** Smart-updates a property of the peer widget with a character value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, char value) {
 		smartUpdate(attr, new Character(value));
 	}
 
-	/** A special smart update to update a value in boolean.
+	/** Smart-updates a property of the peer widget with a boolean value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, boolean value) {
 		smartUpdate(attr, Boolean.valueOf(value));
 	}
 
-	/** A special smart update to update a value in float.
+	/** Smart-updates a property of the peer widget with a float value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, float value) {
 		smartUpdate(attr, new Float(value));
 	}
 
-	/** A special smart update to update a value in double.
+	/** Smart-updates a property of the peer widget with a double value.
 	 * <p>It is the same as {@link #smartUpdate(String, Object)}.
+	 * @param attr the name of the widget property to update
+	 * @param value the new value
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, double value) {
@@ -1909,11 +1971,11 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	/** A special smart update to update an event listener for the
 	 * peer widget.
 	 * By default, it assumes the peer widget has a method called
-	 * <code>setListener</code> and it will be invoked as follows.
+	 * {@code setListener}, and it will be invoked as follows.
 	 *
-	 * <pre><code>wgt.setListener([evtnm, script]);</code></pre>
+	 * <pre>{@code wgt.setListener([evtnm, script]);}</pre>
 	 *
-	 * <p>Devices that supports it in another way have to override this
+	 * <p>Devices that support it in another way have to override this
 	 * method. Devices that don't support it have to override this method
 	 * to throw UnsupportedOperationException.
 	 *
@@ -1927,11 +1989,11 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** A special smart update to update a method or a field of the peer widget.
-	 * By default, it invokes the client widget's <code>setOverride</code> as follows.
+	 * By default, it invokes the client widget's {@code setOverride} as follows.
 	 *
-	 * <pre><code>wgt.setOverride([name: script]);</code></pre>
+	 * <pre>{@code wgt.setOverride([name: script]);}</pre>
 	 *
-	 * <p>Devices that supports it in another way have to override this
+	 * <p>Devices that support it in another way have to override this
 	 * method. Devices that don't support it have to override this method
 	 * to throw UnsupportedOperationException.
 	 *
@@ -1939,7 +2001,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @param script the content of the method or field to override.
 	 * Notice that it must be a valid JavaScript snippet.
 	 * If null, the previous method/field override
-	 * will be removed. And, the method/field defined in original widget will
+	 * will be removed, and the method/field defined in the original widget will
 	 * be restored.
 	 * @since 5.0.0
 	 */
@@ -1968,7 +2030,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	public void beforeChildRemoved(Component child) {
 	}
 
-	/** Default: If parent is null, execute the @Destroy method if any.
+	/** Default: if parent is null, it executes the {@code @Destroy} method, if any.
 	 * @see ComponentCtrl#beforeParentChanged
 	 * @since 3.6.2
 	 */
@@ -2026,16 +2088,16 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Returns the widget class (a.k.a., widget type), or null if not defined.
-	 * <p>Default: return the widget class based on the current mold
+	 * <p>Default: the widget class based on the current mold
 	 * (by use of {@link ComponentDefinition#getWidgetClass}), or null
 	 * if not found.
 	 * <p>To override in Java, you could invoke {@link #setWidgetClass}.
 	 * To override in ZUML, you could use the client namespace as follows.
-	 * <pre><code>
-	&lt;window xmlns:w="http://www.zkoss.org/2005/zk/client"
-	w:use="foo.MyWindow"&gt;
-	&lt;/window&gt;
-	 *</code></pre>
+	 * <pre>{@code
+	 * <window xmlns:w="http://www.zkoss.org/2005/zk/client"
+	 *   w:use="foo.MyWindow">
+	 * </window>
+	 * }</pre>
 	 * @since 5.0.0
 	 */
 	public String getWidgetClass() {
@@ -2073,6 +2135,15 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
+	/** Returns the JavaScript code generated by the properties renderers
+	 * ({@link org.zkoss.zk.ui.util.Configuration#getPropertiesRenderers})
+	 * for the given component, or an empty string if this component doesn't
+	 * belong to any page.
+	 * @param comp the component to render
+	 * @return the generated JavaScript code, or an empty string if this
+	 * component doesn't belong to any page
+	 * @throws IOException if an I/O error occurs while rendering
+	 */
 	protected String getSpecialRendererOutput(Component comp) throws IOException {
 		if (_page != null) {
 			final JsContentRenderer renderer = new JsContentRenderer();
@@ -2089,14 +2160,29 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return uieng != null && uieng.disableClientUpdate(this, disable);
 	}
 
+	/** Adds a callback that is called with a content renderer each time
+	 * this component is redrawn ({@link #redraw}); what it renders is sent to
+	 * the widget along with the properties. It is mainly used by shadow elements.
+	 * It is the same as {@code addCallback("redraw", callback)}.
+	 * @param callback the callback to add
+	 * @return whether the callback is added
+	 * @see #removeRedrawCallback
+	 */
 	public boolean addRedrawCallback(Callback<ContentRenderer> callback) {
 		return addCallback("redraw", callback);
 	}
 
+	/** Removes a callback that was added by {@link #addRedrawCallback}.
+	 * @param callback the callback to remove
+	 * @return whether the callback is removed
+	 */
 	public boolean removeRedrawCallback(Callback<ContentRenderer> callback) {
 		return removeCallback("redraw", callback);
 	}
 
+	/** Returns the callbacks added by {@link #addRedrawCallback}.
+	 * @return the callbacks, or an empty collection if none was added
+	 */
 	public Collection<Callback<ContentRenderer>> getRedrawCallback() {
 		return cast(getCallback("redraw"));
 	}
@@ -2134,13 +2220,13 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Redraws this component and all its descendants.
-	 * <p>Default: It uses {@link JsContentRenderer} to render all information
-	 * in JavaScript codes. For devices that don't support JavaScript,
-	 * it must override this method.
+	 * <p>Default: it uses {@link JsContentRenderer} to render all information
+	 * in JavaScript code. For devices that don't support JavaScript,
+	 * it must be overridden.
 	 * <p>To generate all information, it first invokes
-	 * {@link #renderProperties} to render component's
+	 * {@link #renderProperties} to render the component's
 	 * properties,
-	 * and  then {@link #redrawChildren} to redraw children (and descendants)
+	 * and then {@link #redrawChildren} to redraw children (and descendants)
 	 * (by calling their {@link #redraw}).
 	 *
 	 * <p>If a derived class wants to render more properties, it can override
@@ -2149,7 +2235,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * (such as paging/cropping), it could override {@link #redrawChildren}.
 	 * <p>If a deriving class wants to do something before
 	 * {@link #renderProperties}, it has to override {@link #redraw}.
-	 * <p>If a deriving class doesn't want to render in JavaScript codes,
+	 * <p>If a deriving class doesn't want to render in JavaScript code,
 	 * it has to override {@link #redraw} with the proper implementation
 	 * of {@link ContentRenderer}.
 	 */
@@ -2241,6 +2327,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * <p>Default: it invokes {@link #redraw} for all its children.
 	 * <p>If a derived class renders only a subset of its children
 	 * (such as paging/cropping), it could override {@link #redrawChildren}.
+	 * @param out the writer to redraw the children to
+	 * @throws IOException if an I/O error occurs while redrawing
 	 * @since 5.0.0
 	 * @see #redraw
 	 */
@@ -2265,14 +2353,21 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
-	/** Called by ({@link ComponentCtrl#redraw}) to render the
+	/** Called by {@link ComponentCtrl#redraw} to render the
 	 * properties, excluding the enclosing tag and children.
 	 *
 	 * <p>Default: it renders {@link #getId} if it was assigned,
 	 * and event names if listened (and listed in {@link #getClientEvents}).
 	 *
 	 * <p>Note: it doesn't render {@link #getWidgetClass}, {@link #getUuid}
-	 * and {@link #getMold}, which are caller's job.
+	 * and {@link #getMold}, which are the caller's job.
+	 *
+	 * <p>A derived class that has more properties overrides it, calls
+	 * {@code super.renderProperties(renderer)} first, and then renders each
+	 * property with {@link #render(ContentRenderer, String, Object)} or
+	 * the other {@code render} methods. See the class description for an example.
+	 * @param renderer the renderer to render the properties to
+	 * @throws IOException if an I/O error occurs while rendering
 	 *
 	 * @since 5.0.0
 	 */
@@ -2332,11 +2427,15 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		this.renderProperties(renderer);
 	}
 
-	/** An utility to be called by {@link #renderProperties} to
+	/** A utility to be called by {@link #renderProperties} to
 	 * render a string-value property.
-	 * It ignores if value is null or empty.
+	 * It renders nothing if the value is null or empty.
 	 * If you want to render it even if null/empty, invoke
 	 * {@link ContentRenderer#render(String, String)} directly.
+	 * @param renderer the renderer
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs while rendering
 	 * @since 5.0.0
 	 */
 	protected void render(ContentRenderer renderer, String name, String value) throws IOException {
@@ -2344,11 +2443,15 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			renderer.render(name, value);
 	}
 
-	/** An utility to be called by {@link #renderProperties} to
-	 * render a string-value property.
-	 * It ignores if value is null.
+	/** A utility to be called by {@link #renderProperties} to
+	 * render a property.
+	 * It renders nothing if the value is null, or if it is an empty string.
 	 * If you want to render it even if null, invoke
 	 * {@link ContentRenderer#render(String, Object)} directly.
+	 * @param renderer the renderer
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs while rendering
 	 * @since 5.0.0
 	 */
 	protected void render(ContentRenderer renderer, String name, Object value) throws IOException {
@@ -2358,10 +2461,14 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			renderer.render(name, value);
 	}
 
-	/** An utility to be called by {@link #renderProperties} to
+	/** A utility to be called by {@link #renderProperties} to
 	 * render a boolean-value property if it is true.
-	 * If you want to render it no matter true or false, use
+	 * If you want to render it whether it is true or false, use
 	 * {@link ContentRenderer#render(String, boolean)} directly.
+	 * @param renderer the renderer
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs while rendering
 	 * @since 5.0.0
 	 */
 	protected void render(ContentRenderer renderer, String name, boolean value) throws IOException {
@@ -2374,16 +2481,11 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * and the value an integer representing the flags
 	 * (a combination of {@link #CE_IMPORTANT}, {@link #CE_NON_DEFERRABLE}, {@link #CE_BUSY_IGNORE},
 	 * {@link #CE_DUPLICATE_IGNORE} and {@link #CE_REPEAT_IGNORE}).
-	 * <p>Default: return the collection of events
-	 * added by {@link #getClientEvents}.
+	 * <p>Default: the events added by {@link #addClientEvent} for this class,
+	 * or for the nearest superclass that has any.
 	 *
-	 * <p>Rather than overriding this method, it is suggested
-	 * to invoke {@link #addClientEvent} in the <code>static</code> statement.
-	 * For example,
-	 * <pre><code>public MyComponent extend HtmlBasedComponent {
-	 *  static {
-	 *    addClientEvent(MyComponent.class, "onOpen", 0);
-	 *  }</code></pre>
+	 * <p>Rather than overriding this method, invoke {@link #addClientEvent}
+	 * in a {@code static} block, as shown in {@link #addClientEvent}.
 	 *
 	 * @since 5.0.0
 	 */
@@ -2397,30 +2499,33 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Adds an event that the client might send to the server.
-	 * {@link #addClientEvent} is usually called in the <code>static</code> clause
-	 * when the class is loaded. For example,
-	 * <pre><code>public class MyWidget extends HtmlBasedComponent {
-	 *  static {
-	 *    addClientEvent(MyWidget.class, "onFly", 0);
-	 *  }
-	 *...</code></pre>
+	 * {@link #addClientEvent} is usually called in the {@code static} block
+	 * when the class is loaded, as {@code org.zkoss.zul.Button} does:
+	 * <pre>{@code
+	 * public class Button extends LabelImageElement {
+	 *     static {
+	 *         addClientEvent(Button.class, Events.ON_FOCUS, CE_DUPLICATE_IGNORE);
+	 *         addClientEvent(Button.class, Events.ON_BLUR, CE_DUPLICATE_IGNORE);
+	 *     }
+	 * }
+	 * }</pre>
 	 *
-	 * <p>For a programming language not easy to have the <code>static</code>
-	 * clause (such as Scala), {@link #addClientEvent} can be called in
-	 * the constructors. Notice that it is better not to add the client event
-	 * later than the constructor, since the derived classes will copy
-	 * the client events defined in the base class, when the first time
+	 * <p>For a programming language that does not easily support the {@code static}
+	 * block (such as Scala), {@link #addClientEvent} can be called in
+	 * the constructors. Notice that it is better not to add a client event
+	 * later than the constructor, since the derived classes copy
+	 * the client events defined in the base class the first time
 	 * {@link #addClientEvent} is called with the class.
 	 *
 	 * <h4>Version History</h4>
 	 * <p>Since 5.0.4, it can be called in constructors
-	 * (in additions to the static clause). On other hand, it can only
-	 * be called in the static clause (executed when the class is loaded)
-	 * in the prior version.
+	 * (in addition to the static block). In prior versions, it can only
+	 * be called in the static block (executed when the class is loaded).
 	 * @param cls the component's class (implementation class).
-	 * @param flags a combination of {@link #CE_IMPORTANT}, {@link #CE_NON_DEFERRABLE}
+	 * @param evtnm the event name, such as {@code "onOpen"}
+	 * @param flags a combination of {@link #CE_IMPORTANT}, {@link #CE_NON_DEFERRABLE},
 	 * {@link #CE_BUSY_IGNORE}, {@link #CE_DUPLICATE_IGNORE}
-	 * and {@link #CE_REPEAT_IGNORE}.
+	 * and {@link #CE_REPEAT_IGNORE}, or 0.
 	 * @since 5.0.0
 	 */
 	protected static void addClientEvent(Class<? extends Component> cls, String evtnm, int flags) {
@@ -2923,8 +3028,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Utility to invoke {@link ComponentActivationListener#willPassivate}
 	 * for the specified object.
-	 * @param o the object to invoke. Ignore if
-	 * ComponentActivationListener not implemented or null.
+	 * @param o the object to invoke. Ignored if it is null or does not
+	 * implement ComponentActivationListener.
 	 * @since 3.6.4
 	 */
 	protected void willPassivate(Object o) {
@@ -2946,8 +3051,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Utility to invoke {@link ComponentActivationListener#didActivate}
 	 * for the specified object.
-	 * @param o the object to invoke. Ignore if
-	 * ComponentActivationListener not implemented or null.
+	 * @param o the object to invoke. Ignored if it is null or does not
+	 * implement ComponentActivationListener.
 	 * @since 3.6.4
 	 */
 	protected void didActivate(Object o) {
@@ -3003,16 +3108,16 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return _properties.get(prop);
 	}
 
-	/** Notifies that an {@link WrongValueException} instance is thrown,
+	/** Notifies that a {@link WrongValueException} instance is thrown,
 	 * and {@link WrongValueException#getComponent} is this component.
-	 * It is a callback and the component can store the error message,
-	 * show up the custom information, or even 'eat' the exception.
+	 * It is a callback, and the component can store the error message,
+	 * show custom information, or even 'eat' the exception.
 	 *
 	 * <p>Default: does nothing but returns ex.
 	 *
 	 * @param ex the exception being thrown (never null)
-	 * @return the exception to throw, or null to ignore the exception
-	 * In most cases, just return ex
+	 * @return the exception to throw, or null to ignore the exception.
+	 * In most cases, just return ex.
 	 * @since 2.4.0
 	 */
 	public WrongValueException onWrongValue(WrongValueException ex) {
@@ -3032,12 +3137,12 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Handles an AU request. It is invoked internally.
 	 *
-	 * <p>Default: it handles echo and setAttr, and it converts other request
+	 * <p>Default: it handles echo and setAttr, and it converts other requests
 	 * to an event (by {@link Event#getEvent}) and then posts the event
 	 * (by {@link Events#postEvent}).
 	 *
-	 * <p>Application developer can plug the custom service to handle
-	 * the AU request by {@link #setAuService}.
+	 * <p>Application developers can plug in a custom service to handle
+	 * the AU request with {@link #setAuService}.
 	 * @since 5.0.0
 	 * @see #setAuService
 	 */
@@ -3152,35 +3257,39 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Called when the widget running at the client asks the server
-	 * to update a value. The update is caused by an AU request named <code>setAttr</code>
-	 * (by invoking zk.Widget's smartUpdate at client).
+	 * to update a value. The update is caused by an AU request named {@code setAttr}
+	 * (by invoking {@code zk.Widget}'s {@code smartUpdate} at the client).
 	 *
 	 * <p>By default, it does nothing but log a warning message, since
-	 * it is not safe to allow the client to update a field arbitrary.
-	 * <p>However, if you'd like to allow the update for a particular component
-	 * you could do one of the following
+	 * it is not safe to allow the client to update a field arbitrarily.
+	 * <p>However, if you'd like to allow the update for a particular component,
+	 * you could do one of the following:
 	 * <ol>
 	 * <li>For component developers: override this method to update the field
-	 * directly. For example,<br/>
-	<pre><code>protected void updateByClient(String name, Object value) {
-	if ("disabled".equals(name))
-		setDisabled(name, ((Boolean)value).booleanValue());
-	else
-		super.updateByClient(name, value);</code></pre></li>
-	 * <li>For application developers: set an attribute called
-	 * <code>org.zkoss.zk.ui.updateByClient</code> to be true.
-	 * Then, this method will use reflection to find out the setter to update
-	 * the value. Nothing happens if the method is not found.</li>
+	 * directly. For example,
+	 * <pre>{@code
+	 * protected void updateByClient(String name, Object value) {
+	 *     if ("disabled".equals(name))
+	 *         setDisabled(((Boolean) value).booleanValue());
+	 *     else
+	 *         super.updateByClient(name, value);
+	 * }
+	 * }</pre></li>
+	 * <li>For application developers: set a component attribute called
+	 * {@code org.zkoss.zk.ui.updateByClient} to true (a Boolean, or the string
+	 * "true").
+	 * Then, this method uses reflection to find the setter to update
+	 * the value. Nothing happens if the setter is not found.
+	 * To enable it for all instances of a component (though not recommended
+	 * for security reasons), declare this attribute with
+	 * {@code <custom-attribute>} in the component's definition of a language addon.</li>
 	 * </ol>
 	 *
-	 * <p>Notice: this method will invoke {@link #disableClientUpdate} to
-	 * disable any update to the client, when calling the setter.
+	 * <p>Notice: this method invokes {@link #disableClientUpdate} to
+	 * disable any update to the client when calling the setter.
 	 *
-	 * <p>If you want to enable the client update for all instances of a given
-	 * component (though not recommended for the security reason), you could
-	 * refer to <a href="http://books.zkoss.org/wiki/Small_Talks/2011/May/New_Features_of_ZK_5.0.7#Client-side_smartUpdate_now_disabled_by_default">here</a>.
-	 *
-	 * <p>See also <a href="http://www.zkoss.org/javadoc/latest/jsdoc/zk/Widget.html#smartUpdate%28_global_.String,%20zk.Object,%20int%29">zk.Widget.smartUpdate()</a>.
+	 * @param name the name of the property, such as {@code "disabled"}
+	 * @param value the new value sent from the client
 	 * @since 5.0.0
 	 */
 	protected void updateByClient(String name, Object value) {
@@ -3447,8 +3556,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Utility to invoke {@link ComponentSerializationListener#willSerialize}
 	 * for the specified object.
-	 * @param o the object to invoke. Ignore if
-	 * ComponentSerializationListener not implemented or null.
+	 * @param o the object to invoke. Ignored if it is null or does not
+	 * implement ComponentSerializationListener.
 	 * @since 3.6.4
 	 */
 	protected void willSerialize(Object o) {
@@ -3540,8 +3649,8 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	/** Utility to invoke {@link ComponentSerializationListener#didDeserialize}
 	 * for the specified object.
-	 * @param o the object to invoke. Ignore if
-	 * ComponentSerializationListener not implemented or null.
+	 * @param o the object to invoke. Ignored if it is null or does not
+	 * implement ComponentSerializationListener.
 	 * @since 3.6.4
 	 */
 	protected void didDeserialize(Object o) {
@@ -3596,14 +3705,17 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/** Returns the default mold for the given class.
-	 * <p>Default: check the library property called xxx.mold, where xxx is
-	 * the name of the give class. If not found or empty, "default" is assumed.
-	 * <p>Subclass might override this method to use the default mold of the base
+	 * <p>Default: the value of the library property called xxx.mold, where xxx is
+	 * the name of the given class. If not found or empty, "default" is assumed.
+	 * <p>A subclass might override this method to use the default mold of the base
 	 * class, such as
-	 * <pre><code>
-	 *protected String getDefaultMold(Class klass) {
-	 *   return super.getDefaultMold(Button.class);
-	 *}</code></pre>
+	 * <pre>{@code
+	 * protected String getDefaultMold(Class klass) {
+	 *     return super.getDefaultMold(Button.class);
+	 * }
+	 * }</pre>
+	 * @param klass the class whose default mold is returned
+	 * @return the default mold of the given class
 	 * @since 5.0.3
 	 */
 	protected String getDefaultMold(Class<? extends Component> klass) {
@@ -3890,6 +4002,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		}
 	}
 
+	/** Internal use only: the forward conditions of an event, added by
+	 * {@link #addForward(String, Component, String)}.
+	 * @hidden
+	 */
 	public static class ForwardInfo implements java.io.Serializable {
 		private final EventListener<? extends Event> listener;
 		//List([target or targetPath, targetEvent, eventData])]
@@ -3900,11 +4016,17 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			this.targets = targets;
 		}
 
+		/** Returns the targets that the event is forwarded to.
+		 * @return the list of the targets
+		 */
 		public List<TargetInfo> getTargets() {
 			return targets;
 		}
 	}
 
+	/** Internal use only: a target of a forward condition ({@link ForwardInfo}).
+	 * @hidden
+	 */
 	public static class TargetInfo implements java.io.Serializable {
 		private final Object target;
 		private final String event;
@@ -3916,13 +4038,22 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			this.data = data;
 		}
 
+		/** Returns the target: a component, or the path of the component.
+		 * @return the target
+		 */
 		public Object getTarget() {
 			return target;
 		}
+		/** Returns the name of the event that the target receives.
+		 * @return the event name
+		 */
 		public String getEvent() {
 			return event;
 		}
 
+		/** Returns the extra event data, or null if not specified.
+		 * @return the event data, or null if not specified
+		 */
 		public Object getData() {
 			return data;
 		}
@@ -3974,6 +4105,11 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	// Shadow Element Implementation Start
+	/** Returns the cache of the indexes of the distributed children of the
+	 * given shadow host, creating it if not available. Internal use only.
+	 * @param host the shadow host
+	 * @return the cache of the given shadow host
+	 */
 	protected Map<Component, Integer> initIndexCacheMap(Component host) {
 		Map<Component, Integer> distributedIndexInfo = getIndexCacheMap(host);
 		if (distributedIndexInfo == null) {
@@ -3983,22 +4119,45 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return distributedIndexInfo;
 	}
 
+	/** Returns the cache of the indexes of the distributed children of the
+	 * given shadow host, or null if not available. Internal use only.
+	 * @param host the shadow host
+	 * @return the cache, or null if not available
+	 */
 	protected Map<Component, Integer> getIndexCacheMap(Component host) {
 		return (Map<Component, Integer>) ShadowElementsCtrl.getDistributedIndexInfo(host);
 	}
 
+	/** Removes the cache of the indexes of the distributed children of the
+	 * given shadow host. Internal use only.
+	 * @param host the shadow host
+	 */
 	protected void destroyIndexCacheMap(Component host) {
 		ShadowElementsCtrl.setDistributedIndexInfo(host, null);
 	}
 
 	private boolean _disabledHostChanged = false;
 
+	/** Returns whether the shadow elements are not notified when the
+	 * children or the parent of this component (as a shadow host) change.
+	 * Internal use only.
+	 * <p>Default: false.
+	 * @return whether the shadow elements are not notified of the changes
+	 */
 	protected boolean isDisabledHostChanged() {
 		return _disabledHostChanged;
 	}
+	/** Stops notifying the shadow elements when the children or the parent
+	 * of this component change. Internal use only.
+	 * @see #enableHostChanged
+	 */
 	protected void disableHostChanged() {
 		_disabledHostChanged = true;
 	}
+	/** Resumes notifying the shadow elements when the children or the parent
+	 * of this component change. Internal use only.
+	 * @see #disableHostChanged
+	 */
 	protected void enableHostChanged() {
 		_disabledHostChanged = false;
 	}
@@ -4180,11 +4339,22 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		return _auxinf == null ? 0 : _auxinf.subAnnotCnt;
 	}
 
+	/** Adds the given difference to the count of binding annotations of the
+	 * subtree of each ancestor of this component (not of this component
+	 * itself). Internal use only.
+	 * @param diff the difference to add
+	 */
 	protected void updateSubBindingAnnotationCount(int diff) {
 		for (AbstractComponent node = this; node != null; node = (AbstractComponent) node.getParent())
 			setSubBindingAnnotationCount(diff, node);
 	}
 
+	/** Adds the given difference to the count of binding annotations of the
+	 * subtree of the given node, unless the node is this component.
+	 * Internal use only.
+	 * @param diff the difference to add
+	 * @param node this component or one of its ancestors
+	 */
 	protected void setSubBindingAnnotationCount(int diff, AbstractComponent node) {
 		AuxInfo auxInfo = node.initAuxInfo();
 
@@ -4241,8 +4411,10 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	}
 
 	/**
-	 * Returns if it's finished layout phase (initializing).
-	 * @return true if it's initialized.
+	 * Returns whether this component has been initialized, i.e., its
+	 * properties have been rendered to the client
+	 * ({@link #renderProperties} has been called) at least once.
+	 * @return true if it is initialized.
 	 * @since 9.5.1
 	 */
 	public boolean isInitialized() {

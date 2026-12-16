@@ -17,23 +17,31 @@ Copyright (C) 2006 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui;
 
 /**
- * A richlet configuration object used by a richlet container to pass information
- * to a richlet during initialization.
+ * The configuration that the richlet container passes to a {@link Richlet}
+ * when it calls {@link Richlet#init}.
+ *
+ * <p>It gives the richlet its Web application and the initialization
+ * parameters declared with the {@code <init-param>} elements of its
+ * {@code <richlet>} element in {@code zk.xml}.
  *
  * @author tomyeh
  */
 public interface RichletConfig {
-	/** Returns the web application that the richlet belongs to.
+	/** Returns the Web application that the richlet belongs to.
+	 * @return the Web application
 	 */
 	public WebApp getWebApp();
 
-	/** Returns a String containing the value of the named initialization
-	 * parameter, or null if the parameter does not exist.
+	/** Returns the value of the named initialization parameter,
+	 * or null if the parameter does not exist.
+	 * @param name the name of the parameter
+	 * @return the value of the parameter, or null if it does not exist
 	 */
 	public String getInitParameter(String name);
 
-	/** Returns the names of the richlet's initialization parameters as
-	 * an iterable String objects (never null).
+	/** Returns the names of the richlet's initialization parameters
+	 * (never null).
+	 * @return the parameter names
 	 * @since 6.0.0
 	 */
 	public Iterable<String> getInitParameterNames();

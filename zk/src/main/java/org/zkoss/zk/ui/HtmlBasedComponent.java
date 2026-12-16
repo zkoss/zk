@@ -41,18 +41,20 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A skeletal implementation for HTML based components.
- * It simplifies to implement methods common to HTML based components.
+ * A skeletal implementation of HTML based components.
+ * It implements the properties and events common to components rendered as HTML elements.
  *
- * <p>Events:<br/>
- *  onClick, onDoubleClick, onRightClick, onDrop,
- *  onMouseOver, onMouseOut, onOK, onCancel, onCtrlKey and onSwipe.<br/>
- * 
+ * <p>Events:<br>
+ * onClick, onDoubleClick, onRightClick, onDrop, onMouseOver, onMouseOut,
+ * onOK, onCancel, onCtrlKey, onSwipe and onAfterSize.
+ *
  * <p>It supports
  * <ul>
- * <li>{@link #getSclass} and {@link #getStyle}.</li>
- * <li>{@link #getWidth}, {@link #getHeight}, {@link #getLeft},
- * {@link #getTop}, {@link #getZIndex}</li>
+ * <li>{@link #getSclass}, {@link #getZclass} and {@link #getStyle}</li>
+ * <li>{@link #getWidth}, {@link #getHeight}, {@link #getHflex}, {@link #getVflex},
+ * {@link #getLeft}, {@link #getTop} and {@link #getZIndex}</li>
+ * <li>{@link #getTooltiptext}, {@link #getDraggable}, {@link #getDroppable},
+ * {@link #getTabindex} and {@link #getClientAction}</li>
  * <li>{@link #focus}</li>
  * </ul>
  *
@@ -86,19 +88,23 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		addClientEvent(HtmlBasedComponent.class, Events.ON_AFTER_SIZE, CE_DUPLICATE_IGNORE);
 	}
 
+	/** Constructs a component. */
 	protected HtmlBasedComponent() {
 	}
 
-	/** Returns the left position.
+	/** Returns the left position, such as {@code "10px"}.
+	 * <p>Default: null.
+	 * @return the left position, or null if not set
 	 */
 	public String getLeft() {
 		return _auxinf != null ? _auxinf.left : null;
 	}
 
 	/** Sets the left position.
-	 * <p>If you want to specify <code>right</code>, use {@link #setStyle} instead.
-	 * For example, <code>setStyle("right: 0px");</code>
-	 * @param left the left position. Remember to specify <code>px</code>, <code>pt</code> or <code>%</code>.
+	 * <p>To specify {@code right}, use {@link #setStyle} instead,
+	 * for example, {@code setStyle("right: 0px")}.
+	 * @param left the left position, including the unit such as {@code px}, {@code pt} or {@code %}.
+	 * @see #getLeft
 	 */
 	public void setLeft(String left) {
 		if (!Objects.equals(_auxinf != null ? _auxinf.left : null, left)) {
@@ -107,16 +113,19 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Returns the top position.
+	/** Returns the top position, such as {@code "10px"}.
+	 * <p>Default: null.
+	 * @return the top position, or null if not set
 	 */
 	public String getTop() {
 		return _auxinf != null ? _auxinf.top : null;
 	}
 
 	/** Sets the top position.
-	 * <p>If you want to specify <code>bottom</code>, use {@link #setStyle} instead.
-	 * For example, <code>setStyle("bottom: 0px");</code>
-	 * @param top the top position. Remember to specify <code>px</code>, <code>pt</code> or <code>%</code>.
+	 * <p>To specify {@code bottom}, use {@link #setStyle} instead,
+	 * for example, {@code setStyle("bottom: 0px")}.
+	 * @param top the top position, including the unit such as {@code px}, {@code pt} or {@code %}.
+	 * @see #getTop
 	 */
 	public void setTop(String top) {
 		if (!Objects.equals(_auxinf != null ? _auxinf.top : null, top)) {
@@ -126,13 +135,17 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/** Returns the Z index.
-	 * <p>Default: -1 (means system default;
+	 * <p>Default: -1 (the system default is used).
+	 * @return the Z index, or -1 if the system default is used
 	 */
 	public int getZIndex() {
 		return _auxinf != null ? _auxinf.zIndex : -1;
 	}
 
 	/** Sets the Z index.
+	 * @param zIndex the Z index; a value less than -1 is treated as -1,
+	 * and a negative value means the system default.
+	 * @see #getZIndex
 	 */
 	public void setZIndex(int zIndex) {
 		if (zIndex < -1)
@@ -148,6 +161,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Returns the Z index.
 	 * It is the same as {@link #getZIndex}.
+	 * @return the Z index, or -1 if the system default is used
 	 * @since 3.5.2
 	 */
 	public int getZindex() {
@@ -156,20 +170,27 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Sets the Z index.
 	 * It is the same as {@link #setZIndex}.
+	 * @param zIndex the Z index
 	 * @since 3.5.2
 	 */
 	public void setZindex(int zIndex) {
 		setZIndex(zIndex);
 	}
 
-	/** Returns the height. If null, the best fit is used.
+	/** Returns the height, such as {@code "100px"}. If null, the best fit is used.
 	 * <p>Default: null.
+	 * @return the height, or null if not set (the best fit)
+	 * @see #getVflex
 	 */
 	public String getHeight() {
 		return _auxinf != null ? _auxinf.height : null;
 	}
 
-	/** Sets the height. If null, the best fit is used.
+	/** Sets the height.
+	 * @param height the height; null or an empty string means the best fit
+	 * @throws UiException if {@link #getVflex} is set to a value other than {@code "min"}
+	 * and height is not null (an empty string included)
+	 * @see #getHeight
 	 */
 	public void setHeight(String height) {
 		if (getVflex() != null && !(height == null || getVflex().equals("min"))) {
@@ -179,7 +200,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Internal Use Only.
+	 * Internal use only.
+	 * Sets the height without checking {@link #getVflex}.
+	 * @param height the height; an empty string is treated as null
 	 */
 	protected void setHeight0(String height) {
 		if (height != null && height.length() == 0)
@@ -190,14 +213,20 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Returns the width. If null, the best fit is used.
+	/** Returns the width, such as {@code "100px"}. If null, the best fit is used.
 	 * <p>Default: null.
+	 * @return the width, or null if not set (the best fit)
+	 * @see #getHflex
 	 */
 	public String getWidth() {
 		return _auxinf != null ? _auxinf.width : null;
 	}
 
-	/** Sets the width. If null, the best fit is used.
+	/** Sets the width.
+	 * @param width the width; null or an empty string means the best fit
+	 * @throws UiException if {@link #getHflex} is set to a value other than {@code "min"}
+	 * and width is not null (an empty string included)
+	 * @see #getWidth
 	 * @see #setWidthDirectly
 	 * @see #disableClientUpdate
 	 */
@@ -209,7 +238,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Internal Use Only.
+	 * Internal use only.
+	 * Sets the width without checking {@link #getHflex}.
+	 * @param width the width; an empty string is treated as null
 	 */
 	protected void setWidth0(String width) {
 		if (width != null && width.length() == 0)
@@ -220,70 +251,80 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Sets the width directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the width directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param width the width to store as is
 	 * @since 5.0.4
 	 */
 	protected void setWidthDirectly(String width) {
 		initAuxInfo0().width = width;
 	}
 
-	/** Sets the height directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the height directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param height the height to store as is
 	 * @since 5.0.4
 	 */
 	protected void setHeightDirectly(String height) {
 		initAuxInfo0().height = height;
 	}
 
-	/** Sets the left directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the left directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param left the left position to store as is
 	 * @since 5.0.4
 	 */
 	protected void setLeftDirectly(String left) {
 		initAuxInfo0().left = left;
 	}
 
-	/** Sets the top directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the top directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param top the top position to store as is
 	 * @since 5.0.4
 	 */
 	protected void setTopDirectly(String top) {
 		initAuxInfo0().top = top;
 	}
 
-	/** Sets the z-index directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the z-index directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param zIndex the Z index to store as is
 	 * @since 5.0.4
 	 */
 	protected void setZIndexDirectly(int zIndex) {
 		initAuxInfo0().zIndex = zIndex;
 	}
 
-	/** Sets the hflex directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the hflex directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param hflex the horizontal flex hint to store as is
 	 * @since 5.0.6
 	 */
 	protected void setHflexDirectly(String hflex) {
 		initAuxInfo0().hflex = hflex;
 	}
 
-	/** Sets the vflex directly without sending back the result
-	 * (smart update) to the client
+	/** Sets the vflex directly without sending it back to the client
+	 * (no smart update). It is used when the client has already changed the value.
+	 * @param vflex the vertical flex hint to store as is
 	 * @since 8.0.1
 	 */
 	protected void setVflexDirectly(String vflex) {
 		initAuxInfo0().vflex = vflex;
 	}
 
-	/** Returns the text as the tooltip.
+	/** Returns the text shown as the tooltip.
 	 * <p>Default: null.
+	 * @return the tooltip text, or null if not set
 	 */
 	public String getTooltiptext() {
 		return _auxinf != null ? _auxinf.tooltiptext : null;
 	}
 
-	/** Sets the text as the tooltip.
+	/** Sets the text shown as the tooltip.
+	 * @param tooltiptext the tooltip text; an empty string is treated as null
+	 * @see #getTooltiptext
 	 */
 	public void setTooltiptext(String tooltiptext) {
 		if (tooltiptext != null && tooltiptext.length() == 0)
@@ -295,18 +336,18 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	  * Returns the ZK Cascading Style class for this component.
-	  * It usually depends on the implementation of the mold ({@link #getMold()}).
+	  * Returns the ZK CSS class of this component.
+	  * It usually depends on the mold ({@link #getMold()}).
 	  *
-	  * <p>Default: null (the default value depends on element).
+	  * <p>Default: null in HtmlBasedComponent; a subclass usually overrides it to return
+	  * its own default ZK CSS class, such as {@code "z-button"}, when none is set.
 	  *
-	  * <p>{@link #setZclass}) will completely replace the default style
-	  * of a component. In other words, the default style of a component
-	  * is associated with the default value of {@link #getZclass}.
-	  * Once it is changed, the default style won't be applied at all.
-	  * If you want to perform small adjustments, use {@link #setSclass}
-	  * instead.
+	  * <p>{@link #setZclass} replaces the default style of a component
+	  * completely: the default style is associated with the default value of
+	  * {@link #getZclass}, so once it is changed, the default style is not applied at all.
+	  * To make a small adjustment, use {@link #setSclass} instead.
 	  *
+	  * @return the ZK CSS class; null by default in this class
 	  * @since 3.5.1
 	  * @see #getSclass
 	  */
@@ -315,10 +356,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Sets the ZK Cascading Style class for this component.
-	 * It usually depends on the implementation of the mold ({@link #getMold}).
+	 * Sets the ZK CSS class of this component.
 	 *
-	 * @param zclass the style class used to apply to the whole widget.
+	 * @param zclass the CSS class applied to the whole widget; an empty string is treated as null
 	 * @since 3.5.0
 	 * @see #setSclass
 	 * @see #getZclass
@@ -336,14 +376,13 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 *
 	 * <p>Default: null.
 	 *
-	 * <p>The default styles of ZK components doesn't depend on the value
-	 * of {@link #getSclass}. Rather, {@link #setSclass} is provided to
-	 * perform small adjustment, e.g., only changing the font size.
-	 * In other words, the default style is still applied if you change
-	 * the value of {@link #getSclass}, unless you override it.
-	 * To replace the default style completely, use
-	 * {@link #setZclass} instead.
+	 * <p>The default style of a ZK component does not depend on
+	 * {@link #getSclass}; {@link #setSclass} is for small adjustments,
+	 * such as changing the font size. The default style is still applied
+	 * after you change {@link #getSclass}, unless your CSS overrides it.
+	 * To replace the default style completely, use {@link #setZclass} instead.
 	 *
+	 * @return the CSS class(es), or null if not set
 	 * @see #getZclass
 	 */
 	public String getSclass() {
@@ -352,6 +391,8 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Sets the CSS class(es).
 	 *
+	 * @param sclass one or more space-separated CSS classes; an empty string is treated as null
+	 * @see #getSclass
 	 * @see #setZclass
 	 */
 	public void setSclass(String sclass) {
@@ -363,17 +404,17 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Sets the CSS class. This method is a bit confused with Java's class,
-	 * but we provide it for XUL compatibility.
-	 * The same as {@link #setSclass}.
+	/** Sets the CSS class(es). It is the same as {@link #setSclass};
+	 * it is provided for XUL compatibility, despite the name's clash with Java's class.
+	 * @param sclass one or more space-separated CSS classes
 	 */
 	public void setClass(String sclass) {
 		setSclass(sclass);
 	}
 
-	/** Add the CSS class(es) to a component's sclass property if the component doesn't have this cssClass.
+	/** Adds the CSS class(es) to {@link #getSclass}, skipping each class the component already has.
 	 *
-	 * @param cssClass One or more space-separated CSS className to be added to the component's sclass property.
+	 * @param cssClass one or more space-separated CSS classes to add; null or empty does nothing
 	 * @since 8.6.1
 	 */
 	public void addSclass(String cssClass) {
@@ -395,11 +436,10 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Remove the CSS class(es) from a component's sclass property if the component has this cssClass.
-	 *  If the component doesn't have the CSS class sclass, do nothing.
-	 *  If no class names are specified in the parameter, all classes will be removed.
+	/** Removes the CSS class(es) from {@link #getSclass}.
+	 * A class the component does not have is ignored.
 	 *
-	 * @param cssClass One or more space-separated CSS className to be removed from a component's sclass property.
+	 * @param cssClass one or more space-separated CSS classes to remove
 	 * @since 8.6.1
 	 */
 	public void removeSclass(String cssClass) {
@@ -417,7 +457,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Remove all CSS classes from a component's sclass property.
+	/** Removes all CSS classes from {@link #getSclass}, i.e., sets it to null.
 	 *
 	 * @since 8.6.1
 	 */
@@ -427,12 +467,15 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Returns the CSS style.
 	 * <p>Default: null.
+	 * @return the CSS style, or null if not set
 	 */
 	public String getStyle() {
 		return _auxinf != null ? _auxinf.style : null;
 	}
 
 	/** Sets the CSS style.
+	 * @param style the inline CSS style; an empty string is treated as null
+	 * @see #getStyle
 	 */
 	public void setStyle(String style) {
 		if (style != null && style.length() == 0)
@@ -443,20 +486,22 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Sets "true" or "false" to denote whether a component is draggable,
-	 * or an identifier of a draggable type of objects.
+	/** Sets whether this component is draggable ("true" or "false"),
+	 * or the identifier of its draggable type.
 	 *
 	 * <p>The simplest way to make a component draggable is to set
-	 * this attribute to true. To disable it, set this to false.
+	 * this attribute to "true". To disable it, set it to "false".
 	 *
-	 * <p>If there are several types of draggable objects, you could
-	 * assign an identifier for each type of draggable object.
-	 * The identifier could be anything but empty.
+	 * <p>If there are several types of draggable objects, you can
+	 * assign an identifier to each type, and list the accepted identifiers
+	 * in {@link #setDroppable} of the drop targets.
+	 * The identifier can be anything but empty.
 	 *
-	 * @param draggable "false", "" or null to denote non-draggable; "true" for draggable
-	 * with anonymous identifier; others for an identifier of draggable.<br/>
-	 * Notice that if the parent is {@link DragControl} and draggable is null,
-	 * then it means draggable.
+	 * @param draggable "false" or "" to denote non-draggable; "true" for draggable
+	 * with an anonymous identifier; any other value for the identifier of a draggable type.
+	 * null means the default, which is draggable if the parent is a {@link DragControl},
+	 * and non-draggable otherwise.
+	 * @see #getDraggable
 	 */
 	public void setDraggable(String draggable) {
 		if (draggable != null && draggable.length() == 0) //empty means false (but not null)
@@ -468,31 +513,33 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Returns the identifier of a draggable type of objects, or "false"
-	 * if not draggable (never null nor empty).
+	/** Returns the identifier of the draggable type, "true" if draggable with an anonymous
+	 * identifier, or "false" if not draggable (never null nor empty).
+	 * <p>Default: "true" if the parent is a {@link DragControl}; "false" otherwise.
+	 * @return the draggable type identifier, "true" for an anonymous one, or "false"
+	 * if not draggable; never null
 	 */
 	public String getDraggable() {
 		return _auxinf != null && _auxinf.draggable != null ? _auxinf.draggable
 				: getParent() instanceof DragControl ? "true" : "false";
 	}
 
-	/** Sets "true" or "false" to denote whether a component is droppable,
-	 * or a list of identifiers of draggable types of objects that could
-	 * be dropped to this component.
+	/** Sets whether this component is droppable ("true" or "false"),
+	 * or the list of draggable types that can be dropped on this component.
 	 *
 	 * <p>The simplest way to make a component droppable is to set
-	 * this attribute to true. To disable it, set this to false.
+	 * this attribute to "true". To disable it, set it to "false".
 	 *
 	 * <p>If there are several types of draggable objects and this
-	 * component accepts only some of them, you could assign a list of
-	 * identifiers that this component accepts, separated by comma.
-	 * For example, if this component accepts dg1 and dg2, then
-	 * assign "dg1, dg2" to this attribute.
+	 * component accepts only some of them, assign the comma-separated
+	 * identifiers it accepts. For example, if this component accepts
+	 * dg1 and dg2, assign "dg1, dg2".
 	 *
-	 * @param droppable "false", null or "" to denote not-droppable;
-	 * "true" for accepting any draggable types; a list of identifiers,
-	 * separated by comma for identifiers of draggables this component
-	 * accept (to be dropped in).
+	 * @param droppable "false", null or "" to denote non-droppable;
+	 * "true" to accept any draggable type; a comma-separated list of the
+	 * identifiers of the draggable types this component accepts.
+	 * @see #getDroppable
+	 * @see #setDraggable
 	 */
 	public void setDroppable(String droppable) {
 		if (droppable != null && (droppable.length() == 0 || "false".equals(droppable)))
@@ -504,26 +551,27 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 		}
 	}
 
-	/** Returns the identifier, or a list of identifiers of a droppable type
-	 * of objects, or "false"
-	 * if not droppable (never null nor empty).
+	/** Returns "true" if any draggable type can be dropped, the comma-separated identifiers
+	 * of the accepted draggable types, or "false" if not droppable (never null nor empty).
+	 * <p>Default: "false".
+	 * @return "true", the accepted draggable types, or "false"; never null
 	 */
 	public String getDroppable() {
 		return _auxinf != null && _auxinf.droppable != null ? _auxinf.droppable : "false";
 	}
 
-	/** Sets focus to this element. If an element does not accept focus,
-	 * this method has no effect.
+	/** Sets the focus to this component at the client. If the widget does not accept
+	 * the focus, this method has no effect.
 	 */
 	public void focus() {
 		response(new AuFocus(this));
 	}
 
-	/** Sets focus to this element.
-	 * It is same as {@link #focus}, but used to allow ZUML to set focus
-	 * to particular component.
+	/** Sets the focus to this component.
+	 * It is the same as {@link #focus}, but lets ZUML set the focus
+	 * to a particular component, for example:
 	 *
-	 * <pre><code>&lt;textbox focus="true"/&gt;</code></pre>
+	 * <pre>{@code <textbox focus="true"/>}</pre>
 	 *
 	 * @param focus whether to set focus. If false, this method has no effect.
 	 * @since 3.0.5
@@ -534,28 +582,25 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Sets vertical flexibility hint of this component. 
-	 * <p>Number flex indicates how 
-	 * this component's container distributes remaining empty space among its 
-	 * children vertically. Flexible component grow and shrink to fit their 
-	 * given space. Flexible components with larger flex values will be made 
-	 * larger than components with lower flex values, at the ratio determined by 
-	 * all flexible components. The actual flex value is not relevant unless 
-	 * there are other flexible components within the same container. Once the 
-	 * default sizes of components in a container are calculated, the remaining 
-	 * space in the container is divided among the flexible components, 
-	 * according to their flex ratios.</p>
-	 * <p>Specify a flex value of negative value, 0,
-	 * or "false" has the same effect as leaving the flex attribute out entirely. 
-	 * Specify a flex value of "true" has the same effect as a flex value of 1.</p>
-	 * <p>Special flex hint, <b>"min"</b>, indicates that the minimum space shall be
-	 * given to this flexible component to enclose all of its children components.
-	 * That is, the flexible component grow and shrink to fit its children components.</p> 
-	 * 
-	 * @param flex the vertical flex hint.
+	 * Sets the vertical flex hint of this component.
+	 * <p>A number flex indicates how this component's container distributes
+	 * the remaining empty space among its children vertically. Flexible components
+	 * grow and shrink to fit their given space. Components with larger flex values
+	 * are made larger than those with smaller values, at the ratio determined by
+	 * all flexible components. The actual flex value matters only if there are
+	 * other flexible components in the same container: once the default sizes of
+	 * the components in a container are calculated, the remaining space is divided
+	 * among the flexible components according to their flex ratios.
+	 * <p>A negative value, 0 or "false" has the same effect as not specifying flex at all.
+	 * "true" has the same effect as 1.
+	 * <p>The special hint {@code "min"} gives this component the minimum space
+	 * that encloses all of its children, i.e., it grows and shrinks to fit its children.
+	 *
+	 * @param flex the vertical flex hint; an empty string is treated as null
+	 * @throws UiException if {@link #getHeight} is set and flex is neither null nor {@code "min"} (an empty string included)
 	 * @since 5.0.0
 	 * @see #setHflex
-	 * @see #getVflex 
+	 * @see #getVflex
 	 */
 	public void setVflex(String flex) {
 		if (getHeight() != null && !(flex == null || "min".equals(flex))) {
@@ -565,7 +610,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Internal Use Only.
+	 * Internal use only.
+	 * Sets the vertical flex hint without checking {@link #getHeight}.
+	 * @param flex the vertical flex hint; an empty string is treated as null
 	 */
 	protected void setVflex0(String flex) {
 		if (flex != null && flex.length() == 0)
@@ -577,38 +624,36 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Return vertical flex hint of this component.
-	 * <p>Default: null
-	 * @return vertical flex hint of this component.
+	 * Returns the vertical flex hint of this component.
+	 * <p>Default: null.
+	 * @return the vertical flex hint, or null if not set
 	 * @since 5.0.0
-	 * @see #setVflex 
+	 * @see #setVflex
 	 */
 	public String getVflex() {
 		return _auxinf != null ? _auxinf.vflex : null;
 	}
 
 	/**
-	 * Sets horizontal flex hint of this component.
-	 * <p>Number flex indicates how 
-	 * this component's container distributes remaining empty space among its 
-	 * children horizontally. Flexible component grow and shrink to fit their 
-	 * given space. Flexible components with larger flex values will be made 
-	 * larger than components with lower flex values, at the ratio determined by 
-	 * all flexible components. The actual flex value is not relevant unless 
-	 * there are other flexible components within the same container. Once the 
-	 * default sizes of components in a container are calculated, the remaining 
-	 * space in the container is divided among the flexible components, 
-	 * according to their flex ratios.</p>
-	 * <p>Specify a flex value of negative value, 0, or "false" has the same 
-	 * effect as leaving the flex attribute out entirely. 
-	 * Specify a flex value of "true" has the same effect as a flex value of 1.</p>
-	 * <p>Special flex hint, <b>"min"</b>, indicates that the minimum space shall be
-	 * given to this flexible component to enclose all of its children components.
-	 * That is, the flexible component grow and shrink to fit its children components.</p> 
-	 * @param flex horizontal flex hint of this component.
-	 * @since 5.0.0 
+	 * Sets the horizontal flex hint of this component.
+	 * <p>A number flex indicates how this component's container distributes
+	 * the remaining empty space among its children horizontally. Flexible components
+	 * grow and shrink to fit their given space. Components with larger flex values
+	 * are made larger than those with smaller values, at the ratio determined by
+	 * all flexible components. The actual flex value matters only if there are
+	 * other flexible components in the same container: once the default sizes of
+	 * the components in a container are calculated, the remaining space is divided
+	 * among the flexible components according to their flex ratios.
+	 * <p>A negative value, 0 or "false" has the same effect as not specifying flex at all.
+	 * "true" has the same effect as 1.
+	 * <p>The special hint {@code "min"} gives this component the minimum space
+	 * that encloses all of its children, i.e., it grows and shrinks to fit its children.
+	 *
+	 * @param flex the horizontal flex hint; an empty string is treated as null
+	 * @throws UiException if {@link #getWidth} is set and flex is neither null nor {@code "min"} (an empty string included)
+	 * @since 5.0.0
 	 * @see #setVflex
-	 * @see #getHflex 
+	 * @see #getHflex
 	 */
 	public void setHflex(String flex) {
 		if (getWidth() != null && !(flex == null || "min".equals(flex))) {
@@ -618,7 +663,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Internal Use Only.
+	 * Internal use only.
+	 * Sets the horizontal flex hint without checking {@link #getWidth}.
+	 * @param flex the horizontal flex hint; an empty string is treated as null
 	 */
 	protected void setHflex0(String flex) {
 		if (flex != null && flex.length() == 0)
@@ -630,106 +677,88 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Returns horizontal flex hint of this component.
-	 * <p>Default: null
-	 * @return horizontal flex hint of this component.
+	 * Returns the horizontal flex hint of this component.
+	 * <p>Default: null.
+	 * @return the horizontal flex hint, or null if not set
 	 * @since 5.0.0
-	 * @see #setHflex 
+	 * @see #setHflex
 	 */
 	public String getHflex() {
 		return _auxinf != null ? _auxinf.hflex : null;
 	}
 
-	/** Returns the number of milliseconds before rendering this component
+	/** Returns the number of milliseconds to wait before rendering this component
 	 * at the client.
-	 * <p>Default: -1 (don't wait).
+	 * <p>Default: -1 (do not wait).
+	 * @return the delay in milliseconds, or -1 if not set
 	 * @since 5.0.2
+	 * @see #setRenderdefer
 	 */
 	public int getRenderdefer() {
 		return _auxinf != null ? _auxinf.renderdefer : -1;
 	}
 
-	/** Sets the number of milliseconds before rendering this component
+	/** Sets the number of milliseconds to wait before rendering this component
 	 * at the client.
-	 * <p>Default: -1 (don't wait).
 	 *
-	 * <p>This method is useful if you have a sophisticated page that takes
-	 * long to render at a slow client. You can specify a non-negative value
-	 * as the render-defer delay such that the other part of the UI can appear
-	 * earlier. The styling of the render-deferred widget is controlled by
-	 * a CSS class called <code>z-renderdefer</code>.
+	 * <p>It is useful for a sophisticated page that takes long to render
+	 * at a slow client: a positive delay lets the other parts of the UI
+	 * appear earlier. The render-deferred widget is styled by the CSS class
+	 * {@code z-renderdefer}.
 	 *
-	 * <p>Notice that it has no effect if the component has been rendered
-	 * at the client.
-	 * @param ms time to wait in milliseconds before rendering.
-	 * Notice: 0 also implies deferring the rendering (just right after
-	 * all others are rendered).
+	 * <p>It has no effect if the component has been rendered at the client.
+	 * @param ms the time to wait in milliseconds before rendering; 0 or a
+	 * negative value means not to wait.
 	 * @since 5.0.2
+	 * @see #getRenderdefer
 	 */
 	public void setRenderdefer(int ms) {
 		initAuxInfo0().renderdefer = ms;
 	}
 
 	/** Returns the client-side action (CSA).
-	 * <p>Default: null (no CSA at all)
+	 * It is the same as {@link #getClientAction}.
+	 * @return the client-side action, or null if none
 	 * @since 5.0.6
-	 * @deprecated As of release 10.0.0, using {@link #setClientAction(String)} instead.
+	 * @deprecated As of release 10.0.0, use {@link #getClientAction()} instead.
 	 */
 	public String getAction() {
 		return getClientAction();
 	}
 	/** Returns the client-side action (CSA).
-	 * <p>Default: null (no CSA at all)
+	 * <p>Default: null (no CSA at all).
+	 * @return the client-side action, or null if none
 	 * @since 10.0.0
+	 * @see #setClientAction
 	 */
 	public String getClientAction() {
 		return _auxinf != null ? _auxinf.action : null;
 	}
 
 	/** Sets the client-side action (CSA).
-	 * <p>Default: null (no CSA at all)
-	 * <p>The format: <br>
-	 * <code>action1: action-effect1; action2: action-effect2</code><br/>
-	 *
-	 * <p>Currently, only two actions are <code>show</code> and <code>hide</code>.
-	 * They are called when the widget is becoming visible (show) and invisible (hide).
-	 * <p>The action effect (<code>action-effect1</code>) is the name of a method
-	 * defined in <a href="http://www.zkoss.org/javadoc/latest/jsdoc/zk/eff/Actions.html">zk.eff.Actions</a>,
-	 * such as
-	 * <code>show: slideDown; hide: slideUp</code>
-	 * <p>You could specify the effects as follows:<br/>
-	 * <code>show: slideDown({duration:1000})</code>
-	 * <p>Security Tips: the action is not encoded and it is OK to embed JavaScript,
-	 * so, if you want to allow users to specify the action, you have to encode it.
-	 * <p>Note for developers upgraded from ZK 3:
-	 * CSA's format is different and limited.
-	 * In additions, it is part of {@link HtmlBasedComponent}.
+	 * It is the same as {@link #setClientAction}.
+	 * @param action the client-side action
 	 * @since 5.0.6
-	 * @deprecated As of release 10.0.0, using {@link #setClientAction(String)} instead.
+	 * @deprecated As of release 10.0.0, use {@link #setClientAction(String)} instead.
 	 */
 	public void setAction(String action) {
 		setClientAction(action);
 	}
 
 	/** Sets the client-side action (CSA).
-	 * <p>Default: null (no CSA at all)
-	 * <p>The format: <br>
-	 * <code>action1: action-effect1; action2: action-effect2</code><br/>
+	 * <p>The format is {@code action1: action-effect1; action2: action-effect2}.
 	 *
-	 * <p>Currently, only two actions are <code>show</code> and <code>hide</code>.
-	 * They are called when the widget is becoming visible (show) and invisible (hide).
-	 * <p>The action effect (<code>action-effect1</code>) is the name of a method
-	 * defined in <a href="http://www.zkoss.org/javadoc/latest/jsdoc/zk/eff/Actions.html">zk.eff.Actions</a>,
-	 * such as
-	 * <code>show: slideDown; hide: slideUp</code>
-	 * <p>You could specify the effects as follows:<br/>
-	 * <code>show: slideDown({duration:1000})</code>
-	 * <p>Security Tips: the action is not encoded and it is OK to embed JavaScript,
-	 * so, if you want to allow users to specify the action, you have to encode it.
-	 * <p>Note for developers upgraded from ZK 3:
-	 * CSA's format is different and limited.
-	 * In additions, it is part of {@link HtmlBasedComponent}.
+	 * <p>The supported actions are {@code show} and {@code hide}, called when
+	 * the widget becomes visible (show) and invisible (hide).
+	 * The action effect ({@code action-effect1}) is the name of a method
+	 * of the client-side {@code zk.eff.Actions}, such as
+	 * {@code show: slideDown; hide: slideUp}. Options can be passed to an effect,
+	 * such as {@code show: slideDown({duration:1000})}.
+	 * <p>Security: the action is not encoded and may embed JavaScript.
+	 * If users can specify the action, you have to encode it.
+	 * @param action the client-side action; an empty string is treated as null
 	 * @since 10.0.0
+	 * @see #getClientAction
 	 */
 	public void setClientAction(String action) {
 		if (action != null && action.length() == 0)
@@ -741,30 +770,38 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/** Returns the tab order of this component.
-	 * <p>Default: 0
+	 * <p>Default: 0. Use {@link #getTabindexInteger} to tell an unset tab order
+	 * (null) from 0.
+	 * @return the tab order, or 0 if not set
+	 * @see #getTabindexInteger
 	 */
 	public int getTabindex() {
 		return (_auxinf != null && _auxinf.tabindex != null) ? _auxinf.tabindex : 0;
 	}
 
 	/**
-	 * Returns null if not set.
-	 * @return the tab order of this component
+	 * Returns the tab order of this component, or null if not set.
+	 * <p>Default: null.
+	 * @return the tab order, or null if not set
 	 * @since 8.0.2
+	 * @see #getTabindex
 	 */
 	public Integer getTabindexInteger() {
 		return (_auxinf != null && _auxinf.tabindex != null) ? _auxinf.tabindex : null;
 	}
 
 	/** Sets the tab order of this component.
+	 * @param tabindex the tab order
+	 * @see #getTabindex
 	 */
 	public void setTabindex(int tabindex) throws WrongValueException {
 		setTabindex((Integer) tabindex);
 	}
 
 	/**
-	 * Sets the tab order of this component. Removes the tabindex attribute if it's set to null.
-	 * @param tabindex
+	 * Sets the tab order of this component.
+	 * @param tabindex the tab order; null removes the tabindex attribute
+	 * @see #getTabindexInteger
 	 */
 	public void setTabindex(Integer tabindex) {
 		if (!Objects.equals((_auxinf != null ? _auxinf.tabindex : null),
@@ -776,6 +813,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Returns the skeleton placeholder mode, or null when skeleton mode is off.
 	 * <p>Default: null.
+	 * @return the skeleton mode, or null if skeleton mode is off
 	 * @since 11.0.0
 	 */
 	public String getSkeleton() {
@@ -789,7 +827,9 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * stored and sent to the client, but no placeholder is rendered.
 	 * @param skeleton one of "rect", "circle", "text" (case-sensitive); null or an
 	 * empty string disables skeleton mode.
+	 * @throws WrongValueException if skeleton is not one of the values above
 	 * @since 11.0.0
+	 * @see #getSkeleton
 	 */
 	public void setSkeleton(String skeleton) throws WrongValueException {
 		if (skeleton != null && skeleton.length() == 0)
@@ -807,18 +847,22 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	}
 
 	/**
-	 * Get whether css flex is enabled or not
-	 * @return css flex is enabled
+	 * Returns whether CSS flexbox is used to implement hflex and vflex.
+	 * <p>In HtmlBasedComponent, it tests the {@code org.zkoss.zul.css.flex} attribute, looked
+	 * up in this component, its ancestors and the page, desktop, session and application
+	 * scopes, then in the library property of the same name, and returns true if none is
+	 * set. A subclass may override it; one that does not use CSS flexbox returns false.
+	 * @return true if CSS flexbox is used to implement hflex and vflex
 	 */
 	public boolean evalCSSFlex() {
 		return Utils.testAttribute(this, "org.zkoss.zul.css.flex", true, true);
 	}
 
-	/** Renders the content of this component, excluding the enclosing
+	/** Renders the properties of this component, excluding the enclosing
 	 * tags and children.
 	 *
-	 * <p>See also
-	 * <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Component_Development/Server-side/Property_Rendering">ZK Client-side Reference: Property Rendering</a>
+	 * <p>It renders the properties declared in this class; a derived class
+	 * overrides it to render its own properties, calling the super method first.
 	 * @since 5.0.0
 	 */
 	protected void renderProperties(org.zkoss.zk.ui.sys.ContentRenderer renderer) throws java.io.IOException {
@@ -1033,8 +1077,11 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 
 	/** Processes an AU request.
 	 *
-	 * <p>Default: it handles onClick, onDoubleClick, onRightClick
-	 * onMove, onSize, onZIndex.
+	 * <p>Default: it handles onClick, onDoubleClick, onRightClick, onMouseOver,
+	 * onMouseOut, onOK, onCancel, onCtrlKey, onMove, onSize, onAfterSize,
+	 * onZIndex, onDrop and onSwipe, and passes the others to the super method.
+	 * onMove, onSize and onZIndex also update the corresponding properties
+	 * without sending them back to the client; onSize clears hflex and vflex.
 	 * @since 5.0.0
 	 */
 	public void service(AuRequest request, boolean everError) {
@@ -1073,7 +1120,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 			super.service(request, everError);
 	}
 
-	/** Returns the client control for this component.
+	/** Returns the extra controls of this component.
 	 * It is used only by component developers.
 	 *
 	 * <p>Default: creates an instance of {@link HtmlBasedComponent.ExtraCtrl}.
@@ -1085,9 +1132,8 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	/** A utility class to implement {@link #getExtraCtrl}.
 	 * It is used only by component developers.
 	 *
-	 * <p>If a component requires more client controls, it is suggested to
-	 * override {@link #getExtraCtrl} to return an instance that extends from
-	 * this class.
+	 * <p>If a component requires more extra controls, override
+	 * {@link #getExtraCtrl} to return an instance of a class extending this one.
 	 */
 	protected class ExtraCtrl implements PrologAllowed {
 		public void setPrologContent(String prolog) {

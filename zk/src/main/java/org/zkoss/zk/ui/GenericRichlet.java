@@ -19,34 +19,33 @@ package org.zkoss.zk.ui;
 import org.zkoss.zk.ui.metainfo.LanguageDefinition;
 
 /**
- * Defines a generic richlet. Developers can use it as a skeleton to implement
- * an application-specific richlet.
+ * A skeletal {@link Richlet} for implementing an application-specific richlet:
+ * a subclass only has to implement {@link #service}.
+ * See {@link Richlet} for an example and how to register it.
  *
  * @author tomyeh
  */
 public abstract class GenericRichlet implements Richlet {
-	/** Called by the richlet container to indicate to a richlet that
-	 * the richlet is being placed into service.
+	/** Called by the richlet container when the richlet is placed into service.
 	 *
 	 * <p>Default: does nothing.
 	 */
 	public void init(RichletConfig config) {
 	}
 
-	/** Called by the richlet container to indicate to a richlet that
-	 * the richlet is being taken out of service.
+	/** Called by the richlet container when the richlet is taken out of service.
 	 *
 	 * <p>Default: does nothing.
 	 */
 	public void destroy() {
 	}
 
-	/** Returns the language definition that this richlet belongs to.
-	 * Don't return null.
+	/** Returns the language definition that this richlet belongs to
+	 * (never null).
 	 *
-	 * <p> It is called when creating a new page for this richlet to serve.
+	 * <p>It is called when a new page is created for this richlet to serve.
 	 *
-	 * <p>Default: return the language definition called "xul/html".
+	 * <p>Default: the language definition called "xul/html".
 	 */
 	public LanguageDefinition getLanguageDefinition() {
 		return LanguageDefinition.lookup("xul/html");

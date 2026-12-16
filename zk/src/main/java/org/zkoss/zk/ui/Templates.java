@@ -22,40 +22,66 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
 import org.zkoss.zk.ui.util.Template;
 
 /**
- * Utils for looking up template.
+ * Utilities to look up a {@link Template} by name, as a component does when
+ * it renders its model with a template, such as {@code <template name="model">}.
+ *
+ * <p>The lookup starts from the given component ({@link Component#getTemplate})
+ * and goes up through its ancestors and the shadow elements they host,
+ * and finally checks the page ({@link Page#getTemplate}). The page is checked
+ * only when the topmost ancestor is attached to a page; a detached component
+ * whose lookup reaches that step causes {@link NullPointerException}.
  * @author chunfu
  * @since 8.0.0
  */
 public class Templates {
-	/** A shortcut of lookup(comp, comp, name, null, false)
+	/** Looks up the template of the given name, starting from the given
+	 * component. It is a shortcut of {@code lookup(comp, comp, name, null, false)}.
+	 * @param comp the component to start the lookup from
+	 * @param name the name of the template
+	 * @return the template, or null if not found
 	 */
 	public static Template lookup(Component comp, String name) {
 		return lookup(comp, comp, name);
 	}
 
-	/** A shortcut of lookup(comp, base, name, null, false)
+	/** A shortcut of {@code lookup(comp, base, name, null, false)}.
+	 * @param comp the component to start the lookup from
+	 * @param base the component the lookup is made for
+	 * @param name the name of the template
+	 * @return the template, or null if not found
+	 * @see #lookup(Component, Component, String, Component, boolean)
 	 */
 	public static Template lookup(Component comp, Component base, String name) {
 		return lookup(comp, base, name, null);
 	}
 
-	/** A shortcut of lookup(comp, base, name, compBase, false)
+	/** A shortcut of {@code lookup(comp, base, name, compBase, false)}.
+	 * @param comp the component to start the lookup from
+	 * @param base the component the lookup is made for
+	 * @param name the name of the template
+	 * @param compBase the component that gives precedence to the templates of
+	 * the shadow element it is distributed into. Usually null.
+	 * @return the template, or null if not found
+	 * @see #lookup(Component, Component, String, Component, boolean)
 	 */
 	public static Template lookup(Component comp, Component base, String name, Component compBase) {
 		return lookup(comp, base, name, compBase, false);
 	}
 
 	/**
-	 * Lookup the template with some information.
-	 * Note: if not sure the meaning of those arguments, please use {@link #lookup(Component, String)} directly.
+	 * Looks up the template of the given name, with full control of the lookup.
+	 * If you are not sure what the arguments mean, use
+	 * {@link #lookup(Component, String)} instead.
 	 *
-	 * @param comp It is the component to start looking for, and is necessary.
-	 * @param base To avoid redundant finding, usually it is the same with comp.
-	 * @param name The template's name, and is necessary.
-	 * @param compBase Special usage. Those templates defined inside a {@link ShadowElement} have higher priority
-	 * when {@code compBase} is distributed child of the specific ShadowElement. Usually, it is null.
-	 * @param excludeBase It is a boolean to indicate whether to skip {@code base} component or not. Usually, it is false.
-	 * @return Template
+	 * @param comp the component to start the lookup from. If null, null is returned.
+	 * @param base the component the lookup is made for; usually the same as {@code comp}.
+	 * @param name the name of the template. An empty name is looked up only
+	 * in {@code comp}, not in its ancestors.
+	 * @param compBase a component that, if it is a distributed child of a
+	 * {@link ShadowElement}, makes the templates defined inside that shadow element
+	 * take precedence. Usually null.
+	 * @param excludeBase whether to skip the templates of {@code base}. Usually false.
+	 * @return the template, or null if not found
 	 */
 	public static Template lookup(Component comp, Component base, String name, Component compBase,
 			boolean excludeBase) {
