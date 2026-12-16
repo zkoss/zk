@@ -17,7 +17,6 @@ import org.zkoss.zk.ui.Component;
  * Generic binding conversion interface.
  * <b>U</b> is the value type of the Component attribute, <b>B</b> is the property type of the Bean
  * and <b>C</b> is the component type of the converter. 
- * <p/> 
  * 
  * @author henrichen
  * @author dennis

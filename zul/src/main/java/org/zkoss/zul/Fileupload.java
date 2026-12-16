@@ -37,7 +37,7 @@ import org.zkoss.zul.mesg.MZul;
  *
  * <p>There are two ways to use {@link Fileupload}:
  *
- * <h3>1. Open as a modal dialog:</h3>
+ * <h2>1. Open as a modal dialog:</h2>
  *
  * <p>You don't create {@link Fileupload} directly. Rather, use {@link #get()}
  * or {@link #get(String, String)}.
@@ -51,7 +51,7 @@ import org.zkoss.zul.mesg.MZul;
  * <pre><code>desktop.setAttribute("org.zkoss.zul.Fileupload.target", mainWindow);
  *Fileupload.get();</code></pre>
  *
- * <h3>2. Embed as part of the page:</h3>
+ * <h2>2. Embed as part of the page:</h2>
  *
  * <p>You can create it as a component and then listen to
  * the onUpload event ({@link UploadEvent}).

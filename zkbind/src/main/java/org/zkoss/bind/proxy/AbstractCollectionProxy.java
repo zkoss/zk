@@ -28,7 +28,7 @@ import org.zkoss.lang.Objects;
 import org.zkoss.util.Pair;
 
 /**
- * This class provides a skeletal implementation of the <tt>Collection</tt>
+ * This class provides a skeletal implementation of the <code>Collection</code>
  * 
  * @author jumperchen
  * @since 8.0.0

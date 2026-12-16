@@ -57,7 +57,7 @@ public interface LabelLoader {
 	 * <pre><code>
 	 * a.b.c=1
 	 * a.b.d=2
-	 * a.e=3</pre></code>
+	 * a.e=3</code></pre>
 	 * <p>This method is designed to make labels easier to be accessed in
 	 * EL expressions.
 	 * <p>On the other hand, {@link #getLabel} does not split them, and

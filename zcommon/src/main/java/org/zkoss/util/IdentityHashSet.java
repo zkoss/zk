@@ -38,7 +38,7 @@ implements Set<T>, Cloneable, java.io.Serializable {
     private transient IdentityHashMap<T, Object> _map;
 
     /**
-     * Constructs a new, empty set; the backing <tt>IdentityHashMap</tt>
+     * Constructs a new, empty set; the backing <code>IdentityHashMap</code>
      * instance has default capacity (32).
      */
     public IdentityHashSet() {
@@ -61,7 +61,7 @@ implements Set<T>, Cloneable, java.io.Serializable {
      * Constructs a new, empty set with the specified expected maximum size.
 	 *
      * @param expectedMaxSize the expected maximum size of the map.
-     * @throws IllegalArgumentException if <tt>expectedMaxSize</tt> is negative
+     * @throws IllegalArgumentException if <code>expectedMaxSize</code> is negative
 	 */
 	public IdentityHashSet(int expectedMaxSize) {
 		_map = new IdentityHashMap<T, Object>(expectedMaxSize);

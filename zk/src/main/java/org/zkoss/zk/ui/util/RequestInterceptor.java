@@ -55,7 +55,7 @@ import org.zkoss.zk.ui.Session;
  * Thus, you have to make sure it can be accessed concurrently.</li>
  * </ul>
  *
- * <h3>Differences to {@link URIInterceptor}</h3>
+ * <h2>Differences to {@link URIInterceptor}</h2>
  *
  * <p>{@link URIInterceptor} is called when retrieving a page definition
  * from an URI ({@link org.zkoss.zk.ui.metainfo.PageDefinitions#getPageDefinition}). It may or may not be caused by a client request.

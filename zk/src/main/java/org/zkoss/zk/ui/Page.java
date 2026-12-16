@@ -75,7 +75,7 @@ import org.zkoss.zk.ui.util.Template;
  * of multiple ZK request ({@link org.zkoss.zk.au.AuRequest}).
  * Each ZK request might target to a different page (of the same desktop).
  *
- * <h2><a name="#inter-page"></a>Inter-page Communication</h2>
+ * <h2><a id="inter-page"></a>Inter-page Communication</h2>
  *
  * <p>To do inter-page communication, you could do:
  * <ol>
@@ -475,7 +475,7 @@ public interface Page extends IdSpace, Scope, ClassResolver {
 	 * all event listeners for the page are deferrable, no matter
 	 * {@link org.zkoss.zk.ui.event.Deferrable} is implemented or not.
 	 *
-	 * <h2>Version Difference</h2>
+	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, the second registration is ignored if an event
 	 * listener has been registered twice.
 	 * However, since 6.0.0 and later, it won't be ignored. If a listener has

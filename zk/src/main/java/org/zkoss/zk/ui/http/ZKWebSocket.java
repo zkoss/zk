@@ -70,7 +70,7 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 	 * Stores the zksession and desktop id into the websocket session userProperties, removes the temporary key/value from the
 	 * endpoint userProperties. After calling this method the zk desktop is available via {@link #getDesktop(Session)}.
 	 * This method is called during websocket endpoint onOpen.
-	 * E.g. {@link org.zkoss.zkmax.au.websocket.WebSocketEndPoint#onOpen(Session, EndpointConfig)}
+	 * E.g. {@code org.zkoss.zkmax.au.websocket.WebSocketEndPoint#onOpen(Session, EndpointConfig)}
 	 *
 	 * @param wsession Websocket session
 	 * @param config   Endpoint config

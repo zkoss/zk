@@ -71,7 +71,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * to prepare the proper scope, before calling any method defined in
  * zscript.
  *
- * <h2>How serialization work?</p>
+ * <h2>How serialization work?</h2>
  *
  * <p>First, all NameSpace objects have to serialize. Second,
  * the top-level namespace (GlobalNS) is wrapped with NSWrap, which

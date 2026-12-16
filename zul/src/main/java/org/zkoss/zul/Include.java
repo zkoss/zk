@@ -68,7 +68,7 @@ import org.zkoss.zul.mesg.MZul;
  * <p>If this component is the only child of its parent, the default width
  * and height will become 100%.
  *
- * <h3>The instant mode</h3>
+ * <h2>The instant mode</h2>
  *
  * <p>In the instant mode, the page to be included are loaded 'instantly'
  * with {@link Execution#createComponents} when {@link #afterCompose}
@@ -90,7 +90,7 @@ import org.zkoss.zul.mesg.MZul;
  * ({@link Script}).</li>
  * </ul>
  *
- * <h3>The defer mode</h3>
+ * <h2>The defer mode</h2>
  *
  * <p>In the defer mode (the only mode supported by ZK prior to 3.6.2),
  * the page is included by servlet container (the <code>include</code> method
@@ -110,7 +110,7 @@ import org.zkoss.zul.mesg.MZul;
  * specify the custom attribute called <code>org.zkoss.zul.include.html.defer</code>
  * to true.
  *
- * <h3>The auto mode (default)</h3>
+ * <h2>The auto mode (default)</h2>
  *
  * <p>In the auto mode, the include component decides the mode based on
  * the name specified in the src property ({@link #setSrc}).
@@ -131,7 +131,7 @@ import org.zkoss.zul.mesg.MZul;
  * property named <code>org.zkoss.zul.include.mode</code> (for backward
  * compatibility).
  *
- * <h3>Passing Parameters</h3>
+ * <h2>Passing Parameters</h2>
  *
  * <p>There are two ways to pass parameters to the included page:
  * <p>First, since ZK 3.0.4,
@@ -154,7 +154,7 @@ import org.zkoss.zul.mesg.MZul;
  * getAttribute. Or, you can access with the requestScope variable
  * in EL expressions.
  *
- * <h3>Macro Component versus {@link Include}</h3>
+ * <h2>Macro Component versus {@link Include}</h2>
  *
  * If the include component is in the instant mode, it is almost the same as
  * a macro component. On the other hand, if in the defer mode, they are different:
@@ -180,7 +180,7 @@ import org.zkoss.zul.mesg.MZul;
  * attribute as follows:
  * <code>&lt;div fulfill="=/my/foo.zul"&gt;...&lt;/div&gt;</code>
  *
- * <h3>Custom Attribute</h3>
+ * <h2>Custom Attribute</h2>
  * <dl>
  * <dt>org.zkoss.zul.include.html.defer</dt>
  * <dd>[default: false] Whether to defer the rendering of non-ZUML page until all widgets are

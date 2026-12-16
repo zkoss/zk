@@ -124,13 +124,13 @@ import org.zkoss.zul.impl.XulElement;
  * <p>To have a grid without stripping, you can specify a non-existent
  * style class to {@link #setOddRowSclass}.
  *
- * <h3>Clustering and Serialization</h3>
+ * <h2>Clustering and Serialization</h2>
  *
  * <p>When used in a clustering environment, you have to make {@link RowRenderer}
  * ({@link #setRowRenderer}) and {@link ListModel} ({@link #setModel}) either
  * serializable or re-assign them when {@link #sessionDidActivate} is called.
  *
- * <h3>Render on Demand (rod)</h3>
+ * <h2>Render on Demand (rod)</h2>
  * [ZK EE]
  * [Since 5.0.0]
  *
@@ -187,36 +187,36 @@ import org.zkoss.zul.impl.XulElement;
  * Basically, you shall operate on the item of the ListModel rather than on the
  * {@link Row} if you use the ListModel and ROD.</p>
  *
- * <h3>Custom Attributes</h3>
+ * <h2>Custom Attributes</h2>
  * <dl>
  * <dt>org.zkoss.zul.grid.rod</dt>
- * <dd>Specifies whether to enable ROD (render-on-demand).</br>
+ * <dd>Specifies whether to enable ROD (render-on-demand).<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
- * <dt>org.zkoss.zul.grid.autoSort</dt>.(since 5.0.7)
- * <dd>Specifies whether to sort the model when the following cases:</br>
+ * <dt>org.zkoss.zul.grid.autoSort (since 5.0.7)</dt>
+ * <dd>Specifies whether to sort the model when the following cases:<br>
  * <ol>
  * <li>{@link #setModel} is called and {@link Column#setSortDirection} is set.</li>
  * <li>{@link Column#setSortDirection} is called.</li>
  * <li>Model receives {@link ListDataEvent} and {@link Column#setSortDirection} is set.</li>
  * </ol>
  * If you want to ignore sort when receiving {@link ListDataEvent},
- * you can specifies the value as "ignore.change".</br>
+ * you can specifies the value as "ignore.change".<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
- * </dl>
  *
- * <dt>org.zkoss.zul.grid.preloadSize</dt>.(since 5.0.8)
+ * <dt>org.zkoss.zul.grid.preloadSize (since 5.0.8)</dt>
  * <dd>Specifies the number of rows to preload when receiving
  * the rendering request from the client.
  * <p>It is used only if live data ({@link #setModel(ListModel)} and
  * not paging ({@link #getPagingChild}).</dd>
  *
- * <dt>org.zkoss.zul.grid.initRodSize</dt>.(since 5.0.8)
+ * <dt>org.zkoss.zul.grid.initRodSize (since 5.0.8)</dt>
  * <dd>Specifies the number of rows rendered when the Grid first render.
  * <p>
  * It is used only if live data ({@link #setModel(ListModel)} and not paging
  * ({@link #getPagingChild}).</dd>
+ * </dl>
  *
  * @author tomyeh
  * @see ListModel

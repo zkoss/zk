@@ -48,7 +48,6 @@ import org.zkoss.zkplus.util.ThreadLocals;
  *		&lt;listener-class&gt;org.zkoss.zkplus.spring.SpringTransactionSynchronizationListener&lt;/listener-class&gt;
  *	&lt;/listener&gt;
  * </code></pre>
- * </p>
  * <p>Applicable to Spring Framework version 2.x or later</p>
  * @author henrichen
  */

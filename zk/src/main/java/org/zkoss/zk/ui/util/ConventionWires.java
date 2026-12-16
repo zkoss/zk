@@ -59,7 +59,7 @@ public class ConventionWires {
 	 * is assigned as the value of the matched field.
 	 *
 	 * <p>Note that fellow components are looked up first, then the space owner
-	 * ancestors<p>
+	 * ancestors</p>
 	 * <p>since 3.5.2, the controller would be assigned as a variable of the given idspace
 	 * per the naming convention composed of the idspace id and controller Class name. e.g.
 	 * if the idspace id is "xwin" and the controller class is
@@ -274,7 +274,7 @@ public class ConventionWires {
 	 * <pre><code>
 	 *     zkservice.$('$foo').command('commandName', [{bar: 0}, {bar2: 'bar2'}]);
 	 * </code></pre>
-	 * <p>Developer can specify the <tt>org.zkoss.zk.ui.jsonServiceParamConverter.class</tt>
+	 * <p>Developer can specify the <code>org.zkoss.zk.ui.jsonServiceParamConverter.class</code>
 	 * in zk.xml or lang-addon.xml to provide a specific JSON converter which implements {@link Converter}
 	 * </p>
 	 * @param comp

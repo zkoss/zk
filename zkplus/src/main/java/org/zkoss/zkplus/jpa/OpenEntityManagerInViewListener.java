@@ -36,7 +36,6 @@ import org.zkoss.zk.ui.util.ExecutionInit;
  *		&lt;listener-class&gt;org.zkoss.zkplus.jpa.OpenEntityManagerInViewListener&lt;/listener-class&gt;
  *	&lt;/listener&gt;
  * </code></pre>
- * </p>
  * <p>Applicable to EJB version 3.2.ga or later</p>
  * @author Jeff
  * @since 3.0.2

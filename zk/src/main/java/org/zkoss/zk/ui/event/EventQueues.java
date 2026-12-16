@@ -25,7 +25,7 @@ import org.zkoss.zk.ui.event.impl.EventQueueProviderImpl;
 /**
  * Utilities to access the event queue.
  *
- * <h3>Customization:</h3>
+ * <h2>Customization:</h2>
  *
  * <p>The implementation of {@link EventQueue} and even the scope
  * are customizable. To customize, specify the name of a class implementing

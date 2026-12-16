@@ -29,7 +29,6 @@ import org.zkoss.util.media.ContentTypes;
  * <p>
  * it is used to retrieve and store the opaque data
  * as polymorphic thru the {@link org.zkoss.util.media.Media} interface.
- * <p>
  * <p>AVideo is serializable, but, if you are using InputStream,
  * you have to extend this class, and provide the implementation to
  * serialize and deserialize {@link #_isdata}.
@@ -81,7 +80,6 @@ public class AVideo implements Video, java.io.Serializable {
 	 * If the stream shall be created each time {@link #getStreamData} is called,
 	 * you can pass {@link #DYNAMIC_STREAM} to the data argument, and then
 	 * override {@link #getStreamData}.
-	 * <p>
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
 	 */
@@ -133,7 +131,6 @@ public class AVideo implements Video, java.io.Serializable {
 	 * If the stream shall be created each time {@link #getStreamData} is called,
 	 * you can pass {@link #DYNAMIC_STREAM} to the data argument, and then
 	 * override {@link #getStreamData}.
-	 * <p>
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
 	 */
@@ -174,7 +171,6 @@ public class AVideo implements Video, java.io.Serializable {
 	
 	/**
 	 * Returns the data in the input stream.
-	 * <p>
 	 * <p>Note: the caller has to invoke {@link InputStream#close}
 	 * after using the input stream returned by {@link #getStreamData}.
 	 */

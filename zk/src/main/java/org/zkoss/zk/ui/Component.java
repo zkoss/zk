@@ -36,19 +36,19 @@ import org.zkoss.zk.ui.util.Template;
  * There are two kind of life-cycles: one is page creations and the other is
  * asynchronous updates.
  * 
- * <h3>The Page Creation</h3>
+ * <h2>The Page Creation</h2>
  * <p>
  * The page creation occurs when a page is about to render at the first time.
  * The detailed phases can be found in the devloper's guide.
  * 
- * <h3>The Asynchronous Update</h3>
+ * <h2>The Asynchronous Update</h2>
  * <p>
  * The asynchronous update occurs when users does something on the browser, such
  * as changing the content of input, clicking buttons and so on. Such behaviors
  * are packed as requests, queue in the browser, and then send to the server at
  * the proper time. The detailed phases can be found in the developer's guide.
  * 
- * <h3>No Synchronization Required</h3>
+ * <h2>No Synchronization Required</h2>
  * <p>
  * To simplify the development of components and applications, invocations of
  * methods of components and event listener are all serialized. In other words,
@@ -60,7 +60,7 @@ import org.zkoss.zk.ui.util.Template;
  * It also implies a limitation that you cannot access components belonging to
  * other desktops when processing an event.
  * 
- * <h3>Develop Component</h3>
+ * <h2>Develop Component</h2>
  * <p>
  * It is not recommended to implements this interface while developing custom
  * component. Instead is is recommended to extend from {@link AbstractComponent}
@@ -801,7 +801,7 @@ public interface Component extends Scope, java.io.Serializable, Cloneable {
 	 * <p>You could register listener to all components in the same page
 	 * by use of {@link Page#addEventListener}.
 	 *
-	 * <h2>Version Difference</h2>
+	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, the second registration is ignored if an event
 	 * listener has been registered twice.
 	 * However, since 6.0.0 and later, it won't be ignored. If a listener has
@@ -837,7 +837,7 @@ public interface Component extends Scope, java.io.Serializable, Cloneable {
 	 * <p>You could register listener to all components in the same page
 	 * by use of {@link Page#addEventListener}.
 	 *
-	 * <h2>Version Difference</h2>
+	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, the second registration is ignored if an event
 	 * listener has been registered twice.
 	 * However, since 6.0.0 and later, it won't be ignored. If a listener has

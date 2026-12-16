@@ -1909,7 +1909,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	/** A special smart update to update an event listener for the
 	 * peer widget.
 	 * By default, it assumes the peer widget has a method called
-	 * <code>setListener<code> and it will be invoked as follows.
+	 * <code>setListener</code> and it will be invoked as follows.
 	 *
 	 * <pre><code>wgt.setListener([evtnm, script]);</code></pre>
 	 *
@@ -2412,7 +2412,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * the client events defined in the base class, when the first time
 	 * {@link #addClientEvent} is called with the class.
 	 *
-	 * <h3>Version History</h3>
+	 * <h4>Version History</h4>
 	 * <p>Since 5.0.4, it can be called in constructors
 	 * (in additions to the static clause). On other hand, it can only
 	 * be called in the static clause (executed when the class is loaded)
@@ -3171,6 +3171,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * <code>org.zkoss.zk.ui.updateByClient</code> to be true.
 	 * Then, this method will use reflection to find out the setter to update
 	 * the value. Nothing happens if the method is not found.</li>
+	 * </ol>
 	 *
 	 * <p>Notice: this method will invoke {@link #disableClientUpdate} to
 	 * disable any update to the client, when calling the setter.

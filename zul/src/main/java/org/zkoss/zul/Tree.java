@@ -106,18 +106,18 @@ import org.zkoss.zul.impl.XulElement;
  * <dl>
  * <dt>org.zkoss.zul.tree.rightSelect</dt>
  * <dd>Specifies whether the selection shall be toggled when user right clicks on
- * item, if the checkmark ({@link #isCheckmark}) is enabled.</br>
+ * item, if the checkmark ({@link #isCheckmark}) is enabled.<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
- * <dt>org.zkoss.zul.tree.autoSort</dt>.(since 5.0.7)
- * <dd>Specifies whether to sort the model when the following cases:</br>
+ * <dt>org.zkoss.zul.tree.autoSort (since 5.0.7)</dt>
+ * <dd>Specifies whether to sort the model when the following cases:<br>
  * <ol>
  * <li>{@link #setModel} is called and {@link Treecol#setSortDirection} is set.</li>
  * <li>{@link Treecol#setSortDirection} is called.</li>
  * <li>Model receives {@link TreeDataEvent} and {@link Treecol#setSortDirection} is set.</li>
  * </ol>
  * If you want to ignore sort when receiving {@link TreeDataEvent},
- * you can specifies the value as "ignore.change".</br>
+ * you can specifies the value as "ignore.change".<br>
  * Notice that you could specify this attribute in any of its ancestor's attributes.
  * It will be inherited.</dd>
  * </dl>
@@ -172,25 +172,29 @@ import org.zkoss.zul.impl.XulElement;
  * }
  * }</pre>
  *
- * <dt>org.zkoss.zul.tree.selectOnHighlight.disabled</dt>.(since 7.0.4)
+ * <dl>
+ * <dt>org.zkoss.zul.tree.selectOnHighlight.disabled (since 7.0.4)</dt>
  * <dd>Sets whether to disable select functionality when highlighting text
  * content with mouse dragging or not.</dd>
+ * </dl>
  *
  * <br/>
  * [Since 7.0.0] (EE version only)
  *
- * <dt>org.zkoss.zul.tree.initRodSize</dt>.
+ * <dl>
+ * <dt>org.zkoss.zul.tree.initRodSize</dt>
  * <dd>Specifies the number of items rendered when the Tree first render.
  *
- * <dt>org.zkoss.zul.tree.maxRodPageSize</dt>.
+ * <dt>org.zkoss.zul.tree.maxRodPageSize</dt>
  * <dd>Specifies how many pages (of treeitems) to keep rendered in memory
  *  (on the server side) when navigating the tree using pagination. (Paging mold only)
  *
- * <dt>org.zkoss.zul.tree.preloadSize</dt>.
+ * <dt>org.zkoss.zul.tree.preloadSize</dt>
  * <dd>Specifies the number of items to preload when receiving
  * the rendering request from the client.
  * <p>It is used only if live data ({@link #setModel(TreeModel)} and
  * not paging ({@link #getPagingChild}).</dd>
+ * </dl>
  *
  *
  * @author tomyeh

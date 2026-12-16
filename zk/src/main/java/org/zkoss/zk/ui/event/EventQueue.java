@@ -19,7 +19,7 @@ package org.zkoss.zk.ui.event;
  * An event queue is a many-to-many 'channel' to publish events and to subscribe
  * event listeners ({@link EventListener}).
  *
- * <h3><a name="async_sync"></a>Asynchronous and Synchronous Event Listeners</h3>
+ * <h2><a id="async_sync"></a>Asynchronous and Synchronous Event Listeners</h2>
  *
  * <p>There are two kinds of event listeners: synchronous and asynchronous.
  * A synchronous listener works the same as a normal event listener

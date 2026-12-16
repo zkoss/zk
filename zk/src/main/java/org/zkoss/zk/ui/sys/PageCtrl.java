@@ -158,7 +158,7 @@ public interface PageCtrl {
 	 * or null if nothing to generate.
 	 *
 	 * <p>For XML devices, it is usually the xml processing instruction:<br/>
-	 * <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+	 * <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code>
 	 *
 	 * @since 3.0.0
 	 */

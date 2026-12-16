@@ -72,7 +72,7 @@ import org.zkoss.zk.ui.util.URIInfo;
  *
  * <p>Note: it assumes all JavaScript files are encoded in UTF-8.
  *
- * <h3>Bootstrapping</h3>
+ * <h2>Bootstrapping</h2>
  *
  * <p>In additions to loading, WPD allows to bootstrap a JavaScript codes
  * by specifying a parameter called main. For example, the following link

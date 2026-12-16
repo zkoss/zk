@@ -144,7 +144,7 @@ public class StringFns {
 	 * <p>It is used to avoid JavaScript injection.
 	 * For example, in DSP or JSP pages, the following codes is better
 	 * to escape with this method.
-	 * <code><input value="${c:eatQuot(param.some)}"/></code>
+	 * {@code <input value="${c:eatQuot(param.some)}"/>}
 	 *
 	 * @since 3.5.2
 	 */

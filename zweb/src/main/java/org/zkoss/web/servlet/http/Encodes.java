@@ -376,7 +376,7 @@ public class Encodes {
 	 * {@link #encodeURIComponent} or {@link #addToQueryString(StringBuffer,Map)}
 	 * to encode the query parameters.
 	 *
-	 * <h3>The URL Prefix and Encoder</h3>
+	 * <h4>The URL Prefix and Encoder</h4>
 	 *
 	 * <p>In a sophisticated environment, e.g.,
 	 * <a href="http://en.wikipedia.org/wiki/Reverse_proxy">Reverse Proxy</a>,
@@ -393,7 +393,7 @@ public class Encodes {
 	 * @param uri it must be null, empty or starts with "/". It might contain
 	 * "*" for current browser code and Locale.
 	 * @param ctx the servlet context; used only if "*" is contained in uri
-	 * @exception IndexOutOfBoundException if uri is empty
+	 * @exception IndexOutOfBoundsException if uri is empty
 	 * @see org.zkoss.web.servlet.Servlets#locate
 	 * @see org.zkoss.web.servlet.Servlets#generateURI
 	 */

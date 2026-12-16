@@ -26,6 +26,7 @@ ZK 11.0.0
     + ZK-6355: Remove unused legacy bin/zklessChecker and zktest/Dockerfile
     + ZK-6384: Check zk.xsd, zul.xsd and the metainfo XML against the code in a SchemaOnly zktest tier
     + ZK-6380: Run forbiddenapis in the Gradle check of zk and zkcml
+    + ZK-6386: Enable doclint for the release Javadoc of zk and zkcml and tighten the Javadoc rules once the class docs are reviewed
 
    --------
 ZK 11.0.0-Beta

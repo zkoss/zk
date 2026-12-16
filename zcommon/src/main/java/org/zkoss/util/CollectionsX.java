@@ -293,10 +293,10 @@ public class CollectionsX {
 
 	/**
 	 * Returns the specified range of the specified collection into a new array.
-	 * The initial index of the range (<tt>from</tt>) must lie between zero
-	 * and <tt>col.size</tt>, inclusive. 
-	 * The final index of the range (<tt>to</tt>), which must be greater than or
-	 * equal to <tt>from</tt>.
+	 * The initial index of the range (<code>from</code>) must lie between zero
+	 * and <code>col.size</code>, inclusive. 
+	 * The final index of the range (<code>to</code>), which must be greater than or
+	 * equal to <code>from</code>.
 	 * <p>The returned array will be "safe" in that no references to it are
 	 * maintained by this list.  (In other words, this method must allocate
 	 * a new array).  The caller is thus free to modify the returned array.

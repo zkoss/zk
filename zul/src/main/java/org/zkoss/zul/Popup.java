@@ -137,7 +137,7 @@ public class Popup extends XulElement {
 	 *  <li><b>at_pointer</b><br/> the popup appears with the upper-left aligned with the mouse cursor.</li>
 	 *  <li><b>after_pointer</b><br/> the popup appears with the top aligned with
 	 *  	the bottom of the mouse cursor, with the left side of the popup at the horizontal position of the mouse cursor.</li>
-	 * </ul></p>
+	 * </ul>
 	 * 
 	 * @param ref the reference component to position the popup.
 	 * It cannot be null. 

@@ -52,6 +52,7 @@ import org.zkoss.zul.impl.ChartEngine;
  * on all chart type.
  *
  * <table>
+ *   <caption>Chart types and their models</caption>
  *   <tr><th>type</th><th>model</th><th>3D</th></tr>
  *   <tr><td>area</td><td>{@link CategoryModel} or {@link XYModel}</td><td>No</td></tr>
  *   <tr><td>bar</td><td>{@link CategoryModel}</td><td>Yes</td></tr>

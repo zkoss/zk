@@ -21,8 +21,8 @@ import org.zkoss.util.Pair;
 /**
  * The interface implemented by proxy classes.
  * <p>Note: To avoid the method naming conflict with the origin object, we declare
- * those long method names, <tt>getOriginObject</tt>, <tt>resetFormOrigin</tt>,
- * <tt>submitToOrigin</tt>, and <tt>isDirtyForm</tt>
+ * those long method names, <code>getOriginObject</code>, <code>resetFormOrigin</code>,
+ * <code>submitToOrigin</code>, and <code>isDirtyForm</code>
  * @author jumperchen
  * @since 8.0.0
  */

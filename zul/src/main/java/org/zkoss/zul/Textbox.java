@@ -32,7 +32,7 @@ import org.zkoss.zul.impl.InputElement;
  *
  * <p>See <a href="package-summary.html">Specification</a>.</p>
  * <p>Default {@link #getZclass}: z-textbox.(since 3.5.0)</p>
- * <p>When multiline is true, only default mold is available.<p>
+ * <p>When multiline is true, only default mold is available.</p>
  * @author tomyeh
  */
 public class Textbox extends InputElement {

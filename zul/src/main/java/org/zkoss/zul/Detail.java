@@ -31,7 +31,6 @@ import org.zkoss.zul.impl.XulElement;
  * <ol>
  * <li>onOpen is sent when this component is opened or closed by user.</li>
  * </ol>
- * </p>
  * 
  * <p>Default {@link #getZclass}: z-detail.
  * 

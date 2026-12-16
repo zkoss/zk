@@ -82,7 +82,7 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * <dt>#f1 #f2 ... #f12</dt>
 	 * <dd>Function keys representing F1, F2, ... F12</dd>
 	 * <dt>%[?]</dt>
-	 * <dd>Mac command(⌘), <tt>[?]</tt> can be {@code a~z, 0~9, #[?]}. (since 8.5.0)</dd>
+	 * <dd>Mac command(⌘), <code>[?]</code> can be {@code a~z, 0~9, #[?]}. (since 8.5.0)</dd>
 	 * <dt>#tab</dt>
 	 * <dd>Tab (since 9.5.1)</dd>
 	 * </dl>
@@ -152,7 +152,7 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * 
 	 * 
 	 * <p> (since 3.6.3) the context menu can be shown by a position from {@link Popup#open(org.zkoss.zk.ui.Component, String)}
-	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:</br>
+	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:<br>
 	 * <ul>
 	 * <li><code>id, position</code></li>
 	 * <li><code>id, position=before_start</code></li>
@@ -245,7 +245,7 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * <code>uuid(comp_uuid)</code>
 	 * 
 	 * <p> (since 3.6.3) the popup can be shown by a position from {@link Popup#open(org.zkoss.zk.ui.Component, String)}
-	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:</br>
+	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:<br>
 	 * <ul>
 	 * <li><code>id, position</code></li>
 	 * <li><code>id, position=before_start</code></li>
@@ -342,7 +342,7 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * {@link Popup#open(org.zkoss.zk.ui.Component, String)}
 	 * or the location of <code>x</code> and <code>y</code>, and can be specified
 	 * with a delay time (in millisecond), you can specify the following format:
-	 * </br>
+	 * <br>
 	 * <ul>
 	 * <li><code>id, position</code></li>
 	 * <li><code>id, position=before_start, delay=500</code></li>

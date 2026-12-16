@@ -35,7 +35,7 @@ import org.zkoss.zul.impl.XulElement;
  * <p>
  * Events:<br/> onOpen, onSize, onSlide.<br/>
  *
- * <h3>Support Caption component</h3>
+ * <h2>Support Caption component</h2>
  * [ZK EE]
  * [Since 6.5.0]
  *

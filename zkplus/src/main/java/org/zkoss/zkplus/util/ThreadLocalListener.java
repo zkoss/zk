@@ -73,6 +73,7 @@ import org.zkoss.zk.ui.event.EventThreadResume;
  *		&lt;!--org.springframework.transaction.interceptor.TransactionAspectSupport=currentTransactionInfo; ver. 1.28 --&gt;
  *		&lt;/value&gt;
  *	&lt;/preference&gt;
+ * </code></pre>
  * <p>In additions to using the application preference, you can specify it
  * in the library property called <code>zkplus.util.ThreadLocalListener.fieldsMap</code>.
  * The preference has the higher priority.

@@ -17,7 +17,6 @@ Copyright (C) 2005 Potix Corporation. All Rights Reserved.
 package org.zkoss.web.fn;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 
 import javax.servlet.ServletContext;
@@ -74,7 +73,7 @@ public class ServletFns {
 	 * Encodes a URL with theme key injected. 
 	 * @param s the string to encode
 	 * @return the encoded string or null if s is null
-	 * @throws UnsupportedEncodingException 
+	 * @throws ServletException
 	 * @since 6.0.0
 	 */
 	public static final String encodeThemeURL(String s) throws ServletException {

@@ -65,7 +65,8 @@ public interface Interpreter {
 	 * {@link org.zkoss.zk.ui.metainfo.LanguageDefinition#getEachTimeScript}
 	 * if not null.</li>
 	 * <li>The implementation must use {@link org.zkoss.zk.ui.ext.Scopes#getCurrent}
-	 * to retrieve the current namespace if the comp argument is null.
+	 * to retrieve the current namespace if the comp argument is null.</li>
+	 * </ol>
 	 *
 	 * @param scope the scope as the context to interpret the script.
 	 * If null, the current scope is assumed.

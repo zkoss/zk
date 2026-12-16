@@ -84,7 +84,7 @@ public class ContentTypes {
 		}
 	}
 	/** Returns the format of the specified content type, or null if not found.
-	 * @exception IllealArgumentException if ctype is null
+	 * @exception IllegalArgumentException if ctype is null
 	 */
 	public static final String getFormat(String ctype) {
 		if (ctype == null)

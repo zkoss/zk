@@ -24,19 +24,19 @@ import org.zkoss.bind.Property;
 import org.zkoss.bind.ValidationContext;
 
 /**
- * A <a href="http://jcp.org/en/jsr/detail?id=303"/>JSR 303</a> compatible validator for a property-binding.<p/>  
+ * A <a href="http://jcp.org/en/jsr/detail?id=303">JSR 303</a> compatible validator for a property-binding.<p>  
  * Notice : Before use this validator, you have to configure your environment (depends on the implementation you chosen). 
  * Here is a article <a href="http://books.zkoss.org/wiki/Small_Talks/2011/May/Integrate_ZK_with_JSR_303:_Bean_Validation#How_to_use_Bean_Validation_in_your_ZK_application">Integrate ZK with JSR 303: Bean Validation</a> 
  * talks about how to set up JSR 303 in ZK with Hibernate implementation.
- * <p/> 
+ * <p> 
  * It validates a single property of a bean and sets the invalid message by 
- * {@link AbstractValidator#addInvalidMessage(ValidationContext, String)}. <p/>
+ * {@link AbstractValidator#addInvalidMessage(ValidationContext, String)}. <p>
  * Since 8.5, you can assign a self-defined message key by appending a key parameter.
- * <p/>
+ * <p>
  * 
  * To use this class, you have to add <code>@validator('beanValidator')</code> or <code>@validator('org.zkoss.bind.validator.BeanValidator')</code> to the property-binding
- * <p/> 
- * <b>Example</b><p/>
+ * <p> 
+ * <b>Example</b>
  * <pre>{@code
  * <grid width="600px">
  *   <textbox id="tb" value="@bind(vm.person.firstName) @validator('beanValidator')"/>
@@ -50,7 +50,7 @@ import org.zkoss.bind.ValidationContext;
  * </grid>
  * }</pre>
  * 
- * <b>Note</b><p/>
+ * <b>Note</b><p>
  * It doesn't supports to validate a property of a form which properties are load from a bean,
  * if you want to validate the form property of the bean, you could use <code>org.zkoss.zkmax.bind.BeanValodator</code>
  * @author dennis

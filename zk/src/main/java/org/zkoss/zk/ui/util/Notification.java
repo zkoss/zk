@@ -79,7 +79,7 @@ public class Notification {
 	 *  <li><b>at_pointer</b><br/> the message appears with the upper-left aligned with the mouse cursor.</li>
 	 *  <li><b>after_pointer</b><br/> the message appears with the top aligned with
 	 *  	the bottom of the mouse cursor, with the left side of the message at the horizontal position of the mouse cursor.</li>
-	 * </ul></p>
+	 * </ul>
 	 * @param duration the duration of notification in millisecond. If zero or
 	 * negative the notification does not dismiss until user left-clicks outside
 	 * of the notification box.
@@ -169,7 +169,7 @@ public class Notification {
 	 *  <li><b>at_pointer</b><br/> the message appears with the upper-left aligned with the mouse cursor.</li>
 	 *  <li><b>after_pointer</b><br/> the message appears with the top aligned with
 	 *  	the bottom of the mouse cursor, with the left side of the message at the horizontal position of the mouse cursor.</li>
-	 * </ul></p>
+	 * </ul>
 	 * @param duration the duration of notification in millisecond. If zero or
 	 * negative the notification does not dismiss until user left-clicks outside
 	 * of the notification box.

@@ -39,7 +39,7 @@ package org.zkoss.zk.ui.util;
  * <li>{@link #request} is called even if the page definition is cached.</li>
  * </ul>
  * 
- * <h3>Differences to {@link RequestInterceptor}</h3>
+ * <h2>Differences to {@link RequestInterceptor}</h2>
  *
  * <p>{@link URIInterceptor} is called when retrieving a page definition
  * from an URI ({@link org.zkoss.zk.ui.metainfo.PageDefinitions#getPageDefinition}). It may or may not be caused by a client request.

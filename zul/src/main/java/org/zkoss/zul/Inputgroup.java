@@ -25,7 +25,7 @@ import org.zkoss.zul.impl.XulElement;
  * By prepending or appending some components to the input component,
  * you can merge them like a new form-input component.
  *
- * <h3>Accepted child components</h3>
+ * <h2>Accepted child components</h2>
  * <ul>
  *     <li>Label</li>
  *     <li>InputElement</li>

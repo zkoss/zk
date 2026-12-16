@@ -18,7 +18,7 @@ import java.util.LinkedList;
 import java.util.AbstractSequentialList;
 
 /**
- * Linked list implementation of the <tt>List</tt> interface
+ * Linked list implementation of the <code>List</code> interface
  * that provides the callback methods such as {@link #onAdd}, {@link #onSet}
  * and {@link #onRemove}.
  * @author tomyeh
