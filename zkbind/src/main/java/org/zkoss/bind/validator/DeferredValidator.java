@@ -20,8 +20,10 @@ import org.zkoss.lang.Classes;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * A deferred validator that defers the initialization of the real validator,
- * a validator needs 3-party jar files could still be installed if user doesn't provide it (ex, BeanValidator of JSR 303).   
+ * A validator that creates the real validator only when it first validates, so a validator
+ * that needs third-party libraries, such as {@link BeanValidator}, which needs a Bean
+ * Validation implementation, can be registered even if the libraries are absent. The real
+ * validator is created once, with its no-argument constructor.
  * @author dennis
  * @since 6.0.0
  */
@@ -31,10 +33,18 @@ public class DeferredValidator implements Validator, Serializable {
 	private Class<Validator> _clz;
 	private final AtomicReference<Validator> _target = new AtomicReference<>();
 
+	/**
+	 * Creates a validator that defers to an instance of the class of the given name.
+	 * @param clzName the class name of the real validator
+	 */
 	public DeferredValidator(String clzName) {
 		_clzName = clzName;
 	}
 
+	/**
+	 * Creates a validator that defers to an instance of the given class.
+	 * @param clz the class of the real validator
+	 */
 	public DeferredValidator(Class<Validator> clz) {
 		_clz = clz;
 	}
@@ -54,6 +64,12 @@ public class DeferredValidator implements Validator, Serializable {
 		return _target.get();
 	}
 
+	/**
+	 * Creates the real validator if not created yet, and passes the context to it.
+	 * @param ctx the validation context
+	 * @throws UiException if the real validator cannot be created or throws an exception,
+	 * which is wrapped
+	 */
 	public void validate(ValidationContext ctx) {
 		try {
 			getValidator().validate(ctx);

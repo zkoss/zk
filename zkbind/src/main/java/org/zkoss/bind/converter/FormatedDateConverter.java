@@ -25,7 +25,14 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * Converter to convert String to Date.
+ * The built-in converter, named {@code 'formattedDate'} (or the older {@code 'formatedDate'}),
+ * that converts between a {@link Date} property and its text in the pattern given by the
+ * {@code format} converter argument, a {@link SimpleDateFormat} pattern. It uses the current
+ * locale and time zone, {@link Locales#getCurrent()} and {@link TimeZones#getCurrent()}.
+ * <p>For example:
+ * <pre>{@code
+ * <label value="@load(vm.creationDate) @converter('formattedDate', format='yyyy/MM/dd')"/>
+ * }</pre>
  * @author henrichen
  * @since 6.0.0
  */
@@ -34,11 +41,13 @@ public class FormatedDateConverter implements Converter, Serializable {
 	private static final long serialVersionUID = 1463169907348730644L;
 
 	/**
-	 * Convert Date to String.
-	 * @param val date to be converted
-	 * @param comp associated component
-	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. format)
-	 * @return the converted String
+	 * Formats a {@link Date} into text.
+	 * @param val the date, or {@code null}
+	 * @param comp the associated component
+	 * @param ctx the bind context, which provides the {@link Binding} and the {@code format}
+	 * converter argument
+	 * @return the formatted text, or {@code null} if {@code val} is {@code null}
+	 * @throws NullPointerException if the {@code format} argument is missing
 	 */
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		//user sets format in annotation of binding or args when calling binder.addPropertyBinding()  
@@ -50,11 +59,14 @@ public class FormatedDateConverter implements Converter, Serializable {
 	}
 
 	/**
-	 * Convert String to Date.
-	 * @param val date in string form
-	 * @param comp associated component
-	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. format)
-	 * @return the converted Date
+	 * Parses text into a {@link Date}.
+	 * @param val the text, or {@code null}
+	 * @param comp the associated component
+	 * @param ctx the bind context, which provides the {@link Binding} and the {@code format}
+	 * converter argument
+	 * @return the parsed date, or {@code null} if {@code val} is {@code null}
+	 * @throws NullPointerException if the {@code format} argument is missing
+	 * @throws org.zkoss.zk.ui.UiException if the text cannot be parsed
 	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		final String format = (String) ctx.getConverterArg("format");

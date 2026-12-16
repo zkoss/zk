@@ -23,8 +23,28 @@ import org.zkoss.bind.sys.PropertyBinding;
 import org.zkoss.bind.sys.ValidationMessages;
 
 /**
- * A abstract validator the handling validation message
- * 
+ * A skeletal {@link org.zkoss.bind.Validator} that reports invalid values with messages.
+ * Each {@code addInvalidMessage} method marks the context invalid and stores the messages in
+ * the {@link ValidationMessages} of the binder, which a page declares with
+ * {@code validationMessages="@id('vmsgs')"} and reads with {@code @load(vmsgs[component])};
+ * without it, the messages are dropped with a warning in the log. The messages of a property
+ * binding are stored under its attribute, those of a form binding under the form id, and
+ * those of a children binding are dropped.
+ *
+ * <p>For example:
+ * <pre>{@code
+ * public Validator getValidator2() {
+ *     return new AbstractValidator() {
+ *         public void validate(ValidationContext ctx) {
+ *             Integer val = (Integer) ctx.getProperty().getValue();
+ *             if (val == null || val < 10 || val > 100) {
+ *                 addInvalidMessage(ctx, "value must be between 10 and 100, but is " + val);
+ *             }
+ *         }
+ *     };
+ * }
+ * }</pre>
+ *
  * @author dennis
  * @see ValidationMessages
  * @since 6.0.0
@@ -34,30 +54,30 @@ public abstract class AbstractValidator implements Validator {
 	private static final Logger log = LoggerFactory.getLogger(AbstractValidator.class);
 
 	/**
-	 * add a message to validation context, when you call this method, it also set context invalid.
+	 * Marks the context invalid and adds a message.
 	 * @param ctx the validation context
-	 * @param message the message of validation
+	 * @param message the message
 	 */
 	protected void addInvalidMessage(ValidationContext ctx, String message) {
 		addInvalidMessages(ctx, null, new String[] { message });
 	}
 
 	/**
-	 * add a message to validation context, when you call this method, it also sets context invalid.
+	 * Marks the context invalid and adds a message under a key.
 	 * @param ctx the validation context
-	 * @param key the custom key of message
-	 * @param message the message of validation
+	 * @param key the key of the message, or {@code null}
+	 * @param message the message
 	 */
 	protected void addInvalidMessage(ValidationContext ctx, String key, String message) {
 		addInvalidMessages(ctx, key, new String[] { message });
 	}
 
 	/**
-	 * add a message to validation context, when you call this method, it also sets context invalid.
+	 * Marks the context invalid and adds a message under a key, with the rejected value.
 	 * @param ctx the validation context
-	 * @param key the custom key of message
-	 * @param message the message of validation
-	 * @param value the value of the rejected field
+	 * @param key the key of the message, or {@code null}
+	 * @param message the message
+	 * @param value the rejected value
 	 * @since 8.0.1
 	 */
 	protected void addInvalidMessage(ValidationContext ctx, String key, String message, Object value) {
@@ -65,30 +85,32 @@ public abstract class AbstractValidator implements Validator {
 	}
 
 	/**
-	 * add multiple messages to validation context, when you call this method, it also sets the context invalid.
+	 * Marks the context invalid and adds several messages.
 	 * @param ctx the validation context
-	 * @param messages messages of validation
+	 * @param messages the messages
 	 */
 	protected void addInvalidMessages(ValidationContext ctx, String[] messages) {
 		addInvalidMessages(ctx, null, messages);
 	}
 
 	/**
-	 * add multiple messages to validation context, when you call this method, it also sets the context invalid.
+	 * Marks the context invalid and adds several messages under a key.
 	 * @param ctx the validation context
-	 * @param key the custom key of message
-	 * @param messages messages of validation
+	 * @param key the key of the messages, or {@code null}
+	 * @param messages the messages
 	 */
 	protected void addInvalidMessages(ValidationContext ctx, String key, String[] messages) {
 		addInvalidMessages(ctx, key, messages, null);
 	}
 
 	/**
-	 * add multiple messages to validation context, when you call this method, it also sets the context invalid.
+	 * Marks the context invalid and adds several messages under a key, with the rejected
+	 * value. The other {@code addInvalidMessage} and {@code addInvalidMessages} methods call
+	 * this one.
 	 * @param ctx the validation context
-	 * @param key the custom key of message
-	 * @param messages messages of validation
-	 * @param value the value of the rejected field
+	 * @param key the key of the messages, or {@code null}
+	 * @param messages the messages
+	 * @param value the rejected value, or {@code null}
 	 * @since 8.0.1
 	 */
 	protected void addInvalidMessages(ValidationContext ctx, String key, String[] messages, Object value) {

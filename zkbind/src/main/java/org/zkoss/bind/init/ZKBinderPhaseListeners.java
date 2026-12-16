@@ -24,7 +24,10 @@ import org.zkoss.bind.PhaseListener;
 import org.zkoss.zk.ui.util.AggregationListener;
 
 /**
- * An aggregating phase listeners
+ * Collects the {@link PhaseListener} classes registered as listeners in {@code zk.xml} (or a
+ * {@code metainfo/zk/config.xml}) as system phase listeners. One instance of each class is
+ * created and shared by all binders of the application, and every binder notifies them, in
+ * registration order, before the phase listeners added to it.
  * @author jumperchen
  * @since 8.0.0
  * @see PhaseListener
@@ -33,6 +36,12 @@ public class ZKBinderPhaseListeners implements AggregationListener {
 	private static final Logger _log = LoggerFactory.getLogger(ZKBinderPhaseListeners.class);
 	private static Map<String, PhaseListener> _listeners = new LinkedHashMap<String, PhaseListener>();
 
+	/**
+	 * Creates and registers one instance of the given class if it implements
+	 * {@link PhaseListener}; a class already registered is skipped.
+	 * @param klass the listener class
+	 * @return {@code true} if the class is a {@link PhaseListener}
+	 */
 	public boolean isHandled(Class<?> klass) {
 		if (PhaseListener.class.isAssignableFrom(klass)) {
 			try {
@@ -50,7 +59,8 @@ public class ZKBinderPhaseListeners implements AggregationListener {
 	}
 
 	/**
-	 * Returns all of the system phase listeners
+	 * Returns the system phase listeners, in registration order.
+	 * @return a copy of the list of system phase listeners
 	 */
 	public static List<PhaseListener> getSystemPhaseListeners() {
 		Collection<PhaseListener> values;

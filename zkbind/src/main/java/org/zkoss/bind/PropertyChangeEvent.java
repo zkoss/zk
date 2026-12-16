@@ -15,7 +15,9 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.event.Event;
 
 /**
- * The property-change event
+ * The event, named {@code onPropertyChange}, that notifies the binders listening to an event
+ * queue that a property of a bean has changed, so they reload the bindings that depend on
+ * it. {@link BindUtils#postNotifyChange(String, String, Object, String)} publishes it.
  * @author dennis
  * @since 6.0.1
  */
@@ -24,6 +26,12 @@ public class PropertyChangeEvent extends Event {
 	private final Object _base;
 	private final String _prop;
 
+	/**
+	 * Creates the event.
+	 * @param comp the target component, or {@code null}
+	 * @param base the bean whose property has changed
+	 * @param prop the name of the changed property
+	 */
 	public PropertyChangeEvent(Component comp, Object base, String prop) {
 		super("onPropertyChange", comp);
 		this._base = base;
@@ -31,14 +39,16 @@ public class PropertyChangeEvent extends Event {
 	}
 
 	/**
-	 * Gets the base object
+	 * Returns the bean whose property has changed.
+	 * @return the bean
 	 */
 	public Object getBase() {
 		return _base;
 	}
 
 	/**
-	 * Gets the property
+	 * Returns the name of the changed property.
+	 * @return the property name
 	 */
 	public String getProperty() {
 		return _prop;

@@ -22,29 +22,30 @@ import java.util.Set;
 @Deprecated
 public interface FormLegacy extends Form {
 	/**
-	 * Returns all field names that this FormLegacy bean is care about for both read and load.
-	 * @return all field names that this FormLegacy bean is care about.
+	 * Returns the names of all fields that this form loads and saves.
+	 * @return the field names
 	 */
 	public Set<String> getFieldNames();
 	
 	/**
-	 * Sets the associated value of the specified field name.
-	 * @param field field name
-	 * @param value the associated value
+	 * Sets the value of the given field.
+	 * @param field the field name
+	 * @param value the value
 	 */
 	public void setField(String field, Object value);
 	
 	/**
-	 * Returns the associated value of the specified field name.
-	 * @param field field name
-	 * @return the associated value
+	 * Returns the value of the given field.
+	 * @param field the field name
+	 * @return the value
 	 */
 	public Object getField(String field);
 	
 	
 	/**
-	 * Returns whether the form has been modified (Any field is different from those of loadBean) 
-	 * @return whether the form has been modified.
+	 * Returns whether the form has been modified, that is, whether any field differs from
+	 * the loaded bean.
+	 * @return {@code true} if the form has been modified
 	 */
 	public boolean isDirty();
 }
