@@ -19,12 +19,16 @@ package org.zkoss.zk.ui.event;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Used to listen after the event processing thread is resumed.
+ * A listener notified when a suspended event processing thread is resumed or aborted.
  *
- * <p>How this interface is used.
+ * <p>It is called only if the event processing thread is enabled
+ * ({@link org.zkoss.zk.ui.util.Configuration#isEventThreadEnabled}, disabled by default),
+ * since only an event processing thread can be suspended.
+ *
+ * <p>How this interface is used:
  * <ol>
  * <li>First, you specify a class that implements this interface
- * in WEB-INF/zk.xml as a listener.
+ * in WEB-INF/zk.xml as a listener ({@code <listener><listener-class>}).
  * </li>
  * <li>Then, when a suspended event thread is being resumed,
  * an instance of the specified class is constructed and
@@ -46,11 +50,14 @@ public interface EventThreadResume {
 	 * Unlike {@link #afterResume}, it executes in the main thread that
 	 * resumes the suspended event processing thread.
 	 *
-	 * <p>If this method throws an exception, it will abort the execution
+	 * <p>If this method throws an exception, it aborts the execution
 	 * and shows an error message to the end user.
-	 * Note: {@link EventThreadCleanup#cleanup} won't be called if an
+	 * Note: {@link EventThreadCleanup#cleanup} is not called if an
 	 * exception is thrown in this method, since it executes in
 	 * the main thread.
+	 * @param comp the component that the suspended event targets
+	 * @param evt the event being processed by the suspended thread
+	 * @exception Exception to abort the execution
 	 */
 	public void beforeResume(Component comp, Event evt) throws Exception;
 
@@ -58,9 +65,12 @@ public interface EventThreadResume {
 	 * Unlike {@link #beforeResume}, it executes in the 
 	 * event processing thread that is resumed.
 	 *
-	 * <p>If this method throws an exception, it will abort the execution
-	 * and shows an error message to the end user (unless it is cleaned
+	 * <p>If this method throws an exception, it aborts the execution
+	 * and shows an error message to the end user (unless the error is cleaned
 	 * up by {@link org.zkoss.zk.ui.event.EventThreadCleanup#cleanup}).
+	 * @param comp the component that the suspended event targets
+	 * @param evt the event being processed by the resumed thread
+	 * @exception Exception to abort the execution
 	 */
 	public void afterResume(Component comp, Event evt) throws Exception;
 
@@ -74,8 +84,11 @@ public interface EventThreadResume {
 	 *
 	 * <p>Note: if the suspended thread is aborted, none of {@link #beforeResume},
 	 * {@link #afterResume}, {@link EventThreadCleanup#cleanup}, and
-	 * {@link EventThreadCleanup#complete} will be called.
-	 * Thus, you have to do necessary cleanups in this method.
+	 * {@link EventThreadCleanup#complete} is called.
+	 * Thus, you have to do the necessary cleanups in this method.
+	 * @param comp the component that the suspended event targets
+	 * @param evt the event being processed by the aborted thread
+	 * @exception Exception if the cleanup fails
 	 */
 	public void abortResume(Component comp, Event evt) throws Exception;
 }

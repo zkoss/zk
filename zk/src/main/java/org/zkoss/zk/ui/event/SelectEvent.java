@@ -29,8 +29,11 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Desktop;
 
 /**
- * Represents an event cause by user's the list selection is changed
- * at the client.
+ * Represents an event caused by the user changing the selection of a component,
+ * such as a listbox, a tree or a combobox, at the client.
+ *
+ * @param <T> the type of the selected items (components)
+ * @param <E> the type of the selected objects (the data of the model)
  * 
  * @author tomyeh
  */
@@ -58,7 +61,13 @@ public class SelectEvent<T extends Component, E> extends Event {
 	 */
 	public static final int SHIFT_KEY = MouseEvent.SHIFT_KEY;
 
-	/** Converts an AU request to a select event.
+	/** Converts an AU request to a select event without a {@link SelectedObjectHandler}:
+	 * only the selected items, the reference item and the keys are read from the request;
+	 * the selected objects and the previous and unselected items and objects are empty.
+	 * @param <T> the type of the selected items (components)
+	 * @param <E> the type of the selected objects
+	 * @param request the AU request sent from the client
+	 * @return the select event converted from the request
 	 * @since 5.0.0
 	 */
 	public static final <T extends Component, E> SelectEvent<T, E> getSelectEvent(AuRequest request) {
@@ -66,6 +75,12 @@ public class SelectEvent<T extends Component, E> extends Event {
 	}
 
 	/** Converts an AU request to a select event.
+	 * @param <T> the type of the selected items (components)
+	 * @param <E> the type of the selected objects
+	 * @param request the AU request sent from the client
+	 * @param handler the handler that retrieves the selected objects and the previous
+	 * selection from the target component, or null if not available
+	 * @return the select event converted from the request
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -86,56 +101,73 @@ public class SelectEvent<T extends Component, E> extends Event {
 	}
 
 	/**
-	 * A handle to retrieve selected objects from selected items (components)
-	 * if possible.
+	 * A handler, supplied by the target component to
+	 * {@link SelectEvent#getSelectEvent(AuRequest, SelectedObjectHandler)}, that retrieves
+	 * the selected objects of the selected items (components), and the previously selected
+	 * and unselected items and objects, when an AU request is converted to a {@link SelectEvent}.
+	 * @see SelectEvent#getSelectEvent(AuRequest, SelectedObjectHandler)
 	 */
 	public interface SelectedObjectHandler<T extends Component> {
 		/**
-		 * Return selected objects from selected items if possible.
+		 * Returns the selected objects of the given selected items, if possible.
+		 * @param items the selected items
+		 * @return the selected objects of the given items
 		 */
 		public Set<Object> getObjects(Set<T> items);
 
 		/**
-		 * Return the previous selected items from the target component.
+		 * Returns the previously selected items of the target component.
+		 * @return the previously selected items
 		 * @since 7.0.0
 		 */
 		public Set<T> getPreviousSelectedItems();
 
 		/**
-		 * Return the unselected items from the target component.
+		 * Returns the unselected items of the target component.
+		 * @return the unselected items
 		 * @since 7.0.1
 		 */
 		public Set<T> getUnselectedItems();
 
 		/**
-		 * Return the previous selected objects from the target component.
+		 * Returns the previously selected objects of the target component.
+		 * @return the previously selected objects
 		 * @since 7.0.1
 		 */
 		public Set<Object> getPreviousSelectedObjects();
 
 		/**
-		 * Return the unselected objects from the target component.
+		 * Returns the unselected objects of the target component.
+		 * @return the unselected objects
 		 * @since 7.0.1
 		 */
 		public Set<Object> getUnselectedObjects();
 	}
 
 	/** Constructs a selection event.
-	 * @param selectedItems a set of items that shall be selected.
+	 * @param name the event name, usually {@link Events#ON_SELECT}
+	 * @param target the component whose selection changed
+	 * @param selectedItems a set of items that shall be selected; null is treated as an empty set.
 	 */
 	public SelectEvent(String name, Component target, Set<T> selectedItems) {
 		this(name, target, selectedItems, null, 0);
 	}
 
-	/** Constructs a selection event.
-	 * @param selectedItems a set of items that shall be selected.
+	/** Constructs a selection event with a reference item.
+	 * @param name the event name, usually {@link Events#ON_SELECT}
+	 * @param target the component whose selection changed
+	 * @param selectedItems a set of items that shall be selected; null is treated as an empty set.
+	 * @param ref the item that causes the event, or null; see {@link #getReference}
 	 */
 	public SelectEvent(String name, Component target, Set<T> selectedItems, T ref) {
 		this(name, target, selectedItems, ref, 0);
 	}
 
-	/** Constructs a selection event.
-	 * @param selectedItems a set of items that shall be selected.
+	/** Constructs a selection event with a reference item and the pressed keys.
+	 * @param name the event name, usually {@link Events#ON_SELECT}
+	 * @param target the component whose selection changed
+	 * @param selectedItems a set of items that shall be selected; null is treated as an empty set.
+	 * @param ref the item that causes the event, or null; see {@link #getReference}
 	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
 	 * and {@link #ALT_KEY}.
 	 * @since 3.6.0
@@ -144,12 +176,20 @@ public class SelectEvent<T extends Component, E> extends Event {
 		this(name, target, selectedItems, null, null, null, null, null, ref, null, keys);
 	}
 
-	/** Constructs a selection event containing the data objects that model
-	 * provided.
-	 * 
+	/** Constructs a selection event containing the data objects that the model
+	 * provides. Every set that is null is treated as an empty set; the sets
+	 * are kept as given, not copied.
+	 *
+	 * @param name the event name, usually {@link Events#ON_SELECT}
+	 * @param target the component whose selection changed
 	 * @param selectedItems a set of items that shall be selected.
+	 * @param previousSelectedItems the items that were selected before this event
+	 * @param unselectedItems the items that are unselected by this event
 	 * @param selectedObjects a set of data objects that shall be selected.
-	 * @param data an arbitrary data
+	 * @param prevSelectedObjects the data objects that were selected before this event
+	 * @param unselectedObjects the data objects that are unselected by this event
+	 * @param ref the item that causes the event, or null; see {@link #getReference}
+	 * @param data arbitrary data, returned by {@link #getData}, or null
 	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
 	 * and {@link #ALT_KEY}.
 	 * @since 6.0.0
@@ -194,35 +234,45 @@ public class SelectEvent<T extends Component, E> extends Event {
 	}
 
 	/** Returns the selected items (never null).
+	 * @return the selected items, the set held by this event (not a copy);
+	 *         an empty set if none
 	 */
 	public final Set<T> getSelectedItems() {
 		return _selectedItems;
 	}
 
-	/** Returns the previous selected items (never null).
+	/** Returns the previously selected items (never null).
+	 * @return the previously selected items, the set held by this event (not a copy);
+	 *         an empty set if none
 	 * @since 7.0.0
 	 */
 	public final Set<T> getPreviousSelectedItems() {
 		return _prevSelectedItems;
 	}
 
-	/** Returns the previous selected objects. The information is available
+	/** Returns the previously selected objects (never null). The information is available
 	 * only when the target component has a model.
+	 * @return the previously selected objects, the set held by this event (not a copy);
+	 *         an empty set if none
 	 * @since 7.0.1
 	 */
 	public final Set<E> getPreviousSelectedObjects() {
 		return _prevSelectedObjects;
 	}
 
-	/** Returns the unselected items.
+	/** Returns the unselected items (never null).
+	 * @return the unselected items, the set held by this event (not a copy);
+	 *         an empty set if none
 	 * @since 7.0.1
 	 */
 	public final Set<T> getUnselectedItems() {
 		return _unselectedItems;
 	}
 
-	/** Returns the unselected objects. The information is available
+	/** Returns the unselected objects (never null). The information is available
 	 * only when the target component has a model.
+	 * @return the unselected objects, the set held by this event (not a copy);
+	 *         an empty set if none
 	 * @since 7.0.1
 	 */
 	public final Set<E> getUnselectedObjects() {
@@ -231,27 +281,35 @@ public class SelectEvent<T extends Component, E> extends Event {
 
 	/** Returns the selected objects (never null). The information is available
 	 * only when the target component has a model. 
+	 * @return the selected objects, the set held by this event (not a copy);
+	 *         an empty set if none
 	 * @since 6.0.0
 	 */
 	public final Set<E> getSelectedObjects() {
 		return _selectedObjects;
 	}
 
-	/** Returns the reference item that is the component causing the onSelect 
-	 * event(select or deselect) to be fired.
+	/** Returns the reference item, i.e., the component that causes the onSelect
+	 * event (select or deselect) to be fired.
 	 *
-	 * <p>It is null, if the onSelect event is not caused by listbox or tree or combobox.
-	 * Note: if not multiple, the {@link #getReference} is the same with the first item of {@link #getSelectedItems}.
+	 * <p>It is null if the onSelect event is not caused by a listbox, a tree or a combobox.
+	 * Note: in single selection, {@link #getReference} is the same as the first item of {@link #getSelectedItems}.
+	 * @return the reference item, or null if not available
 	 * @since 3.0.2
 	 */
 	public T getReference() {
 		return _ref;
 	}
 
-	/** Returns what keys were pressed when the mouse is clicked, or 0 if
+	/** Returns what keys were pressed when the selection was changed, or 0 if
 	 * none of them was pressed.
 	 * It is a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
-	 * and {@link #ALT_KEY}.
+	 * and {@link #ALT_KEY}; it may also contain the other bits of {@link MouseEvent#getKeys},
+	 * such as {@link MouseEvent#META_KEY}.
+	 * @return the pressed keys, a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
+	 *         and {@link #ALT_KEY} (it may also contain other bits of
+	 *         {@link MouseEvent#getKeys}),
+	 *         or 0 if none of them was pressed
 	 * @since 3.6.0
 	 */
 	public final int getKeys() {

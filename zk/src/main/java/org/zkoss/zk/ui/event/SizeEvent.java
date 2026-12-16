@@ -21,7 +21,7 @@ import org.zkoss.zk.au.AuRequests;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event caused by a component being re-sized.
+ * Represents an event caused by the user resizing a component at the client.
  *
  * @author tomyeh
  */
@@ -43,6 +43,8 @@ public class SizeEvent extends Event {
 	public static final int SHIFT_KEY = MouseEvent.SHIFT_KEY;
 
 	/** Converts an AU request to a size event.
+	 * @param request the AU request sent from the client
+	 * @return the size event converted from the request
 	 * @since 5.0.0
 	 */
 	public static final SizeEvent getSizeEvent(AuRequest request) {
@@ -51,7 +53,12 @@ public class SizeEvent extends Event {
 				(String) data.get("height"), AuRequests.parseKeys(data));
 	}
 
-	/** Constructs a mouse relevant event.
+	/** Constructs a size event.
+	 * @param name the event name, usually {@link Events#ON_SIZE}
+	 * @param target the resized component
+	 * @param width the new width, such as "100px"
+	 * @param height the new height, such as "100px"
+	 * @param keys the pressed keys; see {@link #getKeys}
 	 */
 	public SizeEvent(String name, Component target, String width, String height, int keys) {
 		super(name, target);
@@ -60,22 +67,29 @@ public class SizeEvent extends Event {
 		_keys = keys;
 	}
 
-	/** Returns the width of the component after re-sized.
+	/** Returns the width of the component after it is resized.
+	 * @return the new width of the component
 	 */
 	public final String getWidth() {
 		return _width;
 	}
 
-	/** Returns the height of the component after re-sized.
+	/** Returns the height of the component after it is resized.
+	 * @return the new height of the component
 	 */
 	public final String getHeight() {
 		return _height;
 	}
 
-	/** Returns what keys were pressed when the component is resized, or 0 if
+	/** Returns what keys were pressed when the component was resized, or 0 if
 	 * none of them was pressed.
 	 * It is a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
-	 * and {@link #ALT_KEY}.
+	 * and {@link #ALT_KEY}; it may also contain the other bits of {@link MouseEvent#getKeys},
+	 * such as {@link MouseEvent#META_KEY}.
+	 * @return the pressed keys, a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
+	 *         and {@link #ALT_KEY} (it may also contain other bits of
+	 *         {@link MouseEvent#getKeys}),
+	 *         or 0 if none of them was pressed
 	 */
 	public final int getKeys() {
 		return _keys;

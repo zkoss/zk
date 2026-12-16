@@ -23,12 +23,13 @@ import java.util.Map;
 import org.zkoss.zk.au.AuRequest;
 
 /**
- * The VisibilityChangeEvent is used to notify current page/tab's visibility
- * state. Only worked if the browser support <a
- * href="http://www.w3.org/TR/page-visibility/">HTML 5 Page Visibility API</a>.
- * 
+ * The event sent when the visibility state of the browser page or tab changes,
+ * as reported by the <a href="https://www.w3.org/TR/page-visibility/">Page Visibility API</a>.
+ *
  * <p>
- * This event is sent if and only if it is registered to a root component.
+ * The client sends this event only if a component listens to it. It is posted
+ * to every root component, so listen to it on a root component, such as with
+ * an onVisibilityChange attribute in ZUML or an event listener.
  * 
  * @author Vincent
  * @since 6.5.1
@@ -41,9 +42,12 @@ public class VisibilityChangeEvent extends Event {
 
 	/**
 	 * Constructs an event to hold the current page's visibility state.
-	 * 
-	 * <p>Note: {@link #getTarget} will return null. It means it is a broadcast
+	 *
+	 * <p>Note: {@link #getTarget} returns null, which means it is a broadcast
 	 * event.
+	 * @param name the event name, usually {@link Events#ON_VISIBILITY_CHANGE}
+	 * @param hidden whether the page is hidden
+	 * @param visibleState the visibility state, such as "visible" or "hidden"
 	 */
 	public VisibilityChangeEvent(String name, boolean hidden, String visibleState) {
 		super(name, null);
@@ -53,6 +57,8 @@ public class VisibilityChangeEvent extends Event {
 
 	/**
 	 * Converts an AU request to a visibility change event.
+	 * @param request the AU request sent from the client
+	 * @return the visibility change event
 	 */
 	public static final VisibilityChangeEvent getVisibilityChangeEvent(AuRequest request) {
 		Map<String, Object> data = request.getData();
@@ -61,20 +67,23 @@ public class VisibilityChangeEvent extends Event {
 	}
 
 	/**
-	 * Return the current page's visibility state.
+	 * Returns the current page's visibility state ({@code document.visibilityState}),
+	 * such as "visible" or "hidden".
 	 * <p>
-	 * Refer to <a href="http://www.w3.org/TR/page-visibility/">HTML 5 Page
+	 * Refer to the <a href="https://www.w3.org/TR/page-visibility/">Page
 	 * Visibility API</a> for more information.
+	 * @return the visibility state, such as "visible" or "hidden"
 	 */
 	public String getVisibilityState() {
 		return _visibleState;
 	}
 
 	/**
-	 * Return the current page is hidden or not.
+	 * Returns whether the current page is hidden ({@code document.hidden}).
 	 * <p>
-	 * Refer to <a href="http://www.w3.org/TR/page-visibility/">HTML 5 Page
+	 * Refer to the <a href="https://www.w3.org/TR/page-visibility/">Page
 	 * Visibility API</a> for more information.
+	 * @return true if the page is hidden
 	 */
 	public boolean isHidden() {
 		return _hidden;
