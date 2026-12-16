@@ -53,9 +53,26 @@ import org.zkoss.zul.ext.Constrainted;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * A skeletal implementation of an input box.
- * 
- * <p>Events: onChange, onChanging, onFocus, onBlur, onSelection.
+ * A skeletal implementation of an input component, such as
+ * {@link org.zkoss.zul.Textbox}, {@link org.zkoss.zul.Intbox} and
+ * {@link org.zkoss.zul.Datebox}. It holds the value in its own type, converts it
+ * from and to the text a user types ({@link #coerceFromString},
+ * {@link #coerceToString}), and validates it with a {@link Constraint}
+ * ({@link #setConstraint(Constraint)}).
+ *
+ * <p>A constraint can also be given as a string ({@link #setConstraint(String)}). For
+ * example, on a {@link org.zkoss.zul.Textbox}, which parses it with
+ * {@link SimpleConstraint#getInstance(String)}:
+ * <pre>{@code
+ * <textbox constraint="no empty: Please enter a name"/>
+ * <textbox constraint="/.+@.+\.[a-z]+/: Invalid e-mail address"/>
+ * }</pre>
+ *
+ * <p>When a value is wrong, the component enters the error mode
+ * ({@link #getErrorMessage}): the client shows the error, and the getters of the value
+ * throw {@link WrongValueException} until a correct value is entered or assigned.
+ *
+ * <p>Events: onChange, onChanging, onFocus, onBlur, onSelection and onError.
  *
  * @author tomyeh
  */
@@ -73,6 +90,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 
 	/** The value. */
 	protected Object _value;
+	/** The width in characters; see {@link #getCols}. */
 	protected int _cols;
 	private AuxInfo _auxinf;
 	private boolean _disabled, _readonly;
@@ -83,17 +101,20 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	private Map<String, String> _inputAttributes;
 
 	/**
-	 * Returns the placeholder text
+	 * Returns the placeholder text, which is shown while the input is empty.
+	 * <p>Default: null.
 	 * @since 6.5.0
+	 * @see #setPlaceholder
 	 */
 	public String getPlaceholder() {
 		return _placeholder;
 	}
 
 	/**
-	 * Sets the placeholder text that is displayed when input is empty.
-	 * Only works for browsers supporting HTML5.
+	 * Sets the placeholder text, which is shown while the input is empty.
+	 * @param placeholder the placeholder text, or null for none
 	 * @since 6.5.0
+	 * @see #getPlaceholder
 	 */
 	public void setPlaceholder(String placeholder) {
 		if (!Objects.equals(_placeholder, placeholder)) {
@@ -103,9 +124,11 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Sets to enable the inplace-editing function that the look and feel is
-	 * like a label.
-	 * @since 5.0.0 
+	 * Sets whether in-place editing is enabled: the input looks like a label
+	 * until the user focuses it.
+	 * @param inplace true to enable in-place editing
+	 * @since 5.0.0
+	 * @see #isInplace
 	 */
 	public void setInplace(boolean inplace) {
 		if (_inplace != inplace) {
@@ -115,22 +138,27 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Returns whether enable the inplace-editing.
-	 * <p>default: false.
+	 * Returns whether in-place editing is enabled: the input looks like a label
+	 * until the user focuses it.
+	 * <p>Default: false.
 	 * @since 5.0.0
+	 * @see #setInplace
 	 */
 	public boolean isInplace() {
 		return _inplace;
 	}
 
-	/** Returns whether it is disabled.
+	/** Returns whether this input is disabled.
 	 * <p>Default: false.
+	 * @see #setDisabled
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
-	/** Sets whether it is disabled.
+	/** Sets whether this input is disabled.
+	 * @param disabled true to disable this input
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -139,14 +167,17 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns whether it is readonly.
+	/** Returns whether this input is read-only.
 	 * <p>Default: false.
+	 * @see #setReadonly
 	 */
 	public boolean isReadonly() {
 		return _readonly;
 	}
 
-	/** Sets whether it is readonly.
+	/** Sets whether this input is read-only.
+	 * @param readonly true to make this input read-only
+	 * @see #isReadonly
 	 */
 	public void setReadonly(boolean readonly) {
 		if (_readonly != readonly) {
@@ -155,28 +186,21 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns the name of this component.
+	/** Returns the name of this component, which is the {@code name} of the HTML input.
 	 * <p>Default: null.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
+	 * <p>The name is used only to work with a legacy web application that
+	 * handles the request with servlets, for example by submitting an HTML form.
+	 * An application based purely on ZK's event-driven model does not need it.
+	 * @see #setName
 	 */
 	public String getName() {
 		return _auxinf != null ? _auxinf.name : null;
 	}
 
-	/** Sets the name of this component.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
+	/** Sets the name of this component, which is the {@code name} of the HTML input.
 	 *
-	 * @param name the name of this component.
+	 * @param name the name of this component; "" is converted to null
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -187,30 +211,31 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns the error message that is caused when user entered
-	 * invalid value, or null if no error at all.
+	/** Returns the error message caused by a wrong value, or null if there is no error.
 	 *
-	 * <p>The error message is set when user has entered a wrong value,
+	 * <p>The error message is set when the user enters a wrong value,
 	 * or setValue is called with a wrong value.
 	 * It is cleared once a correct value is assigned.
 	 *
-	 * <p>If the error message is set, we say this input is in the error mode.
-	 * Any following invocation to {@link #getText} or getValue will throw
-	 * any exception.
-	 * Example, {@link org.zkoss.zul.Textbox#getValue} and
-	 * {@link org.zkoss.zul.Intbox#getValue}.
+	 * <p>While the error message is set, this input is in the error mode:
+	 * {@link #getText} and the getValue methods, such as
+	 * {@link org.zkoss.zul.Textbox#getValue} and {@link org.zkoss.zul.Intbox#getValue},
+	 * throw {@link WrongValueException}.
+	 * @see #setErrorMessage
 	 */
 	public String getErrorMessage() {
 		return _auxinf != null ? _auxinf.errmsg : null;
 	}
 
-	/** Associates an error message to this input.
-	 * It will cause the given error message to be shown at the client.
-	 * <p>Notice that the application rarely invokes this method. Rather,
-	 * throw {@link WrongValueException} instead.
-	 * <p>Notice it does not invoke {@link CustomConstraint#showCustomError}
-	 * even if {@link #getConstraint} implements  {@link CustomConstraint}.
+	/** Associates an error message with this input, and shows it at the client.
+	 * <p>An application rarely calls this method; it throws
+	 * {@link WrongValueException} instead.
+	 * <p>Note that it does not call {@link CustomConstraint#showCustomError},
+	 * even if {@link #getConstraint} implements {@link CustomConstraint}.
+	 * @param errmsg the error message; null or "" clears the error, as
+	 * {@link #clearErrorMessage()} does
 	 * @since 5.0.4
+	 * @see #getErrorMessage
 	 */
 	public void setErrorMessage(String errmsg) {
 		if (errmsg != null && errmsg.length() > 0) {
@@ -225,28 +250,24 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	 *
 	 * <p>The error message is cleared automatically, so you rarely need
 	 * to call this method.
-	 * However, if a constraint depends on multiple input fields and
-	 * the error can be corrected by changing one of these fields,
-	 * then you may have to clear the error message manually by invoking
-	 * this method.
+	 * However, if a constraint depends on several inputs and
+	 * the error can be corrected by changing another one of them,
+	 * you may have to clear the error message by calling this method.
 	 *
-	 * <p>For example, assume you have two {@link org.zkoss.zul.Intbox}
-	 * and want the value of the first one to be smaller than that of the
-	 * second one. Then, you have to call this method for the second intbox
+	 * <p>For example, assume you have two {@link org.zkoss.zul.Intbox}es
+	 * and the value of the first one must be smaller than that of the
+	 * second one. Then, call this method on the second intbox
 	 * once the validation of the first intbox succeeds, and vice versa.
-	 * Otherwise, the error message for the second intbox remains if
-	 * the user fixed the error by lowering down the value of the first one
-	 * Why? The second intbox got no idea to clear the error message
-	 * (since its content doesn't change).
+	 * Otherwise, if the user fixes the error by lowering the value of the
+	 * first one, the error message of the second intbox remains, because its
+	 * content does not change.
 	 *
-	 * @param revalidateRequired whether to re-validate the current value
-	 * when {@link #getText} or others (such as {@link org.zkoss.zul.Intbox#getValue})
+	 * @param revalidateRequired whether to validate the current value again
+	 * when {@link #getText} or another getter (such as {@link org.zkoss.zul.Intbox#getValue})
 	 * is called.
-	 * If false, the current value is assumed to be correct and
-	 * the following invocation to {@link #getText} or others (such as {@link org.zkoss.zul.Intbox#getValue})
-	 * won't check the value again.
-	 * Note: when an input element is constructed, the initial value
-	 * is assumed to be "not-validated-yet".
+	 * If false, the current value is assumed to be correct and is not checked again.
+	 * Note: when an input element is constructed, its initial value
+	 * is assumed not validated yet.
 	 * @since 3.0.1
 	 */
 	public void clearErrorMessage(boolean revalidateRequired) {
@@ -258,9 +279,9 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/** Clears the error message.
-	 * It is the same as clearErrorMessage(false). That is, the current
-	 * value is assumed to be correct. {@link #getText} or others (such as {@link org.zkoss.zul.Intbox#getValue})
-	 * won't re-validate it again.
+	 * It is the same as {@code clearErrorMessage(false)}: the current
+	 * value is assumed to be correct, and {@link #getText} or another getter
+	 * (such as {@link org.zkoss.zul.Intbox#getValue}) does not validate it again.
 	 *
 	 * <p>The error message is cleared automatically, so you rarely need
 	 * to call this method.
@@ -271,33 +292,35 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		clearErrorMessage(false);
 	}
 
-	/** Returns the value in the String format.
-	 * In most case, you shall use the setValue method instead, e.g.,
+	/** Returns the value as a string.
+	 * In most cases, use the getValue method of the subclass instead, such as
 	 * {@link org.zkoss.zul.Textbox#getValue} and
 	 * {@link org.zkoss.zul.Intbox#getValue}.
 	 *
-	 * <p>It invokes {@link #checkUserError} to ensure no user error.
+	 * <p>It calls {@link #checkUserError} to make sure there is no user error,
+	 * and then {@link #coerceToString} to convert the stored value into a string.
 	 *
-	 * <p>It invokes {@link #coerceToString} to convert the stored value
-	 * into a string.
-	 *
-	 * @exception WrongValueException if user entered a wrong value
+	 * @exception WrongValueException if the user entered a wrong value
+	 * @see #setText
 	 */
 	public String getText() throws WrongValueException {
 		checkUserError();
 		return coerceToString(_value);
 	}
 
-	/** Sets the value in the String format.
-	 * In most case, you shall use the setValue method instead, e.g.,
+	/** Sets the value as a string.
+	 * In most cases, use the setValue method of the subclass instead, such as
 	 * {@link org.zkoss.zul.Textbox#setValue} and
 	 * {@link org.zkoss.zul.Intbox#setValue}.
 	 *
-	 * <p>It invokes {@link #coerceFromString} first and then {@link #validate}.
-	 * Derives might override them for type conversion and special
+	 * <p>It calls {@link #coerceFromString} first and then {@link #validate}.
+	 * A subclass may override them for type conversion and special
 	 * validation.
 	 *
-	 * @param value the value; If null, it is considered as empty.
+	 * @param value the value; null is considered empty
+	 * @exception WrongValueException if the value is longer than {@link #getMaxlength},
+	 * cannot be converted, or violates the constraint
+	 * @see #getText
 	 */
 	public void setText(String value) throws WrongValueException {
 		if (_auxinf != null && _auxinf.maxlength > 0 && value != null && value.length() > _auxinf.maxlength)
@@ -324,33 +347,38 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Coerces the value passed to {@link #setText}.
+	/** Converts the text passed to {@link #setText}, or entered by the user, to the
+	 * type of the value.
 	 *
-	 * <p>Deriving note:<br>
-	 * If you want to store the value in other type, say BigDecimal,
-	 * you have to override {@link #coerceToString} and {@link #coerceFromString}
-	 * to convert between a string and your targeting type.
+	 * <p>Implementation note:<br>
+	 * To store the value in another type, such as BigDecimal, implement both
+	 * {@link #coerceToString} and {@link #coerceFromString} to convert between a
+	 * string and that type.
 	 *
-	 * <p>Moreover, when {@link org.zkoss.zul.Textbox} is called, it calls this method
-	 * with value = null. Derives shall handle this case properly.
+	 * <p>It may be called with null; an implementation shall handle it.
+	 * @param value the text, or null
+	 * @return the value in the type of this input
+	 * @exception WrongValueException if the text cannot be converted
 	 */
 	protected abstract Object coerceFromString(String value) throws WrongValueException;
 
-	/** Coerces the value passed to {@link #setText}.
+	/** Converts a value to the text shown to the user, as {@link #getText} returns.
+	 * An implementation converts null to an empty string.
 	 *
-	 * <p>Default: convert null to an empty string.
-	 *
-	 * <p>Deriving note:<br>
-	 * If you want to store the value in other type, say BigDecimal,
-	 * you have to override {@link #coerceToString} and {@link #coerceFromString}
-	 * to convert between a string and your targeting type.
+	 * <p>Implementation note:<br>
+	 * To store the value in another type, such as BigDecimal, implement both
+	 * {@link #coerceToString} and {@link #coerceFromString} to convert between a
+	 * string and that type.
+	 * @param value the value, or null
+	 * @return the text (never null)
 	 */
 	protected abstract String coerceToString(Object value);
 
 	/** Validates the value returned by {@link #coerceFromString}.
-	 * <p>Default: use  {@link #getConstraint}'s {@link Constraint#validate},
-	 * if not null.
+	 * <p>Default: calls {@link Constraint#validate} of {@link #getConstraint}, if any.
 	 * <p>You rarely need to override this method.
+	 * @param value the value to validate
+	 * @exception WrongValueException if the value violates the constraint
 	 */
 	protected void validate(Object value) throws WrongValueException {
 		final Constraint constr = getConstraint();
@@ -373,13 +401,13 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Shows the error message in the custom way by calling
-	 * ({@link CustomConstraint#showCustomError}, if the constraint
+	/** Shows the error message in a custom way by calling
+	 * {@link CustomConstraint#showCustomError}, if the constraint
 	 * implements {@link CustomConstraint}.
 	 *
-	 * <p>Derived class shall call this method before throwing
-	 * {@link WrongValueException}, such that the constraint,
-	 * if any, has a chance to show the error message in a custom way.
+	 * <p>A derived class shall call this method before throwing
+	 * {@link WrongValueException}, so the constraint, if any, can show the
+	 * error message in a custom way.
 	 *
 	 * @param ex the exception, or null to clean up the error.
 	 * @return the exception (ex)
@@ -398,15 +426,19 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return ex;
 	}
 
-	/** Returns the maxlength.
+	/** Returns the maximum number of characters a user can enter.
 	 * <p>Default: 0 (non-positive means unlimited).
+	 * @see #setMaxlength
 	 */
 	public int getMaxlength() {
 		return _auxinf != null ? _auxinf.maxlength : 0;
 	}
 
-	/** Sets the maxlength.
-	 * <p> The length includes the format, if specified.
+	/** Sets the maximum number of characters a user can enter; {@link #setText}
+	 * rejects a longer text.
+	 * <p>The length includes the characters of the format, if specified.
+	 * @param maxlength the maximum length; non-positive means unlimited
+	 * @see #getMaxlength
 	 */
 	public void setMaxlength(int maxlength) {
 		if ((_auxinf != null ? _auxinf.maxlength : 0) != maxlength) {
@@ -415,14 +447,18 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns the cols.
-	 * <p>Default: 0 (non-positive means the same as browser's default).
+	/** Returns the visible width of this input, in characters.
+	 * <p>Default: 0 (non-positive means the browser's default).
+	 * @see #setCols
 	 */
 	public int getCols() {
 		return _cols;
 	}
 
-	/** Sets the cols which determines the visible width, in characters.
+	/** Sets the visible width of this input, in characters.
+	 * @param cols the width in characters; 0 means the browser's default
+	 * @exception WrongValueException if {@code cols} is negative
+	 * @see #getCols
 	 */
 	public void setCols(int cols) throws WrongValueException {
 		if (cols < 0)
@@ -434,27 +470,28 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns true if onChange event is sent as soon as user types in the input
-	 * component.
-	 * <p>Default: false
+	/** Returns whether onChange is sent as soon as the user types; the same as
+	 * {@link #isInstant}.
 	 * @since 6.0.0
 	 */
 	public boolean getInstant() {
 		return isInstant();
 	}
 
-	/** Returns true if onChange event is sent as soon as user types in the input
-	 * component.
-	 * <p>Default: false
+	/** Returns whether onChange is sent as soon as the user types, rather than only
+	 * when the input loses focus or before an onOK, onCancel or onCtrlKey event is sent.
+	 * <p>Default: false.
 	 * @since 8.0.0
+	 * @see #setInstant
 	 */
 	public boolean isInstant() {
 		return _auxinf != null && _auxinf.instant;
 	}
 
-	/** Sets the instant attribute. When the attribute is true, onChange event 
-	 * will be fired as soon as user type in the input component.
+	/** Sets whether onChange is sent as soon as the user types.
+	 * @param instant true to send onChange as soon as the user types
 	 * @since 6.0.0
+	 * @see #isInstant
 	 */
 	public void setInstant(boolean instant) {
 		if (getInstant() != instant) {
@@ -463,15 +500,16 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Returns whether it is multiline.
-	 * <p>Default: false.
+	/** Returns whether this input accepts several lines.
+	 * <p>Default: false; a subclass that supports it, such as
+	 * {@link org.zkoss.zul.Textbox}, overrides it.
 	 */
 	public boolean isMultiline() {
 		return false;
 	}
 
-	/** Returns the type.
-	 * <p>Default: text.
+	/** Returns the {@code type} of the HTML input.
+	 * <p>Default: "text".
 	 */
 	public String getType() {
 		return "text";
@@ -483,6 +521,17 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		response(new AuSelect(this));
 	}
 
+	/** Sets the constraint by a string. The component parses the string into a
+	 * {@link Constraint} and sets it with {@link #setConstraint(Constraint)}, so the syntax
+	 * it accepts depends on the component's constraint class: for example,
+	 * {@link org.zkoss.zul.Textbox} parses it with {@link SimpleConstraint#getInstance(String)},
+	 * and {@link org.zkoss.zul.Datebox} with {@link org.zkoss.zul.SimpleDateConstraint}.
+	 * @param constr the constraint in the syntax of {@link SimpleConstraint}: flags such as
+	 * "no empty" or "no negative, no zero" separated by commas, a regular expression between
+	 * slashes, or both, optionally followed by ": " and an error message; null for no constraint
+	 * @see #setConstraint(Constraint)
+	 * @see #getConstraintString
+	 */
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? SimpleConstraint.getInstance(constr) : null); //Bug 2564298
 	}
@@ -536,7 +585,9 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Returns the raw constraint string value if any.
+	 * Returns the string the constraint was created from, such as by
+	 * {@link #setConstraint(String)}, or null if there is no constraint, it is not a
+	 * {@link SimpleConstraint}, or it was not created from a string.
 	 * @since 10.0.0
 	 */
 	public String getConstraintString() {
@@ -547,12 +598,12 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return null;
 	}
 
-	/** Returns the value in the targeting type.
-	 * It is used by the deriving class to implement the getValue method.
+	/** Returns the value in the type of this input.
+	 * A subclass uses it to implement its getValue method.
 	 * For example, {@link org.zkoss.zul.Intbox#getValue} is the same
-	 * as this method except with a different signature.
+	 * as this method except for the signature.
 	 *
-	 * <p>It invokes {@link #checkUserError} to ensure no user error.
+	 * <p>It calls {@link #checkUserError} to make sure there is no user error.
 	 * @exception WrongValueException if the user entered a wrong value
 	 * @see #getText
 	 */
@@ -561,13 +612,13 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return _value;
 	}
 
-	/** Returns the raw value directly with checking whether any
-	 * error message not yet fixed. In other words, it does NOT invoke
+	/** Returns the value directly, without checking for an error the user has not
+	 * corrected yet. In other words, it does NOT call
 	 * {@link #checkUserError}.
 	 *
-	 * <p>Note: if the user entered an incorrect value (i.e., caused
-	 * {@link WrongValueException}), the incorrect value doesn't
-	 * be stored so this method returned the last correct value.
+	 * <p>Note: if the user entered an incorrect value (that is, one that caused
+	 * {@link WrongValueException}), the incorrect value is not
+	 * stored, so this method returns the last correct value.
 	 *
 	 * @see #getRawText
 	 * @see #getText
@@ -577,13 +628,13 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return _value;
 	}
 
-	/** Returns the text directly without checking whether any error
-	 * message not yet fixed. In other words, it does NOT invoke
+	/** Returns the value as a string directly, without checking for an error the
+	 * user has not corrected yet. In other words, it does NOT call
 	 * {@link #checkUserError}.
 	 *
-	 * <p>Note: if the user entered an incorrect value (i.e., caused
-	 * {@link WrongValueException}), the incorrect value doesn't
-	 * be stored so this method returned the last correct value.
+	 * <p>Note: if the user entered an incorrect value (that is, one that caused
+	 * {@link WrongValueException}), the incorrect value is not
+	 * stored, so this method returns the last correct value.
 	 *
 	 * @see #getRawValue
 	 * @see #getText
@@ -592,24 +643,23 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return coerceToString(_value);
 	}
 
-	/** Sets the raw value directly. The caller must make sure the value
-	 * is correct (or intend to be incorrect), because this method
-	 * doesn't do any validation.
+	/** Sets the value directly, and sends it to the client. The caller must make sure
+	 * the value is correct (or intends it to be incorrect), because this method
+	 * does not validate it.
 	 *
-	 * <p>If you feel confusing with setValue, such as {@link org.zkoss.zul.Textbox#setValue},
-	 * it is usually better to use setValue instead. This method
-	 * is reserved for developer that really want to set an 'illegal'
-	 * value (such as an empty string to a textbox with no-empty constraint).
+	 * <p>Use setValue, such as {@link org.zkoss.zul.Textbox#setValue}, unless you
+	 * really want to set an illegal value, such as an empty string to a textbox with
+	 * a no-empty constraint.
 	 *
-	 * <p>Note: since 3.0.1, the value will be re-validate again if
-	 * {@link #getText} or others (such as {@link org.zkoss.zul.Intbox#getValue})
-	 * is called. In other words, it is assumed that the specified value
-	 * is not validated yet -- the same state when this component is
-	 * created. If you want to avoid the re-validation, you have to invoke
+	 * <p>Note: since 3.0.1, the value is validated when
+	 * {@link #getText} or another getter (such as {@link org.zkoss.zul.Intbox#getValue})
+	 * is called. In other words, the value is assumed not validated yet, the same
+	 * state as when this component is created. To skip that validation, call
 	 * {@link #clearErrorMessage()}.
 	 *
-	 * <p>Like setValue, the result is returned back to the server
-	 * by calling {@link #getText}.
+	 * <p>It also clears the error message, if any.
+	 *
+	 * @param value the value, in the type of this input
 	 *
 	 * @see #getRawValue
 	 */
@@ -622,22 +672,25 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/** Sets the value directly.
-	 * Note: Unlike {@link #setRawValue} (nor setValue), this method
-	 * assigns the value directly without clearing error message or
-	 * synchronizing with the client.
+	 * Note: unlike {@link #setRawValue} and setValue, this method
+	 * assigns the value without clearing the error message or
+	 * sending it to the client.
 	 *
-	 * <p>It is usually used only the constructor.
-	 * Though it is also OK to use {@link #setRawValue} in the constructor,
-	 * this method has better performance.
+	 * <p>It is usually used only in the constructor.
+	 * {@link #setRawValue} works in the constructor too, but this method
+	 * performs better.
+	 * @param value the value, in the type of this input
 	 * @since 3.0.3
 	 */
 	protected void setValueDirectly(Object value) {
 		_value = value;
 	}
 
-	/** Returns the current content of this input is correct.
-	 * If the content is not correct, next call to the getValue method will
-	 * throws WrongValueException.
+	/** Returns whether the current value of this input is correct.
+	 * If it is not, the next call to the getValue method
+	 * throws {@link WrongValueException}.
+	 * <p>It validates a value that is not validated yet, without showing an error.
+	 * @return true if there is no error and the value satisfies the constraint
 	 */
 	public boolean isValid() {
 		if (_auxinf != null && _auxinf.errmsg != null)
@@ -657,16 +710,18 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Sets the text of this InputElement to the specified text which is
-	 * beginning with the new start point and ending with the new end point.
-	 * 
+	 * Replaces the text between the given positions with a new text, and then
+	 * selects the new text or places the cursor before it.
+	 * Positions out of the text are moved to its bounds; nothing happens if
+	 * {@code start} is greater than {@code end}.
+	 *
 	 * @param start the start position of the text (included)
 	 * @param end the end position of the text (excluded)
-	 * @param newtxt the new text to be set.
-	 * @param isHighLight
-	 *            Sets whether it will represent highlight style or cursor
-	 *            style.If the start point same with the end point always
-	 *            represent cursor style.
+	 * @param newtxt the new text; null is considered empty
+	 * @param isHighLight true to select the new text; false to place the cursor
+	 *            at {@code start}. An empty new text always places the cursor.
+	 * @exception WrongValueException if the current value is wrong, or the new
+	 *            text is rejected by {@link #setText}
 	 */
 	public void setSelectedText(int start, int end, String newtxt, boolean isHighLight) {
 		if (start <= end) {
@@ -690,11 +745,10 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Sets the selection end to the specified position and the selection start
-	 * to the specified position. The new end point is constrained to be at or
-	 * after the current selection start. If the new start point is different
-	 * with the new end point, then will represent the result of highlight in
-	 * this text.
+	 * Selects the text between the given positions at the client, focusing the
+	 * input first if it does not have the focus. A position below 0 is moved to 0
+	 * and one beyond the text to its end; if {@code start} is then greater than
+	 * {@code end}, the browser moves the start to the end.
 	 *
 	 * <p>Set both arguments to the same value to move the cursor to
 	 * the corresponding position without selecting text.
@@ -707,10 +761,10 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Inserts the text at the current cursor position.
-	 * It would trigger focus and change event.
+	 * Inserts the text at the current cursor position at the client.
+	 * It triggers the focus and change events.
 	 *
-	 * @param text the text to be inserted
+	 * @param text the text to insert; null or "" does nothing
 	 * @since 8.5.1
 	 */
 	public void setInsertedText(String text) {
@@ -718,13 +772,15 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 			response(new AuInvoke(this, "setInsertedText", text));
 	}
 
-	/** Checks whether user entered a wrong value (and not correct it yet).
-	 * Since user might enter a wrong value and moves on to other components,
+	/** Checks whether the user entered a wrong value and has not corrected it yet,
+	 * and validates a value that is not validated yet.
+	 * Since the user might enter a wrong value and move on to other components,
 	 * this method is called when {@link #getText} or {@link #getTargetValue} is
 	 * called.
 	 *
-	 * <p>Derives rarely need to access this method if they use only
+	 * <p>A subclass rarely calls this method if it uses only
 	 * {@link #getText} and {@link #getTargetValue}.
+	 * @exception WrongValueException if the value is wrong
 	 */
 	protected void checkUserError() throws WrongValueException {
 		if (_auxinf != null && _auxinf.errmsg != null)
@@ -738,18 +794,21 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Returns the class name of the custom style applied to the errorbox of this component.
-	 * @return Sclass
+	 * Returns the CSS class added to the error box of this component.
+	 * <p>Default: null.
+	 * @return the CSS class, or null
 	 * @since 8.0.1
+	 * @see #setErrorboxSclass
 	 */
 	public String getErrorboxSclass() {
 		return _auxinf != null ? _auxinf.errorboxSclass : null;
 	}
 
 	/**
-	 * Sets the class name of the custom style to be applied to the errorbox of this component.
-	 * @param sclass
+	 * Sets the CSS class added to the error box of this component.
+	 * @param sclass the CSS class; "" is converted to null
 	 * @since 8.0.1
+	 * @see #getErrorboxSclass
 	 */
 	public void setErrorboxSclass(String sclass) {
 		if (sclass != null && sclass.length() == 0)
@@ -761,18 +820,21 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Returns the class name of the custom style applied to the errorbox icon of this component.
-	 * @return Sclass
+	 * Returns the CSS class added to the icon of the error box of this component.
+	 * <p>Default: null.
+	 * @return the CSS class, or null
 	 * @since 8.0.1
+	 * @see #setErrorboxIconSclass
 	 */
 	public String getErrorboxIconSclass() {
 		return _auxinf != null ? _auxinf.errorboxIconSclass : null;
 	}
 
 	/**
-	 * Sets the class name of the custom style to be applied to the errorbox icon of this component.
-	 * @param iconSclass
+	 * Sets the CSS class added to the icon of the error box of this component.
+	 * @param iconSclass the CSS class; "" is converted to null
 	 * @since 8.0.1
+	 * @see #getErrorboxIconSclass
 	 */
 	public void setErrorboxIconSclass(String iconSclass) {
 		if (iconSclass != null && iconSclass.length() == 0)
@@ -784,8 +846,10 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 	
 	/**
-	 * Returns the additional attributes which is set by {@code setInputAttributes(Map<String, String> inputAttributes)}.
-	 * @return inputAttributes a Map with attribute names as the keys.
+	 * Returns the additional attributes of the HTML input, as set by
+	 * {@link #setInputAttributes(Map)}.
+	 * <p>Default: null.
+	 * @return a map from attribute names to values, or null
 	 * @since 8.6.1
 	 */
 	public Map<String, String> getInputAttributes() {
@@ -793,10 +857,12 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 
 	/**
-	 * Sets some additional attributes to the input html tag in the component.
-	 * This will only reset the additional attributes that are set by this method.
-	 * @param inputAttributes a Map with attribute names as the keys.
+	 * Sets additional attributes of the HTML input of this component.
+	 * It replaces only the attributes set by this method before.
+	 * @param inputAttributes a map from attribute names to values; it is kept,
+	 * not copied
 	 * @since 8.6.1
+	 * @see #getInputAttributes
 	 */
 	public void setInputAttributes(Map<String, String> inputAttributes) {
 		if (!Objects.equals(_inputAttributes, inputAttributes)) {
@@ -806,11 +872,12 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	}
 	
 	/**
-	 * Sets some additional attributes to the input html tag in the component.
-	 * This will only reset the additional attributes that are set by this method.
-	 * @param inputAttributes a String of attribute separate by ";" and follow name=value rule.
-	 * for example: "spellcheck=true;autocorrect=on"
+	 * Sets additional attributes of the HTML input of this component from a string.
+	 * It replaces only the attributes set by this method before.
+	 * @param inputAttributes {@code name=value} pairs separated by ";", for example
+	 * "spellcheck=true;autocorrect=on"; null or "" does nothing
 	 * @since 8.6.1
+	 * @see #setInputAttributes(Map)
 	 */
 	public void setInputAttributes(String inputAttributes) {
 		if (!Strings.isEmpty(inputAttributes)) {
@@ -824,7 +891,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		}
 	}
 
-	/** Not childable. */
+	/** Returns false: an input element accepts no child. */
 	protected boolean isChildable() {
 		return false;
 	}
@@ -834,9 +901,9 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return showCustomError(ex);
 	}
 
-	/** Marshall value to be sent to the client if needed.
+	/** Marshals the value sent to the client.
 	 *
-	 * <p>Overrides it if the value to be sent to the client is not JSON Compatible.
+	 * <p>Override it if the value is not JSON compatible.
 	 * @param value the value to be sent to the client
 	 * @return the marshalled value
 	 * @since 5.0.5
@@ -845,9 +912,9 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 		return value;
 	}
 
-	/** Unmarshall value returned from client if needed.
+	/** Unmarshals the value returned from the client.
 	 *
-	 * <p>Overrides it if the value returned is not JSON Compatible.
+	 * <p>Override it if the value is not JSON compatible.
 	 * @param value the value returned from client
 	 * @return the unmarshalled value
 	 * @since 5.0.5
@@ -879,8 +946,8 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 
 	/** Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onChange, onChanging and onError.
+	 * <p>Default: in addition to what {@link XulElement#service} handles,
+	 * it handles onChange, onChanging, onError and onSelection.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

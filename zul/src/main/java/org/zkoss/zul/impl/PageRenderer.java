@@ -39,7 +39,15 @@ import org.zkoss.zul.theme.MarbleBrand.Brand;
 import org.zkoss.zul.theme.MarbleDensity.Density;
 
 /**
- * The page render for ZUL pages.
+ * Renders a ZUL page into HTML. It is the {@code renderer-class} of the ZUL
+ * language definition.
+ *
+ * <p>Depending on the request, it renders a whole HTML document
+ * ({@link #renderDesktop}), only the content of the page ({@link #renderPage}), or a
+ * page that has its own HTML and BODY tags ({@link #renderComplete}).
+ * The whole document also carries the Marble theme defaults set by the library
+ * properties {@code org.zkoss.theme.marble.density} and
+ * {@code org.zkoss.theme.marble.brand}.
  *
  * @author tomyeh
  * @since 5.0.0
@@ -74,7 +82,13 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 			renderDesktop(exec, page, out);
 	}
 
-	/** Renders the desktop and the page.
+	/** Renders the desktop and the page as a whole HTML document: the {@code html}
+	 * element with its root attributes, the {@code head} with the title and the
+	 * headers, and the {@code body} with the page content.
+	 * @param exec the current execution
+	 * @param page the page to render
+	 * @param out the writer to write the HTML to
+	 * @throws IOException if writing fails
 	 */
 	protected void renderDesktop(Execution exec, Page page, Writer out) throws IOException {
 		HtmlPageRenders.setContentType(exec, page);
@@ -249,9 +263,17 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 		return rootAttrs != null && LANG_ATTRIBUTE_PATTERN.matcher(rootAttrs).find();
 	}
 
-	/** Renders the page if {@link Page#isComplete} is false.
+	/** Renders only the content of the page, without the HTML document around it.
+	 * It is used for every asynchronous update. Outside one, it is used for a page
+	 * whose {@link Page#isComplete} is false when the page is asked to be redrawn as
+	 * a page only, or when it is included and not asked to be redrawn as a desktop or
+	 * as complete ({@link org.zkoss.zk.ui.sys.ExecutionsCtrl#getPageRedrawControl}).
 	 *
+	 * @param exec the current execution
+	 * @param page the page to render
+	 * @param out the writer to write the HTML to
 	 * @param au whether it is caused by an asynchronous update
+	 * @throws IOException if writing fails
 	 */
 	protected void renderPage(Execution exec, Page page, Writer out, boolean au) throws IOException {
 		if (!au) {
@@ -264,8 +286,14 @@ public class PageRenderer implements org.zkoss.zk.ui.sys.PageRenderer {
 			writeln(out, HtmlPageRenders.outUnavailable(exec));
 	}
 
-	/** Renders the page if {@link Page#isComplete} is true.
-	 * In other words, the page content contains HTML/BODY tags.
+	/** Renders a page whose content has its own HTML and BODY tags. It is used
+	 * outside an asynchronous update when {@link Page#isComplete} is true or the page
+	 * is asked to be redrawn as complete
+	 * ({@link org.zkoss.zk.ui.sys.ExecutionsCtrl#getPageRedrawControl}).
+	 * @param exec the current execution
+	 * @param page the page to render
+	 * @param out the writer to write the HTML to
+	 * @throws IOException if writing fails
 	 */
 	protected void renderComplete(Execution exec, Page page, Writer out) throws IOException {
 		write(out, HtmlPageRenders.outFirstLine(exec, page)); //might null
