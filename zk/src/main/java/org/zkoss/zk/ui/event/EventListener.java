@@ -17,25 +17,25 @@ Copyright (C) 2005 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.event;
 
 /**
- * An event listener that will be notified when an event occurs, if it is
- * registered to {@link org.zkoss.zk.ui.Component#addEventListener}.
+ * An event listener that is notified when an event occurs, once it is
+ * registered with {@link org.zkoss.zk.ui.Component#addEventListener}.
  *
  * <p>If an event listener also implements {@link Deferrable}
  * and {@link Deferrable#isDeferrable} returns true, the event
- * for the listener will NOT be sent to the server immediately (when it
- * is fired at the client). It is called the deferrable event listener.
- * It helps to improve the performance since the deferred events will
- * be 'packed' together and sent to the server at once. It is usually used
- * for event listeners that maintains the application states, rather
- * than generating visual responses.
+ * for the listener is NOT sent to the server immediately when it
+ * is fired at the client. Such a listener is called a deferrable event listener.
+ * It improves performance, since the deferred events are
+ * packed together and sent to the server at once. It is usually used
+ * for event listeners that maintain the application state, rather
+ * than generate visual responses.
  *
  * <p>By default (i.e., if {@link Deferrable} is not implemented), the event
- * listener is not deferrable. It is also called the ASAP event listener.
+ * listener is not deferrable. It is then called an ASAP event listener.
  *
- * <p>By default, The event listener is invoked after the event handlers registered
- * in a ZUML page (i.e., the onXXX attribute).
- * If you prefer a listener to invoke earlier than the ZUML's event handlers,
- * you could register it with a priority equaling or higher than 1000
+ * <p>By default, the event listener is invoked after the event handler declared
+ * in a ZUML page (i.e., the onXxx attribute).
+ * To invoke a listener before the ZUML event handler,
+ * register it with a priority of 1000 or higher
  * (with {@link org.zkoss.zk.ui.Component#addEventListener(int, String, EventListener)}).
  * @author tomyeh
  * @see Deferrable
@@ -43,12 +43,14 @@ package org.zkoss.zk.ui.event;
  */
 public interface EventListener<T extends Event> {
 	/** Notifies this listener that an event occurs.
-	 * To get the event, you have to register it first by use of
+	 * To receive events, register the listener first with
 	 * {@link org.zkoss.zk.ui.Component#addEventListener} or
 	 * {@link org.zkoss.zk.ui.Page#addEventListener}.
 	 *
-	 * <p>If you want to forward the event to other component,
+	 * <p>To forward the event to another component,
 	 * use {@link Events#sendEvent}.
+	 * @param event the event that occurs
+	 * @exception Exception if any error occurs while handling the event
 	 */
 	public void onEvent(T event) throws Exception;
 }

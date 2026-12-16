@@ -32,7 +32,34 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 import org.zkoss.zk.ui.util.Clients;
 
 /**
- * Utilities to handle events.
+ * Utilities to send, post and echo events, and the names of the standard events
+ * (the {@code ON_*} constants).
+ *
+ * <p>There are three ways to deliver an event to a component:
+ * <ul>
+ * <li>{@link #postEvent(Event)} queues the event in the current execution; it is processed
+ * later in the same execution, after the code that posts it returns.</li>
+ * <li>{@link #sendEvent(Component, Event)} processes the event immediately and returns
+ * after its listeners have run.</li>
+ * <li>{@link #echoEvent(String, Component, Object)} sends the event to the client, which
+ * sends it back in a new request. The client can thus update the page (for example, show
+ * a busy message) before the event, such as a long operation, is processed.</li>
+ * </ul>
+ *
+ * <p>For example, a composer posts a custom event to a listener, and shows a busy message
+ * before a long operation that runs in an echoed event:
+ * <pre>{@code
+ * div.addEventListener("onInitModel", event -> listbox.setModel(model));
+ * Events.postEvent("onInitModel", div, null); // Events.sendEvent would run the listener now
+ *
+ * theTree.addEventListener("onNewModel", event -> {
+ *     Thread.sleep(2000); // the long operation
+ *     Clients.clearBusy();
+ *     theTree.setModel((DefaultTreeModel<?>) event.getData());
+ * });
+ * Clients.showBusy("Loading new model...");
+ * Events.echoEvent("onNewModel", theTree, new DefaultTreeModel<>(root));
+ * }</pre>
  *
  * @author tomyeh
  */
@@ -50,8 +77,8 @@ public class Events {
 	 */
 	public static final String ON_DOUBLE_CLICK = "onDoubleClick";
 	/** The onMouseOver event (used with {@link MouseEvent}).
-	 * <p>Notice, if Internet connection is too far, the user might already move
-	 * the mouse out of a widget when the server receives onMouseOver.
+	 * <p>Notice that on a slow connection the user may already have moved
+	 * the mouse out of the widget when the server receives onMouseOver.
 	 * @since 5.0.3
 	 */
 	public static final String ON_MOUSE_OVER = "onMouseOver";
@@ -117,100 +144,101 @@ public class Events {
 	/** The onOpen event (used with {@link OpenEvent}).
 	 */
 	public static final String ON_OPEN = "onOpen";
-	/** The onClose event (used with {@link Event})
-	 * used to denote the close button is pressed.
+	/** The onClose event (used with {@link Event}), sent when the user
+	 * clicks the close button of a component.
 	 */
 	public static final String ON_CLOSE = "onClose";
-	/** The onRender request.
-	 * There is no event associated with this AU request.
+	/** The onRender request, sent by the client to ask a component to render
+	 * what it has not rendered yet.
+	 * A grid, listbox or tree handles the request itself and posts no event
+	 * to event listeners; other components may send onRender as an ordinary event.
 	 */
 	public static final String ON_RENDER = "onRender";
-	/** The onTimer event (used with {@link Event}).
-	 * Sent when a timer is up.
+	/** The onTimer event (used with {@link Event}), sent when a timer
+	 * expires.
 	 */
 	public static final String ON_TIMER = "onTimer";
-	/** The onFocus event (used with {@link Event}).
-	 * Sent when a component gets a focus.
+	/** The onFocus event (used with {@link Event}), sent when a component
+	 * gets the focus.
 	 */
 	public static final String ON_FOCUS = "onFocus";
-	/** The onBlur event (used with {@link Event}).
-	 * Sent when a component loses a focus.
+	/** The onBlur event (used with {@link Event}), sent when a component
+	 * loses the focus.
 	 */
 	public static final String ON_BLUR = "onBlur";
-	/** The onDrop event (used with {@link DropEvent}).
-	 * Sent when a component is dragged and drop to another.
+	/** The onDrop event (used with {@link DropEvent}), sent when a component
+	 * is dragged and dropped onto another.
 	 */
 	public static final String ON_DROP = "onDrop";
 	/** The onNotify event (used with {@link Event}).
-	 * It is not used by any component, but it is, rather, designed to
-	 * let users add customized events.
+	 * No component uses it; it is reserved for applications to send their
+	 * own events.
 	 */
 	public static final String ON_NOTIFY = "onNotify";
-	/** The onSort event (used with {@link Event})
-	 * to notify a request for sorting.
+	/** The onSort event (used with {@link SortEvent}), sent to request
+	 * sorting.
 	 */
 	public static final String ON_SORT = "onSort";
-	/** The onGroup event (used with {@link Event})
-	 * to notify a request for grouping.
+	/** The onGroup event (used with {@link SortEvent}), sent to request
+	 * grouping.
 	 * @since 5.0.0
 	 */
 	public static final String ON_GROUP = "onGroup";
-	/** The onUngroup event (used with {@link Event})
-	 * to notify a request for ungrouping.
+	/** The onUngroup event (used with {@link SortEvent}), sent to request
+	 * ungrouping.
 	 * @since 6.5.0
 	 */
 	public static final String ON_UNGROUP = "onUngroup";
-	/** The onUpload event (used with {@link UploadEvent}.
+	/** The onUpload event (used with {@link UploadEvent}).
 	 */
 	public static final String ON_UPLOAD = "onUpload";
-	/** The onBookmarkChange event (used with {@link BookmarkEvent})
-	 * to notify that user pressed BACK, FORWARD or specified URL directly
-	 * that causes the bookmark is changed (but still in the same desktop).
-	 * <p>All root components of all pages of the desktop will
+	/** The onBookmarkChange event (used with {@link BookmarkEvent}), sent
+	 * when the user presses BACK or FORWARD, or enters a URL, and the bookmark
+	 * changes while the browser stays on the same desktop.
+	 * <p>All root components of all pages of the desktop
 	 * receive this event.
 	 * @since 3.0.8
 	 */
 	public static final String ON_BOOKMARK_CHANGE = "onBookmarkChange";
-	/** The onURIChange event (used with {@link URIEvent})
-	 * to notify that the associated URI of a component is changed.
-	 * Currently only the iframe component supports this event.
+	/** The onURIChange event (used with {@link URIEvent}), sent when the URI
+	 * associated with a component changes.
+	 * Currently only the iframe component sends this event.
 	 * @since 3.5.0
 	 */
 	public static final String ON_URI_CHANGE = "onURIChange";
 	/** The onClientInfo event (used with {@link ClientInfoEvent}).
 	 */
 	public static final String ON_CLIENT_INFO = "onClientInfo";
-	/** The onVisibilityChange event (used with {@link VisibilityChangeEvent}).
-	 * Only for browsers that support HTML 5 Page Visibility API
+	/** The onVisibilityChange event (used with {@link VisibilityChangeEvent}),
+	 * sent when the browser page becomes hidden or visible
+	 * (the HTML Page Visibility API).
 	 * @since 6.5.1
 	 */
 	public static final String ON_VISIBILITY_CHANGE = "onVisibilityChange";
-	/** The onCreate event (used with {@link CreateEvent}) to notify a component
-	 * that it (and its children) has been created by ZK's evaluating a ZUML page.
+	/** The onCreate event (used with {@link CreateEvent}), sent to a component
+	 * when it and its children have been created from a ZUML page.
 	 */
 	public static final String ON_CREATE = "onCreate";
-	/** The onModal event (used with {@link Event}) to notify a component
-	 * shall become modal. Currently, only ZUL's window components support it.
+	/** The onModal event (used with {@link Event}), posted to tell a component
+	 * to become modal. Currently, only the ZUL window component supports it.
 	 * <p>Notice that it is not fired if the event thread is disabled (default).
 	 */
 	public static final String ON_MODAL = "onModal";
-	/** The onPiggyback event (used with {@link Event}) used to notify
-	 * a root component that the client has sent a request to the server.
-	 * It is meaningful only if it is registered to the root component.
-	 * Once registered, it is called
-	 * each time the client sends a request to the server.
-	 * The onPiggyback's event listener is processed after all other
-	 * events are processed.
+	/** The onPiggyback event (used with {@link Event}), sent to
+	 * a root component each time the client sends a request to the server.
+	 * It is meaningful only if a root component listens to it ({@link #isListened}),
+	 * such as with an onPiggyback attribute in ZUML or an event listener.
+	 * Its listeners are processed after all other events of the request.
 	 *
-	 * <p>The onPiggyback event is designed to let developers piggyback
-	 * the least-emergent UI updates to the client.
+	 * <p>It lets developers piggyback the least urgent UI updates on
+	 * a response that is sent anyway.
 	 *
 	 * @since 2.4.0
 	 */
 	public static final String ON_PIGGYBACK = "onPiggyback";
 
-	/** The onUser event. It is a generic event that an application developer
-	 * might send from the client. ZK doesn't use this event.
+	/** The onUser event, a generic event that an application might send
+	 * from the client. ZK itself does not use this event.
 	 */
 	public static final String ON_USER = "onUser";
 
@@ -224,26 +252,24 @@ public class Events {
 	 */
 	public static final String ON_MAXIMIZE = "onMaximize";
 
-	/** The onFulfill event (used with {@link FulfillEvent})
-	 * to denote a fulfill condition has been applied.
-	 * Developer usually listens to this event to process the
-	 * new created children. For example, you might invoke
-	 * {@link org.zkoss.zk.ui.util.ConventionWires#wireFellows} to process these new components.
+	/** The onFulfill event (used with {@link FulfillEvent}), sent when
+	 * a fulfill condition has been applied.
+	 * Developers usually listen to it to process the newly created
+	 * children; for example, by invoking
+	 * {@link org.zkoss.zk.ui.util.ConventionWires#wireFellows} on them.
 	 * @since 3.0.8
 	 */
 	public static final String ON_FULFILL = "onFulfill";
 
-	/** The onStub event (used with {@link StubEvent})
-	 * to denote an event sent from the peer widget of a stub component
-	 * (at the client).
+	/** The onStub event (used with {@link StubEvent}), sent from the peer
+	 * widget of a stub component at the client.
 	 * @since 6.0.0
 	 */
 	public static final String ON_STUB = "onStub";
 
-	/** The onDesktopRecycle event (used with {@link Event})
-	 * to notify that a desktop has been recycled.
-	 * All top-level components will receive this event when
-	 * recycled.
+	/** The onDesktopRecycle event (used with {@link Event}), sent when
+	 * a desktop has been recycled.
+	 * All root components receive this event.
 	 * <p>Refer to {@link org.zkoss.zk.ui.util.DesktopRecycle} for desktop
 	 * recycling.
 	 * @since 5.0.2
@@ -251,16 +277,16 @@ public class Events {
 	public static final String ON_DESKTOP_RECYCLE = "onDesktopRecycle";
 
 	/**
-	 * The onDeferredEvaluation event (used with {@link Event})
-	 * to notify a component the {@link org.zkoss.zk.ui.util.Composer#doAfterCompose(Component)} phase is done,
-	 * and can evaluate deferred expressions if any.
+	 * The onDeferredEvaluation event (used with {@link Event}), sent to tell
+	 * a component that the {@link org.zkoss.zk.ui.util.Composer#doAfterCompose(Component)}
+	 * phase is done, so it can evaluate its deferred expressions, if any.
 	 * @since 8.0.0
 	 */
 	public static final String ON_DEFERRED_EVALUATION = "onDeferredEvaluation";
 
 
 	/**
-	 * The onSlide event (used with {@link Event}).
+	 * The onSlide event (used with {@link SlideEvent}).
 	 * @since 8.0.2
 	 */
 	public static final String ON_SLIDE = "onSlide";
@@ -277,7 +303,7 @@ public class Events {
 	 */
 	public static final String ON_SEARCHING = "onSearching";
 	/**
-	 * The onSearching event (used with {@link InputEvent}).
+	 * The onSearch event (used with {@link InputEvent}).
 	 * @since 10.0.0
 	 */
 	public static final String ON_SEARCH = "onSearch";
@@ -362,15 +388,19 @@ public class Events {
 
 	/** Returns whether an event name is valid.
 	 *
-	 * <p>The event name must start with on and the third character
-	 * must be upper case.
+	 * <p>A valid event name starts with "on" followed by an upper-case
+	 * character, such as {@code onClick}.
+	 * @param name the event name; null is not valid
+	 * @return true if the name is a valid event name
 	 */
 	public static final boolean isValid(String name) {
 		return name != null && name.length() > 2 && name.charAt(0) == 'o' && name.charAt(1) == 'n'
 				&& Character.isUpperCase(name.charAt(2));
 	}
 
-	/** Returns whether the current thread is an event listener.
+	/** Returns whether the current thread is processing an event, that is,
+	 * running an event listener.
+	 * @return true if the current thread is running an event listener
 	 */
 	public static final boolean inEventListener() {
 		return EventProcessor.inEventListener();
@@ -379,20 +409,24 @@ public class Events {
 	/** Returns whether an event handler or listener is available for
 	 * the specified component and event.
 	 *
-	 * <p>A event handler is either a public method named onXxx or
+	 * <p>An event handler is either a public method named onXxx or
 	 * a ZUL attribute named onXxx, where onXxx is the event name.
-	 * A event listener is {@link EventListener} being added
-	 * by {@link Component#addEventListener} and {@link Page#addEventListener}.
+	 * An event listener is an {@link EventListener} added
+	 * by {@link Component#addEventListener} or {@link Page#addEventListener}.
 	 *
 	 * <p>Unlike {@link Component#isListenerAvailable}, which checks
-	 * only the event listener, this method
-	 * check both event handlers and listeners, i.e.,
-	 * the onXxx members defined in ZUML, the onXxx method defined
-	 * in the implementation class, and the event listener registered.
+	 * only the event listeners of the component, this method
+	 * checks both event handlers and listeners, i.e.,
+	 * the onXxx attributes defined in ZUML, the onXxx method defined
+	 * in the component class, and the registered event listeners
+	 * (including those of the page, if asap is false).
 	 *
-	 * @param asap whether to check only non-deferrable listener,
-	 * i.e., not implementing {@link org.zkoss.zk.ui.event.Deferrable},
-	 * or {@link org.zkoss.zk.ui.event.Deferrable#isDeferrable} is false.
+	 * @param comp the component to check
+	 * @param evtnm the event name, such as onClick
+	 * @param asap whether to check only non-deferrable listeners,
+	 * i.e., listeners that do not implement {@link org.zkoss.zk.ui.event.Deferrable},
+	 * or whose {@link org.zkoss.zk.ui.event.Deferrable#isDeferrable} returns false.
+	 * @return true if an event handler or listener is available for the event
 	 * @see org.zkoss.zk.ui.event.Deferrable
 	 * @see Component#isListenerAvailable
 	 */
@@ -410,10 +444,20 @@ public class Events {
 		return false;
 	}
 
-	/** Sends the event to the specified component and process it
-	 * immediately. This method can only be called when processing an event.
-	 * It is OK to send event to component from another page as long as
-	 * they are in the same desktop.
+	/** Sends the event to the specified component and processes it
+	 * immediately: the method returns after the event listeners have run.
+	 *
+	 * <p>It can be called only in an execution, such as in an event listener
+	 * (if the event thread is enabled, only in an event listener).
+	 * The component may belong to another page, as long as it is
+	 * in the current desktop.
+	 *
+	 * @param comp the component to receive the event (never null)
+	 * @param event the event to send
+	 * @exception UiException if the event thread is enabled and this method
+	 * is not called in an event listener
+	 * @see #postEvent(Event)
+	 * @see #echoEvent(String, Component, Object)
 	 */
 	public static void sendEvent(Component comp, Event event) {
 		final Execution exec = Executions.getCurrent();
@@ -452,16 +496,22 @@ public class Events {
 		}
 	}
 
-	/** Sends the event to the target specified in the event, and processes it immediately.
+	/** Sends the event to its target ({@link Event#getTarget}), and processes it immediately.
+	 * It is the same as {@code sendEvent(event.getTarget(), event)}.
 	 *
 	 * <p>Note: {@link Event#getTarget} cannot be null.
+	 * @param event the event to send; its target cannot be null
+	 * @see #sendEvent(Component, Event)
 	 */
 	public static void sendEvent(Event event) {
 		sendEvent(event.getTarget(), event);
 	}
 
-	/** Sends the event to the target, and processes it immediately.
+	/** Creates an {@link Event} and sends it to the target, processing it immediately.
+	 * @param name the event name, such as onSomething
 	 * @param target the target of the event (never null)
+	 * @param data the event data ({@link Event#getData}), or null
+	 * @see #sendEvent(Component, Event)
 	 * @since 5.0.4
 	 */
 	public static void sendEvent(String name, Component target, Object data) {
@@ -469,15 +519,20 @@ public class Events {
 	}
 
 	/** Posts an event to the current execution.
+	 * The event is queued and processed later in the same execution, after the code
+	 * that posts it returns.
 	 *
-	 * <p>The priority of the event is assumed to be 0. Refer to
+	 * <p>The priority of the event is 0. Refer to
 	 * {@link #postEvent(int, Event)}.
 	 *
-	 * <p>On the other hand, the event sent by {@link #sendEvent} is processed
-	 * immediately without posting it to the queue.
+	 * <p>On the other hand, an event sent by {@link #sendEvent} is processed
+	 * immediately without being queued.
 	 *
-	 * <p>Note: if the target of an event is not attached to
-	 * the page yet, the event is ignored silently.
+	 * <p>Note: if the target of the event is not attached to a page,
+	 * the onXxx handler declared in ZUML is skipped, while the event
+	 * listeners and the onXxx method of the target are still invoked.
+	 * @param event the event to post; if {@link Event#getTarget} is null,
+	 * it is sent to all root components
 	 * @see #sendEvent
 	 * @see #echoEvent(String, Component, Object)
 	 * @see #postEvent(int, Event)
@@ -486,9 +541,13 @@ public class Events {
 		Executions.getCurrent().postEvent(event);
 	}
 
-	/** Posts an instance of {@link Event} to the current execution.
-	 * <p>The priority of the event is assumed to be 0. Refer to
+	/** Creates an {@link Event} and posts it to the current execution.
+	 * <p>The priority of the event is 0. Refer to
 	 * {@link #postEvent(int, String, Component, Object)}.
+	 * @param name the event name, such as onSomething (never null or empty)
+	 * @param target the target of the event (never null)
+	 * @param data the event data ({@link Event#getData}), or null
+	 * @exception IllegalArgumentException if name is null or empty, or target is null
 	 * @see #postEvent(Event)
 	 * @see #postEvent(int, String, Component, Object)
 	 */
@@ -498,65 +557,72 @@ public class Events {
 
 	/** Posts an event to the current execution with the specified priority.
 	 *
-	 * <p>The posted events are processed from the higher priority to the 
-	 * lower one. If two events are posted with the same priority,
-	 * the earlier the event being posted is processed earlier
-	 * (first-in-first-out).
+	 * <p>The posted events are processed from the higher priority to the
+	 * lower one. Events posted with the same priority are processed
+	 * in the order they are posted (first-in-first-out).
 	 *
 	 * @param priority the priority of the event. The higher the priority is, the earlier it
-	 * is handled.<br/>
-	 * The priority posted by {@link #postEvent(Event)} is 0.
-	 * Applications shall not use the priority higher than 10,000 and
-	 * lower than -10,000 since they are reserved for component development.
+	 * is handled.<br>
+	 * The priority used by {@link #postEvent(Event)} is 0.
+	 * Applications shall not use a priority higher than 10,000 or
+	 * lower than -10,000, since those are reserved for component development.
+	 * @param event the event to post
 	 * @since 3.0.7
 	 */
 	public static final void postEvent(int priority, Event event) {
 		Executions.getCurrent().postEvent(priority, event);
 	}
 
-	/** Queues the give event for the specified target to this execution.
-	 * The target could be different from {@link Event#getTarget}.
-	 * @param priority the priority of the event. The default priority is 0
-	 * and the higher value means higher priority.
+	/** Posts the given event to the current execution, to be received by the specified
+	 * target, which may differ from {@link Event#getTarget}.
+	 * @param priority the priority of the event. The default priority is 0,
+	 * and a higher value means a higher priority. Refer to {@link #postEvent(int, Event)}.
 	 * @param realTarget the target component that will receive the event.
 	 * If null, it means broadcast, i.e., all root components will receive
 	 * this event.
-	 * <br/>Notice that postEvent(n, event) is the same as postEvent(n, event.getTarget(), event),
-	 * but different from postEvent(n, 0, event).
+	 * <br>Notice that {@code postEvent(n, event)} is the same as
+	 * {@code postEvent(n, event.getTarget(), event)},
+	 * but different from {@code postEvent(n, null, event)}.
+	 * @param event the event to post
 	 * @since 5.0.7
 	 */
 	public static final void postEvent(int priority, Component realTarget, Event event) {
 		Executions.getCurrent().postEvent(priority, realTarget, event);
 	}
 
-	/** Queues the give event for the specified target to this execution.
-	 * The target could be different from {@link Event#getTarget}.
+	/** Posts the given event to the current execution, to be received by the specified
+	 * target, which may differ from {@link Event#getTarget}. The priority is 0.
 	 * @param realTarget the target component that will receive the event.
 	 * If null, it means broadcast, i.e., all root components will receive
 	 * this event.
-	 * <br/>Notice that postEvent(n, event) is the same as postEvent(n, event.getTarget(), event),
-	 * but different from postEvent(n, 0, event).
+	 * <br>Notice that {@code postEvent(event)} is the same as
+	 * {@code postEvent(event.getTarget(), event)},
+	 * but different from {@code postEvent(null, event)}.
+	 * @param event the event to post
+	 * @see #postEvent(int, Component, Event)
 	 * @since 5.0.7
 	 */
 	public static final void postEvent(Component realTarget, Event event) {
 		Executions.getCurrent().postEvent(0, realTarget, event);
 	}
 
-	/** Posts an instance of {@link Event} to the current execution
+	/** Creates an {@link Event} and posts it to the current execution
 	 * with the specified priority.
 	 *
-	 * <p>The posted events are processed from the higher priority to the 
-	 * lower one. If two events are posted with the same priority,
-	 * the earlier the event being posted is processed earlier
-	 * (first-in-first-out).
+	 * <p>The posted events are processed from the higher priority to the
+	 * lower one. Events posted with the same priority are processed
+	 * in the order they are posted (first-in-first-out).
 	 *
-	 * <p>The priority posted by posted by {@link #postEvent(Event)} is
-	 * 0.
-	 * Applications shall not use the priority higher than 10,000 and
-	 * lower than -10,000 since they are reserved for component
+	 * <p>The priority used by {@link #postEvent(Event)} is 0.
+	 * Applications shall not use a priority higher than 10,000 or
+	 * lower than -10,000, since those are reserved for component
 	 * development.
 	 *
-	 * @param priority the priority of the event.
+	 * @param priority the priority of the event
+	 * @param name the event name, such as onSomething (never null or empty)
+	 * @param target the target of the event (never null)
+	 * @param data the event data ({@link Event#getData}), or null
+	 * @exception IllegalArgumentException if name is null or empty, or target is null
 	 * @since 3.0.7
 	 */
 	public static final void postEvent(int priority, String name, Component target, Object data) {
@@ -565,22 +631,8 @@ public class Events {
 		postEvent(priority, new Event(name, target, data));
 	}
 
-	/** Echos an event.
-	 * By echo we mean the event is fired after the client receives the AU
-	 * responses and then echoes back.
-	 * In other words, the event won't be processed in the current execution.
-	 * Rather, it executes after the client receives the AU responses
-	 * and then echoes back the event back.
-	 *
-	 * <p>It is usually if you want to prompt the user before doing a long
-	 * operation. A typical case is to open a highlighted window to
-	 * prevent the user from clicking any button before the operation gets done.
-	 *
-	 * <p>Since 10.0.0, ZK EE opened InaccessableWidgetBlockService by default,
-	 * so it will block echo event for disabled and invisible component,
-	 * to disable it, set library property `org.zkoss.zkmax.au.IWBS.disable` to `true`.
-	 *
-	 * <p>It is the same as <code>echoEvent(name, target, (Object)data)</code>.
+	/** Echoes an event.
+	 * It is the same as {@code echoEvent(name, target, (Object) data)}.
 	 *
 	 * @since 3.0.2
 	 * @see #sendEvent
@@ -594,49 +646,42 @@ public class Events {
 		echoEvent(name, target, (Object) data);
 	}
 
-	/** Echos an event.
-	 * By echo we mean the event is fired after the client receives the AU
-	 * responses and then echoes back.
-	 * In other words, the event won't be processed in the current execution.
-	 * Rather, it executes after the client receives the AU responses
-	 * and then echoes back the event back.
+	/** Echoes an event.
+	 * It is the same as {@code echoEvent(event.getName(), event.getTarget(), event.getData())},
+	 * so {@link Event#getTarget} cannot be null.
 	 *
-	 * <p>It is usually if you want to prompt the user before doing a long
-	 * operation. A typical case is to open a highlighted window to
-	 * prevent the user from clicking any button before the operation gets done.
-	 *
-	 * <p>Since 10.0.0, ZK EE opened InaccessableWidgetBlockService by default,
-	 * so it will block echo event for disabled and invisible component,
-	 * to disable it, set library property `org.zkoss.zkmax.au.IWBS.disable` to `true`.
-	 *
+	 * @param event the event to echo; its target cannot be null
 	 * @since 5.0.4
 	 * @see #sendEvent
+	 * @see #echoEvent(String, Component, Object)
 	 */
 	public static final void echoEvent(Event event) {
 		echoEvent(event.getName(), event.getTarget(), event.getData());
 	}
 
-	/** Echos an event.
-	 * By echo we mean the event is fired after the client receives the AU
-	 * responses and then echoes back.
-	 * In other words, the event won't be processed in the current execution.
-	 * Rather, it executes after the client receives the AU responses
-	 * and then echoes back the event back.
+	/** Echoes an event.
+	 * The event is not processed in the current execution. Instead, it is sent
+	 * to the client with the response, and the client sends it back to the server
+	 * in a new request, where it is processed.
 	 *
-	 * <p>It is usually if you want to prompt the user before doing a long
-	 * operation. A typical case is to open a highlighted window to
-	 * prevent the user from clicking any button before the operation gets done.
+	 * <p>It is typically used to show the user a message before a long
+	 * operation: the current execution shows, say, a busy message or
+	 * a highlighted window that blocks the user, and the long operation
+	 * runs in the listener of the echoed event.
 	 *
-	 * <p>Since 10.0.0, ZK EE opened InaccessableWidgetBlockService by default,
-	 * so it will block echo event for disabled and invisible component,
-	 * to disable it, set library property `org.zkoss.zkmax.au.IWBS.disable` to `true`.
+	 * <p>Since 10.0.0, ZK EE enables {@code org.zkoss.zkmax.au.InaccessibleWidgetBlockService}
+	 * by default, which blocks echoed events for disabled and invisible components.
+	 * To turn it off, set the library property {@code org.zkoss.zkmax.au.IWBS.disable}
+	 * to {@code true}.
 	 *
 	 * @since 5.0.4
 	 * @see #sendEvent
-	 * @param name the event name, such as onSomething
+	 * @see #postEvent(Event)
+	 * @param name the event name, such as onSomething (never null or empty)
 	 * @param target the component to receive the event (never null).
 	 * @param data the extra information, or null if not available.
 	 * It will become {@link Event#getData}.
+	 * @exception IllegalArgumentException if name is null or empty, or target is null
 	 */
 	public static final void echoEvent(String name, Component target, Object data) {
 		if (name == null || name.length() == 0 || target == null)
@@ -645,33 +690,30 @@ public class Events {
 		Clients.response(new AuEcho(target, name, data));
 	}
 
-	/** <p>Add onXxx event handler defined in controller object to the specified 
-	 * component. 
-	 * The controller is a POJO file with onXxx methods(the event handler codes). 
-	 * This utility method registers these onXxx events to the specified
-	 * component so you don't have to implement and add {@link EventListener}
-	 * into the component one by one.</p>
-	 * 
-	 * <p>All public methods whose names start with "on" in controller object 
-	 * are considered
-	 * as event handlers and the corresponding event is listened.
-	 * For example, if the controller object has a method named onOK,
-	 * then the onOK event is listened and the onOK method is called
+	/** Registers the onXxx event handlers defined in a controller object
+	 * to the specified component.
+	 * The controller is a POJO with onXxx methods (the event handlers).
+	 * This method listens to these onXxx events on the specified
+	 * component, so you don't have to add an {@link EventListener}
+	 * to the component for each of them.
+	 *
+	 * <p>Every public method of the controller whose name is a valid event
+	 * name ({@link #isValid}) is considered an event handler, and the
+	 * corresponding event is listened to.
+	 * For example, if the controller has a method named onOK,
+	 * the onOK event is listened to, and the onOK method is called
 	 * when the event is received.
-	 * <p>Since 3.0.8, this method treats ForwardEvent specially. If the 
-	 * event argument going to be passed into the onXxx event listener is a 
-	 * ForwardEvent and the onXxx event listener defined in the controller 
-	 * specifies a specific event class as its parameter rather than generic 
-	 * Event or ForwardEvent class, then this method will unwrap the 
-	 * ForwardEvent automatically 
+	 * The method may take no argument or one event argument.
+	 *
+	 * <p>Since 3.0.8, if the event to pass to an onXxx method is a
+	 * {@link ForwardEvent} and the method declares a more specific event
+	 * class than {@link Event} or {@link ForwardEvent} as its parameter,
+	 * the forward event is unwrapped
 	 * (see {@link org.zkoss.zk.ui.event.ForwardEvent#getOrigin()})
-	 * and pass the original forwarded event to the defined onXxx event listener.</p>
-	 * <p>This is a useful tool for MVC design practice. You can write
-	 * onXxx event handler codes in controller object and use this utility to
-	 * register the events to the specified component.</p>
-	 * 
-	 * @param comp the component to be registered the events 
-	 * @param controller a POJO file with onXxx methods(event handlers) 
+	 * and the original event is passed to the method.
+	 *
+	 * @param comp the component to register the event handlers to
+	 * @param controller a POJO with onXxx methods (event handlers)
 	 * @since 3.0.6
 	 * @see GenericEventListener
 	 */
@@ -689,6 +731,9 @@ public class Events {
 	 * {@link ForwardEvent#getOrigin}.
 	 * Notice that a forward event might be forwarded again, so
 	 * {@link ForwardEvent#getOrigin} might not be the real origin.
+	 * @param event the forward event
+	 * @return the last non-forward event in the chain of origins
+	 *	(null if the chain ends with a null origin)
 	 * @since 3.5.1
 	 */
 	public static final Event getRealOrigin(ForwardEvent event) {

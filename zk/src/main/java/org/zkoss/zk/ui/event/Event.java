@@ -24,10 +24,17 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Page;
 
 /**
- * An event sent to the event handler of a component.
+ * An event sent to a component: the base class of all ZK events.
+ *
+ * <p>An event has a name (such as {@code onClick}), a target component and optional data.
+ * It is delivered to the event handlers and listeners of its target
+ * ({@link Component#addEventListener}), or to all root components if
+ * the target is null. Applications create one to send, post or echo their
+ * own events with {@link Events}, or to publish them to an {@link EventQueue}.
  *
  * @author tomyeh
  * @see Component
+ * @see Events
  */
 public class Event implements java.io.Serializable {
 	private final String _name;
@@ -35,7 +42,14 @@ public class Event implements java.io.Serializable {
 	private final Object _data;
 	private boolean _propagatable = true;
 
-	/** Creates an instance of {@link Event} based on the specified request.
+	/** Creates an instance of {@link Event} based on the specified AU request.
+	 *
+	 * <p>The command of the request becomes the event name, and the component
+	 * of the request the target. The data of the request becomes the event data:
+	 * null if the data map is empty; the value of the {@code ""} key if it is the
+	 * only key (converted to an array if it is a collection); otherwise the whole map.
+	 * @param request the AU request sent from the client
+	 * @return the event created from the request
 	 */
 	public static Event getEvent(AuRequest request) {
 		final String name = request.getCommand();
@@ -56,18 +70,20 @@ public class Event implements java.io.Serializable {
 		return new Event(name, comp, data);
 	}
 
-	/** Constructs a simple event without target.
-	 * @param name the name of the event
+	/** Constructs an event without a target.
+	 * @param name the name of the event (never null)
+	 * @exception NullPointerException if name is null
 	 * @since 5.0.0
 	 */
 	public Event(String name) {
 		this(name, null);
 	}
 
-	/** Constructs a simple event.
-	 * @param name the name of the event
+	/** Constructs an event without data.
+	 * @param name the name of the event (never null)
 	 * @param target the component to receive this event,
 	 * or null to indicate broadcasting the event to all root components.
+	 * @exception NullPointerException if name is null
 	 */
 	public Event(String name, Component target) {
 		if (name == null)
@@ -77,11 +93,12 @@ public class Event implements java.io.Serializable {
 		_data = null;
 	}
 
-	/** Constructs a simple event.
-	 * @param name the name of the event
+	/** Constructs an event.
+	 * @param name the name of the event (never null)
 	 * @param target the component to receive this event,
 	 * or null to indicate broadcasting the event to all root components.
-	 * @param data an arbitrary data
+	 * @param data arbitrary data, returned by {@link #getData}, or null
+	 * @exception NullPointerException if name is null
 	 */
 	public Event(String name, Component target, Object data) {
 		if (name == null)
@@ -92,25 +109,30 @@ public class Event implements java.io.Serializable {
 	}
 
 	/** Returns the event name.
+	 * @return the event name (never null)
 	 */
 	public final String getName() {
 		return _name;
 	}
 
 	/** Returns the target component that receives this event,
-	 * or null if broadcast.
+	 * or null if it is broadcast to all root components.
+	 * @return the target component, or null if the event is broadcast
 	 */
 	public final Component getTarget() {
 		return _target;
 	}
 
-	/** Returns the page owning this event, or null if broadcast.
+	/** Returns the page of the target component, or null if the event
+	 * is broadcast or the target is not attached to a page.
+	 * @return the page of the target component, or null if there is none
 	 */
 	public final Page getPage() {
 		return _target != null ? _target.getPage() : null;
 	}
 
-	/** Returns the data accompanies with this event, or null if not available.
+	/** Returns the data that accompanies this event, or null if not available.
+	 * @return the event data, or null if not available
 	 */
 	public Object getData() {
 		return _data;
@@ -118,16 +140,19 @@ public class Event implements java.io.Serializable {
 
 	/** Returns whether this event is propagatable.
 	 * <p>Default: true.
-	 * <p>It becomes false if {@link #stopPropagation} is called.
-	 * If true, the event will be sent to the following event listener
-	 * ({@link EventListener}) being registered by {@link Component#addEventListener}
+	 * <p>It becomes false once {@link #stopPropagation} is called.
+	 * While true, the event is passed on to the remaining event listeners
+	 * ({@link EventListener}) registered by {@link Component#addEventListener}
 	 * and {@link Page#addEventListener}.
+	 * @return true if the event is still propagatable
 	 */
 	public boolean isPropagatable() {
 		return _propagatable;
 	}
 
-	/** Stops the propagation for this event.
+	/** Stops the propagation of this event: the remaining event handlers
+	 * and listeners are not invoked.
+	 * @see #isPropagatable
 	 */
 	public void stopPropagation() {
 		_propagatable = false;

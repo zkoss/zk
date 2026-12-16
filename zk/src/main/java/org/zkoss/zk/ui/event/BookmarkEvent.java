@@ -20,9 +20,9 @@ import java.util.Map;
 
 import org.zkoss.zk.au.AuRequest;
 
-/** The bookmark update event used with <code>onBookmarkChange</code>
- * to notify that user pressed BACK, FORWARD or others
- * that causes the bookmark changed (but still in the same desktop).
+/** The bookmark update event used with {@code onBookmarkChange},
+ * sent when the user presses BACK or FORWARD, or does anything else
+ * that changes the bookmark while the browser stays on the same desktop.
  *
  * <p>All root components of all pages of the desktop will
  * receive this event.
@@ -34,6 +34,8 @@ public class BookmarkEvent extends Event {
 	private final String _bookmark;
 
 	/** Converts an AU request to a bookmark event.
+	 * @param request the AU request sent from the client
+	 * @return the event converted from the request
 	 * @since 5.0.0
 	 */
 	public static final BookmarkEvent getBookmarkEvent(AuRequest request) {
@@ -42,12 +44,17 @@ public class BookmarkEvent extends Event {
 		return new BookmarkEvent(request.getCommand(), nm);
 	}
 
+	/** Constructs a bookmark event, which is broadcast to all root components.
+	 * @param name the event name, usually {@link Events#ON_BOOKMARK_CHANGE}
+	 * @param bookmark the new bookmark; null is treated as an empty string
+	 */
 	public BookmarkEvent(String name, String bookmark) {
 		super(name, null);
 		_bookmark = bookmark != null ? bookmark : "";
 	}
 
 	/** Returns the bookmark name (never null).
+	 * @return the bookmark name (never null)
 	 */
 	public String getBookmark() {
 		return _bookmark;

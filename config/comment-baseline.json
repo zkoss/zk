@@ -61,7 +61,6 @@
     "zk/src/main/java/org/zkoss/zk/ui/HtmlNativeComponent.java": {"R1":1},
     "zk/src/main/java/org/zkoss/zk/ui/HtmlShadowElement.java": {"R1":4,"R6":5},
     "zk/src/main/java/org/zkoss/zk/ui/event/EventQueues.java": {"R1":1},
-    "zk/src/main/java/org/zkoss/zk/ui/event/GenericEventListener.java": {"R1":1},
     "zk/src/main/java/org/zkoss/zk/ui/ext/Scopes.java": {"R1":2},
     "zk/src/main/java/org/zkoss/zk/ui/http/DHtmlLayoutFilter.java": {"R1":1},
     "zk/src/main/java/org/zkoss/zk/ui/http/DHtmlLayoutPortlet.java": {"R1":1},
