@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The H4 tag.
- * 
+ * The {@code <h4>} element: a section heading of level 4.
+ *
  * @author tomyeh
  */
 public class H4 extends AbstractTag {
+	/**
+	 * Constructs a {@code <h4>} element.
+	 */
 	public H4() {
 		super("h4");
 	}

@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The MARK tag.
- * 
+ * The {@code <mark>} element: text highlighted for reference.
+ *
  * @author jameschu
  */
 public class Mark extends AbstractTag {
+	/** Constructs a {@code <mark>} element. */
 	public Mark() {
 		super("mark");
 	}

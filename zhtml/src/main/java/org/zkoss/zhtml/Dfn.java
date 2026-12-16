@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The DFN tag.
- * 
+ * The {@code <dfn>} element: the term being defined in the enclosing paragraph or section.
+ *
  * @author tomyeh
  */
 public class Dfn extends AbstractTag {
+	/**
+	 * Constructs a {@code <dfn>} element.
+	 */
 	public Dfn() {
 		super("dfn");
 	}

@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The LABEL tag.
- * 
+ * The {@code <label>} element: the caption of a form control.
+ *
  * @author tomyeh
  */
 public class Label extends AbstractTag {
+	/**
+	 * Constructs the {@code <label>} element.
+	 */
 	public Label() {
 		super("label");
 	}
 	/**
-	 * Returns the for of this label tag.
+	 * Returns the {@code for} attribute, the id of the form control this label describes.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getFor() {
@@ -37,7 +42,9 @@ public class Label extends AbstractTag {
 	}
 
 	/**
-	 * Sets the for of this label tag.
+	 * Sets the {@code for} attribute.
+	 * @param forValue the value, or {@code null} to remove the attribute
+	 * @see #getFor
 	 * @since 8.0.3
 	 */
 	public void setFor(String forValue) throws WrongValueException {

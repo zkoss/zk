@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The MAP tag.
- * 
+ * The {@code <map>} element: an image map, that is, a set of {@link Area} elements that an image
+ * refers to by its {@code usemap} attribute.
+ *
  * @author tomyeh
  */
 public class Map extends AbstractTag {
+	/** Constructs a {@code <map>} element. */
 	public Map() {
 		super("map");
 	}
 	/**
-	 * Returns the name of this map tag.
+	 * Returns the {@code name} attribute, the name of the image map, which {@code usemap}
+	 * attributes refer to.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getName() {
@@ -37,7 +42,9 @@ public class Map extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this map tag.
+	 * Sets the {@code name} attribute.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.0.3
 	 */
 	public void setName(String name) throws WrongValueException {

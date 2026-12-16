@@ -25,17 +25,26 @@ import org.zkoss.zk.ui.Executions;
 import org.zkoss.zk.ui.sys.HtmlPageRenders;
 
 /**
- * The component used to generate CSS and JavaScrpt declarations. By default, CSS and JavaScript
- * declarations are generated automatically (right before &lt;/head&gt;). However, if you prefer to
- * generate them in the particular location, you can use this tag.
+ * The component that generates the CSS and JavaScript declarations ZK needs at its position in
+ * {@link Head}.
+ *
+ * <p>Without it, ZK generates the declarations automatically, right after the start tag of
+ * {@link Head} (or of {@link Body} or {@link Html} if the page has no head). Use this component
+ * to choose their position among the other elements of the head.
  *
  * @author tomyeh
  * @since 3.5.0
  */
 public class Zkhead extends AbstractComponent {
+	/** Creates a component that generates the ZK declarations. */
 	public Zkhead() {
 	}
 
+	/**
+	 * Writes the CSS and JavaScript declarations, unless they have already been generated.
+	 * @throws UnsupportedOperationException if its parent does not render it as HTML tags; place
+	 * it inside {@link Head}
+	 */
 	public void redraw(Writer out) throws IOException {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null) {
@@ -52,6 +61,11 @@ public class Zkhead extends AbstractComponent {
 		return new ExtraCtrl();
 	}
 
+	/**
+	 * The extra controls of this component, returned by {@link #getExtraCtrl}. It implements
+	 * {@link org.zkoss.zk.ui.ext.render.DirectContent}, so its parent renders this component
+	 * directly.
+	 */
 	protected class ExtraCtrl implements org.zkoss.zk.ui.ext.render.DirectContent {
 	}
 }

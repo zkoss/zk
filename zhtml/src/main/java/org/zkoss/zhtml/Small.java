@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SMALL tag.
- * 
+ * The {@code <small>} element: side comments and small print, such as copyright text.
+ *
  * @author tomyeh
  */
 public class Small extends AbstractTag {
+	/**
+	 * Creates a {@code <small>} element.
+	 */
 	public Small() {
 		super("small");
 	}

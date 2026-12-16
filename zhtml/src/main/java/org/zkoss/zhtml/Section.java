@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SECTION tag.
- * 
+ * The {@code <section>} element: a generic standalone section of the document, usually with a
+ * heading.
+ *
  * @author jameschu
  */
 public class Section extends AbstractTag {
+	/**
+	 * Creates a {@code <section>} element.
+	 */
 	public Section() {
 		super("section");
 	}

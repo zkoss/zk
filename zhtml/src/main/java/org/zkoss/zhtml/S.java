@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The S tag.
- * 
+ * The {@code <s>} element: text that is no longer accurate or relevant, usually rendered with a
+ * line through it.
+ *
  * @author tomyeh
  */
 public class S extends AbstractTag {
+	/**
+	 * Creates a {@code <s>} element.
+	 */
 	public S() {
 		super("s");
 	}

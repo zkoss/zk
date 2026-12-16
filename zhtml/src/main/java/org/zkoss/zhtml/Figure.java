@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The FIGURE tag.
- * 
+ * The {@code <figure>} element: self-contained content, such as an image or a code listing,
+ * optionally captioned by a {@link Figcaption}.
+ *
  * @author jameschu
  */
 public class Figure extends AbstractTag {
+	/**
+	 * Constructs a {@code <figure>} element.
+	 */
 	public Figure() {
 		super("figure");
 	}

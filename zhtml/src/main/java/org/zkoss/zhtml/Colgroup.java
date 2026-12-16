@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The COLGROUP tag.
- * 
+ * The {@code <colgroup>} element: a group of columns of a {@link Table}.
+ *
  * @author tomyeh
  */
 public class Colgroup extends AbstractTag {
+	/**
+	 * Constructs a {@code <colgroup>} element.
+	 */
 	public Colgroup() {
 		super("colgroup");
 	}
 	/**
-	 * Returns the span of this colgroup tag.
+	 * Returns the {@code span} attribute, the number of consecutive columns this element spans.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code span} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getSpan() {
@@ -37,7 +42,9 @@ public class Colgroup extends AbstractTag {
 	}
 
 	/**
-	 * Sets the span of this colgroup tag.
+	 * Sets the {@code span} attribute.
+	 * @param span the value, or {@code null} to remove the attribute
+	 * @see #getSpan
 	 * @since 8.0.3
 	 */
 	public void setSpan(Integer span) throws WrongValueException {

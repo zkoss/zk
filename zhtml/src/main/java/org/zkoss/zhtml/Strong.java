@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The STRONG tag.
- * 
+ * The {@code <strong>} element: text of strong importance, usually rendered bold.
+ *
  * @author tomyeh
  */
 public class Strong extends AbstractTag {
+	/**
+	 * Creates a {@code <strong>} element.
+	 */
 	public Strong() {
 		super("strong");
 	}

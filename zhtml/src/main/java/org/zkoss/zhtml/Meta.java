@@ -20,17 +20,22 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The META tag.
- * 
+ * The {@code <meta>} element: metadata that the other head elements cannot represent, such as the
+ * character encoding or the viewport.
+ *
  * @author tomyeh
  */
 public class Meta extends AbstractTag {
+	/** Constructs a {@code <meta>} element. */
 	public Meta() {
 		super("meta");
 	}
 
 	/**
-	 * Returns the charset of this meta tag.
+	 * Returns the {@code charset} attribute, the character encoding of the document, such as
+	 * {@code "UTF-8"}.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getCharset() {
@@ -38,14 +43,19 @@ public class Meta extends AbstractTag {
 	}
 
 	/**
-	 * Sets the charset of this meta tag.
+	 * Sets the {@code charset} attribute.
+	 * @param charset the value, or {@code null} to remove the attribute
+	 * @see #getCharset
 	 * @since 8.0.3
 	 */
 	public void setCharset(String charset) throws WrongValueException {
 		setDynamicProperty("charset", charset);
 	}
 	/**
-	 * Returns the content of this meta tag.
+	 * Returns the {@code content} attribute, the value of the metadata named by the {@code name} or
+	 * {@code http-equiv} attribute.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getContent() {
@@ -53,14 +63,19 @@ public class Meta extends AbstractTag {
 	}
 
 	/**
-	 * Sets the content of this meta tag.
+	 * Sets the {@code content} attribute.
+	 * @param content the value, or {@code null} to remove the attribute
+	 * @see #getContent
 	 * @since 8.0.3
 	 */
 	public void setContent(String content) throws WrongValueException {
 		setDynamicProperty("content", content);
 	}
 	/**
-	 * Returns the http-equiv of this meta tag.
+	 * Returns the {@code http-equiv} attribute, the pragma directive, such as {@code "refresh"} or
+	 * {@code "content-security-policy"}.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getHttpequiv() {
@@ -68,14 +83,19 @@ public class Meta extends AbstractTag {
 	}
 
 	/**
-	 * Sets the http-equiv of this meta tag.
+	 * Sets the {@code http-equiv} attribute.
+	 * @param httpequiv the value, or {@code null} to remove the attribute
+	 * @see #getHttpequiv
 	 * @since 8.0.3
 	 */
 	public void setHttpequiv(String httpequiv) throws WrongValueException {
 		setDynamicProperty("http-equiv", httpequiv);
 	}
 	/**
-	 * Returns the name of this meta tag.
+	 * Returns the {@code name} attribute, the name of the metadata, such as {@code "viewport"} or
+	 * {@code "description"}.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getName() {
@@ -83,7 +103,9 @@ public class Meta extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this meta tag.
+	 * Sets the {@code name} attribute.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.0.3
 	 */
 	public void setName(String name) throws WrongValueException {

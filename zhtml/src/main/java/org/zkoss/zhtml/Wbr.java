@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The WBR tag.
- * 
+ * The {@code <wbr>} element: a position where the browser may break a line.
+ *
  * @author jameschu
  */
 public class Wbr extends AbstractTag {
+	/** Creates a {@code <wbr>} element. */
 	public Wbr() {
 		super("wbr");
 	}

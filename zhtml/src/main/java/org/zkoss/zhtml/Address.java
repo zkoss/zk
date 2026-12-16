@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The ADDRESS tag.
- * 
+ * The {@code <address>} element: contact information for the nearest {@code <article>} or
+ * {@code <body>}.
+ *
  * @author tomyeh
  */
 public class Address extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <address>} element.
+	 */
 	public Address() {
 		super("address");
 	}

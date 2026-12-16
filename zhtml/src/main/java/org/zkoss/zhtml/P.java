@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The P tag.
+ * The {@code <p>} element: a paragraph.
  *
  * @author tomyeh
  */
 public class P extends AbstractTag {
+	/** Constructs a {@code <p>} element. */
 	public P() {
 		super("p");
 	}

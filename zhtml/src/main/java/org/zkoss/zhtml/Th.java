@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The TH tag.
- * 
+ * The {@code <th>} element: a header cell of a table row ({@link Tr}).
+ *
  * @author tomyeh
  */
 public class Th extends AbstractTag {
+	/**
+	 * Creates a {@code <th>} element.
+	 */
 	public Th() {
 		super("th");
 	}
 	/**
-	 * Returns the colspan of this th tag.
+	 * Returns the {@code colspan} attribute, the number of columns the cell spans.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getColspan() {
@@ -37,14 +42,19 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Sets the colspan of this th tag.
+	 * Sets the {@code colspan} attribute.
+	 * @param colspan the value, or {@code null} to remove the attribute
+	 * @see #getColspan
 	 * @since 8.0.3
 	 */
 	public void setColspan(Integer colspan) throws WrongValueException {
 		setDynamicProperty("colspan", colspan);
 	}
 	/**
-	 * Returns the headers of this th tag.
+	 * Returns the {@code headers} attribute, the ids of the header cells that apply to this cell,
+	 * separated by spaces.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getHeaders() {
@@ -52,14 +62,18 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Sets the headers of this th tag.
+	 * Sets the {@code headers} attribute.
+	 * @param headers the value, or {@code null} to remove the attribute
+	 * @see #getHeaders
 	 * @since 8.0.3
 	 */
 	public void setHeaders(String headers) throws WrongValueException {
 		setDynamicProperty("headers", headers);
 	}
 	/**
-	 * Returns the rowspan of this th tag.
+	 * Returns the {@code rowspan} attribute, the number of rows the cell spans.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getRowspan() {
@@ -67,14 +81,19 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Sets the rowspan of this th tag.
+	 * Sets the {@code rowspan} attribute.
+	 * @param rowspan the value, or {@code null} to remove the attribute
+	 * @see #getRowspan
 	 * @since 8.0.3
 	 */
 	public void setRowspan(Integer rowspan) throws WrongValueException {
 		setDynamicProperty("rowspan", rowspan);
 	}
 	/**
-	 * Returns the scope of this th tag.
+	 * Returns the {@code scope} attribute, the cells this header cell applies to: {@code "row"},
+	 * {@code "col"}, {@code "rowgroup"} or {@code "colgroup"}.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getScope() {
@@ -82,7 +101,9 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Sets the scope of this th tag.
+	 * Sets the {@code scope} attribute.
+	 * @param scope the value, or {@code null} to remove the attribute
+	 * @see #getScope
 	 * @since 8.0.3
 	 */
 	public void setScope(String scope) throws WrongValueException {
@@ -90,8 +111,10 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Returns the abbr of this tag.
-	 *
+	 * Returns the {@code abbr} attribute, a short form of the header cell content, used by
+	 * assistive technologies.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 10.0.0
 	 */
 	public String getAbbr() {
@@ -99,8 +122,9 @@ public class Th extends AbstractTag {
 	}
 
 	/**
-	 * Sets the abbr of this tag.
-	 *
+	 * Sets the {@code abbr} attribute.
+	 * @param abbr the value, or {@code null} to remove the attribute
+	 * @see #getAbbr
 	 * @since 10.0.0
 	 */
 	public void setAbbr(String abbr) throws WrongValueException {

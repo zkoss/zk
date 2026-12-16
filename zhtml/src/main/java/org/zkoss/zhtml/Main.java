@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The main tag.
- * 
+ * The {@code <main>} element: the dominant content of the page.
+ *
  * @author jameschu
  */
 public class Main extends AbstractTag {
+	/** Constructs a {@code <main>} element. */
 	public Main() {
 		super("main");
 	}

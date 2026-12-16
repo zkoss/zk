@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The THEAD tag.
- * 
+ * The {@code <thead>} element: the rows that make up the head of a {@link Table}.
+ *
  * @author tomyeh
  */
 public class Thead extends AbstractTag {
+	/**
+	 * Creates a {@code <thead>} element.
+	 */
 	public Thead() {
 		super("thead");
 	}

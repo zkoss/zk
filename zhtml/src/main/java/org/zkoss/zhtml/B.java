@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The B tag.
- * 
+ * The {@code <b>} element: text drawn to the reader's attention without extra importance, usually
+ * rendered bold.
+ *
  * @author tomyeh
  */
 public class B extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <b>} element.
+	 */
 	public B() {
 		super("b");
 	}

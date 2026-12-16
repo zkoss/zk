@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SAMP tag.
- * 
+ * The {@code <samp>} element: sample output of a computer program.
+ *
  * @author tomyeh
  */
 public class Samp extends AbstractTag {
+	/**
+	 * Creates a {@code <samp>} element.
+	 */
 	public Samp() {
 		super("samp");
 	}
