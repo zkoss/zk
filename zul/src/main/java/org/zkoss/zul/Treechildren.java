@@ -38,7 +38,11 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A treechildren.
+ * A container of {@link Treeitem}s. Its parent is either a {@link Tree}, where it
+ * holds the top-level items, or a {@link Treeitem}, where it holds the child items
+ * of that item. Each child must be a {@link Treeitem}.
+ *
+ * <p>Default {@link #getZclass}: "z-treechildren".
  *
  * @author tomyeh
  */
@@ -47,7 +51,9 @@ public class Treechildren extends XulElement {
 
 	private int _visibleItemCount;
 
-	/** Returns the {@link Tree} instance containing this element.
+	/**
+	 * Returns the tree that contains this treechildren, or null if it is not in a tree.
+	 * @return the tree, or null if there is none
 	 */
 	public Tree getTree() {
 		for (Component p = this; (p = p.getParent()) != null;)
@@ -56,11 +62,11 @@ public class Treechildren extends XulElement {
 		return null;
 	}
 
-	/** Returns the {@link Treerow} that is associated with
-	 * this treechildren, or null if no such treerow.
-	 * In other words, it is {@link Treeitem#getTreerow} of
-	 * {@link #getParent}.
-	 *
+	/**
+	 * Returns the {@link Treerow} of the parent {@link Treeitem}, that is,
+	 * the row whose child items this treechildren holds, or null if the parent is
+	 * not a treeitem or has no treerow.
+	 * @return the treerow, or null if there is none
 	 * @since 2.4.1
 	 * @see Treerow#getLinkedTreechildren
 	 */
@@ -81,11 +87,13 @@ public class Treechildren extends XulElement {
 		return item.isOpen() && item.isRealVisible();
 	}
 
-	/** Returns a readonly list of all descending {@link Treeitem}
-	 * (children's children and so on).
+	/**
+	 * Returns a read-only collection of all the {@link Treeitem}s under this
+	 * treechildren: its children, their children, and so on.
 	 *
-	 * <p>Note: the performance of the size method of returned collection
-	 * is no good.
+	 * <p>The {@code size()} of the collection walks the whole subtree, so it is slow
+	 * for a large tree.
+	 * @return a read-only collection of the items, never null
 	 */
 	public Collection<Treeitem> getItems() {
 		return new AbstractCollection<Treeitem>() {
@@ -124,9 +132,11 @@ public class Treechildren extends XulElement {
 		};
 	}
 
-	/** Returns the number of child {@link Treeitem}
-	 * including all descendants. The same as {@link #getItems}.size().
-	 * <p>Note: the performance is no good.
+	/**
+	 * Returns the number of all the {@link Treeitem}s under this treechildren,
+	 * descendants included. It is the same as {@code getItems().size()} and walks
+	 * the whole subtree, so it is slow for a large tree.
+	 * @return the number of items, 0 if there is none
 	 */
 	public int getItemCount() {
 		int sz = 0;
@@ -140,9 +150,9 @@ public class Treechildren extends XulElement {
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Treeitem}.
-	 * Descendants include direct children, grand children and so on.
-	 *
+	 * Returns the number of visible {@link Treeitem}s under this treechildren:
+	 * its visible children, and the visible items under each open child, and so on.
+	 * @return the number of visible items, 0 if there is none
 	 * @since 3.0.7
 	 */
 	public int getVisibleItemCount() {
@@ -181,16 +191,18 @@ public class Treechildren extends XulElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related 
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related 
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
@@ -299,8 +311,9 @@ public class Treechildren extends XulElement {
 		return new ExtraCtrl();
 	}
 
-	/** A utility class to implement {@link #getExtraCtrl}.
-	 * It is used only by component developers.
+	/**
+	 * The extra controls of a treechildren, returned by {@link #getExtraCtrl}.
+	 * It is used by component developers only.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements Cropper {
 		public boolean isCropper() {

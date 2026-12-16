@@ -24,30 +24,42 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * A treecell.
+ * A cell of a {@link Treerow}. Its parent must be a {@link Treerow}. Besides a
+ * label and an image, a treecell can hold any child components; they are placed
+ * after the image and the label.
  *
- * <p>In XUL, treecell cannot have any child, but ZUL allows it.
- * Thus, you could place any kind of children in it. They will be placed
- * right after the image and label.
- *
- * <p>Default {@link #getZclass}: z-treecell (since 5.0.0)
+ * <p>Default {@link #getZclass}: "z-treecell" (since 5.0.0).
  * @author tomyeh
  */
 public class Treecell extends LabelImageElement {
 	private AuxInfo _auxinf;
 
+	/**
+	 * Constructs a treecell with no label.
+	 */
 	public Treecell() {
 	}
 
+	/**
+	 * Constructs a treecell with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Treecell(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs a treecell with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null for no image
+	 */
 	public Treecell(String label, String src) {
 		super(label, src);
 	}
 
-	/** Return the tree that owns this cell.
+	/**
+	 * Returns the tree that contains this treecell, or null if it is not in a tree.
+	 * @return the tree, or null
 	 */
 	public Tree getTree() {
 		for (Component n = this; (n = n.getParent()) != null;)
@@ -56,7 +68,10 @@ public class Treecell extends LabelImageElement {
 		return null;
 	}
 
-	/** Returns the tree column associated with this cell, or null if not available.
+	/**
+	 * Returns the {@link Treecol} at the same column index as this cell,
+	 * or null if there is none.
+	 * @return the treecol, or null
 	 */
 	public Treecol getTreecol() {
 		final Tree tree = getTree();
@@ -72,7 +87,9 @@ public class Treecell extends LabelImageElement {
 		return null;
 	}
 
-	/** Returns the column index of this cell, starting from 0.
+	/**
+	 * Returns the index of this cell in its {@link Treerow}, starting at 0.
+	 * @return the index, starting at 0
 	 */
 	public int getColumnIndex() {
 		int j = 0;
@@ -82,8 +99,11 @@ public class Treecell extends LabelImageElement {
 		return j;
 	}
 
-	/** Returns the maximal length for this cell, which is decided by
-	 * the corresponding {@link #getTreecol}'s {@link Treecol#getMaxlength}.
+	/**
+	 * Returns the maximal number of characters of the label shown in this cell:
+	 * {@link Treecol#getMaxlength} of the column of this cell, or 0 (no limit) if
+	 * there is none.
+	 * @return the maximal length, or 0 for no limit
 	 */
 	public int getMaxlength() {
 		final Tree tree = getTree();
@@ -93,22 +113,31 @@ public class Treecell extends LabelImageElement {
 		return lc != null ? lc.getMaxlength() : 0;
 	}
 
-	/** Returns the level this cell is. The root is level 0.
+	/**
+	 * Returns the level of the {@link Treeitem} of this cell. A top-level item is
+	 * at level 0.
+	 * @return the level, 0 for a top-level item
 	 */
 	public int getLevel() {
 		final Component parent = getParent();
 		return parent != null ? ((Treerow) parent).getLevel() : 0;
 	}
 
-	/** Returns number of columns to span this cell.
-	 * Default: 1.
+	/**
+	 * Returns the number of columns this cell spans.
+	 *
+	 * <p>Default: 1.
+	 * @return the number of columns
 	 */
 	public int getSpan() {
 		return _auxinf != null ? _auxinf.span : 1;
 	}
 
-	/** Sets the number of columns to span this cell.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	/**
+	 * Sets the number of columns this cell spans, like the colspan attribute of an
+	 * HTML td element.
+	 * @param span the number of columns
+	 * @see #getSpan
 	 */
 	public void setSpan(int span) {
 		if (getSpan() != span) {
@@ -128,7 +157,8 @@ public class Treecell extends LabelImageElement {
 		return clone;
 	}
 
-	/** Returns the width which the same as {@link #getTreecol}'s width.
+	/**
+	 * Returns the width of the {@link Treecol} of this cell, or null if there is none.
 	 */
 	public String getWidth() {
 		final Treecol col = getTreecol();
@@ -136,7 +166,8 @@ public class Treecell extends LabelImageElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the width of Treecell, please 
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the width of a cell,
 	 * use {@link Treecol#setWidth(String)} instead.
 	 */
 	public void setWidth(String width) {
@@ -144,7 +175,8 @@ public class Treecell extends LabelImageElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the hflex of Treecell, please 
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the flexible width of a cell,
 	 * use {@link Treecol#setHflex(String)} instead.
 	 */
 	public void setHflex(String flex) {

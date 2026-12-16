@@ -30,9 +30,11 @@ import org.zkoss.zul.impl.LoadStatus;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A list item.
+ * An item of a {@link Listbox}. Its parent must be a {@link Listbox}, and each
+ * child must be a {@link Listcell}, usually one for each column. In the "select"
+ * mold of the listbox, an item is shown as an option of an HTML select element.
  *
- * <p>Default {@link #getZclass}: z-listitem (since 5.0.0)
+ * <p>Default {@link #getZclass}: "z-listitem" (since 5.0.0).
  *
  * @author tomyeh
  */
@@ -46,27 +48,43 @@ public class Listitem extends XulElement {
 	 */
 	private boolean _loaded;
 
+	/**
+	 * Constructs an item with no cells.
+	 */
 	public Listitem() {
 	}
 
+	/**
+	 * Constructs an item with one {@link Listcell} that shows the label.
+	 * @param label the label of the first cell
+	 */
 	public Listitem(String label) {
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs an item with one {@link Listcell} that shows the label, and a value.
+	 * @param <T> the type of the value
+	 * @param label the label of the first cell
+	 * @param value the value of this item, see {@link #getValue}
+	 */
 	public <T> Listitem(String label, T value) {
 		setLabel(label);
 		setValue(value);
 	}
 
-	/** Returns the list box that it belongs to.
-	 * <p>It is the same as {@link #getParent}.
+	/**
+	 * Returns the listbox that it belongs to, or null if it has no parent.
+	 * It is the same as {@link #getParent}.
+	 * @return the listbox, or null if it has no parent
 	 */
 	public Listbox getListbox() {
 		return (Listbox) getParent();
 	}
 
 	/**
-	 * Returns the listgroup that this item belongs to, or null.
+	 * Returns the {@link Listgroup} that this item belongs to, or null if there is none.
+	 * @return the listgroup, or null if there is none
 	 * @since 3.5.0
 	 */
 	public Listgroup getListgroup() {
@@ -81,20 +99,22 @@ public class Listitem extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is selectable.
-	 * <p>Default: true.</p>
+	 * Returns whether the user can select this item.
+	 *
+	 * <p>Default: true.
+	 * @return whether the user can select this item
 	 * @since 8.0.0
 	 */
 	public boolean isSelectable() {
 		return _selectable;
 	}
 
-	/** Sets whether it is selectable.
-	 *
-	 * <p>If the listbox is in a checkmark mode, the selectable state will affect
-	 * the checkable icon to display or not.</p>
-	 * <p>Default: true.</p>
-	 * @param selectable
+	/**
+	 * Sets whether the user can select this item. Making it not selectable also
+	 * deselects it. In the checkmark mode of the listbox ({@link Listbox#isCheckmark}),
+	 * a non-selectable item shows no checkbox or radio button.
+	 * @param selectable whether the item can be selected
+	 * @see #isSelectable
 	 */
 	public void setSelectable(boolean selectable) {
 		if (_selectable != selectable) {
@@ -106,35 +126,39 @@ public class Listitem extends XulElement {
 		}
 	}
 
-	/** Returns the maximal length of each item's label.
-	 * It is a shortcut of getParent().getMaxlength();
-	 * Thus, it works only if the listbox's mold is "select".
+	/**
+	 * Returns the maximal number of characters of the label shown in the "select"
+	 * mold of the listbox. It is the same as {@link Listbox#getMaxlength},
+	 * or 0 if the item is not in a listbox.
+	 * @return the maximal number of characters, or 0 if not in a listbox
 	 */
 	public int getMaxlength() {
 		final Listbox listbox = getListbox();
 		return listbox != null ? listbox.getMaxlength() : 0;
 	}
 
-	/** Returns the value.
+	/**
+	 * Returns the value of this item. It can be any object you want.
+	 *
+	 * <p>A String value is sent to the browser when the item is rendered. In the
+	 * "select" mold, or if the listbox has a name ({@link Listbox#getName}) so that
+	 * it is submitted with an HTML form, a later change of the value is sent too;
+	 * use a String value in that case.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	 * @param <T> the type of the value
+	 * @return the value, or null if not set
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getValue() {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	/**
+	 * Sets the value of this item. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 */
 	public <T> void setValue(T value) {
 		if (!Objects.equals(_value, value)) {
@@ -149,14 +173,20 @@ public class Listitem extends XulElement {
 		}
 	}
 
-	/** Returns whether it is disabled.
+	/**
+	 * Returns whether this item is disabled, so the user cannot select it.
+	 *
 	 * <p>Default: false.
+	 * @return whether this item is disabled
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
-	/** Sets whether it is disabled.
+	/**
+	 * Sets whether this item is disabled, so the user cannot select it.
+	 * @param disabled whether to disable the item
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -165,14 +195,22 @@ public class Listitem extends XulElement {
 		}
 	}
 
-	/** Returns whether it is selected.
+	/**
+	 * Returns whether this item is selected.
+	 *
 	 * <p>Default: false.
+	 * @return whether this item is selected
 	 */
 	public boolean isSelected() {
 		return _selected;
 	}
 
-	/** Sets whether it is selected.
+	/**
+	 * Sets whether this item is selected. In a listbox, it is the same as
+	 * {@link Listbox#toggleItemSelection} when the state changes, so in single
+	 * selection mode selecting this item deselects the others.
+	 * @param selected whether to select the item
+	 * @see #isSelected
 	 */
 	public void setSelected(boolean selected) {
 		if (_selected != selected) {
@@ -186,17 +224,19 @@ public class Listitem extends XulElement {
 		}
 	}
 
-	/** Returns the label of the {@link Listcell} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the label of the first {@link Listcell}, or null if there is no cell.
+	 * @return the label, or null if there is no cell
 	 */
 	public String getLabel() {
 		final Listcell cell = (Listcell) getFirstChild();
 		return cell != null ? cell.getLabel() : null;
 	}
 
-	/** Sets the label of the {@link Listcell} it contains.
-	 *
-	 * <p>If it is not created, we automatically create it.
+	/**
+	 * Sets the label of the first {@link Listcell}, creating the cell if there is none.
+	 * @param label the label
+	 * @see #getLabel
 	 */
 	public void setLabel(String label) {
 		autoFirstCell().setLabel(label);
@@ -212,22 +252,28 @@ public class Listitem extends XulElement {
 		return cell;
 	}
 
-	/** Returns the image of the {@link Listcell} it contains.
+	/**
+	 * Returns the image of the first {@link Listcell}, or null if there is no cell.
+	 * @return the URI of the image, or null if there is no cell or the cell has no image
 	 */
 	public String getImage() {
 		final Listcell cell = (Listcell) getFirstChild();
 		return cell != null ? cell.getImage() : null;
 	}
 
-	/** Sets the image of the {@link Listcell} it contains.
-	 *
-	 * <p>If it is not created, we automatically create it.
+	/**
+	 * Sets the image of the first {@link Listcell}, creating the cell if there is none.
+	 * @param image the URI of the image
+	 * @see #getImage
 	 */
 	public void setImage(String image) {
 		autoFirstCell().setImage(image);
 	}
 
-	/** Returns the index of this item (a.k.a., the order in the listbox).
+	/**
+	 * Returns the index of this item in the listbox, starting at 0,
+	 * or -1 if it is not in a listbox.
+	 * @return the index of this item, or -1 if not in a listbox
 	 */
 	public int getIndex() {
 		return _index;
@@ -246,10 +292,11 @@ public class Listitem extends XulElement {
 		}
 	}
 
-	/** Returns whether the content of this item is loaded.
-	 * It is meaningful only if {@link #getListbox} is live data,
-	 * i.e., {@link Listbox#getModel} is not null.
-	 *
+	/**
+	 * Returns whether the content of this item has been rendered from the model.
+	 * It matters only if the listbox has a model ({@link Listbox#getModel});
+	 * an item not loaded yet is rendered when it becomes visible.
+	 * @return whether the content of this item has been rendered
 	 * @since 2.4.0
 	 */
 	public boolean isLoaded() {
@@ -261,6 +308,11 @@ public class Listitem extends XulElement {
 		setIndex(index);
 	}
 
+	/**
+	 * Sets the index of this item. It is called by {@link Listbox}; do not call it
+	 * from an application.
+	 * @param index the index of this item in the listbox
+	 */
 	protected void setIndex(int index) {
 		_index = index;
 	}
@@ -306,22 +358,28 @@ public class Listitem extends XulElement {
 			super.smartUpdate(name, value);
 	}
 
+	/**
+	 * Returns the mold of this item: "select" if the listbox is in the "select" mold,
+	 * otherwise the mold set on this item ({@link #setMold}).
+	 */
 	public String getMold() {
 		return getParent() != null ? "select".equals(getParent().getMold()) ? "select" : super.getMold()
 				: super.getMold();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Listbox related 
-	 * components, please refer to {@link Listbox} and {@link Listheader} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of listbox components,
+	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't need to remove this method, it's used to override super.setWidth();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Listbox related 
-	 * components, please refer to {@link Listbox} and {@link Listheader} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of listbox components,
+	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex();
@@ -420,8 +478,9 @@ public class Listitem extends XulElement {
 		return new ExtraCtrl();
 	}
 
-	/** A utility class to implement {@link #getExtraCtrl}.
-	 * It is used only by component developers.
+	/**
+	 * The extra controls of a listitem, returned by {@link #getExtraCtrl}.
+	 * It is used by component developers only.
 	 */
 	protected class ExtraCtrl extends XulElement.ExtraCtrl implements LoadStatus {
 		public boolean isLoaded() {

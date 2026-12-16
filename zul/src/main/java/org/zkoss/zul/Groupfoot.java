@@ -20,35 +20,50 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * Groupfoot serves as a summary row of group.
- * <p>Available in ZK PE and EE.
- * 
- * <p>Default {@link #getZclass}: z-groupfoot (since 5.0.0)
+ * A summary row that ends a {@link Group} in a {@link Grid}.
  *
- *<p>Note: All the child of this component are automatically applied
- * the group-cell CSS, if you don't want this CSS, you can invoke the {@link Label#setSclass(String)}
- * after the child added.
- * 
+ * <p>Available in ZK PE and EE.
+ *
+ * <p>Default {@link #getZclass}: "z-groupfoot" (since 5.0.0).
+ *
+ * <p>Each child of a groupfoot gets the CSS of a group cell. To remove it, call
+ * {@link Label#setSclass(String)} after the child is added.
+ *
  * @author robbiecheng
  * @since 3.5.0
  */
 public class Groupfoot extends Row {
+	/**
+	 * Constructs a groupfoot with no label.
+	 */
 	public Groupfoot() {
 	}
 
+	/**
+	 * Constructs a groupfoot with a label.
+	 * @param label the text of the label
+	 */
 	public Groupfoot(String label) {
 		this();
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs a groupfoot with a label and a value.
+	 * @param <T> the type of the value
+	 * @param label the text of the label
+	 * @param value the value of this groupfoot, see {@link #getValue}
+	 */
 	public <T> Groupfoot(String label, T value) {
 		this();
 		setLabel(label);
 		setValue(value);
 	}
 
-	/** Returns the value of the {@link Label} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the value of the {@link Label} in the first cell of this groupfoot, or null
+	 * if the first cell is neither a label nor a {@link Cell} whose first child is a label.
+	 * @return the label, or null if there is none
 	 */
 	public String getLabel() {
 		final Component cell = getFirstChild();
@@ -63,9 +78,17 @@ public class Groupfoot extends Row {
 		return null;
 	}
 
-	/** Sets the value of the {@link Label} it contains.
+	/**
+	 * Sets the value of the {@link Label} that is the first child of this groupfoot,
+	 * appending a new label if this groupfoot has no child.
 	 *
-	 * <p>If it is not created, we automatically create it.
+	 * <p>If the first child is a {@link Cell}, the label is not put in the cell:
+	 * the first child of the cell, if it is a label, is moved to the end of this groupfoot;
+	 * otherwise a new label is appended. Either way, {@link #getLabel} reads the
+	 * cell and does not find this label.
+	 * @param label the text of the label
+	 * @throws UiException if the first child is neither a {@link Label} nor a {@link Cell}
+	 * @see #getLabel
 	 */
 	public void setLabel(String label) {
 		autoFirstCell().setValue(label);

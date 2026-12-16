@@ -30,12 +30,12 @@ import org.zkoss.zul.impl.LoadStatus;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A single row in a {@link Rows} element.
- * Each child of the {@link Row} element is placed in each successive cell
- * of the grid. The row with the most child elements determines the number
- * of columns in each row.
+ * A row of a {@link Grid}. Its parent must be a {@link Rows}.
+ * Each child of a row fills the next cell of the grid; use a {@link Cell} child
+ * to span several columns or rows. A row may also have one {@link Detail} child,
+ * which is always placed first.
  *
- * <p>Default {@link #getZclass}: z-row. (since 3.5.0)
+ * <p>Default {@link #getZclass}: "z-row" (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -55,28 +55,37 @@ public class Row extends XulElement {
 	private transient int _index = -1;
 
 	/**
-	 * Returns the child detail component.
+	 * Returns the {@link Detail} child, or null if there is none.
+	 * @return the detail child, or null if there is none
 	 * @since 3.5.0
 	 */
 	public Detail getDetailChild() {
 		return _detail;
 	}
 
-	/** Returns the grid that contains this row. */
+	/**
+	 * Returns the grid that contains this row, or null if the row is not in a grid.
+	 * @return the grid, or null if the row is not in a grid
+	 */
 	public Grid getGrid() {
 		final Component parent = getParent();
 		return parent != null ? (Grid) parent.getParent() : null;
 	}
 
-	/** Returns the horizontal alignment of the whole row.
-	 * <p>Default: null (system default: left unless CSS specified).
+	/**
+	 * Returns the horizontal alignment of the cells of this row.
+	 *
+	 * <p>Default: null, which means the browser default (left, unless CSS says otherwise).
+	 * @return the alignment, or null for the default
 	 */
 	public String getAlign() {
 		return _align;
 	}
 
-	/** Sets the horizontal alignment of the whole row.
-	 * Allowed values: right, left, center, justify, char
+	/**
+	 * Sets the horizontal alignment of the cells of this row.
+	 * @param align one of "left", "center", "right", "justify" and "char", or null for the default
+	 * @see #getAlign
 	 */
 	public void setAlign(String align) {
 		if (!Objects.equals(_align, align)) {
@@ -85,14 +94,21 @@ public class Row extends XulElement {
 		}
 	}
 
-	/** Returns the nowrap.
-	 * <p>Default: false (system default: wrap).
+	/**
+	 * Returns whether the content of the cells of this row is kept on one line.
+	 *
+	 * <p>Default: false, which leaves wrapping to the theme (the default theme keeps
+	 * cell text on one line).
+	 * @return true if the content is kept on one line
 	 */
 	public boolean isNowrap() {
 		return _nowrap;
 	}
 
-	/** Sets the nowrap.
+	/**
+	 * Sets whether the content of the cells of this row is kept on one line.
+	 * @param nowrap whether to keep the content on one line
+	 * @see #isNowrap
 	 */
 	public void setNowrap(boolean nowrap) {
 		if (_nowrap != nowrap) {
@@ -101,15 +117,20 @@ public class Row extends XulElement {
 		}
 	}
 
-	/** Returns the vertical alignment of the whole row.
-	 * <p>Default: null (system default: top).
+	/**
+	 * Returns the vertical alignment of the cells of this row.
+	 *
+	 * <p>Default: null, which leaves the cells vertically centered (middle).
+	 * @return the alignment, or null for the default
 	 */
 	public String getValign() {
 		return _valign;
 	}
 
-	/** Sets the vertical alignment of the whole row.
-	 * Allowed values: top, middle, bottom, baseline
+	/**
+	 * Sets the vertical alignment of the cells of this row.
+	 * @param valign one of "top", "middle", "bottom" and "baseline", or null for the default
+	 * @see #getValign
 	 */
 	public void setValign(String valign) {
 		if (!Objects.equals(_valign, valign)) {
@@ -130,20 +151,24 @@ public class Row extends XulElement {
 		return super.setVisible(visible);
 	}
 
-	/** Returns the value.
+	/**
+	 * Returns the value of this row. It can be any object you want; it stays on
+	 * the server and is not sent to the browser.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	 * @param <T> the type of the value
+	 * @return the value, or null if none
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getValue() {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	/**
+	 * Sets the value of this row. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 */
 	public <T> void setValue(T value) {
 		_value = value;
@@ -169,9 +194,13 @@ public class Row extends XulElement {
 		return _loaded;
 	}
 
-	/** Returns the index of the specified row.
-	 * <p>Notice that the performance is not good if there are a lot of rows.
-	 * Therefore, this method shall not be used with a huge grid.
+	/**
+	 * Returns the index of this row in its {@link Rows}, starting at 0,
+	 * or -1 if the row does not belong to any rows.
+	 * With render on demand and a model, {@link Rows} holds only the rows in view,
+	 * and the index is that of the row's element in the model, not its position
+	 * among the children of {@link Rows}.
+	 * @return the index, or -1 if the row does not belong to any rows
 	 * @since 6.0.0
 	 */
 	public int getIndex() {
@@ -187,7 +216,8 @@ public class Row extends XulElement {
 	}
 
 	/**
-	 * Returns the group that this row belongs to, or null.
+	 * Returns the {@link Group} that this row belongs to, or null if there is none.
+	 * @return the group, or null if there is none
 	 * @since 3.5.0
 	 */
 	public Group getGroup() {
@@ -196,24 +226,26 @@ public class Row extends XulElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's override super.setHflex().
 	}
 
-	/** Returns the style class.
-	 * By default, it is the same as grid's stye class, unless
-	 * {@link #setSclass} is called with non-empty value.
+	/**
+	 * Returns the style class of this row. If none is set with {@link #setSclass},
+	 * it returns the style class of the grid.
 	 */
 	public String getSclass() {
 		final String sclass = super.getSclass();
@@ -225,16 +257,16 @@ public class Row extends XulElement {
 	}
 
 	/**
-	 * Please use {@link Cell} or {@link Grid} instead.
-	 * @deprecated as of release 7.0.3.
+	 * Sets whether this row is a stub-only component.
+	 * @deprecated as of release 7.0.3. Use {@link Cell} or {@link Grid} instead.
 	 */
 	public void setStubonly(String stubonly) {
 		super.setStubonly(stubonly);
 	}
 
 	/**
-	 * Please use {@link Cell} or {@link Grid} instead.
-	 * @deprecated as of release 7.0.3.
+	 * Sets whether this row is a stub-only component.
+	 * @deprecated as of release 7.0.3. Use {@link Cell} or {@link Grid} instead.
 	 */
 	public void setStubonly(boolean stubonly) {
 		super.setStubonly(stubonly);

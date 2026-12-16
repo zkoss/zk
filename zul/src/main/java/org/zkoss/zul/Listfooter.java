@@ -24,36 +24,53 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.FooterElement;
 
 /**
- * A column of the footer of a list box ({@link Listbox}).
- * Its parent must be {@link Listfoot}.
+ * A cell of the footer of a {@link Listbox}.
+ * Its parent must be a {@link Listfoot}. Besides a label and an image, a
+ * listfooter can hold any child components.
  *
- * <p>Unlike {@link Listheader}, you could place any child in a list footer.
- * <p>Note: {@link Listcell} also accepts children.
- * <p>Default {@link #getZclass}: z-listfooter.(since 5.0.0)
- * 
+ * <p>Default {@link #getZclass}: "z-listfooter" (since 5.0.0).
+ *
  * @author tomyeh
  */
 public class Listfooter extends FooterElement {
 
+	/**
+	 * Constructs a listfooter with no label.
+	 */
 	public Listfooter() {
 	}
 
+	/**
+	 * Constructs a listfooter with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Listfooter(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs a listfooter with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null for no image
+	 */
 	public Listfooter(String label, String src) {
 		super(label, src);
 	}
 
-	/** Returns the listbox that this belongs to.
+	/**
+	 * Returns the listbox that this listfooter belongs to, or null if it is not in a listbox.
+	 * @return the listbox, or null if it is not in a listbox
 	 */
 	public Listbox getListbox() {
 		final Component comp = getParent();
 		return comp != null ? (Listbox) comp.getParent() : null;
 	}
 
-	/** Returns the column index, starting from 0.
+	/**
+	 * Returns the index of this listfooter in its {@link Listfoot}, starting at 0.
+	 * It is also the index of the column it belongs to, unless a preceding footer
+	 * spans more than one column ({@link org.zkoss.zul.impl.FooterElement#setSpan}).
+	 * @return the index of this listfooter
 	 */
 	public int getColumnIndex() {
 		int j = 0;
@@ -63,8 +80,10 @@ public class Listfooter extends FooterElement {
 		return j;
 	}
 
-	/** Returns the list header that is in the same column as
-	 * this footer, or null if not available.
+	/**
+	 * Returns the {@link Listheader} at the same index as this listfooter,
+	 * or null if there is none.
+	 * @return the listheader, or null if there is none
 	 */
 	public Listheader getListheader() {
 		final Listbox listbox = getListbox();

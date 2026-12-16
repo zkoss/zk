@@ -44,16 +44,11 @@ import org.zkoss.zul.impl.HeaderElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * A single column in a {@link Columns} element.
- * Each child of the {@link Column} element is placed in each successive
- * cell of the grid.
- * The column with the most child elements determines the number of rows
- * in each column.
+ * A column of a {@link Grid}. Its parent must be a {@link Columns}.
+ * A column shows the header of the cells below it, and lets the user sort
+ * ({@link #setSort}) and group ({@link #group}) the rows by this column.
  *
- * <p>The use of column is mainly to define attributes for each cell
- * in the grid.
- * 
- * <p>Default {@link #getZclass}: z-column. (since 3.5.0)
+ * <p>Default {@link #getZclass}: "z-column" (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -76,27 +71,34 @@ public class Column extends HeaderElement {
 		addClientEvent(Column.class, Events.ON_UNGROUP, CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a column with no label.
+	 */
 	public Column() {
 	}
 
+	/**
+	 * Constructs a column with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Column(String label) {
 		super(label);
 	}
 
-	/* Constructs a grid header with label and image.
-	 *
-	 * @param lable the label. No label if null or empty.
-	 * @param src the URI of the image, or null to ignore.
+	/**
+	 * Constructs a column with a label and an image.
+	 * @param label the label, or null or empty for no label
+	 * @param src the URI of the image, or null for no image
 	 */
 	public Column(String label, String src) {
 		super(label, src);
 	}
 
-	/* Constructs a grid header with label, image and width.
-	 *
-	 * @param lable the label. No label if null or empty.
-	 * @param src the URI of the image. Ignored if null or empty.
-	 * @param width the width of the column. Ignored if null or empty.
+	/**
+	 * Constructs a column with a label, an image and a width.
+	 * @param label the label, or null or empty for no label
+	 * @param src the URI of the image, or null or empty for no image
+	 * @param width the width of the column, or null or empty for no width
 	 * @since 3.0.4
 	 */
 	public Column(String label, String src, String width) {
@@ -104,28 +106,36 @@ public class Column extends HeaderElement {
 		setWidth(width);
 	}
 
-	/** Returns the grid that contains this column. */
+	/**
+	 * Returns the grid that contains this column, or null if the column is not in a grid.
+	 * @return the grid, or null if the column is not in a grid
+	 */
 	public Grid getGrid() {
 		final Component parent = getParent();
 		return parent != null ? (Grid) parent.getParent() : null;
 	}
 
-	/** Returns the sort direction.
+	/**
+	 * Returns the sort direction: "ascending", "descending" or "natural".
+	 *
 	 * <p>Default: "natural".
+	 * @return "ascending", "descending" or "natural"
+	 * @see #setSortDirection
 	 */
 	public String getSortDirection() {
 		return _sortDir;
 	}
 
-	/** Sets the sort direction. This does not sort the data, it only serves
-	 * as an indicator as to how the grid is sorted. (unless the grid has "autosort" attribute)
+	/**
+	 * Sets the sort direction. It does not sort the rows; it only shows how the
+	 * grid is sorted, unless the custom attribute {@code org.zkoss.zul.grid.autoSort}
+	 * is enabled, in which case "ascending" and "descending" also sort the rows.
 	 *
-	 * <p>If you use {@link #sort(boolean)} to sort rows ({@link Row}),
-	 * the sort direction is maintained automatically.
-	 * If you want to sort it in customized way, you have to set the
-	 * sort direction manually.
-	 *
+	 * <p>{@link #sort(boolean)} maintains the sort direction for you; if you sort
+	 * the rows yourself, set the sort direction too.
 	 * @param sortDir one of "ascending", "descending" and "natural"
+	 * @throws WrongValueException if sortDir is null or another value
+	 * @see #getSortDirection
 	 */
 	public void setSortDirection(String sortDir) throws WrongValueException {
 		if (sortDir == null
@@ -143,51 +153,35 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	/** Sets the type of the sorter.
-	 * You might specify either "auto", "auto(FIELD_NAME1[,FIELD_NAME2] ...)"(since 3.5.3),
-	 * "auto(<i>number</i>)" (since 5.0.6) or "none".
-	 *
-	 * <p>If "client" or "client(number)" is specified,
-	 * the sort functionality will be done by Javascript at client without notifying
-	 * to server, that is, the order of the component in the row is out of sync.
+	/**
+	 * Sets the type of the sorter, which sets the ascending and descending
+	 * comparators ({@link #setSortAscending}, {@link #setSortDescending}):
 	 * <ul>
-	 * <li> "client" : it is treated by a string</li>
-	 * <li> "client(number)" : it is treated by a number</li>
+	 * <li>"auto": a case-sensitive {@link RowComparator} that compares the cell
+	 * of this column, or, with a model, the model elements themselves, which must
+	 * then be {@link Comparable}.</li>
+	 * <li>"auto(FIELD_NAME1[,FIELD_NAME2] ...)" (since 3.5.3): a case-sensitive
+	 * {@link FieldComparator} that compares the given fields of the data of each row.
+	 * "auto(LOWER(FIELD_NAME))" and "auto(UPPER(FIELD_NAME))" compare case-insensitively.</li>
+	 * <li>"auto(<i>number</i>)" (since 5.0.6): an {@link ArrayComparator}; the data of
+	 * each row must be an array whose element at that index is {@link Comparable}.</li>
+	 * <li>"client" or "client(number)": the browser sorts the rows as strings or
+	 * as numbers, without notifying the server, so the order of the rows at the server
+	 * no longer matches the browser. It does not work with a model (since 5.0.0) or with groups.</li>
+	 * <li>"none": removes both comparators and sets the sort direction to "natural",
+	 * so the user can no longer sort by this column on the server;
+	 * it does not undo "client".</li>
 	 * </ul>
-	 * <p>Note: client sorting cannot work in model case. (since 5.0.0)
-	 * 
-	 * <p>If "auto" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link RowComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-insensitive.
-	 *
-	 * <p>If "auto(FIELD_NAME1, FIELD_NAME2, ...)" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link FieldComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-sensitive.
-	 * 
-	 * <p>If "auto(LOWER(FIELD_NAME))" or "auto(UPPER(FIELD_NAME))" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link FieldComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-insensitive.
-	 *
-	 * <p>If "auto(<i>number</i>)" is specified, 
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link ArrayComparator}. Notice that the data must
-	 * be an array and the number-th element must be comparable ({@link Comparable}).
-	 *
-	 * <p>If "none" is specified, both {@link #setSortAscending} and
-	 * {@link #setSortDescending} are called with null.
-	 * Therefore, no more sorting is available to users for this column.
-	 * @throws IllegalAccessException 
-	 * @throws InstantiationException 
-	 * @throws ClassNotFoundException 
+	 * <p>The "auto" types keep a comparator you set with {@link #setSortAscending}
+	 * or {@link #setSortDescending}. Other values and null are ignored.
+	 * @param type the sorter type
+	 * @throws UiException if it starts with "auto" but is neither "auto" nor in
+	 * the form "auto(...)"
+	 * @throws IllegalArgumentException if the text in the parentheses starts with a
+	 * digit but is not a number
+	 * @throws ClassNotFoundException if the class of the comparator cannot be found
+	 * @throws InstantiationException if the comparator cannot be instantiated
+	 * @throws IllegalAccessException if the constructor of the comparator is not accessible
 	 * @since 3.5.3
 	 */
 	public void setSort(String type) throws ClassNotFoundException, InstantiationException, IllegalAccessException {
@@ -235,24 +229,23 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	/** Returns the ascending sorter, or null if not available.
+	/**
+	 * Returns the comparator used to sort in ascending order, or null if there is none.
+	 * @return the comparator, or null if there is none
+	 * @see #setSortAscending(Comparator)
 	 */
 	public Comparator<?> getSortAscending() {
 		return _sortAsc;
 	}
 
-	/** Sets the ascending sorter, or null for no sorter for
-	 * the ascending order.
-	 *
-	 * @param sorter the comparator used to sort the ascending order.
-	 * If you are using the group feature, you can pass an instance of
-	 * {@link GroupComparator} to have a better control.
-	 * If an instance of {@link GroupComparator} is passed,
-	 * {@link GroupComparator#compareGroup} is used to group elements,
-	 * and {@link GroupComparator#compare} is used to sort elements
-	 * with a group.
-	 * Otherwise, {@link Comparator#compare} is used to group elements
-	 * and sort elements within a group.
+	/**
+	 * Sets the comparator used to sort in ascending order.
+	 * @param sorter the comparator, or null so that the column cannot be sorted
+	 * in ascending order. With groups, pass a {@link GroupComparator} to control
+	 * grouping: {@link GroupComparator#compareGroup} groups the rows and
+	 * {@link GroupComparator#compare} sorts the rows within a group. With a plain
+	 * {@link Comparator}, {@link Comparator#compare} does both.
+	 * @see #getSortAscending
 	 */
 	public void setSortAscending(Comparator<?> sorter) {
 		if (!Objects.equals(_sortAsc, sorter)) {
@@ -266,8 +259,15 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	/** Sets the ascending sorter with the class name, or null for
-	 * no sorter for the ascending order.
+	/**
+	 * Sets the comparator used to sort in ascending order by its class name.
+	 * A name starting with "client" makes the browser sort the rows (see {@link #setSort}).
+	 * @param clsnm the class name of the comparator, or null or empty for no comparator
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws IllegalAccessException if the constructor of the class is not accessible
+	 * @throws UiException if the class does not implement {@link Comparator}
+	 * @see #getSortAscending
 	 */
 	public void setSortAscending(String clsnm)
 			throws ClassNotFoundException, InstantiationException, IllegalAccessException {
@@ -278,24 +278,23 @@ public class Column extends HeaderElement {
 			setSortAscending(toComparator(clsnm));
 	}
 
-	/** Returns the descending sorter, or null if not available.
+	/**
+	 * Returns the comparator used to sort in descending order, or null if there is none.
+	 * @return the comparator, or null if there is none
+	 * @see #setSortDescending(Comparator)
 	 */
 	public Comparator<?> getSortDescending() {
 		return _sortDsc;
 	}
 
-	/** Sets the descending sorter, or null for no sorter for the
-	 * descending order.
-	 *
-	 * @param sorter the comparator used to sort the descending order.
-	 * If you are using the group feature, you can pass an instance of
-	 * {@link GroupComparator} to have a better control.
-	 * If an instance of {@link GroupComparator} is passed,
-	 * {@link GroupComparator#compareGroup} is used to group elements,
-	 * and {@link GroupComparator#compare} is used to sort elements
-	 * with a group.
-	 * Otherwise, {@link Comparator#compare} is used to group elements
-	 * and sort elements within a group.
+	/**
+	 * Sets the comparator used to sort in descending order.
+	 * @param sorter the comparator, or null so that the column cannot be sorted
+	 * in descending order. With groups, pass a {@link GroupComparator} to control
+	 * grouping: {@link GroupComparator#compareGroup} groups the rows and
+	 * {@link GroupComparator#compare} sorts the rows within a group. With a plain
+	 * {@link Comparator}, {@link Comparator#compare} does both.
+	 * @see #getSortDescending
 	 */
 	public void setSortDescending(Comparator<?> sorter) {
 		if (!Objects.equals(_sortDsc, sorter)) {
@@ -309,8 +308,15 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	/** Sets the descending sorter with the class name, or null for
-	 * no sorter for the descending order.
+	/**
+	 * Sets the comparator used to sort in descending order by its class name.
+	 * A name starting with "client" makes the browser sort the rows (see {@link #setSort}).
+	 * @param clsnm the class name of the comparator, or null or empty for no comparator
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws IllegalAccessException if the constructor of the class is not accessible
+	 * @throws UiException if the class does not implement {@link Comparator}
+	 * @see #getSortDescending
 	 */
 	public void setSortDescending(String clsnm)
 			throws ClassNotFoundException, InstantiationException, IllegalAccessException {
@@ -335,32 +341,24 @@ public class Column extends HeaderElement {
 		return (Comparator<?>) cls.newInstance();
 	}
 
-	/** Sorts the rows ({@link Row}) based on {@link #getSortAscending}
-	 * and {@link #getSortDescending}, if {@link #getSortDirection} doesn't
-	 * matches the ascending argument.
+	/**
+	 * Sorts the rows ({@link Row}) with {@link #getSortAscending} or
+	 * {@link #getSortDescending}, unless they are already sorted in that direction.
 	 *
-	 * <p>It checks {@link #getSortDirection} to see whether sorting
-	 * is required, and update {@link #setSortDirection} after sorted.
-	 * For example, if {@link #getSortDirection} returns "ascending" and
-	 * the ascending argument is false, nothing happens.
-	 * To enforce the sorting, you can invoke {@link #setSortDirection}
-	 * with "natural" before invoking this method.
-	 * Alternatively, you can invoke {@link #sort(boolean, boolean)} instead.
+	 * <p>If {@link #getSortDirection} already matches the requested direction, nothing
+	 * happens. To sort anyway, call {@link #sort(boolean, boolean)} with force true.
+	 * After sorting, it sets the sort direction of this column and resets the
+	 * other columns to "natural".
 	 *
-	 * <p>It sorts the rows by use of {@link Components#sort}, if not live
-	 * data (i.e., {@link Grid#getModel} is null).
-	 *
-	 * <p>On the other hand, it invokes {@link Sortable#sort} to sort
-	 * the rows, if live data (i.e., {@link Grid#getModel} is not null).
-	 * In other words, if you use the live data, you have to implement
-	 * {@link Sortable} to sort the live data explicitly.
-	 *
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @return whether the rows are sorted.
-	 * @exception UiException if {@link Grid#getModel} is not
-	 * null but {@link Sortable} is not implemented.
+	 * <p>Without a model, it sorts the rows themselves; each group is sorted
+	 * on its own. With a model ({@link Grid#getModel}), it calls
+	 * {@link Sortable#sort} (or {@link GroupsSortableModel#sort} for a groups model),
+	 * so the model must implement it.
+	 * @param ascending true to sort with {@link #getSortAscending}; false with
+	 * {@link #getSortDescending}
+	 * @return whether the rows are sorted; false if the comparator is not set,
+	 * the direction already matches, or the column is not in a grid with rows
+	 * @throws UiException if {@link Grid#getModel} does not implement {@link Sortable}
 	 */
 	public boolean sort(boolean ascending) {
 		final String dir = getSortDirection();
@@ -375,16 +373,18 @@ public class Column extends HeaderElement {
 		return doSort(ascending);
 	}
 	
-	/** Sorts the rows ({@link Row}) based on {@link #getSortAscending}
-	 * and {@link #getSortDescending}.
-	 *
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @param force whether to enforce the sorting no matter what the sort
-	 * direction ({@link #getSortDirection}) is.
-	 * If false, this method is the same as {@link #sort(boolean)}.
-	 * @return whether the rows are sorted.
+	/**
+	 * Sorts the rows ({@link Row}) with {@link #getSortAscending} or
+	 * {@link #getSortDescending}.
+	 * @param ascending true to sort with {@link #getSortAscending}; false with
+	 * {@link #getSortDescending}
+	 * @param force whether to sort whatever {@link #getSortDirection} is;
+	 * if false, it is the same as {@link #sort(boolean)}.
+	 * If true, the sort direction is first reset to "natural", even if the method
+	 * then returns false.
+	 * @return whether the rows are sorted; false if the comparator is not set
+	 * or the column is not in a grid with rows
+	 * @throws UiException if {@link Grid#getModel} does not implement {@link Sortable}
 	 */
 	public boolean sort(boolean ascending, boolean force) {
 		if (force)
@@ -470,15 +470,20 @@ public class Column extends HeaderElement {
 	}
 
 	/**
-	 * Groups and sorts the rows ({@link Row}) based on
-	 * {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * 
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @return whether the rows are grouped.
+	 * Groups the rows ({@link Row}) by this column and sorts them, with
+	 * {@link #getSortAscending} or {@link #getSortDescending}.
+	 *
+	 * <p>Without a model, it removes the existing groups and inserts a {@link Group}
+	 * before each run of rows that the comparator treats as equal; the label of the
+	 * group is taken from the {@link Label} of the cell of this column. With a model,
+	 * it calls {@link GroupsSortableModel#group}.
+	 * @param ascending true to use {@link #getSortAscending}; false to use
+	 * {@link #getSortDescending}
+	 * @return whether the rows are grouped; false if the comparator is not set,
+	 * {@link #getSortDirection} already matches, the column is not in a grid, or the
+	 * grid has neither a model nor rows
+	 * @throws UiException if {@link Grid#getModel} does not implement
+	 * {@link GroupsSortableModel}
 	 * @since 3.5.0
 	 */
 	public boolean group(boolean ascending) {
@@ -608,21 +613,14 @@ public class Column extends HeaderElement {
 	}
 
 	/**
-	 * Returns whether this column is visible when the grid is in
-	 * responsive (stacking) mode.
-	 * <p>Default: {@code true}.
+	 * Returns whether this column is visible when the grid is in responsive
+	 * (stacking) mode. Unlike the grid's {@code responsiveColumns}, a list of
+	 * breakpoints, it is a single flag for this column.
 	 *
-	 * <p>Naming note: the grid-wide attribute is {@code responsiveColumns}
-	 * (a breakpoint token list); this column-level
-	 * attribute is {@code responsiveVisible} (a single boolean flag).
-	 * The two attributes have fundamentally different semantics — keeping
-	 * distinct names prevents grep / IDE auto-complete collision and
-	 * mirrors ZK's existing {@code setVisible(boolean)} vocabulary
-	 * (this is its stacking-mode-only counterpart).
+	 * <p>Hiding the column needs ZK EE; ZK CE only keeps the value.
 	 *
-	 * <p>Hiding behavior is provided by ZK EE (zkmax); CE stores the value only.
-	 *
-	 * @return {@code true} if visible in stacking mode (default), {@code false} to hide.
+	 * <p>Default: true.
+	 * @return true if the column is visible in stacking mode
 	 * @since 11.0.0
 	 */
 	public boolean isResponsiveVisible() {
@@ -630,15 +628,11 @@ public class Column extends HeaderElement {
 	}
 
 	/**
-	 * Sets whether this column is visible when the grid is in
-	 * responsive (stacking) mode.
-	 * <ul>
-	 *   <li>{@code true} (default) — column is visible in stacking mode.</li>
-	 *   <li>{@code false} — column is hidden in stacking mode; still visible
-	 *       in table mode.</li>
-	 * </ul>
-	 *
-	 * @param responsiveVisible visibility flag for stacking mode
+	 * Sets whether this column is visible when the grid is in responsive
+	 * (stacking) mode. A column hidden this way is still visible when the grid is
+	 * shown as a table.
+	 * @param responsiveVisible false to hide the column in stacking mode
+	 * @see #isResponsiveVisible
 	 * @since 11.0.0
 	 */
 	public void setResponsiveVisible(boolean responsiveVisible) {
@@ -648,10 +642,13 @@ public class Column extends HeaderElement {
 		}
 	}
 
-	/** Returns the value.
+	/**
+	 * Returns the value of this column. It can be any object you want; it stays on
+	 * the server and is not sent to the browser.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	 * @param <T> the type of the value
+	 * @return the value, or null if none
 	 * @since 3.6.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -659,10 +656,11 @@ public class Column extends HeaderElement {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	/**
+	 * Sets the value of this column. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 * @since 3.6.0
 	 */
 	public <T> void setValue(T value) {
@@ -670,8 +668,9 @@ public class Column extends HeaderElement {
 	}
 
 	/**
-	 * Invokes a sorting action based on a {@link SortEvent} and maintains
-	 * {@link #getSortDirection}.
+	 * Sorts the rows in the direction of the event; it is the default handler
+	 * of the onSort event. See {@link #sort(boolean)}.
+	 * @param event the sort event
 	 * @since 5.0.8
 	 */
 	public void onSort(SortEvent event) {
@@ -680,6 +679,7 @@ public class Column extends HeaderElement {
 
 	/**
 	 * Internal use only.
+	 * @param event the sort event
 	 * @since 6.5.0
 	 */
 	public void onGroupLater(SortEvent event) {
@@ -687,13 +687,12 @@ public class Column extends HeaderElement {
 	}
 
 	/**
-	 * Ungroups and sorts the rows ({@link Row}) based on the ascending.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * 
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
+	 * Removes the groups and sorts the rows ({@link Row}) with
+	 * {@link #getSortAscending} or {@link #getSortDescending}.
+	 * If that comparator is not set, nothing happens. With a model, only the sort
+	 * direction is updated.
+	 * @param ascending true to use {@link #getSortAscending}; false to use
+	 * {@link #getSortDescending}
 	 * @since 6.5.0
 	 */
 	public void ungroup(boolean ascending) {
@@ -748,9 +747,11 @@ public class Column extends HeaderElement {
 		super.beforeParentChanged(parent);
 	}
 
-	/** Processes an AU request.
-	 * <p>Default: in addition to what are handled by its superclass, it also 
-	 * handles onSort.
+	/**
+	 * Processes an AU request.
+	 *
+	 * <p>Default: in addition to what its superclass handles, it handles onSort,
+	 * onGroup and onUngroup.
 	 * @since 5.0.8
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
