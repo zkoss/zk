@@ -24,36 +24,53 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.FooterElement;
 
 /**
- * A column of the footer of a tree ({@link Tree}).
- * Its parent must be {@link Treefoot}.
+ * A cell of the footer of a {@link Tree}.
+ * Its parent must be a {@link Treefoot}. Besides a label and an image, a
+ * treefooter can hold any child components.
  *
- * <p>Unlike {@link Treecol}, you could place any child in a tree footer.
- * <p>Note: {@link Treecell} also accepts children.
- * <p>Default {@link #getZclass}: z-treefooter (since 5.0.0)
- * 
+ * <p>Default {@link #getZclass}: "z-treefooter" (since 5.0.0).
+ *
  * @author tomyeh
  */
 public class Treefooter extends FooterElement {
 
+	/**
+	 * Constructs a treefooter with no label.
+	 */
 	public Treefooter() {
 	}
 
+	/**
+	 * Constructs a treefooter with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Treefooter(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs a treefooter with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null for no image
+	 */
 	public Treefooter(String label, String src) {
 		super(label, src);
 	}
 
-	/** Returns the tree that this belongs to.
+	/**
+	 * Returns the tree that this treefooter belongs to, or null if it is not in a tree.
+	 * @return the tree, or null if there is none
 	 */
 	public Tree getTree() {
 		final Component comp = getParent();
 		return comp != null ? (Tree) comp.getParent() : null;
 	}
 
-	/** Returns the column index, starting from 0.
+	/**
+	 * Returns the index of this treefooter in its {@link Treefoot}, starting at 0.
+	 * It is also the index of the column it belongs to, unless a preceding footer
+	 * spans more than one column ({@link org.zkoss.zul.impl.FooterElement#setSpan}).
+	 * @return the zero-based index
 	 */
 	public int getColumnIndex() {
 		int j = 0;
@@ -63,8 +80,10 @@ public class Treefooter extends FooterElement {
 		return j;
 	}
 
-	/** Returns the tree header that is in the same column as
-	 * this footer, or null if not available.
+	/**
+	 * Returns the {@link Treecol} at the same index as this treefooter,
+	 * or null if there is none.
+	 * @return the treecol, or null if there is none
 	 */
 	public Treecol getTreecol() {
 		final Tree tree = getTree();

@@ -21,29 +21,35 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.HeadersElement;
 
 /**
- * A treecols.
- * <p>Default {@link #getZclass}: z-treecols (since 5.0.0)
+ * The header of a {@link Tree}: it defines the columns of the tree.
+ * Its parent must be a {@link Tree}, and each child must be a {@link Treecol}.
+ *
+ * <p>Default {@link #getZclass}: "z-treecols" (since 5.0.0).
  * @author tomyeh
  */
 public class Treecols extends HeadersElement {
-	/** Returns the tree that it belongs to.
-	 * <p>It is the same as {@link #getParent}.
+	/**
+	 * Returns the tree that it belongs to, or null if it has no parent.
+	 * It is the same as {@link #getParent}.
+	 * @return the tree, or null if it has no parent
 	 */
 	public Tree getTree() {
 		return (Tree) getParent();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related 
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related 
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().

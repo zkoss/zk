@@ -21,22 +21,32 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A treerow.
- * <p>Default {@link #getZclass}: z-treerow (since 5.0.0)
+ * The row of a {@link Treeitem}: the cells shown for the item. Its parent must be
+ * a {@link Treeitem}, and each child must be a {@link Treecell}, usually one for
+ * each column.
+ *
+ * <p>Default {@link #getZclass}: "z-treerow" (since 5.0.0).
  * @author tomyeh
  */
 public class Treerow extends XulElement {
+	/**
+	 * Constructs an empty treerow.
+	 */
 	public Treerow() {
 	}
 
-	/** Instantiates a treerow with a treecel holding the given label.
+	/**
+	 * Constructs a treerow with one {@link Treecell} that shows the label.
+	 * @param label the label of the first cell
 	 * @since 5.0.8
 	 */
 	public Treerow(String label) {
 		setLabel(label);
 	}
 
-	/** Returns the {@link Tree} instance containing this element.
+	/**
+	 * Returns the tree that contains this treerow, or null if it is not in a tree.
+	 * @return the tree, or null if there is none
 	 */
 	public Tree getTree() {
 		for (Component p = this; (p = p.getParent()) != null;)
@@ -45,17 +55,20 @@ public class Treerow extends XulElement {
 		return null;
 	}
 
-	/** Returns the level this cell is. The root is level 0.
+	/**
+	 * Returns the level of the {@link Treeitem} of this row. A top-level item is
+	 * at level 0.
+	 * @return the level, or 0 if this row has no parent
 	 */
 	public int getLevel() {
 		final Component parent = getParent();
 		return parent != null ? ((Treeitem) parent).getLevel() : 0;
 	}
 
-	/** Returns the {@link Treechildren} associated with this
-	 * {@link Treerow}.
-	 * In other words, it is {@link Treeitem#getTreechildren} of
-	 * {@link #getParent}.
+	/**
+	 * Returns the {@link Treechildren} of the parent {@link Treeitem}, that is,
+	 * the child items of this row's item, or null if there is none.
+	 * @return the treechildren, or null if there is none
 	 * @since 2.4.1
 	 * @see Treechildren#getLinkedTreerow
 	 */
@@ -64,8 +77,9 @@ public class Treerow extends XulElement {
 		return parent != null ? ((Treeitem) parent).getTreechildren() : null;
 	}
 
-	/** Returns the label of the first {@link Treecell} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the label of the first {@link Treecell}, or null if there is no cell.
+	 * @return the label, or null if there is no cell
 	 * @since 5.0.8
 	 */
 	public String getLabel() {
@@ -73,33 +87,30 @@ public class Treerow extends XulElement {
 		return cell != null ? cell.getLabel() : null;
 	}
 
-	/** Sets the label of the first {@link Treecell} it contains.
-	 *
-	 * <p>If treecell are not created, we automatically create it.
-	 *
-	 * <p>Notice that this method will create a treecell automatically
-	 * if they don't exist.
+	/**
+	 * Sets the label of the first {@link Treecell}, creating the cell if there is none.
+	 * @param label the label
+	 * @see #getLabel
 	 * @since 5.0.8
 	 */
 	public void setLabel(String label) {
 		autoFirstCell().setLabel(label);
 	}
 
-	/** Returns the image of the {@link Treecell} it contains, or null
-	 * if no such cell.
-	 * @since  5.0.8
+	/**
+	 * Returns the image of the first {@link Treecell}, or null if there is no cell.
+	 * @return the URI of the image, or null if there is no cell or the cell has no image
+	 * @since 5.0.8
 	 */
 	public String getImage() {
 		final Treecell cell = (Treecell) getFirstChild();
 		return cell != null ? cell.getImage() : null;
 	}
 
-	/** Sets the image of the {@link Treecell} it contains.
-	 *
-	 * <p>If treecell are not created, we automatically create it.
-	 *
-	 * <p>Notice that this method will create a treerow and treecell automatically
-	 * if they don't exist.
+	/**
+	 * Sets the image of the first {@link Treecell}, creating the cell if there is none.
+	 * @param image the URI of the image
+	 * @see #getImage
 	 * @since 5.0.8
 	 */
 	public void setImage(String image) {
@@ -117,16 +128,18 @@ public class Treerow extends XulElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().

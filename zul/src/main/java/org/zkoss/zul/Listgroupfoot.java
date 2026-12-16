@@ -19,35 +19,50 @@ package org.zkoss.zul;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Listgroupfoot serves as a summary listitem of listgroup.
- * <p>Available in ZK PE and EE.
- * 
- * <p>Default {@link #getZclass}: z-listgroupfoot (since 5.0.0).
+ * A summary item that ends a {@link Listgroup} in a {@link Listbox}.
  *
- *<p>Note: All the {@link Label} child of this component are automatically applied
- * the group-cell CSS, if you don't want this CSS, you can invoke the {@link Label#setSclass(String)}
- * after the child added.
- * 
+ * <p>Available in ZK PE and EE.
+ *
+ * <p>Default {@link #getZclass}: "z-listgroupfoot" (since 5.0.0).
+ *
+ * <p>Each {@link Listcell} child gets the CSS class "inner" of this listgroupfoot
+ * ({@code z-listgroupfoot-inner} with the default zclass), whatever its sclass.
+ *
  * @author robbiecheng
  * @since 3.5.0
  */
 public class Listgroupfoot extends Listitem {
+	/**
+	 * Constructs a listgroupfoot with no label.
+	 */
 	public Listgroupfoot() {
 	}
 
+	/**
+	 * Constructs a listgroupfoot with a label.
+	 * @param label the label of the first cell
+	 */
 	public Listgroupfoot(String label) {
 		this();
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs a listgroupfoot with a label and a value.
+	 * @param <T> the type of the value
+	 * @param label the label of the first cell
+	 * @param value the value of this listgroupfoot, see {@link #getValue}
+	 */
 	public <T> Listgroupfoot(String label, T value) {
 		this();
 		setLabel(label);
 		setValue(value);
 	}
 
-	/** Returns the value of the {@link Label} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the value of the first child if it is a {@link Label}, or null otherwise.
+	 * Since the children of a listgroupfoot are {@link Listcell}s, it returns null;
+	 * to read the label of the first cell, call {@link Listcell#getLabel} on it.
 	 */
 	@Override
 	public String getLabel() {
@@ -55,9 +70,9 @@ public class Listgroupfoot extends Listitem {
 		return cell instanceof Label ? ((Label) cell).getValue() : null;
 	}
 
-	/** Sets the value of the {@link Label} it contains.
-	 *
-	 * <p>If it is not created, we automatically create it.
+	/**
+	 * Sets the label of the first {@link Listcell}, creating the cell if there is none.
+	 * @param label the label
 	 */
 	@Override
 	public void setLabel(String label) {

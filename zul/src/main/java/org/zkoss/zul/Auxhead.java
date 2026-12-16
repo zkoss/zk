@@ -22,15 +22,20 @@ import org.zkoss.zul.impl.MeshElement;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Used to define a collection of auxiliary headers ({@link Auxheader}).
+ * A row of auxiliary headers ({@link Auxheader}) of a {@link Grid},
+ * {@link Listbox} or {@link Tree}. Auxiliary headers are shown above or below the
+ * main headers, and each can span several columns or rows, for example to group
+ * the columns under a common title. Each child must be an {@link Auxheader}.
  *
- * <p>Non XUL element.
- * <p>Default {@link #getZclass}: z-auxhead.(since 3.5.0)
- * 
+ * <p>Default {@link #getZclass}: "z-auxhead" (since 3.5.0).
+ *
  * @since 3.0.0
  * @author tomyeh
  */
 public class Auxhead extends XulElement {
+	/**
+	 * Constructs an auxhead.
+	 */
 	public Auxhead() {
 	}
 

@@ -33,9 +33,11 @@ import org.zkoss.zul.impl.GroupsListModel;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Defines the rows of a grid.
- * Each child of a rows element should be a {@link Row} element.
- * <p>Default {@link #getZclass}: z-rows.(since 3.5.0)
+ * The body of a {@link Grid}: it holds the rows of the grid.
+ * Its parent must be a {@link Grid}, and each child must be a {@link Row},
+ * including {@link Group} and {@link Groupfoot}.
+ *
+ * <p>Default {@link #getZclass}: "z-rows" (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -46,6 +48,9 @@ public class Rows extends XulElement {
 	private transient List<Group> _groups;
 	private transient boolean _isReplacingRow;
 
+	/**
+	 * Creates an empty rows.
+	 */
 	public Rows() {
 		init();
 	}
@@ -75,15 +80,18 @@ public class Rows extends XulElement {
 		return index - (offset < 0 ? 0 : offset);
 	}
 
-	/** Returns the grid that contains this rows.
-	 * <p>It is the same as {@link #getParent}.
+	/**
+	 * Returns the grid that contains this rows, or null if it has no parent.
+	 * It is the same as {@link #getParent}.
+	 * @return the grid, or null
 	 */
 	public Grid getGrid() {
 		return (Grid) getParent();
 	}
 
 	/**
-	 * Returns the number of groups.
+	 * Returns the number of {@link Group} children.
+	 * @return the number of groups
 	 * @since 3.5.0
 	 */
 	public int getGroupCount() {
@@ -91,15 +99,17 @@ public class Rows extends XulElement {
 	}
 
 	/**
-	 * Returns a list of all {@link Group}.
-	 *	@since 3.5.0
+	 * Returns a read-only list of all {@link Group} children.
+	 * @return the read-only list of groups
+	 * @since 3.5.0
 	 */
 	public List<Group> getGroups() {
 		return _groups;
 	}
 
 	/**
-	 * Returns whether Group exists.
+	 * Returns whether this rows has any {@link Group} child.
+	 * @return true if there is at least one group
 	 * @since 3.5.0
 	 */
 	public boolean hasGroup() {
@@ -107,7 +117,9 @@ public class Rows extends XulElement {
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Row}.
+	 * Returns the number of visible {@link Row} children; the rows of a closed
+	 * {@link Group} are not counted.
+	 * @return the number of visible rows
 	 * @since 3.5.1
 	 */
 	public int getVisibleItemCount() {
@@ -322,7 +334,9 @@ public class Rows extends XulElement {
 	}
 
 	/**
-	 * If the child is a group, its groupfoot will be removed at the same time.
+	 * {@inheritDoc}
+	 *
+	 * <p>Removing a {@link Group} also removes its {@link Groupfoot}, if any.
 	 */
 	public boolean removeChild(Component child) {
 		if (child.getParent() == this)
@@ -357,9 +371,12 @@ public class Rows extends XulElement {
 		}
 	}
 
-	/** Callback if a child has been inserted.
-	 * <p>Default: invalidate if it is the paging mold and it affects
-	 * the view of the active page.
+	/**
+	 * Called after a child has been inserted.
+	 *
+	 * <p>Default: updates the visible row count, and redraws this component if the
+	 * grid is in the "paging" mold and the row affects the active page.
+	 * @param comp the inserted row
 	 * @since 3.0.5
 	 */
 	protected void afterInsert(Component comp) {
@@ -370,9 +387,12 @@ public class Rows extends XulElement {
 		checkInvalidateForMoved(comp, false);
 	}
 
-	/** Callback if a child will be removed (not removed yet).
-	 * <p>Default: invalidate if it is the paging mold and it affects
-	 * the view of the active page.
+	/**
+	 * Called before a child is removed.
+	 *
+	 * <p>Default: updates the visible row count, and redraws this component if the
+	 * grid is in the "paging" mold and the row affects the active page.
+	 * @param comp the row to be removed
 	 * @since 3.0.5
 	 */
 	protected void beforeRemove(Component comp) {
@@ -608,16 +628,18 @@ public class Rows extends XulElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
@@ -670,6 +692,9 @@ public class Rows extends XulElement {
 		return (List<T>) new Children();
 	}
 
+	/**
+	 * The child list returned by {@link #getChildren}.
+	 */
 	protected class Children extends XulElement.Children {
 		protected void removeRange(int fromIndex, int toIndex) {
 			ListIterator<Component> it = listIterator(toIndex);
