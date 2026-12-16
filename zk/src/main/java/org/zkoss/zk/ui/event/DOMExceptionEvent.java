@@ -17,8 +17,9 @@ import org.zkoss.zk.au.AuRequest;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event caused by DOMException at client.
- * Refers to https://developer.mozilla.org/en-US/docs/Web/API/DOMException
+ * Represents an event caused by a {@code DOMException} at the client, such as when
+ * a browser API that a component uses fails.
+ * Refer to https://developer.mozilla.org/en-US/docs/Web/API/DOMException
  *
  * @since 8.6.1
  */
@@ -26,6 +27,12 @@ public class DOMExceptionEvent extends Event {
 	private final String _errorName;
 	private final String _errorMessage;
 
+	/** Constructs a DOM exception event.
+	 * @param name the event name
+	 * @param target the component where the exception happened
+	 * @param errorName the name of the DOMException, such as {@code NotAllowedError}
+	 * @param errorMessage the message of the DOMException
+	 */
 	public DOMExceptionEvent(String name, Component target, String errorName, String errorMessage) {
 		super(name, target);
 		_errorName = errorName;
@@ -34,6 +41,8 @@ public class DOMExceptionEvent extends Event {
 
 	/**
 	 * Creates an instance of {@link DOMExceptionEvent} based on the specified request.
+	 * @param request the AU request sent from the client
+	 * @return the event converted from the request
 	 */
 	public static DOMExceptionEvent getDOMExceptionEvent(AuRequest request) {
 		Map data = request.getData();
@@ -42,8 +51,8 @@ public class DOMExceptionEvent extends Event {
 	}
 
 	/**
-	 * Returns the error name,
-	 * to see common error names, please refer to https://developer.mozilla.org/en-US/docs/Web/API/DOMException#Error_names
+	 * Returns the error name.
+	 * For the common error names, refer to https://developer.mozilla.org/en-US/docs/Web/API/DOMException
 	 *
 	 * @return error name
 	 */

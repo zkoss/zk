@@ -26,11 +26,11 @@ import org.zkoss.zk.ui.Execution;
 import org.zkoss.zk.ui.Executions;
 
 /**
- * Represents an event cause by mouse activity.
+ * Represents an event caused by mouse activity, such as onClick and onDoubleClick.
  *
- * <p>There are two possible way to identify a mouse event.
- * One is by coordinate ({@link #getX} and {@link #getY}.
- * The other is by a logical name, called area ({@link #getArea}).
+ * <p>There are two possible ways to identify where a mouse event occurs.
+ * One is by coordinates ({@link #getX} and {@link #getY}).
+ * The other is by a logical name, called the area ({@link #getArea}).
  *
  * @author tomyeh
  */
@@ -58,17 +58,23 @@ public class MouseEvent extends Event {
 	 */
 	public static final int META_KEY = 0x008;
 	/** Indicates whether the left button is clicked.
+	 * It might be returned as part of {@link #getKeys}.
 	 */
 	public static final int LEFT_CLICK = 0x100;
 	/** Indicates whether the right button is clicked.
+	 * It might be returned as part of {@link #getKeys}.
 	 */
 	public static final int RIGHT_CLICK = 0x200;
 	/** Indicates whether the middle button is clicked.
+	 * It might be returned as part of {@link #getKeys}.
 	 * @since 5.0.0
 	 */
 	public static final int MIDDLE_CLICK = 0x400;
 
 	/** Converts an AU request to a mouse event.
+	 * The event carries an area if the request has one; otherwise, coordinates.
+	 * @param request the AU request sent from the client
+	 * @return the event converted from the request
 	 * @since 5.0.0
 	 */
 	public static MouseEvent getMouseEvent(AuRequest request) {
@@ -83,7 +89,9 @@ public class MouseEvent extends Event {
 						AuRequests.getInt(data, "pageX", 0, true), AuRequests.getInt(data, "pageY", 0, true), keys);
 	}
 
-	/** Construct a mouse relevant event with coordinate or area.
+	/** Constructs a mouse relevant event without coordinates or area.
+	 * @param name the event name, such as {@link Events#ON_CLICK}
+	 * @param target the component that receives the event
 	 */
 	public MouseEvent(String name, Component target) {
 		super(name, target);
@@ -91,17 +99,28 @@ public class MouseEvent extends Event {
 		_x = _y = _pgx = _pgy = _keys = 0;
 	}
 
-	/** Constructs a mouse relevant event.
+	/** Constructs a mouse relevant event with coordinates, and no key pressed.
+	 * @param name the event name, such as {@link Events#ON_CLICK}
+	 * @param target the component that receives the event
+	 * @param x the horizontal coordinate relative to the component
+	 * @param y the vertical coordinate relative to the component
+	 * @param pageX the horizontal coordinate relative to the whole document
+	 * @param pageY the vertical coordinate relative to the whole document
 	 * @since 5.0.0
 	 */
 	public MouseEvent(String name, Component target, int x, int y, int pageX, int pageY) {
 		this(name, target, x, y, pageX, pageY, 0);
 	}
 
-	/** Constructs a mouse relevant event.
+	/** Constructs a mouse relevant event with coordinates.
 	 *
-	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
-	 * {@link #ALT_KEY}, {@link #LEFT_CLICK} and {@link #RIGHT_CLICK}.
+	 * @param name the event name, such as {@link Events#ON_CLICK}
+	 * @param target the component that receives the event
+	 * @param x the horizontal coordinate relative to the component
+	 * @param y the vertical coordinate relative to the component
+	 * @param pageX the horizontal coordinate relative to the whole document
+	 * @param pageY the vertical coordinate relative to the whole document
+	 * @param keys the pressed keys and mouse button; see {@link #getKeys}
 	 * @since 5.0.0
 	 */
 	public MouseEvent(String name, Component target, int x, int y, int pageX, int pageY, int keys) {
@@ -114,7 +133,11 @@ public class MouseEvent extends Event {
 		_keys = keys;
 	}
 
-	/** Constructs a mouse relevant event with a logic name called area.
+	/** Constructs a mouse relevant event with a logical name called the area.
+	 * @param name the event name, such as {@link Events#ON_CLICK}
+	 * @param target the component that receives the event
+	 * @param area the logical name of the area; see {@link #getArea}
+	 * @param keys the pressed keys and mouse button; see {@link #getKeys}
 	 * @since 5.0.0
 	 */
 	public MouseEvent(String name, Component target, String area, int keys) {
@@ -124,11 +147,11 @@ public class MouseEvent extends Event {
 		_keys = keys;
 	}
 
-	/** Returns the logical name of the area that the click occurs, or
+	/** Returns the logical name of the area where the click occurs, or
 	 * null if not available.
 	 *
-	 * <p>It is used only with some special components,
-	 * that partition itself into several logical areas.
+	 * <p>It is used only with some special components
+	 * that partition themselves into several logical areas.
 	 * <p>For example, <code>imagemap</code> and <code>chart</code>
 	 * partition an image into multiple sections represented with
 	 * the area component ({@link org.zkoss.zul.Area}).
@@ -137,17 +160,19 @@ public class MouseEvent extends Event {
 	 * {@link org.zkoss.zul.Area#getUuid} if not assigned.
 	 * To simplify the access, you can retrieve it back with
 	 * {@link #getAreaComponent}.
+	 * @return the logical name of the area, or null if not available
 	 * @see #getAreaComponent
 	 */
 	public String getArea() {
 		return _area;
 	}
 
-	/** Returns the component representing the area that the click occurs,
+	/** Returns the component representing the area where the click occurs,
 	 * or null if not associated with any component.
 	 * <p>This method assumes {@link #getArea} is either a component's ID
 	 * or a component's UUID. It is true when {@link org.zkoss.zul.Area} is used
 	 * to partition a component, such as {@link org.zkoss.zul.Imagemap} and {@link org.zkoss.zul.Chart}.
+	 * @return the component of the area, or null if not associated with any
 	 * @since 5.0.4
 	 */
 	public Component getAreaComponent() {
@@ -172,15 +197,19 @@ public class MouseEvent extends Event {
 		return _areacomp;
 	}
 
-	/** Returns the horizontal coordinate of the mouse pointer relevant to
+	/** Returns the horizontal coordinate of the mouse pointer relative to
 	 * the component.
+	 * @return the horizontal coordinate, relative to the component,
+	 * or 0 if the event has no coordinates (such as an area event)
 	 */
 	public final int getX() {
 		return _x;
 	}
 
-	/** Returns the vertical coordinate of the mouse pointer relevant to
+	/** Returns the vertical coordinate of the mouse pointer relative to
 	 * the component.
+	 * @return the vertical coordinate, relative to the component,
+	 * or 0 if the event has no coordinates (such as an area event)
 	 */
 	public final int getY() {
 		return _y;
@@ -188,6 +217,8 @@ public class MouseEvent extends Event {
 
 	/** Returns the horizontal coordinate of the mouse pointer relative
 	 * to the whole document.
+	 * @return the horizontal coordinate, relative to the whole document,
+	 * or 0 if the event has no coordinates (such as an area event)
 	 * @since 5.0.0
 	 */
 	public final int getPageX() {
@@ -196,16 +227,19 @@ public class MouseEvent extends Event {
 
 	/** Returns the vertical coordinate of the mouse pointer relative
 	 * to the whole document.
+	 * @return the vertical coordinate, relative to the whole document,
+	 * or 0 if the event has no coordinates (such as an area event)
 	 * @since 5.0.0
 	 */
 	public final int getPageY() {
 		return _pgy;
 	}
 
-	/** Returns what keys were pressed when the mouse is clicked, or 0 if
+	/** Returns what keys and mouse button were pressed when the mouse was clicked, or 0 if
 	 * none of them was pressed.
-	 * It is a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
-	 * {@link #ALT_KEY}, {@link #LEFT_CLICK} and {@link #RIGHT_CLICK}.
+	 * It is a combination of {@link #ALT_KEY}, {@link #CTRL_KEY}, {@link #SHIFT_KEY},
+	 * {@link #META_KEY}, {@link #LEFT_CLICK}, {@link #MIDDLE_CLICK} and {@link #RIGHT_CLICK}.
+	 * @return the combination of pressed keys and mouse button, or 0 if none
 	 */
 	public final int getKeys() {
 		return _keys;

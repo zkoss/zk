@@ -15,7 +15,9 @@ import org.zkoss.zk.au.AuRequest;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event that state of component was changed.
+ * Represents an event sent when the state of a component changes, such as when
+ * an audio starts or stops playing. The meaning of the state depends on the component;
+ * for example, {@link org.zkoss.zul.Audio#PLAY} or {@link org.zkoss.zul.Audio#STOP}.
  *
  * @author leon
  * @since 9.6.0
@@ -27,7 +29,9 @@ public class StateChangeEvent extends Event {
 	/**
 	 * Constructs the state change event.
 	 *
-	 * @param state the state being changed.
+	 * @param name the event name, usually {@link Events#ON_STATE_CHANGE}
+	 * @param target the component whose state changed
+	 * @param state the new state (never null)
 	 */
 	public StateChangeEvent(String name, Component target, Integer state) {
 		super(name, target, state);
@@ -35,7 +39,9 @@ public class StateChangeEvent extends Event {
 	}
 
 	/**
-	 * Returns the event of StateChangeEvent with the given request.
+	 * Converts an AU request to a state change event.
+	 * @param request the AU request sent from the client
+	 * @return the state change event converted from the request
 	 * @since 10.0.0
 	 */
 	public static StateChangeEvent getStateChangeEvent(AuRequest request) {
@@ -45,9 +51,9 @@ public class StateChangeEvent extends Event {
 	}
 
 	/**
-	 * Returns the current state that has been changed.
+	 * Returns the new state of the component.
 	 *
-	 * @return the current state.
+	 * @return the new state; its values depend on the component.
 	 */
 	public int getState() {
 		return _state;

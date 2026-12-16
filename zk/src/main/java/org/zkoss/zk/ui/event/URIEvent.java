@@ -23,13 +23,13 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Executions;
 
 /**
- * The URI update event used with <code>onURIChange</code>
- * to notify that the associated URI
- * is changed by the user. Currently it is supported only by ZUL's
- * iframe component (and only if iframe contains a ZK page).
+ * The URI update event used with {@code onURIChange},
+ * sent when the user changes the URI associated with a component.
+ * Currently it is supported only by the ZUL
+ * iframe component (and only if the iframe contains a ZK page).
  *
- * <p>A typical use of this event is to support a better bookmarking
- * for a page containing iframe.
+ * <p>A typical use of this event is to support better bookmarking
+ * for a page containing an iframe.
  *
  * <p>Unlike {@link BookmarkEvent}, this event is sent to the component
  * (iframe) directly.
@@ -40,7 +40,11 @@ import org.zkoss.zk.ui.Executions;
 public class URIEvent extends Event {
 	private final String _uri;
 
-	/** Converts an AU request to an URI event.
+	/** Converts an AU request to a URI event.
+	 * If the URI starts with the context path, the context path is removed.
+	 * @param request the AU request sent from the client
+	 * @return the URI event, with the context path removed from the URI
+	 * if it starts with it
 	 * @since 5.0.0
 	 */
 	public static final URIEvent getURIEvent(AuRequest request) {
@@ -64,10 +68,11 @@ public class URIEvent extends Event {
 		return new URIEvent(request.getCommand(), request.getComponent(), uri);
 	}
 
-	/** Constructs an URI update event.
+	/** Constructs a URI update event.
+	 * @param name the event name, usually {@link Events#ON_URI_CHANGE}
 	 * @param target the component to receive the event.
-	 * @param uri the URI. Note: it doesn't include the context path
-	 * unless it starts with a protocol (such as http://).
+	 * @param uri the URI; null is treated as an empty string. Note: it doesn't
+	 * include the context path unless it starts with a protocol (such as {@code http://}).
 	 */
 	public URIEvent(String name, Component target, String uri) {
 		super(name, target);
@@ -76,7 +81,8 @@ public class URIEvent extends Event {
 
 	/** Returns the URI (never null).
 	 * Notice that it does not include the context path, unless
-	 * it starts with a protocol (such as http://).
+	 * it starts with a protocol (such as {@code http://}).
+	 * @return the URI, never null
 	 */
 	public String getURI() {
 		return _uri;
