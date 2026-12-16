@@ -279,10 +279,13 @@ variant. chip and badge: see the previous group.
 **Rule.** A knob covers only the mold or type named here. Other molds or types read base tokens
 directly or keep their own colors.
 
-- **checkbox:** default mold only. The switch and toggle molds have a distinct visual treatment
-  with a different DOM and state model, and read base tokens directly. The entry calls them "a
-  natural follow-on candidate". Radio shares checkbox's CSS file but is a separate widget with its
-  own knobs.
+- **checkbox:** default mold only (the tristate mold shares its box). The switch and toggle
+  molds have a distinct visual treatment with a different DOM and state model, and read base
+  tokens directly. The entry calls them "a natural follow-on candidate". Radio shares checkbox's
+  CSS file but is a separate widget with its own knobs. `--zk-checkbox-size` and
+  `--zk-checkbox-border-width` size the box; the hover ring, the glyph, the hidden input and the
+  EE tablet margin derive from them, and the ring keeps its diameter whatever the box size
+  (supported range in the knob comment).
 - **notification:** info (default) variant and untyped card only. Warning and error variants pin
   their own colors. `Notification.show()` turns a `null` type into `info`, so an untyped card is
   reachable only through `Clients.showNotification()` with no type.
@@ -544,7 +547,9 @@ differ", and that the overlay color is separate from the fill only for button an
 - **Only color is exposed for borders:** widths and styles stay literal. Tab's border width is
   fixed and only its color is exposed; anchornav's outline width and offset are literals; the
   coachmark pointer's 10px border width is fixed; the dropupload's 2px dashed border keeps its literal
-  width and style (the same convention as the rest of the family).
+  width and style (the same convention as the rest of the family). The checkbox box is the exception:
+  `--zk-checkbox-border-width` is exposed because, unchecked, the border is the box's whole shape
+  (ZK-6365).
 - **Hover and selected states of fisheye:** none are exposed. Magnification is JS-driven (the widget
   sets inline width and height on mousemove), so there is no hover or selected color state to expose.
 - **Hover geometry:** the carousel indicator's hover cue is `transform: scale(1.25)`. It is geometry
@@ -579,7 +584,7 @@ load-bearing *purpose* gates; CTV-5…9 are the mechanics / hygiene / verificati
 | **CTV-3** | **Region scoping.** Setting a variable on a container restyles only that subtree's instances; siblings outside are unchanged. | Holds by CSS inheritance (a custom property set on an ancestor reaches only its descendants), so no test re-checks it. Documented exceptions (e.g. reparented popups and dialogs, severity-pinned chip/badge) are listed in the Exceptions section below. |
 | **CTV-4** | **Whole-app override wins.** A `:root` override loaded after `norm.css.dsp` (or at higher specificity) wins for all instances. | Inject a `:root` override; assert it applies. |
 | **CTV-5** | **Declared at `:root`, unlayered, not on the element.** Defaults live in `tokens/_component-theme.css` at `:root`; not declared on the base component element (which would shadow region overrides for its own subtree). Variant/modifier re-parameterization is allowed but must be documented. | Grep the component CSS: no base `.z-<comp> { --zk-<comp>-*: … }`; default present in `_component-theme.css`. |
-| **CTV-6** | **Meaningful coverage.** The variables cover the component's salient appearance axes (as applicable: fill, text, border, radius, the defining state/accent) — enough for a recognizable restyle without forking. Size lives in `_sizing.css`; elevation may be intentionally mode-driven. | Review against the component's DOM + states; record deliberate exclusions. |
+| **CTV-6** | **Meaningful coverage.** The variables cover the component's salient appearance axes (as applicable: fill, text, border, radius, the defining state/accent) — enough for a recognizable restyle without forking. A size that follows density lives in `_sizing.css`; a component's own fixed size (avatar, checkbox box) is a knob in `_component-theme.css`. Elevation may be intentionally mode-driven. | Review against the component's DOM + states; record deliberate exclusions. |
 | **CTV-7** | **State integrity.** Disabled / readonly / selected / error treatments stay correct under an override (they don't accidentally inherit a fill/border variable and lose their state distinction) — unless a state is itself an intentional, documented variable. | Override the region; assert the disabled (etc.) instance keeps its treatment. |
 | **CTV-8** | **Documented.** Every knob family has a comment in `zul/src/main/resources/web/zul/css/tokens/_component-theme.css` stating its scope and exceptions. | The comment exists for the component's knob block. |
 | **CTV-9** | **Regression-tested.** A test in `component-theme-variables.spec.ts`, run on the component's own preview page, reads the stock value, injects a `:root` override after the theme bundle and reads again. That proves CTV-1/2/4/5: a hardcoded value or a default declared on the component element would shadow the inherited `:root` value and fail the second read. | Test exists and is green. |

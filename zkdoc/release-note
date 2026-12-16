@@ -1,5 +1,6 @@
 ZK 11.0.0
 * Features
+  ZK-6365: Marble: add tokens for the checkbox box size and border width
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
