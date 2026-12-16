@@ -24,25 +24,34 @@ import org.zkoss.lang.Objects;
 import org.zkoss.xel.VariableResolver;
 
 /**
- * DelegatingVariableResolver, a seasar2 bean variable resolver.
+ * A variable resolver that resolves a variable name to the Seasar2 component
+ * with that name, or null if there is none.
  *
- * <p>It defines a variable called <code>_container</code> to represent
- * the instance of <code>org.seasar.framework.container.S2Container</code>.
- * The _container is get from <code>SingletonS2ContainerFactory.getContainer()</code>.
+ * <p>The components are looked up in the {@link S2Container} returned by
+ * {@code SingletonS2ContainerFactory.getContainer()}.
  *
- * <p>Usage:<br/>
- * 
- * in your zul file:<br/>
- * <code>&lt;?variable-resolver class="org.zkoss.zkplus.seasar.DelegatingVariableResolver"?&gt;</code>
+ * <p>Declare it in a ZUL page:
+ * <pre>{@code
+ * <?variable-resolver class="org.zkoss.zkplus.seasar.DelegatingVariableResolver"?>
+ * }</pre>
  * <p>Applicable to Seasar Framework version 2.4 or later</p>
  * @author Dennis.Chen
  * @since 3.0.0
  */
 public class DelegatingVariableResolver implements VariableResolver {
+	/** The container to look up components in; obtained from
+	 * {@code SingletonS2ContainerFactory.getContainer()} on the first
+	 * {@link #resolveVariable} call if null.
+	 */
 	protected S2Container _container;
 
 	/**
-	 * Get the seasar component by the specified name.
+	 * Returns the Seasar2 component of the specified name.
+	 * @param name the component name.
+	 * @return the component, or null if the container has no component of
+	 * that name.
+	 * @throws org.seasar.framework.exception.EmptyRuntimeException if
+	 * {@link #_container} is null and no S2Container has been initialized.
 	 */
 	public Object resolveVariable(String name) {
 		if (_container == null) {

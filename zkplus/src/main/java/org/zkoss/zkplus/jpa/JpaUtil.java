@@ -34,8 +34,29 @@ import org.zkoss.zk.ui.WebApp;
 import org.zkoss.zk.ui.WebApps;
 
 /**
- * This class is used to create and hold open EntityManagerFactory objects
- * within a Java EE environment.
+ * Utilities to create and cache JPA {@link EntityManagerFactory} and
+ * {@link EntityManager} objects in a ZK application.
+ *
+ * <p>An EntityManagerFactory is cached per persistence unit name in the web
+ * application, and an EntityManager is cached per persistence unit name in
+ * the current execution, so the same EntityManager is returned within one
+ * execution; the methods that return or close an EntityManager must be
+ * called in an execution. {@link OpenEntityManagerInViewListener} wraps each
+ * top-level execution in a transaction of the default EntityManager and
+ * closes it.
+ *
+ * <p>The methods that take no persistence unit name, or are given null or an
+ * empty one, use the default persistence unit, specified by the preference
+ * {@link #CONFIG} in {@code WEB-INF/zk.xml}:
+ * <pre>{@code
+ * <preference>
+ *     <name>JpaUtil.PersistenceUnitName</name>
+ *     <value>PERSISTENCE_UNIT_NAME</value>
+ * </preference>
+ * }</pre>
+ * <p>If the default is needed and the preference is not specified, a
+ * {@link UiException} is thrown. If a factory cannot be created, an
+ * {@link ExceptionInInitializerError} is thrown.
  * <p>Applicable to EJB version 3.2.ga or later</p>
  * @author Jeff
  * @since 3.0.2
@@ -44,10 +65,19 @@ public class JpaUtil {
 
 	private static final Logger log = LoggerFactory.getLogger(JpaUtil.class);
 
+	/** The name of the preference in {@code WEB-INF/zk.xml} that specifies
+	 * the default persistence unit name.
+	 */
 	public static final String CONFIG = "JpaUtil.PersistenceUnitName";
 
+	/** The name of the web application attribute holding the cached
+	 * EntityManagerFactory objects, a map from persistence unit name to factory.
+	 */
 	public static final String JPA_EMF_MAP = "org.zkoss.zkplus.jpa.EmfMap";
 
+	/** The name of the execution attribute holding the EntityManager objects
+	 * of the current execution, a map from persistence unit name to manager.
+	 */
 	public static final String JPA_EM_MAP = "org.zkoss.zkplus.jpa.EmMap";
 
 	@SuppressWarnings("unchecked")
@@ -77,96 +107,74 @@ public class JpaUtil {
 	}
 
 	/**
-	 * Create or return the default EntityManagerFactory as defined in zk.xml.
-	 * 
-	 * <p>
-	 * In WEB-INF/zk.xml, add following lines:
-	 * 
-	 * <pre><code>
-	 *&lt;preference&gt;
-	 *	&lt;name&gt;JPA.PersistenceUnitName&lt;/name&gt;
-	 *	&lt;value&gt;PERSISTENCE_UNIT_NAME&lt;/value&gt;
-	 *&lt;/preference&gt;
-	 * </code></pre>
-	 * 
-	 * 
-	 * @return EntityManagerFactory
+	 * Returns the EntityManagerFactory of the default persistence unit,
+	 * specified by the preference {@link #CONFIG} (see the class description),
+	 * creating it if not created yet.
+	 *
+	 * @return the EntityManagerFactory.
 	 */
 	public static EntityManagerFactory getEntityManagerFactory() {
 		return initEntityManagerFactory(null, null);
 	}
 
 	/**
-	 * Create or return the EntityManagerFactory for the specified persistence
-	 * unit name. <br>*Notice:If the EntityManagerFactory with specified
-	 * persistence unit is not created yet, a new one will be created.
-	 * 
-	 * @param puName Persistence unit name
-	 * @return EntityManagerFactory
+	 * Returns the EntityManagerFactory of the specified persistence unit,
+	 * creating it if not created yet.
+	 *
+	 * @param puName the persistence unit name; null or empty for the default one.
+	 * @return the EntityManagerFactory.
 	 */
 	public static EntityManagerFactory getEntityManagerFactory(String puName) {
 		return initEntityManagerFactory(puName, null);
 	}
 
 	/**
-	 * Create the EntityManagerFactory for the specified persistence unit and
-	 * defined properties. <br>*Notice: It always creates a new
-	 * EntityManagerFactory unless properties is null.
-	 * 
-	 * @param puName Persistence unit name
-	 * @param properties Defined priorities
-	 * @return EntityManagerFactory
+	 * Returns the EntityManagerFactory of the specified persistence unit,
+	 * created with the given properties.
+	 * <p>Unless {@code properties} is null, it always creates a new
+	 * EntityManagerFactory and caches it in place of the previous one.
+	 *
+	 * @param puName the persistence unit name; null or empty for the default one.
+	 * @param properties the properties to create the factory with, or null
+	 * to behave like {@link #getEntityManagerFactory(String)}.
+	 * @return the EntityManagerFactory.
 	 */
 	public static EntityManagerFactory getEntityManagerFactory(String puName, Map properties) {
 		return initEntityManagerFactory(puName, properties);
 	}
 
 	/**
-	 * Returns an EntityManager of the default EntityManagerFactory as defined in zk.xml in an Execution scope.
-	 * <p>
-	 * In WEB-INF/zk.xml, add following lines:
-	 * 
-	 * <pre><code>
-	 *&lt;preference&gt;
-	 *	&lt;name&gt;JPA.PersistenceUnitName&lt;/name&gt;
-	 *	&lt;value&gt;PERSISTENCE_UNIT_NAME&lt;/value&gt;
-	 *&lt;/preference&gt;
-	 * </code></pre>
-	 * 
-	 * @return EntityManager
+	 * Returns the EntityManager of the default persistence unit, specified by
+	 * the preference {@link #CONFIG} (see the class description), for the
+	 * current execution.
+	 * The same EntityManager is returned within one execution; it is created
+	 * the first time.
+	 * @return the EntityManager.
 	 */
 	public static EntityManager getEntityManager() {
 		return initEntityManger(null, null);
 	}
 
 	/**
-	 * Returns or create an EntityManager for the specified persistence unit name. <br>*Notice:If
-	 * the EntityManagerFactory with specified persistence unit is not created
-	 * before, a new one will be created automatically.
-	 * <p>The EntityManager get by this method is guaranteed to be the same within one Execution for the
-	 * specified persistence unit name.</p>
-	 * 
-	 * @param puName -
-	 *            Persistence unit name
-	 * @return EntityManager
+	 * Returns the EntityManager of the specified persistence unit for the
+	 * current execution, creating it the first time.
+	 * If the EntityManagerFactory of that persistence unit is not created
+	 * yet, it is created as well.
+	 * <p>The EntityManager returned by this method is the same within one
+	 * execution for the same persistence unit name.
+	 *
+	 * @param puName the persistence unit name; null or empty for the default one.
+	 * @return the EntityManager.
 	 */
 	public static EntityManager getEntityManager(String puName) {
 		return initEntityManger(puName, null);
 	}
 
 	/**
-	 * Closes the EntityManager of the default EntityManagerFactory as 
-	 * defined in zk.xml in an Execution scope. It is equals to 
-	 * closeEntityManager(null).
-	 * <p>
-	 * In WEB-INF/zk.xml, add following lines:
-	 * 
-	 * <pre><code>
-	 *&lt;preference&gt;
-	 *	&lt;name&gt;JPA.PersistenceUnitName&lt;/name&gt;
-	 *	&lt;value&gt;PERSISTENCE_UNIT_NAME&lt;/value&gt;
-	 *&lt;/preference&gt;
-	 * </code></pre>
+	 * Closes the EntityManager of the default persistence unit, specified by
+	 * the preference {@link #CONFIG} (see the class description), for the
+	 * current execution.
+	 * It is the same as {@link #closeEntityManager(String) closeEntityManager(null)}.
 	 * @since 3.0.7
 	 */
 	public static void closeEntityManager() {
@@ -174,7 +182,11 @@ public class JpaUtil {
 	}
 
 	/**
-	 * Closes the EntityManager of the EntityManagerFactory of the specified puName; 
+	 * Closes the EntityManager of the specified persistence unit for the
+	 * current execution, and removes it from the execution, so the next
+	 * {@link #getEntityManager(String)} creates a new one.
+	 * It does nothing if there is no such EntityManager.
+	 * @param puName the persistence unit name; null or empty for the default one.
 	 * @since 3.0.7
 	 */
 	public static void closeEntityManager(String puName) {
@@ -184,15 +196,16 @@ public class JpaUtil {
 	}
 
 	/**
-	 * Returns an EntityManager for the specified persistence unit name and
-	 * defined properties. <br>*Notice: It always creates a new EntityManagerFactory
-	 * and thus a new EntityManager unless properties is null.
-	 * 
-	 * @param puName -
-	 *            Persistence unit name
-	 * @param properties -
-	 *            Defined priorities
-	 * @return EntityManager
+	 * Returns an EntityManager of the specified persistence unit for the
+	 * current execution, created with the given properties.
+	 * <p>Unless {@code properties} is null, it always creates a new
+	 * EntityManagerFactory and a new EntityManager, and caches both in place
+	 * of the previous ones.
+	 *
+	 * @param puName the persistence unit name; null or empty for the default one.
+	 * @param properties the properties to create the factory with, or null
+	 * to behave like {@link #getEntityManager(String)}.
+	 * @return the EntityManager.
 	 */
 	public static EntityManager getEntiyManager(String puName, Map properties) {
 		return initEntityManger(puName, properties);

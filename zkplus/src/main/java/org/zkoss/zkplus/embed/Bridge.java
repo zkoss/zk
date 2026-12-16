@@ -26,19 +26,30 @@ import org.zkoss.zk.ui.http.WebManager;
 import org.zkoss.zk.ui.sys.WebAppCtrl;
 
 /**
- * Utilities to allow developers to start an execution in foreign Ajax channel.
+ * Starts a ZK execution in a foreign Ajax channel, such as a servlet that
+ * receives a request sent by jQuery instead of ZK's own Ajax request.
  *
- * <pre><code>Bridge bridge = Bridge.start(svlctx, request, response, desktop);
- *try {
- *    //execution is activated and you could access anything belonging to the desktop
- *    String jscode = bridge.getResult();
- *    //send jscode back to the client to update DOM, if any
- *} finally {
- *    bridge.close(); //stop the execution
- *}</code></pre>
+ * <p>While the execution is active, the caller can access and update any
+ * component of the desktop. {@link #getResult} then returns the JavaScript
+ * code that applies those updates; the caller sends it back to the browser,
+ * which evaluates it. {@link #close} must always be called to end the
+ * execution.
  *
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/Integration/Start_Execution_in_Foreign_Ajax_Channel">Start Execution in Foreign Ajax Channel</a>
+ * <p>For example, a servlet that appends an item to a listbox of the desktop
+ * whose ID the browser sends as the {@code desktop} parameter:
+ * <pre>{@code
+ * Desktop desktop = Bridge.getDesktop(getServletContext(), request, request.getParameter("desktop"));
+ * Bridge bridge = Bridge.start(getServletContext(), request, response, desktop);
+ * try {
+ *     Listbox listbox = (Listbox) desktop.getPages().iterator().next().getRoots().iterator().next();
+ *     listbox.appendChild(new Listitem("Ajax"));
+ *     response.getWriter().write(bridge.getResult());
+ * } finally {
+ *     bridge.close();
+ * }
+ * }</pre>
  *
+ * @see <a href="https://docs.zkoss.org/zk_dev_ref/integration/start_execution_in_foreign_ajax_channel">Start Execution in Foreign Ajax Channel</a>
  * @author tomyeh
  * @since 5.0.5
  */
@@ -47,13 +58,17 @@ public class Bridge {
 	private Object _updctx;
 	private Object _locale;
 
-	/** Starts an execution.
-	 * After returned, the execution is activated and the caller is free to access
-	 * any components belonging the given desktop.
-	 * <p>After processing, the caller shall invoke {@link #close} to stop
-	 * the execution (in the finally clause).
-	 * @param desktop the desktop you want to access.
-	 * You could retrieve by use of {@link #getDesktop}.
+	/** Starts an execution for the given desktop.
+	 * When this method returns, the execution is activated and the caller is
+	 * free to access any component belonging to the desktop.
+	 * <p>After processing, the caller must invoke {@link #close} to stop
+	 * the execution, typically in a {@code finally} clause.
+	 * @param svlctx the servlet context.
+	 * @param request the request of the foreign Ajax channel.
+	 * @param response the response of the foreign Ajax channel.
+	 * @param desktop the desktop to access.
+	 * You can retrieve it with {@link #getDesktop}.
+	 * @return the bridge holding the activated execution.
 	 */
 	public static Bridge start(ServletContext svlctx, HttpServletRequest request, HttpServletResponse response,
 			Desktop desktop) {
@@ -64,16 +79,29 @@ public class Bridge {
 		}
 	}
 
-	/** Returns the desktop of the given desktop ID, or null if not found.
+	/** Returns the desktop of the given desktop ID in the session of the
+	 * given request.
+	 * @param svlctx the servlet context.
+	 * @param request the request whose session holds the desktop.
 	 * @param dtid the desktop's ID.
+	 * @return the desktop; never null.
+	 * @throws org.zkoss.zk.ui.ComponentNotFoundException if the session
+	 * holds no desktop of the given ID.
 	 */
 	public static Desktop getDesktop(ServletContext svlctx, HttpServletRequest request, String dtid) {
 		return ((WebAppCtrl) WebManager.getWebApp(svlctx)).getDesktopCache(WebManager.getSession(svlctx, request))
 				.getDesktop(dtid);
 	}
 
-	/** Constructor.
-	 * Don't invoke this directly. Rather, use {@link #start} instead.
+	/** Creates the bridge and activates an execution for the given desktop.
+	 * Don't invoke it directly; use {@link #start} instead.
+	 * @param svlctx the servlet context.
+	 * @param request the request of the foreign Ajax channel.
+	 * @param response the response of the foreign Ajax channel.
+	 * @param desktop the desktop to access.
+	 * @param locale the previous locale setting returned by
+	 * {@link org.zkoss.web.servlet.Charsets#setup}; {@link #close} restores it.
+	 * @throws Exception if the execution fails to start.
 	 */
 	protected Bridge(ServletContext svlctx, HttpServletRequest request, HttpServletResponse response, Desktop desktop,
 			Object locale) throws Exception {
@@ -82,15 +110,20 @@ public class Bridge {
 		_locale = locale;
 	}
 
-	/** Returns the execution.
+	/** Returns the execution activated by this bridge.
+	 * @return the execution, or null after {@link #close} is called.
 	 */
 	public Execution getExecution() {
 		return _exec;
 	}
 
-	/** Returns the result in the JavaScript.
-	 * The caller shall send it back and evaluate it at the client (<code>eval(jscode);</code>).
-	 * <p>After calling this method, the caller shall not modify the component's state any more.
+	/** Returns the JavaScript code that applies the updates made during the
+	 * execution to the browser.
+	 * The caller sends it back to the client, which evaluates it
+	 * ({@code eval(jscode);}).
+	 * <p>After calling this method, the caller must not modify the state of
+	 * any component any more.
+	 * @return the JavaScript code, a call of {@code zAu.doCmds}.
 	 */
 	public String getResult() {
 		final Desktop desktop = _exec.getDesktop();
@@ -103,10 +136,10 @@ public class Bridge {
 		}
 	}
 
-	/** Closes the execution such that other requests targeting
+	/** Closes the execution so that other requests targeting
 	 * the same desktop can be processed.
-	 * It must be called. Otherwise, the whole desktop might not be able
-	 * to be accessed any more.
+	 * It must be called; otherwise, the desktop might not be accessible
+	 * any more.
 	 */
 	public void close() {
 		final HttpServletRequest request = (HttpServletRequest) _exec.getNativeRequest();
