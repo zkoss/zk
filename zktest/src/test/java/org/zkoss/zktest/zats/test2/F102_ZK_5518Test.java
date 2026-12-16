@@ -20,6 +20,8 @@ import org.zkoss.test.webdriver.WebDriverTestCase;
 import org.zkoss.test.webdriver.ztl.JQuery;
 
 @Tag("WcagTestOnly")
+// IceBlue-only: asserts IceBlue's box-shadow ring on the caption when za11y's toggle span is focused; Marble's za11y sheet draws no ring there
+@Tag("IceBlueOnly")
 public class F102_ZK_5518Test extends WebDriverTestCase {
 
     @Test
