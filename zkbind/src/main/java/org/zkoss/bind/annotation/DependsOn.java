@@ -17,12 +17,31 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Specify variable dependency.
+ * Declares the properties that the value of a getter is computed from, so that a binding that loads
+ * the getter's property is reloaded whenever one of them is notified as changed. Each value is the
+ * name of a property of the bean that declares the getter.
+ * <p>Example: editing either textbox saves its property and notifies its change, which also
+ * reloads the label.
+ * <pre>{@code
+ * <textbox value="@bind(vm.firstname)"/>
+ * <textbox value="@bind(vm.lastname)"/>
+ * <label value="@load(vm.fullname)"/>
+ * }</pre>
+ * <pre><code>
+ * &#64;DependsOn({"firstname", "lastname"})
+ * public String getFullname() {
+ *     return String.format("%s %s", firstname, lastname);
+ * }
+ * </code></pre>
  * @author henrichen
  * @since 6.0.0
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DependsOn {
+	/**
+	 * The names of the properties the getter depends on.
+	 * @return the property names
+	 */
 	String[] value();
 }

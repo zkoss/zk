@@ -17,16 +17,37 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Notify a command to server.
- * <p>
- * The value of the annotation can accept <code>"*"</code> to allow all commands to
- * server.
- * 
+ * Lists the commands that client-side code may fire on the view model with
+ * {@code zkbind.$(...).command()}, {@code globalCommand()} or {@code upload()}. The binder executes a
+ * command sent from the client only if it is listed, or if it is a {@link MatchMedia} query, and
+ * ignores the others; {@code "*"} lists every command.
+ * <p>Example:
+ * <pre><code>
+ * &#64;ToServerCommand("toServer")
+ * public class MessageVM {
+ *     &#64;Command
+ *     &#64;NotifyChange("message")
+ *     public void toServer(&#64;BindingParam("foo") String foo) {
+ *         message = foo;
+ *     }
+ * }
+ * </code></pre>
+ * <pre>{@code
+ * zkbind.$('$win').command('toServer', {foo: 'Hello'});
+ * }</pre>
+ * <p>{@code '$win'} selects the component with ID {@code win}; the binder is that of the first
+ * component, from it upward, that declares the view model.
+ *
  * @author jumperchen
  * @since 8.0.0
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ToServerCommand {
+	/**
+	 * The names of the commands the client may fire, or {@code "*"} for every command.
+	 * <p>Default: empty, which allows none.
+	 * @return the command names
+	 */
 	String[] value() default {};
 }

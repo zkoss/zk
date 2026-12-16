@@ -12,45 +12,46 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 package org.zkoss.bind.annotation;
 
 /**
- * The implicit scopes of zk for {@link ScopeParam}. <br/>
- * The {@linkplain #AUTO} scope means searching the value from components to page, desktop one bye one automatically...until find a value 
- * {@linkplain #SESSION}, {@linkplain #APPLICATION} and by the order. <br/>
- * Other scope only represents itself.
+ * The scopes in which {@link ScopeParam} looks up a value. {@link #AUTO} searches several scopes in
+ * turn; each of the other constants stands for one implicit scope object of ZK.
  * @author dennis
  * @see ScopeParam
  * @since 6.0.0
  */
 public enum Scope {
 	/**
-	 * Search the value from components to page, desktop one bye one...until find a value 
+	 * Searches, in order, the attributes of the current execution, of the current component and its
+	 * ancestors, of the page, the desktop, the session and the web application, and takes the first value
+	 * found. It cannot be combined with other scopes.
 	 */
 	AUTO("auto"),
 	/**
-	 * Search the value from the implicit componentScope
+	 * Looks up the value in the implicit {@code componentScope}, the attributes of the current component.
 	 */
 	COMPONENT("componentScope"),
 	/**
-	 * Search the value from the implicit spaceScope
+	 * Looks up the value in the implicit {@code spaceScope}, the attributes of the ID space owner of the
+	 * current component.
 	 */
 	SPACE("spaceScope"),
 	/**
-	 * Search the value from the implicit pageScope
+	 * Looks up the value in the implicit {@code pageScope}.
 	 */
 	PAGE("pageScope"),
 	/**
-	 * Search the value from the implicit desktopScope
+	 * Looks up the value in the implicit {@code desktopScope}.
 	 */
 	DESKTOP("desktopScope"),
 	/**
-	 * Search the value from the implicit sessionScope
+	 * Looks up the value in the implicit {@code sessionScope}.
 	 */
 	SESSION("sessionScope"),
 	/**
-	 * Search the value from the implicit applicationScope
+	 * Looks up the value in the implicit {@code applicationScope}.
 	 */
 	APPLICATION("applicationScope"),
 	/**
-	 * Search the value from the implicit executionScope
+	 * Looks up the value in the implicit {@code executionScope}, the attributes of the current execution.
 	 * @since 8.6.0
 	 */
 	EXECUTION("executionScope");
@@ -62,7 +63,9 @@ public enum Scope {
 	}
 
 	/**
-	 * the zk implicit scope name
+	 * Returns the name of the implicit object of this scope, such as {@code "sessionScope"}, or
+	 * {@code "auto"} for {@link #AUTO}.
+	 * @return the scope name
 	 */
 	public String getName() {
 		return _name;

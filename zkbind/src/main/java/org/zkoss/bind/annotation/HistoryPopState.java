@@ -20,15 +20,34 @@ import java.lang.annotation.Target;
 import org.zkoss.zk.ui.event.HistoryPopStateEvent;
 
 /**
- * <p>Marker annotation to identify a HistoryPopState method in View Model. <br/>
- * Only one (could be zero) HistoryPopState method is allowed in a particular class.
- * A HistoryPopState method could also use with {@link ContextParam} to get the {@link HistoryPopStateEvent}. <br/>
- * </p>
- * <p>This annotation is for history state in ZK MVVM.
- * </p>
- * <p>Example:<br/>
- * <code>@HistoryPopState</code><br/>
- * <code>public void method(@ContextParam(ContextType.TRIGGER_EVENT) HistoryPopStateEvent event)</code>
+ * Marks the view model method that the binder calls when the user moves back or forward between the
+ * browser history states pushed by
+ * {@link org.zkoss.zk.ui.Desktop#pushHistoryState(Object, String, String)}.
+ * {@code @ContextParam(ContextType.TRIGGER_EVENT)} gives the {@link HistoryPopStateEvent}, which
+ * carries the state and the URL; {@link NotifyChange} on the method is honoured.
+ * <p>Only the class of the view model itself is searched, not its superclasses. It can have at most
+ * one {@code @HistoryPopState} method; the binder throws a {@link org.zkoss.zk.ui.UiException} if it
+ * finds more.
+ * <p>Example: a command pushes a state for each page, and the handler restores the page.
+ * <pre><code>
+ * &#64;Command
+ * &#64;NotifyChange("tabIndex")
+ * public void goPage(&#64;BindingParam("title") String title, &#64;BindingParam("url") String url,
+ *         &#64;BindingParam("page") int page) {
+ *     tabIndex = page - 1;
+ *     Executions.getCurrent().getDesktop()
+ *             .pushHistoryState(Collections.singletonMap("page", page), title, url);
+ * }
+ *
+ * &#64;HistoryPopState
+ * &#64;NotifyChange("tabIndex")
+ * public void handleHistoryPopState(
+ *         &#64;ContextParam(ContextType.TRIGGER_EVENT) HistoryPopStateEvent event) {
+ *     Map state = (Map) event.getState();
+ *     if (state != null)
+ *         tabIndex = (Integer) state.get("page") - 1;
+ * }
+ * </code></pre>
  *
  * @author rudyhuang
  * @since 8.5.0

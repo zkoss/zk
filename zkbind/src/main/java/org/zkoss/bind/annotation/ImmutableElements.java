@@ -20,9 +20,11 @@ import java.lang.annotation.Target;
 import org.zkoss.bind.proxy.FormProxyObject;
 
 /**
- * Marker annotation to indicate that the elements of the collection for
- * {@link FormProxyObject} are immutable class.
- * 
+ * Marks a getter returning a collection or map, so that form binding wraps the returned collection or
+ * map in a proxy but not its elements. The collection itself is a {@link FormProxyObject}, so adding
+ * or removing elements stays in the form until it is saved, while the elements are used as they are.
+ * Without this annotation each element is wrapped in a proxy as well, unless it is immutable.
+ *
  * @author jumperchen
  * @since 8.0.0
  */
