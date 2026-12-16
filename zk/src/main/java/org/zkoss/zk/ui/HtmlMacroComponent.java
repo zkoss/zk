@@ -34,42 +34,38 @@ import org.zkoss.zk.ui.util.ConventionWires;
 /**
  * The implementation of a macro component for HTML-based clients.
  *
- * <p>Generally, a macro component is created automatically by ZK loader.
- * If a developer wants to create it manually, it has to instantiate from
- * the correct class, and then invoke {@link #afterCompose}.
+ * <p>A macro component is usually created by the ZK loader.
+ * To create one manually, instantiate the correct class and then
+ * invoke {@link #afterCompose}.
  *
- * <p>To do additional application-specific tasks, you could override
- * {@link #compose}. Both {@link #afterCompose} and {@link #recreate}
- * depends on {@link #compose}.
+ * <p>To do additional application-specific tasks, override
+ * {@link #compose}: both {@link #afterCompose} and {@link #recreate}
+ * depend on it.
  *
- * <p>By default, {@link #compose} will wire members by use
- * of {@link Selectors}. In other words, it will wire annotated members
- * the same way as {@link org.zkoss.zk.ui.select.SelectorComposer} does.
+ * <p>By default, {@link #compose} wires the annotated members with
+ * {@link Selectors}, the same way as {@link org.zkoss.zk.ui.select.SelectorComposer} does.
  *
- * <p>If you prefer to wire the members based on the name convention
- * as {@link org.zkoss.zk.ui.util.GenericForwardComposer} does (i.e.,
- * backward compatible with ZK 5), you could specify a library property
- * called <code>org.zkoss.zk.ui.macro.autowire.convention</code> to true
- *  in WEB-INF/zk.xml as follows.
- * <pre><code>
- *	&lt;library-property&gt;
- *		&lt;name&gt;org.zkoss.zk.ui.macro.autowire.convention&lt;/name&gt;
- *		&lt;value&gt;true&lt;/value&gt;
- *	&lt;/library-property&gt;
- * </code></pre>
+ * <p>To wire the members by naming convention instead, as
+ * {@link org.zkoss.zk.ui.util.GenericForwardComposer} does (backward compatible
+ * with ZK 5), set the library property
+ * {@code org.zkoss.zk.ui.macro.autowire.convention} to true in WEB-INF/zk.xml:
+ * <pre>{@code
+ * <library-property>
+ *     <name>org.zkoss.zk.ui.macro.autowire.convention</name>
+ *     <value>true</value>
+ * </library-property>
+ * }</pre>
  *
- * <p>If you prefer not to wire at all (neither by-selector nor by-convention),
- * you could specify a library property called
- * <code>org.zkoss.zk.ui.macro.autowire.disabled</code> to true
- * in WEB-INF/zk.xml as follows..
- * 
- * <pre><code>
- *	&lt;library-property&gt;
- *		&lt;name&gt;org.zkoss.zk.ui.macro.autowire.disabled&lt;/name&gt;
- *		&lt;value&gt;true&lt;/value&gt;
- *	&lt;/library-property&gt;
- * </code></pre>
- * 
+ * <p>To disable wiring completely (neither by selector nor by convention),
+ * set the library property {@code org.zkoss.zk.ui.macro.autowire.disabled}
+ * to true in WEB-INF/zk.xml:
+ * <pre>{@code
+ * <library-property>
+ *     <name>org.zkoss.zk.ui.macro.autowire.disabled</name>
+ *     <value>true</value>
+ * </library-property>
+ * }</pre>
+ *
  * @author tomyeh
  */
 public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
@@ -86,6 +82,11 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 	 */
 	protected final List<VariableResolver> _resolvers;
 
+	/** Constructs a macro component.
+	 * Unless wiring is disabled or done by naming convention (see the class description),
+	 * the variables annotated with {@link org.zkoss.zk.ui.select.annotation.WireVariable}
+	 * are wired here.
+	 */
 	public HtmlMacroComponent() {
 		setAttribute("z$is", Boolean.TRUE); //optional but optimized to mean no need to generate z$is since client handles it
 		init();
@@ -106,17 +107,20 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		return "zk.Macro";
 	}
 
-	/** Returns the name of the enclosing tag for this macro component.
-	 * <p>Default: div (since 7.0.1)
+	/** Returns the name of the HTML tag enclosing this macro component.
+	 * <p>Default: "div" (since 7.0.1).
+	 * @return the tag name, such as "div" or "span"
 	 * @since 5.0.3
 	 */
 	public String getEnclosingTag() {
 		return _tag;
 	}
 
-	/**Sets the the name of the enclosing tag for this macro component.
-	 * <p>Default: div (since 7.0.1)
+	/** Sets the name of the HTML tag enclosing this macro component.
+	 * @param tag the tag name, such as "div" or "span"
+	 * @throws IllegalArgumentException if tag is null or empty
 	 * @since 5.0.3
+	 * @see #getEnclosingTag
 	 */
 	public void setEnclosingTag(String tag) {
 		if (tag == null || tag.length() == 0)
@@ -127,17 +131,16 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		}
 	}
 
-	/** Creates the child components after apply dynamic properties
-	 * {@link #setDynamicProperty}.
+	/** Creates the child components after the dynamic properties are applied
+	 * ({@link #setDynamicProperty}).
 	 *
-	 * <p>If a macro component is created by ZK loader, this method is invoked
-	 * automatically. Developers rarely need to invoke this method.
+	 * <p>If a macro component is created by the ZK loader, this method is invoked
+	 * automatically, so developers rarely need to invoke it.
 	 *
 	 * <p>Default: it invokes {@link #compose} to compose the macro component.
 	 *
-	 * <p>Instead of overriding this method, it is suggested to override
-	 * {@link #compose}, since all other methods depend on {@link #compose}
-	 * (rather than {@link #afterCompose}).
+	 * <p>Override {@link #compose} rather than this method, since all other
+	 * methods depend on {@link #compose}, not on {@link #afterCompose}.
 	 */
 	public void afterCompose() {
 		compose();
@@ -145,13 +148,14 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 
 	/** Composes the macro component.
 	 * It is called by {@link #afterCompose} and others
-	 * to do the rendering based on {@link #getMacroURI}.
-	 * <p>The second invocation is ignored. If you want to recreate
+	 * to create the child components from {@link #getMacroURI}.
+	 * <p>The second invocation is ignored. To recreate the
 	 * child components, use {@link #recreate} instead.
-	 * <p>If this is an line macro, this method is invoked automatically
-	 * if {@link #setParent} or {@link #setPage} called
-	 * <p>By default, supports auto forward events and wire accessible
-	 * variables to this component.
+	 * <p>If this is an inline macro, this method is invoked automatically
+	 * when {@link #setParent} or {@link #setPage} is called.
+	 * <p>Default: after creating the child components, it wires the components
+	 * and event listeners to this component, as described in the class description.
+	 * @throws IllegalStateException if there is no current execution
 	 * @since 5.0.5
 	 */
 	protected void compose() {
@@ -210,6 +214,14 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		return _uri != null ? _uri : getDefinition().getMacroURI();
 	}
 
+	/** Sets the macro URI.
+	 * It affects only this component.
+	 * <p>If the URI is changed and this component has a parent, {@link #recreate}
+	 * is called automatically.
+	 * @param uri the URI of this macro; null means the URI of the macro definition
+	 * @throws IllegalArgumentException if uri is empty
+	 * @see #getMacroURI
+	 */
 	public void setMacroURI(String uri) {
 		if (!Objects.equals(_uri, uri)) {
 			if (uri != null && uri.length() == 0)
@@ -220,7 +232,7 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		}
 	}
 
-	/** Detaches all child components and then recreate them by use of
+	/** Detaches all child components and then recreates them with
 	 * {@link #compose}.
 	 */
 	public void recreate() {
@@ -243,12 +255,11 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 	/** Changes the parent.
 	 *
 	 * <p>Note: if this is an inline macro ({@link #isInline}),
-	 * this method actually changes the parent of all components created
-	 * from the macro URI.
-	 * In other word, an inline macro behaves like a controller of
-	 * the components it created. It doesn't belong to any page or parent.
-	 * Moreover, {@link #compose} is called automatically if
-	 * it is not called (and this is an inline macro).
+	 * this method changes the parent of all components created
+	 * from the macro URI instead.
+	 * In other words, an inline macro behaves like a controller of
+	 * the components it created, and does not belong to any page or parent.
+	 * Moreover, it calls {@link #compose} first if it has not been called.
 	 */
 	public void setParent(Component parent) {
 		if (isInline()) {
@@ -262,6 +273,15 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 		}
 	}
 
+	/** Sets the parent of the components created by this inline macro, inserting
+	 * them before the given sibling. It calls {@link #compose} first if it has not been called.
+	 * <p>This method is used only internally.
+	 * @param parent the parent
+	 * @param beforeSibling a child of the parent that the components
+	 * are inserted before, or null to append them
+	 * @return whether any component has been inserted
+	 * @throws InternalError if {@link #isInline} is false
+	 */
 	public boolean setInlineParent(Component parent, Component beforeSibling) {
 		if (!isInline())
 			throw new InternalError("inline only");
@@ -280,12 +300,11 @@ public class HtmlMacroComponent extends HtmlBasedComponent implements Macro {
 	/** Changes the page.
 	 *
 	 * <p>Note: if this is an inline macro ({@link #isInline}),
-	 * this method actually changes the page of all components created
-	 * from the macro URI.
-	 * In other word, an inline macro behaves like a controller of
-	 * the components it created. It doesn't belong to any page or parent.
-	 * Moreover, {@link #compose} is called automatically if
-	 * it is not called (and this is an inline macro).
+	 * this method changes the page of all components created
+	 * from the macro URI instead.
+	 * In other words, an inline macro behaves like a controller of
+	 * the components it created, and does not belong to any page or parent.
+	 * Moreover, it calls {@link #compose} first if it has not been called.
 	 */
 	public void setPage(Page page) {
 		if (isInline()) {

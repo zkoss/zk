@@ -19,19 +19,27 @@ package org.zkoss.zk.ui;
 import org.zkoss.zk.ui.sys.SessionResolver;
 
 /**
- * Utilities to access {@link Session}.
+ * Utilities to access the {@link Session} of the current thread,
+ * such as {@code Sessions.getCurrent().getAttribute("user")}.
+ *
+ * <p>The current session is available only in a thread serving a request,
+ * such as an event listener; it is null in a working thread.
  *
  * @author tomyeh
  */
 public class Sessions {
-	/** Used to the store the session for the current thread. */
+	/** Stores the session, or a resolver of it, for the current thread. */
 	protected static final ThreadLocal<Object> _sess = new ThreadLocal<Object>();
+	/** The number of alive sessions, maintained by
+	 * {@link org.zkoss.zk.ui.sys.SessionsCtrl}. */
 	protected static int _cnt;
 
+	/** Constructs the utility class; it is meant to be called by a subclass. */
 	protected Sessions() {
 	}
 
-	/** Returns the number of total alive session.
+	/** Returns the total number of alive sessions.
+	 * @return the number of alive sessions
 	 * @since 5.0.0
 	 */
 	public static final int getCount() {
@@ -39,8 +47,9 @@ public class Sessions {
 	}
 
 	/** Returns the session for the current thread, or null if not available.
-	 * It is the same as getSession(true).
+	 * It is the same as {@code getCurrent(true)}.
 	 * <p>Note: it returns null if it is called in a working thread.
+	 * @return the session of the current thread, or null if not available
 	 */
 	public static final Session getCurrent() {
 		return getCurrent(true);
@@ -50,7 +59,8 @@ public class Sessions {
 	 *
 	 * @param create whether to create a new session if not available.
 	 * Notice that this method might return null if it is called in
-	 * a working thread, even though create is true,
+	 * a working thread, even if create is true.
+	 * @return the session of the current thread, or null if not available
 	 * @since 5.0.0
 	 */
 	public static final Session getCurrent(boolean create) {

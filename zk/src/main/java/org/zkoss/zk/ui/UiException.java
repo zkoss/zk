@@ -22,19 +22,34 @@ import org.zkoss.lang.SystemException;
 import org.zkoss.zel.ELException;
 
 /**
- * Represents a UI-relevant runtime exception.
- * 
+ * The base class of the runtime exceptions thrown by the ZK UI layer.
+ *
+ * <p>Use {@link Aide#wrap} to wrap a checked exception as a
+ * {@link UiException}; a {@link RuntimeException} or an {@link Error} is
+ * re-thrown instead. The constructors that take an {@code int code}
+ * format the message from the message resource with that code
+ * (such as the constants of {@link org.zkoss.zk.mesg.MZk}).
+ *
  * @author tomyeh
  */
 public class UiException extends SystemException {
-	/** Utilities to wrap {@link UiException}.
-	 *
-	 * <p>The reason to use a class to hold static utilities is we can
-	 * override the method's return type later.
+	/** Utilities to wrap a checked exception as a {@link UiException}.
+	 * It is the counterpart of {@link SystemException.Aide} that returns
+	 * {@link UiException}.
 	 */
 	public static class Aide {
-		/** Converts an exception to UiException or OperationException
-		 * depending on whether t implements Expectable.
+		/** Converts an exception to a {@link UiException}.
+		 *
+		 * <p>The exception is first unwrapped ({@link Exceptions#unwrap}), and
+		 * an {@link ELException} caused by a {@link RuntimeException} is
+		 * replaced by its cause. Then, a {@link RuntimeException} or an
+		 * {@link Error} is not wrapped; it is re-thrown by this method.
+		 * Otherwise, the exception is converted to an {@link OperationException}
+		 * if it implements {@link Expectable}, or to a {@link UiException}
+		 * if not. If one of its causes is already of that type, that cause is
+		 * returned instead of a new wrapper.
+		 * @param t the exception to convert
+		 * @return the converted exception
 		 * @see Exceptions#wrap
 		 */
 		public static UiException wrap(Throwable t) {
@@ -51,8 +66,11 @@ public class UiException extends SystemException {
 			return (UiException) Exceptions.wrap(t, UiException.class);
 		}
 
-		/** Converts an exception to UiException or OperationException
-		 * depending on whether t implements Expectable.
+		/** Converts an exception to a {@link UiException} the same way as
+		 * {@link #wrap(Throwable)}, with the given message.
+		 * @param t the exception to convert
+		 * @param msg the message of the new exception
+		 * @return the converted exception
 		 * @see Exceptions#wrap
 		 */
 		public static UiException wrap(Throwable t, String msg) {
@@ -70,8 +88,14 @@ public class UiException extends SystemException {
 			return (UiException) Exceptions.wrap(t, UiException.class, msg);
 		}
 
-		/** Converts an exception to UiException or OperationException
-		 * depending on whether t implements Expectable.
+		/** Converts an exception to a {@link UiException} the same way as
+		 * {@link #wrap(Throwable)}, with the message formatted from the given
+		 * message code.
+		 * @param t the exception to convert
+		 * @param code the message code, such as a constant of
+		 * {@link org.zkoss.zk.mesg.MZk}
+		 * @param fmtArgs the arguments to format the message with
+		 * @return the converted exception
 		 * @see Exceptions#wrap
 		 */
 		public static UiException wrap(Throwable t, int code, Object[] fmtArgs) {
@@ -88,8 +112,14 @@ public class UiException extends SystemException {
 			return (UiException) Exceptions.wrap(t, UiException.class, code, fmtArgs);
 		}
 
-		/** Converts an exception to UiException or OperationException
-		 * depending on whether t implements Expectable.
+		/** Converts an exception to a {@link UiException} the same way as
+		 * {@link #wrap(Throwable)}, with the message formatted from the given
+		 * message code.
+		 * @param t the exception to convert
+		 * @param code the message code, such as a constant of
+		 * {@link org.zkoss.zk.mesg.MZk}
+		 * @param fmtArg the argument to format the message with
+		 * @return the converted exception
 		 * @see Exceptions#wrap
 		 */
 		public static UiException wrap(Throwable t, int code, Object fmtArg) {
@@ -106,8 +136,13 @@ public class UiException extends SystemException {
 			return (UiException) Exceptions.wrap(t, UiException.class, code, fmtArg);
 		}
 
-		/** Converts an exception to UiException or OperationException
-		 * depending on whether t implements Expectable.
+		/** Converts an exception to a {@link UiException} the same way as
+		 * {@link #wrap(Throwable)}, with the message formatted from the given
+		 * message code.
+		 * @param t the exception to convert
+		 * @param code the message code, such as a constant of
+		 * {@link org.zkoss.zk.mesg.MZk}
+		 * @return the converted exception
 		 * @see Exceptions#wrap
 		 */
 		public static UiException wrap(Throwable t, int code) {
@@ -125,41 +160,95 @@ public class UiException extends SystemException {
 		}
 	}
 
+	/**
+	 * Constructs an exception with a message and a cause.
+	 *
+	 * @param msg the message
+	 * @param cause the cause
+	 */
 	public UiException(String msg, Throwable cause) {
 		super(msg, cause);
 	}
 
+	/**
+	 * Constructs an exception with a message.
+	 *
+	 * @param s the message
+	 */
 	public UiException(String s) {
 		super(s);
 	}
 
+	/**
+	 * Constructs an exception with a cause.
+	 *
+	 * @param cause the cause
+	 */
 	public UiException(Throwable cause) {
 		super(cause);
 	}
 
+	/** Constructs an exception with no message. */
 	public UiException() {
 	}
 
+	/**
+	 * Constructs an exception with a message code, its format arguments and a cause.
+	 *
+	 * @param code the message code
+	 * @param fmtArgs the arguments to format the message
+	 * @param cause the cause
+	 */
 	public UiException(int code, Object[] fmtArgs, Throwable cause) {
 		super(code, fmtArgs, cause);
 	}
 
+	/**
+	 * Constructs an exception with a message code, its format argument and a cause.
+	 *
+	 * @param code the message code
+	 * @param fmtArg the argument to format the message
+	 * @param cause the cause
+	 */
 	public UiException(int code, Object fmtArg, Throwable cause) {
 		super(code, fmtArg, cause);
 	}
 
+	/**
+	 * Constructs an exception with a message code and its format arguments.
+	 *
+	 * @param code the message code
+	 * @param fmtArgs the arguments to format the message
+	 */
 	public UiException(int code, Object[] fmtArgs) {
 		super(code, fmtArgs);
 	}
 
+	/**
+	 * Constructs an exception with a message code and its format argument.
+	 *
+	 * @param code the message code
+	 * @param fmtArg the argument to format the message
+	 */
 	public UiException(int code, Object fmtArg) {
 		super(code, fmtArg);
 	}
 
+	/**
+	 * Constructs an exception with a message code and a cause.
+	 *
+	 * @param code the message code
+	 * @param cause the cause
+	 */
 	public UiException(int code, Throwable cause) {
 		super(code, cause);
 	}
 
+	/**
+	 * Constructs an exception with a message code.
+	 *
+	 * @param code the message code
+	 */
 	public UiException(int code) {
 		super(code);
 	}

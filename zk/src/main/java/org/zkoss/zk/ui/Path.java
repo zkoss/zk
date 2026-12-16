@@ -20,49 +20,80 @@ import org.zkoss.io.Files;
 import org.zkoss.zk.ui.sys.ExecutionCtrl;
 
 /**
- * A representation of a component path.
+ * A path that identifies a component by the IDs of its ID space owners
+ * ({@link IdSpace}).
  * <p>There are three formats:
- * //page-id/comp-id/comp-id<br/>
- * /comp-id/comp-id<br/>
- * comp-id/comp-id
+ * <ul>
+ * <li>{@code //page-id/comp-id/comp-id}: starting from the page of the given ID</li>
+ * <li>{@code /comp-id/comp-id}: starting from the current page</li>
+ * <li>{@code comp-id/comp-id}: relative to a given ID space</li>
+ * </ul>
+ * Each ID except the last must be the ID of an ID space owner, and {@code ..}
+ * means the parent ID space.
+ * For example, {@code Path.getComponent("/win/ok")} returns the fellow
+ * {@code ok} in the ID space of the window {@code win} of the current page.
  *
- * <p>Alternatively, you could use {@link Component#query}
- * or {@link Component#queryAll} instead.
+ * <p>Alternatively, you can use {@link Component#query}
+ * or {@link Component#queryAll}.
  *
  * @author tomyeh
  */
 public class Path {
 	private final String _path;
 
+	/** Constructs an empty path. */
 	public Path() {
 		this((String) null);
 	}
 
+	/** Constructs a path.
+	 * @param path the path, which is normalized
+	 */
 	public Path(String path) {
 		_path = Files.normalize(path);
 	}
 
+	/** Constructs a path by joining a parent path and a child path with "/".
+	 * @param parent the parent path; ignored if null or empty
+	 * @param child the child path; ignored if null or empty
+	 */
 	public Path(String parent, String child) {
 		this(parent == null || parent.length() == 0 ? child
 				: child == null || child.length() == 0 ? parent : parent + '/' + child);
 	}
 
+	/** Constructs a path by joining a parent path and a child path with "/".
+	 * @param parent the parent path; ignored if null
+	 * @param child the child path; ignored if null or empty
+	 */
 	public Path(Path parent, String child) {
 		this(parent != null ? parent.getPath() : null, child);
 	}
 
-	/** Returns the path of the specified component. */
+	/** Constructs the path of the specified component.
+	 * @param comp the component whose path is taken
+	 * @see #getPath(Component)
+	 */
 	public Path(Component comp) {
 		this(getPath(comp));
 	}
 
-	/** Returns the path (after normalized).
+	/** Returns the path, normalized.
+	 * @return the normalized path; an empty string if constructed with null
 	 */
 	public String getPath() {
 		return _path;
 	}
 
-	/** Returns the path of the specified component.
+	/** Returns the absolute path of the specified component, such as
+	 * {@code /win/ok}, made of the IDs of its ID space owners up to the page.
+	 * <p>The component must be attached to a page, or its topmost ancestor must be
+	 * an ID space owner (e.g., a detached {@code Window}); otherwise,
+	 * {@link ClassCastException} is thrown.
+	 * @param comp the component whose path is returned
+	 * @return the absolute path, such as {@code /win/ok}
+	 * @exception UiException if the component or one of its ID space owners
+	 * has no ID
 	 */
 	public static final String getPath(Component comp) {
 		final StringBuffer sb = new StringBuffer(64);
@@ -92,12 +123,17 @@ public class Path {
 	}
 
 	/** Returns the component with this path, or null if no such component.
+	 * @return the component, or null if not found
 	 */
 	public Component getComponent() {
 		return getComponent0(null, _path);
 	}
 
 	/** Returns the component of the specified path, or null if no such component.
+	 * A relative path is not supported here; use
+	 * {@link #getComponent(IdSpace, String)} instead.
+	 * @param path the path, which is normalized
+	 * @return the component, or null if not found
 	 */
 	public static final Component getComponent(String path) {
 		return getComponent0(null, Files.normalize(path));
@@ -106,8 +142,10 @@ public class Path {
 	/** Returns the component of the specified path which is related
 	 * to the specified ID space, or null if no such component.
 	 *
-	 * @param is the current ID space. It is required only if path is related
+	 * @param is the current ID space. It is required only if the path is relative
 	 * (in other words, not starting with / or //).
+	 * @param path the path, which is normalized
+	 * @return the component, or null if not found
 	 */
 	public static final Component getComponent(IdSpace is, String path) {
 		return getComponent0(is, Files.normalize(path));

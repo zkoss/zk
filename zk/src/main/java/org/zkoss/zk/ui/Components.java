@@ -53,17 +53,24 @@ import org.zkoss.zk.ui.util.Composer;
 import org.zkoss.zk.xel.Evaluator;
 
 /**
- * Utilities to access {@link Component}.
+ * Utilities to access and manipulate {@link Component}: sorting and replacing
+ * children, converting components to and from paths, converting scope names,
+ * and looking up implicit objects.
  *
  * @author tomyeh
  */
 public class Components {
 	private static final Logger _zklog = LoggerFactory.getLogger("org.zkoss.zk.log");
 
+	/** Constructs a utility instance; used by subclasses. */
 	protected Components() {
 	}
 
-	/** Returns the parent of the ID space, or null if not found.
+	/** Returns the parent ID space of the given ID space.
+	 * For a component, it is the ID space owner of its parent, or its page
+	 * if it is a root component.
+	 * @param idspace the ID space
+	 * @return the parent ID space, or null if not found or idspace is not a component
 	 * @since 5.0.0
 	 */
 	public static IdSpace getParentIdSpace(IdSpace idspace) {
@@ -77,9 +84,11 @@ public class Components {
 
 	/** Sorts the components in the list.
 	 *
-	 * <p>Note: you cannot use {@link Collections#sort} to sort
-	 * {@link Component#getChildren} because Collections.sort might cause
-	 * some replicated item in the list.
+	 * <p>Note: do not sort {@link Component#getChildren} with {@link Collections#sort}:
+	 * the children list of {@link AbstractComponent} does not support {@code set}, so it
+	 * throws {@link UnsupportedOperationException}. Use this method instead.
+	 * @param list the list to be sorted, such as {@link Component#getChildren}
+	 * @param cpr the comparator to determine the order of the list
 	 * @see #sort(List, int, int, Comparator)
 	 */
 	public static void sort(List<? extends Component> list, Comparator<? super Component> cpr) {
@@ -91,7 +100,7 @@ public class Components {
 	 * @param list the list to be sorted
 	 * @param from the index of the first element (inclusive) to be sorted
 	 * @param to the index of the last element (exclusive) to be sorted
-	 * @param cpr the comparator to determine the order of the list.
+	 * @param cpr the comparator to determine the order of the list
 	 * @since 3.5.0
 	 */
 	public static void sort(List<? extends Component> list, int from, int to, Comparator<? super Component> cpr) {
@@ -121,11 +130,12 @@ public class Components {
 			add(list, from + j, ary[j]);
 	}
 
-	/** Replaces a component with another.
-	 * @param oldc the component to remove.
+	/** Replaces a component with another, at the same position:
+	 * as a child of the same parent, or as a root component of the same page.
+	 * @param oldc the component to remove
 	 * @param newc the component to add
 	 * @exception IllegalArgumentException if oldc's parent and page are
-	 * both null.
+	 * both null
 	 * @since 3.5.2
 	 */
 	public static void replace(Component oldc, Component newc) {
@@ -146,9 +156,12 @@ public class Components {
 
 	/** Replaces all children of the specified component.
 	 * It is the same as
-	 * <pre><code>parent.getChildren().clear();
-	 *parent.getChildren().addAll(newChildren);
-	 *</code></pre>
+	 * <pre>{@code
+	 * parent.getChildren().clear();
+	 * parent.getChildren().addAll(newChildren);
+	 * }</pre>
+	 * @param parent the component whose children are replaced
+	 * @param newChildren the new children
 	 * @since 3.5.2
 	 */
 	public static void replaceChildren(Component parent, Collection<Component> newChildren) {
@@ -162,9 +175,11 @@ public class Components {
 		list.add(index, o);
 	}
 
-	/** Returns the root component of the specified one.
-	 * Notice that it could return <code>comp</code>, if it is already
-	 * a root component (or it is null).
+	/** Returns the root component of the specified one, i.e., its topmost ancestor.
+	 * It returns {@code comp} itself if it is already a root component,
+	 * and null if comp is null.
+	 * @param comp the component
+	 * @return the root component, or null if comp is null
 	 * @since 3.6.3
 	 */
 	public static Component getRoot(Component comp) {
@@ -178,8 +193,11 @@ public class Components {
 		}
 	}
 
-	/** Tests whether node1 is an ancestor of node 2.
-	 * If node1 and node2 is the same, true is returned.
+	/** Tests whether node1 is an ancestor of node2.
+	 * If node1 and node2 are the same, true is returned.
+	 * @param node1 the possible ancestor
+	 * @param node2 the possible descendant
+	 * @return true if node1 is node2 or one of its ancestors
 	 */
 	public static boolean isAncestor(Component node1, Component node2) {
 		for (; node2 != null; node2 = node2.getParent()) {
@@ -190,18 +208,20 @@ public class Components {
 	}
 
 	/** Removes all children of the specified component.
-	 * It is the same as <code>comp.getChildren().clear()</code>.
+	 * It is the same as {@code comp.getChildren().clear()}.
+	 * @param comp the component whose children are removed
 	 */
 	public static void removeAllChildren(Component comp) {
 		comp.getChildren().clear();
 	}
 
-	/** Returns the component definition of the specified class in all
-	 * language of the specified device, or null if not found
+	/** Returns the component definition of the specified class, searching all
+	 * languages of the specified device type.
 	 *
 	 * @param deviceType the device type ({@link org.zkoss.zk.device.Device}),
 	 * such as ajax. It cannot be null.
-	 * @param cls the implementation class of the component.
+	 * @param cls the implementation class of the component
+	 * @return the component definition, or null if not found
 	 * @since 5.0.0
 	 */
 	public static final ComponentDefinition getDefinitionByDeviceType(String deviceType, Class cls) {
@@ -215,12 +235,13 @@ public class Components {
 		return null;
 	}
 
-	/** Returns whether this component is real visible (all its parents
-	 * are visible).
+	/** Returns whether the component is really visible, i.e., it and all its
+	 * ancestors are visible.
 	 * <p>Note: true is returned if comp is null.
-	 * In other words, it can be used to examine parent's real visibility
-	 * even if it is a root component,
-	 * such as <code>Components.isRealVisible(getParent())</code>.
+	 * Thus, it can examine the parent's real visibility even for a root component,
+	 * such as {@code Components.isRealVisible(getParent())}.
+	 * @param comp the component
+	 * @return true if comp and all its ancestors are visible, or comp is null
 	 * @see Component#isVisible
 	 */
 	public static boolean isRealVisible(Component comp) {
@@ -230,8 +251,10 @@ public class Components {
 		return true;
 	}
 
-	/** Returns a collection of visible children.
-	 * <p>The performance of the returned collection's size() is NO GOOD.
+	/** Returns a read-only, live collection of the visible children of the component.
+	 * <p>Its {@code size()} iterates all children, so it is slow if there are many.
+	 * @param comp the component
+	 * @return the visible children, as a live collection
 	 */
 	public static Collection<Component> getVisibleChildren(Component comp) {
 		final Collection<Component> children = comp.getChildren();
@@ -283,8 +306,13 @@ public class Components {
 		};
 	}
 
-	/** Converts a string to an integer that can be used to access
-	 * {@link Component#getAttribute(String, int)}
+	/** Converts the name of a scope to the integer used to access
+	 * {@link Component#getAttribute(String, int)}.
+	 * @param scope one of "component", "space", "page", "desktop",
+	 * "session", "application" and "request"
+	 * @return the scope, one of the {@code *_SCOPE} constants of {@link Component}
+	 * @throws IllegalArgumentException if scope is not one of the above
+	 * @see #scopeToString
 	 */
 	public static final int getScope(String scope) {
 		if ("component".equals(scope))
@@ -304,11 +332,14 @@ public class Components {
 		throw new IllegalArgumentException("Unknown scope: " + scope);
 	}
 
-	/** Converts an integer to the string representing the scope.
+	/** Converts an integer to the name of the scope.
 	 * @param scope one of {@link Component#COMPONENT_SCOPE},
-	 * {@link Component#SPACE_SCOPE}, {@link Component#PAGE_SCOPE}, 
+	 * {@link Component#SPACE_SCOPE}, {@link Component#PAGE_SCOPE},
 	 * {@link Component#DESKTOP_SCOPE}, {@link Component#SESSION_SCOPE},
-	 * {@link Component#REQUEST_SCOPE}, and {@link Component#APPLICATION_SCOPE}.
+	 * {@link Component#REQUEST_SCOPE} and {@link Component#APPLICATION_SCOPE}
+	 * @return the name of the scope
+	 * @throws IllegalArgumentException if scope is not one of the above
+	 * @see #getScope
 	 */
 	public static final String scopeToString(int scope) {
 		switch (scope) {
@@ -330,22 +361,20 @@ public class Components {
 		throw new IllegalArgumentException("Unknown scope: " + scope);
 	}
 
-	/** Converts a component to a path (relevant to another component).
-	 * It is usefully to implement a serializable component that contains
-	 * a reference to another component. In this case, we can not
-	 * serializes the reference directly (otherwise, another component will
-	 * be created, when deserialized).
+	/** Converts a component to a path relative to another component.
+	 * It is useful to implement a serializable component that refers to
+	 * another component: serializing the reference directly would create
+	 * another component when deserialized.
 	 *
-	 * <p>Rather, it is better to store the path related, and then restore
+	 * <p>Instead, store the relative path, and then restore
 	 * it back to a component by calling {@link #pathToComponent}.
 	 *
-	 * @param comp the component to be converted to path. It cannot be null.
-	 * @param ref the component used to generated the path from.
-	 * It cannot be null.
-	 * @return the path. Notice that you have to use {@link #pathToComponent}
-	 * to convert it back.
-	 * @exception UnsupportedOperationException if we cannot find a path
-	 * to the component to write.
+	 * @param comp the component to be converted to a path; null returns null
+	 * @param ref the component the path is relative to. It cannot be null.
+	 * @return the path. Use {@link #pathToComponent} to convert it back;
+	 * it is not the same format as {@link Path}.
+	 * @exception UnsupportedOperationException if comp has no ID and is not
+	 * an ID space owner, or if no path from ref to comp can be found
 	 * @since 3.0.0
 	 */
 	public static final String componentToPath(Component comp, Component ref) {
@@ -390,9 +419,13 @@ public class Components {
 	/** Converts a path, generated by {@link #componentToPath}, to
 	 * a component.
 	 *
-	 * @param ref the component used to generated the path from.
-	 * It cannot be null. It is the same as the one when calling
+	 * @param path the path; null returns null
+	 * @param ref the component the path is relative to.
+	 * It cannot be null. It is the same as the one passed to
 	 * {@link #componentToPath}.
+	 * @return the component, or null if path is null or no component is found
+	 * @exception IllegalStateException if the path denotes the ID space owner of ref,
+	 * but the owner is not a component, e.g., ref has been moved after serialization
 	 * @since 3.0.0
 	 */
 	public static final Component pathToComponent(String path, Component ref) {
@@ -410,17 +443,21 @@ public class Components {
 	}
 
 	/**
-	 * Returns whether the given id is an implicit ZK object id.
-	 * 
-	 * @param id Component id
-	 * @return whether the given name is a implicit object.
+	 * Returns whether the given ID is the name of an implicit object, such as
+	 * {@code self} or {@code page}.
+	 *
+	 * @param id the component ID
+	 * @return whether the given ID is the name of an implicit object
+	 * @see #getImplicitNames
 	 * @since 3.5.2
 	 */
 	public static boolean isImplicit(String id) {
 		return IMPLICIT_NAMES.contains(id);
 	}
 
-	/** Returns a readonly collection of the names of the implicit objects.
+	/** Returns the names of the implicit objects.
+	 * The returned collection is shared; do not modify it.
+	 * @return the names of the implicit objects
 	 * @since 6.0.0
 	 */
 	public static Collection<String> getImplicitNames() {
@@ -441,13 +478,16 @@ public class Components {
 	/** Returns the implicit object of the specified name, or null
 	 * if not found.
 	 *
-	 * <p>Notice that it does check for the current scope
+	 * <p>Notice that it does not check the current scope
 	 * ({@link org.zkoss.zk.ui.ext.Scopes#getCurrent}).
 	 * Rather, {@link org.zkoss.zk.ui.ext.Scopes#getImplicit}
 	 * depends on this method.
 	 *
 	 * @param page the page. If page is null and comp is not,
-	 * comp.getPage() is assumed
+	 * {@link #getCurrentPage getCurrentPage(comp)} is assumed
+	 * @param comp the component, or null to look up from the page
+	 * @param name the name of the implicit object, such as {@code self} or {@code desktop}
+	 * @return the implicit object, or null if not found
 	 * @see org.zkoss.zk.ui.ext.Scopes#getImplicit
 	 * @since 5.0.0
 	 */
@@ -516,8 +556,13 @@ public class Components {
 
 	/** Returns the implicit object of the specified name, or null
 	 * if not found.
-	 * <p>It is the same as getImplicit(null, comp, name).
+	 * <p>It is the same as {@code getImplicit(null, comp, name)}.
+	 * @param comp the component; it cannot be null for the names that are resolved
+	 * through the page, such as {@code desktop}, because no page is given
+	 * @param name the name of the implicit object
+	 * @return the implicit object, or null if not found
 	 * @since 3.6.0
+	 * @see #getImplicit(Page, Component, String)
 	 */
 	public static Object getImplicit(Component comp, String name) {
 		return getImplicit(null, comp, name);
@@ -525,15 +570,24 @@ public class Components {
 
 	/** Returns the implicit object of the specified name, or null
 	 * if not found.
-	 * <p>It is the same as getImplicit(page, null, name).
+	 * <p>It is the same as {@code getImplicit(page, null, name)}.
+	 * @param page the page
+	 * @param name the name of the implicit object
+	 * @return the implicit object, or null if not found
 	 * @since 3.6.0
+	 * @see #getImplicit(Page, Component, String)
 	 */
 	public static Object getImplicit(Page page, String name) {
 		return getImplicit(page, null, name);
 	}
 
-	/** Returns the composer object, or null
-	 * if not found.
+	/** Returns the composer applied to the component, or null
+	 * if not found or comp is null.
+	 * <p>The composer is looked up from the component attribute named by the
+	 * {@code composerName} attribute if it is specified, or from the attribute
+	 * the composer is stored in when the component is wired.
+	 * @param comp the component
+	 * @return the composer, or null
 	 * @since 7.0.3
 	 */
 	public static Composer getComposer(Component comp) {
@@ -554,7 +608,14 @@ public class Components {
 	}
 
 	/**
-	 * Adds the smartUpdate command to the specific component.
+	 * Smart-updates a property of the peer widget of the given component.
+	 * It is a public entry to {@link AbstractComponent#smartUpdate(String, Object, boolean)};
+	 * it is ignored if comp is not an {@link AbstractComponent}.
+	 * @param comp the component
+	 * @param key the property name
+	 * @param value the value
+	 * @param append whether to append the update instead of replacing the previous update
+	 * of the same property
 	 * @since 7.0.3
 	 */
 	public static void smartUpdate(Component comp, String key, Object value, boolean append) {
@@ -580,12 +641,13 @@ public class Components {
 		return dt != null ? dt.getSession() : null;
 	}
 
-	/** Returns the page of the give component, or the current page if the
-	 * component is null or it doesn't belong to any page.
+	/** Returns the page of the given component, or the current page if the
+	 * component is null or does not belong to any page.
 	 * The current page is retrieved by {@link ExecutionCtrl#getCurrentPage}
-	 * or the current execution. This method returns null if no execution
-	 * or no current page at all.
+	 * of the current execution. This method returns null if there is no execution
+	 * or no current page.
 	 * @param comp the component to retrieve the page. Ignored if null.
+	 * @return the page, or null if there is none
 	 * @since 6.0.0
 	 */
 	public static Page getCurrentPage(Component comp) {
@@ -599,10 +661,14 @@ public class Components {
 		return exec != null ? ((ExecutionCtrl) exec).getCurrentPage() : null;
 	}
 
-	/** Execution Proxy */
+	/** An execution that delegates every method to the current execution
+	 * ({@link Executions#getCurrent}). It is the implicit object {@code execution}.
+	 */
 	public static final Exec EXECUTION_PROXY = new Exec();
 
-	/** Request Scope Proxy */
+	/** A map that delegates to the attributes of the current execution.
+	 * It is the implicit object {@code requestScope}.
+	 */
 	public static final RequestScope REQUEST_SCOPE_PROXY = new RequestScope();
 
 	//Proxy to read current execution

@@ -16,9 +16,23 @@ import java.util.List;
 import org.zkoss.zk.ui.ext.AfterCompose;
 
 /**
- * A shadow element can allow to have a set of shadow elements to work with a
- * component tree and it can also support with ZK MVVM to dynamically change the
- * content of a shadow element.
+ * A shadow element is a non-visual element, such as {@code <apply>},
+ * {@code <forEach>} and {@code <if>}, that creates, repeats or chooses the
+ * components it encloses. The created components, called distributed children,
+ * become children of the shadow host ({@link #getShadowHost}), the component
+ * that contains the shadow element; the shadow element itself is not rendered.
+ * With ZK MVVM, a shadow element can change its content dynamically.
+ * The shadow elements themselves are provided by ZK EE.
+ *
+ * <p>For example, the following creates three labels as children of the
+ * vlayout:
+ * <pre>{@code
+ * <vlayout>
+ *     <forEach items="${['Apple', 'Banana', 'Cherry']}">
+ *         <label value="${each}"/>
+ *     </forEach>
+ * </vlayout>
+ * }</pre>
  *
  * @author jumperchen
  * @since 8.0.0
@@ -27,55 +41,61 @@ public interface ShadowElement extends AfterCompose {
 
 	/**
 	 * Returns the owner component that hosts this shadow element.
+	 * @return the host component, or null if this shadow element is not attached
+	 * to a host
 	 */
 	public Component getShadowHost();
 
 	/**
-	 * Returns a list of distributed components of the shadow tree, including
-	 * its descendant.
+	 * Returns the distributed components of this shadow element, including
+	 * those of its descendant shadow elements.
 	 * <p>
-	 * It's better to manipulate with the component children from the host
-	 * component.
+	 * To add or move components, manipulate the children of the host
+	 * component instead.
 	 *
-	 * @return a list of distributed components (removeable only)
+	 * @param <T> the type of the distributed components
+	 * @return a list of distributed components; the list supports only removal
 	 */
 	public <T extends Component> List<T> getDistributedChildren();
 
 	/**
-	 * Detach the relation points between the shadow host and this shadow
-	 * element.
+	 * Detaches this shadow element from its shadow host.
 	 */
 	public void detach();
 
 	/**
-	 * Detaches all child components and then recreate them.
+	 * Detaches all distributed components and then re-creates them.
 	 * <p>
-	 * It is used if you have assigned new values to dynamic properties and want
-	 * to re-create child components to reflect the new values.
+	 * Call it after you assign new values to the properties of this shadow
+	 * element, to re-create the components that reflect the new values.
 	 */
 	public void recreate();
 
 	/**
 	 * Returns the first component of its insertion range.
+	 * @return the first component, or null if the range is empty
 	 * @since 10.0.0
 	 */
 	public Component getFirstInsertion();
 
 	/**
 	 * Returns the last component of its insertion range.
+	 * @return the last component, or null if the range is empty
 	 * @since 10.0.0
 	 */
 	public Component getLastInsertion();
 
 
 	/**
-	 * Returns the next insertion point, it may be a component, a shadow element, or null.
+	 * Returns the next insertion point: a component, a shadow element, or null.
+	 * @return a component, a shadow element, or null
 	 * @since 10.0.0
 	 */
 	public Component getNextInsertion();
 
 	/**
-	 * Returns the previous insertion point, it may be a component, a shadow element, or null.
+	 * Returns the previous insertion point: a component, a shadow element, or null.
+	 * @return a component, a shadow element, or null
 	 * @since 10.0.0
 	 */
 	public Component getPreviousInsertion();
