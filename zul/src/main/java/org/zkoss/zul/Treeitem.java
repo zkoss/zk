@@ -38,13 +38,16 @@ import org.zkoss.zul.ext.TreeOpenableModel;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A treeitem.
+ * An item of a {@link Tree}. Its parent must be a {@link Treechildren}. It has at
+ * most one {@link Treerow}, the cells shown for the item, and at most one
+ * {@link Treechildren}, its child items, which are shown when the item is open
+ * ({@link #setOpen}).
  *
  * <p>Event:
  * <ol>
- * <li>onOpen is sent when a tree item is opened or closed by user.</li>
- * <li>onDoubleClick is sent when user double-clicks the treeitem.</li>
- * <li>onRightClick is sent when user right-clicks the treeitem.</li>
+ * <li>onOpen is sent when the user opens or closes the item.</li>
+ * <li>onDoubleClick is sent when the user double-clicks the item.</li>
+ * <li>onRightClick is sent when the user right-clicks the item.</li>
  * </ol>
  *
  * @author tomyeh
@@ -68,33 +71,48 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		addClientEvent(Treeitem.class, Events.ON_OPEN, CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a treeitem with no row.
+	 */
 	public Treeitem() {
 	}
 
+	/**
+	 * Constructs a treeitem with a {@link Treerow} of one {@link Treecell} that shows the label.
+	 * @param label the label of the first cell
+	 */
 	public Treeitem(String label) {
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs a treeitem with a {@link Treerow} of one {@link Treecell} that shows
+	 * the label, and a value.
+	 * @param label the label of the first cell
+	 * @param value the value of this item, see {@link #getValue}
+	 */
 	public Treeitem(String label, Object value) {
 		setLabel(label);
 		setValue(value);
 	}
 
 	/**
-	 * Returns whether it is selectable.
-	 * <p>Default: true.</p>
+	 * Returns whether the user can select this item.
+	 *
+	 * <p>Default: true.
+	 * @return true if the user can select this item
 	 * @since 8.0.0
 	 */
 	public boolean isSelectable() {
 		return _selectable;
 	}
 
-	/** Sets whether it is selectable.
-	 *
-	 * <p>If the tree is in a checkmark mode, the selectable state will affect
-	 * the checkable icon to display or not.</p>
-	 * <p>Default: true.</p>
-	 * @param selectable
+	/**
+	 * Sets whether the user can select this item. Making it not selectable also
+	 * deselects it. In the checkmark mode of the tree ({@link Tree#isCheckmark}),
+	 * a non-selectable item shows no checkbox or radio button.
+	 * @param selectable whether the item can be selected
+	 * @see #isSelectable
 	 */
 	public void setSelectable(boolean selectable) {
 		if (_selectable != selectable) {
@@ -107,10 +125,10 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Unload the tree item
-	 * <p>To load the tree item, with
-	 * {@link Tree#renderItem(Treeitem)}, {@link Tree#renderItem(Treeitem, Object)}, or {@link Tree#renderItems(java.util.Set)}
-	 *
+	 * Unloads the child items of this item: if they are loaded, it removes them,
+	 * marks this item as not loaded ({@link #isLoaded}) and closes it.
+	 * To load them again, call {@link Tree#renderItem(Treeitem)},
+	 * {@link Tree#renderItem(Treeitem, Object)} or {@link Tree#renderItems(java.util.Set)}.
 	 * @since 3.0.4
 	 */
 	public void unload() {
@@ -192,9 +210,13 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Returns true whether this tree item is rendered. Unlike {@link #isLoaded()}
-	 * which is used to check whether all children of this tree item are loaded.
-	 * <p>Default: false
+	 * Returns whether this item has been rendered from the model. If the tree has no
+	 * model, it returns true. Unlike {@link #isLoaded()}, which tells whether the
+	 * child items are loaded, it is about this item itself.
+	 *
+	 * <p>It returns false for an item that has not been rendered and either is not
+	 * in a tree or is in a tree with a model.
+	 * @return true if this item has been rendered
 	 * @since 7.0.0
 	 */
 	public boolean isRendered() {
@@ -215,8 +237,8 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Return true whether all children of this tree item, if any, is loaded
-	 * @return true whether all children of this tree item is loaded
+	 * Returns whether the child items of this item, if any, are loaded from the model.
+	 * @return whether the child items are loaded
 	 * @since 3.0.0
 	 */
 	public boolean isLoaded() {
@@ -236,8 +258,8 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Please use {@link Treecell} or {@link Tree} instead.
-	 * @deprecated as of release 7.0.3.
+	 * Sets whether this item is a stub-only component.
+	 * @deprecated as of release 7.0.3. Use {@link Treecell} or {@link Tree} instead.
 	 */
 	public void setStubonly(String stubonly) {
 		// Don't remove this method, it's to override super.setStubonly().
@@ -245,8 +267,8 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Please use {@link Treecell} or {@link Tree} instead.
-	 * @deprecated as of release 7.0.3.
+	 * Sets whether this item is a stub-only component.
+	 * @deprecated as of release 7.0.3. Use {@link Treecell} or {@link Tree} instead.
 	 */
 	public void setStubonly(boolean stubonly) {
 		// Don't remove this method, it's to override super.setStubonly().
@@ -254,8 +276,9 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * return the index of this item
-	 * @return the index of this item
+	 * Returns the index of this item among the items of its {@link Treechildren},
+	 * starting at 0. It is not the index in the whole tree.
+	 * @return the index of this item among its siblings
 	 * @since 5.0.9
 	 */
 	public int getIndex() {
@@ -263,60 +286,80 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return list.indexOf(this);
 	}
 
-	/** Returns the treerow that this tree item owns (might null).
-	 * Each tree items has exactly one tree row.
+	/**
+	 * Returns the {@link Treerow} of this item, or null if it has none.
+	 * An item has at most one treerow.
+	 * @return the treerow, or null
 	 */
 	public Treerow getTreerow() {
 		return _treerow;
 	}
 
-	/** Returns the treechildren that this tree item owns, or null if
-	 * doesn't have any child.
+	/**
+	 * Returns the {@link Treechildren} of this item, or null if it has none.
+	 * @return the treechildren, or null
 	 */
 	public Treechildren getTreechildren() {
 		return _treechildren;
 	}
 
-	/** Returns whether the element is to act as a container
-	 * which can have child elements.
+	/**
+	 * Returns whether this item can have child items, that is, whether it has a
+	 * {@link Treechildren}.
+	 * @return true if this item has a treechildren
 	 */
 	public boolean isContainer() {
 		return _treechildren != null;
 	}
 
-	/** Returns whether this element contains no child elements.
+	/**
+	 * Returns whether this item has no child items.
+	 * @return true if there is no child item
 	 */
 	public boolean isEmpty() {
 		return _treechildren == null || _treechildren.getChildren().isEmpty();
 	}
 
-	/** Returns the value. It could be anything you want.
+	/**
+	 * Returns the value of this item. It can be any object you want. Only a
+	 * String value is sent to the browser (as the widget's value) when the item
+	 * is rendered; any other object stays on the server.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is not sent to the browser, so it is OK to be
-	 * anything.
+	 * @param <T> the type of the value
+	 * @return the value, or null
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getValue() {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * Note: the value is not sent to the browser, so it is OK to be
-	 * anything.
+	/**
+	 * Sets the value of this item. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 */
 	public <T> void setValue(T value) {
 		_value = value;
 	}
 
-	/** Returns whether this container is open.
+	/**
+	 * Returns whether this item is open, which shows its child items.
+	 *
 	 * <p>Default: true.
+	 * @return true if this item is open
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Sets whether this container is open.
+	/**
+	 * Sets whether this item is open, which shows its child items.
+	 * If the tree has a model and the child items are not loaded yet, opening the
+	 * item renders them.
+	 * @param open whether to open the item
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -336,13 +379,22 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		}
 	}
 
-	/** Returns whether this item is selected.
+	/**
+	 * Returns whether this item is selected.
+	 *
+	 * <p>Default: false.
+	 * @return true if this item is selected
 	 */
 	public boolean isSelected() {
 		return _selected;
 	}
 
-	/** Returns whether this item is selected.
+	/**
+	 * Sets whether this item is selected. In a tree, it is the same as
+	 * {@link Tree#toggleItemSelection} when the state changes, so in single
+	 * selection mode selecting this item deselects the others.
+	 * @param selected whether to select the item
+	 * @see #isSelected
 	 */
 	public void setSelected(boolean selected) {
 		if (_selected != selected) {
@@ -360,7 +412,9 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		_selected = selected;
 	}
 
-	/** Returns the level this cell is. The root is level 0.
+	/**
+	 * Returns the level of this item. A top-level item is at level 0.
+	 * @return the level, 0 for a top-level item
 	 */
 	public int getLevel() {
 		int level = 0;
@@ -376,20 +430,21 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return level;
 	}
 
-	/** Returns the label of the {@link Treecell} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the label of the first {@link Treecell} of the {@link Treerow},
+	 * or null if there is no such cell.
+	 * @return the label, or null
 	 */
 	public String getLabel() {
 		return _treerow != null ? _treerow.getLabel() : null;
 	}
 
-	/** Sets the label of the {@link Treecell} it contains.
-	 *
-	 * <p>If treerow and treecell are not created, we automatically create it.
-	 *
-	 * <p>Notice that this method will create a treerow and treecell automatically
-	 * if they don't exist. Thus, you cannot attach a treerow to it again if
-	 * set an image or a label.
+	/**
+	 * Sets the label of the first {@link Treecell} of the {@link Treerow}, creating
+	 * the treerow and the cell if there are none. Since an item has at most one
+	 * treerow, you cannot add another treerow afterwards.
+	 * @param label the label
+	 * @see #getLabel
 	 */
 	public void setLabel(String label) {
 		autoTreerow().setLabel(label);
@@ -404,28 +459,30 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return _treerow;
 	}
 
-	/** Returns the image of the {@link Treecell} it contains.
+	/**
+	 * Returns the image of the first {@link Treecell} of the {@link Treerow},
+	 * or null if there is no such cell.
+	 * @return the URI of the image, or null if there is no cell or the cell has no image
 	 */
 	public String getImage() {
 		return _treerow != null ? _treerow.getImage() : null;
 	}
 
-	/** Sets the image of the {@link Treecell} it contains.
-	 *
-	 * <p>If treerow and treecell are not created, we automatically create it.
-	 *
-	 * <p>Notice that this method will create a treerow and treecell automatically
-	 * if they don't exist. Thus, you cannot attach a treerow to it again if
-	 * set an image or a label.
+	/**
+	 * Sets the image of the first {@link Treecell} of the {@link Treerow}, creating
+	 * the treerow and the cell if there are none. Since an item has at most one
+	 * treerow, you cannot add another treerow afterwards.
+	 * @param image the URI of the image
+	 * @see #getImage
 	 */
 	public void setImage(String image) {
 		autoTreerow().setImage(image);
 	}
 
-	/** Returns the parent tree item,
-	 * or null if this item is already the top level of the tree.
-	 * The parent tree item is actually the grandparent if any.
-	 *
+	/**
+	 * Returns the parent item, or null if this item is a top-level item.
+	 * The parent item is the parent of the {@link Treechildren} that contains this item.
+	 * @return the parent item, or null
 	 * @since 3.0.0
 	 */
 	public Treeitem getParentItem() {
@@ -434,7 +491,9 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return gp instanceof Treeitem ? (Treeitem) gp : null;
 	}
 
-	/** Returns the tree owning this item.
+	/**
+	 * Returns the tree that contains this item, or null if it is not in a tree.
+	 * @return the tree, or null
 	 */
 	public Tree getTree() {
 		for (Component p = this; (p = p.getParent()) != null;)
@@ -468,9 +527,10 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Treechildren}.
-	 * Descendants include direct children, grand children and so on.
-	 *
+	 * Returns the number of visible items in the subtree of this item: 0 if this
+	 * item is not visible; otherwise 1 for this item, plus the visible items under
+	 * it if it is open.
+	 * @return the number of visible items
 	 * @since 3.6.1
 	 */
 	public int getVisibleItemCount() {
@@ -489,16 +549,18 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Tree related
-	 * components, please refer to {@link Tree} and {@link Treecol} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of tree components,
+	 * use {@link Tree} and {@link Treecol} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
@@ -718,10 +780,13 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		return super.getPropertyAccess(prop);
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service(Event, Scope)},
-	 * it also handles onOpen.
+	 * <p>Default: it handles onOpen: it updates the open state, renders the child
+	 * items from the model if needed, and posts the {@link OpenEvent}, which is then
+	 * processed by {@link XulElement#service(Event, Scope)}. Other requests are
+	 * handled by the superclass.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

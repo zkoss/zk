@@ -26,15 +26,18 @@ import org.zkoss.zul.impl.GroupsListModel;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Adds the ability for single level grouping to the Listbox.
+ * An item that starts a group of items in a {@link Listbox}. The items after it,
+ * up to the next group, belong to this group, and the user can open or close it
+ * to show or hide them. A {@link Listgroupfoot} can end the group with a summary item.
+ *
  * <p>Available in ZK PE and EE.
  *
  * <p>Event:
  * <ol>
- * 	<li>onOpen is sent when this listgroup is opened or closed by user.</li>
+ * <li>onOpen is sent when the user opens or closes this listgroup.</li>
  * </ol>
  *
- * <p>Default {@link #getZclass}: z-listgroup (since 5.0.0)
+ * <p>Default {@link #getZclass}: "z-listgroup" (since 5.0.0).
  * @author jumperchen
  * @since 3.5.0
  */
@@ -46,15 +49,28 @@ public class Listgroup extends Listitem {
 		addClientEvent(Listgroup.class, Events.ON_OPEN, CE_DUPLICATE_IGNORE | CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a listgroup with no label.
+	 */
 	public Listgroup() {
 		init();
 	}
 
+	/**
+	 * Constructs a listgroup with a label.
+	 * @param label the label of the first cell
+	 */
 	public Listgroup(String label) {
 		this();
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs a listgroup with a label and a value.
+	 * @param <T> the type of the value
+	 * @param label the label of the first cell
+	 * @param value the value of this listgroup, see {@link #getValue}
+	 */
 	public <T> Listgroup(String label, T value) {
 		this();
 		setLabel(label);
@@ -81,13 +97,18 @@ public class Listgroup extends Listitem {
 	}
 
 	/**
-	 * Returns a list of all {@link Listitem} are grouped by this listgroup.
+	 * Returns a read-only list of the items in this group, without the listgroup
+	 * itself and its {@link Listgroupfoot}.
+	 * @return a read-only live view of the items
 	 */
 	public List<Listitem> getItems() {
 		return _items;
 	}
 
-	/** Returns the number of items.
+	/**
+	 * Returns the number of items in this group, without the listgroup itself and
+	 * its {@link Listgroupfoot}.
+	 * @return the number of items in this group
 	 */
 	public int getItemCount() {
 		final Listbox lb = getListbox();
@@ -103,12 +124,18 @@ public class Listgroup extends Listitem {
 		return 0;
 	}
 
+	/**
+	 * Returns this listgroup itself.
+	 */
 	public Listgroup getListgroup() {
 		return this;
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Listitem}.
+	 * Returns the number of visible items ({@link Listitem#isVisible}) in this group,
+	 * whether the group is open or not; the listgroup itself and its
+	 * {@link Listgroupfoot} are not counted.
+	 * @return the number of visible items in this group
 	 * @since 3.5.1
 	 */
 	public int getVisibleItemCount() {
@@ -128,8 +155,9 @@ public class Listgroup extends Listitem {
 	}
 
 	/**
-	 * Returns the index of Listgroupfoot
-	 * <p> -1: no Listgroupfoot
+	 * Returns the index of the {@link Listgroupfoot} of this group in the listbox
+	 * (see {@link Listitem#getIndex}), or -1 if there is none.
+	 * @return the index of the Listgroupfoot, or -1 if there is none
 	 */
 	public int getListgroupfootIndex() {
 		final Listbox lb = (Listbox) getParent();
@@ -142,7 +170,13 @@ public class Listgroup extends Listitem {
 	}
 
 	/**
-	 * Returns the Listfoot, if any. Otherwise, null is returned.
+	 * Returns null if this group has no {@link Listgroupfoot}.
+	 *
+	 * <p>Despite its name, it does not return the {@link Listgroupfoot} of this group:
+	 * if there is one, it throws {@link ClassCastException}. To get the
+	 * listgroupfoot, call {@link Listbox#getItemAtIndex} with
+	 * {@link #getListgroupfootIndex}.
+	 * @return null if this group has no Listgroupfoot (see the description otherwise)
 	 */
 	public Listfoot getListfoot() {
 		int index = getListgroupfootIndex();
@@ -152,14 +186,20 @@ public class Listgroup extends Listitem {
 		return (Listfoot) lb.getChildren().get(index);
 	}
 
-	/** Returns whether this container is open.
+	/**
+	 * Returns whether this listgroup is open, which shows its items.
+	 *
 	 * <p>Default: true.
+	 * @return whether this listgroup is open
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Sets whether this container is open.
+	/**
+	 * Sets whether this listgroup is open, which shows its items.
+	 * @param open whether to open the group
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -193,10 +233,11 @@ public class Listgroup extends Listitem {
 			renderer.render("open", false);
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * <p>Default: in addition to what {@link XulElement#service(org.zkoss.zk.au.AuRequest, boolean)}
+	 * handles, it handles onOpen.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

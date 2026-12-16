@@ -97,186 +97,189 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A listbox.
+ * A listbox shows a list of items that the user can select, one or several at a time.
+ * Each {@link Listitem} is a row, and each {@link Listcell} in it is a cell;
+ * an optional {@link Listhead} defines the columns and an optional
+ * {@link Listfoot} adds a footer row.
  *
- * <p>
- * Event:
+ * <p>Allowed children: {@link Listitem} (including {@link Listgroup} and
+ * {@link Listgroupfoot}), at most one {@link Listhead}, one {@link Listfoot}
+ * and one {@link Frozen}, and any number of {@link Auxhead}. In the "paging"
+ * mold the listbox also owns the {@link Paging} child it creates
+ * (see {@link #getPagingChild}).
+ *
+ * <p>Molds: "default" renders a table, "select" renders an HTML {@code <select>}
+ * element, and "paging" renders a table that shows one page at a time.
+ *
+ * <p>Example:
+ * <pre>{@code
+ * <listbox>
+ *   <listhead sizable="true">
+ *     <listheader label="Subject" sort="auto"/>
+ *     <listheader label="Received" sort="auto"/>
+ *   </listhead>
+ *   <listitem>
+ *     <listcell label="ZK Jet 0.8.0 is released"/>
+ *     <listcell label="2008/11/17 17:41:29"/>
+ *   </listitem>
+ * </listbox>
+ * }</pre>
+ *
+ * <p>Events:
  * <ol>
- * <li>{@link org.zkoss.zk.ui.event.SelectEvent} is sent when user changes the
- * selection.</li>
- * <li>onAfterRender is sent when the model's data has been rendered.(since 5.0.4)</li>
- * <li>onCheckSelectAll is sent when user click on selectAll checkbox.(since 6.5.5)</li>
+ * <li>{@link org.zkoss.zk.ui.event.SelectEvent} is sent when the user changes the selection.</li>
+ * <li>onAfterRender is sent when the model's data has been rendered (since 5.0.4).</li>
+ * <li>onCheckSelectAll is sent when the user clicks the select-all checkbox (since 6.5.5).</li>
  * </ol>
  *
- * <p>
- * See <a href="package-summary.html">Specification</a>.
- * </p>
+ * <h2>Model and renderer</h2>
  *
- * <p>
- * Besides creating {@link Listitem} programmatically, you could assign a data
- * model (a {@link ListModel} or {@link GroupsModel} instance) to a listbox via
- * {@link #setModel(ListModel)} or {@link #setModel(GroupsModel)} and then the
- * listbox will retrieve data via {@link ListModel#getElementAt} when necessary.
+ * <p>Instead of creating {@link Listitem} components yourself, you can assign
+ * a data model, a {@link ListModel} or a {@link GroupsModel}, with
+ * {@link #setModel(ListModel)} or {@link #setModel(GroupsModel)}; a {@link ListModel}
+ * must also implement {@link Selectable}, as {@link ListModelList} does.
+ * The listbox then creates one item per element, reading the data with
+ * {@link ListModel#getElementAt} when needed, and renders each item with a
+ * {@code <template name="model">} or a {@link ListitemRenderer}
+ * ({@link #setItemRenderer}). Without either, the default renderer adds one
+ * cell holding the element's {@code toString()} to each item.
  *
- * <p>
- * Besides assign a list model, you could assign a renderer (a
- * {@link ListitemRenderer} instance) to a listbox, such that the listbox will
- * use this renderer to render the data returned by
- * {@link ListModel#getElementAt}. If not assigned, the default renderer, which
- * assumes a label per list item, is used. In other words, the default renderer
- * adds a label to a Listitem by calling toString against the object returned by
- * {@link ListModel#getElementAt}</p>
+ * <p>Example with MVVM (the template variable is {@code each} unless
+ * {@code var} names it):
+ * <pre>{@code
+ * <listbox model="@load(vm.model)" selectedItems="@bind(vm.selected)"
+ *     multiple="true" checkmark="true">
+ *   <listhead>
+ *     <listheader label="Value" sort="auto"/>
+ *   </listhead>
+ *   <template name="model" var="entry">
+ *     <listitem>
+ *       <listcell label="@load(entry)"/>
+ *     </listitem>
+ *   </template>
+ * </listbox>
+ * }</pre>
+ * Here {@code vm.model} is a {@link java.util.List}. With a {@link ListModel}
+ * such as {@link ListModelList}, call {@link ListModelList#setMultiple} on the model instead.
  *
- * <p>To retrieve what are selected in Listbox with a {@link Selectable}
- * {@link ListModel}, you shall use {@link Selectable#getSelection} to get what
- * is currently selected object in {@link ListModel} rather than using
- * {@link Listbox#getSelectedItems}. That is, you shall operate on the item of
- * the {@link ListModel} rather than on the {@link Listitem} of the {@link Listbox}
- * if you use the {@link Selectable} {@link ListModel}.</p>
+ * <p>The same with a renderer in Java:
+ * <pre>{@code
+ * ListitemRenderer<String> renderer = (item, data, index) -> item.appendChild(new Listcell(data));
+ * listbox.setItemRenderer(renderer);
+ * listbox.setModel(new ListModelList<>(List.of("A", "B", "C")));
+ * }</pre>
  *
- * <pre><code>
- * Set selection = ((Selectable)getModel()).getSelection();
- * </code></pre>
+ * <p>With a model, the selection belongs to the model. Read it with
+ * {@link Selectable#getSelection} rather than {@link #getSelectedItems},
+ * and change it through the model, for example with {@link Selectable#addToSelection}:
+ * <pre>{@code
+ * Selectable<String> selectable = (Selectable<String>) listbox.getModel();
+ * Set<String> selection = selectable.getSelection();
+ * selectable.addToSelection("B");
+ * }</pre>
  *
- * <p>[Since 6.0.0] If a model is set, whether the listbox allows
- * the multiple selection depends on {@link Selectable#setMultiple}.
- * In other words, the application shall not access listbox directly if
- * a model is assigned. Rather, the application shall access the model
- * directly.
+ * <p>Since 6.0.0, if a model is assigned, whether the listbox allows multiple
+ * selection depends on {@link Selectable#setMultiple}.
  *
- * <p>
- * There are two ways to handle long content: scrolling and paging. If
- * {@link #getMold} is "default", scrolling is used if {@link #setHeight} is
- * called and too much content to display. If {@link #getMold} is "paging",
- * paging is used if two or more pages are required. To control the number of
- * items to display in a page, use {@link #setPageSize}.
+ * <h2>Scrolling and paging</h2>
  *
- * <p>
- * If paging is used, the page controller is either created automatically or
- * assigned explicitly by {@link #setPaginal}. The paging controller specified
- * explicitly by {@link #setPaginal} is called the external page controller. It
- * is useful if you want to put the paging controller at different location
- * (other than as a child component), or you want to use the same controller to
- * control multiple listboxes.
+ * <p>Long content is either scrolled or split into pages.
+ * In the "default" mold, the listbox scrolls when its height is limited, by
+ * {@link #setHeight}, {@link #setVflex(String)} or {@link #setRows}.
+ * In the "paging" mold, the listbox shows one page at a time;
+ * {@link #setPageSize} sets the number of items per page.
  *
- * <p>
- * Default {@link #getZclass}: z-listbox.(since 3.5.0)
+ * <p>In the "paging" mold, the listbox creates a {@link Paging} child, unless
+ * you assign an external paging controller with {@link #setPaginal}.
+ * An external controller can be placed anywhere on the page,
+ * and can control several listboxes at once.
  *
- * <p>
- * To have a list box without stripping, you can specify a non-existent style
- * class to {@link #setOddRowSclass}.
+ * <p>Default {@link #getZclass}: "z-listbox" (since 3.5.0).
+ *
+ * <p>To show a listbox without striping, set {@link #setOddRowSclass} to a style
+ * class that does not exist.
  *
  * <h2>Clustering and Serialization</h2>
  *
- * <p>
- * When used in a clustering environment, you have to make
- * {@link ListitemRenderer} ({@link #setItemRenderer}) and {@link ListModel} (
- * {@link #setModel}) either serializable or re-assign them when
- * {@link #sessionDidActivate} is called.
+ * <p>In a clustering environment, make the {@link ListitemRenderer}
+ * ({@link #setItemRenderer}) and the {@link ListModel} ({@link #setModel})
+ * serializable, or assign them again when {@link #sessionDidActivate} is called.
  *
- * <h2>Render on Demand (rod)</h2>
- * [ZK EE]
- * [Since 5.0.0]
+ * <h2>Render on Demand (ROD)</h2>
  *
- * <p>For huge data, you can turn on Listbox's ROD to request ZK engine to load from
- * {@link ListModel} only the required data chunk and create only the required
- * {@link Listitem}s in memory and render only the required DOM elements in
- * browser. So it saves both the memory and the processing time in both server
- * and browser for huge data. If you don't use the {@link ListModel} with the
- * Listbox, turn on the ROD will still have ZK engine to render only a chunk of
- * DOM elements in browser so it at least saves the memory and processing time
- * in browser. Note that ROD works only if the Listbox is configured to has a
- * limited "view port" height. That is, either the Listbox is in the "paging"
- * mold or you have to {@link #setHeight(String)},{@link #setVflex(String)},
- * or {@link #setRows(int)} of the Listbox to make ROD works.</p>
+ * <p>Available in ZK EE only (since 5.0.0).
  *
- * <p>You can turn on/off ROD for all Listboxes in the application or only
- * for a specific Listbox. To turn on ROD for all Listboxes in the application,
- * you have to specify the Library Property "org.zkoss.zul.listbox.rod" to
- * "true" in WEB-INF/zk.xml. If you did not specify the Library Property,
- * default is false.</p>
+ * <p>For a large amount of data, turn on ROD: the listbox then loads only the
+ * needed chunk of data from the {@link ListModel}, creates only the needed
+ * {@link Listitem} components, and renders only the needed DOM elements in the
+ * browser. This saves memory and processing time on both the server and the
+ * browser. Without a {@link ListModel}, ROD still renders only a chunk of DOM
+ * elements in the browser. ROD works only if the listbox has a limited view port:
+ * it is in the "paging" mold, or its height is limited by {@link #setHeight(String)},
+ * {@link #setVflex(String)} or {@link #setRows(int)}.
  *
+ * <p>To turn on ROD for all listboxes in the application, set the library property
+ * {@code org.zkoss.zul.listbox.rod} to {@code true} in {@code WEB-INF/zk.xml}
+ * (default: false):
  * <pre>{@code
- *	<library-property>
- *		<name>org.zkoss.zul.listbox.rod</name>
- *		<value>true</value>
- *	</library-property>
+ * <library-property>
+ *   <name>org.zkoss.zul.listbox.rod</name>
+ *   <value>true</value>
+ * </library-property>
  * }</pre>
  *
- * <p>To turn on ROD for a specific Listbox, you have to specify the Listbox's
- * attribute map with key "org.zkoss.zul.listbox.rod" to true. That is, for
- * example, if in a zul file, you shall specify &lt;custom-attributes&gt; of the
- * Listbox like this:</p>
- *
+ * <p>To turn it on for one listbox, set the custom attribute of the same name:
  * <pre>{@code
- *	<listbox ...>
- *    <custom-attributes org.zkoss.zul.listbox.rod="true"/>
- *  </listbox>
+ * <listbox>
+ *   <custom-attributes org.zkoss.zul.listbox.rod="true"/>
+ * </listbox>
  * }</pre>
  *
- * <p>You can mix the Library Property and &lt;custom-attributes&gt; ways together.
- * The &lt;custom-attributes&gt; way always takes higher priority. So you
- * can turn OFF ROD in general and turn ON only some specific Listbox component.
- * Or you can turn ON ROD in general and turn OFF only some specific Listbox
- * component.</P>
+ * <p>The custom attribute takes priority over the library property, so you can
+ * turn ROD on in general and off for some listboxes, or the other way round.
  *
- * <p>Since only partial {@link Listitem}s are created and rendered in the
- * Listbox if you turn the ROD on, there will be some limitations on accessing
- * {@link Listitem}s. For example, if you call
- * <pre><code>
- * Listitem itemAt100 = (Listitem) getItemAtIndex(100);
- * </code></pre>
- * <p>The {@link Listitem} in index 100 is not necessary created yet if it is
- * not in the current "view port" and you will get "null" instead.</p>
- *
- * <p>And it is generally a bad idea to "cache" the created {@link Listitem}
- * in your application if you turn the ROD on because Listitems might be removed
- * later. Basically, you shall operate on the item of the {@link ListModel}
- * rather than on the {@link Listitem} of the {@link Listbox} if you use the
- * {@link ListModel} and ROD.</p>
+ * <p>With ROD, only part of the {@link Listitem} components exist, so an item you
+ * look up may not be created yet. For example, the following returns null if
+ * item 100 is not in the current view port:
+ * <pre>{@code
+ * Listitem itemAt100 = getItemAtIndex(100);
+ * }</pre>
+ * <p>Do not keep references to items either, because they may be removed later. With a
+ * {@link ListModel} and ROD, work on the model's elements rather than on the items.
  *
  * <h2>Custom Attributes</h2>
+ *
+ * <p>Each attribute below can also be set on an ancestor component; the listbox inherits it.
  * <dl>
  * <dt>org.zkoss.zul.listbox.rightSelect</dt>
- * <dd>Specifies whether the selection shall be toggled when user right clicks on
- * item, if the checkmark ({@link #isCheckmark}) is enabled.<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
+ * <dd>Whether a right click on an item changes the selection as a left click does,
+ * except that a right click without Shift or Ctrl on an item that is already
+ * selected leaves the selection unchanged. Default: true. If false, a right click
+ * does not change the selection. Either way, a right click on the checkmark box
+ * ({@link #isCheckmark}) acts as a left click.</dd>
  * <dt>org.zkoss.zul.listbox.rod</dt>
- * <dd>Specifies whether to enable ROD (render-on-demand).<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
+ * <dd>Whether to enable ROD (render on demand).</dd>
  * <dt>org.zkoss.zul.listbox.autoSort (since 5.0.7)</dt>
- * <dd>Specifies whether to sort the model when the following cases:<br>
+ * <dd>Whether to sort the model again when:
  * <ol>
- * <li>{@link #setModel} is called and {@link Listheader#setSortDirection} is set.</li>
- * <li>{@link Listheader#setSortDirection} is called.</li>
- * <li>Model receives {@link ListDataEvent} and {@link Listheader#setSortDirection} is set.</li>
+ * <li>{@link #setModel} is called and {@link Listheader#setSortDirection} is set,</li>
+ * <li>{@link Listheader#setSortDirection} is called, or</li>
+ * <li>the model sends a {@link ListDataEvent} and {@link Listheader#setSortDirection} is set.</li>
  * </ol>
- * If you want to ignore sort when receiving {@link ListDataEvent},
- * you can specifies the value as "ignore.change".<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
+ * To skip the sorting when a {@link ListDataEvent} arrives, specify {@code "ignore.change"}.</dd>
  * <dt>org.zkoss.zul.listbox.groupSelect</dt>
- * <dd>Specifies whether Listgroups under this Listbox are selectable. Notice that
- * you could specify this attribute in any of its ancestor's attributes. It will
- * be inherited. Default value is false.</dd>
- *
+ * <dd>Whether the {@link Listgroup} items of this listbox can be selected. Default: false.</dd>
  * <dt>org.zkoss.zul.listbox.preloadSize (since 5.0.8)</dt>
- * <dd>Specifies the number of items to preload when receiving
- * the rendering request from the client.
- * <p>It is used only if live data ({@link #setModel(ListModel)} and
- * not paging ({@link #getPagingChild}).</dd>
- *
+ * <dd>The number of items to preload when the client requests items to render.
+ * It is used only with a model ({@link #setModel(ListModel)}) and not in the
+ * "paging" mold ({@link #getPagingChild}).</dd>
  * <dt>org.zkoss.zul.listbox.initRodSize (since 5.0.8)</dt>
- * <dd>Specifies the number of items rendered when the Listbox first render.
- * <p>
- * It is used only if live data ({@link #setModel(ListModel)} and not paging
- * ({@link #getPagingChild}).</dd>
- *
+ * <dd>The number of items rendered when the listbox is rendered the first time.
+ * It is used only with a model ({@link #setModel(ListModel)}) and not in the
+ * "paging" mold ({@link #getPagingChild}).</dd>
  * <dt>org.zkoss.zul.listbox.selectOnHighlight.disabled (since 7.0.4)</dt>
- * <dd>Sets whether to disable select functionality when highlighting text
- * content with mouse dragging or not.</dd>
+ * <dd>Whether to stop selecting an item when the user highlights its text by
+ * dragging the mouse.</dd>
  * </dl>
  *
  * @author tomyeh
@@ -286,7 +289,15 @@ import org.zkoss.zul.impl.XulElement;
  */
 public class Listbox extends MeshElement {
 	private static final long serialVersionUID = 2009111111L;
+	/**
+	 * The name of the attribute that a data loader sets on the listbox while it
+	 * replaces the items with the ones loaded from the model. Internal use only.
+	 */
 	public static final String LOADING_MODEL = "org.zkoss.zul.loadingModel";
+	/**
+	 * The name of the attribute that the data loader sets on the listbox while it
+	 * synchronizes the items with the model. Internal use only.
+	 */
 	public static final String SYNCING_MODEL = "org.zkoss.zul.syncingModel";
 
 	private static final Logger log = LoggerFactory.getLogger(Listbox.class);
@@ -385,6 +396,9 @@ public class Listbox extends MeshElement {
 		addClientEvent(Listbox.class, ZulEvents.ON_RESPONSIVE_MODE_CHANGE, CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs an empty listbox.
+	 */
 	public Listbox() {
 		init();
 	}
@@ -483,6 +497,9 @@ public class Listbox extends MeshElement {
 		return (List<T>) new Children();
 	}
 
+	/**
+	 * The child list returned by {@link #getChildren}.
+	 */
 	protected class Children extends AbstractComponent.Children {
 		protected void removeRange(int fromIndex, int toIndex) {
 			ListIterator<Component> it = listIterator(toIndex);
@@ -516,24 +533,24 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns {@link Listhead} belonging to this listbox, or null if no list
-	 * headers at all.
+	 * Returns the {@link Listhead} child, or null if there is none.
+	 * @return the listhead, or null if there is none
 	 */
 	public Listhead getListhead() {
 		return _listhead;
 	}
 
 	/**
-	 * Returns {@link Listfoot} belonging to this listbox, or null if no list
-	 * footers at all.
+	 * Returns the {@link Listfoot} child, or null if there is none.
+	 * @return the listfoot, or null if there is none
 	 */
 	public Listfoot getListfoot() {
 		return _listfoot;
 	}
 
 	/**
-	 * Returns the frozen child.
-	 *
+	 * Returns the {@link Frozen} child, or null if there is none.
+	 * @return the frozen, or null if there is none
 	 * @since 5.0.0
 	 */
 	public Frozen getFrozen() {
@@ -541,9 +558,9 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns a collection of heads, including {@link #getListhead} and
-	 * auxiliary heads ({@link Auxhead}) (never null).
-	 *
+	 * Returns a live, read-only collection of the heads: {@link #getListhead}
+	 * and the auxiliary heads ({@link Auxhead}), in the order they appear (never null).
+	 * @return the live read-only collection of the heads
 	 * @since 3.0.0
 	 */
 	public Collection<Component> getHeads() {
@@ -555,19 +572,20 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns whether the check mark shall be displayed in front of each item.
-	 * <p>
-	 * Default: false.
+	 * Returns whether a check mark is displayed in front of each item.
+	 * It is a checkbox if {@link #isMultiple} is true, and a radio button otherwise.
+	 *
+	 * <p>Default: false.
+	 * @return true if a check mark is displayed
 	 */
 	public boolean isCheckmark() {
 		return _checkmark;
 	}
 
 	/**
-	 * Sets whether the check mark shall be displayed in front of each item.
-	 * <p>
-	 * The check mark is a checkbox if {@link #isMultiple} returns true. It is a
-	 * radio button if {@link #isMultiple} returns false.
+	 * Sets whether a check mark is displayed in front of each item.
+	 * @param checkmark whether to display the check mark
+	 * @see #isCheckmark
 	 */
 	public void setCheckmark(boolean checkmark) {
 		if (_checkmark != checkmark) {
@@ -577,20 +595,15 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the inner width of this component. The inner width is the width of
-	 * the inner table. By default, it is 100%. That is, it is the same as the
-	 * width of this component. However, it is changed when the user is sizing
-	 * the column's width.
+	 * Sets the inner width of this component, that is, the width of the inner table.
+	 * It is the same as the width of this component until the user resizes
+	 * a column.
 	 *
-	 * <p>
-	 * Application developers rarely call this method, unless they want to
-	 * preserve the widths of sizable columns changed by the user. To preserve
-	 * the widths, the developer have to store the widths of all columns and the
-	 * inner width ({@link #getInnerWidth}), and then restore them when
-	 * re-creating this component.
-	 *
-	 * @param innerWidth
-	 *            the inner width. If null, "100%" is assumed.
+	 * <p>You rarely need to call it, unless you want to keep the column widths
+	 * the user has changed. To do so, store the widths of all columns and the inner
+	 * width ({@link #getInnerWidth}), and restore them when re-creating this component.
+	 * @param innerWidth the inner width. If null, "100%" is assumed.
+	 * @see #getInnerWidth
 	 * @since 3.0.0
 	 */
 	public void setInnerWidth(String innerWidth) {
@@ -603,11 +616,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the inner width of this component. The inner width is the width
-	 * of the inner table.
-	 * <p>
-	 * Default: "100%"
+	 * Returns the inner width of this component, that is, the width of the inner table.
+	 * It is updated when the user resizes a column.
 	 *
+	 * <p>Default: "100%".
+	 * @return the inner width
 	 * @see #setInnerWidth
 	 * @since 3.0.0
 	 */
@@ -616,14 +629,13 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns whether to grow and shrink vertical to fit their given space, so
-	 * called vertical flexibility.
+	 * Returns whether the listbox grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility.
+	 * It is true if {@link #getVflex} is "true", "min" or a positive number.
+	 * The vertical flex cannot be combined with {@link #setRows}.
 	 *
-	 * <p>
-	 * Note: this attribute is ignored if {@link #setRows} is specified
-	 *
-	 * <p>
-	 * Default: false.
+	 * <p>Default: false.
+	 * @return true if the listbox grows and shrinks vertically
 	 */
 	public boolean isVflex() {
 		final String vflex = getVflex();
@@ -637,11 +649,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets whether to grow and shrink vertical to fit their given space, so
-	 * called vertical flexibility.
-	 *
-	 * <p>
-	 * Note: this attribute is ignored if {@link #setRows} is specified
+	 * Sets whether the listbox grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility. It is the same as calling
+	 * {@link #setVflex(String)} with "true" or "false".
+	 * @param vflex whether to fit the given space vertically
+	 * @see #isVflex
 	 */
 	public void setVflex(boolean vflex) {
 		if (isVflex() != vflex) {
@@ -649,6 +661,12 @@ public class Listbox extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The vertical flex cannot be combined with {@link #setRows}.
+	 * @throws UiException if {@link #getRows} is not 0
+	 */
 	@Override
 	public void setVflex(String flex) { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (_rows != 0)
@@ -658,17 +676,20 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns whether it is disabled.
-	 * <p>
-	 * Default: false.
+	 * Returns whether the listbox is disabled.
+	 * It applies only to the "select" mold.
+	 *
+	 * <p>Default: false.
+	 * @return true if the listbox is disabled
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
 	/**
-	 * Sets whether it is disabled.
-	 * <p>Note that it is only applied when mold is "select".
+	 * Sets whether the listbox is disabled. It applies only to the "select" mold.
+	 * @param disabled whether to disable the listbox
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -678,18 +699,24 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the rows. Zero means no limitation.
-	 * <p>
-	 * Default: 0.
+	 * Returns the number of items the listbox shows at a time; the listbox body
+	 * is sized to fit that many items, and the rest are reached by scrolling.
+	 * 0 means no limit.
+	 *
+	 * <p>Default: 0.
+	 * @return the number of items shown at a time; 0 means no limit
 	 */
 	public int getRows() {
 		return _rows;
 	}
 
 	/**
-	 * Sets the rows.
-	 * <p>
-	 * Note: Not allowed to set rows and height/vflex at the same time
+	 * Sets the number of items the listbox shows at a time.
+	 * It cannot be combined with {@link #setHeight} or {@link #setVflex(String)}.
+	 * @param rows the number of items, or 0 for no limit
+	 * @throws WrongValueException if {@code rows} is negative
+	 * @throws UiException if the height or the vflex is already set
+	 * @see #getRows
 	 */
 	public void setRows(int rows) throws WrongValueException {
 		checkBeforeSetRows();
@@ -703,6 +730,12 @@ public class Listbox extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The height cannot be combined with {@link #setRows}.
+	 * @throws UiException if {@link #getRows} is not 0
+	 */
 	@Override
 	public void setHeight(String height) {
 		if (_rows != 0)
@@ -712,18 +745,22 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the seltype.
-	 * <p>
-	 * Default: "single".
+	 * Returns the selection type, "single" or "multiple".
+	 * It is "multiple" if {@link #isMultiple} is true.
+	 *
+	 * <p>Default: "single".
+	 * @return "single" or "multiple"
 	 */
 	public String getSeltype() {
 		return _multiple ? "multiple" : "single";
 	}
 
 	/**
-	 * Sets the seltype.
-	 * Allowed values:single,multiple
-	 *
+	 * Sets the selection type. It is the same as {@link #setMultiple} with
+	 * false for "single" and true for "multiple".
+	 * @param seltype "single" or "multiple"
+	 * @throws WrongValueException if {@code seltype} is neither "single" nor "multiple"
+	 * @see #getSeltype
 	 */
 	public void setSeltype(String seltype) throws WrongValueException {
 		if ("single".equals(seltype))
@@ -735,18 +772,24 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns whether multiple selections are allowed.
-	 * <p>
-	 * Default: false.
+	 * Returns whether multiple selection is allowed.
+	 *
+	 * <p>Default: false.
+	 * @return true if multiple selection is allowed
+	 * @see #setMultiple
 	 */
 	public boolean isMultiple() {
 		return _multiple;
 	}
 
 	/**
-	 * Sets whether multiple selections are allowed.
-	 * <p>Notice that, if a model is assigned, it will change the model's
-	 * state (by {@link Selectable#setMultiple}).
+	 * Sets whether multiple selection is allowed.
+	 * Turning it off keeps only the first selected item ({@link #getSelectedItem}).
+	 *
+	 * <p>If a model is assigned, it also changes the model with
+	 * {@link Selectable#setMultiple}.
+	 * @param multiple whether to allow multiple selection
+	 * @see #isMultiple
 	 */
 	@SuppressWarnings("rawtypes")
 	public void setMultiple(boolean multiple) {
@@ -771,18 +814,20 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the maximal length of each item's label.
-	 * <p>
-	 * It is meaningful only for the select mold.
+	 * Returns the maximal length of each item's label; 0 means no limit.
+	 * It applies only to the "select" mold.
+	 *
+	 * <p>Default: 0.
+	 * @return the maximal length; 0 means no limit
 	 */
 	public int getMaxlength() {
 		return _maxlength;
 	}
 
 	/**
-	 * Sets the maximal length of each item's label.
-	 * <p>
-	 * It is meaningful only for the select mold.
+	 * Sets the maximal length of each item's label. It applies only to the "select" mold.
+	 * @param maxlength the maximal length; 0 or a negative number means no limit
+	 * @see #getMaxlength
 	 */
 	public void setMaxlength(int maxlength) {
 		if (maxlength < 0)
@@ -794,33 +839,23 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the name of this component.
-	 * <p>
-	 * Default: null.
-	 * <p>
-	 * The name is used only to work with "legacy" Web application that handles
-	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
-	 * It doesn't work with other kind of clients.
-	 * <p>
-	 * Don't use this method if your application is purely based on ZK's
-	 * event-driven model.
+	 * Returns the name of this component, which is submitted with an HTML form.
+	 *
+	 * <p>Default: null.
+	 *
+	 * <p>The name is used only to work with a legacy Web application that handles
+	 * requests with servlets, and only with HTML-based browsers.
+	 * Do not use it if your application is purely based on ZK's event-driven model.
+	 * @return the name, or null if there is none
 	 */
 	public String getName() {
 		return _name;
 	}
 
 	/**
-	 * Sets the name of this component.
-	 * <p>
-	 * The name is used only to work with "legacy" Web application that handles
-	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
-	 * It doesn't work with other kind of clients.
-	 * <p>
-	 * Don't use this method if your application is purely based on ZK's
-	 * event-driven model.
-	 *
-	 * @param name
-	 *            the name of this component.
+	 * Sets the name of this component, which is submitted with an HTML form.
+	 * @param name the name; an empty string is treated as null
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -831,13 +866,14 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/** Sets a list of HTML tag names that shall <i>not</i> cause the list item
-	 * being selected if they are clicked.
-	 * <p>Default: null (it means button, input, textarea and a). If you want
-	 * to select no matter which tag is clicked, please specify an empty string.
-	 * @param tags a list of HTML tag names that will <i>not</i> cause the list item
-	 * being selected if clicked. Specify null to use the default and "" to
-	 * indicate none.
+	/**
+	 * Sets a list of HTML tag names that do <i>not</i> select the item
+	 * when the user clicks them.
+	 * @param tags a list of HTML tag names; null for the default
+	 * ({@link #getNonselectableTags}); an empty string for none, that is, clicking
+	 * any tag selects the item; {@code "*"} for all, that is, clicking no tag
+	 * selects the item.
+	 * @see #getNonselectableTags
 	 * @since 5.0.5
 	 */
 	public void setNonselectableTags(String tags) {
@@ -847,9 +883,15 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/** Returns a list of HTML tag names that shall <i>not</i> cause the list item
-	 * being selected if they are clicked.
-	 * <p>Refer to {@link #setNonselectableTags} for details.
+	/**
+	 * Returns a list of HTML tag names that do <i>not</i> select the item
+	 * when the user clicks them.
+	 *
+	 * <p>Default: null, which means the input, textarea, button, select, option
+	 * and a elements, and the ZK button and input widgets ({@link Button},
+	 * {@link Toolbarbutton} and {@link org.zkoss.zul.impl.InputElement}).
+	 * @return the comma-separated tag names, or null for the default
+	 * @see #setNonselectableTags
 	 * @since 5.0.5
 	 */
 	public String getNonselectableTags() {
@@ -857,28 +899,30 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns a live list of all {@link Listitem}. By live we mean you can add
-	 * or remove them directly with the List interface. In other words, you
-	 * could add or remove an item by manipulating the returned list directly.
+	 * Returns a live list of all {@link Listitem} children.
+	 * Adding an item to, or removing one from, the returned list adds it to,
+	 * or removes it from, the listbox.
+	 * @return the live list of the items
 	 */
 	public List<Listitem> getItems() {
 		return _items;
 	}
 
 	/**
-	 * Returns the number of items.
+	 * Returns the number of {@link Listitem} children.
+	 * @return the number of items
 	 */
 	public int getItemCount() {
 		return _items.size();
 	}
 
 	/**
-	 * Returns the item at the specified index.
+	 * Returns the item at the given index, or null if there is none.
 	 *
-	 * <p>
-	 * Note: if live data is used ({@link #getModel} is not null), the returned
-	 * item might NOT be loaded yet. To ensure it is loaded, you have to invoke
-	 * {@link #renderItem}.
+	 * <p>With a model ({@link #getModel} is not null), the item may not be loaded
+	 * yet; call {@link #renderItem} to load it.
+	 * @param index the index of the item, starting at 0
+	 * @return the item, or null if there is none
 	 */
 	public Listitem getItemAtIndex(int index) {
 		final int realindex = getRealIndex(index);
@@ -886,14 +930,21 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the index of the specified item, or -1 if not found.
+	 * Returns the index of the given item, or -1 if {@code item} is null.
+	 * It is the same as {@link Listitem#getIndex}.
+	 * @param item the item
+	 * @return the index of the item, starting at 0, or -1 if it is null
 	 */
 	public int getIndexOfItem(Listitem item) {
 		return item == null ? -1 : item.getIndex();
 	}
 
 	/**
-	 * Returns the index of the selected item (-1 if no one is selected).
+	 * Returns the index of the first selected item, or -1 if no item is selected.
+	 * If a disabled item was passed to {@link #setSelectedIndex}, {@link #selectItem}
+	 * or {@link #addItemToSelection}, it may return that item's index although the
+	 * item is not selected; {@link #getSelectedItems} is exact.
+	 * @return the index of the first selected item, or -1 if none is selected
 	 */
 	public int getSelectedIndex() {
 		return _jsel;
@@ -904,8 +955,16 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Deselects all of the currently selected items and selects the item with
-	 * the given index.
+	 * Deselects all selected items and selects the item at the given index.
+	 * A disabled item is not selected, though {@link #getSelectedIndex} and
+	 * {@link #getSelectedItem} may still report it, even after other items are
+	 * added to the selection or a negative index is passed;
+	 * {@link #getSelectedItems} is exact.
+	 * In the "paging" mold, the active page changes to the one that holds the item.
+	 * @param jsel the index of the item, starting at 0; a negative number deselects all items
+	 * @throws UiException if {@code jsel} is not less than the number of items
+	 * (the model's size if a model is assigned)
+	 * @see #getSelectedIndex
 	 */
 	@SuppressWarnings("rawtypes")
 	public void setSelectedIndex(int jsel) {
@@ -972,12 +1031,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Deselects all of the currently selected items and selects the given item.
-	 * <p>
+	 * Deselects all selected items and selects the given item.
 	 * It is the same as {@link #setSelectedItem}.
-	 *
-	 * @param item
-	 *            the item to select. If null, all items are deselected.
+	 * A disabled item is not selected; see {@link #setSelectedIndex}.
+	 * @param item the item to select. If null, all items are deselected.
+	 * @throws UiException if the item is not a child of this listbox
 	 */
 	public void selectItem(Listitem item) {
 		if (item == null) {
@@ -991,12 +1049,15 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Selects the given item, without deselecting any other items that are
-	 * already selected..
+	 * Selects the given item without deselecting the other selected items.
+	 * If multiple selection is not allowed, it is the same as {@link #selectItem}.
+	 * A disabled item is not selected, though {@link #getSelectedIndex} and
+	 * {@link #getSelectedItem} may report it.
 	 *
-	 * <p>Notice that if you assign a model to a listbox ({@link #setModel}),
-	 * you shall not invoke this method directly. Rather, use {@link Selectable}
-	 * instead.
+	 * <p>If a model is assigned ({@link #setModel}), do not call it directly;
+	 * change the selection with {@link Selectable} instead.
+	 * @param item the item to select
+	 * @throws UiException if the item is not a child of this listbox
 	 */
 	public void addItemToSelection(Listitem item) {
 		if (item.getParent() != this)
@@ -1045,11 +1106,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Deselects the given item without deselecting other items.
+	 * Deselects the given item without deselecting the other selected items.
 	 *
-	 * <p>Notice that if you assign a model to a listbox ({@link #setModel}),
-	 * you shall not invoke this method directly. Rather, use {@link Selectable}
-	 * instead.
+	 * <p>If a model is assigned ({@link #setModel}), do not call it directly;
+	 * change the selection with {@link Selectable} instead.
+	 * @param item the item to deselect
+	 * @throws UiException if the item is not a child of this listbox
 	 */
 	public void removeItemFromSelection(Listitem item) {
 		if (item.getParent() != this)
@@ -1089,9 +1151,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * If the specified item is selected, it is deselected. If it is not
-	 * selected, it is selected. Other items in the list box that are selected
-	 * are not affected, and retain their selected state.
+	 * Deselects the given item if it is selected, or selects it otherwise, as
+	 * {@link #removeItemFromSelection} and {@link #addItemToSelection} do.
+	 * @param item the item to toggle
+	 * @throws UiException if the item is not a child of this listbox
 	 */
 	public void toggleItemSelection(Listitem item) {
 		if (item.isSelected())
@@ -1101,7 +1164,7 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Clears the selection.
+	 * Deselects all items.
 	 */
 	public void clearSelection() {
 		if (!_selItems.isEmpty()) {
@@ -1120,6 +1183,7 @@ public class Listbox extends MeshElement {
 
 	/**
 	 * Selects all items.
+	 * @throws UiException if multiple selection is not allowed ({@link #isMultiple})
 	 */
 	public void selectAll() {
 		if (!_multiple)
@@ -1136,12 +1200,13 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the selected item.
+	 * Returns the first selected item, or null if no item is selected.
+	 * Like {@link #getSelectedIndex}, it may return a disabled item that is not
+	 * selected; {@link #getSelectedItems} is exact.
 	 *
-	 * <p>
-	 * Note: if live data is used ({@link #getModel} is not null), the returned
-	 * item might NOT be loaded yet. To ensure it is loaded, you have to invoke
-	 * {@link #renderItem}.
+	 * <p>With a model ({@link #getModel} is not null), the item may not be loaded
+	 * yet; call {@link #renderItem} to load it.
+	 * @return the first selected item, or null if none is selected
 	 */
 	public Listitem getSelectedItem() {
 		return _jsel >= 0 ? _jsel > 0 && _selItems.size() == 1 // optimize for performance
@@ -1149,17 +1214,22 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Deselects all of the currently selected items and selects the given item.
-	 * <p>
+	 * Deselects all selected items and selects the given item.
 	 * It is the same as {@link #selectItem}.
+	 * A disabled item is not selected; see {@link #setSelectedIndex}.
+	 * @param item the item to select. If null, all items are deselected.
+	 * @see #getSelectedItem
 	 */
 	public void setSelectedItem(Listitem item) {
 		selectItem(item);
 	}
 
 	/**
-	 * Selects the given listitems.
-	 *
+	 * Adds the given items to the selection, as {@link #addItemToSelection} does
+	 * for each of them; the items already selected stay selected.
+	 * @param listItems the items to select
+	 * @throws WrongValueException if multiple selection is not allowed ({@link #isMultiple})
+	 * @see #getSelectedItems
 	 * @since 3.6.0
 	 */
 	public void setSelectedItems(Set<Listitem> listItems) {
@@ -1171,31 +1241,30 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns all selected items.
+	 * Returns a read-only set of all selected items (never null).
 	 *
-	 * <p>
-	 * Note: if live data is used ({@link #getModel} is not null), the returned
-	 * item might NOT be loaded yet. To ensure it is loaded, you have to invoke
-	 * {@link #renderItem}.
+	 * <p>With a model ({@link #getModel} is not null), the items may not be loaded
+	 * yet; call {@link #renderItem} to load them.
+	 * @return the read-only set of the selected items, empty if none is selected
 	 */
 	public Set<Listitem> getSelectedItems() {
 		return _roSelItems;
 	}
 
 	/**
-	 * Returns the number of items being selected.
+	 * Returns the number of selected items.
+	 * @return the number of selected items
 	 */
 	public int getSelectedCount() {
 		return _selItems.size();
 	}
 
 	/**
-	 * Appends an item.
-	 *
-	 * <p>
-	 * Note: if live data is used ({@link #getModel} is not null), the returned
-	 * item might NOT be loaded yet. To ensure it is loaded, you have to invoke
-	 * {@link #renderItem}.
+	 * Creates a {@link Listitem} with the given label and value, and appends it
+	 * to this listbox.
+	 * @param label the label of the item
+	 * @param value the value of the item
+	 * @return the new item
 	 */
 	public Listitem appendItem(String label, String value) {
 		final Listitem item = new Listitem(label, value);
@@ -1205,14 +1274,9 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Removes the child item in the list box at the given index.
-	 *
-	 * <p>
-	 * Note: if live data is used ({@link #getModel} is not null), the returned
-	 * item might NOT be loaded yet. To ensure it is loaded, you have to invoke
-	 * {@link #renderItem}.
-	 *
-	 * @return the removed item.
+	 * Removes the item at the given index from this listbox.
+	 * @param index the index of the item, starting at 0
+	 * @return the removed item
 	 */
 	public Listitem removeItemAt(int index) {
 		final Listitem item = getItemAtIndex(index);
@@ -1221,33 +1285,27 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the paging controller, or null if not available. Note: the paging
-	 * controller is used only if {@link #getMold} is "paging".
+	 * Returns the paging controller, or null if there is none.
+	 * The paging controller is used only if {@link #getMold} is "paging".
 	 *
-	 * <p>
-	 * If mold is "paging", this method never returns null, because a child
-	 * paging controller is created automatically (if not specified by
-	 * developers with {@link #setPaginal}).
-	 *
-	 * <p>
-	 * If a paging controller is specified (either by {@link #setPaginal}, or by
-	 * {@link #setMold} with "paging"), the listbox will rely on the paging
-	 * controller to handle long-content instead of scrolling.
+	 * <p>In the "paging" mold it is never null: it is either the controller assigned
+	 * with {@link #setPaginal}, or the {@link Paging} child the listbox creates
+	 * ({@link #getPagingChild}). The listbox then shows one page at a time,
+	 * instead of scrolling.
+	 * @return the paging controller, or null if there is none
 	 */
 	public Paginal getPaginal() {
 		return _pgi;
 	}
 
 	/**
-	 * Specifies the paging controller. Note: the paging controller is used only
-	 * if {@link #getMold} is "paging".
-	 *
-	 * <p>It is OK, though without any effect, to specify a paging controller
-	 * even if mold is not "paging".
-	 *
-	 * @param pgi the paging controller. If null and {@link #getMold} is
-	 * "paging", a paging controller is created automatically as a child
-	 * component (see {@link #getPagingChild}).
+	 * Sets an external paging controller, such as a {@link Paging} placed elsewhere
+	 * on the page. The paging controller is used only if {@link #getMold} is "paging";
+	 * one assigned in another mold is used once the mold becomes "paging".
+	 * Several listboxes can share the same controller.
+	 * @param pgi the paging controller. If null and {@link #getMold} is "paging",
+	 * the listbox creates a {@link Paging} child instead (see {@link #getPagingChild}).
+	 * @see #getPaginal
 	 */
 	public void setPaginal(Paginal pgi) {
 		if (!Objects.equals(pgi, _pgi)) {
@@ -1382,10 +1440,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the child paging controller that is created automatically, or
-	 * null if mold is not "paging", or the controller is specified externally
-	 * by {@link #setPaginal}.
-	 *
+	 * Returns the {@link Paging} child that the listbox creates in the "paging" mold,
+	 * or null if the mold is not "paging" or an external controller is assigned
+	 * with {@link #setPaginal}.
+	 * @return the paging child, or null if there is none
 	 * @since 3.0.7
 	 */
 	public Paging getPagingChild() {
@@ -1399,12 +1457,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the active page in which the specified item is. The active page will
-	 * become the page that contains the specified item.
-	 *
-	 * @param item
-	 *            the item to show. If the item is null or doesn't belong to
-	 *            this listbox, nothing happens.
+	 * Changes the active page to the one that holds the given item.
+	 * @param item the item to show. If the item is null or not a child of
+	 * this listbox, nothing happens.
+	 * @throws IllegalStateException if the listbox has no paging controller, that is,
+	 * the mold is not "paging" and none is set with {@link #setPaginal}
 	 * @since 3.0.4
 	 * @see #setActivePage(int)
 	 */
@@ -1416,6 +1473,12 @@ public class Listbox extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>If the model implements {@link Pageable}, the active page is stored in
+	 * the model as well.
+	 */
 	@Override
 	public void setActivePage(int pg) throws WrongValueException {
 		// Bug ZK-1696: model also preserves paging information
@@ -1430,8 +1493,9 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Listitem}.
-	 *
+	 * Returns the number of visible {@link Listitem} children; the items of a closed
+	 * {@link Listgroup} are not counted.
+	 * @return the number of visible items
 	 * @since 3.5.1
 	 */
 	public int getVisibleItemCount() {
@@ -1464,9 +1528,9 @@ public class Listbox extends MeshElement {
 
 	/**
 	 * Returns the style class for the odd rows.
-	 * <p>
-	 * Default: {@link #getZclass()}-odd. (since 3.5.0)
 	 *
+	 * <p>Default: {@link #getZclass()}-odd (since 3.5.0).
+	 * @return the style class for the odd rows
 	 * @since 3.0.0
 	 */
 	public String getOddRowSclass() {
@@ -1474,10 +1538,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the style class for the odd rows. If the style class doesn't exist,
-	 * the striping effect disappears. You can provide different effects by
-	 * providing the proper style classes.
-	 *
+	 * Sets the style class for the odd rows.
+	 * If the style class does not exist, the striping disappears; you can give
+	 * other effects by providing your own style classes.
+	 * @param scls the style class; null or empty means the default
+	 * @see #getOddRowSclass
 	 * @since 3.0.0
 	 */
 	public void setOddRowSclass(String scls) {
@@ -1490,8 +1555,8 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the number of listgroup
-	 *
+	 * Returns the number of {@link Listgroup} children.
+	 * @return the number of groups
 	 * @since 3.5.0
 	 */
 	public int getGroupCount() {
@@ -1499,8 +1564,8 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns a list of all {@link Listgroup}.
-	 *
+	 * Returns a read-only list of all {@link Listgroup} children.
+	 * @return the read-only list of the groups
 	 * @since 3.5.0
 	 */
 	public List<Listgroup> getGroups() {
@@ -1508,8 +1573,8 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns whether listgroup exists.
-	 *
+	 * Returns whether this listbox has any {@link Listgroup} child.
+	 * @return true if there is at least one group
 	 * @since 3.5.0
 	 */
 	public boolean hasGroup() {
@@ -1821,8 +1886,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * If the child is a listgroup, its listgroupfoot will be removed at the
-	 * same time.
+	 * {@inheritDoc}
+	 *
+	 * <p>Removing a {@link Listgroup} also removes its {@link Listgroupfoot}, if any.
+	 * @throws IllegalStateException if the child is the {@link Paging} the listbox
+	 * created in the "paging" mold; it is removed when the mold changes.
 	 */
 	public boolean removeChild(Component child) {
 		if (_paging == child && _pgi == child && inPagingMold())
@@ -1877,15 +1945,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Callback if a list item has been inserted.
-	 * <p>
-	 * Note: it won't be called if other kind of child is inserted.
-	 * <p>
-	 * When this method is called, the index is correct.
-	 * <p>
-	 * Default: invalidate if it is the paging mold and it affects the view of
-	 * the active page.
+	 * Called after a {@link Listitem} has been inserted; it is not called for other
+	 * kinds of children. When it is called, the index of the item is already correct.
 	 *
+	 * <p>Default: updates the visible item count, and invalidates the listbox if it is
+	 * in the "paging" mold and the item affects the active page.
+	 * @param comp the inserted item
 	 * @since 3.0.5
 	 */
 	protected void afterInsert(Component comp) {
@@ -1897,12 +1962,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Callback if a list item will be removed (not removed yet). Note: it won't
-	 * be called if other kind of child is removed.
-	 * <p>
-	 * Default: invalidate if it is the paging mold and it affects the view of
-	 * the active page.
+	 * Called before a {@link Listitem} is removed; it is not called for other
+	 * kinds of children.
 	 *
+	 * <p>Default: updates the visible item count, and invalidates the listbox if it is
+	 * in the "paging" mold and the item affects the active page.
+	 * @param comp the item to be removed
 	 * @since 3.0.5
 	 */
 	protected void beforeRemove(Component comp) {
@@ -2238,13 +2303,12 @@ public class Listbox extends MeshElement {
 
 
 	/**
-	 * Returns the model associated with this list box, or null if this list box
-	 * is not associated with any list data model.
+	 * Returns the model associated with this listbox, or null if there is none.
 	 *
-	 * <p>
-	 * Note: if {@link #setModel(GroupsModel)} was called with a groups model,
-	 * this method returns an instance of {@link ListModel} encapsulating it.
-	 *
+	 * <p>If {@link #setModel(GroupsModel)} was called with a groups model,
+	 * it returns a {@link ListModel} that wraps it.
+	 * @param <T> the type of the data in the model
+	 * @return the model, or null if there is none
 	 * @see #setModel(ListModel)
 	 * @see #setModel(GroupsModel)
 	 */
@@ -2254,10 +2318,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the list model associated with this list box, or null if this
-	 * list box is associated with a {@link GroupsModel} or not associated with
-	 * any list data model.
-	 *
+	 * Returns the list model associated with this listbox, or null if the listbox is
+	 * associated with a {@link GroupsModel} or has no model.
+	 * @param <T> the type of the data in the model
+	 * @return the list model, or null if there is none
 	 * @since 3.5.0
 	 * @see #setModel(ListModel)
 	 */
@@ -2267,10 +2331,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the groups model associated with this list box, or null if this
-	 * list box is associated with a {@link ListModel} or not associated with
-	 * any list data model.
-	 *
+	 * Returns the groups model associated with this listbox, or null if the listbox is
+	 * associated with a {@link ListModel} or has no model.
+	 * @param <D> the type of each item of data
+	 * @param <G> the type of a group header
+	 * @param <F> the type of a group footer
+	 * @return the groups model, or null if there is none
 	 * @since 3.5.0
 	 * @see #setModel(GroupsModel)
 	 */
@@ -2280,13 +2346,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the list model associated with this listbox. If a non-null model is
-	 * assigned, no matter whether it is the same as the previous, it will
-	 * always cause re-render.
-	 *
-	 * @param model the list model to associate, or null to dis-associate any
-	 * previous model. If not null, it must implement {@link Selectable}.
-	 * @exception UiException if failed to initialize with the model
+	 * Sets the list model associated with this listbox.
+	 * Assigning a non-null model, even the same one again, always re-renders the items.
+	 * @param model the list model to associate, or null to remove the current model.
+	 * If not null, it must implement {@link Selectable}.
+	 * @exception UiException if the model does not implement {@link Selectable},
+	 * or if it failed to initialize with the model
 	 * @see #getListModel
 	 * @see #setModel(GroupsModel)
 	 */
@@ -2399,18 +2464,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the groups model associated with this list box. If a non-null model
-	 * is assigned, no matter whether it is the same as the previous, it will
-	 * always cause re-render.
-	 *
-	 * <p>
-	 * The groups model is used to represent a list of data with grouping.
-	 *
-	 * @param model
-	 *            the groups model to associate, or null to dis-associate any
-	 *            previous model.
-	 * @exception UiException
-	 *                if failed to initialize with the model
+	 * Sets the groups model associated with this listbox; it represents data
+	 * divided into groups, rendered as {@link Listgroup}, {@link Listitem} and
+	 * {@link Listgroupfoot}. Assigning a non-null model, even the same one again,
+	 * always re-renders the items.
+	 * @param model the groups model to associate, or null to remove the current model.
+	 * @exception UiException if it failed to initialize with the model
 	 * @since 3.5.0
 	 * @see #setModel(ListModel)
 	 * @see #getGroupsModel()
@@ -2438,8 +2497,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the renderer to render each item, or null if the default renderer
-	 * is used.
+	 * Returns the renderer that renders each item, or null if the default renderer is used.
+	 * @param <T> the type of the data to render
+	 * @return the renderer, or null if the default renderer is used
+	 * @see #setItemRenderer(ListitemRenderer)
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> ListitemRenderer<T> getItemRenderer() {
@@ -2447,18 +2508,15 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the renderer which is used to render each item if {@link #getModel}
-	 * is not null.
+	 * Sets the renderer that renders each item from {@link #getModel}.
 	 *
-	 * <p>
-	 * Note: changing a render will not cause the listbox to re-render. If you
-	 * want it to re-render, you could assign the same model again (i.e.,
-	 * setModel(getModel())), or fire an {@link ListDataEvent} event.
-	 *
-	 * @param renderer
-	 *            the renderer, or null to use the default.
-	 * @exception UiException
-	 *                if failed to initialize with the model
+	 * <p>If a model is already assigned, the items rendered so far are replaced
+	 * with unloaded items, so they are rendered again with the new renderer.
+	 * @param renderer the renderer, or null to use the default renderer, which applies
+	 * the {@code <template name="model">} or, without one, adds one cell holding the
+	 * element's {@code toString()}.
+	 * @exception UiException if it failed to initialize with the model
+	 * @see #getItemRenderer
 	 */
 	public void setItemRenderer(ListitemRenderer<?> renderer) {
 		if (_renderer != renderer) {
@@ -2487,8 +2545,15 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the renderer by use of a class name. It creates an instance
-	 * automatically.
+	 * Sets the renderer by the name of a class that implements {@link ListitemRenderer};
+	 * an instance is created with the class's no-argument constructor.
+	 * @param clsnm the class name; null is ignored
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @see #setItemRenderer(ListitemRenderer)
 	 */
 	@SuppressWarnings("rawtypes")
 	public void setItemRenderer(String clsnm) throws ClassNotFoundException, NoSuchMethodException,
@@ -2498,8 +2563,8 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Handles a private event, onInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	 * Handles the internal onInitRender event, which renders the items from the model.
+	 * It is used only by the implementation; you rarely need to call it.
 	 */
 	public void onInitRender() {
 		removeAttribute(ATTR_ON_INIT_RENDER_POSTED);
@@ -2507,8 +2572,9 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Handles a private event, onPagingInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	 * Handles the internal onPagingInitRender event, which renders the items from
+	 * the model when the active page changes.
+	 * It is used only by the implementation; you rarely need to call it.
 	 */
 	public void onPagingInitRender() {
 		removeAttribute(ATTR_ON_PAGING_INIT_RENDERER_POSTED);
@@ -2791,16 +2857,14 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Renders the specified {@link Listitem} if not loaded yet, with
-	 * {@link #getItemRenderer}.
+	 * Renders the given {@link Listitem} with {@link #getItemRenderer}, if it is not loaded yet.
 	 *
-	 * <p>
-	 * It does nothing if {@link #getModel} returns null. In other words, it is
-	 * meaningful only if live data model is used.
-	 *
+	 * <p>It does nothing if {@link #getModel} returns null; that is,
+	 * it is meaningful only if a model is used.
+	 * @param li the item to render
+	 * @return the item passed in
 	 * @see #renderItems
 	 * @see #renderAll
-	 * @return the list item being passed to this method
 	 */
 	public Listitem renderItem(Listitem li) {
 		if (_model != null && li != null && !li.isLoaded()) {
@@ -2817,9 +2881,12 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Renders all {@link Listitem} if not loaded yet, with
-	 * {@link #getItemRenderer}.
+	 * Renders all {@link Listitem} children that are not loaded yet,
+	 * with {@link #getItemRenderer}.
 	 *
+	 * <p>It does nothing if {@link #getModel} returns null.
+	 * Otherwise it also turns off render on demand for this listbox from then on,
+	 * so every item is rendered.
 	 * @see #renderItem
 	 * @see #renderItems
 	 */
@@ -2846,7 +2913,11 @@ public class Listbox extends MeshElement {
 			}
 	}
 
-	/** Renders the given set of list items.
+	/**
+	 * Renders the given items that are not loaded yet, with {@link #getItemRenderer}.
+	 *
+	 * <p>It does nothing if {@link #getModel} returns null.
+	 * @param items the items to render
 	 */
 	public void renderItems(Set<? extends Listitem> items) {
 		if (_model == null)
@@ -2866,10 +2937,13 @@ public class Listbox extends MeshElement {
 		}
 	}
 
-	/** Sets the mold to render this component.
-	 *
+	/**
+	 * Sets the mold to render this component.
+	 * Switching to "paging" creates a {@link Paging} child unless an external
+	 * controller is assigned ({@link #setPaginal}); switching away from "paging"
+	 * removes it.
 	 * @param mold the mold. If null or empty, "default" is assumed.
-	 * Allowed values: default, select, paging
+	 * Allowed values: "default", "select", "paging".
 	 * @see org.zkoss.zk.ui.metainfo.ComponentDefinition
 	 */
 	public void setMold(String mold) {
@@ -2908,8 +2982,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the message to display when there are no items
-	 * @return String
+	 * Returns the message to display when there are no items.
+	 *
+	 * <p>Default: null.
+	 * @return the message, or null if there is none
 	 * @since 5.0.7
 	 */
 	public String getEmptyMessage() {
@@ -2917,8 +2993,9 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the message to display when there are no items
-	 * @param emptyMessage
+	 * Sets the message to display when there are no items.
+	 * @param emptyMessage the message, or null to display none
+	 * @see #getEmptyMessage
 	 * @since 5.0.7
 	 */
 	public void setEmptyMessage(String emptyMessage) {
@@ -3388,13 +3465,15 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the responsive policy.
-	 * <p>Default: null (unset — inherits from zk.xml
-	 * {@code org.zkoss.zul.listbox.responsive}, then framework default of no responsive).
+	 * Returns the responsive policy set on this listbox.
 	 *
-	 * <p>Stacking behavior is provided by ZK EE (zkmax); CE stores the value only.
+	 * <p>Default: null, which inherits the custom attribute
+	 * {@code org.zkoss.zul.listbox.responsive} of this listbox or an ancestor, or else
+	 * the library property of that name; if neither is set, the listbox is not responsive.
 	 *
+	 * <p>The stacking behavior is provided by ZK EE (zkmax); ZK CE stores the value only.
 	 * @return the responsive policy, or null if not set.
+	 * @see #setResponsive(String)
 	 * @since 11.0.0
 	 */
 	public String getResponsive() {
@@ -3403,18 +3482,17 @@ public class Listbox extends MeshElement {
 
 	/**
 	 * Sets the responsive policy.
-	 * <p>Supported values: {@code "stacking"}, {@code "none"}, or null (unset).
 	 * <ul>
-	 *   <li>{@code "stacking"} — list items become vertical key-value cards when
-	 *       the container width falls below the breakpoint (EE only).</li>
-	 *   <li>{@code "none"} — explicitly disables responsive, overriding any
-	 *       global setting.</li>
-	 *   <li>{@code null} — inherits from the global library property.</li>
+	 *   <li>{@code "stacking"}: the items become vertical key-value cards when
+	 *       the container width falls below the breakpoint (ZK EE only).</li>
+	 *   <li>{@code "none"}: turns responsive off, overriding any global setting.</li>
+	 *   <li>{@code null}: inherits the attribute or library property, as
+	 *       {@link #getResponsive} describes.</li>
 	 * </ul>
-	 *
-	 * @param responsive the responsive policy
+	 * @param responsive the responsive policy; an empty string is treated as null
 	 * @throws WrongValueException if {@code responsive} is neither
 	 *     {@code "stacking"}, {@code "none"}, nor {@code null}.
+	 * @see #getResponsive()
 	 * @since 11.0.0
 	 */
 	public void setResponsive(String responsive) throws WrongValueException {
@@ -3437,12 +3515,14 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Returns the responsive columns token string.
-	 * <p>Default: null (unset — inherits from zk.xml
-	 * {@code org.zkoss.zul.listbox.responsive.columns}, then framework default
-	 * {@code "sm-1 md-none"} resolved by the client).
+	 * Returns the responsive columns token string set on this listbox.
 	 *
+	 * <p>Default: null, which inherits the custom attribute
+	 * {@code org.zkoss.zul.listbox.responsive.columns} of this listbox or an ancestor,
+	 * or else the library property of that name; if neither is set, the client uses
+	 * {@code "sm-1 md-none"}.
 	 * @return the responsive columns token string, or null if not set.
+	 * @see #setResponsiveColumns(String)
 	 * @since 11.0.0
 	 */
 	public String getResponsiveColumns() {
@@ -3450,20 +3530,21 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets the responsive columns token string for stacking mode.
-	 * <p>Breakpoint tokens separated by whitespace, where
-	 * each token is {@code <breakpoint>-<value>} with breakpoint in
-	 * {sm, md, lg, xl} and value either a positive integer (cards per
-	 * row in stacking) or {@code none} (switch back to table mode at and
-	 * above this breakpoint).
-	 * <p>The string is stored verbatim — parsing, cascade resolution, and
-	 * matching against the current container width happen on the client side.
-	 * Invalid tokens are silently dropped by the client cascade resolver.
-	 * A value whose kept tokens are all {@code none} without an {@code sm}
-	 * entry is discarded as a whole and the client falls back to its default
-	 * cascade.
+	 * Sets the responsive columns token string for the stacking mode.
 	 *
-	 * @param columns the responsive columns token string
+	 * <p>The string holds breakpoint tokens separated by whitespace. Each token
+	 * is {@code <breakpoint>-<value>}, where the breakpoint is one of
+	 * {@code sm}, {@code md}, {@code lg} and {@code xl}, and the value is either
+	 * a positive integer (the number of cards per row in stacking) or {@code none}
+	 * (switch back to the table mode at and above this breakpoint).
+	 *
+	 * <p>The string is stored as is; the client parses it, resolves the cascade
+	 * and matches it against the current container width.
+	 * The client drops invalid tokens. If every kept token is {@code none}
+	 * and there is no {@code sm} token, the client discards the whole value
+	 * and falls back to its default cascade.
+	 * @param columns the responsive columns token string; an empty string is treated as null
+	 * @see #getResponsiveColumns()
 	 * @since 11.0.0
 	 */
 	public void setResponsiveColumns(String columns) {
@@ -3521,6 +3602,14 @@ public class Listbox extends MeshElement {
 				: val != null ? "true".equals(val) || "ignore.change".equals(val) : false;
 	}
 
+	/**
+	 * Returns whether selecting an item is turned off while the user highlights
+	 * text by dragging the mouse, as set by the custom attribute
+	 * {@code org.zkoss.zul.listbox.selectOnHighlight.disabled}.
+	 *
+	 * <p>Default: false.
+	 * @return true if selecting is turned off while the user highlights text
+	 */
 	protected boolean isSelectOnHighlightDisabled() {
 		return Utils.testAttribute(this, "org.zkoss.zul.listbox.selectOnHighlight.disabled", false, true);
 	}
@@ -3677,10 +3766,9 @@ public class Listbox extends MeshElement {
 	/**
 	 * Processes an AU request.
 	 *
-	 * <p>
-	 * Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onSelect.
-	 *
+	 * <p>In addition to what {@link XulElement#service} handles, it handles onSelect,
+	 * onDataLoading, onPageSize, onScrollPos, onAnchorPos, onTopPad, onInnerWidth,
+	 * onRender, onAcrossPage, onCheckSelectAll and onUpdateSelectAll.
 	 * @since 5.0.0
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
@@ -4097,6 +4185,12 @@ public class Listbox extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>If the model implements {@link Pageable}, the page size is stored in
+	 * the model as well.
+	 */
 	@Override
 	public void setPageSize(int pgsz) throws WrongValueException {
 		// Bug ZK-1696: model also preserves paging information
@@ -4106,6 +4200,12 @@ public class Listbox extends MeshElement {
 		super.setPageSize(pgsz);
 	}
 
+	/**
+	 * Handles the onAfterRender event. In the "paging" mold with a model that
+	 * implements {@link Pageable}, it synchronizes the page size, the total size
+	 * and the active page between the model and the paging controller.
+	 * It is used only by the implementation; you rarely need to call it.
+	 */
 	public void onAfterRender() {
 		if (inPagingMold() && _model instanceof Pageable) {
 			Pageable m = (Pageable) _model;
@@ -4124,8 +4224,10 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Scroll to the specified item by the given index.
-	 * @param index the index of item
+	 * Scrolls the listbox so that the item at the given index is visible.
+	 * @param index the index of the item, starting at 0
+	 * @throws IndexOutOfBoundsException if the index is negative or not less than
+	 * the number of items (the model's size if a model is assigned)
 	 * @since 8.5.2
 	 */
 	public void scrollToIndex(int index) {
@@ -4138,10 +4240,11 @@ public class Listbox extends MeshElement {
 	}
 
 	/**
-	 * Sets whether to update the scroll position on init
+	 * Sets whether to update the scroll position when the listbox is initialized
+	 * in the browser. Internal use only.
+	 *
 	 * <p>Default: false.
-	 * <p>Note: internal use only
-	 * @param shallUpdateScrollPos whether update the scroll position on init
+	 * @param shallUpdateScrollPos whether to update the scroll position on initialization
 	 * @since 8.6.0
 	 */
 	public void shallUpdateScrollPos(boolean shallUpdateScrollPos) {

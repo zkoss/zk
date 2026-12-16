@@ -22,9 +22,10 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.HeadersElement;
 
 /**
- * Defines the columns of a grid.
- * Each child of a columns element should be a {@link Column} element.
- * <p>Default {@link #getZclass}: z-columns.(since 3.5.0)
+ * The header of a {@link Grid}: it defines the columns of the grid.
+ * Its parent must be a {@link Grid}, and each child must be a {@link Column}.
+ *
+ * <p>Default {@link #getZclass}: "z-columns" (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -34,16 +35,19 @@ public class Columns extends HeadersElement {
 	private boolean _columnshide = true;
 	private boolean _columnsgroup = true;
 
-	/** Returns the grid that it belongs to.
-	 * <p>It is the same as {@link #getParent}.
+	/**
+	 * Returns the grid that it belongs to, or null if it has no parent.
+	 * It is the same as {@link #getParent}.
+	 * @return the grid, or null if it has no parent
 	 */
 	public Grid getGrid() {
 		return (Grid) getParent();
 	}
 
 	/**
-	 * Sets whether to enable hiding of columns with the header context menu.
-	 * <p>Note that it is only applied when {@link #getMenupopup()} is auto. 
+	 * Sets whether the header context menu lets the user hide columns.
+	 * @param columnshide whether to allow hiding columns
+	 * @see #isColumnshide
 	 * @since 3.5.0
 	 */
 	public void setColumnshide(boolean columnshide) {
@@ -54,8 +58,11 @@ public class Columns extends HeadersElement {
 	}
 
 	/**
-	 * Returns whether to enable hiding of columns with the header context menu.
+	 * Returns whether the header context menu lets the user hide columns.
+	 * It applies only if {@link #getMenupopup()} is "auto" or "auto-keep".
+	 *
 	 * <p>Default: true.
+	 * @return true if the user can hide columns
 	 * @since 3.5.0
 	 */
 	public boolean isColumnshide() {
@@ -63,8 +70,10 @@ public class Columns extends HeadersElement {
 	}
 
 	/**
-	 * Sets whether to enable grouping of columns with the header context menu.
-	 * <p>Note that it is only applied when {@link #getMenupopup()} is auto. 
+	 * Sets whether the header context menu lets the user group the rows by a column.
+	 * The group item is available in ZK PE and EE only.
+	 * @param columnsgroup whether to allow grouping
+	 * @see #isColumnsgroup
 	 * @since 3.5.0
 	 */
 	public void setColumnsgroup(boolean columnsgroup) {
@@ -75,47 +84,49 @@ public class Columns extends HeadersElement {
 	}
 
 	/**
-	 * Returns whether to enable grouping of columns with the header context menu.
+	 * Returns whether the header context menu lets the user group the rows by a column.
+	 * It applies only if {@link #getMenupopup()} is "auto" or "auto-keep", and only in
+	 * ZK PE and EE.
+	 *
 	 * <p>Default: true.
+	 * @return true if the user can group the rows by a column
 	 * @since 3.5.0
 	 */
 	public boolean isColumnsgroup() {
 		return _columnsgroup;
 	}
 
-	/** Returns the ID of the Menupopup ({@link Menupopup}) that should appear
-	 * when the user clicks on the element.
+	/**
+	 * Returns the menu popup ({@link Menupopup}) that appears when the user
+	 * clicks the menu button of a column header: the ID of a menupopup, "none",
+	 * "auto" or "auto-keep".
 	 *
-	 * <p>Default: none (a default menupopup).
+	 * <p>Default: "none".
+	 * @return the menu popup setting
+	 * @see #setMenupopup(String)
 	 * @since 3.5.0
 	 */
 	public String getMenupopup() {
 		return _mpop;
 	}
 
-	/** Sets the ID of the menupopup ({@link Menupopup}) that should appear
-	 * when the user clicks on the element of each column.
+	/**
+	 * Sets the menu popup ({@link Menupopup}) that appears when the user
+	 * clicks the menu button of a column header.
 	 *
-	 * <p>An onOpen event is sent to the popup menu if it is going to
-	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
-	 * event.
+	 * <p>Before the popup appears, an onOpen event is sent to it, so you can
+	 * change it by listening to onOpen (see {@code OpenEvent.getReference}).
 	 *
-	 * <p>Note: To simplify the use, it ignores the ID space when locating
-	 * the component at the client. In other words, it searches for the
-	 * first component with the specified ID, no matter it is in 
-	 * the same ID space or not.
-	 *
-	 * <p>If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * <code>uuid(comp_uuid)</code>
-	 * 
-	 * @param mpop an ID of the menupopup component, "none", or "auto".
-	 * 	"none" is assumed by default, "auto" means the menupopup component is 
-	 *  created automatically.
+	 * <p>The ID is looked up in the browser, in the ID space that the column
+	 * header belongs to.
+	 * @param mpop the ID of a menupopup; "none" for no menu; "auto" to let
+	 * the grid create a menu to sort by the column (in each direction whose
+	 * sortAscending or sortDescending is not "none"), hide columns
+	 * ({@link #setColumnshide}) and, in ZK PE and EE, group by the column
+	 * ({@link #setColumnsgroup}); or "auto-keep" for the same menu, which stays
+	 * open after the user shows or hides a column.
+	 * @see #getMenupopup()
 	 * @since 3.5.0
-	 * @see #setMenupopup(String)
 	 */
 	public void setMenupopup(String mpop) {
 		if (!Objects.equals(_mpop, mpop)) {
@@ -135,10 +146,13 @@ public class Columns extends HeadersElement {
 			renderer.render("menupopup", _mpop);
 	}
 
-	/** Returns the value.
+	/**
+	 * Returns the value of this component. It can be any object you want; it stays on
+	 * the server and is not sent to the browser.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	 * @param <T> the type of the value
+	 * @return the value, or null if none
 	 * @since 3.6.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -146,10 +160,11 @@ public class Columns extends HeadersElement {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	/**
+	 * Sets the value of this component. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 * @since 3.6.0
 	 */
 	public <T> void setValue(T value) {
@@ -157,16 +172,18 @@ public class Columns extends HeadersElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't need to remove this method, it's used to override super.setWidth()
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex()

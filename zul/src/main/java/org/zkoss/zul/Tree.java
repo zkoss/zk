@@ -91,111 +91,150 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A container which can be used to hold a tabular
- * or hierarchical set of rows of elements.
- * <p>Event:
- * <ol>
- * <li>{@link org.zkoss.zk.ui.event.SelectEvent} is sent when user changes
- * the selection.</li>
- * <li>onAfterRender is sent when the model's data has been rendered.(since 5.0.4)</li>
- * </ol>
+ * A tree shows hierarchical data, one item per row, optionally in several columns.
+ * Each {@link Treeitem} holds one {@link Treerow} of {@link Treecell} components,
+ * and a {@link Treechildren} holding its child items; the user opens and closes
+ * an item to show or hide its children.
  *
- * <p>Default {@link #getZclass}: z-tree. (since 3.5.0)
+ * <p>Allowed children: at most one {@link Treecols}, one {@link Treechildren},
+ * one {@link Treefoot} and one {@link Frozen}, and any number of {@link Auxhead}.
+ * In the "paging" mold the tree also owns the {@link Paging} child it creates
+ * (see {@link #getPagingChild}).
  *
- * <p>Custom Attributes:
- * <dl>
- * <dt>org.zkoss.zul.tree.rightSelect</dt>
- * <dd>Specifies whether the selection shall be toggled when user right clicks on
- * item, if the checkmark ({@link #isCheckmark}) is enabled.<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
- * <dt>org.zkoss.zul.tree.autoSort (since 5.0.7)</dt>
- * <dd>Specifies whether to sort the model when the following cases:<br>
- * <ol>
- * <li>{@link #setModel} is called and {@link Treecol#setSortDirection} is set.</li>
- * <li>{@link Treecol#setSortDirection} is called.</li>
- * <li>Model receives {@link TreeDataEvent} and {@link Treecol#setSortDirection} is set.</li>
- * </ol>
- * If you want to ignore sort when receiving {@link TreeDataEvent},
- * you can specifies the value as "ignore.change".<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
- * </dl>
- *
- * <br/>
- * [Since 6.0.0]
- * <p>To retrieve what are selected in Tree with a {@link TreeSelectableModel},
- * you shall use {@link TreeSelectableModel#isPathSelected(int[])}
- * to check whether the current path is selected in {@link TreeSelectableModel}
- * rather than using {@link Tree#getSelectedItems()}. That is, you shall operate on
- * the item of the {@link TreeSelectableModel} rather than on the {@link Treeitem}
- * of the {@link Tree} if you use the {@link TreeSelectableModel} and {@link TreeModel}.</p>
- *
+ * <p>Example:
  * <pre>{@code
- * TreeSelectableModel selModel = ((TreeSelectableModel)getModel());
+ * <tree rows="8">
+ *   <treecols sizable="true">
+ *     <treecol label="Name"/>
+ *     <treecol label="Description"/>
+ *   </treecols>
+ *   <treechildren>
+ *     <treeitem>
+ *       <treerow>
+ *         <treecell label="Item 2"/>
+ *         <treecell label="Item 2 description"/>
+ *       </treerow>
+ *       <treechildren>
+ *         <treeitem>
+ *           <treerow>
+ *             <treecell label="Item 2.1"/>
+ *           </treerow>
+ *         </treeitem>
+ *       </treechildren>
+ *     </treeitem>
+ *   </treechildren>
+ * </tree>
+ * }</pre>
+ *
+ * <p>Events:
+ * <ol>
+ * <li>{@link org.zkoss.zk.ui.event.SelectEvent} is sent when the user changes the selection.</li>
+ * <li>onAfterRender is sent when the model's data has been rendered (since 5.0.4).</li>
+ * </ol>
+ *
+ * <p>Default {@link #getZclass}: "z-tree" (since 3.5.0).
+ *
+ * <h2>Model and renderer</h2>
+ *
+ * <p>Instead of creating {@link Treeitem} components yourself, you can assign
+ * a {@link TreeModel} with {@link #setModel}; the model must also implement
+ * {@link TreeSelectableModel}, as {@link DefaultTreeModel} does.
+ * The tree then creates one item per node and renders it with a
+ * {@code <template name="model">} or a {@link TreeitemRenderer}
+ * ({@link #setItemRenderer}). Without either, the default renderer
+ * shows the node's {@code toString()} in one cell.
+ *
+ * <p>Example with MVVM (the template variable is {@code each} unless
+ * {@code var} names it):
+ * <pre>{@code
+ * <tree model="@bind(vm.model)">
+ *   <treecols>
+ *     <treecol label="name"/>
+ *   </treecols>
+ *   <template name="model" var="item">
+ *     <treeitem>
+ *       <treerow>
+ *         <treecell label="@bind(item.data)"/>
+ *       </treerow>
+ *     </treeitem>
+ *   </template>
+ * </tree>
+ * }</pre>
+ * <p>where {@code vm.model} is built like this:
+ * <pre>{@code
+ * DefaultTreeNode<String> root = new DefaultTreeNode<>("Root", new ArrayList<>());
+ * root.add(new DefaultTreeNode<>("A0"));
+ * TreeModel<TreeNode<String>> model = new DefaultTreeModel<>(root);
+ * }</pre>
+ *
+ * <p>Since 6.0.0, with a model, the selection and the open state belong to the
+ * model. If the model implements {@link TreeSelectableModel}, whether the tree
+ * allows multiple selection depends on {@link TreeSelectableModel#isMultiple()}:
+ * <pre>{@code
+ * DefaultTreeModel selModel = new DefaultTreeModel(treeNode);
+ * selModel.setMultiple(true);
+ * tree.setModel(selModel);
+ * }</pre>
+ *
+ * <p>To find what is selected, use {@link TreeSelectableModel#isPathSelected(int[])}
+ * or the selection paths of the model, rather than {@link Tree#getSelectedItems()}:
+ * <pre>{@code
+ * TreeSelectableModel selModel = (TreeSelectableModel) getModel();
  * int[][] paths = selModel.getSelectionPaths();
  * List<E> selected = new ArrayList<E>();
  * AbstractTreeModel model = (AbstractTreeModel) selModel;
  * for (int i = 0; i < paths.length; i++) {
- * 		selected.add(model.getChild(paths[i]));
+ *   selected.add(model.getChild(paths[i]));
  * }
  * }</pre>
  *
- * <br/>
- * [Since 6.0.0]
- * <p> If the TreeModel in Tree implements a {@link TreeSelectableModel}, the
- * multiple selections status is applied from the method of
- * {@link TreeSelectableModel#isMultiple()}
- * </p>
- * <pre><code>
- * DefaultTreeModel selModel = new DefaultTreeModel(treeNode);
- * selModel.setMultiple(true);
- * tree.setModel(selModel);
- * </code></pre>
- *
- * <br/>
- * [Since 6.0.0]
- * <p>To retrieve what are opened nodes in Tree with a {@link TreeOpenableModel},
- * you shall use {@link TreeOpenableModel#isPathOpened(int[])}
- * to check whether the current path is opened in {@link TreeOpenableModel}
- * rather than using {@link Treeitem#isOpen()}. That is, you shall operate on
- * the item of the {@link TreeOpenableModel} rather than on the {@link Treeitem}
- * of the {@link Tree} if you use the {@link TreeOpenableModel} and {@link TreeModel}.</p>
- *
+ * <p>Likewise, to find what is open, use {@link TreeOpenableModel#isPathOpened(int[])}
+ * or the open paths of the model, rather than {@link Treeitem#isOpen()}:
  * <pre>{@code
- * TreeOpenableModel openModel = ((TreeOpenableModel)getModel());
+ * TreeOpenableModel openModel = (TreeOpenableModel) getModel();
  * int[][] paths = openModel.getOpenPaths();
  * List<E> opened = new ArrayList<E>();
  * AbstractTreeModel model = (AbstractTreeModel) openModel;
  * for (int i = 0; i < paths.length; i++) {
- * 		opened.add(model.getChild(paths[i]));
+ *   opened.add(model.getChild(paths[i]));
  * }
  * }</pre>
+ * <p>{@link AbstractTreeModel} also offers {@link AbstractTreeModel#getSelection()}
+ * and {@link AbstractTreeModel#getOpenObjects()}, which return the nodes directly.
  *
+ * <h2>Custom Attributes</h2>
+ *
+ * <p>Each attribute below can also be set on an ancestor component; the tree inherits it.
  * <dl>
+ * <dt>org.zkoss.zul.tree.rightSelect</dt>
+ * <dd>Whether a right click on an item changes the selection as a left click does.
+ * Default: true. If false, a right click does not change the selection, except on
+ * the checkmark box ({@link #isCheckmark}), where it acts as a left click.</dd>
+ * <dt>org.zkoss.zul.tree.autoSort (since 5.0.7)</dt>
+ * <dd>Whether to sort the model again when:
+ * <ol>
+ * <li>{@link #setModel} is called and {@link Treecol#setSortDirection} is set,</li>
+ * <li>{@link Treecol#setSortDirection} is called, or</li>
+ * <li>the model sends a {@link TreeDataEvent} and {@link Treecol#setSortDirection} is set.</li>
+ * </ol>
+ * To skip the sorting when a {@link TreeDataEvent} arrives, specify {@code "ignore.change"}.</dd>
  * <dt>org.zkoss.zul.tree.selectOnHighlight.disabled (since 7.0.4)</dt>
- * <dd>Sets whether to disable select functionality when highlighting text
- * content with mouse dragging or not.</dd>
+ * <dd>Whether to stop selecting an item when the user highlights its text by
+ * dragging the mouse.</dd>
  * </dl>
  *
- * <br/>
- * [Since 7.0.0] (EE version only)
- *
+ * <p>The following attributes apply to the render on demand (ROD) of ZK EE (since 7.0.0):
  * <dl>
  * <dt>org.zkoss.zul.tree.initRodSize</dt>
- * <dd>Specifies the number of items rendered when the Tree first render.
- *
+ * <dd>The number of items rendered when the tree is rendered the first time.</dd>
  * <dt>org.zkoss.zul.tree.maxRodPageSize</dt>
- * <dd>Specifies how many pages (of treeitems) to keep rendered in memory
- *  (on the server side) when navigating the tree using pagination. (Paging mold only)
- *
+ * <dd>How many pages of tree items to keep rendered on the server when the user
+ * navigates the pages (the "paging" mold only).</dd>
  * <dt>org.zkoss.zul.tree.preloadSize</dt>
- * <dd>Specifies the number of items to preload when receiving
- * the rendering request from the client.
- * <p>It is used only if live data ({@link #setModel(TreeModel)} and
- * not paging ({@link #getPagingChild}).</dd>
+ * <dd>The number of items to preload when the client requests items to render.
+ * It is used only with a model ({@link #setModel(TreeModel)}) and not in the
+ * "paging" mold ({@link #getPagingChild}).</dd>
  * </dl>
- *
  *
  * @author tomyeh
  */
@@ -203,6 +242,11 @@ import org.zkoss.zul.impl.XulElement;
 public class Tree extends MeshElement {
 	private static final Logger log = LoggerFactory.getLogger(Tree.class);
 	private static final String ATTR_ON_INIT_RENDER_POSTED = "org.zkoss.zul.Tree.onInitLaterPosted";
+	/**
+	 * The default throttle, in milliseconds, of the scrolling in the render on demand
+	 * (ROD) of ZK EE. The custom attribute {@code org.zkoss.zul.tree.throttleMillis}
+	 * overrides it in ZK EE.
+	 */
 	public static final int DEFAULT_THROTTLE_MILLIS = 300;
 
 	private transient Treecols _treecols;
@@ -256,6 +300,9 @@ public class Tree extends MeshElement {
 		addClientEvent(Tree.class, Events.ON_CHECK_SELECT_ALL, CE_DUPLICATE_IGNORE | CE_IMPORTANT);
 	}
 
+	/**
+	 * Creates an empty tree.
+	 */
 	public Tree() {
 		init();
 	}
@@ -405,10 +452,13 @@ public class Tree extends MeshElement {
 		return true;
 	}
 
-	/** Sets the mold to render this component.
-	 *
+	/**
+	 * Sets the mold to render this component.
+	 * Switching to "paging" creates a {@link Paging} child unless an external
+	 * controller is assigned ({@link #setPaginal}); switching away from "paging"
+	 * removes it.
 	 * @param mold the mold. If null or empty, "default" is assumed.
-	 * Allowed values: default, paging
+	 * Allowed values: "default", "paging".
 	 * @see org.zkoss.zk.ui.metainfo.ComponentDefinition
 	 */
 	public void setMold(String mold) {
@@ -450,32 +500,28 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Returns the paging controller, or null if not available.
-	 * Note: the paging controller is used only if {@link #getMold} is "paging".
+	/**
+	 * Returns the paging controller, or null if there is none.
+	 * The paging controller is used only if {@link #getMold} is "paging".
 	 *
-	 * <p>If mold is "paging", this method never returns null, because
-	 * a child paging controller is created automatically (if not specified
-	 * by developers with {@link #setPaginal}).
-	 *
-	 * <p>If a paging controller is specified (either by {@link #setPaginal},
-	 * or by {@link #setMold} with "paging"),
-	 * the tree will rely on the paging controller to handle long-content
+	 * <p>In the "paging" mold it is never null: it is either the controller assigned
+	 * with {@link #setPaginal}, or the {@link Paging} child the tree creates
+	 * ({@link #getPagingChild}). The tree then shows one page at a time,
 	 * instead of scrolling.
+	 * @return the paging controller, or null if there is none
 	 * @since 3.0.7
 	 */
 	public Paginal getPaginal() {
 		return _pgi;
 	}
 
-	/* Specifies the paging controller.
-	 * Note: the paging controller is used only if {@link #getMold} is "paging".
-	 *
-	 * <p>It is OK, though without any effect, to specify a paging controller
-	 * even if mold is not "paging".
-	 *
+	/**
+	 * Sets an external paging controller, such as a {@link Paging} placed elsewhere
+	 * on the page. The paging controller is used only if {@link #getMold} is "paging";
+	 * one assigned in another mold is used once the mold becomes "paging".
 	 * @param pgi the paging controller. If null and {@link #getMold} is "paging",
-	 * a paging controller is created automatically as a child component
-	 * (see {@link #getPagingChild}).
+	 * the tree creates a {@link Paging} child instead (see {@link #getPagingChild}).
+	 * @see #getPaginal
 	 * @since 3.0.7
 	 */
 	public void setPaginal(Paginal pgi) {
@@ -670,26 +716,35 @@ public class Tree extends MeshElement {
 		pgi.removeEventListener("onPagingImpl", _pgImpListener);
 	}
 
-	/** Returns the child paging controller that is created automatically,
-	 * or null if mold is not "paging", or the controller is specified externally
-	 * by {@link #setPaginal}.
+	/**
+	 * Returns the {@link Paging} child that the tree creates in the "paging" mold,
+	 * or null if the mold is not "paging" or an external controller is assigned
+	 * with {@link #setPaginal}.
+	 * @return the paging child, or null
 	 * @since 3.0.7
 	 */
 	public Paging getPagingChild() {
 		return _paging;
 	}
 
-	/** Returns the page size, a.k.a., the number items per page.
-	 * @exception IllegalStateException if {@link #getPaginal} returns null,
-	 * i.e., mold is not "paging" and no external controller is specified.
+	/**
+	 * Returns the page size, that is, the number of items per page.
+	 * @return the page size, or 0 if the tree is not in the "paging" mold
 	 * @since 2.4.1
 	 */
 	public int getPageSize() {
 		return inPagingMold() ? pgi().getPageSize() : 0;
 	}
 
-	/** Sets the page size, a.k.a., the number items per page.
-	 * <p>Note: mold is "paging" and no external controller is specified.
+	/**
+	 * Sets the page size, that is, the number of items per page.
+	 * It is ignored if the tree is not in the "paging" mold.
+	 * If the model implements {@link Pageable}, the page size is stored in
+	 * the model as well.
+	 * @param pgsz the page size; a negative number is ignored
+	 * @throws WrongValueException if the paging controller rejects the size,
+	 * as {@link Paging} rejects 0
+	 * @see #getPageSize
 	 * @since 2.4.1
 	 */
 	public void setPageSize(int pgsz) throws WrongValueException {
@@ -719,51 +774,69 @@ public class Tree extends MeshElement {
 		return _treechildren != null ? _treechildren.getVisibleItemCount() : 0;
 	}
 
-	/** Returns the treecols that this tree owns (might null).
+	/**
+	 * Returns the {@link Treecols} child, or null if there is none.
+	 * @return the treecols, or null
 	 */
 	public Treecols getTreecols() {
 		return _treecols;
 	}
 
-	/** Returns the treefoot that this tree owns (might null).
+	/**
+	 * Returns the {@link Treefoot} child, or null if there is none.
+	 * @return the treefoot, or null
 	 */
 	public Treefoot getTreefoot() {
 		return _treefoot;
 	}
 
 	/**
-	 * Returns the frozen child.
+	 * Returns the {@link Frozen} child, or null if there is none.
+	 * @return the frozen, or null
 	 * @since 7.0.0
 	 */
 	public Frozen getFrozen() {
 		return _frozen;
 	}
 
-	/** Returns the treechildren that this tree owns (might null).
+	/**
+	 * Returns the {@link Treechildren} child that holds the top-level items,
+	 * or null if there is none.
+	 * @return the treechildren, or null
 	 */
 	public Treechildren getTreechildren() {
 		return _treechildren;
 	}
 
-	/** Returns a collection of heads, including {@link #getTreecols}
-	 * and auxiliary heads ({@link Auxhead}) (never null).
-	 *
+	/**
+	 * Returns a live, read-only collection of the heads: {@link #getTreecols}
+	 * and the auxiliary heads ({@link Auxhead}), in the order they appear (never null).
+	 * @return the live, read-only collection of the heads
 	 * @since 3.0.0
 	 */
 	public Collection<Component> getHeads() {
 		return _heads;
 	}
 
-	/** Returns the rows. Zero means no limitation.
+	/**
+	 * Returns the number of items the tree shows at a time; the tree body
+	 * is sized to fit that many items, and the rest are reached by scrolling.
+	 * 0 means no limit.
+	 *
 	 * <p>Default: 0.
+	 * @return the number of items shown at a time, or 0 for no limit
 	 */
 	public int getRows() {
 		return _rows;
 	}
 
-	/** Sets the rows.
-	 * <p>
-	 * Note: Not allowed to set rows and height/vflex at the same time
+	/**
+	 * Sets the number of items the tree shows at a time.
+	 * It cannot be combined with {@link #setHeight} or {@link #setVflex(String)}.
+	 * @param rows the number of items, or 0 for no limit
+	 * @throws WrongValueException if {@code rows} is negative
+	 * @throws UiException if the height or the vflex is already set
+	 * @see #getRows
 	 */
 	public void setRows(int rows) throws WrongValueException {
 		checkBeforeSetRows();
@@ -777,6 +850,12 @@ public class Tree extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The height cannot be combined with {@link #setRows}.
+	 * @throws UiException if {@link #getRows} is not 0
+	 */
 	@Override
 	public void setHeight(String height) {
 		if (_rows != 0)
@@ -785,28 +864,24 @@ public class Tree extends MeshElement {
 		super.setHeight(height);
 	}
 
-	/** Returns the name of this component.
+	/**
+	 * Returns the name of this component, which is submitted with an HTML form.
+	 *
 	 * <p>Default: null.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
+	 *
+	 * <p>The name is used only to work with a legacy Web application that handles
+	 * requests with servlets, and only with HTML-based browsers.
+	 * Do not use it if your application is purely based on ZK's event-driven model.
+	 * @return the name, or null
 	 */
 	public String getName() {
 		return _name;
 	}
 
-	/** Sets the name of this component.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 *
-	 * @param name the name of this component.
+	/**
+	 * Sets the name of this component, which is submitted with an HTML form.
+	 * @param name the name; an empty string is treated as null
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -817,13 +892,14 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Sets a list of HTML tag names that shall <i>not</i> cause the tree item
-	 * being selected if they are clicked.
-	 * <p>Default: null (it means button, input, textarea and a). If you want
-	 * to select no matter which tag is clicked, please specify an empty string.
-	 * @param tags a list of HTML tag names that will <i>not</i> cause the tree item
-	 * being selected if clicked. Specify null to use the default and "" to
-	 * indicate none.
+	/**
+	 * Sets a list of HTML tag names that do <i>not</i> select the item
+	 * when the user clicks them.
+	 * @param tags a list of HTML tag names; null for the default
+	 * ({@link #getNonselectableTags}); an empty string for none, that is, clicking
+	 * any tag selects the item; {@code "*"} for all, that is, clicking no tag
+	 * selects the item.
+	 * @see #getNonselectableTags
 	 * @since 5.0.5
 	 */
 	public void setNonselectableTags(String tags) {
@@ -833,27 +909,36 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Returns a list of HTML tag names that shall <i>not</i> cause the tree item
-	 * being selected if they are clicked.
-	 * <p>Refer to {@link #setNonselectableTags} for details.
+	/**
+	 * Returns a list of HTML tag names that do <i>not</i> select the item
+	 * when the user clicks them.
+	 *
+	 * <p>Default: null, which means the input, textarea, button, select, option
+	 * and a elements, and the ZK button and input widgets ({@link Button},
+	 * {@link Toolbarbutton} and {@link org.zkoss.zul.impl.InputElement}).
+	 * @return the tag names, or null for the default
+	 * @see #setNonselectableTags
 	 * @since 5.0.5
 	 */
 	public String getNonselectableTags() {
 		return _nonselTags;
 	}
 
-	/** Returns whether the check mark shall be displayed in front
-	 * of each item.
+	/**
+	 * Returns whether a check mark is displayed in front of each item.
+	 * It is a checkbox if {@link #isMultiple} is true, and a radio button otherwise.
+	 *
 	 * <p>Default: false.
+	 * @return true if a check mark is displayed
 	 */
 	public boolean isCheckmark() {
 		return _checkmark;
 	}
 
-	/** Sets whether the check mark shall be displayed in front
-	 * of each item.
-	 * <p>The check mark is a checkbox if {@link #isMultiple} returns
-	 * true. It is a radio button if {@link #isMultiple} returns false.
+	/**
+	 * Sets whether a check mark is displayed in front of each item.
+	 * @param checkmark whether to display the check mark
+	 * @see #isCheckmark
 	 */
 	public void setCheckmark(boolean checkmark) {
 		if (_checkmark != checkmark) {
@@ -862,21 +947,22 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Returns whether to grow and shrink vertical to fit their given space,
-	 * so called vertical flexibility.
-	 *
-	 * <p>Note: this attribute is ignored if {@link #setRows} is specified
+	/**
+	 * Returns whether the tree grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility. It is ignored if {@link #getRows} is not 0.
 	 *
 	 * <p>Default: false.
+	 * @return true if the tree fits its given space vertically
 	 */
 	public boolean isVflex() {
 		return _vflex;
 	}
 
-	/** Sets whether to grow and shrink vertical to fit their given space,
-	 * so called vertical flexibility.
-	 *
-	 * <p>Note: this attribute is ignored if {@link #setRows} is specified
+	/**
+	 * Sets whether the tree grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility.
+	 * @param vflex whether to fit the given space vertically
+	 * @see #isVflex
 	 */
 	public void setVflex(boolean vflex) {
 		if (_vflex != vflex) {
@@ -885,6 +971,12 @@ public class Tree extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The vertical flex cannot be combined with {@link #setRows}.
+	 * @throws UiException if {@link #getRows} is not 0
+	 */
 	@Override
 	public void setVflex(String flex) { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (_rows != 0)
@@ -894,20 +986,15 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Sets the inner width of this component.
-	 * The inner width is the width of the inner table.
-	 * By default, it is 100%. That is, it is the same as the width
-	 * of this component. However, it is changed when the user
-	 * is sizing the column's width.
+	 * Sets the inner width of this component, that is, the width of the inner table.
+	 * It is the same as the width of this component until the user resizes
+	 * a column.
 	 *
-	 * <p>Application developers rarely call this method, unless
-	 * they want to preserve the widths of sizable columns
-	 * changed by the user.
-	 * To preserve the widths, the developer have to store the widths of
-	 * all columns and the inner width ({@link #getInnerWidth}),
-	 * and then restore them when re-creating this component.
-	 *
+	 * <p>You rarely need to call it, unless you want to keep the column widths
+	 * the user has changed. To do so, store the widths of all columns and the inner
+	 * width ({@link #getInnerWidth}), and restore them when re-creating this component.
 	 * @param innerWidth the inner width. If null, "100%" is assumed.
+	 * @see #getInnerWidth
 	 * @since 3.0.0
 	 */
 	public void setInnerWidth(String innerWidth) {
@@ -920,9 +1007,10 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Returns the inner width of this component.
-	 * The inner width is the width of the inner table.
-	 * <p>Default: "100%"
+	 * Returns the inner width of this component, that is, the width of the inner table.
+	 *
+	 * <p>Default: "100%".
+	 * @return the inner width
 	 * @see #setInnerWidth
 	 * @since 3.0.0
 	 */
@@ -930,15 +1018,23 @@ public class Tree extends MeshElement {
 		return _innerWidth;
 	}
 
-	/** Returns the seltype.
+	/**
+	 * Returns the selection type, "single" or "multiple".
+	 * It is "multiple" if {@link #isMultiple} is true.
+	 *
 	 * <p>Default: "single".
+	 * @return "single" or "multiple"
 	 */
 	public String getSeltype() {
 		return _multiple ? "multiple" : "single";
 	}
 
-	/** Sets the seltype.
-	 * "single","multiple" is supported.
+	/**
+	 * Sets the selection type. It is the same as {@link #setMultiple} with
+	 * false for "single" and true for "multiple".
+	 * @param seltype "single" or "multiple"
+	 * @throws WrongValueException if {@code seltype} is neither "single" nor "multiple"
+	 * @see #getSeltype
 	 */
 	public void setSeltype(String seltype) throws WrongValueException {
 		if ("single".equals(seltype))
@@ -949,16 +1045,25 @@ public class Tree extends MeshElement {
 			throw new WrongValueException("Unknown seltype: " + seltype);
 	}
 
-	/** Returns whether multiple selections are allowed.
+	/**
+	 * Returns whether multiple selection is allowed.
+	 *
 	 * <p>Default: false.
+	 * @return true if multiple selection is allowed
+	 * @see #setMultiple
 	 */
 	public boolean isMultiple() {
 		return _multiple;
 	}
 
-	/** Sets whether multiple selections are allowed.
-	 * <p>Notice that, if a model is assigned, it will change the model's
-	 * state (by {@link TreeSelectableModel#setMultiple}).
+	/**
+	 * Sets whether multiple selection is allowed.
+	 * Turning it off keeps only the first selected item ({@link #getSelectedItem}).
+	 *
+	 * <p>If a model is assigned, it also changes the model with
+	 * {@link TreeSelectableModel#setMultiple}.
+	 * @param multiple whether to allow multiple selection
+	 * @see #isMultiple
 	 */
 	public void setMultiple(boolean multiple) {
 		if (_multiple != multiple) {
@@ -980,11 +1085,13 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Sets the active page in which the specified item is.
-	 * The active page will become the page that contains the specified item.
-	 *
-	 * @param item the item to show. If the item is null, invisible, or doesn't belong
-	 * to the same tree, nothing happens.
+	/**
+	 * Changes the active page to the one that holds the given item.
+	 * @param item the item to show. If it is not visible (it or an ancestor is
+	 * invisible or closed), does not belong to this tree, or the tree is not visible,
+	 * nothing happens. It must not be null.
+	 * <p>The tree must be in the "paging" mold or have a paginal ({@link #getPaginal});
+	 * otherwise a visible item makes it throw a NullPointerException.
 	 * @since 3.0.4
 	 */
 	public void setActivePage(Treeitem item) {
@@ -999,6 +1106,12 @@ public class Tree extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>If the model implements {@link Pageable}, the active page is stored in
+	 * the model as well.
+	 */
 	@Override
 	public void setActivePage(int pg) throws WrongValueException {
 		// Bug ZK-1696: model need to preserve paging information, too
@@ -1069,11 +1182,13 @@ public class Tree extends MeshElement {
 		super.smartUpdate(attr, value);
 	}
 
-	/** Returns a readonly list of all descending {@link Treeitem}
-	 * (children's children and so on).
+	/**
+	 * Returns a read-only collection of all descendant {@link Treeitem} components,
+	 * that is, the children, the children's children and so on.
 	 *
-	 * <p>Note: the performance of the size method of returned collection
-	 * is no good.
+	 * <p>The {@code size()} of the returned collection counts all of them,
+	 * so it is slow for a large tree.
+	 * @return the read-only collection of all descendant items, empty if there is none
 	 */
 	public Collection<Treeitem> getItems() {
 		if (_treechildren != null)
@@ -1081,18 +1196,21 @@ public class Tree extends MeshElement {
 		return Collections.emptyList();
 	}
 
-	/** Returns the number of child {@link Treeitem}.
-	 * The same as {@link #getItems}.size().
-	 * <p>Note: the performance of this method is no good.
+	/**
+	 * Returns the number of all descendant {@link Treeitem} components;
+	 * it is the same as {@code getItems().size()}, and is slow for a large tree.
+	 * @return the number of descendant items; 0 if there is no treechildren
 	 */
 	public int getItemCount() {
 		return _treechildren != null ? _treechildren.getItemCount() : 0;
 	}
 
-	/**  Deselects all of the currently selected items and selects
-	 * the given item.
-	 * <p>It is the same as {@link #setSelectedItem}.
+	/**
+	 * Deselects all selected items and selects the given item.
+	 * It is the same as {@link #setSelectedItem}.
+	 * In the "paging" mold, the active page changes to the one that holds the item.
 	 * @param item the item to select. If null, all items are deselected.
+	 * @throws UiException if the item does not belong to this tree
 	 */
 	public void selectItem(Treeitem item) {
 		if (item == null) {
@@ -1117,8 +1235,11 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Selects the given item, without deselecting any other items
-	 * that are already selected..
+	/**
+	 * Selects the given item without deselecting the other selected items.
+	 * If multiple selection is not allowed, it is the same as {@link #selectItem}.
+	 * @param item the item to select
+	 * @throws UiException if the item does not belong to this tree
 	 */
 	public void addItemToSelection(Treeitem item) {
 		if (item.getTree() != this)
@@ -1137,7 +1258,10 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/**  Deselects the given item without deselecting other items.
+	/**
+	 * Deselects the given item without deselecting the other selected items.
+	 * @param item the item to deselect
+	 * @throws UiException if the item does not belong to this tree
 	 */
 	public void removeItemFromSelection(Treeitem item) {
 		if (item.getTree() != this)
@@ -1171,9 +1295,11 @@ public class Tree extends MeshElement {
 		smartUpdate("chgSel", sb.toString());
 	}
 
-	/** If the specified item is selected, it is deselected.
-	 * If it is not selected, it is selected. Other items in the tree
-	 * that are selected are not affected, and retain their selected state.
+	/**
+	 * Deselects the given item if it is selected, or selects it otherwise, as
+	 * {@link #removeItemFromSelection} and {@link #addItemToSelection} do.
+	 * @param item the item to toggle
+	 * @throws UiException if the item does not belong to this tree
 	 */
 	public void toggleItemSelection(Treeitem item) {
 		if (item.isSelected())
@@ -1182,7 +1308,8 @@ public class Tree extends MeshElement {
 			addItemToSelection(item);
 	}
 
-	/** Clears the selection.
+	/**
+	 * Deselects all items.
 	 */
 	public void clearSelection() {
 		if (!_selItems.isEmpty()) {
@@ -1194,7 +1321,9 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Selects all items.
+	/**
+	 * Selects all items.
+	 * @throws UiException if multiple selection is not allowed ({@link #isMultiple})
 	 */
 	public void selectAll() {
 		if (!_multiple)
@@ -1215,35 +1344,43 @@ public class Tree extends MeshElement {
 		smartUpdate("selectAll", true);
 	}
 
-	/** Returns the selected item.
+	/**
+	 * Returns the first selected item, or null if no item is selected.
+	 * @return the first selected item, or null
 	 */
 	public Treeitem getSelectedItem() {
 		return _sel;
 	}
 
-	/**  Deselects all of the currently selected items and selects
-	 * the given item.
-	 * <p>It is the same as {@link #selectItem}.
+	/**
+	 * Deselects all selected items and selects the given item.
+	 * It is the same as {@link #selectItem}.
+	 * @param item the item to select. If null, all items are deselected.
+	 * @see #getSelectedItem
 	 */
 	public void setSelectedItem(Treeitem item) {
 		selectItem(item);
 	}
 
-	/** Returns all selected items.
+	/**
+	 * Returns a read-only set of all selected items (never null).
+	 * @return a live, read-only view of the selected items, empty if none
 	 */
 	public Set<Treeitem> getSelectedItems() {
 		return Collections.unmodifiableSet(_selItems);
 	}
 
-	/** Returns the number of items being selected.
+	/**
+	 * Returns the number of selected items.
+	 * @return the number of selected items
 	 */
 	public int getSelectedCount() {
 		return _selItems.size();
 	}
 
-	/** Clears all child tree items ({@link Treeitem}.
-	 * <p>Note: after clear, {@link #getTreechildren} won't be null, but
-	 * it has no child
+	/**
+	 * Removes all items from the tree. The {@link Treechildren} child, if any,
+	 * is kept but empty.
 	 */
 	public void clear() {
 		if (_treechildren != null)
@@ -1770,13 +1907,14 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Return the Tree or Treeitem component by a given associated node in model,
-	 * or null if the treeitem is not instantiated (i.e., rendered) yet.
-	 * It returns this tree if the given node is the root node
-	 * (i.e., {@link TreeModel#getRoot}).
-	 * @since 3.0.0
+	 * Returns the {@link Treeitem} that renders the given node of the model,
+	 * or null if that item is not rendered yet. It returns this tree if the node is
+	 * the root ({@link TreeModel#getRoot}).
+	 * @param node a node of the model
+	 * @return the item or this tree, or null if the item is not rendered yet
 	 * @exception IllegalStateException if no model is assigned ({@link #setModel}).
 	 * @see #renderItemByNode
+	 * @since 3.0.0
 	 */
 	protected Component getChildByNode(Object node) {
 		if (_model == null)
@@ -1790,9 +1928,11 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Return the Tree or Treeitem component by a path, or null if corresponding
-	 * Treeitem is not instantiated (i.e., rendered) yet. It returns this tree
-	 * if the given node is the root node. (i.e., {@link TreeModel#getRoot}).
+	 * Returns the {@link Treeitem} at the given path, or null if that item is not
+	 * rendered yet. It returns this tree if the path is empty, that is, the root
+	 * ({@link TreeModel#getRoot}).
+	 * @param path the index path; the first element is the index at the top level
+	 * @return the item or this tree, or null if the item is not rendered yet
 	 * @since 6.0.0
 	 */
 	protected Component getChildByPath(int[] path) {
@@ -1824,15 +1964,15 @@ public class Tree extends MeshElement {
 		_model.addTreeDataListener(_dataListener);
 	}
 
-	/** Sets the tree model associated with this tree.
-	 *
-	 * <p>Note: changing a render will not cause the tree to re-render.
-	 * If you want it to re-render, you could assign the same model again
-	 * (i.e., setModel(getModel())), or fire an {@link TreeDataEvent} event.
-	 *
-	 * @param model the tree model to associate, or null to dissociate
-	 * any previous model.
-	 * @exception UiException if failed to initialize with the model
+	/**
+	 * Sets the tree model associated with this tree; the items are rendered from it
+	 * after the current event. Assigning a non-null model, even the same one again,
+	 * always re-renders the items.
+	 * @param model the tree model to associate, or null to remove the current model
+	 * (the items are then removed). If not null, it must implement
+	 * {@link TreeSelectableModel}.
+	 * @exception UiException if the model does not implement {@link TreeSelectableModel}
+	 * @see #getModel
 	 * @since 3.0.0
 	 */
 	public void setModel(TreeModel<?> model) {
@@ -1901,8 +2041,9 @@ public class Tree extends MeshElement {
 		_model = model;
 	}
 
-	/** Handles a private event, onInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	/**
+	 * Handles the internal onInitRender event, which renders the items from the model.
+	 * It is used only by the implementation; you rarely need to call it.
 	 * @since 6.0.0
 	 */
 	public void onInitRender() {
@@ -1918,9 +2059,11 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Returns the list model associated with this tree, or null
-	 * if this tree is not associated with any tree data model.
-	 * @return the list model associated with this tree
+	/**
+	 * Returns the tree model associated with this tree, or null if there is none.
+	 * @param <T> the type of the nodes of the model
+	 * @return the tree model associated with this tree
+	 * @see #setModel
 	 * @since 3.0.0
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -1943,8 +2086,8 @@ public class Tree extends MeshElement {
 		return false;
 	}
 
-	/** Sets the renderer which is used to render each item
-	 * if {@link #getModel} is not null.
+	/**
+	 * Sets the renderer that renders each item from {@link #getModel}.
 	 *
 	 * <p>Note: assigning another renderer renders the whole tree again in a
 	 * later event if {@link #getModel} is not null.
@@ -1962,8 +2105,15 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Sets the renderer by use of a class name. It creates an instance
-	 * automatically.
+	 * Sets the renderer by the name of a class that implements {@link TreeitemRenderer};
+	 * an instance is created with the class's no-argument constructor.
+	 * @param clsnm the class name; null is ignored
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @see #setItemRenderer(TreeitemRenderer)
 	 * @since 6.5.2
 	 */
 	@SuppressWarnings("rawtypes")
@@ -1973,9 +2123,11 @@ public class Tree extends MeshElement {
 			setItemRenderer((TreeitemRenderer) Classes.newInstanceByThread(clsnm));
 	}
 
-	/** Returns the renderer to render each item, or null if the default
-	 * renderer is used.
-	 * @return the renderer to render each item, or null if the default
+	/**
+	 * Returns the renderer that renders each item, or null if the default renderer is used.
+	 * @param <T> the type of the nodes the renderer renders
+	 * @return the renderer, or null if the default renderer is used
+	 * @see #setItemRenderer(TreeitemRenderer)
 	 * @since 5.0.6
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -2370,11 +2522,13 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Renders the specified {@link Treeitem}, if not loaded yet,
-	 * with {@link #getItemRenderer}.
+	/**
+	 * Renders the child items of the given {@link Treeitem} with {@link #getItemRenderer},
+	 * if they are not loaded yet ({@link Treeitem#isLoaded}).
 	 *
 	 * <p>It does nothing if {@link #getModel} returns null.
-	 * <p>To unload treeitem, use {@link Treeitem#unload()}.
+	 * To unload an item, use {@link Treeitem#unload()}.
+	 * @param item the item to render
 	 * @see #renderItems
 	 * @since 3.0.0
 	 */
@@ -2391,16 +2545,16 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Renders the specified {@link Treeitem}, if not loaded yet,
-	 * with {@link #getItemRenderer}.
+	/**
+	 * Renders the child items of the given {@link Treeitem} for the given node with
+	 * {@link #getItemRenderer}, if they are not loaded yet ({@link Treeitem#isLoaded}).
 	 *
 	 * <p>It does nothing if {@link #getModel} returns null.
-	 *
-	 *<p>Note: Since the corresponding node is given,
-	 * This method has better performance than
-	 * renderItem(Treeitem item) due to not searching for its
-	 * corresponding node.
-	 * <p>To unload treeitem, use {@link Treeitem#unload()}.
+	 * Since the node is given, it is faster than {@link #renderItem(Treeitem)},
+	 * which has to look the node up.
+	 * To unload an item, use {@link Treeitem#unload()}.
+	 * @param item the item to render
+	 * @param node the node of the model that the item renders
 	 * @see #renderItems
 	 * @since 3.0.0
 	 */
@@ -2484,11 +2638,12 @@ public class Tree extends MeshElement {
 		}
 	}
 
-	/** Renders the specified {@link Treeitem} if not loaded yet,
-	 * with {@link #getItemRenderer}.
+	/**
+	 * Renders the child items of each given item that are not loaded yet, with {@link #getItemRenderer}.
 	 *
 	 * <p>It does nothing if {@link #getModel} returns null.
-	 * <p>To unload treeitem, with {@link Treeitem#unload()}.
+	 * To unload an item, use {@link Treeitem#unload()}.
+	 * @param items the items to render
 	 * @see #renderItem
 	 * @since 3.0.0
 	 */
@@ -2512,7 +2667,10 @@ public class Tree extends MeshElement {
 	}
 
 	/**
-	 * Return a node which is an associated Treeitem ti in a Tree tree
+	 * Returns the node of the model that the given item renders.
+	 * @param ti the item
+	 * @param t the tree that owns the item
+	 * @return the node of the model
 	 * @since 3.0.0
 	 */
 	protected Object getAssociatedNode(Treeitem ti, Tree t) {
@@ -2538,30 +2696,35 @@ public class Tree extends MeshElement {
 		return path;
 	}
 
-	/** Load the treeitems by the given node.
-	 * This method must be used with a tree model, and the node is
-	 * one of the value returned by {@link TreeModel#getChild}.
-	 * <p>Notice that this method has to search the model one-by-one.
-	 * The performance might not be good, so use {@link #renderItemByPath}
-	 * if possible.
-	 * @exception IllegalStateException if no model is assigned ({@link #setModel}).
-	 * @return the treeitem that is associated with the give node, or null
-	 * no treeitem is associated (including the give node is the root).
+	/**
+	 * Renders the items down to the given node and opens the items above it, as
+	 * {@link #renderItemByPath} does with the node's path.
+	 * The node must be one of the values returned by {@link TreeModel#getChild}.
+	 *
+	 * <p>A model must be assigned ({@link #setModel}); otherwise a
+	 * {@link NullPointerException} is thrown. The model is searched one node at a time,
+	 * so use {@link #renderItemByPath} if you know the path.
+	 * @param node the node of the model
+	 * @return the item that renders the node, or null if there is none
+	 * (including when the node is the root)
 	 * @since 5.0.6
-	 * @since #getChildByNode
+	 * @see #getChildByNode
 	 */
 	public Treeitem renderItemByNode(Object node) {
 		return renderItemByPath(_model.getPath(node));
 	}
 
 	/**
-	 * Load the treeitems by giving a path of the treeitems top open.
-	 * <br>Note: By using this method, all treeitems in path will be rendered
-	 * and opened ({@link Treeitem#setOpen}). If you want to visit the rendered
-	 * item in paging mold, please invoke {@link #setActivePage(Treeitem)}.
-	 * @param path - an index path. The first element is the index at the first level
-	 * of the tree structure.
-	 * @return the treeitem from tree by given path
+	 * Renders the items along the given index path, and returns the last one.
+	 * All items on the path except the last one are opened
+	 * ({@link Treeitem#setOpen}). To show the item in the "paging" mold,
+	 * call {@link #setActivePage(Treeitem)} afterwards.
+	 *
+	 * <p>The tree must have its {@link Treechildren} (for example, not right after
+	 * {@link #setModel} before the items are rendered); otherwise a
+	 * {@link NullPointerException} is thrown.
+	 * @param path the index path; the first element is the index at the top level
+	 * @return the item at the path, or null if the path is null, empty or out of range
 	 * @since 3.0.0
 	 */
 	public Treeitem renderItemByPath(int[] path) {
@@ -2711,6 +2874,14 @@ public class Tree extends MeshElement {
 		return Utils.testAttribute(this, "org.zkoss.zul.tree.checkmarkDeselectOthers", _ckDeselectOther.booleanValue(), true);
 	}
 
+	/**
+	 * Returns whether selecting an item is turned off while the user highlights
+	 * text by dragging the mouse, as set by the custom attribute
+	 * {@code org.zkoss.zul.tree.selectOnHighlight.disabled}.
+	 *
+	 * <p>Default: false.
+	 * @return true if selecting on highlight is disabled
+	 */
 	protected boolean isSelectOnHighlightDisabled() {
 		return Utils.testAttribute(this, "org.zkoss.zul.tree.selectOnHighlight.disabled", false, true);
 	}
@@ -2795,10 +2966,12 @@ public class Tree extends MeshElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service(AuRequest, boolean)},
-	 * it also handles onSelect.
+	 * <p>In addition to what {@link XulElement#service(AuRequest, boolean)} handles,
+	 * it handles onSelect, onPageSize, onInnerWidth, onScrollPos, onAnchorPos,
+	 * onCheckSelectAll, onUpdateSelectAll and onRender.
 	 * @since 5.0.0
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
@@ -3051,6 +3224,12 @@ public class Tree extends MeshElement {
 		return super.getActivePage();
 	}
 
+	/**
+	 * Handles the onAfterRender event. In the "paging" mold with a model that
+	 * implements {@link Pageable}, it synchronizes the page size, the total size
+	 * and the active page between the model and the paging controller.
+	 * It is used only by the implementation; you rarely need to call it.
+	 */
 	public void onAfterRender() {
 		if (inPagingMold() && _model instanceof Pageable) {
 			Pageable m = (Pageable) _model;

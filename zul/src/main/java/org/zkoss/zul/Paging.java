@@ -24,11 +24,45 @@ import org.zkoss.zul.ext.Paginal;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Paging of long content.
+ * A paging control: it splits a number of items ({@link #setTotalSize}) into
+ * pages of {@link #getPageSize} items, shows which page is active, and lets the
+ * user move to another page, which sends an onPaging event
+ * ({@link org.zkoss.zul.event.PagingEvent}).
  *
- * <p>Default {@link #getZclass}: z-paging. (since 3.5.0)
+ * <p>A {@link Grid}, {@link Listbox} or {@link Tree} in the "paging" mold creates
+ * its own paging control. To place the control elsewhere, or to share it, declare
+ * a paging component and pass it to the mesh with {@code paginal}; the mesh then
+ * keeps the total size and the active page up to date.
+ *
+ * <p>Example, where two grids share one paging control:
+ * <pre>{@code
+ * <paging id="pg" pageSize="4"/>
+ * <grid mold="paging" paginal="${pg}">
+ *   <columns>
+ *     <column label="Left"/>
+ *     <column label="Right"/>
+ *   </columns>
+ *   <rows>
+ *     <row>
+ *       <label value="Item 1.1"/>
+ *       <label value="Item 1.2"/>
+ *     </row>
+ *   </rows>
+ * </grid>
+ * <grid mold="paging" paginal="${pg}"><!-- columns and rows --></grid>
+ * }</pre>
+ *
+ * <p>Without a mesh, set the total size yourself and listen to onPaging to show
+ * the items of the active page.
+ *
+ * <p>Available molds: "default" and "os".
+ *
+ * <p>Default {@link #getZclass}: "z-paging" (since 3.5.0).
  *
  * @author tomyeh
+ * @see Grid#setPaginal
+ * @see Listbox#setPaginal
+ * @see Tree#setPaginal
  */
 public class Paging extends XulElement implements Paginal {
 	private int _pgsz = 20;
@@ -47,13 +81,17 @@ public class Paging extends XulElement implements Paginal {
 		addClientEvent(Paging.class, ZulEvents.ON_PAGING, CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a paging control with no items.
+	 */
 	public Paging() {
 	}
 
-	/** Constructor.
-	 *
-	 * @param totalsz the total # of items
-	 * @param pagesz the # of items per page
+	/**
+	 * Constructs a paging control with the total number of items and the page size.
+	 * @param totalsz the total number of items
+	 * @param pagesz the number of items in each page
+	 * @throws WrongValueException if totalsz is negative, or pagesz is 0 or negative
 	 */
 	public Paging(int totalsz, int pagesz) {
 		this();
@@ -61,12 +99,21 @@ public class Paging extends XulElement implements Paginal {
 		setPageSize(pagesz);
 	}
 
+	/**
+	 * Returns the number of items in each page.
+	 *
+	 * <p>Default: 20.
+	 */
 	public int getPageSize() {
 		return _pgsz;
 	}
 
-	/**Sets the items to show in each page
-	 * 
+	/**
+	 * Sets the number of items in each page. The page count is recalculated, and
+	 * the active page moves to the last page if it is now past the end.
+	 * @param size the number of items in each page
+	 * @throws WrongValueException if size is 0 or negative
+	 * @see #getPageSize
 	 */
 	public void setPageSize(int size) throws WrongValueException {
 		if (size <= 0)
@@ -82,12 +129,21 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
+	/**
+	 * Returns the total number of items.
+	 *
+	 * <p>Default: 0.
+	 */
 	public int getTotalSize() {
 		return _ttsz;
 	}
 
-	/**Sets total size of items
-	 * 
+	/**
+	 * Sets the total number of items. The page count is recalculated, and the
+	 * active page moves to the last page if it is now past the end.
+	 * @param size the total number of items
+	 * @throws WrongValueException if size is negative
+	 * @see #getTotalSize
 	 */
 	public void setTotalSize(int size) throws WrongValueException {
 		if (size < 0)
@@ -114,17 +170,29 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
+	/**
+	 * Returns the number of pages; it is at least 1.
+	 */
 	public int getPageCount() {
 		return _npg;
 	}
 
+	/**
+	 * Returns the index of the active page, starting at 0. The browser shows the
+	 * page number starting at 1.
+	 *
+	 * <p>Default: 0.
+	 */
 	public int getActivePage() {
 		return _actpg;
 	}
 
 	/**
-	 * Set the active page
-	 * <p>Note: In server side, active page starts from 0. But in browser UI, it starts from 1
+	 * Sets the active page. The index starts at 0, while the browser shows the page
+	 * number starting at 1. It does not send an onPaging event.
+	 * @param pg the index of the page, starting at 0
+	 * @throws WrongValueException if pg is negative or not less than {@link #getPageCount}
+	 * @see #getActivePage
 	 */
 	public void setActivePage(int pg) throws WrongValueException {
 		if (pg >= _npg || pg < 0)
@@ -137,12 +205,20 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
+	/**
+	 * Returns the number of page links shown in the "os" mold.
+	 *
+	 * <p>Default: 10 (on mobile devices the browser shows 5 unless a value other than 10 is set).
+	 */
 	public int getPageIncrement() {
 		return _pginc;
 	}
 
 	/**
-	 * Sets the number of page list icon when mold is "os"
+	 * Sets the number of page links shown in the "os" mold.
+	 * @param pginc the number of page links
+	 * @throws WrongValueException if pginc is 0 or negative
+	 * @see #getPageIncrement
 	 */
 	public void setPageIncrement(int pginc) throws WrongValueException {
 		if (pginc <= 0)
@@ -153,12 +229,21 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
+	/**
+	 * Returns whether to show the total number of items and the range of items in
+	 * the active page.
+	 *
+	 * <p>Default: false.
+	 */
 	public boolean isDetailed() {
 		return _detailed;
 	}
 
-	/** Sets whether to show total size and index of items in current page
-	 * 
+	/**
+	 * Sets whether to show the total number of items and the range of items in
+	 * the active page.
+	 * @param detailed whether to show the details
+	 * @see #isDetailed
 	 */
 	public void setDetailed(boolean detailed) {
 		if (_detailed != detailed) {
@@ -167,16 +252,19 @@ public class Paging extends XulElement implements Paginal {
 		}
 	}
 
-	/** Returns whether to automatically hide this component if
-	 * there is only one page available.
+	/**
+	 * Returns whether to hide this component when there is only one page.
+	 *
 	 * <p>Default: false.
 	 */
 	public boolean isAutohide() {
 		return _autohide;
 	}
 
-	/** Sets whether to automatically hide this component if
-	 * there is only one page available.
+	/**
+	 * Sets whether to hide this component when there is only one page.
+	 * @param autohide whether to hide it with only one page
+	 * @see #isAutohide
 	 */
 	public void setAutohide(boolean autohide) {
 		if (_autohide != autohide) {
@@ -207,6 +295,10 @@ public class Paging extends XulElement implements Paginal {
 		return _zclass == null ? "z-paging" : _zclass;
 	}
 
+	/**
+	 * Returns whether this component is visible: false if it is hidden, or if
+	 * {@link #isAutohide} is true and there is only one page.
+	 */
 	public boolean isVisible() {
 		return super.isVisible() && (_npg > 1 || !_autohide);
 	}
@@ -215,10 +307,12 @@ public class Paging extends XulElement implements Paginal {
 		return false;
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onSelect.
+	 * <p>Default: in addition to what {@link XulElement#service(org.zkoss.zk.au.AuRequest, boolean)}
+	 * handles, it handles onPaging: it sets the active page and posts the
+	 * {@link org.zkoss.zul.event.PagingEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -231,7 +325,9 @@ public class Paging extends XulElement implements Paginal {
 			super.service(request, everError);
 	}
 
-	/** Returns whether it is disabled.
+	/**
+	 * Returns whether this component is disabled, so the user cannot change the page.
+	 *
 	 * <p>Default: false.
 	 * @since 8.0.3
 	 */
@@ -239,7 +335,10 @@ public class Paging extends XulElement implements Paginal {
 		return _disabled;
 	}
 
-	/** Sets whether it is disabled.
+	/**
+	 * Sets whether this component is disabled, so the user cannot change the page.
+	 * @param disabled whether to disable it
+	 * @see #isDisabled
 	 * @since 8.0.3
 	 */
 	public void setDisabled(boolean disabled) {

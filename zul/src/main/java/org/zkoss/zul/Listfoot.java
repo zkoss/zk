@@ -21,32 +21,37 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A row of {@link Listfooter}.
+ * The footer of a {@link Listbox}. Its parent must be a {@link Listbox}, and
+ * each child must be a {@link Listfooter}, usually one for each column.
+ * A listbox has at most one listfoot.
  *
- * <p>Like {@link Listhead}, each listbox has at most one {@link Listfoot}.
- * <p>Default {@link #getZclass}: z-listfoot (since 5.0.0)
+ * <p>Default {@link #getZclass}: "z-listfoot" (since 5.0.0).
  *
  * @author tomyeh
  */
 public class Listfoot extends XulElement {
-	/** Returns the list box that it belongs to.
-	 * <p>It is the same as {@link #getParent}.
+	/**
+	 * Returns the listbox that it belongs to, or null if it has no parent.
+	 * It is the same as {@link #getParent}.
+	 * @return the listbox, or null if it has no parent
 	 */
 	public Listbox getListbox() {
 		return (Listbox) getParent();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Listbox related 
-	 * components, please refer to {@link Listbox} and {@link Listheader} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of listbox components,
+	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't need to remove this method, it's used to override super.setWidth();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Listbox related 
-	 * components, please refer to {@link Listbox} and {@link Listheader} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of listbox components,
+	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex();
