@@ -20,19 +20,24 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The TIME tag.
- * 
+ * The {@code <time>} element: a date or time, with a machine-readable form in the {@code datetime}
+ * attribute.
+ *
  * @author jameschu
  */
 public class Time extends AbstractTag {
+	/**
+	 * Creates a {@code <time>} element.
+	 */
 	public Time() {
 		super("time");
 	}
 
 	/**
-	 * Returns the datetime of this time tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code datetime} attribute, the date or time of the content, in a
+	 * machine-readable format.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getDatetime() {
@@ -40,9 +45,10 @@ public class Time extends AbstractTag {
 	}
 
 	/**
-	 * Sets the datetime of this time tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code datetime} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param datetime the value, or {@code null} to remove the attribute
+	 * @see #getDatetime
 	 * @since 8.5.1
 	 */
 	public void setDatetime(String datetime) throws WrongValueException {

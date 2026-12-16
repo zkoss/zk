@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The DIV tag.
+ * The {@code <div>} element: a generic block container.
  *
  * @author tomyeh
  */
 public class Div extends AbstractTag {
+	/**
+	 * Constructs a {@code <div>} element.
+	 */
 	public Div() {
 		super("div");
 	}

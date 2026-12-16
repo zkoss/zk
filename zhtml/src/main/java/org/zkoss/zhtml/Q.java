@@ -20,16 +20,19 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The Q tag.
- * 
+ * The {@code <q>} element: a short inline quotation.
+ *
  * @author tomyeh
  */
 public class Q extends AbstractTag {
+	/** Constructs a {@code <q>} element. */
 	public Q() {
 		super("q");
 	}
 	/**
-	 * Returns the cite of this q tag.
+	 * Returns the {@code cite} attribute, the URL of the source of the quotation.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getCite() {
@@ -37,7 +40,9 @@ public class Q extends AbstractTag {
 	}
 
 	/**
-	 * Sets the cite of this q tag.
+	 * Sets the {@code cite} attribute.
+	 * @param cite the value, or {@code null} to remove the attribute
+	 * @see #getCite
 	 * @since 8.0.3
 	 */
 	public void setCite(String cite) throws WrongValueException {

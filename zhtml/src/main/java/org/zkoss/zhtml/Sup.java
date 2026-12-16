@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The Sup tag.
- * 
+ * The {@code <sup>} element: superscript text.
+ *
  * @author tomyeh
  */
 public class Sup extends AbstractTag {
+	/**
+	 * Creates a {@code <sup>} element.
+	 */
 	public Sup() {
 		super("sup");
 	}

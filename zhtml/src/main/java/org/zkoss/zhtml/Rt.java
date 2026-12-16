@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The RT tag.
- * 
+ * The {@code <rt>} element: the text of a ruby annotation, such as the pronunciation of the base
+ * text.
+ *
  * @author jameschu
  */
 public class Rt extends AbstractTag {
+	/**
+	 * Creates a {@code <rt>} element.
+	 */
 	public Rt() {
 		super("rt");
 	}

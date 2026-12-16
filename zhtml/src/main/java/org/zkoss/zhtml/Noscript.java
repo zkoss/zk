@@ -14,11 +14,13 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The Noscript tag.
+ * The {@code <noscript>} element: content shown when scripting is disabled or not supported.
+ *
  * @author jumperchen
  * @since 10.0.0
  */
 public class Noscript extends AbstractTag {
+	/** Constructs a {@code <noscript>} element. */
 	public Noscript() {
 		super("noscript");
 	}

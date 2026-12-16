@@ -20,19 +20,28 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The SOURCE tag.
- * 
+ * The {@code <source>} element: one of several alternative resources of a {@link Picture}, an
+ * {@link Audio} or a {@link Video}.
+ *
  * @author jameschu
  */
 public class Source extends AbstractTag {
+	/**
+	 * Creates a {@code <source>} element.
+	 */
 	public Source() {
 		super("source");
 	}
 
 	/**
-	 * Returns the src of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns {@code null} if the {@code src} attribute, the URL of the media resource (for
+	 * {@code <audio>} and {@code <video>}), has never been set.
+	 * <p>Once it is set, by {@link #setSrc} or {@link #setDynamicProperty}, even to {@code null},
+	 * this method throws {@link ClassCastException}: the value is held as an internal wrapper that
+	 * encodes the URL when the tag is rendered, not as a {@link String}.
+	 * @return {@code null} if {@code src} has never been set; once it is set, this method
+	 * fails as described above
+	 * @see #setSrc
 	 * @since 8.5.1
 	 */
 	public String getSrc() {
@@ -40,9 +49,12 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the src of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code src} attribute.
+	 * <p>The URL is encoded by {@link org.zkoss.zk.ui.Execution#encodeURL} when the tag is
+	 * rendered; {@code null} does not remove the attribute but sets it to the data URL of a blank
+	 * 1x1 GIF image.
+	 * @param src the URL
+	 * @see #getSrc
 	 * @since 8.5.1
 	 */
 	public void setSrc(String src) throws WrongValueException {
@@ -50,9 +62,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the srcset of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code srcset} attribute, the candidate images (for {@code <picture>}), with
+	 * their widths or pixel densities.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getSrcset() {
@@ -60,9 +73,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the srcset of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code srcset} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param srcset the value, or {@code null} to remove the attribute
+	 * @see #getSrcset
 	 * @since 8.5.1
 	 */
 	public void setSrcset(String srcset) throws WrongValueException {
@@ -70,9 +84,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the media of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code media} attribute, the media query that decides whether the browser uses
+	 * this source.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getMedia() {
@@ -80,9 +95,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the media of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code media} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param media the value, or {@code null} to remove the attribute
+	 * @see #getMedia
 	 * @since 8.5.1
 	 */
 	public void setMedia(String media) throws WrongValueException {
@@ -90,9 +106,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the sizes of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code sizes} attribute, the image sizes for the different page layouts, used
+	 * with the {@code srcset} attribute.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getSizes() {
@@ -100,9 +117,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the sizes of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code sizes} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param sizes the value, or {@code null} to remove the attribute
+	 * @see #getSizes
 	 * @since 8.5.1
 	 */
 	public void setSizes(String sizes) throws WrongValueException {
@@ -110,9 +128,9 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the type of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code type} attribute, the MIME type of the resource.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getType() {
@@ -120,9 +138,10 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the type of this source tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code type} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param type the value, or {@code null} to remove the attribute
+	 * @see #getType
 	 * @since 8.5.1
 	 */
 	public void setType(String type) throws WrongValueException {
@@ -130,8 +149,9 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the height of this tag.
-	 *
+	 * Returns the {@code height} attribute, the intrinsic height of the image, in CSS pixels.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 10.0.0
 	 */
 	public String getHeight() {
@@ -139,8 +159,9 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the height of this tag.
-	 *
+	 * Sets the {@code height} attribute.
+	 * @param height the value, or {@code null} to remove the attribute
+	 * @see #getHeight
 	 * @since 10.0.0
 	 */
 	public void setHeight(String height) throws WrongValueException {
@@ -148,8 +169,9 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Returns the width of this tag.
-	 *
+	 * Returns the {@code width} attribute, the intrinsic width of the image, in CSS pixels.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 10.0.0
 	 */
 	public String getWidth() {
@@ -157,8 +179,9 @@ public class Source extends AbstractTag {
 	}
 
 	/**
-	 * Sets the width of this tag.
-	 *
+	 * Sets the {@code width} attribute.
+	 * @param width the value, or {@code null} to remove the attribute
+	 * @see #getWidth
 	 * @since 10.0.0
 	 */
 	public void setWidth(String width) throws WrongValueException {

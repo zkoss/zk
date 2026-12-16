@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The BLOCKQUOTE tag.
- * 
+ * The {@code <blockquote>} element: an extended quotation.
+ *
  * @author tomyeh
  */
 public class Blockquote extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <blockquote>} element.
+	 */
 	public Blockquote() {
 		super("blockquote");
 	}
 	/**
-	 * Returns the cite of this blockquote tag.
+	 * Returns the {@code cite} attribute, the URL of the source of the quotation.
+	 * <p>Default: {@code null}.
+	 * @return the value, or {@code null} if the attribute is not set
 	 * @since 8.0.3
 	 */
 	public String getCite() {
@@ -37,7 +42,9 @@ public class Blockquote extends AbstractTag {
 	}
 
 	/**
-	 * Sets the cite of this blockquote tag.
+	 * Sets the {@code cite} attribute.
+	 * @param cite the value, or {@code null} to remove the attribute
+	 * @see #getCite
 	 * @since 8.0.3
 	 */
 	public void setCite(String cite) throws WrongValueException {

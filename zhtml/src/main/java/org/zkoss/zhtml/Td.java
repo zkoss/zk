@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The TD tag.
+ * The {@code <td>} element: a data cell of a table row ({@link Tr}).
  *
  * @author tomyeh
  */
 public class Td extends AbstractTag {
+	/**
+	 * Creates a {@code <td>} element.
+	 */
 	public Td() {
 		super("td");
 	}
 	/**
-	 * Returns the colspan of this td tag.
+	 * Returns the {@code colspan} attribute, the number of columns the cell spans.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getColspan() {
@@ -37,14 +42,19 @@ public class Td extends AbstractTag {
 	}
 
 	/**
-	 * Sets the colspan of this td tag.
+	 * Sets the {@code colspan} attribute.
+	 * @param colspan the value, or {@code null} to remove the attribute
+	 * @see #getColspan
 	 * @since 8.0.3
 	 */
 	public void setColspan(Integer colspan) throws WrongValueException {
 		setDynamicProperty("colspan", colspan);
 	}
 	/**
-	 * Returns the headers of this td tag.
+	 * Returns the {@code headers} attribute, the ids of the header cells that apply to this cell,
+	 * separated by spaces.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getHeaders() {
@@ -52,14 +62,18 @@ public class Td extends AbstractTag {
 	}
 
 	/**
-	 * Sets the headers of this td tag.
+	 * Sets the {@code headers} attribute.
+	 * @param headers the value, or {@code null} to remove the attribute
+	 * @see #getHeaders
 	 * @since 8.0.3
 	 */
 	public void setHeaders(String headers) throws WrongValueException {
 		setDynamicProperty("headers", headers);
 	}
 	/**
-	 * Returns the rowspan of this td tag.
+	 * Returns the {@code rowspan} attribute, the number of rows the cell spans.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getRowspan() {
@@ -67,7 +81,9 @@ public class Td extends AbstractTag {
 	}
 
 	/**
-	 * Sets the rowspan of this td tag.
+	 * Sets the {@code rowspan} attribute.
+	 * @param rowspan the value, or {@code null} to remove the attribute
+	 * @see #getRowspan
 	 * @since 8.0.3
 	 */
 	public void setRowspan(Integer rowspan) throws WrongValueException {

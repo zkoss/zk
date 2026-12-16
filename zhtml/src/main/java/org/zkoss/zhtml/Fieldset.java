@@ -20,18 +20,23 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The FIELDSET tag.
- * 
+ * The {@code <fieldset>} element: a group of controls and labels in a form, optionally captioned by
+ * a {@link Legend}.
+ *
  * @author tomyeh
  */
 public class Fieldset extends AbstractTag {
+	/**
+	 * Constructs a {@code <fieldset>} element.
+	 */
 	public Fieldset() {
 		super("fieldset");
 	}
 	/**
-	 * Returns the disabled of this fieldset tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns whether the controls of this group are disabled (the {@code disabled} attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the {@code disabled} attribute is set to {@code true},
+	 * otherwise {@code false}
 	 * @since 8.0.3
 	 */
 	public boolean isDisabled() {
@@ -40,18 +45,19 @@ public class Fieldset extends AbstractTag {
 	}
 
 	/**
-	 * Sets the disabled of this fieldset tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets whether the controls of this group are disabled (the {@code disabled} attribute).
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param disabled whether to render the attribute; {@code false} removes it
+	 * @see #isDisabled
 	 * @since 8.0.3
 	 */
 	public void setDisabled(boolean disabled) throws WrongValueException {
 		setDynamicProperty("disabled", disabled ? Boolean.valueOf(disabled) : null);
 	}
 	/**
-	 * Returns the name of this fieldset tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code name} attribute, the name of the group.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code name} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getName() {
@@ -59,9 +65,10 @@ public class Fieldset extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this fieldset tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code name} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.0.3
 	 */
 	public void setName(String name) throws WrongValueException {
@@ -69,8 +76,11 @@ public class Fieldset extends AbstractTag {
 	}
 
 	/**
-	 * Returns the form of this tag.
-	 *
+	 * Returns the {@code form} attribute, the id of the {@code <form>} element this element belongs
+	 * to.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code form} attribute, or {@code null} if it is not set
+	 * @see #setForm
 	 * @since 10.0.0
 	 */
 	public String getForm() {
@@ -78,11 +88,12 @@ public class Fieldset extends AbstractTag {
 	}
 
 	/**
-	 * Sets the form of this tag.
-	 * <p>This attribute takes the value of the id attribute of a {@literal <}form{@literal >}
-	 * element you want the {@literal <}fieldset{@literal >} to be part of, even if
-	 * it is not inside the form.
-	 *
+	 * Sets the {@code form} attribute.
+	 * <p>The value must be the id of a {@code <form>} element in the same document. That form
+	 * becomes the form owner of this element, even if this element is outside it or inside another
+	 * form. If not set, the form owner is the nearest ancestor {@code <form>}, if any.
+	 * @param form the value, or {@code null} to remove the attribute
+	 * @see #getForm
 	 * @since 10.0.0
 	 */
 	public void setForm(String form) throws WrongValueException {

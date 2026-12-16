@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The ASIDE tag.
- * 
+ * The {@code <aside>} element: content only indirectly related to the main content, such as a
+ * sidebar.
+ *
  * @author jameschu
  */
 public class Aside extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <aside>} element.
+	 */
 	public Aside() {
 		super("aside");
 	}

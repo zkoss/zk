@@ -19,11 +19,13 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The RP tag.
- * 
+ * The {@code <rp>} element: the fallback parentheses shown around a ruby annotation by browsers
+ * that do not support {@link Ruby}.
+ *
  * @author jameschu
  */
 public class Rp extends AbstractTag {
+	/** Constructs a {@code <rp>} element. */
 	public Rp() {
 		super("rp");
 	}

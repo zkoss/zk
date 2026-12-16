@@ -20,19 +20,20 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The PROGRESS tag.
- * 
+ * The {@code <progress>} element: the completion progress of a task.
+ *
  * @author jameschu
  */
 public class Progress extends AbstractTag {
+	/** Constructs a {@code <progress>} element. */
 	public Progress() {
 		super("progress");
 	}
 
 	/**
-	 * Returns the max of this progress tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code max} attribute, how much work the task requires in total.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getMax() {
@@ -40,9 +41,10 @@ public class Progress extends AbstractTag {
 	}
 
 	/**
-	 * Sets the max of this progress tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code max} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param max the value, or {@code null} to remove the attribute
+	 * @see #getMax
 	 * @since 8.5.1
 	 */
 	public void setMax(Integer max) throws WrongValueException {
@@ -50,9 +52,9 @@ public class Progress extends AbstractTag {
 	}
 
 	/**
-	 * Returns the value of this progress tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code value} attribute, how much of the task has been completed.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getValue() {
@@ -60,9 +62,10 @@ public class Progress extends AbstractTag {
 	}
 
 	/**
-	 * Sets the value of this progress tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code value} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param value the value, or {@code null} to remove the attribute
+	 * @see #getValue
 	 * @since 8.5.1
 	 */
 	public void setValue(Integer value) throws WrongValueException {

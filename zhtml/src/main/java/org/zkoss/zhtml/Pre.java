@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The PRE tag.
- * 
+ * The {@code <pre>} element: preformatted text, displayed exactly as written.
+ *
  * @author tomyeh
  */
 public class Pre extends AbstractTag {
+	/** Constructs a {@code <pre>} element. */
 	public Pre() {
 		super("pre");
 	}

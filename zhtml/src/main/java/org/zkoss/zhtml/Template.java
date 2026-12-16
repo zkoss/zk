@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The TEMPLATE tag.
- * 
+ * The {@code <template>} element: HTML content that the browser does not render, kept for scripts
+ * to clone.
+ *
  * @author jameschu
  */
 public class Template extends AbstractTag {
+	/**
+	 * Creates a {@code <template>} element.
+	 */
 	public Template() {
 		super("template");
 	}

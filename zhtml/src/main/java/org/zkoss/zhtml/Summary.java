@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SUMMARY tag.
- * 
+ * The {@code <summary>} element: the label of its parent {@link Details}; clicking it opens or
+ * closes the details.
+ *
  * @author jameschu
  */
 public class Summary extends AbstractTag {
+	/**
+	 * Creates a {@code <summary>} element.
+	 */
 	public Summary() {
 		super("summary");
 	}

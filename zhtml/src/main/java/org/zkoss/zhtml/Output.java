@@ -20,19 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The OUTPUT tag.
- * 
+ * The {@code <output>} element: the result of a calculation or of a user action.
+ *
  * @author jameschu
  */
 public class Output extends AbstractTag {
+	/** Constructs a {@code <output>} element. */
 	public Output() {
 		super("output");
 	}
 
 	/**
-	 * Returns the for of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code for} attribute, the ids of the elements that contributed to the result,
+	 * separated by spaces.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getFor() {
@@ -40,18 +42,20 @@ public class Output extends AbstractTag {
 	}
 
 	/**
-	 * Sets the for of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code for} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param propFor the value, or {@code null} to remove the attribute
+	 * @see #getFor
 	 * @since 8.5.1
 	 */
 	public void setFor(String propFor) throws WrongValueException {
 		setDynamicProperty("for", propFor);
 	}
 	/**
-	 * Returns the form of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code form} attribute, the id of the {@code <form>} element this element belongs
+	 * to.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getForm() {
@@ -59,18 +63,19 @@ public class Output extends AbstractTag {
 	}
 
 	/**
-	 * Sets the form of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code form} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param form the value, or {@code null} to remove the attribute
+	 * @see #getForm
 	 * @since 8.5.1
 	 */
 	public void setForm(String form) throws WrongValueException {
 		setDynamicProperty("form", form);
 	}
 	/**
-	 * Returns the name of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code name} attribute, the name of the element.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getName() {
@@ -78,9 +83,10 @@ public class Output extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this output tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code name} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.5.1
 	 */
 	public void setName(String name) throws WrongValueException {

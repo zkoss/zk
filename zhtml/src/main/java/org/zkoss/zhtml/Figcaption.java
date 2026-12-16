@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The FIGCAPTION tag.
- * 
+ * The {@code <figcaption>} element: the caption of a {@link Figure}.
+ *
  * @author jameschu
  */
 public class Figcaption extends AbstractTag {
+	/**
+	 * Constructs a {@code <figcaption>} element.
+	 */
 	public Figcaption() {
 		super("figcaption");
 	}

@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The VAR tag.
- * 
+ * The {@code <var>} element: the name of a variable in a mathematical expression or a program.
+ *
  * @author tomyeh
  */
 public class Var extends AbstractTag {
+	/** Creates a {@code <var>} element. */
 	public Var() {
 		super("var");
 	}

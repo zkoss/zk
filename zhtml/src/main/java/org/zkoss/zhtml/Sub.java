@@ -21,11 +21,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SUB tag.
- * 
+ * The {@code <sub>} element: subscript text.
+ *
  * @author tomyeh
  */
 public class Sub extends AbstractTag {
+	/**
+	 * Creates a {@code <sub>} element.
+	 */
 	public Sub() {
 		super("sub");
 	}

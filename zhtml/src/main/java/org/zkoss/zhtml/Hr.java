@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The HR tag.
- * 
+ * The {@code <hr>} element: a thematic break between paragraphs, usually rendered as a horizontal
+ * rule.
+ *
  * @author tomyeh
  */
 public class Hr extends AbstractTag {
+	/**
+	 * Constructs a {@code <hr>} element.
+	 */
 	public Hr() {
 		super("hr");
 	}

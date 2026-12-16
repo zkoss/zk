@@ -21,8 +21,9 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zk.ui.event.Events;
 
 /**
- * The SELECT tag.
- * 
+ * The {@code <select>} element: a control that lets the user choose from a list of {@link Option}
+ * elements.
+ *
  * @author tomyeh
  */
 public class Select extends AbstractTag {
@@ -30,14 +31,18 @@ public class Select extends AbstractTag {
 		addClientEvent(Select.class, Events.ON_CHANGE, 0);
 	}
 
+	/**
+	 * Creates a {@code <select>} element.
+	 */
 	public Select() {
 		super("select");
 	}
 
 	/**
-	 * Returns the autofocus of this select tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns whether this control gets the focus when the page is loaded (the {@code autofocus}
+	 * attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the attribute is set to {@code true}
 	 * @since 8.0.3
 	 */
 	public boolean isAutofocus() {
@@ -46,16 +51,20 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the autofocus of this select tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets whether this control gets the focus when the page is loaded (the {@code autofocus}
+	 * attribute).
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param autofocus whether to render the attribute; {@code false} removes it
+	 * @see #isAutofocus
 	 * @since 8.0.3
 	 */
 	public void setAutofocus(boolean autofocus) throws WrongValueException {
 		setDynamicProperty("autofocus", autofocus ? Boolean.valueOf(autofocus) : null);
 	}
 	/**
-	 * Returns the disabled of this select tag.
+	 * Returns whether the control is disabled (the {@code disabled} attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the attribute is set to {@code true}
 	 * @since 8.0.3
 	 */
 	public boolean isDisabled() {
@@ -64,14 +73,18 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the disabled of this select tag.
+	 * Sets whether the control is disabled (the {@code disabled} attribute).
+	 * @param disabled whether to render the attribute; {@code false} removes it
+	 * @see #isDisabled
 	 * @since 8.0.3
 	 */
 	public void setDisabled(boolean disabled) throws WrongValueException {
 		setDynamicProperty("disabled", disabled ? Boolean.valueOf(disabled) : null);
 	}
 	/**
-	 * Returns the multiple of this select tag.
+	 * Returns whether the user can select more than one option (the {@code multiple} attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the attribute is set to {@code true}
 	 * @since 8.0.3
 	 */
 	public boolean isMultiple() {
@@ -80,14 +93,19 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the multiple of this select tag
+	 * Sets whether the user can select more than one option (the {@code multiple} attribute).
+	 * @param multiple whether to render the attribute; {@code false} removes it
+	 * @see #isMultiple
 	 * @since 8.0.3
 	 */
 	public void setMultiple(boolean multiple) throws WrongValueException {
 		setDynamicProperty("multiple", multiple ? Boolean.valueOf(multiple) : null);
 	}
 	/**
-	 * Returns the name of this select tag.
+	 * Returns the {@code name} attribute, the name of the control, submitted with its value as part
+	 * of the form data.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getName() {
@@ -95,16 +113,19 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this select tag.
+	 * Sets the {@code name} attribute.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.0.3
 	 */
 	public void setName(String name) throws WrongValueException {
 		setDynamicProperty("name", name);
 	}
 	/**
-	 * Returns the required of this select tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns whether the user must give a value before the form can be submitted (the
+	 * {@code required} attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the attribute is set to {@code true}
 	 * @since 8.0.3
 	 */
 	public boolean isRequired() {
@@ -113,16 +134,20 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the required of this select tag
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets whether the user must give a value before the form can be submitted (the
+	 * {@code required} attribute).
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param required whether to render the attribute; {@code false} removes it
+	 * @see #isRequired
 	 * @since 8.0.3
 	 */
 	public void setRequired(boolean required) throws WrongValueException {
 		setDynamicProperty("required", required ? Boolean.valueOf(required) : null);
 	}
 	/**
-	 * Returns the size of this select tag.
+	 * Returns the {@code size} attribute, the number of options visible at once.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public Integer getSize() {
@@ -130,7 +155,9 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the size of this select tag.
+	 * Sets the {@code size} attribute.
+	 * @param size the value, or {@code null} to remove the attribute
+	 * @see #getSize
 	 * @since 8.0.3
 	 */
 	public void setSize(Integer size) throws WrongValueException {
@@ -138,8 +165,10 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Returns the form of this tag.
-	 *
+	 * Returns the {@code form} attribute, the id of the {@code <form>} element this element belongs
+	 * to.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 10.0.0
 	 */
 	public String getForm() {
@@ -147,8 +176,9 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Sets the form of this tag.
-	 *
+	 * Sets the {@code form} attribute.
+	 * @param form the value, or {@code null} to remove the attribute
+	 * @see #getForm
 	 * @since 10.0.0
 	 */
 	public void setForm(String form) throws WrongValueException {
@@ -156,8 +186,8 @@ public class Select extends AbstractTag {
 	}
 
 	/**
-	 * Returns the widget class, "zhtml.Input".
-	 * 
+	 * Returns the widget class, {@code "zhtml.Input"}.
+	 *
 	 * @since 8.0.0
 	 */
 	public String getWidgetClass() {

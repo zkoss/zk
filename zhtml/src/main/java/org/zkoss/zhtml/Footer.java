@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The FOOTER tag.
- * 
+ * The {@code <footer>} element: the footer of the nearest sectioning content or of the page.
+ *
  * @author jameschu
  */
 public class Footer extends AbstractTag {
+	/**
+	 * Constructs a {@code <footer>} element.
+	 */
 	public Footer() {
 		super("footer");
 	}

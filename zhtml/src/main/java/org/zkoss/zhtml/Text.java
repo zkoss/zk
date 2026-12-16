@@ -40,7 +40,14 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * Represents a piece of text (of DOM).
+ * A piece of text in a ZHTML page, which ZK creates for the plain text between the tags.
+ *
+ * <p>The text is encoded unless {@link #setEncode} is called with {@code false}. When the page is
+ * rendered as HTML, the text is written directly into its parent. It is wrapped in a
+ * {@code <span>} element instead if it has an id, is not visible, or the language of the page
+ * does not render labels as raw text (the {@code xhtml} language does). A text without its own
+ * {@code <span>} is updated by redrawing its parent, unless the parent is an
+ * {@link Includer}.
  *
  * @author tomyeh
  */
@@ -49,24 +56,34 @@ public class Text extends AbstractComponent implements RawId {
 	private boolean _encode = true;
 	private Integer _tabindex;
 
+	/**
+	 * Creates an empty text.
+	 */
 	public Text() {
 	}
 
+	/**
+	 * Creates a text with the given value.
+	 * @param value the text; {@code null} is taken as an empty string
+	 */
 	public Text(String value) {
 		setValue(value);
 	}
 
 	/**
-	 * Returns the value.
-	 * <p>
-	 * Default: "".
+	 * Returns the text.
+	 * <p>Default: {@code ""}.
+	 * @return the text, never {@code null}
 	 */
 	public String getValue() {
 		return _value;
 	}
 
 	/**
-	 * Sets the value.
+	 * Sets the text. If the text is rendered without its own {@code <span>} element, the parent
+	 * is redrawn, unless the parent is an {@link Includer}.
+	 * @param value the text; {@code null} is taken as an empty string
+	 * @see #getValue
 	 */
 	public void setValue(String value) {
 		if (value == null)
@@ -81,8 +98,10 @@ public class Text extends AbstractComponent implements RawId {
 	}
 
 	/**
-	 * Returns null if not set.
-	 * @return the tab order of this component
+	 * Returns the tab order of this text (the {@code tabindex} attribute), or {@code null} if it
+	 * is not set.
+	 * <p>Default: {@code null}.
+	 * @return the tab order, or {@code null} if it is not set
 	 * @since 8.0.2
 	 */
 	public Integer getTabindexInteger() {
@@ -90,8 +109,11 @@ public class Text extends AbstractComponent implements RawId {
 	}
 
 	/**
-	 * Sets the tab order of this component. Removes the tabindex attribute if it's set to null.
-	 * @param tabindex
+	 * Sets the tab order of this text (the {@code tabindex} attribute).
+	 * <p>The attribute is rendered only when the client renders the text in its own {@code <span>};
+	 * a text the server writes directly into the page does not carry it.
+	 * @param tabindex the tab order, or {@code null} to remove the attribute
+	 * @see #getTabindexInteger
 	 */
 	public void setTabindex(Integer tabindex) {
 		if (!Objects.equals(_tabindex, tabindex)) {
@@ -111,10 +133,11 @@ public class Text extends AbstractComponent implements RawId {
 	}
 
 	/**
-	 * Returns whether to encode the text, such as converting &lt; to &amp;lt;.
-	 * <p>
-	 * Default: true.
+	 * Returns whether to encode the text when it is rendered, such as converting {@code <} to
+	 * {@code &lt;}.
+	 * <p>Default: {@code true}.
 	 *
+	 * @return {@code true} if the text is encoded when it is rendered
 	 * @since 5.0.8
 	 */
 	public boolean isEncode() {
@@ -122,10 +145,10 @@ public class Text extends AbstractComponent implements RawId {
 	}
 
 	/**
-	 * Sets whether to encode the text, such as converting &lt; to &amp;lt;.
-	 * <p>
-	 * Default: true.
-	 *
+	 * Sets whether to encode the text when it is rendered. It does not update a text already
+	 * rendered at the client; the setting applies the next time the text is rendered.
+	 * @param encode {@code false} to render the text as HTML
+	 * @see #isEncode
 	 * @since 5.0.8
 	 */
 	public void setEncode(boolean encode) {
@@ -133,7 +156,7 @@ public class Text extends AbstractComponent implements RawId {
 	}
 
 	/**
-	 * Returns the widget class, "zhtml.Text".
+	 * Returns the widget class, {@code "zhtml.Text"}.
 	 *
 	 * @since 5.0.0
 	 */
@@ -216,6 +239,11 @@ public class Text extends AbstractComponent implements RawId {
 		return new ExtraCtrl();
 	}
 
+	/**
+	 * The extra controls of this component, returned by {@link #getExtraCtrl}. It implements
+	 * {@link org.zkoss.zk.ui.ext.render.DirectContent}, so a parent ZHTML component renders this
+	 * text directly.
+	 */
 	protected class ExtraCtrl implements org.zkoss.zk.ui.ext.render.DirectContent {
 	}
 

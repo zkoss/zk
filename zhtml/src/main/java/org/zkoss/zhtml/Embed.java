@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The EMBED tag.
- * 
+ * The {@code <embed>} element: external content, such as a resource handled by a browser plug-in.
+ *
  * @author tomyeh
  */
 public class Embed extends AbstractTag {
+	/**
+	 * Constructs a {@code <embed>} element.
+	 */
 	public Embed() {
 		super("embed");
 	}
 	/**
-	 * Returns the height of this embed tag.
+	 * Returns the {@code height} attribute, the height of the embedded resource, in CSS pixels.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code height} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getHeight() {
@@ -37,14 +42,23 @@ public class Embed extends AbstractTag {
 	}
 
 	/**
-	 * Sets the height of this embed tag.
+	 * Sets the {@code height} attribute.
+	 * @param height the value, or {@code null} to remove the attribute
+	 * @see #getHeight
 	 * @since 8.0.3
 	 */
 	public void setHeight(String height) throws WrongValueException {
 		setDynamicProperty("height", height);
 	}
 	/**
-	 * Returns the src of this embed tag.
+	 * Returns {@code null} if the {@code src} attribute, the URL of the embedded resource, has
+	 * never been set.
+	 * <p>Once it is set, by {@link #setSrc} or {@link #setDynamicProperty}, even to {@code null},
+	 * this method throws {@link ClassCastException}: the value is held as an internal wrapper that
+	 * encodes the URL when the tag is rendered, not as a {@link String}.
+	 * @return {@code null} if {@code src} has never been set; once it is set, this method
+	 * fails as described above
+	 * @see #setSrc
 	 * @since 8.0.3
 	 */
 	public String getSrc() {
@@ -52,14 +66,21 @@ public class Embed extends AbstractTag {
 	}
 
 	/**
-	 * Sets the src of this embed tag.
+	 * Sets the {@code src} attribute.
+	 * <p>The URL is encoded by {@link org.zkoss.zk.ui.Execution#encodeURL} when the tag is
+	 * rendered; {@code null} does not remove the attribute but sets it to the data URL of a blank
+	 * 1x1 GIF image.
+	 * @param src the URL
+	 * @see #getSrc
 	 * @since 8.0.3
 	 */
 	public void setSrc(String src) throws WrongValueException {
 		setDynamicProperty("src", src);
 	}
 	/**
-	 * Returns the type of this embed tag.
+	 * Returns the {@code type} attribute, the MIME type of the embedded resource.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code type} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getType() {
@@ -67,14 +88,18 @@ public class Embed extends AbstractTag {
 	}
 
 	/**
-	 * Sets the type of this embed tag.
+	 * Sets the {@code type} attribute.
+	 * @param type the value, or {@code null} to remove the attribute
+	 * @see #getType
 	 * @since 8.0.3
 	 */
 	public void setType(String type) throws WrongValueException {
 		setDynamicProperty("type", type);
 	}
 	/**
-	 * Returns the width of this embed tag.
+	 * Returns the {@code width} attribute, the width of the embedded resource, in CSS pixels.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code width} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getWidth() {
@@ -82,7 +107,9 @@ public class Embed extends AbstractTag {
 	}
 
 	/**
-	 * Sets the width of this embed tag.
+	 * Sets the {@code width} attribute.
+	 * @param width the value, or {@code null} to remove the attribute
+	 * @see #getWidth
 	 * @since 8.0.3
 	 */
 	public void setWidth(String width) throws WrongValueException {

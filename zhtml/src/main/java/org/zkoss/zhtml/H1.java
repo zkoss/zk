@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The H1 tag.
- * 
+ * The {@code <h1>} element: a section heading of the highest level.
+ *
  * @author tomyeh
  */
 public class H1 extends AbstractTag {
+	/**
+	 * Constructs a {@code <h1>} element.
+	 */
 	public H1() {
 		super("h1");
 	}

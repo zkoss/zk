@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The CITE tag.
- * 
+ * The {@code <cite>} element: the title of a cited creative work.
+ *
  * @author tomyeh
  */
 public class Cite extends AbstractTag {
+	/**
+	 * Constructs a {@code <cite>} element.
+	 */
 	public Cite() {
 		super("cite");
 	}

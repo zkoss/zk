@@ -20,19 +20,22 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The DATA tag.
- * 
+ * The {@code <data>} element: content with a machine-readable value.
+ *
  * @author jameschu
  */
 public class Data extends AbstractTag {
+	/**
+	 * Constructs a {@code <data>} element.
+	 */
 	public Data() {
 		super("data");
 	}
 
 	/**
-	 * Returns the value of this data tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code value} attribute, the machine-readable form of the content.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code value} attribute, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getValue() {
@@ -40,9 +43,10 @@ public class Data extends AbstractTag {
 	}
 
 	/**
-	 * Sets the value of this data tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code value} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param value the value, or {@code null} to remove the attribute
+	 * @see #getValue
 	 * @since 8.5.1
 	 */
 	public void setValue(String value) throws WrongValueException {

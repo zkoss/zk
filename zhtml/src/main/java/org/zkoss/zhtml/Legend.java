@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The LEGEND tag.
- * 
+ * The {@code <legend>} element: the caption of the content of its parent {@link Fieldset}.
+ *
  * @author tomyeh
  */
 public class Legend extends AbstractTag {
+	/**
+	 * Constructs the {@code <legend>} element.
+	 */
 	public Legend() {
 		super("legend");
 	}

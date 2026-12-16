@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The DD tag.
- * 
+ * The {@code <dd>} element: the description of the preceding term ({@link Dt}) in a {@link Dl}.
+ *
  * @author tomyeh
  */
 public class Dd extends AbstractTag {
+	/**
+	 * Constructs a {@code <dd>} element.
+	 */
 	public Dd() {
 		super("dd");
 	}
