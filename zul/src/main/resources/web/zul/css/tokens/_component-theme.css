@@ -544,6 +544,8 @@
     --zk-checkbox-border-color: var(--zk-color-on-surface-variant);
     --zk-checkbox-radius:       2px;                     /* off-token literal (kept as default) */
     --zk-checkbox-accent:       var(--zk-color-primary);
+    --zk-checkbox-size:         18px;                    /* default/tristate box only, 14px–32px, not set by density */
+    --zk-checkbox-border-width: 2px;                     /* the one exposed border width: unchecked, the border is the whole box */
 
     /* ── Radio (radiogroup) — selection control. No z-radio-mold element:
        input[type="radio"] IS the visual, so there is no separate mold
@@ -1024,7 +1026,7 @@
        appended as a child of the root and toggled visible/hidden, never
        restyled by the component. border-width (2px) and border-style
        (dashed) stay literal — same convention as every other family (only
-       border-color is exposed, never width/style). */
+       border-color is exposed, never width/style), except the checkbox box. */
     --zk-dropupload-bg:           transparent;
     --zk-dropupload-border-color: var(--zk-color-outline);
     --zk-dropupload-radius:       var(--zk-shape-corner-extra-small);

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6365.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 16 12:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:ca="client/attribute">
+	<label multiline="true">
+		1. The checkboxes in the first row have the stock 18px box with a 2px border.
+		2. The checkboxes in the bordered region set --zk-checkbox-size: 24px and --zk-checkbox-border-width: 2px: every state has a 24px box, and the hover ring stays centred on it.
+		3. The switch and the toggle are not affected, the right-to-left switch included.
+		4. Compact density: the hover ring of every checkbox stays inside its row.
+	</label>
+	<hlayout>
+		<checkbox id="cb" label="off"/>
+		<checkbox id="cbOn" label="on" checked="true"/>
+		<checkbox id="cbDisOn" label="disabled on" checked="true" disabled="true"/>
+		<checkbox id="sw" mold="switch" label="switch"/>
+		<checkbox id="tg" mold="toggle" label="toggle"/>
+	</hlayout>
+	<div id="region" style="--zk-checkbox-size: 24px; --zk-checkbox-border-width: 2px; border: 1px dashed gray">
+		<checkbox id="rcb" label="off"/>
+		<checkbox id="rcbOn" label="on" checked="true"/>
+		<checkbox id="rcbInd" label="indeterminate" indeterminate="true"/>
+		<checkbox id="rcbTriOn" mold="tristate" label="tristate on" checked="true"/>
+		<checkbox id="rcbTriInd" mold="tristate" label="tristate indeterminate" indeterminate="true"/>
+		<checkbox id="rcbDisOn" label="disabled on" checked="true" disabled="true"/>
+	</div>
+	<div style="direction: rtl; width: 300px">
+		<checkbox id="swRtl" mold="switch" label="switch rtl"/>
+		<checkbox id="swRtlOn" mold="switch" label="switch rtl on" checked="true"/>
+	</div>
+	<div id="compact" ca:data-density="compact">
+		<checkbox id="ccb" label="compact"/>
+		<div id="compactRegion" style="--zk-checkbox-size: 24px; --zk-checkbox-border-width: 2px">
+			<checkbox id="ccbBig" label="compact 24px"/>
+		</div>
+		<grid width="300px">
+			<rows>
+				<row><checkbox id="gridCb" label="grid row"/></row>
+			</rows>
+		</grid>
+	</div>
+</zk>

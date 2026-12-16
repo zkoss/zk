@@ -714,16 +714,23 @@ test.describe('Component Theme Variables (borrowed preview pages, batch 3)', () 
     expect(await colorOf(c1)).toBe('rgb(255, 255, 255)');
   });
 
-  test('checkbox — stock values, then :root override reaches it', async ({ page }) => {
+  test('checkbox — stock values, then :root override reaches it', { tag: '@ZK-6365' }, async ({ page }) => {
     const c0 = page.locator('.z-checkbox-off').first().locator('.z-checkbox-mold').first();
     const c1 = page.locator('.z-checkbox-on').first().locator('.z-checkbox-mold').first();
     await c0.waitFor({ state: 'attached' });
     await c1.waitFor({ state: 'attached' });
+    const widthOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).width);
+    const borderWidthOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).borderTopWidth);
     expect(await borderColorOf(c0)).toBe('rgba(0, 0, 0, 0.6)'); // stock
     expect(await bgOf(c1)).toBe('rgb(55, 111, 208)'); // stock
+    expect(await widthOf(c0)).toBe('18px'); // stock
+    expect(await borderWidthOf(c0)).toBe('2px'); // stock
     await page.addStyleTag({ content: ':root{--zk-checkbox-border-color:#6750a4;--zk-checkbox-accent:#6750a4}' });
     expect(await borderColorOf(c0)).toBe(SCOPED_PURPLE);
     expect(await bgOf(c1)).toBe(SCOPED_PURPLE);
+    await page.addStyleTag({ content: ':root{--zk-checkbox-size:24px;--zk-checkbox-border-width:3px}' });
+    expect(await widthOf(c0)).toBe('24px');
+    expect(await borderWidthOf(c0)).toBe('3px');
   });
 
   test('radio — stock values, then :root override reaches it', async ({ page }) => {

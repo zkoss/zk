@@ -14,9 +14,10 @@
      z-checkbox-disabled     → disabled (also sets disabled attr on input)
 
    Component Theme Variables (doc/spec/component-theme-variables.md): the default
-   mold reads --zk-checkbox-fg / -border-color / -radius / -accent (defaults in
-   tokens/_component-theme.css). The switch/toggle molds below keep reading base
-   tokens directly — out of scope for this pass. The radio/radiogroup rules
+   mold reads --zk-checkbox-fg / -border-color / -radius / -accent and the box's
+   --zk-checkbox-size / -border-width (defaults in tokens/_component-theme.css).
+   The switch/toggle molds below keep reading base tokens directly — out of
+   scope for this pass. The radio/radiogroup rules
    further down this file read their own --zk-radio-* knobs — see that section.
    ─────────────────────────────────────────────────────────────────────────── */
 
@@ -47,8 +48,8 @@
 /* ── Hide native input; still needed for focus / label association ─────────── */
 .z-checkbox input[type="checkbox"] {
     position: absolute;
-    width: 18px;
-    height: 18px;
+    width: var(--zk-checkbox-size);
+    height: var(--zk-checkbox-size);
     opacity: 0;
     margin: 0;
     pointer-events: none;
@@ -60,10 +61,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    min-width: 18px;
-    border: 2px solid var(--zk-checkbox-border-color);
+    width: var(--zk-checkbox-size);
+    height: var(--zk-checkbox-size);
+    min-width: var(--zk-checkbox-size);
+    border: var(--zk-checkbox-border-width) solid var(--zk-checkbox-border-color);
     border-radius: var(--zk-checkbox-radius);
     background-color: transparent;
     cursor: pointer;
@@ -81,9 +82,9 @@
 .z-checkbox-mold::before {
     content: '';
     position: absolute;
-    /* 36×36 ring around the 14px padding box; in compact density it shrinks to the control height so it stays inside
-       the wrapper and never overlaps the control above or below (MD3: the state layer follows density). */
-    inset: calc((14px - min(36px, var(--zk-control-height))) / 2);
+    /* 36×36 ring around the padding box, whatever the box size; in compact density it shrinks to the control height so
+       it stays inside the wrapper and never overlaps the control above or below (MD3: the state layer follows density). */
+    inset: calc((var(--zk-checkbox-size) - 2 * var(--zk-checkbox-border-width) - min(36px, var(--zk-control-height))) / 2);
     border-radius: 50%;
     background-color: var(--zk-color-on-surface);
     opacity: 0;
@@ -460,6 +461,9 @@
     position: absolute;
     top: 50%;
     left: calc(14px - min(40px, var(--zk-control-height)) / 2);
+    /* RTL ignores `left` and places the ring by this `right`: the checkbox ring's stock inset, so the ring stays on the
+       thumb whatever the checkbox size knobs are. */
+    right: calc((14px - min(36px, var(--zk-control-height))) / 2);
     transform: translateY(-50%);
     width: min(40px, var(--zk-control-height));
     height: min(40px, var(--zk-control-height));
