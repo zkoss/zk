@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6407.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 17 15:15:39 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "overlap", drag the window by its title bar to the right and down, then click "embed".
+		Expected: the window goes back to where it was before step 1, right below the buttons.
+	</label>
+	<button id="overlap" label="overlap" onClick="win.doOverlapped()"/>
+	<button id="embed" label="embed" onClick="win.doEmbedded()"/>
+	<window id="win" title="window" border="normal" width="250px"/>
+</zk>
