@@ -24,7 +24,8 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A XUL element with a label.
+ * A skeletal implementation of a component that shows a text label.
+ * {@link LabelImageElement} adds an image to it.
  *
  * @author tomyeh
  */
@@ -33,14 +34,15 @@ public abstract class LabelElement extends XulElement {
 
 	/** Returns the label (never null).
 	 * <p>Default: "".
+	 * @see #setLabel
 	 */
 	public String getLabel() {
 		return _label;
 	}
 
-	/** Sets the label.
-	 * <p>If label is changed, the whole component is invalidate.
-	 * Thus, you want to smart-update, you have to override this method.
+	/** Sets the label, and sends it to the client if it changed.
+	 * @param label the label; null is converted to ""
+	 * @see #getLabel
 	 */
 	public void setLabel(String label) {
 		if (label == null)
@@ -58,11 +60,11 @@ public abstract class LabelElement extends XulElement {
 		renderCrawlable(_label);
 	}
 
-	/** Renders the crawlable information.
-	 * It is called by {@link #renderProperties},
-	 * and designed to be overridden if the deriving class wants to generate
-	 * it differently.
-	 * <p>Default: <code>org.zkoss.zul.impl.Utils.renderCrawlableText(label)</code>
+	/** Renders the label as crawlable text, so search engines can index it.
+	 * It is called by {@link #renderProperties}; override it to generate
+	 * the crawlable text differently.
+	 * <p>Default: {@link Utils#renderCrawlableText Utils.renderCrawlableText(label)}.
+	 * @param label the label to render
 	 * @since 5.0.5
 	 */
 	protected void renderCrawlable(String label) throws java.io.IOException {

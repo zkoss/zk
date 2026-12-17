@@ -30,32 +30,38 @@ import org.zkoss.zk.ui.sys.StringPropertyAccess;
 import org.zkoss.zul.Popup;
 
 /**
- * The fundamental class for XUL elements.
- * 
+ * The base class of most ZUL components. In addition to {@link HtmlBasedComponent},
+ * it lets a component open a {@link Popup} on a click ({@link #setPopup}), on a
+ * right click ({@link #setContext}) or on hover ({@link #setTooltip}), and fire
+ * {@code onCtrlKey} on the keystrokes given to {@link #setCtrlKeys}.
+ *
  * @author tomyeh
  */
 public abstract class XulElement extends HtmlBasedComponent {
 	/** AuxInfo: use a class (rather than multiple member) to save footprint */
 	private AuxInfo _auxinf;
 
-	/** Returns what keystrokes to intercept.
+	/** Returns the keystrokes to intercept; each of them fires {@code onCtrlKey}
+	 * ({@link org.zkoss.zk.ui.event.KeyEvent}).
 	 * <p>Default: null.
 	 * @since 3.0.6
+	 * @see #setCtrlKeys
 	 */
 	public String getCtrlKeys() {
 		return _auxinf != null ? _auxinf.ctrlKeys : null;
 	}
 
-	/** Sets what keystrokes to intercept.
+	/** Sets the keystrokes to intercept; each of them fires {@code onCtrlKey}
+	 * ({@link org.zkoss.zk.ui.event.KeyEvent}).
 	 *
-	 * <p>The string could be a combination of the following:
+	 * <p>The string is a sequence of the following:
 	 * <dl>
 	 * <dt>^k</dt>
-	 * <dd>A control key, i.e., Ctrl+k, where k could be a~z, 0~9, #n</dd>
+	 * <dd>Ctrl+k, where k is a letter a~z, a digit 0~9 or one of the #-keys below, such as #f1</dd>
 	 * <dt>@k</dt>
-	 * <dd>A alt key, i.e., Alt+k, where k could be a~z, 0~9, #n</dd>
+	 * <dd>Alt+k, where k is a letter a~z, a digit 0~9 or one of the #-keys below</dd>
 	 * <dt>$n</dt>
-	 * <dd>A shift key, i.e., Shift+n, where n could be #n.
+	 * <dd>Shift+n, where n is one of the #-keys below.
 	 * Note: $a ~ $z are not supported.</dd>
 	 * <dt>#home</dt>
 	 * <dd>Home</dd>
@@ -78,14 +84,19 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * <dt>#pgup</dt>
 	 * <dd>PageUp</dd>
 	 * <dt>#pgdn</dt>
-	 * <dd>PageDn</dd>
+	 * <dd>PageDown</dd>
 	 * <dt>#f1 #f2 ... #f12</dt>
-	 * <dd>Function keys representing F1, F2, ... F12</dd>
-	 * <dt>%[?]</dt>
-	 * <dd>Mac command(⌘), <code>[?]</code> can be {@code a~z, 0~9, #[?]}. (since 8.5.0)</dd>
+	 * <dd>The function keys F1, F2, ... F12</dd>
+	 * <dt>%k</dt>
+	 * <dd>Command(⌘)+k on Mac, where k is a letter a~z, a digit 0~9 or one of the #-keys (since 8.5.0)</dd>
 	 * <dt>#tab</dt>
 	 * <dd>Tab (since 9.5.1)</dd>
+	 * <dt>#space</dt>
+	 * <dd>Space (since 10.0.0)</dd>
 	 * </dl>
+	 *
+	 * <p>Since 8.0.1, modifiers can be combined, such as {@code ^@k} for Ctrl+Alt+K
+	 * and {@code ^$#f1} for Ctrl+Shift+F1.
 	 *
 	 * <p>For example,
 	 * <dl>
@@ -100,8 +111,12 @@ public abstract class XulElement extends HtmlBasedComponent {
 	 * <dd>It means Alt+F3.</dd>
 	 * </dl>
 	 *
-	 * <p>Note: it doesn't support Ctrl+Alt, Shift+Ctrl, Shift+Alt or Shift+Ctrl+Alt.
+	 * @param ctrlKeys the keystrokes to intercept; "" is converted to null, and null
+	 * intercepts none. A string the client cannot parse is reported in the browser
+	 * with an error message, and the keys set before it stay in effect at the client,
+	 * although {@link #getCtrlKeys} returns the new string.
 	 * @since 3.0.6
+	 * @see #getCtrlKeys
 	 */
 	public void setCtrlKeys(String ctrlKeys) throws UiException {
 		if (ctrlKeys != null && ctrlKeys.length() == 0)
@@ -112,62 +127,68 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Returns the ID of the popup ({@link Popup}) that should appear
-	 * when the user right-clicks on the element (a.k.a., context menu).
+	/** Returns the ID of the popup ({@link Popup}), with its parameters, that appears
+	 * when the user right-clicks on this component (the context menu), as given to
+	 * {@link #setContext(String)}.
+	 * After {@link #setContext(Popup)}, it is {@code uuid(<popup's UUID>)} followed by
+	 * the parameters, if any.
 	 *
 	 * <p>Default: null (no context menu).
+	 * @see #setContext(String)
 	 */
 	public String getContext() {
 		return _auxinf != null && _auxinf.context != null ? (String) _auxinf.context.getValue() : null;
 	}
 
-	/** Sets the ID of the popup ({@link Popup}) that should appear
-	 * when the user right-clicks on the element (a.k.a., context menu).
+	/** Sets the ID of the popup ({@link Popup}) that appears when the user
+	 * right-clicks on this component (the context menu).
 	 *
-	 * <p>An onOpen event is sent to the context menu if it is going to
-	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
-	 * event.
+	 * <p>An {@code onOpen} event is sent to the context menu before it appears,
+	 * so you can change it dynamically (for example, based on
+	 * {@link org.zkoss.zk.ui.event.OpenEvent#getReference}) by listening to {@code onOpen}.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * <p>Note: to simplify the use, the client looks the ID up not only in the ID
+	 * space of this component but in all ID spaces: first its own ID space, and then
+	 * the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops).
 	 *
-	 * <p>(since 3.0.2) If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * <code>uuid(comp_uuid)</code>
-	 *
-	 * <p>Example:<br/>
-	 * <pre><code>
-	 * &lt;label context="some"&gt;
-	 * &lt;label context="uuid(${some.uuid})"/&gt;
-	 * </code></pre>
+	 * <p>(since 3.0.2) If two components have the same ID (in
+	 * different ID spaces), specify the UUID with the format
+	 * {@code uuid(comp_uuid)}. For example,
+	 * <pre>{@code
+	 * <label context="some"/>
+	 * <label context="uuid(${some.uuid})"/>
+	 * }</pre>
 	 * Both reference a component whose ID is "some".
-	 * But, if there are several components with the same ID,
-	 * the first one can reference to any of them.
-	 * And, the second one reference to the component in the same ID space
-	 * (of the label component).
-	 * 
-	 * 
-	 * <p> (since 3.6.3) the context menu can be shown by a position from {@link Popup#open(org.zkoss.zk.ui.Component, String)}
-	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:<br>
+	 * If there are several components with that ID, the first label might
+	 * reference any of them, while the second one references the component in
+	 * its own ID space.
+	 *
+	 * <p>(since 3.6.3) The context menu can be opened at a position, as
+	 * {@link Popup#open(org.zkoss.zk.ui.Component, String)} accepts, or at the
+	 * coordinates {@code x} and {@code y}, with one of the following formats:
 	 * <ul>
-	 * <li><code>id, position</code></li>
-	 * <li><code>id, position=before_start</code></li>
-	 * <li><code>id, x=15, y=20</code></li>
-	 * <li><code>uuid(comp_uuid), position</code></li>
-	 * <li><code>uuid(comp_uuid), x=15, y=20</code></li>
+	 * <li>{@code id, position}</li>
+	 * <li>{@code id, position=before_start}</li>
+	 * <li>{@code id, x=15, y=20}</li>
+	 * <li>{@code uuid(comp_uuid), position}</li>
+	 * <li>{@code uuid(comp_uuid), x=15, y=20}</li>
 	 * </ul>
 	 * For example,
-	 * <pre>
-	 * &lt;button label="show" context="id, start_before"/&gt;
-	 * </pre>
-	 * <p> (since 6.5.2) the context menu can also be shown on customized location of <code>x</code> and <code>y</code> by adding parentheses"()", for example,
-	 * <pre>
-	 * &lt;button label="show" context="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/&gt;
-	 * </pre>
+	 * <pre>{@code
+	 * <button label="show" context="id, start_before"/>
+	 * }</pre>
+	 * <p>(since 6.5.2) The coordinates can also be JavaScript expressions
+	 * enclosed in parentheses, for example,
+	 * <pre>{@code
+	 * <button label="show" context="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/>
+	 * }</pre>
+	 * <p>(since 7.0.0) With the parameter {@code type=toggle}, such as
+	 * {@code context="id, type=toggle"}, a right click on this component while the
+	 * context menu is open closes it instead of opening it again.
+	 * @param context the ID or UUID of the popup, with optional parameters as above;
+	 * null for no context menu
+	 * @see #getContext
 	 * @see #setContext(Popup)
 	 */
 	public void setContext(String context) {
@@ -177,11 +198,13 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Sets the UUID of the popup that should appear 
-	 * when the user right-clicks on the element (a.k.a., context menu).
+	/** Sets the popup that appears when the user right-clicks on this
+	 * component (the context menu).
 	 *
-	 * <p>Note: it actually invokes
-	 * <code>setContext("uuid(" + popup.getUuid() + ")")</code>
+	 * <p>It is the same as {@code setContext("uuid(" + popup.getUuid() + ")")}, except
+	 * the UUID is read when it is sent to the client, so the popup may get its
+	 * UUID later, for example, when it is attached.
+	 * @param popup the popup, or null for no context menu
 	 * @since 3.0.2
 	 * @see #setContext(String)
 	 * @see Popup#open(org.zkoss.zk.ui.Component, String)
@@ -194,17 +217,19 @@ public abstract class XulElement extends HtmlBasedComponent {
 	}
 
 	/**
-	 * Sets the Attributes for the Context Popup
+	 * Sets the context menu with its parameters, as {@link #setContext(String)}
+	 * describes.
 	 *
-	 * Note that position will be ignored if coordinates are set.
+	 * <p>Note that the coordinates are ignored if a position is given.
 	 *
-	 * @param popup the Context popup component, can be null
-	 * @param position e.g. "after_start", can be null
-	 * @param x e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param y e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param type e.g. "toggle", can be null
+	 * @param popup the popup, or null for no context menu
+	 * @param position the position, such as "after_start", or null
+	 * @param x the x coordinate, such as "50" or "(zk.currentPointer[0] + 10)", or null
+	 * @param y the y coordinate, such as "50" or "(zk.currentPointer[1] + 10)", or null
+	 * @param type {@code "toggle"}, as {@link #setContext(String)} describes, or null
 	 *
 	 * @since 8.5.0
+	 * @see #setContext(Popup)
 	 */
 	public void setContextAttributes(Popup popup, String position, String x, String y, String type) {
 		setContext(popup);
@@ -217,50 +242,59 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Returns the ID of the popup ({@link Popup}) that should appear
-	 * when the user clicks on the element.
+	/** Returns the ID of the popup ({@link Popup}), with its parameters, that appears
+	 * when the user clicks on this component, as given to {@link #setPopup(String)}.
+	 * After {@link #setPopup(Popup)}, it is {@code uuid(<popup's UUID>)} followed by
+	 * the parameters, if any.
 	 *
 	 * <p>Default: null (no popup).
+	 * @see #setPopup(String)
 	 */
 	public String getPopup() {
 		return _auxinf != null && _auxinf.popup != null ? (String) _auxinf.popup.getValue() : null;
 	}
 
-	/** Sets the ID of the popup ({@link Popup}) that should appear
-	 * when the user clicks on the element.
+	/** Sets the ID of the popup ({@link Popup}) that appears when the user
+	 * clicks on this component.
 	 *
-	 * <p>An onOpen event is sent to the popup menu if it is going to
-	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
-	 * event.
+	 * <p>An {@code onOpen} event is sent to the popup before it appears,
+	 * so you can change it dynamically (for example, based on
+	 * {@link org.zkoss.zk.ui.event.OpenEvent#getReference}) by listening to {@code onOpen}.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * <p>Note: to simplify the use, the client looks the ID up not only in the ID
+	 * space of this component but in all ID spaces: first its own ID space, and then
+	 * the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops).
 	 *
-	 * <p>(since 3.0.2) If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * <code>uuid(comp_uuid)</code>
-	 * 
-	 * <p> (since 3.6.3) the popup can be shown by a position from {@link Popup#open(org.zkoss.zk.ui.Component, String)}
-	 * or the location of <code>x</code> and <code>y</code>, you can specify the following format:<br>
+	 * <p>(since 3.0.2) If two components have the same ID (in
+	 * different ID spaces), specify the UUID with the format
+	 * {@code uuid(comp_uuid)}.
+	 *
+	 * <p>(since 3.6.3) The popup can be opened at a position, as
+	 * {@link Popup#open(org.zkoss.zk.ui.Component, String)} accepts, or at the
+	 * coordinates {@code x} and {@code y}, with one of the following formats:
 	 * <ul>
-	 * <li><code>id, position</code></li>
-	 * <li><code>id, position=before_start</code></li>
-	 * <li><code>id, x=15, y=20</code></li>
-	 * <li><code>uuid(comp_uuid), position</code></li>
-	 * <li><code>uuid(comp_uuid), x=15, y=20</code></li>
+	 * <li>{@code id, position}</li>
+	 * <li>{@code id, position=before_start}</li>
+	 * <li>{@code id, x=15, y=20}</li>
+	 * <li>{@code uuid(comp_uuid), position}</li>
+	 * <li>{@code uuid(comp_uuid), x=15, y=20}</li>
 	 * </ul>
 	 * For example,
-	 * <pre>
-	 * &lt;button label="show" popup="id, start_before"/&gt;
-	 * </pre>
-	 * <p> (since 6.5.2) the popup can also be shown on customized location of <code>x</code> and <code>y</code> by adding parentheses"()", for example,
-	 * <pre>
-	 * &lt;button label="show" popup="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/&gt;
-	 * </pre>
+	 * <pre>{@code
+	 * <button label="show" popup="id, start_before"/>
+	 * }</pre>
+	 * <p>(since 6.5.2) The coordinates can also be JavaScript expressions
+	 * enclosed in parentheses, for example,
+	 * <pre>{@code
+	 * <button label="show" popup="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/>
+	 * }</pre>
+	 * <p>(since 7.0.0) With the parameter {@code type=toggle}, such as
+	 * {@code popup="id, type=toggle"}, a click on this component while the popup
+	 * is open closes it instead of opening it again.
+	 * @param popup the ID or UUID of the popup, with optional parameters as above;
+	 * null for no popup
+	 * @see #getPopup
 	 * @see #setPopup(Popup)
 	 * @see Popup#open(org.zkoss.zk.ui.Component, String)
 	 */
@@ -271,11 +305,12 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Sets the UUID of the popup that should appear
-	 * when the user clicks on the element.
+	/** Sets the popup that appears when the user clicks on this component.
 	 *
-	 * <p>Note: it actually invokes
-	 * <code>setPopup("uuid(" + popup.getUuid() + ")")</code>
+	 * <p>It is the same as {@code setPopup("uuid(" + popup.getUuid() + ")")}, except
+	 * the UUID is read when it is sent to the client, so the popup may get its
+	 * UUID later, for example, when it is attached.
+	 * @param popup the popup, or null for no popup
 	 * @since 3.0.2
 	 * @see #setPopup(String)
 	 */
@@ -287,17 +322,18 @@ public abstract class XulElement extends HtmlBasedComponent {
 	}
 
 	/**
-	 * Sets the Attributes for the Popup
+	 * Sets the popup with its parameters, as {@link #setPopup(String)} describes.
 	 *
-	 * Note that position will be ignored if coordinates are set.
+	 * <p>Note that the coordinates are ignored if a position is given.
 	 *
-	 * @param popup the popup component, can be null
-	 * @param position e.g. "after_start", can be null
-	 * @param x e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param y e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param type e.g. "toggle", can be null
+	 * @param popup the popup, or null for no popup
+	 * @param position the position, such as "after_start", or null
+	 * @param x the x coordinate, such as "50" or "(zk.currentPointer[0] + 10)", or null
+	 * @param y the y coordinate, such as "50" or "(zk.currentPointer[1] + 10)", or null
+	 * @param type {@code "toggle"}, as {@link #setPopup(String)} describes, or null
 	 *
 	 * @since 8.5.0
+	 * @see #setPopup(Popup)
 	 */
 	public void setPopupAttributes(Popup popup, String position, String x, String y, String type) {
 		setPopup(popup);
@@ -310,55 +346,60 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Returns the ID of the popup ({@link Popup}) that should be used
-	 * as a tooltip window when the mouse hovers over the element for a moment.
-	 * The tooltip will automatically disappear when the mouse is moved away.
+	/** Returns the ID of the popup ({@link Popup}), with its parameters, used as a
+	 * tooltip when the mouse hovers over this component for a moment, as given to
+	 * {@link #setTooltip(String)}.
+	 * The tooltip disappears when the mouse moves away.
+	 * After {@link #setTooltip(Popup)}, it is {@code uuid(<popup's UUID>)} followed by
+	 * the parameters, if any.
 	 *
 	 * <p>Default: null (no tooltip).
+	 * @see #setTooltip(String)
 	 */
 	public String getTooltip() {
 		return _auxinf != null && _auxinf.tooltip != null ? (String) _auxinf.tooltip.getValue() : null;
 	}
 
-	/** Sets the ID of the popup ({@link Popup}) that should be used
-	 * as a tooltip window when the mouse hovers over the element for a moment.
+	/** Sets the ID of the popup ({@link Popup}) used as a tooltip when the mouse
+	 * hovers over this component for a moment.
 	 *
-	 * <p>An onOpen event is sent to the tooltip if it is going to
-	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
-	 * event.
+	 * <p>An {@code onOpen} event is sent to the tooltip before it appears,
+	 * so you can change it dynamically (for example, based on
+	 * {@link org.zkoss.zk.ui.event.OpenEvent#getReference}) by listening to {@code onOpen}.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * <p>Note: to simplify the use, the client looks the ID up not only in the ID
+	 * space of this component but in all ID spaces: first its own ID space, and then
+	 * the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops).
 	 *
-	 * <p>(since 3.0.2) If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * <code>uuid(comp_uuid)</code>
-	 * 
-	 * <p> (since 3.6.3) the tooltip can be shown by a position from
-	 * {@link Popup#open(org.zkoss.zk.ui.Component, String)}
-	 * or the location of <code>x</code> and <code>y</code>, and can be specified
-	 * with a delay time (in millisecond), you can specify the following format:
-	 * <br>
+	 * <p>(since 3.0.2) If two components have the same ID (in
+	 * different ID spaces), specify the UUID with the format
+	 * {@code uuid(comp_uuid)}.
+	 *
+	 * <p>(since 3.6.3) The tooltip can be opened at a position, as
+	 * {@link Popup#open(org.zkoss.zk.ui.Component, String)} accepts, or at the
+	 * coordinates {@code x} and {@code y}, and after a delay in milliseconds,
+	 * with one of the following formats:
 	 * <ul>
-	 * <li><code>id, position</code></li>
-	 * <li><code>id, position=before_start, delay=500</code></li>
-	 * <li><code>id, x=15, y=20</code></li>
-	 * <li><code>uuid(comp_uuid2), position</code></li>
-	 * <li><code>uuid(comp_uuid), x=15, y=20</code></li>
+	 * <li>{@code id, position}</li>
+	 * <li>{@code id, position=before_start, delay=500}</li>
+	 * <li>{@code id, x=15, y=20}</li>
+	 * <li>{@code uuid(comp_uuid), position}</li>
+	 * <li>{@code uuid(comp_uuid), x=15, y=20}</li>
 	 * </ul>
 	 * For example,
-	 * <pre>
-	 * &lt;button label="show" tooltip="id, start_before"/&gt;
-	 * </pre>
-	 * <p> (since 6.5.2) the tooltip can also be shown on customized location of <code>x</code> and <code>y</code> by adding parentheses"()", for example,
-	 * <pre>
-	 * &lt;button label="show" tooltip="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/&gt;
-	 * </pre>
-	 * 
+	 * <pre>{@code
+	 * <button label="show" tooltip="id, start_before"/>
+	 * }</pre>
+	 * <p>(since 6.5.2) The coordinates can also be JavaScript expressions
+	 * enclosed in parentheses, for example,
+	 * <pre>{@code
+	 * <button label="show" tooltip="id, x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)"/>
+	 * }</pre>
+	 *
+	 * @param tooltip the ID or UUID of the popup, with optional parameters as above;
+	 * null for no tooltip
+	 * @see #getTooltip
 	 * @see #setTooltip(Popup)
 	 * @see Popup#open(org.zkoss.zk.ui.Component, String)
 	 */
@@ -370,11 +411,13 @@ public abstract class XulElement extends HtmlBasedComponent {
 		}
 	}
 
-	/** Sets the UUID of the popup that should be used
-	 * as a tooltip window when the mouse hovers over the element for a moment.
+	/** Sets the popup used as a tooltip when the mouse hovers over this component
+	 * for a moment.
 	 *
-	 * <p>Note: it actually invokes
-	 * <code>setTooltip("uuid(" + popup.getUuid() + ")")</code>
+	 * <p>It is the same as {@code setTooltip("uuid(" + popup.getUuid() + ")")}, except
+	 * the UUID is read when it is sent to the client, so the popup may get its
+	 * UUID later, for example, when it is attached.
+	 * @param popup the popup, or null for no tooltip
 	 * @since 3.0.2
 	 * @see #setTooltip(String)
 	 */
@@ -387,17 +430,18 @@ public abstract class XulElement extends HtmlBasedComponent {
 	}
 
 	/**
-	 * Sets the Attributes for the Tooltip Popup
+	 * Sets the tooltip with its parameters, as {@link #setTooltip(String)} describes.
 	 *
-	 * Note that position will be ignored if coordinates are set.
+	 * <p>Note that the coordinates are ignored if a position is given.
 	 *
-	 * @param popup the tooltip popup component, can be null
-	 * @param position e.g. "after_start", can be null
-	 * @param x e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param y e.g. "50" or "(zk.currentPointer[0] + 10)", can be null
-	 * @param delay in milliseconds, can be null
+	 * @param popup the popup, or null for no tooltip
+	 * @param position the position, such as "after_start", or null
+	 * @param x the x coordinate, such as "50" or "(zk.currentPointer[0] + 10)", or null
+	 * @param y the y coordinate, such as "50" or "(zk.currentPointer[1] + 10)", or null
+	 * @param delay the delay before the tooltip opens, in milliseconds, or null
 	 *
 	 * @since 8.5.0
+	 * @see #setTooltip(Popup)
 	 */
 	public void setTooltipAttributes(Popup popup, String position, String x, String y, Integer delay) {
 		setTooltip(popup);

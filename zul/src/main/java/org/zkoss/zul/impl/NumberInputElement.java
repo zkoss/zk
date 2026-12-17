@@ -36,7 +36,10 @@ import org.zkoss.zk.ui.sys.ObjectPropertyAccess;
 import org.zkoss.zk.ui.sys.PropertyAccess;
 
 /**
- * A skeletal implementation for number-type input box.
+ * A skeletal implementation of an input component that holds a number, such as
+ * {@link org.zkoss.zul.Intbox}, {@link org.zkoss.zul.Decimalbox} and
+ * {@link org.zkoss.zul.Doublebox}. It adds a rounding mode and a locale to the
+ * format of {@link FormatInputElement}.
  *
  * @author tomyeh
  */
@@ -44,17 +47,14 @@ public abstract class NumberInputElement extends FormatInputElement {
 	private int _rounding = BigDecimal.ROUND_HALF_EVEN;
 	private Locale _locale;
 
-	/** Sets the rounding mode.
-	 * Note: You cannot change the rounding mode unless you are
-	 * using Java 6 or later.
+	/** Sets the rounding mode, as {@link #getRoundingMode} describes.
 	 *
-	 * @param mode the rounding mode. Allowed value:
+	 * @param mode the rounding mode. Allowed values:
 	 * {@link BigDecimal#ROUND_CEILING}, {@link BigDecimal#ROUND_DOWN},
 	 * {@link BigDecimal#ROUND_FLOOR}, {@link BigDecimal#ROUND_HALF_DOWN},
 	 * {@link BigDecimal#ROUND_HALF_UP}, {@link BigDecimal#ROUND_HALF_EVEN},
 	 * {@link BigDecimal#ROUND_UNNECESSARY} and {@link BigDecimal#ROUND_UP}
-	 *
-	 * @exception UnsupportedOperationException if Java 5 or below
+	 * @see #getRoundingMode
 	 */
 	public void setRoundingMode(int mode) {
 		if (_rounding != mode) {
@@ -65,11 +65,9 @@ public abstract class NumberInputElement extends FormatInputElement {
 		}
 	}
 
-	/** Sets the rounding mode by the name.
-	 * Note: You cannot change the rounding mode unless you are
-	 * using Java 6 or later.
+	/** Sets the rounding mode by its name.
 	 *
-	 * @param name the rounding mode's name. Allowed value:
+	 * @param name the name of the rounding mode, case-insensitive, not null. Allowed values:
 	<dl>
 	<dt>CEILING</dt>
 	<dd>Rounding mode to round towards positive infinity.</dd>
@@ -88,34 +86,43 @@ public abstract class NumberInputElement extends FormatInputElement {
 	<dt>UP</dt>
 	<dd>Rounding mode to round away from zero.</dd>
 	</dl>
-	 * @exception UnsupportedOperationException if Java 5 or below
+	 * @throws IllegalArgumentException if the name is none of the above
+	 * @see #getRoundingMode
 	 * @see RoundingModes
 	 */
 	public void setRoundingMode(String name) {
 		setRoundingMode(RoundingModes.valueOf(name));
 	}
 
-	/** Returns the rounding mode.
+	/** Returns the rounding mode used to format the value. A
+	 * {@link org.zkoss.zul.Decimalbox} with a scale ({@link org.zkoss.zul.Decimalbox#getScale})
+	 * also uses it to round the value to that scale.
 	 * <p>Default: {@link BigDecimal#ROUND_HALF_EVEN}.
+	 * @see #setRoundingMode(int)
 	 */
 	public int getRoundingMode() {
 		return _rounding;
 	}
 
-	/** Returns the locale associated with this number input element,
-	 * or null if {@link Locales#getCurrent} is preferred.
+	/** Returns the locale used to identify the symbols of this input, such as
+	 * the decimal and grouping separators.
+	 * <p>Default: null, which means the current locale ({@link Locales#getCurrent}) is used.
+	 * A {@code locale:} format ({@link #getFormat}) takes precedence over this locale
+	 * and the current locale;
+	 * see {@link #getDefaultLocale}.
 	 * @since 5.0.8
+	 * @see #setLocale(Locale)
 	 */
 	public Locale getLocale() {
 		return _locale;
 	}
 
-	/** Sets the locale used to identify the symbols of this number input element.
-	 * <p>Default: null (i.e., {@link Locales#getCurrent}, the current locale
-	 * is assumed)
-	 * <p> If the format of {@link #getFormat()} is null, the format is assumed from
-	 * {@link #getDefaultFormat()}. (since 5.0.9)
+	/** Sets the locale used to identify the symbols of this input, and re-renders it.
+	 * <p>If {@link #getFormat()} is null, the format is set to
+	 * {@link #getDefaultFormat()} (since 5.0.9).
+	 * @param locale the locale, or null to use the current locale
 	 * @since 5.0.8
+	 * @see #getLocale
 	 */
 	public void setLocale(Locale locale) {
 		if (!Objects.equals(_locale, locale)) {
@@ -128,10 +135,10 @@ public abstract class NumberInputElement extends FormatInputElement {
 		}
 	}
 
-	/** Sets the locale used to identify the symbols of this number input element.
-	 * <p>Default: null (i.e., {@link Locales#getCurrent}, the current locale
-	 * is assumed)
+	/** Sets the locale by its name, such as {@code de_DE}.
+	 * @param locale the name of the locale; null or "" to use the current locale
 	 * @since 5.0.8
+	 * @see #setLocale(Locale)
 	 */
 	public void setLocale(String locale) {
 		setLocale(locale != null && locale.length() > 0 ? Locales.getLocale(locale) : null);
@@ -161,7 +168,9 @@ public abstract class NumberInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Returns if the "locale:" in {@link #getFormat()} is presented.
+	 * Returns whether {@link #getFormat()} starts with {@code locale:}, such as
+	 * {@code locale:de-DE}, which formats the value with the default pattern of that locale.
+	 * @return true if the format names a locale
 	 * @since 9.5.1
 	 */
 	protected boolean isLocaleFormat() {
@@ -169,9 +178,10 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return format != null && format.startsWith("locale:");
 	}
 
-	/** Returns the default locale, either {@link #getLocale} or
-	 * {@link Locales#getCurrent} (never null).
-	 * It is useful when you wan to get a locale for this input.
+	/** Returns the locale this input formats and parses with (never null): the locale
+	 * named by a {@code locale:} format (see {@link #isLocaleFormat}), else
+	 * {@link #getLocale}, else {@link Locales#getCurrent}.
+	 * @return the locale to use
 	 * @since 5.0.10
 	 */
 	protected Locale getDefaultLocale() {
@@ -190,15 +200,15 @@ public abstract class NumberInputElement extends FormatInputElement {
 	}
 
 	/**
-	 * Return a default format for the number input element when the locale is specified.
-	 * <p> Default: <code>##,##0.##</code>, you can overwrite this by specifying
-	 * the following setting in zk.xml
+	 * Returns the format that {@link #setLocale(Locale)} applies when no format is set.
+	 * <p>Default: {@code ##,##0.##}; override it with the following setting in {@code zk.xml}:
 	 * <pre>{@code
 	 *	<library-property>
 	 *		<name>org.zkoss.zul.numberFormat</name>
 	 *		<value>##,##0.##</value>
 	 *	</library-property>
 	 * }</pre>
+	 * @return the default format
 	 * @since 5.0.9
 	 * @see #setLocale(Locale)
 	 */
@@ -206,15 +216,14 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return Library.getProperty("org.zkoss.zul.numberFormat", "##,##0.##");
 	}
 
-	/** Formats a number (Integer, BigDecimal...) into a string.
-	 * If null, an empty string is returned.
+	/** Formats a number, such as an {@link Integer} or a {@link BigDecimal}, into a string
+	 * with {@link #getDefaultLocale} and the rounding mode.
 	 *
-	 * <p>A utility to assist the handling of numeric data.
-	 *
+	 * @param value the number to format; null gives ""
+	 * @param defaultFormat the format used if {@link #getFormat} returns null.
+	 * If both are null, or the format names a locale, the locale's default number format is used.
+	 * @return the formatted string
 	 * @see #toNumberOnly
-	 * @param defaultFormat used if {@link #getFormat} returns null.
-	 * If defaultFormat and {@link #getFormat} are both null,
-	 * the system's default format is used.
 	 */
 	protected String formatNumber(Object value, String defaultFormat) {
 		if (value == null)
@@ -238,17 +247,19 @@ public abstract class NumberInputElement extends FormatInputElement {
 		return df.format(value);
 	}
 
-	/** Filters out non digit characters, such comma and whitespace,
-	 * from the specified value.
-	 * It is designed to let user enter data in more free style.
-	 * They may or may not enter data in the specified format.
+	/** Filters out the characters that are not part of the number, such as the
+	 * grouping separator, whitespace and the literals of the format, from the given text.
+	 * It lets a user enter a number with or without the format.
+	 * The locale's minus sign and decimal separator become {@code -} and {@code .},
+	 * and a number in parentheses becomes negative.
 	 *
-	 * @return a two element array. The first element is the string to
-	 * parse with, say, Double.parseDouble. The second element is
-	 * an integer to indicate how many digits the result shall be scaled.
-	 * For example, if the second element is 2. Then, the result shall be
-	 * divided with 10 ^ 2.
-	 *
+	 * @param val the text a user entered
+	 * @return a two-element array. The first element is the string to
+	 * parse, for example with {@link Double#parseDouble}.
+	 * The second element is an {@link Integer} telling how many decimal digits the
+	 * result shall be scaled by, from a percent or per-mille sign: if it is 2,
+	 * the result shall be divided by 10<sup>2</sup>. Both elements are null if
+	 * {@code val} is null.
 	 * @see #formatNumber
 	 */
 	protected Object[] toNumberOnly(String val) {

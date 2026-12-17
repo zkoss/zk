@@ -38,14 +38,16 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * A collection of utilities.
+ * Utilities shared by the ZUL components, used mainly by component developers:
+ * parsing and formatting comma-separated lists, reading a setting from a component
+ * attribute or a library property, and rendering crawlable text.
  *
  * @author tomyeh
  */
 public class Utils {
 	/** Validates an enumerated string value against a fixed set of accepted
-	 * tokens — the idiom shared by the enumerated setters of {@code zul}
-	 * components (shape, size, severity, placement, orient, effect, ...).
+	 * tokens, as the enumerated setters of the ZUL components (shape, size,
+	 * severity, placement, orient, effect, ...) do.
 	 *
 	 * @param value the incoming value.
 	 * @param defaultValue the value returned when {@code value} is {@code null};
@@ -70,11 +72,15 @@ public class Utils {
 		throw new WrongValueException(message + value);
 	}
 
-	/** Parse a list of numbers.
+	/** Parses a comma-separated list of integers.
 	 *
-	 * @param defaultValue the value if a number is omitted. For example, ",2"
-	 * means "1,2" if defafultValue is 1
-	 * @return an array of int, or null if no integer at all
+	 * @param numbers the list, such as "1,2,3"; null gives null
+	 * @param defaultValue the value of an empty item; an empty last item is dropped
+	 * instead. For example, if defaultValue is 1, ",2" gives {1, 2}, "1," gives {1}
+	 * and "," gives {1}
+	 * @return an array of int, or null if {@code numbers} is null, empty or blank
+	 * @throws WrongValueException if an item is not an integer
+	 * @see #intsToString
 	 */
 	public static final int[] stringToInts(String numbers, int defaultValue) throws WrongValueException {
 		if (numbers == null)
@@ -116,7 +122,10 @@ public class Utils {
 		return ary;
 	}
 
-	/** Converts an array of numbers to a string.
+	/** Converts an array of integers to a comma-separated list.
+	 * @param ary the integers, or null
+	 * @return the list, or "" if {@code ary} is null or empty
+	 * @see #stringToInts
 	 */
 	public static final String intsToString(int[] ary) {
 		if (ary == null || ary.length == 0)
@@ -131,11 +140,14 @@ public class Utils {
 		return sb.toString();
 	}
 
-	/** Parse a list of numbers.
+	/** Parses a comma-separated list of strings; each item is trimmed.
 	 *
-	 * @param defaultValue the value used if an empty string is fund.
-	 * For example, ",2" means "1,2" if defafultValue is "1"
-	 * @return an array of string, or null if no data at all
+	 * @param src the list, such as "a,b,c"
+	 * @param defaultValue the value of an empty item; an empty last item is dropped
+	 * instead. For example, if defaultValue is "1", ",2" gives {"1", "2"} and "1,"
+	 * gives {"1"}
+	 * @return an array of strings, or null if {@code src} is null
+	 * @see #arrayToString
 	 */
 	public static final String[] stringToArray(String src, String defaultValue) {
 		if (src == null)
@@ -161,8 +173,10 @@ public class Utils {
 		return list.toArray(new String[list.size()]);
 	}
 
-	/** Converts an array of objects to a string, by concatenating them
-	 * together and separated with comma.
+	/** Converts an array of objects to a comma-separated list.
+	 * @param ary the objects, or null; a null element becomes an empty item
+	 * @return the list, or "" if {@code ary} is null or empty
+	 * @see #stringToArray
 	 */
 	public static final String arrayToString(Object[] ary) {
 		if (ary == null || ary.length == 0)
@@ -178,9 +192,17 @@ public class Utils {
 		return sb.toString();
 	}
 
-	/** Returns the encoded URL for the dynamic generated content, or empty
-	 * the component doesn't belong to any desktop.
+	/** Returns the encoded URL of content that a component generates dynamically,
+	 * such as an image set by {@link LabelImageElement#setImageContent(org.zkoss.image.Image)}.
 	 *
+	 * @param comp the component that generates the content
+	 * @param version the version of the content, so the browser loads a new version
+	 * instead of a cached one
+	 * @param name the name of the content; null or empty uses the component's ID,
+	 * except that with null and a null {@code format} the URL has no name at all
+	 * @param format the format of the content, such as "png", appended as the extension
+	 * if the name has none; or null
+	 * @return the encoded URL, or "" if the component does not belong to any desktop
 	 * @since 3.0.2
 	 */
 	public static String getDynamicMediaURI(AbstractComponent comp, int version, String name, String format) {
@@ -212,7 +234,9 @@ public class Utils {
 	}
 
 	/**
-	 * Generates the ZK feature information
+	 * Returns the JavaScript code that defines {@code zk.feature}, which tells
+	 * the client whether the CE, PE or EE edition runs.
+	 * @return the JavaScript code
 	 * @since 6.5.1
 	 */
 	public static final String outFeature() {
@@ -226,9 +250,12 @@ public class Utils {
 		return sb.toString();
 	}
 
-	/** Generates the locale-dependent JavaScript codes, such as messages
-	 * (msgzul).
-	 * <p>It is called by zul/lang/zk.wpd.
+	/** Returns the JavaScript code that adds the server messages of the current
+	 * locale to the client messages ({@code msgzul}), keeping any message already
+	 * defined, such as one set by the {@code msgzul*.js} bundle loaded before it.
+	 * <p>It is called by {@link ZulMessageLoader}, which loads the messages for
+	 * {@code zul/lang/zk.wpd}.
+	 * @return the JavaScript code
 	 */
 	public static final String outLocaleJavaScript() {
 		final StringBuffer sb = new StringBuffer(1024).append("zk.$default(msgzul, {");
@@ -358,11 +385,14 @@ public class Utils {
 		sb.append("',");
 	}
 
-	/** Render the crawlable HTML A tag.
-	 * If crawlable is not enabled or href is empty, nothing is generated.
+	/** Renders an HTML {@code a} tag for search engines to crawl.
+	 * Nothing is generated if crawlable output is not enabled.
+	 * <p>Unlike {@link #renderCrawlableText}, it writes {@code href} and {@code label}
+	 * as is, without encoding, so the caller must pass values that are safe in HTML.
 	 *
-	 * @param href the hyper link. If null or empty, nothing is generated.
-	 * @param label the label to show. Empty is assumed if null.
+	 * @param href the hyperlink; if null or empty, nothing is generated
+	 * @param label the label to show; null is considered empty
+	 * @throws IOException if writing fails
 	 * @since 5.0.0
 	 */
 	public static void renderCrawlableA(String href, String label) throws IOException {
@@ -379,10 +409,10 @@ public class Utils {
 		}
 	}
 
-	/** Render the crawlable text.
-	 * If crawlable is not enabled or the text is empty, nothing is generated.
-	 * @param text the text that is crawlable.
-	 * If null or empty, nothing is generated.
+	/** Renders a text, HTML-encoded, for search engines to crawl.
+	 * Nothing is generated if crawlable output is not enabled.
+	 * @param text the text; if null or empty, nothing is generated
+	 * @throws IOException if writing fails
 	 * @since 5.0.0
 	 */
 	public static void renderCrawlableText(String text) throws IOException {
@@ -398,9 +428,11 @@ public class Utils {
 		}
 	}
 
-	/** Returns the component of the specified ID or UUID.
-	 * ID could be the component's ID or UUID.
-	 * To specify an UUID, it must be the format: <code>uuid(comp_uuid)</code>.
+	/** Returns the component with the given ID or UUID.
+	 * @param comp the component whose ID space is searched for an ID, or whose
+	 * desktop (or else the current one) is searched for a UUID
+	 * @param id the ID of a fellow of {@code comp}, or a UUID in the format
+	 * {@code uuid(comp_uuid)}
 	 * @return the component, or null if not found
 	 * @since 5.0.4
 	 */
@@ -419,22 +451,31 @@ public class Utils {
 		return comp.getFellowIfAny(id);
 	}
 
-	/** Tests if the given attribute is defined in a component or in library property.
-	 * @param name the name of the attribute
-	 * @param defValue the default value if neither component's attribute or library property is defined
-	 * for the given name
-	 * @param recurse whether to look up the ancestor's attribute
+	/** Returns the boolean value of a setting, given by a component attribute or,
+	 * without one, by the library property of the same name.
+	 * @param comp the component to look up the attribute on
+	 * @param name the name of the attribute and the library property
+	 * @param defValue the value if neither the attribute nor the library property is defined
+	 * @param recurse whether to look up the ancestors' attributes too
+	 * @return true if the value is a {@link Boolean} true or the string "true", false
+	 * for any other value, and defValue if neither the attribute nor the library
+	 * property is defined
 	 * @since 5.0.7
 	 */
 	public static final boolean testAttribute(Component comp, String name, boolean defValue, boolean recurse) {
 		return org.zkoss.zk.ui.impl.Utils.testAttribute(comp, name, defValue, recurse);
 	}
 
-	/** Returns the number if the given attribute is defined in a component or in library property.
-	 * @param name the name of the attribute
-	 * @param defValue the default value if neither component's attribute or library property is defined
-	 * for the given name
-	 * @param recurse whether to look up the ancestor's attribute
+	/** Returns the integer value of a setting, given by a component attribute or,
+	 * without one, by the library property of the same name.
+	 * @param comp the component to look up the attribute on
+	 * @param name the name of the attribute and the library property
+	 * @param defValue the value if neither the attribute nor the library property is
+	 * defined, or the value is a string that is not an integer
+	 * @param recurse whether to look up the ancestors' attributes too
+	 * @return the value
+	 * @throws ClassCastException if the attribute is neither an {@link Integer} nor a
+	 * string
 	 * @since 5.0.8
 	 */
 	public static final int getIntAttribute(Component comp, String name, int defValue, boolean recurse) {
@@ -451,11 +492,13 @@ public class Utils {
 		}
 	}
 
-	/** Returns the string if the given attribute is defined in a component or in library property.
-	 * @param name the name of the attribute
-	 * @param defValue the default value if neither component's attribute or library property is defined
-	 * for the given name
-	 * @param recurse whether to look up the ancestor's attribute
+	/** Returns the string value of a setting, given by a component attribute or,
+	 * without one, by the library property of the same name.
+	 * @param comp the component to look up the attribute on
+	 * @param name the name of the attribute and the library property
+	 * @param defValue the value if neither the attribute nor the library property is defined
+	 * @param recurse whether to look up the ancestors' attributes too
+	 * @return the value
 	 * @since 10.3.0
 	 */
 	public static final String getStringAttribute(Component comp, String name, String defValue, boolean recurse) {

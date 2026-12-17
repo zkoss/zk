@@ -26,8 +26,12 @@ import org.zkoss.zul.event.ColSizeEvent;
 import org.zkoss.zul.event.ZulEvents;
 
 /**
- * A skeletal implementation for headers, the parent of
- * a group of {@link HeaderElement}.
+ * A skeletal implementation of the header row of a {@link MeshElement}, such as
+ * {@link org.zkoss.zul.Columns}, {@link org.zkoss.zul.Listhead} and
+ * {@link org.zkoss.zul.Treecols}; its children are {@link HeaderElement}s.
+ * It fires {@link ColSizeEvent} ({@code onColSize}) when a user resizes a column, and
+ * when a header that has a width and no hflex is shown or hidden; the width of a
+ * hidden header is reported as {@code "-1"}.
  *
  * @author tomyeh
  */
@@ -39,16 +43,19 @@ public abstract class HeadersElement extends XulElement {
 
 	private boolean _sizable;
 
-	/** Returns whether the width of the child column is sizable.
+	/** Returns whether a user can resize the child columns.
+	 * <p>Default: false.
+	 * @see #setSizable
 	 */
 	public boolean isSizable() {
 		return _sizable;
 	}
 
-	/** Sets whether the width of the child column is sizable.
+	/** Sets whether a user can resize the child columns.
 	 * If true, a user can drag the border between two columns (e.g., {@link org.zkoss.zul.Column})
-	 * to change the widths of adjacent columns.
-	 * <p>Default: false.
+	 * to change the widths of adjacent columns; each resize fires {@link ColSizeEvent}.
+	 * @param sizable true to let a user resize the columns
+	 * @see #isSizable
 	 */
 	public void setSizable(boolean sizable) {
 		if (_sizable != sizable) {
@@ -65,8 +72,10 @@ public abstract class HeadersElement extends XulElement {
 
 	/** Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onColSize and onColsSize.
+	 * <p>Default: in addition to what {@link XulElement#service} handles,
+	 * it handles {@code onColSize}: it turns off the parent's span and sizedByContent,
+	 * applies the new widths to the resized headers, clears their hflex, and posts
+	 * {@link ColSizeEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -98,6 +107,9 @@ public abstract class HeadersElement extends XulElement {
 			super.service(request, everError);
 	}
 
+	/** Returns whether CSS flex is enabled, as the parent mesh says;
+	 * without a parent, as {@link HtmlBasedComponent#evalCSSFlex} does.
+	 */
 	@Override
 	public boolean evalCSSFlex() {
 		Component parent = this.getParent(); //mesh

@@ -23,7 +23,10 @@ import org.zkoss.zk.ui.HtmlBasedComponent;
 import org.zkoss.zk.ui.ext.Blockable;
 
 /**
- * A skeletal implementation for a header.
+ * A skeletal implementation of a header that shows a label and an image: a column
+ * header ({@link org.zkoss.zul.Column}, {@link org.zkoss.zul.Listheader} or
+ * {@link org.zkoss.zul.Treecol}), whose parent is a {@link HeadersElement}, or an
+ * {@link org.zkoss.zul.Auxheader}, whose parent is an {@link org.zkoss.zul.Auxhead}.
  *
  * @author tomyeh
  */
@@ -33,26 +36,40 @@ public abstract class HeaderElement extends LabelImageElement {
 	protected HeaderElement() {
 	}
 
-	/** @since 5.0.0
+	/** Constructs a header with the given label.
+	 * @param label the label; see {@link #setLabel}
+	 * @since 5.0.0
 	 */
 	protected HeaderElement(String label) {
 		super(label);
 	}
 
-	/** @since 5.0.0
+	/** Constructs a header with the given label and image.
+	 * @param label the label; see {@link #setLabel}
+	 * @param image the URI of the image; see {@link #setImage}
+	 * @since 5.0.0
 	 */
 	protected HeaderElement(String label, String image) {
 		super(label, image);
 	}
 
-	/** Returns the horizontal alignment of this column.
-	 * <p>Default: null (system default: left unless CSS specified).
+	/** Returns the horizontal alignment of this header. The cells under a
+	 * {@link org.zkoss.zul.Column}, {@link org.zkoss.zul.Listheader} or
+	 * {@link org.zkoss.zul.Treecol} take it too when they are rendered;
+	 * an {@link org.zkoss.zul.Auxheader} applies it only to itself.
+	 * <p>Default: null; no alignment is set and CSS (the theme or the browser default)
+	 * decides.
+	 * @see #setAlign
 	 */
 	public String getAlign() {
 		return _align;
 	}
 
-	/** Sets the horizontal alignment of this column.
+	/** Sets the horizontal alignment of this header and, as {@link #getAlign}
+	 * describes, of the cells under it.
+	 * @param align a value of the CSS {@code text-align} property, such as
+	 * {@code left}, {@code center} or {@code right}; null for the default
+	 * @see #getAlign
 	 */
 	public void setAlign(String align) {
 		if (!Objects.equals(_align, align)) {
@@ -61,14 +78,23 @@ public abstract class HeaderElement extends LabelImageElement {
 		}
 	}
 
-	/** Returns the vertical alignment of this grid.
-	 * <p>Default: null (system default: top).
+	/** Returns the vertical alignment of this header. The cells under a
+	 * {@link org.zkoss.zul.Column} or {@link org.zkoss.zul.Listheader} take it too
+	 * when they are rendered; a {@link org.zkoss.zul.Treecol} or an
+	 * {@link org.zkoss.zul.Auxheader} applies it only to itself.
+	 * <p>Default: null; no alignment is set and CSS (the theme or the browser default)
+	 * decides.
+	 * @see #setValign
 	 */
 	public String getValign() {
 		return _valign;
 	}
 
-	/** Sets the vertical alignment of this grid.
+	/** Sets the vertical alignment of this header and, as {@link #getValign}
+	 * describes, of the cells under it.
+	 * @param valign a value of the CSS {@code vertical-align} property, such as
+	 * {@code top}, {@code middle} or {@code bottom}; null for the default
+	 * @see #getValign
 	 */
 	public void setValign(String valign) {
 		if (!Objects.equals(_valign, valign)) {
@@ -94,6 +120,9 @@ public abstract class HeaderElement extends LabelImageElement {
 		render(renderer, "align", _align);
 	}
 
+	/** Returns whether CSS flex is enabled, as the parent component says;
+	 * without a parent, as {@link HtmlBasedComponent#evalCSSFlex} does.
+	 */
 	@Override
 	public boolean evalCSSFlex() {
 		Component parent = this.getParent(); //head
