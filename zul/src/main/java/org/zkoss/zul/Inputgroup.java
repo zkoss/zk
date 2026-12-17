@@ -19,18 +19,23 @@ import org.zkoss.zul.impl.LabelImageElement;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * An inputgroup.
- *
- * Inspired by Bootstrap’s Input group and Button group.
- * By prepending or appending some components to the input component,
- * you can merge them like a new form-input component.
+ * A container that joins an input with the components placed before or after
+ * it, such as a label or a button, so they look like one form field.
  *
  * <h2>Accepted child components</h2>
  * <ul>
- *     <li>Label</li>
- *     <li>InputElement</li>
- *     <li>LabelImageElement</li>
+ *     <li>{@link Label}</li>
+ *     <li>{@link InputElement}, such as {@link Textbox}</li>
+ *     <li>{@link LabelImageElement}, such as {@link Button}</li>
  * </ul>
+ * Adding any other component throws {@link UiException}.
+ * <pre>{@code
+ * <inputgroup>
+ *     <label value="https://"/>
+ *     <textbox/>
+ *     <button iconSclass="z-icon-search"/>
+ * </inputgroup>
+ * }</pre>
  *
  * <p>Default {@link #getZclass}: z-inputgroup.
  *
@@ -41,7 +46,8 @@ public class Inputgroup extends XulElement {
 	private boolean _vertical;
 
 	/**
-	 * Returns whether it is a vertical orientation.
+	 * Returns whether it is a vertical orientation, i.e., {@link #getOrient}
+	 * is "vertical".
 	 * <p>Default: false
 	 *
 	 * @return whether it is a vertical orientation
@@ -51,8 +57,10 @@ public class Inputgroup extends XulElement {
 	}
 
 	/**
-	 * Returns the orientation.
+	 * Returns the orientation: "horizontal" to lay out the children in a row,
+	 * "vertical" in a column.
 	 * <p>Default: "horizontal"
+	 * @return {@code "horizontal"} or {@code "vertical"}
 	 */
 	public String getOrient() {
 		return _vertical ? "vertical" : "horizontal";
@@ -62,6 +70,8 @@ public class Inputgroup extends XulElement {
 	 * Sets the orientation.
 	 *
 	 * @param orient either "horizontal" or "vertical".
+	 * @exception WrongValueException if {@code orient} is neither, null included
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"vertical".equals(orient)) {
@@ -74,6 +84,10 @@ public class Inputgroup extends XulElement {
 		}
 	}
 
+	/** {@inheritDoc}
+	 * @exception UiException if the child is not a {@link Label}, an
+	 * {@link InputElement} or a {@link LabelImageElement}
+	 */
 	@Override
 	public void beforeChildAdded(Component child, Component insertBefore) {
 		if (!(child instanceof Label) && !(child instanceof InputElement)

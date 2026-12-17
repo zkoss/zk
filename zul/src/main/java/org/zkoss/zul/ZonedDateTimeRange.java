@@ -39,8 +39,8 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 	/**
 	 * Constructs a new range. Either end may be {@code null}.
 	 *
-	 * @param begin the begin instant (inclusive), or {@code null}
-	 * @param end the end instant (inclusive), or {@code null}
+	 * @param begin the begin date-time (inclusive), or {@code null}
+	 * @param end the end date-time (inclusive), or {@code null}
 	 */
 	public ZonedDateTimeRange(ZonedDateTime begin, ZonedDateTime end) {
 		this._begin = begin;
@@ -50,8 +50,8 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 	/**
 	 * Static factory equivalent to {@link #ZonedDateTimeRange(ZonedDateTime, ZonedDateTime)}.
 	 *
-	 * @param begin the begin instant, or {@code null}
-	 * @param end the end instant, or {@code null}
+	 * @param begin the begin date-time, or {@code null}
+	 * @param end the end date-time, or {@code null}
 	 * @return a new {@code ZonedDateTimeRange}
 	 */
 	public static ZonedDateTimeRange of(ZonedDateTime begin, ZonedDateTime end) {
@@ -59,51 +59,65 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 	}
 
 	/**
-	 * @return the begin instant, or {@code null}
+	 * Returns the begin date-time, or {@code null} if the range has an open start.
+	 *
+	 * @return the begin date-time, or {@code null}
 	 */
 	public ZonedDateTime getBegin() {
 		return _begin;
 	}
 
 	/**
-	 * @return the end instant, or {@code null}
+	 * Returns the end date-time, or {@code null} if the range has an open end.
+	 *
+	 * @return the end date-time, or {@code null}
 	 */
 	public ZonedDateTime getEnd() {
 		return _end;
 	}
 
 	/**
-	 * @return {@code true} if both ends are {@code null}.
+	 * Returns whether both ends are null.
+	 *
+	 * @return {@code true} if both ends are {@code null}
 	 */
 	public boolean isEmpty() {
 		return _begin == null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if only {@code begin} is {@code null}.
+	 * Returns whether only the end is set.
+	 *
+	 * @return {@code true} if {@code begin} is {@code null} but {@code end} is not
 	 */
 	public boolean isOpenStart() {
 		return _begin == null && _end != null;
 	}
 
 	/**
-	 * @return {@code true} if only {@code end} is {@code null}.
+	 * Returns whether only the begin is set.
+	 *
+	 * @return {@code true} if {@code end} is {@code null} but {@code begin} is not
 	 */
 	public boolean isOpenEnd() {
 		return _begin != null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if both ends are non-{@code null}.
+	 * Returns whether both ends are set.
+	 *
+	 * @return {@code true} if both ends are non-{@code null}
 	 */
 	public boolean isClosed() {
 		return _begin != null && _end != null;
 	}
 
 	/**
-	 * Inclusive, instant-based containment test (null-safe).
+	 * Tests whether the supplied date-time falls within this range, both ends
+	 * included, comparing instants. A {@code null} end is unbounded; an empty
+	 * range contains nothing.
 	 *
-	 * @param value the instant to test
+	 * @param value the date-time to test, may be {@code null} (never contained)
 	 * @return {@code true} if {@code value} is in the range
 	 */
 	public boolean contains(ZonedDateTime value) {
@@ -118,7 +132,9 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 
 	/**
 	 * Returns the {@link Duration} between {@code begin} and {@code end} for a
-	 * closed range, or {@code null} otherwise.
+	 * closed range, or {@code null} otherwise. The duration is signed: it is
+	 * negative if {@code end} is before {@code begin}, since the class does
+	 * not auto-swap.
 	 *
 	 * @return the duration, or {@code null} for non-closed ranges
 	 */
@@ -129,9 +145,11 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 	}
 
 	/**
-	 * Instant-based, null-safe overlap test.
+	 * Tests whether this range overlaps the supplied range, ends included,
+	 * comparing instants. {@code null} ends are treated as unbounded. An empty
+	 * range never overlaps.
 	 *
-	 * @param other the other range
+	 * @param other the other range, may be {@code null} (never overlaps)
 	 * @return {@code true} if the two share at least one instant
 	 */
 	public boolean overlaps(ZonedDateTimeRange other) {
@@ -145,7 +163,9 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 	}
 
 	/**
-	 * <strong>Zone-identity semantics.</strong> Equality delegates to
+	 * Returns whether the object is a {@code ZonedDateTimeRange} with equal ends.
+	 *
+	 * <p><strong>Zone-identity semantics.</strong> Equality delegates to
 	 * {@link ZonedDateTime#equals(Object)}, which compares the local
 	 * date-time <em>and</em> the zone — two ranges representing the same
 	 * instants in different zones (e.g. {@code 2026-01-01T12:00+09:00}
@@ -179,6 +199,13 @@ public final class ZonedDateTimeRange implements Serializable, Comparable<ZonedD
 		return b + " ~ " + e;
 	}
 
+	/**
+	 * Compares the begin values, then the end values, with
+	 * {@link ZonedDateTime#compareTo}; a {@code null} begin or end is
+	 * smaller than any non-null one.
+	 *
+	 * @throws NullPointerException if {@code o} is {@code null}
+	 */
 	@Override
 	public int compareTo(ZonedDateTimeRange o) {
 		Objects.requireNonNull(o, "other");
