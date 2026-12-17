@@ -63,6 +63,13 @@ unchanged. Sources live in `zkthemelab/src/main/webapp/web/*.zul`
 (`find zkthemelab/src/main/webapp/web -name '*.zul'` lists them). Smoke page:
 `/smoke.zul`.
 
+A new top-level preview page needs, in the same change, an entry in `zkthemelab/doc/font-size-baseline.json`
+(the `font-size` project measures every page and fails with "has no baseline entry"; a new
+`<navitem>` in `usecase/index.zul` also changes that page's entry), a rebuilt `doc/class-index.json`,
+and, when the page has an outline focus selector, a regenerated `doc/focus-ring-outline-selectors.json`
+(`FOCUS_SCAN_UPDATE=1`; the focus-ring scan visits only the pages listed there). Each regenerator
+rewrites the whole file: keep only the new page's entries unless the others are meant to change.
+
 The **UseCase SPA** supports hash deep-links: `usecase/index.zul#<bookmark>`, where the bookmark is
 the target ZUL's path relative to the web root minus `.zul` (`usecase/ops-dashboard`, or just
 `button` for a root-level preview page). The `<navitem>` entries in `usecase/index.zul` are the
