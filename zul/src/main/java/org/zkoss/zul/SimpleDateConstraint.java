@@ -33,57 +33,88 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * A simple date constraint.
+ * The constraint for a {@link Date} value, created by
+ * {@link Datebox#setConstraint(String)} and {@link Calendar#setConstraint(String)}.
+ * In addition to the items of {@link SimpleConstraint}, a constraint string
+ * accepts the range items of {@link AbstractSimpleDateTimeConstraint} with
+ * bounds in the {@code yyyyMMdd} format, such as
+ * {@code "no empty, between 20240101 and 20241231"} or
+ * {@code "after 20240101: Choose a date in 2024 or later"}.
+ * Only the date part of a value is compared with the bounds, in the time
+ * zone of {@link #setTimeZone}.
+ *
+ * <p>The client widget parses the same string, so a {@link Datebox} or
+ * {@link Calendar} also stops the user from picking a date out of the range.
  *
  * @author tomyeh
  * @since 3.0.2
  */
 public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date> {
+	/** Constructs a constraint with flags.
+	 * With {@link #NO_FUTURE} or {@link #NO_PAST}, the ending or beginning
+	 * bound is today, as of the construction.
+	 *
+	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
+	 * {@link #NO_ZERO}, and so on.
+	 */
 	public SimpleDateConstraint(int flags) {
 		super(flags);
 	}
 
-	/** Constraints a constraint.
+	/** Constructs a constraint with flags and an error message.
+	 * With {@link #NO_FUTURE} or {@link #NO_PAST}, the ending or beginning
+	 * bound is today, as of the construction.
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 */
 	public SimpleDateConstraint(int flags, String errmsg) {
 		super(flags, errmsg);
 	}
 
-	/** Constructs a regular-expression constraint.
+	/** Constructs a regular-expression constraint. The regular expression
+	 * applies to a {@link String} value only, so it does not check a date.
 	 *
-	 * @param regex ignored if null or empty
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param regex the pattern; null for no regular expression
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 * @since 8.0.1
 	 */
 	public SimpleDateConstraint(Pattern regex, String errmsg) {
 		super(regex, errmsg);
 	}
 
-	/** Constructs a constraint combining regular expression.
+	/** Constructs a constraint with flags and a regular expression.
+	 * With {@link #NO_FUTURE} or {@link #NO_PAST}, the ending or beginning
+	 * bound is today, as of the construction.
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
-	 * @param regex ignored if null or empty
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param regex the pattern for a {@link String} value; null for no
+	 * regular expression
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 * @since 8.0.1
 	 */
 	public SimpleDateConstraint(int flags, Pattern regex, String errmsg) {
 		super(flags, regex, errmsg);
 	}
 
-	/** Constructs a constraint with beginning and ending date.
+	/** Constructs a constraint with flags and a date range.
+	 * The bounds are kept as given (not copied), and only the date part of a
+	 * value is compared with them, so a bound with a time of day after
+	 * midnight excludes its own date as a beginning. With {@link #NO_FUTURE}
+	 * or {@link #NO_PAST} and no ending or beginning, that bound is today,
+	 * as of the construction.
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
-	 * @param begin the beginning date, or null if no constraint at the beginning
-	 * date.
-	 * @param end the ending date, or null if no constraint at the ending
-	 * date.
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param begin the beginning date (inclusive), or null for no beginning
+	 * @param end the ending date (inclusive), or null for no ending
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 */
 	public SimpleDateConstraint(int flags, Date begin, Date end, String errmsg) {
 		super(flags, errmsg);
@@ -93,9 +124,14 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 	}
 
 	/** Constructs a constraint with a list of constraints separated by comma.
+	 * The string is parsed the first time {@link #validate} is called, but the
+	 * length of each bound is checked here.
 	 *
 	 * @param constraint a list of constraints separated by comma.
-	 * Example: "between 20071012 and 20071223", "before 20080103"
+	 * Example: {@code "between 20071012 and 20071223"}, {@code "before 20080103"}
+	 * @throws UiException if a bound after {@code before}, {@code after},
+	 * {@code between} or {@code and} is a number not of eight digits
+	 * @throws NullPointerException if the constraint is null
 	 */
 	public SimpleDateConstraint(String constraint) {
 		super(constraint);
@@ -104,12 +140,11 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 
 	/**
 	 * Builds a {@link SimpleDateConstraint} whose date literals are parsed in
-	 * {@code tzone} instead of the JVM default. Use this from components that
-	 * expose their own {@code timeZone} property so the constraint bounds line
-	 * up with the component's interpretation of "midnight" — e.g. a
-	 * Daterangebox configured for {@code Asia/Tokyo} parsing
-	 * {@code "before 20260101"} should anchor the bound to midnight Tokyo
-	 * time, not the server's JVM default.
+	 * {@code tzone} instead of the current time zone ({@link TimeZones#getCurrent}).
+	 * Use this from components that expose their own {@code timeZone} property
+	 * so the constraint bounds line up with the component's interpretation of
+	 * "midnight": for a component configured for {@code Asia/Tokyo},
+	 * {@code "before 20260101"} is anchored to midnight Tokyo time.
 	 *
 	 * <p>This works because {@link SimpleConstraint} parses lazily: the date
 	 * literals are only consumed on the first {@link #validate} call. The
@@ -121,13 +156,20 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 	 * constraint's own date literals are parsed and how the candidate value
 	 * is normalised in {@link #validate0}, but the {@code NO_PAST} /
 	 * {@code NO_FUTURE} / {@code NO_TODAY} flag checks performed by
-	 * {@code super.validate} compare against {@code Dates.today()} — i.e.
-	 * today in the JVM-default zone — not against today-in-{@code tzone}.
-	 * Near the date-line a value that is "today" in {@code tzone} can be
-	 * "yesterday" or "tomorrow" in the JVM zone, so the flag verdict may
-	 * differ from a user's zone-aware expectation. A fully zone-aware
-	 * today-flag check is tracked as a separate enhancement.
+	 * {@code super.validate} compare against {@code Dates.today()}, i.e.
+	 * today in the current time zone, not against today in {@code tzone}.
+	 * Near the date line a value that is "today" in {@code tzone} can be
+	 * "yesterday" or "tomorrow" in the current time zone, so the flag verdict
+	 * may differ from a user's zone-aware expectation.
 	 *
+	 * @param constraint a list of constraints separated by comma; see
+	 * {@link #SimpleDateConstraint(String)}
+	 * @param tzone the time zone to parse the bounds in, or null for the
+	 * current time zone
+	 * @return a new constraint
+	 * @throws UiException if a bound after {@code before}, {@code after},
+	 * {@code between} or {@code and} is a number not of eight digits,
+	 * as {@link #SimpleDateConstraint(String)} checks
 	 * @since 11.0.0
 	 */
 	public static SimpleDateConstraint forTimeZone(String constraint, TimeZone tzone) {
@@ -173,6 +215,12 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 		return df;
 	}
 
+	/** Validates the value as {@link SimpleConstraint#validate} does, then
+	 * checks the date part of a {@link Date} value, in the time zone of
+	 * {@link #setTimeZone}, against the range.
+	 *
+	 * @throws WrongValueException if the value is not acceptable
+	 */
 	@Override
 	public void validate(Component comp, Object value) throws WrongValueException {
 		super.validate(comp, value);
@@ -192,24 +240,21 @@ public class SimpleDateConstraint extends AbstractSimpleDateTimeConstraint<Date>
 	 * NOT check whether the (begin, end) pair as a unit satisfies any
 	 * cross-bound predicate (e.g. "the range must be wholly inside Q2").
 	 * Callers that need cross-bound rules should add them in their own
-	 * component (Daterangebox uses {@code minNights}/{@code maxNights}
-	 * properties for that purpose).
+	 * component.
 	 *
 	 * <p>Either end may be {@code null} for open-ended ranges. When both
 	 * are non-null, the range is also required to be non-reversed
 	 * ({@code begin} &le; {@code end}). Asymmetry with single-value
 	 * {@link #validate(Component, Object)}: a {@code null} endpoint here
 	 * is silently skipped (so {@code NO_EMPTY} does <em>not</em> fire for
-	 * it). Emptiness for range-aware components is governed by the
-	 * component's own {@code allowEmpty} property, not by base-class flags.
+	 * it). The component decides whether an empty end is allowed.
 	 *
-	 * <p>Note: both ends are normalised via {@link Dates#beginOfDate} before
-	 * validation, so the time-of-day component is ignored. A constraint such
-	 * as "before 2026-01-01 12:00" will be treated as "before 2026-01-01"
-	 * for the end-of-range check — matching the existing single-value
-	 * {@link #validate(Component, Object)} behaviour.
+	 * <p>Note: both ends are normalised via {@link Dates#beginOfDate}, in the
+	 * time zone of {@link #setTimeZone}, before validation, so the time of
+	 * day is ignored, as in the single-value
+	 * {@link #validate(Component, Object)}.
 	 *
-	 * @param comp the component (used for error message context)
+	 * @param comp the component being validated
 	 * @param begin the begin date, or {@code null} if unbounded
 	 * @param end the end date, or {@code null} if unbounded
 	 * @throws WrongValueException if either bound violates the constraint,

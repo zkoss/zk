@@ -20,7 +20,8 @@ import java.util.OptionalLong;
 /**
  * An immutable {@link LocalDate}-based range, the {@code java.time} counterpart
  * to {@link DateRange}. See {@link DateRange} for full semantics — same null
- * handling, same non-swapping policy, same comparison contract.
+ * handling, same non-swapping policy, same comparison contract. Unlike
+ * {@link DateRange}, {@link #getDays()} counts calendar days.
  *
  * @author peaker
  * @since 11.0.0
@@ -55,6 +56,8 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	}
 
 	/**
+	 * Returns the begin date, or {@code null} if the range has an open start.
+	 *
 	 * @return the begin date, or {@code null}
 	 */
 	public LocalDate getBegin() {
@@ -62,6 +65,8 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	}
 
 	/**
+	 * Returns the end date, or {@code null} if the range has an open end.
+	 *
 	 * @return the end date, or {@code null}
 	 */
 	public LocalDate getEnd() {
@@ -69,38 +74,48 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	}
 
 	/**
-	 * @return {@code true} if both ends are {@code null}.
+	 * Returns whether both ends are null.
+	 *
+	 * @return {@code true} if both ends are {@code null}
 	 */
 	public boolean isEmpty() {
 		return _begin == null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if only {@code begin} is {@code null}.
+	 * Returns whether only the end is set.
+	 *
+	 * @return {@code true} if {@code begin} is {@code null} but {@code end} is not
 	 */
 	public boolean isOpenStart() {
 		return _begin == null && _end != null;
 	}
 
 	/**
-	 * @return {@code true} if only {@code end} is {@code null}.
+	 * Returns whether only the begin is set.
+	 *
+	 * @return {@code true} if {@code end} is {@code null} but {@code begin} is not
 	 */
 	public boolean isOpenEnd() {
 		return _begin != null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if both ends are non-{@code null}.
+	 * Returns whether both ends are set.
+	 *
+	 * @return {@code true} if both ends are non-{@code null}
 	 */
 	public boolean isClosed() {
 		return _begin != null && _end != null;
 	}
 
 	/**
-	 * Inclusive containment test, null-safe. {@code null} ends are unbounded.
+	 * Tests whether the supplied date falls within this range, both ends
+	 * included. A {@code null} end is unbounded; an empty range contains nothing.
 	 *
 	 * @param value the date to test, may be {@code null}
-	 * @return {@code true} if {@code value} is in the range
+	 * @return {@code true} if {@code value} is in the range; {@code false} if
+	 * {@code value} is {@code null} or the range is empty
 	 */
 	public boolean contains(LocalDate value) {
 		if (value == null || isEmpty())
@@ -113,12 +128,11 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	}
 
 	/**
-	 * Returns the inclusive day count wrapped in an {@link OptionalLong}.
-	 * Same-day closed range returns {@code OptionalLong.of(1)}; inverted
-	 * closed ranges return a non-positive value (this class does not auto-
-	 * swap). Returns {@link OptionalLong#empty()} for non-closed ranges so
-	 * callers must explicitly handle the open-ended case (no more sentinel
-	 * value collisions with legitimate inverted-range counts).
+	 * Returns the inclusive calendar-day count wrapped in an {@link OptionalLong}.
+	 * A same-day closed range returns {@code OptionalLong.of(1)}; an inverted
+	 * closed range returns a negative value, such as {@code -2} for an end
+	 * one day before the begin (this class does not auto-swap). Returns
+	 * {@link OptionalLong#empty()} for a range that is not closed.
 	 *
 	 * @return the inclusive day count for closed ranges, or
 	 *         {@link OptionalLong#empty()} when either endpoint is null
@@ -131,9 +145,10 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 	}
 
 	/**
-	 * Null-safe overlap test, treating {@code null} ends as unbounded.
+	 * Tests whether this range overlaps the supplied range, ends included.
+	 * {@code null} ends are treated as unbounded. An empty range never overlaps.
 	 *
-	 * @param other the other range
+	 * @param other the other range, may be {@code null} (never overlaps)
 	 * @return {@code true} if the two share at least one day
 	 */
 	public boolean overlaps(LocalDateRange other) {
@@ -168,6 +183,12 @@ public final class LocalDateRange implements Serializable, Comparable<LocalDateR
 		return b + " ~ " + e;
 	}
 
+	/**
+	 * Compares the begin values, then the end values; a {@code null}
+	 * begin or end is smaller than any non-null one.
+	 *
+	 * @throws NullPointerException if {@code o} is {@code null}
+	 */
 	@Override
 	public int compareTo(LocalDateRange o) {
 		Objects.requireNonNull(o, "other");

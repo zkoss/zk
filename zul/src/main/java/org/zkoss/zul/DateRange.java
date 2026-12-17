@@ -92,28 +92,36 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	}
 
 	/**
-	 * @return {@code true} if both ends are {@code null}.
+	 * Returns whether both ends are null.
+	 *
+	 * @return {@code true} if both ends are {@code null}
 	 */
 	public boolean isEmpty() {
 		return _begin == null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if {@code begin} is {@code null} but {@code end} is not.
+	 * Returns whether only the end is set.
+	 *
+	 * @return {@code true} if {@code begin} is {@code null} but {@code end} is not
 	 */
 	public boolean isOpenStart() {
 		return _begin == null && _end != null;
 	}
 
 	/**
-	 * @return {@code true} if {@code end} is {@code null} but {@code begin} is not.
+	 * Returns whether only the begin is set.
+	 *
+	 * @return {@code true} if {@code end} is {@code null} but {@code begin} is not
 	 */
 	public boolean isOpenEnd() {
 		return _begin != null && _end == null;
 	}
 
 	/**
-	 * @return {@code true} if both ends are non-{@code null}.
+	 * Returns whether both ends are set.
+	 *
+	 * @return {@code true} if both ends are non-{@code null}
 	 */
 	public boolean isClosed() {
 		return _begin != null && _end != null;
@@ -121,11 +129,12 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 
 	/**
 	 * Tests whether the supplied date falls within this range. The comparison
-	 * is null-safe and inclusive on both ends. {@code null} ends are treated
-	 * as unbounded (negative or positive infinity respectively).
+	 * is inclusive on both ends, and a {@code null} end is unbounded.
+	 * An empty range contains nothing.
 	 *
 	 * @param value the date to test, may be {@code null}
-	 * @return {@code true} if {@code value} is within the range
+	 * @return {@code true} if {@code value} is within the range; {@code false}
+	 * if {@code value} is {@code null} or the range is empty
 	 */
 	public boolean contains(Date value) {
 		if (value == null || isEmpty())
@@ -146,18 +155,16 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	 * from {@code end - begin} in milliseconds, divided by 24 h. A range like
 	 * {@code 2026-01-01 23:59 → 2026-01-02 00:01} spans two calendar dates
 	 * but returns {@code 1} because the wall-clock duration is only two
-	 * minutes. Likewise a DST "spring forward" range whose endpoints both
-	 * read {@code 02:30} local time can return {@code 0} because the
-	 * underlying duration is 23 h. For zone-aware calendar-day counting use
+	 * minutes. Likewise a range across a daylight-saving "spring forward"
+	 * whose endpoints both read {@code 03:30} local time on consecutive days
+	 * returns {@code 1}, not {@code 2}, because the underlying duration is
+	 * 23 h. For zone-aware calendar-day counting use
 	 * {@link LocalDateRange#getDays()} instead.
 	 *
 	 * <p>Returns an empty {@link OptionalLong} when the range is not closed
 	 * (either end is {@code null}). When the range is closed and inverted
-	 * ({@code end} before {@code begin}) a non-positive value is wrapped in
-	 * the optional — this class does not auto-swap. The optional return
-	 * type is deliberate: it forces callers to acknowledge the "open-ended"
-	 * case at compile time, replacing the previous {@code Long.MIN_VALUE}
-	 * sentinel which collided with sub-24 h inverted ranges.
+	 * ({@code end} before {@code begin}) a negative value is wrapped in
+	 * the optional; this class does not auto-swap.
 	 *
 	 * <p><b>Inverted-range semantics.</b> The signed formula is
 	 * {@code diffMs >= 0 ? toDays(diffMs) + 1 : toDays(diffMs) - 1}. The
@@ -182,10 +189,10 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 	}
 
 	/**
-	 * Tests whether this range overlaps the supplied range. {@code null} ends
-	 * are treated as unbounded. An empty range never overlaps.
+	 * Tests whether this range overlaps the supplied range, ends included.
+	 * {@code null} ends are treated as unbounded. An empty range never overlaps.
 	 *
-	 * @param other the other range
+	 * @param other the other range, may be {@code null} (never overlaps)
 	 * @return {@code true} if the two ranges share at least one instant
 	 */
 	public boolean overlaps(DateRange other) {
@@ -232,6 +239,12 @@ public final class DateRange implements Serializable, Comparable<DateRange> {
 		return b + " ~ " + e;
 	}
 
+	/**
+	 * Compares the begin dates, then the end dates; a {@code null}
+	 * begin or end is smaller than any non-null one.
+	 *
+	 * @throws NullPointerException if {@code o} is {@code null}
+	 */
 	@Override
 	public int compareTo(DateRange o) {
 		Objects.requireNonNull(o, "other");
