@@ -28,20 +28,30 @@ import org.zkoss.zk.ui.sys.StringPropertyAccess;
 import org.zkoss.zul.impl.InputElement;
 
 /**
- * A textbox.
+ * An input box for a text. It renders an HTML {@code input} element, or a
+ * {@code textarea} if {@link #isMultiline} is true. The value is never null:
+ * an empty input has the value {@code ""}.
+ * <pre>{@code
+ * <textbox constraint="no empty" placeholder="Name"/>
+ * <textbox type="password"/>
+ * <textbox rows="5" submitByEnter="true" onOK="@command('send')"/>
+ * }</pre>
  *
- * <p>See <a href="package-summary.html">Specification</a>.</p>
- * <p>Default {@link #getZclass}: z-textbox.(since 3.5.0)</p>
- * <p>When multiline is true, only default mold is available.</p>
+ * <p>Default {@link #getZclass}: z-textbox. (since 3.5.0)
+ * <p>When multiline is true, only default mold is available.
  * @author tomyeh
  */
 public class Textbox extends InputElement {
 	private AuxInfo _auxinf;
 
+	/** Constructs a textbox with an empty value. */
 	public Textbox() {
 		setValueDirectly("");
 	}
 
+	/** Constructs a textbox with the given value.
+	 * @param value the initial value; null is considered as empty
+	 */
 	public Textbox(String value) throws WrongValueException {
 		setValue(value);
 	}
@@ -49,16 +59,21 @@ public class Textbox extends InputElement {
 	/** Returns the value.
 	 * The same as {@link #getText}.
 	 * <p>Default: "".
+	 * @return the text, or an empty string if the input is empty
 	 * @exception WrongValueException if user entered a wrong value
 	 */
 	public String getValue() throws WrongValueException {
 		return getText();
 	}
 
-	/** Sets the value.
+	/** Sets the value; the same as {@link #setText}. The constraint, if any,
+	 * validates it first, unless the value is unchanged, already validated
+	 * and no error message is shown.
 	 *
 	 * @param value the value; If null, it is considered as empty.
-	 * @exception WrongValueException if value is wrong
+	 * @exception WrongValueException if the value is longer than
+	 * {@link #getMaxlength}, or the constraint rejects it
+	 * @see #getValue
 	 */
 	public void setValue(String value) throws WrongValueException {
 		setText(value);
@@ -72,7 +87,7 @@ public class Textbox extends InputElement {
 		return value != null ? value : "";
 	}
 
-	/** Coerces the value passed to {@link #setValue}.
+	/** Coerces the value to the string shown in the textbox.
 	 *
 	 * <p>Default: convert null to an empty string.
 	 */
@@ -80,17 +95,21 @@ public class Textbox extends InputElement {
 		return value != null ? (String) value : "";
 	}
 
-	/** Returns the type.
+	/** Returns the type, which is rendered as the {@code type} attribute of
+	 * the HTML {@code input} element.
 	 * <p>Default: text.
 	 */
 	public String getType() {
 		return _auxinf != null ? _auxinf.type : TEXT;
 	}
 
-	/** Sets the type.
-	 * @param type the type. Acceptable values are "text" and "password".
-	 * Unlike XUL, "timed" is redundant because it is enabled as long as
-	 * onChanging is added. Since 6.5.0 type also support tel, email and url.
+	/** Sets the type, such as "text", "password", "tel", "email" or "url".
+	 * The value is not restricted: it is sent to the client as the {@code type}
+	 * attribute of the HTML {@code input} element. A multiline textbox renders a
+	 * {@code textarea}, which has no type.
+	 * @param type the type; not null
+	 * @exception NullPointerException if {@code type} is null
+	 * @see #getType
 	 */
 	public void setType(String type) throws WrongValueException {
 		// ZK-5191: Remove type restriction from Textbox.
@@ -101,16 +120,22 @@ public class Textbox extends InputElement {
 		}
 	}
 
-	/** Returns the rows.
+	/** Returns the number of rows of a multiline textbox.
 	 * <p>Default: 1.
+	 * @return the number of rows
 	 */
 	public int getRows() {
 		return _auxinf != null ? _auxinf.rows : 1;
 	}
 
-	/** Sets the rows.
+	/** Sets the number of rows of a multiline textbox. A value greater than 1
+	 * also turns on {@link #setMultiline}; setting 1 does not turn it off.
 	 * <p>
-	 * Note: Not allowed to set rows and height/vflex at the same time
+	 * Note: Not allowed to set rows and height/vflex at the same time.
+	 * @param rows the number of rows, greater than 0
+	 * @exception WrongValueException if {@code rows} is not greater than 0
+	 * @exception UiException if {@link #getVflex} or {@link #getHeight} is set
+	 * @see #getRows
 	 */
 	public void setRows(int rows) throws WrongValueException {
 		checkBeforeSetRows();
@@ -127,7 +152,8 @@ public class Textbox extends InputElement {
 	}
 
 	/**
-	 * Internal check if there is any use of vflex and height before setRows
+	 * Checks that neither vflex nor height is set; {@link #setRows} calls it first.
+	 * @exception UiException if {@link #getVflex} or {@link #getHeight} is set
 	 */
 	protected void checkBeforeSetRows() throws UiException { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (this.getVflex() != null)
@@ -137,7 +163,8 @@ public class Textbox extends InputElement {
 			throw new UiException("Not allowed to set rows and height at the same time");
 	}
 
-	/** Returns whether it is multiline.
+	/** Returns whether it is multiline, i.e., rendered as an HTML
+	 * {@code textarea} that accepts line breaks.
 	 * <p>Default: false.
 	 */
 	public boolean isMultiline() {
@@ -145,6 +172,8 @@ public class Textbox extends InputElement {
 	}
 
 	/** Sets whether it is multiline.
+	 * @param multiline whether to render a {@code textarea}
+	 * @see #isMultiline
 	 */
 	public void setMultiline(boolean multiline) {
 		if ((_auxinf != null && _auxinf.multiline) != multiline) {
@@ -157,6 +186,7 @@ public class Textbox extends InputElement {
 	 * If true, the user can enter TAB in the textbox, rather than change
 	 * focus.
 	 * <p>Default: false.
+	 * @return whether the TAB key inserts a tab character
 	 * @since 3.6.0
 	 */
 	public boolean isTabbable() {
@@ -166,7 +196,8 @@ public class Textbox extends InputElement {
 	/** Sets whether TAB is allowed.
 	 * If true, the user can enter TAB in the textbox, rather than change
 	 * focus.
-	 * <p>Default: false.
+	 * @param tabbable whether the TAB key inserts a tab character
+	 * @see #isTabbable
 	 * @since 3.6.0
 	 */
 	public void setTabbable(boolean tabbable) {
@@ -176,9 +207,10 @@ public class Textbox extends InputElement {
 		}
 	}
 
-	/** Returns whether it is submitByEnter,
-	 * If submitByEnter is true, press enter will fire onOK event instead of move to next line,
-	 * you should press shift + enter if you want to move to next line.
+	/** Returns whether pressing Enter in a multiline textbox submits it.
+	 * If true, Enter sends the value (onChange) and fires onOK instead of
+	 * starting a new line; Shift+Enter starts a new line. It has no effect
+	 * unless {@link #isMultiline} is true.
 	 * <p>Default: false.
 	 * @return true if it is submitByEnter.
 	 * @since 8.5.2
@@ -187,10 +219,9 @@ public class Textbox extends InputElement {
 		return _auxinf != null && _auxinf.submitByEnter;
 	}
 
-	/** Sets whether it is submitByEnter.
-	 * If submitByEnter is true, press enter will fire onOK event instead of move to next line,
-	 * you should press shift + enter if you want to move to next line.
+	/** Sets whether pressing Enter in a multiline textbox submits it.
 	 * @param submitByEnter whether it is submitByEnter
+	 * @see #isSubmitByEnter
 	 * @since 8.5.2
 	 */
 	public void setSubmitByEnter(boolean submitByEnter) {
@@ -200,6 +231,9 @@ public class Textbox extends InputElement {
 		}
 	}
 
+	/** {@inheritDoc}
+	 * @exception UiException if {@link #getRows} is not 1
+	 */
 	@Override
 	public void setVflex(String flex) { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (this.getRows() != 1)
@@ -208,6 +242,9 @@ public class Textbox extends InputElement {
 		super.setVflex(flex);
 	}
 
+	/** {@inheritDoc}
+	 * @exception UiException if {@link #getRows} is not 1
+	 */
 	@Override
 	public void setHeight(String height) { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (this.getRows() != 1)

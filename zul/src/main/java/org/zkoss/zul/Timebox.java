@@ -48,132 +48,129 @@ import org.zkoss.zul.impl.DateTimeFormatInputElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * An input box for holding a time (a java.util.Date Object), but only Hour &amp; Minute are used.
+ * An input box for a time of day. The value is a {@link java.util.Date};
+ * the fields shown and edited, such as the hour, minute and second, are those
+ * of {@link #getRealFormat}, in the time zone of
+ * {@link #getTimeZone}. An empty input has the value null.
  *
  * <p>Default {@link #getZclass}: z-timebox. (since 3.5.0)
  *
- * <p>timebox supports below key events.
+ * <p>The timebox handles the following keys, acting on the field at the caret:
  * <ul>
- *  <li>0-9 : set the time digit depend on the position on the inner text box.
- * 	<li>up : increase time digit depend on the position on the inner text box.
- *  <li>down : decrease time digit depend on the position on the inner text box.
- * 	<li>delete : clear the time to empty (null)
+ * <li>0-9: type the digit into the field.</li>
+ * <li>Up and Down: increase or decrease the field.</li>
+ * <li>Delete and Backspace: delete digits of the field.</li>
  * </ul>
+ * Other printable keys are ignored.
  *
  * <p>Like {@link Combobox} and {@link Datebox},
  * the value of a read-only time box ({@link #isReadonly}) can be changed
  * by clicking the up or down button (though users cannot type anything
  * in the input box).
  *
+ * <p>A constraint string accepts a time range in addition to the items of
+ * {@link SimpleConstraint}; see {@link #setConstraint(String)}.
+ * <pre>{@code
+ * <timebox format="HH:mm" constraint="between 090000 and 180000"/>
+ * }</pre>
+ *
  * <p>Since 10.0.0, if cols is not set by user, it will match the formatted value at the beginning
- * (or 5 when value is null).</p>
+ * (or 5 when value is null).
  *
  * @author Dennis Chen
  * @since 3.0.0
  */
 public class Timebox extends DateTimeFormatInputElement {
+	/** The fallback time format of {@link #getDefaultFormat}, used when no
+	 * time format is found for the locale. */
 	public static final String DEFAULT_FORMAT = "HH:mm";
 	private boolean _btnVisible = true;
 	private static Date _dummyDate = new Date();
 	private static int DEFAULT_COLS_VALUE = Integer.MAX_VALUE;
 
+	/** Constructs a timebox with the default format ({@link #getDefaultFormat})
+	 * and no value.
+	 */
 	public Timebox() {
 		_cols = DEFAULT_COLS_VALUE;
 		setFormat("");
 	}
 
+	/** Constructs a timebox with the given value.
+	 * @param date the initial value, or null for none
+	 */
 	public Timebox(Date date) throws WrongValueException {
 		this();
 		setValue(date);
 	}
 
+	/** Constructs a timebox with the given value,
+	 * as {@link #setValueInZonedDateTime} sets it.
+	 * @param value the initial value, or null for none
+	 */
 	public Timebox(ZonedDateTime value) throws WrongValueException {
 		this();
 		setValueInZonedDateTime(value);
 	}
 
+	/** Constructs a timebox with the given value,
+	 * as {@link #setValueInLocalDateTime} sets it.
+	 * @param value the initial value, or null for none
+	 */
 	public Timebox(LocalDateTime value) throws WrongValueException {
 		this();
 		setValueInLocalDateTime(value);
 	}
 
+	/** Constructs a timebox with the given value,
+	 * as {@link #setValueInLocalTime} sets it.
+	 * @param value the initial value, or null for none
+	 */
 	public Timebox(LocalTime value) throws WrongValueException {
 		this();
 		setValueInLocalTime(value);
 	}
 
-	/** Sets the date format.
-	<p>If null or empty is specified, {@link #getDefaultFormat} is assumed.
-	Since 5.0.7, you could specify one of the following reserved words,
-	and {@link DateFormats#getTimeFormat}
-	will be used to retrieve the real format.
-	<table>
-	<caption>Format length options</caption>
-	<tr>
-	<td>short</td>
-	<td>{@link DateFormats#getTimeFormat} with {@link DateFormat#SHORT}</td>
-	</tr>
-	<tr>
-	<td>medium</td>
-	<td>{@link DateFormats#getTimeFormat} with {@link DateFormat#MEDIUM}</td>
-	</tr>
-	<tr>
-	<td>long</td>
-	<td>{@link DateFormats#getTimeFormat} with {@link DateFormat#LONG}</td>
-	</tr>
-	<tr>
-	<td>full</td>
-	<td>{@link DateFormats#getTimeFormat} with {@link DateFormat#FULL}</td>
-	</tr>
-	</table>
-
-	<p>In additions, the format could be a combination of the following pattern letters:
-	<table>
-	<caption>Pattern letters</caption>
-
-	 <tr>
-	     <th>Letter
-	     <th>Date or Time Component
-	     <th>Presentation
-	     <th>Examples
-	 <tr>
-	*     <tr>
-	*         <td><code>a</code>
-	*         <td>Am/pm marker
-	*         <td><a href="#text">Text</a>
-	*         <td><code>PM</code>
-	*     <tr>
-	*         <td><code>H</code>
-	*         <td>Hour in day (0-23)
-	*         <td><a href="#number">Number</a>
-	*         <td><code>0</code>
-	*     <tr>
-	*         <td><code>k</code>
-	*         <td>Hour in day (1-24)
-	*         <td><a href="#number">Number</a>
-	*         <td><code>24</code>
-	*     <tr>
-	*         <td><code>K</code>
-	*         <td>Hour in am/pm (0-11)
-	*         <td><a href="#number">Number</a>
-	*         <td><code>0</code>
-	*     <tr>
-	*         <td><code>h</code>
-	*         <td>Hour in am/pm (1-12)
-	*         <td><a href="#number">Number</a>
-	*         <td><code>12</code>
-	*     <tr>
-	*         <td><code>m</code>
-	*         <td>Minute in hour
-	*         <td><a href="#number">Number</a>
-	*         <td><code>30</code>
-	*     <tr>
-	*         <td><code>s</code>
-	*         <td>Second in minute
-	*         <td><a href="#number">Number</a>
-	*         <td><code>55</code>
-	</table>
-	@since 5.0.0
+	/** Sets the time format.
+	 * <p>If null or empty is specified, {@link #getDefaultFormat} is assumed.
+	 * Since 5.0.7, you could specify one of the following reserved words,
+	 * and {@link DateFormats#getTimeFormat} will be used to retrieve the real
+	 * format.
+	 * <table>
+	 * <caption>Format length options</caption>
+	 * <tr><th>Word</th><th>Real format</th></tr>
+	 * <tr><td>short</td>
+	 * <td>{@link DateFormats#getTimeFormat} with {@link DateFormat#SHORT}</td></tr>
+	 * <tr><td>medium</td>
+	 * <td>{@link DateFormats#getTimeFormat} with {@link DateFormat#MEDIUM}</td></tr>
+	 * <tr><td>long</td>
+	 * <td>{@link DateFormats#getTimeFormat} with {@link DateFormat#LONG}</td></tr>
+	 * <tr><td>full</td>
+	 * <td>{@link DateFormats#getTimeFormat} with {@link DateFormat#FULL}</td></tr>
+	 * </table>
+	 *
+	 * <p>Otherwise, the format is a {@link SimpleDateFormat} pattern combining
+	 * the following letters, such as {@code "HH:mm:ss"} or {@code "hh:mm a"}:
+	 * <table>
+	 * <caption>Pattern letters</caption>
+	 * <tr><th>Letter</th><th>Time component</th><th>Examples</th></tr>
+	 * <tr><td>{@code a}</td><td>Am/pm marker</td><td>{@code PM}</td></tr>
+	 * <tr><td>{@code H}</td><td>Hour in day (0-23)</td><td>{@code 0}</td></tr>
+	 * <tr><td>{@code k}</td><td>Hour in day (1-24)</td><td>{@code 24}</td></tr>
+	 * <tr><td>{@code K}</td><td>Hour in am/pm (0-11)</td><td>{@code 0}</td></tr>
+	 * <tr><td>{@code h}</td><td>Hour in am/pm (1-12)</td><td>{@code 12}</td></tr>
+	 * <tr><td>{@code m}</td><td>Minute in hour</td><td>{@code 30}</td></tr>
+	 * <tr><td>{@code s}</td><td>Second in minute</td><td>{@code 55}</td></tr>
+	 * </table>
+	 *
+	 * <p>The new format is sent to the client together with the current value, and
+	 * the client formats the value with it.
+	 *
+	 * @param format the format, a reserved word or a pattern; null or empty
+	 * for {@link #getDefaultFormat}
+	 * @see #getFormat
+	 * @see #getRealFormat
+	 * @since 5.0.0
 	 */
 	public void setFormat(String format) throws WrongValueException {
 		if (!Objects.equals(getFormat(), format)) {
@@ -188,7 +185,7 @@ public class Timebox extends DateTimeFormatInputElement {
 	}
 
 	/** Returns the real format, i.e., the combination of the format patterns,
-	 * such as hh:mm.
+	 * such as {@code hh:mm}.
 	 * <p>As described in {@link #setFormat}, a developer could specify
 	 * an abstract name, such as short, or an empty string as the format,
 	 * and this method will convert it to a real time format.
@@ -204,21 +201,25 @@ public class Timebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * It is meaningless to set only LocalDate in timebox.
+	 * Not supported: a date alone has no time to show.
+	 * @exception UnsupportedOperationException always
 	 */
 	@Override
 	public void setValueInLocalDate(LocalDate value) throws WrongValueException {
 		throw new UnsupportedOperationException("need time");
 	}
 
-	/** Returns whether the button (on the right of the textbox) is visible.
+	/** Returns whether the up and down buttons (on the right of the input) are visible.
 	 * <p>Default: true.
+	 * @return whether the up and down buttons are visible
 	 */
 	public boolean isButtonVisible() {
 		return _btnVisible;
 	}
 
-	/** Sets whether the button (on the right of the textbox) is visible.
+	/** Sets whether the up and down buttons (on the right of the input) are visible.
+	 * @param visible whether to show the buttons
+	 * @see #isButtonVisible
 	 */
 	public void setButtonVisible(boolean visible) {
 		if (_btnVisible != visible) {
@@ -228,8 +229,12 @@ public class Timebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * @param constr a list of constraints separated by comma.
-	 * Example: between 093000 and 183000, before 210000
+	 * Sets the constraint from a constraint string by creating a
+	 * {@link SimpleLocalTimeConstraint}: the items of {@link SimpleConstraint}
+	 * plus a time range in the {@code HHmmss} format, such as
+	 * {@code "between 093000 and 183000"} or {@code "before 210000"}.
+	 * @param constr a list of constraints separated by comma, or null to remove
+	 * the constraint
 	 */
 	@Override
 	public void setConstraint(String constr) {
@@ -237,13 +242,16 @@ public class Timebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns the default format, which is used when constructing a timebox.
-	 * <p>Default: DateFormats.getTimeFormat(DEFAULT, null, "HH:mm")
-	 * (see {@link DateFormats#getTimeFormat}).
+	 * Returns the default format, which is used when constructing a timebox,
+	 * or when {@link #setFormat} is called with null or empty.
+	 * <p>Default: {@code DateFormats.getTimeFormat(DateFormat.DEFAULT, locale, "HH:mm")},
+	 * where {@code locale} is the locale of this timebox, or null for the
+	 * current locale (see {@link DateFormats#getTimeFormat}).
 	 *
 	 * <p>Though you might override this method to provide your own default format,
 	 * it is suggested to specify the format for the current thread
 	 * with {@link DateFormats#setLocalFormatInfo}.
+	 * @return the default format pattern
 	 * @since 5.0.7
 	 */
 	protected String getDefaultFormat() {
@@ -271,9 +279,13 @@ public class Timebox extends DateTimeFormatInputElement {
 		return value != null ? df.format((Date) value) : "";
 	}
 
-	/** Returns the date format of the time only,
+	/** Returns the date format of the specified pattern.
 	 *
-	 * <p>Default: it uses SimpleDateFormat to format the date.
+	 * <p>Default: a {@link SimpleDateFormat} with the locale and time zone of
+	 * this timebox, or the current ones if not set.
+	 *
+	 * @param fmt the pattern
+	 * @return a new date format
 	 */
 	protected DateFormat getDateFormat(String fmt) {
 		final DateFormat df = new SimpleDateFormat(fmt, _locale != null ? _locale : Locales.getCurrent());
