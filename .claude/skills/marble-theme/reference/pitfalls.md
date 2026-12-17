@@ -178,6 +178,17 @@ least one outcome row must perform the interaction and assert that state changed
 touchscreen API has no drag — drive it through CDP `Input.dispatchTouchEvent` (see
 `zkthemelab/src/test/playwright/tablet.spec.ts`, "a touch drag moves the content").
 
+## 13. A token test that compares two computed values passes on a hardcoded literal
+
+Asserting that a component's computed colour equals the computed value of its `--zk-*` token stays
+green when the CSS hardcodes the same literal, so it proves nothing about themeability; an EE palette's
+`:root` override then lands on nothing, with no build error.
+
+**Rule:** move the token and read the consumer back. Set the custom property on `:root` to a probe
+value no palette uses (`rgb(1, 2, 3)`), then assert the component's computed property equals it.
+Probe every variant (each severity, each state); hardcoding one while the test probes another is
+the same false green.
+
 ## Debugging on a minimal repro page
 
 When you debug or investigate a bug, first build a minimal repro page at `zkthemelab/src/main/webapp/web/pv/<topic>-repro.zul`. Put only the components that trigger the problem and the least configuration in it. Leave out the page frame, title and other sections. Reproduce, measure and verify the fix on this page, not on the full gallery page: other components, styles and load order on that page are unrelated possible influences. To compare fixes, make one variant page per fix, each differing in one place only. These pages are temporary. Delete them after debugging, including the copy under `build/inplaceWebapp`, and do not commit them. A regression test that must be kept long term goes into the proper spec instead.
