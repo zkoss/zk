@@ -27,26 +27,52 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.event.OpenEvent;
 
 /**
- * A band box. A bank box consists of an input box ({@link Textbox} and
- * a popup window {@link Bandpopup}.
- * It is similar to {@link Combobox} except the popup window could have
- * any kind of children. For example, you could place a textbox in
- * the popup to let user search particular items.
+ * A text box with a button that drops down a popup. Its only child is a
+ * {@link Bandpopup}, which can hold any components. It is like {@link Combobox},
+ * except that the application decides what the popup shows and how a value is
+ * picked: for example, a listbox in the popup whose onSelect handler sets the
+ * value of the bandbox and closes it.
  *
- * <p>Default {@link #getZclass}: z-bandbox.(since 3.5.0)
+ * <pre>{@code
+ * <div apply="MyComposer">
+ *     <bandbox id="bd">
+ *         <bandpopup>
+ *             <listbox id="list" width="200px">
+ *                 <listitem label="John"/>
+ *                 <listitem label="Joe"/>
+ *             </listbox>
+ *         </bandpopup>
+ *     </bandbox>
+ * </div>
+ * }</pre>
  *
- * <p>Events: onOpen<br/>
- * Developers can listen to the onOpen event and initializes it
- * when {@link org.zkoss.zk.ui.event.OpenEvent#isOpen} is true, and/or
- * clean up if false.
+ * <pre><code>
+ * public class MyComposer extends SelectorComposer&lt;Component&gt; {
+ *     &#64;Wire Bandbox bd;
+ *     &#64;Wire Listbox list;
+ *     &#64;Listen("onSelect = #list")
+ *     public void pick() {
+ *         bd.setValue(list.getSelectedItem().getLabel());
+ *         bd.close();
+ *     }
+ * }
+ * </code></pre>
  *
- * <p>Note: to have better performance, onOpen is sent only if
- * a non-deferrable event listener is registered
- * (see {@link org.zkoss.zk.ui.event.Deferrable}).
+ * <p>Events: onOpen, in addition to those of {@link Textbox}. An
+ * {@link org.zkoss.zk.ui.event.OpenEvent} is sent when the user opens or closes
+ * the popup; {@link org.zkoss.zk.ui.event.OpenEvent#isOpen} tells which, so a
+ * listener can create the content of the popup when it opens and clean it up
+ * when it closes. The browser always reports the change so that {@link #isOpen}
+ * stays in sync; it is sent at once if a non-deferrable listener is registered
+ * (see {@link org.zkoss.zk.ui.event.Deferrable}), otherwise it waits for the
+ * next request.
+ *
+ * <p>Default {@link #getZclass}: "z-bandbox" (since 3.5.0).
  *
  * @author tomyeh
  */
 public class Bandbox extends Textbox {
+	/** The default {@link #getIconSclass}: "z-icon-search". */
 	public static final String ICON_SCLASS = "z-icon-search";
 	private boolean _autodrop, _btnVisible = true, _open;
 	private String _popupWidth;
@@ -56,30 +82,46 @@ public class Bandbox extends Textbox {
 		addClientEvent(Bandbox.class, Events.ON_OPEN, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a bandbox with no value.
+	 */
 	public Bandbox() {
 	}
 
+	/**
+	 * Constructs a bandbox with a value.
+	 * @param value the value, see {@link #setValue}
+	 * @throws WrongValueException if the value does not pass the constraint
+	 */
 	public Bandbox(String value) throws WrongValueException {
 		this();
 		setValue(value);
 	}
 
-	/** Returns the dropdown window belonging to this band box.
+	/**
+	 * Returns the {@link Bandpopup} of this bandbox, or null if it has none.
+	 * @return the popup, or null if this bandbox has no child
 	 */
 	public Bandpopup getDropdown() {
 		return (Bandpopup) getFirstChild();
 	}
 
-	/** Returns whether to automatically drop the list if users is changing
-	 * this text box.
+	/**
+	 * Returns whether to open the popup automatically when the user types in the
+	 * text box.
+	 *
 	 * <p>Default: false.
+	 * @return whether the popup opens automatically while typing
 	 */
 	public boolean isAutodrop() {
 		return _autodrop;
 	}
 
-	/** Sets whether to automatically drop the list if users is changing
-	 * this text box.
+	/**
+	 * Sets whether to open the popup automatically when the user types in the
+	 * text box.
+	 * @param autodrop whether to open the popup automatically
+	 * @see #isAutodrop
 	 */
 	public void setAutodrop(boolean autodrop) {
 		if (_autodrop != autodrop) {
@@ -88,14 +130,22 @@ public class Bandbox extends Textbox {
 		}
 	}
 
-	/** Returns whether the button (on the right of the textbox) is visible.
+	/**
+	 * Returns whether the button that opens the popup, at the end of the text box,
+	 * is visible. Without the button, the popup can still be opened with the
+	 * keyboard (Alt+Down), by {@link #isAutodrop} or by {@link #open}.
+	 *
 	 * <p>Default: true.
+	 * @return whether the button is visible
 	 */
 	public boolean isButtonVisible() {
 		return _btnVisible;
 	}
 
-	/** Sets whether the button (on the right of the textbox) is visible.
+	/**
+	 * Sets whether the button that opens the popup is visible.
+	 * @param visible whether to show the button
+	 * @see #isButtonVisible
 	 */
 	public void setButtonVisible(boolean visible) {
 		if (_btnVisible != visible) {
@@ -104,18 +154,27 @@ public class Bandbox extends Textbox {
 		}
 	}
 
-	/** Returns whether this bandbox is open.
+	/**
+	 * Returns whether the popup is open, as last set on the server or reported
+	 * by the browser through onOpen.
 	 *
 	 * <p>Default: false.
+	 * @return whether the popup is open
 	 * @since 6.0.0
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Sets to display dropdown or close the child.
-	 * Only works while visible.
+	/**
+	 * Opens or closes the popup. It is ignored if this bandbox is not visible
+	 * ({@link #isVisible}). The browser opens the popup only if the bandbox is
+	 * really visible there, and sends no onOpen event for it.
+	 * @param open whether to open the popup
 	 * @since 3.0.1
+	 * @see #isOpen
+	 * @see #open
+	 * @see #close
 	 */
 	public void setOpen(boolean open) {
 		if (isVisible()) {
@@ -126,9 +185,10 @@ public class Bandbox extends Textbox {
 		}
 	}
 
-	/** Drops down the child.
-	 * The same as setOpen(true).
-	 *
+	/**
+	 * Opens the popup. Unlike {@link #setOpen}, it does not check
+	 * {@link #isVisible} and asks the browser to open the popup even if
+	 * {@link #isOpen} is already true.
 	 * @since 3.0.1
 	 */
 	public void open() {
@@ -136,9 +196,10 @@ public class Bandbox extends Textbox {
 		response("open", new AuInvoke(this, "setOpen", true), -1000); //don't use smartUpdate
 	}
 
-	/** Closes the child if it was dropped down.
-	 * The same as setOpen(false).
-	 *
+	/**
+	 * Closes the popup. Unlike {@link #setOpen}, it does not check
+	 * {@link #isVisible} and asks the browser to close the popup even if
+	 * {@link #isOpen} is already false.
 	 * @since 3.0.1
 	 */
 	public void close() {
@@ -147,7 +208,9 @@ public class Bandbox extends Textbox {
 	}
 
 	/**
-	 * Bandbox can't be enabled the multiline functionality.
+	 * Not supported: a bandbox has a single line.
+	 * @param multiline must be false
+	 * @throws UnsupportedOperationException if multiline is true
 	 */
 	public void setMultiline(boolean multiline) {
 		if (multiline)
@@ -155,7 +218,9 @@ public class Bandbox extends Textbox {
 	}
 
 	/**
-	 * Bandbox can't be enabled the rows functionality.
+	 * Not supported: a bandbox has a single row.
+	 * @param rows must be 1
+	 * @throws UnsupportedOperationException if rows is not 1
 	 */
 	public void setRows(int rows) {
 		if (rows != 1)
@@ -163,9 +228,10 @@ public class Bandbox extends Textbox {
 	}
 
 	/**
-	 * Sets the iconSclass name of this Bandbox.
-	 * @param iconSclass String
+	 * Sets the CSS class of the icon in the button that opens the popup.
+	 * @param iconSclass the CSS class of the icon
 	 * @since 8.6.2
+	 * @see #getIconSclass
 	 */
 	public void setIconSclass(String iconSclass) {
 		if (!Objects.equals(_iconSclass, iconSclass)) {
@@ -175,8 +241,10 @@ public class Bandbox extends Textbox {
 	}
 
 	/**
-	 * Returns the iconSclass name of this Bandbox.
-	 * @return the iconSclass name
+	 * Returns the CSS class of the icon in the button that opens the popup.
+	 *
+	 * <p>Default: {@link #ICON_SCLASS}, "z-icon-search".
+	 * @return the CSS class of the icon
 	 * @since 8.6.2
 	 */
 	public String getIconSclass() {
@@ -201,10 +269,10 @@ public class Bandbox extends Textbox {
 			renderer.render("open", true);
 	}
 
-	/** Processes an AU request.
-	 *
-	 * <p>Default: in addition to what are handled by {@link Textbox#service(AuRequest, boolean)} service},
-	 * it also handles onOpen and onSelect.
+	/**
+	 * Processes an AU request. In addition to what
+	 * {@link Textbox#service(AuRequest, boolean)} handles, it handles onOpen: it
+	 * updates {@link #isOpen} and posts the {@link OpenEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -217,6 +285,12 @@ public class Bandbox extends Textbox {
 			super.service(request, everError);
 	}
 
+	/**
+	 * Checks that the new child is a {@link Bandpopup} and that this bandbox has
+	 * no child yet.
+	 * @throws UiException if newChild is not a {@link Bandpopup}, or if this
+	 * bandbox already has a child
+	 */
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Bandpopup))
 			throw new UiException("Unsupported child for Bandbox: " + newChild);
@@ -225,13 +299,20 @@ public class Bandbox extends Textbox {
 		super.beforeChildAdded(newChild, refChild);
 	}
 
-	/** Childable. */
+	/**
+	 * Returns true: a bandbox can have a {@link Bandpopup} child.
+	 */
 	protected boolean isChildable() {
 		return true;
 	}
 
 	/**
-	 * @return the width of the popup of this component
+	 * Returns the width of the popup.
+	 *
+	 * <p>Default: null.
+	 * @return the width of the popup, or null if the width comes from the
+	 * {@link Bandpopup}: its own width, or, if it has none, its content, widened
+	 * to at least the width of the bandbox.
 	 * @since 8.0.3
 	 */
 	public String getPopupWidth() {
@@ -239,12 +320,14 @@ public class Bandbox extends Textbox {
 	}
 
 	/**
-	 * Sets the width of the popup of this component.
-	 * If the input is a percentage, the popup width will be calculated by multiplying the width of this component with the percentage.
-	 * (e.g. if the input string is 130%, and the width of this component is 300px, the popup width will be 390px = 300px * 130%)
-	 * Others will be set directly.
-	 * @param popupWidth the width of the popup of this component
+	 * Sets the width of the popup. A percentage is relative to the width of the
+	 * bandbox: "130%" on a 300px bandbox makes a 390px popup. Any other value,
+	 * such as "400px", is used as the CSS width of the popup.
+	 * @param popupWidth the width of the popup, or null to take the width from the
+	 * {@link Bandpopup}: its own width, or, if it has none, its content, widened
+	 * to at least the width of the bandbox
 	 * @since 8.0.3
+	 * @see #getPopupWidth
 	 */
 	public void setPopupWidth(String popupWidth) {
 		if (!Objects.equals(popupWidth, _popupWidth)) {

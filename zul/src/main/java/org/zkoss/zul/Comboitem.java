@@ -24,11 +24,12 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * An item of a combo box.
+ * An item in the drop-down list of a {@link Combobox}. Its parent must be a
+ * {@link Combobox}, and it cannot have children. Besides a label and an image, it
+ * can show a description ({@link #setDescription}) and HTML content
+ * ({@link #setContent}). Picking it sets the value of the combobox to its label.
  *
- * <p>Non-XUL extension. Refer to {@link Combobox}.
- * 
- * <p>Default {@link #getZclass}: z-comboitem. (since 5.0.0)
+ * <p>Default {@link #getZclass}: "z-comboitem" (since 5.0.0).
  *
  * @author tomyeh
  * @see Combobox
@@ -40,20 +41,34 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 	private boolean _disabled;
 	private transient int _index;
 
+	/**
+	 * Constructs an item with no label.
+	 */
 	public Comboitem() {
 	}
 
+	/**
+	 * Constructs an item with a label.
+	 * @param label the label, see {@link #setLabel}
+	 */
 	public Comboitem(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs an item with a label and an image.
+	 * @param label the label, see {@link #setLabel}
+	 * @param image the URI of the image, see {@link #setImage}
+	 */
 	public Comboitem(String label, String image) {
 		super(label, image);
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether this item is disabled, so the user cannot pick it.
+	 * @param disabled whether to disable the item
 	 * @since 3.0.1
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -62,7 +77,10 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		}
 	}
 
-	/** Returns whether it is disabled.
+	/**
+	 * Returns whether this item is disabled, so the user cannot pick it from the
+	 * list or reach it with the Up and Down keys.
+	 *
 	 * <p>Default: false.
 	 * @since 3.0.1
 	 */
@@ -70,18 +88,22 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return _disabled;
 	}
 
-	/** Returns the description (never null).
-	 * The description is used to provide extra information such that
-	 * users is easy to make a selection.
+	/**
+	 * Returns the description, a line of plain text shown below the label to help
+	 * the user choose; never null. A subclass can override it to return any
+	 * non-null text, which is what is rendered.
+	 *
 	 * <p>Default: "".
-	 * <p>Deriving class can override it to return whatever it wants
-	 * other than null.
+	 * @return the description, never null
 	 */
 	public String getDescription() {
 		return _desc;
 	}
 
-	/** Sets the description.
+	/**
+	 * Sets the description shown below the label.
+	 * @param desc the description; null is the same as ""
+	 * @see #getDescription
 	 */
 	public void setDescription(String desc) {
 		if (desc == null)
@@ -92,11 +114,12 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		}
 	}
 
-	/** Returns the embedded content (i.e., HTML tags) that is
-	 * shown as part of the description.
+	/**
+	 * Returns the HTML content shown after the description; never null. A subclass
+	 * can override it to return any non-null content, which is what is rendered.
 	 *
-	 * <p>It is useful to show the description in more versatile way.
-	 *
+	 * <p>Default: "".
+	 * @return the HTML content, never null
 	 * @see #getDescription
 	 * @since 3.0.0
 	 */
@@ -104,24 +127,16 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return _content;
 	}
 
-	/** Sets the embedded content (i.e., HTML tags) that is
-	 * shown as part of the description.
+	/**
+	 * Sets the HTML content shown after the description, to show it in a richer
+	 * way than plain text.
 	 *
-	 * <p>It is useful to show the description in more versatile way.
-	 *
-	 * <p>Default: empty ("").
-	 *
-	 * <p>Deriving class can override it to return whatever it wants
-	 * other than null.
-	 *
-	 * <h4>Security Note</h4>
-	 * <p>Unlike other methods, the content assigned to this method
-	 * is generated directly to the browser without escaping.
-	 * Thus, it is better not to have something input by the user to avoid
-	 * any <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/Security_Tips/Cross-site_scripting">XSS</a>
-	 * attach.
-	 * <p>Note: since 10.0.0, the content is sanitized by default to avoid XSS attack, and
-	 * please don't use JavaScript in the content.
+	 * <p>Security note: unlike the label and the description, the content is HTML
+	 * and is not escaped. Since 10.0.0 the browser sanitizes it before showing it,
+	 * which removes scripts, so it cannot carry JavaScript; still, avoid putting
+	 * text the user entered in it.
+	 * @param content the HTML content; null is the same as ""
+	 * @see #getContent
 	 * @see #setDescription
 	 * @since 3.0.0
 	 */
@@ -134,13 +149,18 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		}
 	}
 
-	/** Returns the value associated with this combo item.
-	 * The value is application dependent. It can be anything.
+	/**
+	 * Returns the value of this item. It can be any object you want, and is
+	 * usually read from the selected item:
+	 * {@code combobox.getSelectedItem().getValue()}. When the combobox renders the
+	 * item from its model without a renderer, the value is the element of the model.
 	 *
-	 * <p>It is usually used with {@link Combobox#getSelectedItem}.
-	 * For example,
-	 * <code>combobox.getSelectedItem().getValue()</code>
+	 * <p>A String value is sent to the browser when the item is rendered; a later
+	 * change is not sent.
 	 *
+	 * <p>Default: null.
+	 * @param <T> the type of the value; it is cast without a check
+	 * @return the value, or null if none is set
 	 * @see Combobox#getSelectedItem
 	 * @see #setValue
 	 * @since 2.4.0
@@ -150,10 +170,10 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return (T) _value;
 	}
 
-	/** Associate the value with this combo item.
-	 * The value is application dependent. It can be anything.
-	 *
-	 * @see Combobox#getSelectedItem
+	/**
+	 * Sets the value of this item. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
 	 * @see #getValue
 	 * @since 2.4.0
 	 */
@@ -161,7 +181,10 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		_value = value;
 	}
 
-	/** Returns the index of this Comboitem.
+	/**
+	 * Returns the index of this item in its combobox, starting at 0. The result is
+	 * not meaningful if the item is not in a combobox.
+	 * @return the index of this item, starting at 0
 	 * @since 6.0.0
 	 */
 	public int getIndex() {
@@ -179,6 +202,14 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		return _zclass == null ? "z-comboitem" : _zclass;
 	}
 
+	/**
+	 * Sets the label. If this item is the selected item of its combobox, the
+	 * value of the combobox follows: with a {@link SimpleConstraint} that has the
+	 * {@link SimpleConstraint#STRICT} flag, the value is set to the new label at
+	 * once; otherwise the selected item is looked up again from the value when it
+	 * is next read ({@link Combobox#getSelectedItem}).
+	 * @param label the label
+	 */
 	public void setLabel(String label) {
 		final String old = getLabel();
 		if (!Objects.equals(old, label)) {
@@ -211,13 +242,19 @@ public class Comboitem extends LabelImageElement implements org.zkoss.zk.ui.ext.
 		}
 	}
 
+	/**
+	 * Checks that the new parent is a {@link Combobox}.
+	 * @throws UiException if parent is neither null nor a {@link Combobox}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Combobox))
 			throw new UiException("Comboitem's parent must be Combobox");
 		super.beforeParentChanged(parent);
 	}
 
-	/** No child is allowed. */
+	/**
+	 * Returns false: a comboitem cannot have children.
+	 */
 	protected boolean isChildable() {
 		return false;
 	}

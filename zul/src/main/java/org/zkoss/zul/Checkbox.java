@@ -23,13 +23,22 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * A checkbox.
+ * A checkbox with an optional label and image. It cannot have children.
  *
- * <p>Event:
- * <ol>
- * <li>org.zkoss.zk.ui.event.CheckEvent is sent when a checkbox
- * is checked or unchecked by user.</li>
- * </ol>
+ * <p>Molds: "default", a checkbox; "switch" and "toggle", which show it as a
+ * switch and as a toggle button; and "tristate", where each click moves it
+ * from unchecked to indeterminate, to checked and back to unchecked. Only the
+ * "default" and "tristate" molds support the indeterminate state
+ * ({@link #setIndeterminate}).
+ *
+ * <p>Events: onCheck, onFocus and onBlur. A
+ * {@link org.zkoss.zk.ui.event.CheckEvent} is sent when the user checks or
+ * unchecks it; {@link #isChecked} and {@link #isIndeterminate} are updated
+ * before the event is posted. In the "tristate" mold,
+ * {@link org.zkoss.zk.ui.event.CheckEvent#getState} is null for the indeterminate
+ * state, and {@link org.zkoss.zk.ui.event.CheckEvent#isChecked} is then false.
+ *
+ * <p>Default {@link #getZclass}: "z-checkbox".
  *
  * @author tomyeh
  */
@@ -47,33 +56,53 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		addClientEvent(Checkbox.class, Events.ON_BLUR, CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs an unchecked checkbox with no label.
+	 */
 	public Checkbox() {
 	}
 
+	/**
+	 * Constructs an unchecked checkbox with a label.
+	 * @param label the label, see {@link #setLabel}
+	 */
 	public Checkbox(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs an unchecked checkbox with a label and an image.
+	 * @param label the label, see {@link #setLabel}
+	 * @param image the URI of the image, see {@link #setImage}
+	 */
 	public Checkbox(String label, String image) {
 		super(label, image);
 	}
 
 	/**
-	 * Return whether checkbox is in indeterminate state.
-	 * Default: false.
+	 * Returns whether the checkbox is in the indeterminate state, which is shown
+	 * instead of the checked or unchecked state.
 	 *
-	 * @return true if checkbox is indeterminate
+	 * <p>Default: false.
+	 * @return whether the checkbox is indeterminate
 	 * @since 8.6.0
+	 * @see #getState
 	 */
 	public boolean isIndeterminate() {
 		return _indeterminate;
 	}
 
 	/**
-	 * Set whether checkbox is in indeterminate state.
-	 *
-	 * @param indeterminate whether checkbox is indeterminate
+	 * Sets whether the checkbox is in the indeterminate state. It does not change
+	 * {@link #isChecked}. Once the checkbox has been rendered to the browser, checking or
+	 * unchecking it ({@link #setChecked}) or a click by the user clears the
+	 * indeterminate state, except that in the "tristate" mold a click moves to the
+	 * next state.
+	 * @param indeterminate whether the checkbox is indeterminate
+	 * @throws UiException if the mold is "switch" or "toggle", even if
+	 * indeterminate is false
 	 * @since 8.6.0
+	 * @see #isIndeterminate
 	 */
 	public void setIndeterminate(boolean indeterminate) {
 		String mold = getMold();
@@ -85,40 +114,38 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	/** Returns a list of component IDs that shall be disabled when the user
-	 * clicks this checkbox.
+	/**
+	 * Returns a comma-separated list of the IDs of the components to disable when
+	 * the user clicks this checkbox.
+	 *
+	 * <p>Default: null.
+	 * @return the comma-separated component IDs, or null if none
 	 * @since 6.0.0
+	 * @see #setAutodisable
 	 */
 	public String getAutodisable() {
 		return _autodisable;
 	}
 
-	/** Sets a list of component IDs that shall be disabled when the user
-	 * clicks this checkbox.
+	/**
+	 * Sets a comma-separated list of the IDs of the components to disable when the
+	 * user clicks this checkbox. The IDs are resolved in the ID space of this
+	 * checkbox, and "self" stands for the checkbox itself: for example,
+	 * {@code <checkbox id="ok" autodisable="self,cancel"/>} is the same as
+	 * {@code <checkbox id="ok" autodisable="ok,cancel"/>} and disables both when
+	 * the user clicks it.
 	 *
-	 * <p>To represent the checkbox itself, the developer can specify <code>self</code>.
-	 * For example, <code>&lt;checkbox id="ok" autodisable="self,cancel"/&gt;</code>
-	 * is the same as <code>&lt;checkbox id="ok" autodisable="ok,cancel"/&gt;</code>
-	 * that will disable
-	 * both the ok and cancel checkboxes when an user clicks it.
-	 *
-	 * <p>The checkbox being disabled will be enabled automatically
-	 * once the client receives a response from the server.
-	 * In other words, the server doesn't notice if a checkbox is disabled
-	 * with this method.
-	 *
-	 * <p>However, if you prefer to enable them later manually, you can
-	 * prefix with '+'. For example,
-	 * <code>&lt;checkbox id="ok" autodisable="+self,+cancel"/&gt;</code>
-	 *
-	 * <p>Then, you have to enable them manually such as
-	 * <pre><code>if (something_happened){
-	 *  ok.setDisabled(false);
-	 *  cancel.setDisabled(false);
-	 *</code></pre>
-	 *
-	 * <p>Default: null.
+	 * <p>The browser enables them again when it receives the response to the
+	 * onClick event if the checkbox has a non-deferrable onClick listener on the
+	 * server (see {@link org.zkoss.zk.ui.event.Deferrable}); otherwise it enables
+	 * them about 800 ms after the click. The server never notices that they were
+	 * disabled. To keep a component disabled until you enable it, prefix its ID
+	 * with "+", as in
+	 * {@code autodisable="+self,+cancel"}: the server is told that it is disabled,
+	 * and you enable it later with {@code setDisabled(false)}.
+	 * @param autodisable the list of IDs; null is the same as ""
 	 * @since 5.0.0
+	 * @see #getAutodisable
 	 */
 	public void setAutodisable(String autodisable) {
 		if (autodisable == null)
@@ -129,14 +156,20 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	/** Returns whether it is disabled.
+	/**
+	 * Returns whether this checkbox is disabled, so the user cannot change it.
+	 *
 	 * <p>Default: false.
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
-	/** Sets whether it is disabled.
+	/**
+	 * Sets whether this checkbox is disabled, so the user cannot change it in the
+	 * browser. Methods called on the server, such as {@link #setChecked}, still work.
+	 * @param disabled whether to disable the checkbox
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -145,15 +178,25 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	/** Returns whether it is checked.
+	/**
+	 * Returns whether the checkbox is checked.
+	 *
 	 * <p>Default: false.
+	 * @return whether the checkbox is checked
+	 * @see #getState
 	 */
 	public boolean isChecked() {
 		return _checked;
 	}
 
-	/** Sets whether it is checked,
-	 * changing checked will set indeterminate to false.
+	/**
+	 * Sets whether the checkbox is checked. No onCheck event is sent. Once the
+	 * checkbox has been rendered to the browser, a change also clears the
+	 * indeterminate state ({@link #isIndeterminate}); before it is rendered, for example
+	 * from the attributes in a ZUL page or in doAfterCompose, the indeterminate state is
+	 * kept.
+	 * @param checked whether to check the checkbox
+	 * @see #isChecked
 	 */
 	public void setChecked(boolean checked) {
 		if (_checked != checked) {
@@ -165,9 +208,11 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 	
-	/** Returns the current state according to isIndeterminate() and isChecked().
-	 *
-	 * @return CHECKED, UNCHECKED or INDETERMINATE
+	/**
+	 * Returns the state of the checkbox: {@link State#INDETERMINATE} if
+	 * {@link #isIndeterminate} is true, or else {@link State#CHECKED} or
+	 * {@link State#UNCHECKED} as {@link #isChecked} tells.
+	 * @return the state, never null
 	 * @since 9.0.0
 	 */
 	public State getState() {
@@ -177,8 +222,15 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 			return isChecked() ? State.CHECKED : State.UNCHECKED;
 	}
 
-	/** Returns the value.
-	 * <p>Default: null. (since 6.5.0)
+	/**
+	 * Returns the value of this checkbox. It can be any object you want; it is
+	 * sent to the browser, where it is the value of the HTML input element that is
+	 * submitted with an HTML form ({@link #getName}). For a form, use a String: how
+	 * another object becomes the value of the input element depends on its type.
+	 *
+	 * <p>Default: null (since 6.5.0).
+	 * @param <T> the type of the value; it is cast without a check
+	 * @return the value, or null if none is set
 	 * @since 5.0.4
 	 */
 	@SuppressWarnings("unchecked")
@@ -186,9 +238,12 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value;
+	/**
+	 * Sets the value of this checkbox.
+	 * @param <T> the type of the value
+	 * @param value the value
 	 * @since 5.0.4
+	 * @see #getValue
 	 */
 	public <T> void setValue(T value) {
 		if (!Objects.equals(_value, value)) {
@@ -197,28 +252,23 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	/** Returns the name of this component.
+	/**
+	 * Returns the name of the HTML input element, which is needed only when the
+	 * checkbox is submitted with an HTML form to an application that reads the
+	 * request directly, such as a servlet. An application based on ZK events does
+	 * not need it.
+	 *
 	 * <p>Default: null.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
+	 * @return the name, or null if none is set
 	 */
 	public String getName() {
 		return _name;
 	}
 
-	/** Sets the name of this component.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 *
-	 * @param name the name of this component.
+	/**
+	 * Sets the name of the HTML input element, for submitting with an HTML form.
+	 * @param name the name; "" is the same as null
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -229,23 +279,32 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 		}
 	}
 
-	/** Default: not childable.
+	/**
+	 * Returns false: a checkbox cannot have children.
 	 */
 	protected boolean isChildable() {
 		return false;
 	}
 
+	/**
+	 * Sets the mold: "default", "switch", "toggle" or "tristate".
+	 *
+	 * <p>Default: "default", unless a library property changes it
+	 * ({@link org.zkoss.zk.ui.Component#getMold}).
+	 * @param mold the mold; null or "" is the same as "default"
+	 * @throws UiException if the mold is not defined for this component, or if it is
+	 * "switch" or "toggle" while the checkbox is indeterminate
+	 */
 	public void setMold(String mold) {
 		if (this._indeterminate && ("switch".equals(mold) || "toggle".equals(mold)))
 			throw new UiException("Checkbox switch/toggle mold does not support indeterminate yet." + this);
 		super.setMold(mold);
 	}
 
-	/** Returns the Style of checkbox label
+	/**
+	 * Returns the ZK Cascading Style class of this checkbox.
 	 *
-	 * <p>Default: "z-checkbox"
-	 * <p>Since 3.5.1
-	 * 
+	 * <p>Default: "z-checkbox" (since 3.5.1).
 	 */
 	public String getZclass() {
 		return _zclass == null ? "z-checkbox" : _zclass;
@@ -265,10 +324,11 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 			render(renderer, "checked", _checked);
 	}
 
-	/** Processes an AU request.
-	 *
-	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},
-	 * it also handles onCheck.
+	/**
+	 * Processes an AU request. In addition to what {@link LabelImageElement#service}
+	 * handles, it handles onCheck: it updates {@link #isChecked} and
+	 * {@link #isIndeterminate} from the request and posts the
+	 * {@link CheckEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -297,12 +357,20 @@ public class Checkbox extends LabelImageElement implements org.zkoss.zk.ui.ext.D
 	}
 
 	/**
-	 * This class is the return state for getState()
+	 * The state of a checkbox, as returned by {@link Checkbox#getState()}:
+	 * CHECKED or UNCHECKED when the checkbox is not indeterminate, as
+	 * {@link Checkbox#isChecked} tells, and INDETERMINATE when it is indeterminate,
+	 * whether checked or not.
 	 *
 	 * @see #getState()
 	 * @since 9.0.0
 	 */
 	public enum State {
-		CHECKED, UNCHECKED, INDETERMINATE
+		/** The checkbox is checked and not indeterminate. */
+		CHECKED,
+		/** The checkbox is unchecked and not indeterminate. */
+		UNCHECKED,
+		/** The checkbox is indeterminate, whether checked or not. */
+		INDETERMINATE
 	}
 }

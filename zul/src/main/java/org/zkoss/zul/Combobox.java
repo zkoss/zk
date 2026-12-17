@@ -60,44 +60,61 @@ import org.zkoss.zul.ext.Selectable;
 import org.zkoss.zul.impl.Utils;
 
 /**
- * A combobox.
+ * A text box with a drop-down list of {@link Comboitem}s. The user can type any
+ * text or pick an item from the list; picking an item sets the value of the
+ * combobox to the label of the item. Each child must be a {@link Comboitem}.
  *
- * <p>Non-XUL extension. It is used to replace XUL menulist. This class
- * is more flexible than menulist, such as {@link #setAutocomplete}
- * {@link #setAutodrop}.
+ * <pre>{@code
+ * <combobox>
+ *     <comboitem label="Simple and Rich"/>
+ *     <comboitem label="Cool!" description="The coolest technology"/>
+ * </combobox>
+ * }</pre>
  *
- * <p>Default {@link #getZclass}: z-combobox.(since 3.5.0)
+ * <p>Instead of declaring the items, you can assign a {@link ListModel} that
+ * implements {@link org.zkoss.zul.ext.Selectable}, such as {@link ListModelList}
+ * ({@link #setModel}). The items are then created from the model; with a
+ * {@link ListSubModel} (see {@link ListModels#toListSubModel(ListModel)}) the
+ * list holds only the elements matching what the user types. Each item is
+ * rendered by the renderer ({@link #setItemRenderer}), or else by a template
+ * named "model", or else it shows the element's {@code toString()} as its label
+ * and takes the element as its value. With MVVM:
  *
- * <p>Events: onOpen, onSelect, onAfterRender<br/>
- * Developers can listen to the onOpen event and initializes it
- * when {@link org.zkoss.zk.ui.event.OpenEvent#isOpen} is true, and/or
- * clean up if false.<br/>
- * onAfterRender is sent when the model's data has been rendered.(since 5.0.4)
+ * <pre>{@code
+ * <combobox model="@init(vm.items)" selectedItem="@bind(vm.selected)">
+ *     <template name="model">
+ *         <comboitem label="@init(each.name)"/>
+ *     </template>
+ * </combobox>
+ * }</pre>
  *
- * <p>Besides assign a list model, you could assign a renderer
- * (a {@link ComboitemRenderer} instance) to a combobox, such that
- * the combobox will use this renderer to render the data returned by
- * {@link ListModel#getElementAt}.
- * If not assigned, the default renderer, which assumes a label per
- * combo item, is used.
- * In other words, the default renderer adds a label to
- * a row by calling toString against the object returned
- * by {@link ListModel#getElementAt}. (since 3.0.2)
+ * <p>Events: onOpen, onSelect and onAfterRender (since 5.0.4), in addition to
+ * those of {@link Textbox}.
+ * <ul>
+ * <li>An {@link org.zkoss.zk.ui.event.OpenEvent} is sent when the user opens or
+ * closes the list; {@link org.zkoss.zk.ui.event.OpenEvent#isOpen} tells which.
+ * The browser always reports the change so that {@link #isOpen} stays in sync;
+ * it is sent at once if a non-deferrable listener is registered (see
+ * {@link org.zkoss.zk.ui.event.Deferrable}), otherwise it waits for the next
+ * request.</li>
+ * <li>A {@link SelectEvent} is sent when the user picks an item; see
+ * {@link #isInstantSelect} for keyboard navigation.</li>
+ * <li>onAfterRender is posted after {@link #onInitRender} has rendered the
+ * items from the model.</li>
+ * </ul>
  *
- * <p>Note: to have better performance, onOpen is sent only if
- * a non-deferrable event listener is registered
- * (see {@link org.zkoss.zk.ui.event.Deferrable}).
+ * <p>Like {@link Datebox}, the value of a read-only combobox ({@link #isReadonly})
+ * can still be changed by picking an item from the list, though the user cannot
+ * type in it.
  *
- * <p>Like {@link Datebox},
- * the value of a read-only comobobox ({@link #isReadonly}) can be changed
- * by dropping down the list and selecting an combo item
- * (though users cannot type anything in the input box).
+ * <p>Default {@link #getZclass}: "z-combobox" (since 3.5.0).
  *
  * @author tomyeh
  * @see Comboitem
  */
 @SuppressWarnings("serial")
 public class Combobox extends Textbox {
+	/** The default {@link #getIconSclass}: "z-icon-caret-down". */
 	public static final String ICON_SCLASS = "z-icon-caret-down";
 
 	private static final Logger log = LoggerFactory.getLogger(Combobox.class);
@@ -132,14 +149,28 @@ public class Combobox extends Textbox {
 		addClientEvent(Combobox.class, Events.ON_SELECT, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a combobox with no value and no items.
+	 */
 	public Combobox() {
 	}
 
+	/**
+	 * Constructs a combobox with a value and no items.
+	 * @param value the value, see {@link #setValue}
+	 * @throws WrongValueException if the value does not pass the constraint
+	 */
 	public Combobox(String value) throws WrongValueException {
 		this();
 		setValue(value);
 	}
 
+	/**
+	 * Coerces the value to a string. If the constraint is a
+	 * {@link SimpleConstraint} with the {@link SimpleConstraint#STRICT} flag, and
+	 * the string matches the label of an item ignoring case, the label of that item
+	 * is returned, so the value takes the case of the item.
+	 */
 	protected String coerceToString(Object value) {
 		final Constraint constr = getConstraint();
 		final String val = super.coerceToString(value);
@@ -154,10 +185,17 @@ public class Combobox extends Textbox {
 		return val;
 	}
 
-	/** Returns the list model associated with this combobox, or null
-	 * if this combobox is not associated with any list data model.
-	 * <p> Note: for implementation of auto-complete, the result of {@link #getItemCount()} is a subset of model.
-	 * So, if the model implemented {@link ListSubModel} interface, you can't use the index of model to find the comboitem by {@link #getItemAtIndex(int)}.
+	/**
+	 * Returns the list model of this combobox, or null if it has none.
+	 *
+	 * <p>If the model implements {@link ListSubModel}, the items hold only the
+	 * subset returned by {@link ListSubModel#getSubModel(Object, int)} for the
+	 * current text, so an index in the model is not the index of an item
+	 * ({@link #getItemAtIndex}).
+	 *
+	 * <p>Default: null.
+	 * @param <T> the type of the elements of the model
+	 * @return the model, or null if none is set
 	 * @since 3.0.2
 	 * @see ListSubModel#getSubModel(Object, int)
 	 */
@@ -166,14 +204,22 @@ public class Combobox extends Textbox {
 		return (ListModel) _model;
 	}
 
-	/** Sets the list model associated with this combobox.
-	 * If a non-null model is assigned, no matter whether it is the same as
-	 * the previous, it will always cause re-render.
+	/**
+	 * Sets the list model of this combobox. The items are created from the model
+	 * later, when the posted onInitRender event is processed ({@link #onInitRender}),
+	 * so they are not there yet when this method returns.
 	 *
-	 * @param model the list model to associate, or null to dissociate
-	 * any previous model.
-	 * @exception UiException if failed to initialize with the model
+	 * <p>A non-null model is rendered again even if it is the same as the
+	 * current one, and the items created from it replace all current items. If
+	 * the model implements {@link ListSubModel}, the items are created again each
+	 * time the user changes the text (onChanging).
+	 *
+	 * @param model the list model, or null to remove the current model together
+	 * with all items
+	 * @throws UiException if model does not implement
+	 * {@link org.zkoss.zul.ext.Selectable}
 	 * @since 3.0.2
+	 * @see #getModel
 	 */
 	public void setModel(ListModel<?> model) {
 		if (model != null) {
@@ -217,12 +263,13 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Sets empty search message.
-	 * This message would be displayed, when no matching results was found.
-	 * Note: it's meaningless if no model case.
-	 *
-	 * @param msg
+	/**
+	 * Sets the message shown in the drop-down list when it has no item, such
+	 * as when a {@link ListSubModel} finds no match for what the user types.
+	 * @param msg the message, or null for none; once the combobox is rendered,
+	 * only a change from one non-empty message to another takes effect
 	 * @since 8.5.1
+	 * @see #getEmptySearchMessage
 	 */
 	public void setEmptySearchMessage(String msg) {
 		if (!Objects.equals(_emptySearchMessage, msg)) {
@@ -232,9 +279,12 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Returns the empty search message if any.
-	 * Default: null
+	 * Returns the message shown in the drop-down list when it has no item.
+	 *
+	 * <p>Default: null (nothing is shown).
+	 * @return the message, or null if nothing is shown
 	 * @since 10.0.0
+	 * @see #setEmptySearchMessage
 	 */
 	public String getEmptySearchMessage() {
 		return _emptySearchMessage;
@@ -438,8 +488,13 @@ public class Combobox extends Textbox {
 		return (Selectable<Object>) _model;
 	}
 
-	/** Returns the renderer to render each row, or null if the default
-	 * renderer is used.
+	/**
+	 * Returns the renderer that renders each item from the model, or null if the
+	 * default rendering is used (see the class description).
+	 *
+	 * <p>Default: null.
+	 * @param <T> the type of the elements of the model
+	 * @return the renderer, or null if the default rendering is used
 	 * @since 3.0.2
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -447,24 +502,35 @@ public class Combobox extends Textbox {
 		return (ComboitemRenderer) _renderer;
 	}
 
-	/** Sets the renderer which is used to render each row
-	 * if {@link #getModel} is not null.
+	/**
+	 * Sets the renderer that renders each item from the model ({@link #getModel}).
 	 *
-	 * <p>Note: changing a render will not cause the combobox to re-render.
-	 * If you want it to re-render, you could assign the same model again
-	 * (i.e., setModel(getModel())), or fire an {@link ListDataEvent} event.
+	 * <p>Changing the renderer does not render the items again. To do so, assign
+	 * the model again ({@code setModel(getModel())}), or have the model fire a
+	 * {@link ListDataEvent}.
 	 *
-	 * @param renderer the renderer, or null to use the default.
-	 * @exception UiException if failed to initialize with the model
+	 * @param renderer the renderer, or null to use the default rendering
 	 * @since 3.0.2
+	 * @see #getItemRenderer
 	 */
 	public void setItemRenderer(ComboitemRenderer<?> renderer) {
 		_renderer = renderer;
 	}
 
-	/** Sets the renderer by use of a class name.
-	 * It creates an instance automatically.
-	 *@since 3.0.2
+	/**
+	 * Sets the renderer by the name of a class that implements
+	 * {@link ComboitemRenderer}; an instance is created with its no-argument
+	 * constructor. Like {@link #setItemRenderer(ComboitemRenderer)}, it does not
+	 * render the items again.
+	 * @param clsnm the class name, or null to keep the current renderer
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws NoSuchMethodException if the class has no no-argument constructor
+	 * @throws IllegalAccessException if the constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement
+	 * {@link ComboitemRenderer}
+	 * @since 3.0.2
 	 */
 	@SuppressWarnings("rawtypes")
 	public void setItemRenderer(String clsnm) throws ClassNotFoundException, NoSuchMethodException,
@@ -502,8 +568,13 @@ public class Combobox extends Textbox {
 		return item;
 	}
 
-	/** Handles a private event, onInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	/**
+	 * Handles the onInitRender event that {@link #setModel} posts: creates the
+	 * items from the model, renders them, selects the item of the element that the
+	 * model has selected, and posts onAfterRender. It is used only for
+	 * implementation; you rarely need to call it.
+	 * @param data the event, whose data is the text to pass to
+	 * {@link ListSubModel#getSubModel(Object, int)}, or null to use the current text
 	 * @since 3.0.2
 	 */
 	@SuppressWarnings("rawtypes")
@@ -685,16 +756,22 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Returns whether to automatically drop the list if users is changing
-	 * this text box.
+	/**
+	 * Returns whether to open the drop-down list automatically when the user
+	 * types in the text box.
+	 *
 	 * <p>Default: false.
+	 * @return whether the list opens automatically while typing
 	 */
 	public boolean isAutodrop() {
 		return _autodrop;
 	}
 
-	/** Sets whether to automatically drop the list if users is changing
-	 * this text box.
+	/**
+	 * Sets whether to open the drop-down list automatically when the user types
+	 * in the text box.
+	 * @param autodrop whether to open the list automatically
+	 * @see #isAutodrop
 	 */
 	public void setAutodrop(boolean autodrop) {
 		if (_autodrop != autodrop) {
@@ -703,27 +780,29 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Returns whether to automatically complete this text box
-	 * by matching the nearest item ({@link Comboitem}.
-	 * It is also known as auto-type-ahead.
+	/**
+	 * Returns whether to complete the text as the user types (type-ahead).
+	 *
+	 * <p>If true, an enabled, visible item whose label starts with the typed
+	 * text, ignoring case, is highlighted, and the rest of its label is filled in
+	 * and selected in the text box. If false, the text is not changed and only an
+	 * item whose label equals the text, ignoring case, is highlighted; the user
+	 * picks an item by clicking it or with the Up and Down keys.
+	 *
+	 * <p>It does not change which items are listed. To list only the items that
+	 * match the text, use a {@link ListSubModel} or listen to onChanging.
 	 *
 	 * <p>Default: true (since 5.0.0).
-	 *
-	 * <p>If true, the nearest item will be searched and the text box is
-	 * updated automatically.
-	 * If false, user has to click the item or use the DOWN or UP keys to
-	 * select it back.
-	 *
-	 * <p>Don't confuse it with the auto-completion feature mentioned by
-	 * other framework. Such kind of auto-completion is supported well
-	 * by listening to the onChanging event.
+	 * @return whether the text is completed as the user types
 	 */
 	public boolean isAutocomplete() {
 		return _autocomplete;
 	}
 
-	/** Sets whether to automatically complete this text box
-	 * by matching the nearest item ({@link Comboitem}.
+	/**
+	 * Sets whether to complete the text as the user types (type-ahead).
+	 * @param autocomplete whether to complete the text
+	 * @see #isAutocomplete
 	 */
 	public void setAutocomplete(boolean autocomplete) {
 		if (_autocomplete != autocomplete) {
@@ -732,18 +811,27 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Returns whether this combobox is open.
+	/**
+	 * Returns whether the drop-down list is open, as last set on the server or
+	 * reported by the browser through onOpen.
 	 *
 	 * <p>Default: false.
+	 * @return whether the drop-down list is open
 	 * @since 6.0.0
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Drops down or closes the list of combo items ({@link Comboitem}.
-	 * only works while visible
+	/**
+	 * Opens or closes the drop-down list. It is ignored if this combobox is not
+	 * visible ({@link #isVisible}). The browser opens the list only if the
+	 * combobox is really visible there, and sends no onOpen event for it.
+	 * @param open whether to open the list
 	 * @since 3.0.1
+	 * @see #isOpen
+	 * @see #open
+	 * @see #close
 	 */
 	public void setOpen(boolean open) {
 		if (isVisible()) {
@@ -754,9 +842,10 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Drops down the list of combo items ({@link Comboitem}.
-	 * It is the same as setOpen(true).
-	 *
+	/**
+	 * Opens the drop-down list. Unlike {@link #setOpen}, it does not check
+	 * {@link #isVisible} and asks the browser to open the list even if
+	 * {@link #isOpen} is already true.
 	 * @since 3.0.1
 	 */
 	public void open() {
@@ -764,10 +853,10 @@ public class Combobox extends Textbox {
 		response("open", new AuInvoke(this, "setOpen", true)); //don't use smartUpdate
 	}
 
-	/** Closes the list of combo items ({@link Comboitem} if it was
-	 * dropped down.
-	 * It is the same as setOpen(false).
-	 *
+	/**
+	 * Closes the drop-down list. Unlike {@link #setOpen}, it does not check
+	 * {@link #isVisible} and asks the browser to close the list even if
+	 * {@link #isOpen} is already false.
 	 * @since 3.0.1
 	 */
 	public void close() {
@@ -775,14 +864,22 @@ public class Combobox extends Textbox {
 		response("open", new AuInvoke(this, "setOpen", false)); //don't use smartUpdate
 	}
 
-	/** Returns whether the button (on the right of the textbox) is visible.
+	/**
+	 * Returns whether the button that opens the drop-down list, at the end of the
+	 * text box, is visible. Without the button, the list can still be opened with
+	 * the keyboard (Alt+Down), by {@link #isAutodrop} or by {@link #open}.
+	 *
 	 * <p>Default: true.
+	 * @return whether the button is visible
 	 */
 	public boolean isButtonVisible() {
 		return _btnVisible;
 	}
 
-	/** Sets whether the button (on the right of the textbox) is visible.
+	/**
+	 * Sets whether the button that opens the drop-down list is visible.
+	 * @param visible whether to show the button
+	 * @see #isButtonVisible
 	 */
 	public void setButtonVisible(boolean visible) {
 		if (_btnVisible != visible) {
@@ -792,9 +889,19 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Returns true if onSelect event is sent as soon as user selects using keyboard navigation.
-	 * <p>Default: true
+	 * Returns whether moving to an item with the Up and Down keys selects it at
+	 * once.
 	 *
+	 * <p>If true, each move sets the text and sends onChange and onSelect. If
+	 * false, a move while the drop-down list is open highlights the item and
+	 * puts its label in the text box but sends no onChange or onSelect; Enter
+	 * confirms the selection and Escape restores the previous text.
+	 * With the list closed, the keys select at once either way, unless
+	 * {@link #isAutodrop} is true: then the key opens the list, and with instant
+	 * select off it only highlights the item.
+	 *
+	 * <p>Default: true.
+	 * @return whether moving with the Up and Down keys selects at once
 	 * @since 8.6.1
 	 */
 	public boolean isInstantSelect() {
@@ -802,12 +909,10 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Sets the instantSelect attribute. When the attribute is true, onSelect event
-	 * will be fired as soon as user selects using keyboard navigation.
-	 *
-	 * If the attribute is false, user needs to press Enter key to finish the selection using keyboard navigation.
-	 *
+	 * Sets whether moving to an item with the Up and Down keys selects it at once.
+	 * @param instantSelect whether to select at once
 	 * @since 8.6.1
+	 * @see #isInstantSelect
 	 */
 	public void setInstantSelect(boolean instantSelect) {
 		if (_instantSelect != instantSelect) {
@@ -816,30 +921,39 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Returns a 'live' list of all {@link Comboitem}.
-	 * By live we mean you can add or remove them directly with
-	 * the List interface.
-	 *
-	 * <p>Currently, it is the same as {@link #getChildren}. However,
-	 * we might add other kind of children in the future.
+	/**
+	 * Returns a live list of all {@link Comboitem}s: adding to or removing from it
+	 * adds or removes the items of this combobox. It is the same as
+	 * {@link #getChildren}.
+	 * @return the live list of items
 	 */
 	public List<Comboitem> getItems() {
 		return cast(getChildren());
 	}
 
-	/** Returns the number of items.
+	/**
+	 * Returns the number of items.
+	 * @return the number of items
 	 */
 	public int getItemCount() {
 		return getItems().size();
 	}
 
-	/** Returns the item at the specified index.
+	/**
+	 * Returns the item at the index, starting at 0.
+	 * @param index the index of the item
+	 * @return the item at the index
+	 * @throws IndexOutOfBoundsException if index is negative or not less than
+	 * {@link #getItemCount}
 	 */
 	public Comboitem getItemAtIndex(int index) {
 		return getItems().get(index);
 	}
 
-	/** Appends an item.
+	/**
+	 * Creates a {@link Comboitem} with the label and appends it as the last item.
+	 * @param label the label of the new item
+	 * @return the new item
 	 */
 	public Comboitem appendItem(String label) {
 		final Comboitem item = new Comboitem(label);
@@ -847,8 +961,12 @@ public class Combobox extends Textbox {
 		return item;
 	}
 
-	/**  Removes the child item in the list box at the given index.
-	 * @return the removed item.
+	/**
+	 * Removes the item at the index.
+	 * @param index the index of the item, starting at 0
+	 * @return the removed item
+	 * @throws IndexOutOfBoundsException if index is negative or not less than
+	 * {@link #getItemCount}
 	 */
 	public Comboitem removeItemAt(int index) {
 		final Comboitem item = getItemAtIndex(index);
@@ -856,7 +974,14 @@ public class Combobox extends Textbox {
 		return item;
 	}
 
-	/** Returns the selected item.
+	/**
+	 * Returns the selected item, or null if none is selected.
+	 *
+	 * <p>The selection follows the value: once the value has changed, the
+	 * selected item is the first item whose label equals the value exactly, or null
+	 * if there is none, and the selection of the model, if any, is updated to
+	 * match.
+	 * @return the selected item, or null if none is selected
 	 * @since 2.4.0
 	 */
 	public Comboitem getSelectedItem() {
@@ -864,11 +989,25 @@ public class Combobox extends Textbox {
 		return _selItem;
 	}
 
-	/**  Deselects the currently selected items and selects the given item.
-	 * <p>Note: if the label of comboitem has the same more than one, the first
-	 * comboitem will be selected at client side, it is a limitation of {@link Combobox}
-	 * and it is different from {@link Listbox}.</p>
+	/**
+	 * Selects the item, and sets the value to its label; passing null clears the
+	 * selection and sets the value to "" without validating it against the
+	 * constraint. The item is compared with the selected item as last recorded:
+	 * by this method, by the user, or by {@link #getSelectedItem} or
+	 * {@link #getSelectedIndex}, which re-derive it from the value.
+	 * {@link #setValue} alone does not update it: if they are the same, nothing
+	 * changes, even if the value has changed since.
+	 * No onSelect or onChange event is sent, and the selection of the
+	 * model, if any, is not changed.
+	 *
+	 * <p>If several items have the same label, the browser highlights the first of
+	 * them; unlike {@link Listbox}, a combobox cannot tell them apart.
+	 * @param item the item to select, or null to clear the selection
+	 * @throws UiException if item is not a child of this combobox
+	 * @throws WrongValueException if the label of the item does not pass the
+	 * constraint
 	 * @since 3.0.2
+	 * @see #getSelectedItem
 	 */
 	public void setSelectedItem(Comboitem item) {
 		if (item != null && item.getParent() != this)
@@ -890,12 +1029,14 @@ public class Combobox extends Textbox {
 		}
 	}
 
-	/** Deselects the currently selected items and selects
-	 * the item with the given index.
-	 * <p>Note: if the label of comboitem has the same more than one, the first
-	 * comboitem will be selected at client side, it is a limitation of {@link Combobox}
-	 * and it is different from {@link Listbox}.</p>
+	/**
+	 * Selects the item at the index, as {@link #setSelectedItem} does.
+	 * @param jsel the index of the item; -1 or any smaller value clears the selection
+	 * @throws UiException if jsel is not less than {@link #getItemCount}
+	 * @throws WrongValueException if the label of the item does not pass the
+	 * constraint
 	 * @since 3.0.2
+	 * @see #getSelectedIndex
 	 */
 	public void setSelectedIndex(int jsel) {
 		if (jsel >= getItemCount())
@@ -906,7 +1047,10 @@ public class Combobox extends Textbox {
 		//Bug#2919037: setSelectedIndex(-1) shall unselect even with constraint
 	}
 
-	/** Returns the index of the selected item, or -1 if not selected.
+	/**
+	 * Returns the index of the selected item ({@link #getSelectedItem}), or -1 if
+	 * none is selected.
+	 * @return the index of the selected item, or -1 if none is selected
 	 * @since 3.0.1
 	 */
 	public int getSelectedIndex() {
@@ -915,7 +1059,11 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * @return the width of the popup of this component
+	 * Returns the width of the drop-down list, or null if the list is sized to its
+	 * content and is at least as wide as the combobox.
+	 *
+	 * <p>Default: null.
+	 * @return the width, or null if the list is sized to its content
 	 * @since 8.0.3
      */
 	public String getPopupWidth() {
@@ -923,12 +1071,12 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Sets the width of the popup of this component.
-	 * If the input is a percentage, the popup width will be calculated by multiplying the width of this component with the percentage.
-	 * (e.g. if the input string is 130%, and the width of this component is 300px, the popup width will be 390px = 300px * 130%)
-	 * Others will be set directly.
-	 * @param popupWidth the width of the popup of this component
+	 * Sets the width of the drop-down list. A percentage is relative to the width
+	 * of the combobox: "130%" on a 300px combobox makes a 390px list. Any other
+	 * value, such as "400px", is used as the CSS width of the list.
+	 * @param popupWidth the width of the list, or null to size it to its content
 	 * @since 8.0.3
+	 * @see #getPopupWidth
      */
 	public void setPopupWidth(String popupWidth) {
 		if (!Objects.equals(popupWidth, _popupWidth)) {
@@ -937,11 +1085,21 @@ public class Combobox extends Textbox {
 		}
 	}
 
+	/**
+	 * Not supported: a combobox has a single line.
+	 * @param multiline must be false
+	 * @throws UnsupportedOperationException if multiline is true
+	 */
 	public void setMultiline(boolean multiline) {
 		if (multiline)
 			throw new UnsupportedOperationException("Combobox doesn't support multiline");
 	}
 
+	/**
+	 * Not supported: a combobox has a single row.
+	 * @param rows must be 1
+	 * @throws UnsupportedOperationException if rows is not 1
+	 */
 	public void setRows(int rows) {
 		if (rows != 1)
 			throw new UnsupportedOperationException("Combobox doesn't support multiple rows, " + rows);
@@ -951,12 +1109,15 @@ public class Combobox extends Textbox {
 		return new ExtraCtrl();
 	}
 
-	/** A utility class to implement {@link #getExtraCtrl}.
-	 * It is used only by component developers.
+	/**
+	 * A utility class to implement {@link #getExtraCtrl}. It is used only by
+	 * component developers.
 	 *
-	 * <p>If a component requires more client controls, it is suggested to
-	 * override {@link #getExtraCtrl} to return an instance that extends from
-	 * this class.
+	 * <p>As a {@link Blockable}, it blocks the requests from the browser while
+	 * the combobox is disabled or not really visible, and onChanging while it is
+	 * read-only; onOpen is never blocked. A subclass that needs more client
+	 * controls can override {@link #getExtraCtrl} to return an instance of a class
+	 * extending this one.
 	 */
 	protected class ExtraCtrl extends Textbox.ExtraCtrl implements Blockable {
 		public boolean shallBlock(AuRequest request) {
@@ -979,9 +1140,10 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Sets the iconSclass name of this Combobox.
-	 * @param iconSclass String
+	 * Sets the CSS class of the icon in the button that opens the drop-down list.
+	 * @param iconSclass the CSS class of the icon
 	 * @since 8.6.2
+	 * @see #getIconSclass
 	 */
 	public void setIconSclass(String iconSclass) {
 		if (!Objects.equals(_iconSclass, iconSclass)) {
@@ -991,8 +1153,10 @@ public class Combobox extends Textbox {
 	}
 
 	/**
-	 * Returns the iconSclass name of this Combobox.
-	 * @return the iconSclass name
+	 * Returns the CSS class of the icon in the button that opens the drop-down list.
+	 *
+	 * <p>Default: {@link #ICON_SCLASS}, "z-icon-caret-down".
+	 * @return the CSS class of the icon
 	 * @since 8.6.2
 	 */
 	public String getIconSclass() {
@@ -1027,10 +1191,12 @@ public class Combobox extends Textbox {
 			renderer.render("open", true);
 	}
 
-	/** Processes an AU request.
-	 *
-	 * <p>Default: in addition to what are handled by {@link Textbox#service},
-	 * it also handles onOpen and onSelect.
+	/**
+	 * Processes an AU request. In addition to what {@link Textbox#service} handles,
+	 * it handles onOpen, which updates {@link #isOpen}, and onSelect, which updates
+	 * the selected item and the selection of the model, if any, before the
+	 * {@link SelectEvent} is posted. After onChange, the selected item is synchronized
+	 * with the new value.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -1115,13 +1281,19 @@ public class Combobox extends Textbox {
 			super.service(request, everError);
 	}
 
+	/**
+	 * Checks that the new child is a {@link Comboitem}.
+	 * @throws UiException if newChild is not a {@link Comboitem}
+	 */
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Comboitem))
 			throw new UiException("Unsupported child for Combobox: " + newChild);
 		super.beforeChildAdded(newChild, refChild);
 	}
 
-	/** Childable. */
+	/**
+	 * Returns true: a combobox can have {@link Comboitem} children.
+	 */
 	protected boolean isChildable() {
 		return true;
 	}

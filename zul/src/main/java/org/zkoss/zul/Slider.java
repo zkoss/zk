@@ -25,9 +25,28 @@ import org.zkoss.zk.ui.event.ScrollEvent;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A slider.
- * <p>Default {@link #getZclass}: z-slider.
- * 
+ * A slider: the user drags its button, or clicks its track, to pick a position
+ * between {@link #getMinpos} and {@link #getMaxpos}.
+ *
+ * <pre>{@code
+ * <slider minpos="0" maxpos="200" curpos="50" step="10"/>
+ * <slider mode="decimal" maxpos="1" step="0.05" slidingtext="{0} of 1"/>
+ * }</pre>
+ *
+ * <p>Molds: "default", "sphere" and "scale", whose looks depend on the theme
+ * ("scale" applies to a horizontal slider only); ZK EE adds "knob", a circular
+ * dial that uses {@link #setAngleArc}, {@link #setStrokeWidth} and
+ * {@link #setScaleInput}.
+ *
+ * <p>Events: onScroll and onScrolling. A {@link ScrollEvent} named onScroll is sent
+ * when the user releases the button or clicks the track; {@link #getCurpos} is
+ * updated before it is posted. A ScrollEvent named onScrolling is sent while the
+ * user drags the button; it does not update {@link #getCurpos}. In the EE "knob"
+ * mold, onScroll is also sent when the user turns the mouse wheel over the knob
+ * or changes the value in its input box (the wheel also sends onScrolling).
+ *
+ * <p>Default {@link #getZclass}: "z-slider".
+ *
  * @author tomyeh
  */
 public class Slider extends XulElement {
@@ -42,12 +61,14 @@ public class Slider extends XulElement {
 	private double _scaleInput = 1.0;
 	private boolean _isInitialRender = false;
 
-	/** Represent integer slider.
+	/**
+	 * The mode of a slider whose position is a whole number ({@link #setMode}).
 	 * @since 7.0.1
 	 */
 	public static final String INTEGER = "integer";
 
-	/** Represent decimal slider.
+	/**
+	 * The mode of a slider whose position can have a fraction ({@link #setMode}).
 	 * @since 7.0.1
 	 */
 	public static final String DECIMAL = "decimal";
@@ -57,11 +78,15 @@ public class Slider extends XulElement {
 		addClientEvent(Slider.class, Events.ON_SCROLLING, CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a horizontal slider from 0 to 100, at position 0.
+	 */
 	public Slider() {
 	}
 
 	/**
-	 * @param curpos the current position (default: 0)
+	 * Constructs a horizontal slider from 0 to 100, at the position.
+	 * @param curpos the current position, see {@link #setCurpos(int)}
 	 */
 	public Slider(int curpos) {
 		this();
@@ -80,17 +105,23 @@ public class Slider extends XulElement {
 		return _zclass == null ? "z-slider" : _zclass;
 	}
 
-	/** Returns the orient.
+	/**
+	 * Returns the orientation: "horizontal" or "vertical".
+	 *
 	 * <p>Default: "horizontal".
+	 * @return "horizontal" or "vertical"
 	 */
 	public String getOrient() {
 		return _orient;
 	}
 
-	/** Sets the orient.
-	 * <p>Default : "horizontal" 
-	 * @param orient either "horizontal" or "vertical".
+	/**
+	 * Sets the orientation. A vertical slider does not support the "scale" mold
+	 * ({@link #setMold}).
+	 * @param orient either "horizontal" or "vertical"
+	 * @throws WrongValueException if orient is neither "horizontal" nor "vertical"
 	 * @since 3.5.0
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"vertical".equals(orient))
@@ -102,8 +133,11 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Returns the sliding text.
-	 * <p>Default : "{0}"
+	 * Returns the text of the tooltip shown while the user drags the button, where
+	 * "{0}" stands for the position.
+	 *
+	 * <p>Default: "{0}".
+	 * @return the tooltip text, never null
 	 * @since 3.0.1
 	 */
 	public String getSlidingtext() {
@@ -111,9 +145,12 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Sets the sliding text.
-	 * The syntax "{0}" will be replaced with the position at client side.
+	 * Sets the text of the tooltip shown while the user drags the button. Each
+	 * "{0}" is replaced with the position in the browser, and the result is shown
+	 * as sanitized HTML.
+	 * @param slidingtext the text; null or "" is the same as "{0}"
 	 * @since 3.0.1
+	 * @see #getSlidingtext
 	 */
 	public void setSlidingtext(String slidingtext) {
 		if (slidingtext == null || slidingtext.length() == 0)
@@ -124,35 +161,43 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Returns the current position of the slider.
+	/**
+	 * Returns the current position, with any fraction dropped
+	 * ({@link #getCurposInDouble} for a "decimal" slider).
 	 *
 	 * <p>Default: 0.
+	 * @return the current position
 	 */
 	public int getCurpos() {
 		return _curpos.intValue();
 	}
 
-	/** Returns the double value of slider's current position.
+	/**
+	 * Returns the current position.
 	 *
 	 * <p>Default: 0.
+	 * @return the current position
 	 * @since 7.0.1
 	 */
 	public double getCurposInDouble() {
 		return _curpos;
 	}
 
-	/** Sets the current position of the slider.
-	 * If negative, 0 is assumed. If larger than {@link #getMaxpos},
-	 * {@link #getMaxpos} is assumed.
+	/**
+	 * Sets the current position, as {@link #setCurpos(double)} does.
+	 * @param curpos the position
 	 */
 	public void setCurpos(int curpos) {
 		setCurpos((double) curpos);
 	}
 
-	/** Sets the current position of the slider.
-	 * If negative, 0 is assumed. If larger than {@link #getMaxpos},
-	 * {@link #getMaxpos} is assumed.
+	/**
+	 * Sets the current position. No event is sent. The position is stored and
+	 * sent to the browser as given; it is clamped to the range from
+	 * {@link #getMinpos} to {@link #getMaxpos} when the slider is rendered.
+	 * @param curpos the position
 	 * @since 7.0.1
+	 * @see #getCurposInDouble
 	 */
 	public void setCurpos(double curpos) throws WrongValueException {
 		if (_isInitialRender) // ZK-5631: should defer validate on initial render
@@ -172,34 +217,44 @@ public class Slider extends XulElement {
 		_isInitialRender = true;
 	}
 
-	/** Returns the minimum position of the slider.
+	/**
+	 * Returns the minimal position, with any fraction dropped.
 	 *
 	 * <p>Default: 0.
+	 * @return the minimal position
 	 */
 	public int getMinpos() {
 		return _minpos.intValue();
 	}
 
-	/** Returns the double value of slider's minimum position.
+	/**
+	 * Returns the minimal position.
 	 *
 	 * <p>Default: 0.
+	 * @return the minimal position
 	 * @since 7.0.1
 	 */
 	public double getMinposInDouble() {
 		return _minpos;
 	}
 
-	/** Sets the minimum position of the slider.
-	 *
-	 * @exception WrongValueException if non-positive minimum is passed
+	/**
+	 * Sets the minimal position, as {@link #setMinpos(double)} does.
+	 * @param minpos the minimal position, 0 or greater
+	 * @throws WrongValueException if minpos is negative
 	 */
 	public void setMinpos(int minpos) {
 		setMinpos((double) minpos);
 	}
 
-	/** Sets the minimum position of the slider.
-	 * @exception WrongValueException if non-positive minimum is passed
+	/**
+	 * Sets the minimal position. If the current position is less than it, the
+	 * current position is moved to it. It is not checked against
+	 * {@link #getMaxpos}.
+	 * @param minpos the minimal position, 0 or greater
+	 * @throws WrongValueException if minpos is negative
 	 * @since 7.0.1
+	 * @see #getMinposInDouble
 	 */
 	public void setMinpos(double minpos) throws WrongValueException {
 		if (minpos < 0)
@@ -213,35 +268,44 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Returns the maximum position of the slider.
+	/**
+	 * Returns the maximal position, with any fraction dropped.
 	 *
 	 * <p>Default: 100.
+	 * @return the maximal position
 	 */
 	public int getMaxpos() {
 		return _maxpos.intValue();
 	}
 
-	/** Returns the double value of slider's maximum position.
+	/**
+	 * Returns the maximal position.
 	 *
 	 * <p>Default: 100.
+	 * @return the maximal position
 	 * @since 7.0.1
 	 */
 	public double getMaxposInDouble() {
 		return _maxpos;
 	}
 
-	/** Sets the maximum position of the slider.
-	 *
-	 * @exception WrongValueException if non-positive maxpos is passed
+	/**
+	 * Sets the maximal position, as {@link #setMaxpos(double)} does.
+	 * @param maxpos the maximal position, greater than 0
+	 * @throws WrongValueException if maxpos is not positive
 	 */
 	public void setMaxpos(int maxpos) {
 		setMaxpos((double) maxpos);
 	}
 
-	/** Sets the maximum position of the slider.
-	 *
-	 * @exception WrongValueException if non-positive maxpos is passed
+	/**
+	 * Sets the maximal position. If the current position is greater than it, the
+	 * current position is moved to it. It is not checked against
+	 * {@link #getMinpos}.
+	 * @param maxpos the maximal position, greater than 0
+	 * @throws WrongValueException if maxpos is not positive
 	 * @since 7.0.1
+	 * @see #getMaxposInDouble
 	 */
 	public void setMaxpos(double maxpos) throws WrongValueException {
 		if (maxpos <= 0)
@@ -256,49 +320,57 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is a vertical slider.
-	 * 
+	 * Returns whether the orientation is "vertical" ({@link #getOrient}).
+	 * @return true if the orientation is "vertical"
 	 * @since 3.5.0
 	 */
 	public boolean isVertical() {
 		return "vertical".equals(getOrient());
 	}
 
-	/** Returns the amount that the value of {@link #getCurpos}
-	 * changes by when the tray of the scroll bar is clicked. 
+	/**
+	 * Returns the amount the position moves by when the user clicks the track,
+	 * with any fraction dropped; -1 if the button moves to the clicked position,
+	 * snapped to {@link #getStep} if a step is set.
 	 *
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
+	 * <p>Default: -1.
+	 * @return the page increment, or a negative value if the button moves to the
+	 * clicked position
 	 */
 	public int getPageIncrement() {
 		return _pginc.intValue();
 	}
 
-	/** Returns the amount that the value of {@link #getCurpos}
-	 * changes by when the tray of the scroll bar is clicked. 
+	/**
+	 * Returns the amount the position moves by when the user clicks the track;
+	 * -1 if the button moves to the clicked position, snapped to
+	 * {@link #getStepInDouble} if a step is set.
 	 *
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
+	 * <p>Default: -1.
+	 * @return the page increment, or a negative value if the button moves to the
+	 * clicked position
 	 * @since 7.0.1
 	 */
 	public double getPageIncrementInDouble() {
 		return _pginc;
 	}
 
-	/** Sets the amount that the value of {@link #getCurpos}
-	 * changes by when the tray of the scroll bar is clicked.
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
-	 * @param pginc the page increment. If negative, slider will scroll
-	 * to the position that user clicks.
+	/**
+	 * Sets the amount the position moves by when the user clicks the track, as
+	 * {@link #setPageIncrement(double)} does.
+	 * @param pginc the page increment; a negative value moves the button to the
+	 * clicked position
 	 */
 	public void setPageIncrement(int pginc) {
 		setPageIncrement((double) pginc);
 	}
 
-	/** Sets the amount that the value of {@link #getCurpos}
-	 * changes by when the tray of the scroll bar is clicked.
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
-	 * @param pginc the page increment. If negative, slider will scroll
-	 * to the position that user clicks.
+	/**
+	 * Sets the amount the position moves by when the user clicks the track.
+	 * @param pginc the page increment; a negative value moves the button to the
+	 * clicked position
 	 * @since 7.0.1
+	 * @see #getPageIncrementInDouble
 	 */
 	public void setPageIncrement(double pginc) throws WrongValueException {
 		if (Double.compare(_pginc, pginc) != 0) {
@@ -308,21 +380,26 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Returns the step of slider
-	 * 
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
-	 * <strong>Note:</strong> In "decimal" mode, the fraction part only contains one digit if step is -1.
+	 * Returns the step, the amount the position snaps to as the user moves the
+	 * button, with any fraction dropped; -1 if there is no step.
+	 *
+	 * <p>Default: -1.
+	 * @return the step, or -1 if there is none
 	 * @since 7.0.1
+	 * @see #getStepInDouble
 	 */
 	public int getStep() {
 		return _step.intValue();
 	}
 
 	/**
-	 * Returns the step of slider
-	 * 
-	 * <p>Default: -1 (means it will scroll to the position the user clicks).
-	 * <strong>Note:</strong> In "decimal" mode, the fraction part only contains one digit if step is -1.
+	 * Returns the step, the amount the position snaps to as the user moves the
+	 * button; -1 if there is no step. Without a step, an "integer" slider moves by
+	 * whole numbers, and a "decimal" slider moves by 0.1, so the position has one
+	 * digit after the decimal point.
+	 *
+	 * <p>Default: -1.
+	 * @return the step, or -1 if there is none
 	 * @since 7.0.1
 	 */
 	public double getStepInDouble() {
@@ -330,8 +407,8 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Sets the step of slider
-	 * @param step the step of slider. If negative, slider will not step.
+	 * Sets the step, as {@link #setStep(double)} does.
+	 * @param step the step; 0 or a negative value means no step
 	 * @since 7.0.1
 	 */
 	public void setStep(int step) {
@@ -339,9 +416,12 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Sets the step of slider
-	 * @param step the step of slider. If negative, slider will not step.
+	 * Sets the step, the amount the position snaps to as the user moves the
+	 * button.
+	 * @param step the step; 0 or a negative value means no step and is stored
+	 * as -1
 	 * @since 7.0.1
+	 * @see #getStepInDouble
 	 */
 	public void setStep(double step) throws WrongValueException {
 		if (step <= 0)
@@ -352,30 +432,26 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Returns the name of this component.
-	 * <p>Default: null.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
+	/**
+	 * Returns the name of a hidden HTML input element that holds the position,
+	 * which is needed only when the slider is submitted with an HTML form to an
+	 * application that reads the request directly, such as a servlet. An
+	 * application based on ZK events does not need it.
+	 *
+	 * <p>Default: null (no hidden input).
+	 * @return the name, or null if there is no hidden input
 	 * @since 3.0.0
 	 */
 	public String getName() {
 		return _name;
 	}
 
-	/** Sets the name of this component.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 *
-	 * @param name the name of this component.
+	/**
+	 * Sets the name of a hidden HTML input element that holds the position, for
+	 * submitting with an HTML form.
+	 * @param name the name; "" is the same as null
 	 * @since 3.0.0
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -387,10 +463,10 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Sets the mold.
-	 * 
-	 * @param mold default , scale 
-	 *            
+	 * Sets the mold: "default", "sphere", "scale", or "knob" with ZK EE.
+	 * @param mold the mold
+	 * @throws WrongValueException if the slider is vertical and the mold starts
+	 * with "scale"
 	 */
 	public void setMold(String mold) {
 		if (isVertical()) {
@@ -404,11 +480,16 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Sets the mode.
-	 * <p>Default : "integer" 
-	 * Note: Knob mold does not support this method, please use {@link #setStep(double)} instead.
-	 * @param mode either "integer" or "decimal".
+	/**
+	 * Sets whether the position is a whole number ({@link #INTEGER}) or can have a
+	 * fraction ({@link #DECIMAL}). The "knob" mold ignores the mode; use
+	 * {@link #setStep(double)} to control its precision instead.
+	 *
+	 * <p>Default: {@link #INTEGER}.
+	 * @param mode either "integer" or "decimal"
+	 * @throws WrongValueException if mode is neither "integer" nor "decimal"
 	 * @since 7.0.1
+	 * @see #isDecimal
 	 */
 	public void setMode(String mode) {
 		if (!INTEGER.equals(mode) && !DECIMAL.equals(mode))
@@ -420,27 +501,35 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is a decimal slider.
-	 * 
+	 * Returns whether the mode is {@link #DECIMAL} ({@link #setMode}).
+	 *
+	 * <p>Default: false.
+	 * @return true if the mode is "decimal"
 	 * @since 7.0.1
 	 */
 	public boolean isDecimal() {
 		return DECIMAL.equals(_mode);
 	}
 
-	/** Sets the range of slider.
-	 * @param minpos the minimum position of the slider.
-	 * @param maxpos the maximum position of the slider.
+	/**
+	 * Sets the minimal and maximal positions, as {@link #setRange(double, double)}
+	 * does.
+	 * @param minpos the minimal position, 0 or greater
+	 * @param maxpos the maximal position, greater than 0
+	 * @throws WrongValueException if minpos is negative or maxpos is not positive
 	 * @since 7.0.1
 	 */
 	public void setRange(int minpos, int maxpos) {
 		setRange((double) minpos, (double) maxpos);
 	}
 
-	/** Sets the range of slider.
-	 * 
-	 * @param minpos the minimum position of the slider.
-	 * @param maxpos the maximum position of the slider.
+	/**
+	 * Sets the minimal and maximal positions: {@link #setMinpos(double)} and then
+	 * {@link #setMaxpos(double)}.
+	 * @param minpos the minimal position, 0 or greater
+	 * @param maxpos the maximal position, greater than 0
+	 * @throws WrongValueException if minpos is negative or maxpos is not positive;
+	 * if only maxpos is wrong, minpos has already been set
 	 * @since 7.0.1
 	 */
 	public void setRange(double minpos, double maxpos) {
@@ -448,10 +537,13 @@ public class Slider extends XulElement {
 		setMaxpos(maxpos);
 	}
 
-	/** Sets the degree of arc for the knob slider.
-	 * <p>Default : 360.0
-	 * @param angleArc is the degree of arc of the knob slider. The unit is degrees (360° for a circle).
+	/**
+	 * Sets the angle of the arc of the "knob" mold, in degrees.
+	 * @param angleArc the angle, greater than 0 and at most 360 (a full circle)
+	 * @throws WrongValueException if angleArc is not greater than 0 or is greater
+	 * than 360
 	 * @since 8.6.0
+	 * @see #getAngleArc
 	 */
 	public void setAngleArc(double angleArc) {
 		if (angleArc > 360 || angleArc <= 0) {
@@ -462,21 +554,24 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Returns the degree of arc of the knob slider.
-	 * <p>Default: 360.0
+	/**
+	 * Returns the angle of the arc of the "knob" mold, in degrees. It is used only
+	 * by the "knob" mold, available with ZK EE.
 	 *
-	 * @return double
+	 * <p>Default: 360.0 (a full circle).
+	 * @return the angle in degrees
 	 * @since 8.6.0
 	 */
 	public double getAngleArc() {
 		return _angleArc;
 	}
 
-	/** Sets the stroke width of the knob slider.
-	 * <p>Default: 10.0
-	 *
-	 * @param strokeWidth is the stroke width for the knob slider
+	/**
+	 * Sets the width of the stroke of the arc of the "knob" mold.
+	 * @param strokeWidth the stroke width, greater than 0
+	 * @throws WrongValueException if strokeWidth is not positive
 	 * @since 8.6.0
+	 * @see #getStrokeWidth
 	 */
 	public void setStrokeWidth(double strokeWidth) {
 		if (strokeWidth <= 0)
@@ -487,10 +582,12 @@ public class Slider extends XulElement {
 		}
 	}
 
-	/** Returns the stroke width of the knob slider.
-	 * <p>Default: 10.0
+	/**
+	 * Returns the width of the stroke of the arc of the "knob" mold. It is used
+	 * only by the "knob" mold, available with ZK EE.
 	 *
-	 * @return double
+	 * <p>Default: 10.0.
+	 * @return the stroke width
 	 * @since 8.6.0
 	 */
 	public double getStrokeWidth() {
@@ -498,13 +595,15 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Sets the scale ratio of the input in knob mold.
-	 * e.g.: 1.5
-	 * This will enlarge or narrow the whole input the scale ratio.
-	 * Default: 1.0
+	 * Sets the scale ratio of the input box in the middle of the "knob" mold; for
+	 * example, 1.5 makes it one and a half times as large.
 	 *
-	 * @param scaleInput is a number in double that scales the input size.
+	 * <p>The new value is not checked: the check is made on the ratio currently
+	 * set, so a non-positive value is stored, and the next call then throws.
+	 * @param scaleInput the scale ratio; it should be greater than 0
+	 * @throws WrongValueException if the ratio currently set is not positive
 	 * @since 8.6.0
+	 * @see #getScaleInput
 	 */
 	public void setScaleInput(double scaleInput) {
 		if (_scaleInput <= 0)
@@ -516,23 +615,29 @@ public class Slider extends XulElement {
 	}
 
 	/**
-	 * Returns the scale ratio of the input in knob mold.
-	 * @return double
+	 * Returns the scale ratio of the input box in the middle of the "knob" mold. It
+	 * is used only by the "knob" mold, available with ZK EE.
+	 *
+	 * <p>Default: 1.0.
+	 * @return the scale ratio
 	 * @since 8.6.0
 	 */
 	public double getScaleInput() {
 		return _scaleInput;
 	}
 
-	/** Not childable. */
+	/**
+	 * Returns false: a slider cannot have children.
+	 */
 	protected boolean isChildable() {
 		return false;
 	}
 
-	/** Processes an AU request.
-	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	/**
+	 * Processes an AU request. In addition to what {@link XulElement#service}
+	 * handles, it handles onScroll, which updates the current position (to no less
+	 * than {@link #getMinpos}) before the {@link ScrollEvent} is posted, and
+	 * onScrolling, which posts the {@link ScrollEvent} only.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
