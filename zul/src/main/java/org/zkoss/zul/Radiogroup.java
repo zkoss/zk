@@ -49,11 +49,36 @@ import org.zkoss.zul.ext.Selectable;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A radio group.
+ * A group of {@link Radio}s, of which at most one is selected. The radios of a
+ * group are its descendants, except those inside a nested radiogroup, followed by
+ * the radios assigned to it elsewhere with {@link Radio#setRadiogroup}. A
+ * radiogroup accepts any children, so its radios can be laid out freely.
  *
- * <p>Note: To support the versatile layout, a radio group accepts any kind of
- * children, including {@link Radio}. On the other hand, the parent of
- * a radio, if any, must be a radio group.
+ * <pre>{@code
+ * <radiogroup id="fruit" orient="vertical">
+ *     <radio label="Apple" value="apple"/>
+ *     <radio label="Orange" value="orange" selected="true"/>
+ * </radiogroup>
+ * <grid>
+ *     <rows>
+ *         <row><radio label="Banana" radiogroup="fruit"/></row>
+ *     </rows>
+ * </grid>
+ * }</pre>
+ *
+ * <p>The radios can also be created from a {@link ListModel} that implements
+ * {@link org.zkoss.zul.ext.Selectable} ({@link #setModel}), rendered by
+ * {@link #setRadioRenderer}; if no renderer is set, by a template named "model",
+ * or else with the element's {@code toString()} as the label and the element as
+ * the value.
+ *
+ * <p>Events: onCheck, and onAfterRender after the radios are rendered from the
+ * model. The {@link CheckEvent} is sent when the user selects a radio of the
+ * group; {@link CheckEvent#getTarget} is the selected radio
+ * ({@link #getSelectedItem}).
+ *
+ * <p>Default {@link #getZclass}: null, in which case the browser uses
+ * "z-radiogroup".
  *
  * @author tomyeh
  */
@@ -76,19 +101,29 @@ public class Radiogroup extends XulElement implements Disable {
 		addClientEvent(Radiogroup.class, Events.ON_CHECK, CE_IMPORTANT | CE_REPEAT_IGNORE);
 	}
 
+	/**
+	 * Constructs a radiogroup with a generated name ({@link #getName}).
+	 */
 	public Radiogroup() {
 		_name = genGroupName();
 	}
 
-	/** Returns the orient.
+	/**
+	 * Returns how the radios of this group are arranged: "horizontal", side by
+	 * side, or "vertical", each radio followed by a line break.
+	 *
 	 * <p>Default: "horizontal".
+	 * @return "horizontal" or "vertical"
 	 */
 	public String getOrient() {
 		return _orient;
 	}
 
-	/** Sets the orient.
-	 * @param orient either "horizontal" or "vertical".
+	/**
+	 * Sets how the radios of this group are arranged.
+	 * @param orient either "horizontal" or "vertical"
+	 * @throws WrongValueException if orient is neither "horizontal" nor "vertical"
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"vertical".equals(orient))
@@ -100,8 +135,15 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Returns a readonly list of {@link Radio}.
-	 * Note: any update to the list won't affect the state of this radio group.
+	/**
+	 * Returns the radios of this group: its descendants, except those inside a
+	 * nested radiogroup, in document order, followed by the radios assigned with
+	 * {@link Radio#setRadiogroup} that are not descendants. The index of a radio in
+	 * this list is the index used by {@link #getSelectedIndex} and
+	 * {@link #getItemAtIndex}.
+	 *
+	 * <p>It returns a new list each time; changing it does not change this group.
+	 * @return a new list of the radios of this group
 	 * @since 5.0.4
 	 */
 	public List<Radio> getItems() {
@@ -126,7 +168,12 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Returns the radio button at the specified index.
+	/**
+	 * Returns the radio at the index in {@link #getItems}.
+	 * @param index the index of the radio, starting at 0
+	 * @return the radio at the index
+	 * @throws IndexOutOfBoundsException if index is negative or not less than
+	 * {@link #getItemCount}
 	 */
 	public Radio getItemAtIndex(int index) {
 		if (index < 0)
@@ -166,7 +213,9 @@ public class Radiogroup extends XulElement implements Disable {
 		return false;
 	}
 
-	/** Returns the number of radio buttons in this group.
+	/**
+	 * Returns the number of radios in this group ({@link #getItems}).
+	 * @return the number of radios
 	 */
 	public int getItemCount() {
 		int sum = countItems(this);
@@ -190,17 +239,23 @@ public class Radiogroup extends XulElement implements Disable {
 		return sum;
 	}
 
-	/** Returns the index of the selected radio button (-1 if no one is selected).
-	 *
-	 * Note: The index of the external radio button could be unintuitive
-	 * since radio group always count descendant radio before external radio.
+	/**
+	 * Returns the index of the selected radio in {@link #getItems}, or -1 if none
+	 * is selected. Radios assigned with {@link Radio#setRadiogroup} are counted
+	 * after the descendants, whatever their position on the page.
+	 * @return the index of the selected radio, or -1 if none is selected
 	 */
 	public int getSelectedIndex() {
 		return _jsel;
 	}
 
-	/** Deselects all of the currently selected radio button and selects
-	 * the radio button with the given index.
+	/**
+	 * Selects the radio at the index, deselecting the others, as
+	 * {@link Radio#setSelected} does. No onCheck event is sent.
+	 * @param jsel the index of the radio; -1 or any smaller value deselects the
+	 * selected radio
+	 * @throws IndexOutOfBoundsException if jsel is not less than {@link #getItemCount}
+	 * @see #getSelectedIndex
 	 */
 	public void setSelectedIndex(int jsel) {
 		if (jsel < 0)
@@ -216,14 +271,21 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Returns the selected radio button.
+	/**
+	 * Returns the selected radio, or null if none is selected.
+	 * @return the selected radio, or null if none is selected
 	 */
 	public Radio getSelectedItem() {
 		return _jsel >= 0 ? getItemAtIndex(_jsel) : null;
 	}
 
-	/**  Deselects all of the currently selected radio buttons and selects
-	 * the given radio button.
+	/**
+	 * Selects the radio, deselecting the others, as {@link Radio#setSelected}
+	 * does. No onCheck event is sent.
+	 * @param item the radio to select, or null to deselect the selected radio
+	 * @throws UiException if item does not belong to this group
+	 * ({@link Radio#getRadiogroup})
+	 * @see #getSelectedItem
 	 */
 	public void setSelectedItem(Radio item) {
 		if (item == null) {
@@ -235,7 +297,12 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Appends a radio button.
+	/**
+	 * Creates a {@link Radio} with the label and value and appends it as the last
+	 * child of this group.
+	 * @param label the label of the new radio
+	 * @param value the value of the new radio
+	 * @return the new radio
 	 */
 	public Radio appendItem(String label, String value) {
 		final Radio item = new Radio();
@@ -245,8 +312,18 @@ public class Radiogroup extends XulElement implements Disable {
 		return item;
 	}
 
-	/**  Removes the child radio button in the radio group at the given index.
-	 * @return the removed radio button.
+	/**
+	 * Removes the radio at the index in {@link #getItems} from this group. A radio
+	 * assigned with {@link Radio#setRadiogroup(Radiogroup)} is not detached: it
+	 * stays where it is and still refers to this group
+	 * ({@link Radio#getRadiogroup} returns it), and if it is not a descendant it
+	 * is no longer listed in {@link #getItems}; call
+	 * <code>radio.setRadiogroup((Radiogroup) null)</code> to detach it fully. Any
+	 * other radio is removed from its parent.
+	 * @param index the index of the radio, starting at 0
+	 * @return the removed radio
+	 * @throws IndexOutOfBoundsException if index is negative or not less than
+	 * {@link #getItemCount}
 	 */
 	public Radio removeItemAt(int index) {
 		final Radio item = getItemAtIndex(index);
@@ -258,20 +335,25 @@ public class Radiogroup extends XulElement implements Disable {
 		return item;
 	}
 
-	/** Returns the name of this group of radio buttons.
-	 * All child radio buttons shared the same name ({@link Radio#getName}).
-	 * <p>Default: automatically generated a unique name
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
+	/**
+	 * Returns the name shared by the HTML input elements of the radios of this
+	 * group ({@link Radio#getName}). The browser uses it to keep one radio
+	 * selected, and it is the name submitted with an HTML form.
+	 *
+	 * <p>Default: a name generated to be unique.
+	 * @return the name shared by the radios
 	 */
 	public String getName() {
 		return _name;
 	}
 
-	/** Sets the name of this group of radio buttons.
-	 * All child radio buttons shared the same name ({@link Radio#getName}).
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
+	/**
+	 * Sets the name shared by the HTML input elements of the radios of this group,
+	 * which is needed only when they are submitted with an HTML form to an
+	 * application that reads the request directly, such as a servlet.
+	 * @param name the name; "" is the same as null. Neither restores the generated
+	 * name: {@link #getName} then returns null.
+	 * @see #getName
 	 */
 	public void setName(String name) {
 		if (name != null && name.length() == 0)
@@ -362,20 +444,26 @@ public class Radiogroup extends XulElement implements Disable {
 		return Strings.encode(new StringBuffer(16).append("_pg"), System.identityHashCode(this)).toString();
 	}
 
-	/** Returns whether it is disabled.
+	/**
+	 * Returns whether this radiogroup is disabled.
+	 *
 	 * <p>Default: false.
 	 * @since 9.6.0
+	 * @see #setDisabled
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
-	/** Sets whether the radiogroup is disabled.
-	 * All the radios belong to this radiogroup will be set to disabled or not disabled as well.
-	 * Notice: Once a radio is added to a disabled radiogroup (including external radio),
-	 * the radio will be set to disabled too.
-	 * @param disabled whether the radiogroup is disabled
+	/**
+	 * Sets whether this radiogroup is disabled. A change disables or enables
+	 * every radio of the group ({@link Radio#setDisabled}), so enabling the group
+	 * also enables a radio that was disabled on its own. While the group is
+	 * disabled, a radio added to it, including one assigned with
+	 * {@link Radio#setRadiogroup}, is disabled too.
+	 * @param disabled whether to disable the radiogroup
 	 * @since 9.6.0
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (this._disabled != disabled) {
@@ -402,8 +490,12 @@ public class Radiogroup extends XulElement implements Disable {
 		}
 	}
 
-	/** Returns the list model associated with this radiogroup, or null
-	 * if this radiogroup is not associated with any list data model.
+	/**
+	 * Returns the list model of this radiogroup, or null if it has none.
+	 *
+	 * <p>Default: null.
+	 * @param <T> the type of the elements of the model
+	 * @return the model, or null if none is set
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -411,14 +503,25 @@ public class Radiogroup extends XulElement implements Disable {
 		return (ListModel) _model;
 	}
 
-	/** Sets the list model associated with this radiogroup.
-	 * If a non-null model is assigned, no matter whether it is the same as
-	 * the previous, it will always cause re-render.
+	/**
+	 * Sets the list model of this radiogroup. The radios are created from the
+	 * model later, when the posted onInitRender event is processed
+	 * ({@link #onInitRender}), so they are not there yet when this method returns.
 	 *
-	 * @param model the list model to associate, or null to dis-associate
-	 * any previous model.
-	 * @exception UiException if failed to initialize with the model
+	 * <p>A non-null model is rendered again even if it is the same as the current
+	 * one. Rendering removes all children of the radiogroup, not only the radios,
+	 * and appends one radio for each element. Radios outside the radiogroup that
+	 * are assigned with {@link Radio#setRadiogroup} are not removed, and
+	 * {@link #getItems} lists them after the rendered radios. A change of the
+	 * model's data is rendered again in the same way; a change of its selection
+	 * only changes the selected radio.
+	 *
+	 * @param model the list model, or null to remove the current model together
+	 * with all children
+	 * @throws UiException if model does not implement
+	 * {@link org.zkoss.zul.ext.Selectable}
 	 * @since 6.0.0
+	 * @see #getModel
 	 */
 	public void setModel(ListModel<?> model) {
 		if (model != null) {
@@ -505,8 +608,12 @@ public class Radiogroup extends XulElement implements Disable {
 	}
 
 	/**
-	 * For model rendering
-	 * @param data
+	 * Handles the onInitRender event that {@link #setModel} posts: removes all
+	 * children, appends and renders one radio for each element of the model,
+	 * selects the radio of the element that the model has selected, and posts
+	 * onAfterRender. It is used only for implementation; you rarely need to call
+	 * it.
+	 * @param data the event; its data is not used
 	 */
 	@SuppressWarnings("rawtypes")
 	public void onInitRender(Event data) {
@@ -558,8 +665,13 @@ public class Radiogroup extends XulElement implements Disable {
 		return _renderer != null ? (RadioRenderer<T>) _renderer : _defRend;
 	}
 
-	/** Returns the renderer to render each radio, or null if the default
-	 * renderer is used.
+	/**
+	 * Returns the renderer that renders each radio from the model, or null if the
+	 * default rendering is used (see the class description).
+	 *
+	 * <p>Default: null.
+	 * @param <T> the type of the elements of the model
+	 * @return the renderer, or null if the default rendering is used
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -567,24 +679,34 @@ public class Radiogroup extends XulElement implements Disable {
 		return (RadioRenderer<T>) _renderer;
 	}
 
-	/** Sets the renderer which is used to render each row
-	 * if {@link #getModel} is not null.
+	/**
+	 * Sets the renderer that renders each radio from the model ({@link #getModel}).
 	 *
-	 * <p>Note: changing a render will not cause the radiogroup to re-render.
-	 * If you want it to re-render, you could assign the same model again
-	 * (i.e., setModel(getModel())), or fire an {@link ListDataEvent} event.
+	 * <p>Changing the renderer does not render the radios again. To do so, assign
+	 * the model again ({@code setModel(getModel())}), or have the model fire a
+	 * {@link ListDataEvent}.
 	 *
-	 * @param renderer the renderer, or null to use the default.
-	 * @exception UiException if failed to initialize with the model
+	 * @param renderer the renderer, or null to use the default rendering
 	 * @since 6.0.0
+	 * @see #getRadioRenderer
 	 */
 	public void setRadioRenderer(RadioRenderer<?> renderer) {
 		_renderer = renderer;
 	}
 
-	/** Sets the renderer by use of a class name.
-	 * It creates an instance automatically.
-	 *@since 6.0.0
+	/**
+	 * Sets the renderer by the name of a class that implements
+	 * {@link RadioRenderer}; an instance is created with its no-argument
+	 * constructor. Like {@link #setRadioRenderer(RadioRenderer)}, it does not
+	 * render the radios again.
+	 * @param clsnm the class name, or null to keep the current renderer
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws NoSuchMethodException if the class has no no-argument constructor
+	 * @throws IllegalAccessException if the constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement {@link RadioRenderer}
+	 * @since 6.0.0
 	 */
 	public void setRadioRenderer(String clsnm) throws ClassNotFoundException, NoSuchMethodException,
 			IllegalAccessException, InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -742,7 +864,11 @@ public class Radiogroup extends XulElement implements Disable {
 			initDataListener();
 		}
 	}
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request. It handles onCheck, which the browser sends to the
+	 * radiogroup after the selected radio: it posts to this radiogroup a
+	 * {@link CheckEvent} whose target is the selected radio
+	 * ({@link #getSelectedItem}).
 	 * @since 10.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
