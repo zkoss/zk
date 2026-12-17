@@ -20,7 +20,7 @@
     overflow: hidden;
     box-sizing: border-box;
     font-family: var(--zk-typescale-font-family);
-    position: relative;
+    /* ZK-6407: no position; an embedded window must stay static, or the left and top it keeps after a move offset it */
 }
 
 /* ─── Mode-driven elevation ──────────────────────────────────────────────────
