@@ -1,6 +1,7 @@
 ZK 11.0.0
 * Features
   ZK-6361: Support a dark theme for Marble
+  ZK-6431: Marble: success and warning use an emerald and a more orange hue, keeping AA on the hover tint
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS

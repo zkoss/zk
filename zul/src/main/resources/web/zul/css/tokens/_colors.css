@@ -80,35 +80,19 @@
     --zk-color-error-container: oklch(from var(--zk-color-error) 0.89 calc(c * 0.28) h);    /* ≈ #ffcdd2 */
     --zk-color-on-error-container: oklch(from var(--zk-color-error) 0.375 calc(c * 0.77) h); /* ≈ #7f0000 */
 
-    /* Warning (non-standard MD3, needed for badges) — seed */
-    /* main — filled controls AND text/outline; status-warning is the lighter accent.
-       #bd3f00, not the previous #ed6c02: the seed is used as TEXT (.z-text-warning,
-       the outlined/text button variants, .z-messagebox-exclamation, the warning
-       chip's label) and #ed6c02 measured 3.11:1 on white — 2.74:1 on the warning
-       chip's own tint — against a 4.5:1 floor. #bd3f00 is exactly the value the
-       `-fill` cap already produced, so the solid Warning surfaces do not move
-       (#bd3f00 -> #bc3e00, imperceptible) and warning now has ONE colour instead of
-       a bright text tone and a dark fill tone. Every path clears its floor: text on
-       white 5.42:1, chip label on its tint 4.78:1, container pair 6.85:1. The seed
-       darkening does NOT drag the containers down — both are tone-pinned (L 0.92 /
-       L 0.42 absolute), so only their chroma tracks the seed.
-       The container turns the seed hue 35° toward yellow (h 39.6 -> 74.6): with the
-       seed's own hue it sat 13° from error-container and the two read as the same
-       peach side by side (zkdemo B7 Z6). +35 lands on the legacy amber #ffe0b2 and is
-       relative, so an overridden seed still drives it. on-container keeps the seed
-       hue; the pair rises to 6.94:1. */
-    --zk-color-warning: #bd3f00;
+    /* Warning (seed, non-standard MD3): fills and text, so 4.5:1 on white (5.16:1) and on its 8% hover tint (4.61:1); status-warning is the
+       lighter accent. The tone-pinned container turns the hue 35° toward yellow, relative to the seed, unlike error-container's peach. */
+    --zk-color-warning: #ba4a00;
     --zk-color-on-warning: #ffffff;
-    --zk-color-warning-container: oklch(from var(--zk-color-warning) 0.92 calc(c * 0.38) calc(h + 35));    /* ≈ #ffdfb5 */
-    --zk-color-on-warning-container: oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h); /* ≈ #7a361e */
+    --zk-color-warning-container: oklch(from var(--zk-color-warning) 0.92 calc(c * 0.38) calc(h + 35));    /* ≈ #fbe1b8 */
+    --zk-color-on-warning-container: oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h); /* ≈ #763a1d */
 
-    /* Success (seed) — completes the semantic role set (primary/secondary/error/
-       warning/success). main #2e7d32 = filled/text controls; status-success
-       #4caf50 remains the lighter badge/chip accent. */
-    --zk-color-success: #2e7d32;
+    /* Success (seed): fills and text, an emerald holding 4.5:1 on white (5.20:1) and on its 8% hover tint (4.66:1);
+       status-success #4caf50 stays the lighter badge and chip accent. */
+    --zk-color-success: #007d4c;
     --zk-color-on-success: #ffffff;
-    --zk-color-success-container: oklch(from var(--zk-color-success) 0.90 calc(c * 0.33) h);    /* ≈ #c8e6c9 */
-    --zk-color-on-success-container: oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h); /* ≈ #1b5e20 */
+    --zk-color-success-container: oklch(from var(--zk-color-success) 0.90 calc(c * 0.33) h);    /* ≈ #c9e7d4 */
+    --zk-color-on-success-container: oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h); /* ≈ #00512d */
 
     /* Neutral (light/dark filled-control variants — e.g. .z-button-light/-dark) */
     --zk-color-light: #f5f5f5;
@@ -256,12 +240,12 @@
     --zk-color-error-container: light-dark(oklch(from var(--zk-color-error) 0.89 calc(c * 0.28) h), oklch(from var(--zk-color-error) 0.42 calc(c * 1.9) h));
     --zk-color-on-error-container: light-dark(oklch(from var(--zk-color-error) 0.375 calc(c * 0.77) h), oklch(from var(--zk-color-error) 0.92 calc(c * 0.47) h));
 
-    --zk-color-warning: light-dark(#bd3f00, oklch(from #bd3f00 0.84 calc(c * 0.55) calc(h + 35)));
+    --zk-color-warning: light-dark(#ba4a00, oklch(from #ba4a00 0.84 calc(c * 0.55) calc(h + 35)));
     --zk-color-on-warning: light-dark(#ffffff, oklch(from var(--zk-color-warning) clamp(0.32, (0.6 - l) * 1000, 1) calc(c * 1.07 * clamp(0, (l - 0.6) * 1000, 1)) h));
     --zk-color-warning-container: light-dark(oklch(from var(--zk-color-warning) 0.92 calc(c * 0.38) calc(h + 35)), oklch(from var(--zk-color-warning) 0.41 calc(c * 1.38) h));
     --zk-color-on-warning-container: light-dark(oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h), oklch(from var(--zk-color-warning) 0.92 calc(c * 0.46) h));
 
-    --zk-color-success: light-dark(#2e7d32, oklch(from #2e7d32 0.81 calc(c * 1.06) h));
+    --zk-color-success: light-dark(#007d4c, oklch(from #007d4c 0.81 calc(c * 1.06) h));
     --zk-color-on-success: light-dark(#ffffff, oklch(from var(--zk-color-success) clamp(0.3, (0.6 - l) * 1000, 1) calc(c * 0.66 * clamp(0, (l - 0.6) * 1000, 1)) h));
     --zk-color-success-container: light-dark(oklch(from var(--zk-color-success) 0.90 calc(c * 0.33) h), oklch(from var(--zk-color-success) 0.38 calc(c * 0.84) h));
     --zk-color-on-success-container: light-dark(oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h), oklch(from var(--zk-color-success) 0.9 c h));

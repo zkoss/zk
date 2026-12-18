@@ -191,15 +191,17 @@ its own role's seed.
 `L` was set to each legacy hex's measured OKLab lightness and the chroma scale `k` to
 its measured chroma level, so the **default** palette reproduces the previous look
 within a small, verified ΔE. The `warning-container` is the one derivation that also
-turns the hue: `h + 35` rotates the seed's hue toward yellow. With the seed's own hue
-(39.6° after the darkening below) it sat 13° from `error-container` and the two read as
-the same peach side by side; the +35° step lands on the legacy amber and,
-being relative, still follows an overridden warning seed.
+turns the hue: `h + 35` rotates the seed's hue toward yellow. With the seed's own hue it
+sits about 18° from `error-container` and the two read as the same peach side by side;
+the +35° step lands near the legacy amber and, being relative, still follows an
+overridden warning seed.
 
-Two seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
+Three seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
 claim does not cover them: `secondary` is derived from primary rather than set as a teal
-literal, and `--zk-color-warning` is a darker seed than the legacy `#ed6c02`, because the
-seed is used as text and `#ed6c02` measured 3.11:1 on white. Their containers still derive by the same tone-pinned recipe.
+literal; `--zk-color-warning` is a darker, more orange seed than the legacy `#ed6c02`, and
+`--zk-color-success` an emerald instead of the legacy green, because both seeds are used as
+text and must hold 4.5:1 on white and on their own hover tint (`#ed6c02` measured 3.11:1 on
+white). Their containers still derive by the same tone-pinned recipe.
 
 **Browser support:** relative-color `oklch(from …)` with `l` and `h` arithmetic computes
 correctly in Chrome 122+, Safari 18+ and Firefox 128+, Marble's browser baseline; Chrome 119–121
