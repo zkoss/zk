@@ -35,17 +35,39 @@ function _setScrollPos(position: number, min: number, max: number): number {
 	return position;
 }
 
+/** A scrolling position, in pixels. */
 export interface Position {
+	/** The horizontal position (the scroll left). */
 	x: number;
+	/** The vertical position (the scroll top). */
 	y: number;
 }
+/** The options of {@link Scrollbar}. */
 export interface ScrollbarOptions {
+	/** The callback called, with `this` being the scrollbar, each time the position of
+	 * an existing (required) bar is synchronized.
+	 */
 	onSyncPosition?: (this: zul.Scrollbar) => void;
+	/** The callback called, with `this` being the scrollbar, after the scrolling ends
+	 * (see {@link Scrollbar.scrollTo}); {@link Scrollbar.getCurrentPosition} is
+	 * updated before the call.
+	 */
 	onScrollEnd?: (this: zul.Scrollbar) => void;
+	/** Whether to embed the scrollbar inside the container. Defaults to `false`. */
 	embed?: boolean;
+	/** The scrolling pixels each time the user clicks on a scrollbar arrow. Defaults
+	 * to `20`.
+	 */
 	step: number; // scrolling pixels
+	/** The multiple of `step` when scrolling with the mouse wheel. Defaults to `3`. */
 	wheelAmountStep: number;
+	/** The start position of the horizontal scrollbar, according to the scrolling
+	 * area. Defaults to `0`.
+	 */
 	startPositionX: number;
+	/** The start position of the vertical scrollbar, according to the scrolling
+	 * area. Defaults to `0`.
+	 */
 	startPositionY: number;
 }
 
@@ -55,71 +77,71 @@ export interface ScrollbarOptions {
  */
 @zk.WrapClass('zul.Scrollbar')
 export class Scrollbar extends zk.Object {
-	/** The container object for this scrolling that user can scroll the whole content
-	 * @type DOMElement
-	 */
-	//cave: null,
-	/** The content inside container object that will be scrolled.
-	 * @type DOMElement
-	 */
-	//scroller: null,
-	/**
-	 * The opts of this scrollbar controls.
-	 *
-	 * <h4>embed</h4>
-	 * boolean embed
-	 * <p>Embed the scrollbar inside container or not.
-	 * @defaultValue `false`
-	 *
-	 * <h4>step</h4>
-	 * int step
-	 * <p>Specifies scrolling pixels each time click on scroll-bar arrow.
-	 * @defaultValue `20`
-	 *
-	 * <h4>wheelAmountStep</h4>
-	 * int wheelAmountStep
-	 * <p>Specifies the multiple of step when mouse wheel scrolling.
-	 * @defaultValue `3`
-	 *
-	 * <h4>startPositionX</h4>
-	 * int startPositionX
-	 * <p>Specifies the horizontal scroll-bar start position according to the scrolling area.
-	 * @defaultValue `0`
-	 *
-	 * <h4>startPositionY</h4>
-	 * int startPositionY
-	 * <p>Specifies the vertical scroll-bar start position according to the scrolling area.
-	 * @defaultValue `0`
-	 *
-	 * @type Map
-	 */
 	/** @internal */
 	_pos?: zk.Offset = undefined;
 	/** @internal */
 	_barPos?: zk.Offset = undefined;
 	/** @internal */
 	_pressTimer?: number = undefined;
+	/** The container element, whose native scrollbars are hidden, that the user can
+	 * scroll to see the whole content.
+	 */
 	cave: HTMLElement;
+	/** The content inside the container element that is scrolled. */
 	scroller: HTMLElement;
+	/** The widget that owns the container element. */
 	widget: zk.Widget & {frozen?: zul.mesh.Frozen};
+	/** The UUID of {@link widget}. */
 	uid: string;
+	/** The position of the last scroll; it is updated only when `onScrollEnd` or
+	 * `onSyncPosition` is set, and is `undefined` after {@link destroy}.
+	 */
 	currentPos?: Position;
+	/** The options of this scrollbar. The options passed to the constructor, with
+	 * `embed`, `step`, `wheelAmountStep`, `startPositionX` and `startPositionY`
+	 * defaulting to `false`, `20`, `3`, `0` and `0`.
+	 */
 	opts: ScrollbarOptions;
+	/** Whether the user is dragging a scrollbar. */
 	dragging?: boolean;
+	/** Whether the vertical scrollbar is required, as of the last {@link syncSize}. */
 	needV?: boolean;
+	/** Whether the horizontal scrollbar is required, as of the last {@link syncSize}. */
 	needH?: boolean;
+	/** The maximum horizontal scrolling position, in pixels. */
 	hLimit!: number;
+	/** The maximum horizontal position of the scrollbar indicator, in pixels. */
 	hBarLimit!: number;
+	/** The ratio of the scrolling distance to the indicator distance, horizontally. */
 	hRatio!: number;
+	/** The maximum vertical scrolling position, in pixels. */
 	vLimit!: number;
+	/** The maximum vertical position of the scrollbar indicator, in pixels. */
 	vBarLimit!: number;
+	/** The ratio of the scrolling distance to the indicator distance, vertically. */
 	vRatio!: number;
+	/** The frozen widget of the owner, if any. */
 	frozen?: zul.mesh.Frozen; // Tested for falsity in `zul.mesh.Scrollbar.init`
 
+	/**
+	 * Returns an element of the scrollbar.
+	 * @param id - the suffix of the element ID, such as `hor`, `ver` or `hor-embed`
+	 * @returns the element; `undefined` if it does not exist (for example, the bar is
+	 * not required).
+	 */
 	$n(id: string): HTMLElement {
 		return jq(this.uid + '-' + id, zk)[0];
 	}
 
+	/**
+	 * Creates the scrollbar; it hides the native scrollbars of the container. The bars
+	 * are drawn by {@link syncSize} when they are required.
+	 * @param cave - the container element, which must belong to a widget; an error is
+	 * thrown if it is missing.
+	 * @param scroller - the content element to scroll; an error is thrown if it is
+	 * missing.
+	 * @param opts - the options.
+	 */
 	constructor(cave: HTMLElement | undefined, scroller: HTMLElement | undefined, opts: Partial<ScrollbarOptions>) {
 		super();
 		if (!cave || !scroller)
@@ -150,6 +172,10 @@ export class Scrollbar extends zk.Object {
 			.on('mouseleave', this.proxy(this._mouseLeave));
 	}
 
+	/**
+	 * Destroys the scrollbar: removes the listeners and the scrollbar elements. You
+	 * cannot use this object any more.
+	 */
 	destroy(): void {
 		var cave = this.cave;
 		jq(cave)
@@ -177,14 +203,31 @@ export class Scrollbar extends zk.Object {
 		this._pos = this._barPos = this.currentPos = undefined;
 	}
 
+	/**
+	 * Returns whether the vertical scrollbar is required.
+	 * @returns `true` if the content is taller than the container, as of the last
+	 * {@link syncSize}.
+	 */
 	hasVScroll(): boolean {
 		return !!this.needV;
 	}
 
+	/**
+	 * Returns whether the horizontal scrollbar is required.
+	 * @returns `true` if the content is wider than the container (or the owner has a
+	 * frozen), as of the last {@link syncSize}.
+	 */
 	hasHScroll(): boolean {
 		return !!this.needH;
 	}
 
+	/**
+	 * Synchronizes the scrollbars with the size of the container and the content: adds
+	 * or removes the bars as required, resizes the indicators and then scrolls to the
+	 * current position again.
+	 * @param showScrollbar - whether to show the scrollbars; they are shown on mouse
+	 * entering otherwise.
+	 */
 	syncSize(showScrollbar?: boolean): void {
 		this._checkBarRequired();
 
@@ -318,6 +361,14 @@ export class Scrollbar extends zk.Object {
 		}
 	}
 
+	/**
+	 * Scrolls to the position. The position is limited to the scrolling area, and an
+	 * axis without a required bar is not scrolled. It calls `onScrollEnd` at last.
+	 * @param x - the horizontal position, in pixels
+	 * @param y - the vertical position, in pixels
+	 * @param time - not used; for compatibility with IScroll
+	 * @param relative - not used; for compatibility with IScroll
+	 */
 	scrollTo(x: number, y: number, time?: number /* Compatibility with IScroll */, relative?: boolean /* Compatibility with IScroll */): void {
 		if (this.needH) {
 			x = _setScrollPos(x, 0, this.hLimit);
@@ -336,6 +387,12 @@ export class Scrollbar extends zk.Object {
 		this._onScrollEnd();
 	}
 
+	/**
+	 * Scrolls the minimum distance to bring the element into the view, and also
+	 * scrolls the native scrollbars, if any. It does nothing if the element is already
+	 * (partly) in the view.
+	 * @param dom - the element to scroll into the view
+	 */
 	scrollToElement(dom: HTMLElement): void {
 		var cave = this.cave,
 			domTop = jq(dom).offset()!.top,
@@ -392,6 +449,12 @@ export class Scrollbar extends zk.Object {
 		zk(dom).scrollIntoView();
 	}
 
+	/**
+	 * Returns whether the element is in the view of the container.
+	 * @param dom - the element to test
+	 * @param partial - whether to accept an element that is only partly in the view
+	 * @returns `true` if it is in the view on an axis that has a scrollbar.
+	 */
 	isScrollIntoView(dom: HTMLElement, partial?: boolean): boolean {
 		var cave = this.cave,
 			domTop = jq(dom).offset()!.top,
@@ -415,10 +478,22 @@ export class Scrollbar extends zk.Object {
 		return false;
 	}
 
+	/**
+	 * Returns the position after the last scroll that called `onScrollEnd`,
+	 * `onSyncPosition`, or the initial one.
+	 * @returns the position; `undefined` after {@link destroy}.
+	 */
 	getCurrentPosition(): Position | undefined {
 		return this.currentPos;
 	}
 
+	/**
+	 * Moves the horizontal indicator to the given scroll step of the frozen. It is used
+	 * when a mesh widget (grid, listbox, tree) with a frozen scrolls its columns, and
+	 * takes effect only if the owner has a frozen and the horizontal bar is required.
+	 * @param barPosition - the scroll step, in the scale of the frozen
+	 * @returns this scrollbar
+	 */
 	setBarPosition(barPosition: number): this { //for Frozen use only
 		var frozen = this.widget.frozen;
 		if (frozen && this.needH) {
@@ -847,6 +922,11 @@ export class Scrollbar extends zk.Object {
 		}
 	}
 
+	/**
+	 * Renders the scrollbar elements (with the embedded bar if `embed`).
+	 * @param cave - the container element to append the scrollbar to
+	 * @param orient - `hor` for the horizontal scrollbar; otherwise the vertical one
+	 */
 	redraw(cave: HTMLElement, orient: string): void {
 		var isH = orient == 'hor',
 			uidHTML = /*safe*/ this.uid + '-' + /*safe*/ orient,

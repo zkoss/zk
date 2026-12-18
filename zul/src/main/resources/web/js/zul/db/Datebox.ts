@@ -18,6 +18,12 @@ var globallocalizedSymbols: Record<string, zk.LocalizedSymbols> = {},
 	_quotePattern = /'/g, // move pattern string here to avoid jsdoc failure
 	_innerDateFormat = 'yyyy/MM/dd ';
 
+/**
+ * An edit box for holding a date, with a popup {@link Calendar} to select it.
+ *
+ * The corresponding Java class is `org.zkoss.zul.Datebox`. When the format contains
+ * a time part, a time box is shown in the popup together with the calendar.
+ */
 @zk.WrapClass('zul.db.Datebox')
 export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	/** @internal */
@@ -61,10 +67,17 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	_timeZonesReadonly?: boolean;
 	/** @internal */
 	static _unformater?: zul.db.Unformater;
+	/** The format used in the error message when the input cannot be parsed, with the
+	 * server-localized pattern; it is set by the server.
+	 */
 	localizedFormat?: string;
 	/** @internal */
 	_position?: string;
 
+	/**
+	 * Creates the datebox with its popup calendar ({@link CalendarPop}) and time box
+	 * ({@link CalendarTime}) as children.
+	 */
 	constructor() {
 		super();
 		this.listen({ onChange: this }, -1000);
@@ -74,17 +87,32 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		this.appendChild(this._tm);
 	}
 
+	/**
+	 * Sets where the popup is positioned against the input, such as `after_start`.
+	 * @param position - the position, see {@link zul.wgt.Popup.open}
+	 * @see {@link getPosition}
+	 */
 	setPosition(position: string): this {
 		this._position = position;
 		return this;
 	}
 
+	/**
+	 * Returns where the popup is positioned against the input.
+	 * @returns the position; `undefined` if not set (the popup is then positioned with
+	 * `overlap`). The server always sends one, `after_start` by default.
+	 * @defaultValue `undefined`
+	 * @see {@link setPosition}
+	 */
 	getPosition(): string | undefined {
 		return this._position;
 	}
 
 	/**
 	 * Sets whether the button (on the right of the textbox) is visible.
+	 * @param buttonVisible - whether the button is visible
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._buttonVisible;
@@ -98,8 +126,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether the button (on the right of the textbox) is visible.
-	 * @defaultValue `true`.
+	 * Returns whether the button (on the right of the textbox) is visible.
+	 * @returns `true` if the button is visible.
+	 * @defaultValue `true`
+	 * @see {@link setButtonVisible}
 	 */
 	isButtonVisible(): boolean {
 		return this._buttonVisible;
@@ -107,55 +137,26 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets the date format.
-	 * <p>The following pattern letters are defined:
-	 * <table border="0" cellspacing="3" cellpadding="0">
-	 * <tr bgcolor="#ccccff">
-	 * <th align="left">Letter
-	 * <th align="left">Date or Time Component
-	 * <th align="left">Presentation
-	 * <th align="left">Examples
-	 * <tr><td>`G`
-	 * <td>Era designator
-	 * <td>Text</a>
-	 * <td>`AD`
-	 * <tr bgcolor="#eeeeff">
-	 * <td>`y`
-	 * <td>Year
-	 * <td>Year</a>
-	 * <td>`1996`; `96`
-	 * <tr><td>`M`
-	 * <td>Month in year
-	 * <td>Month</a>
-	 * <td>`July`; `Jul`; `07`
-	 * <tr bgcolor="#eeeeff">
-	 * <td>`w`
-	 * <td>Week in year (starting at 1)
-	 * <td>Number</a>
-	 * <td>`27`
-	 * <tr><td>`W`
-	 * <td>Week in month (starting at 1)
-	 * <td>Number</a>
-	 * <td>`2`
-	 * <tr bgcolor="#eeeeff">
-	 * <td>`D`
-	 * <td>Day in year (starting at 1)
-	 * <td>Number</a>
-	 * <td>`189`
-	 * <tr><td>`d`
-	 * <td>Day in month (starting at 1)
-	 * <td>Number</a>
-	 * <td>`10`
-	 * <tr bgcolor="#eeeeff">
-	 * <td>`F`
-	 * <td>Day of week in month
-	 * <td>Number</a>
-	 * <td>`2`
-	 * <tr><td>`E`
-	 * <td>Day in week
-	 * <td>Text</a>
-	 * <td>`Tuesday`; `Tue`
-	 * </table>
+	 *
+	 * The following pattern letters are defined:
+	 *
+	 * | Letter | Date or Time Component | Presentation | Examples |
+	 * | --- | --- | --- | --- |
+	 * | `G` | Era designator | Text | `AD` |
+	 * | `y` | Year | Year | `1996`; `96` |
+	 * | `M` | Month in year | Month | `July`; `Jul`; `07` |
+	 * | `w` | Week in year (starting at 1) | Number | `27` |
+	 * | `W` | Week in month (starting at 1) | Number | `2` |
+	 * | `D` | Day in year (starting at 1) | Number | `189` |
+	 * | `d` | Day in month (starting at 1) | Number | `10` |
+	 * | `F` | Day of week in month | Number | `2` |
+	 * | `E` | Day in week | Text | `Tuesday`; `Tue` |
+	 *
+	 * If the format contains a time part (such as `HH:mm`), the popup also shows a time
+	 * box. The popup calendar is updated and the input is re-formatted.
 	 * @param format - the pattern.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getFormat}
 	 */
 	override setFormat(format: string, opts?: Record<string, boolean>): this {
 		const o = this._format;
@@ -176,15 +177,21 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the full date format of the specified format
+	 * Returns the full date format of the specified format.
+	 * @returns the format
+	 * @see {@link setFormat}
 	 */
 	override getFormat(): string | undefined {
 		return this._format;
 	}
 
 	/**
-	 * Sets the constraint.
-	 * @defaultValue `null` (means no constraint all all).
+	 * Sets the constraint, such as `no empty, between 20240101 and 20241231`, and updates
+	 * the popup calendar. A constraint that the server prefixes with `[` is applied by
+	 * the server only.
+	 * @param constraint - the constraint; `undefined` for none
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getConstraint}
 	 */
 	override setConstraint(constraint: string | undefined, opts?: Record<string, boolean>): this {
 		const o = this._constraint;
@@ -207,7 +214,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the constraint, or null if no constraint at all.
+	 * Returns the constraint.
+	 * @returns the constraint; `undefined` if there is no constraint at all.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setConstraint}
 	 */
 	override getConstraint(): string | undefined {
 		return this._constraint;
@@ -215,7 +225,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets the time zone that this date box belongs to.
-	 * @param timezone - the time zone's ID, such as "America/Los_Angeles".
+	 * @param timeZone - the time zone's ID, such as "America/Los_Angeles".
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTimeZone}
 	 */
 	setTimeZone(timeZone: string, opts?: Record<string, boolean>): this {
 		const o = this._timeZone;
@@ -236,7 +248,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the time zone that this date box belongs to, such as "America/Los_Angeles"
+	 * Returns the time zone that this date box belongs to, such as
+	 * "America/Los_Angeles".
+	 * @returns the time zone's ID; `undefined` if not set.
+	 * @see {@link setTimeZone}
 	 */
 	override getTimeZone(): string | undefined {
 		return this._timeZone;
@@ -245,6 +260,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets whether the list of the time zones to display is readonly.
 	 * If readonly, the user cannot change the time zone at the client.
+	 * @param timeZonesReadonly - whether the list is readonly
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isTimeZonesReadonly}
 	 */
 	setTimeZonesReadonly(timeZonesReadonly: boolean, opts?: Record<string, boolean>): this {
 		const o = this._timeZonesReadonly;
@@ -259,8 +277,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether the list of the time zones to display is readonly.
+	 * Returns whether the list of the time zones to display is readonly.
 	 * If readonly, the user cannot change the time zone at the client.
+	 * @returns `true` if the list is readonly.
+	 * @defaultValue `false`
+	 * @see {@link setTimeZonesReadonly}
 	 */
 	isTimeZonesReadonly(): boolean {
 		return !!this._timeZonesReadonly;
@@ -269,8 +290,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets a catenation of a list of the time zones' ID, separated by comma,
 	 * that will be displayed at the client and allow user to select.
-	 * @param dtzones - a catenation of a list of the timezones' ID, such as
+	 * @param displayedTimeZones - a catenation of a list of the timezones' ID, such as
 	 * `"America/Los_Angeles,GMT+8"`
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getDisplayedTimeZones}
 	 */
 	setDisplayedTimeZones(displayedTimeZones: string, opts?: Record<string, boolean>): this {
 		const o = this._displayedTimeZones;
@@ -284,17 +307,23 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns a list of the time zones that will be displayed at the
+	 * Returns a list of the time zones that will be displayed at the
 	 * client and allow user to select.
-	 * @defaultValue `null`
+	 * @returns the time zones' ID, separated by comma; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setDisplayedTimeZones}
 	 */
 	getDisplayedTimeZones(): string | undefined {
 		return this._displayedTimeZones;
 	}
 
 	/**
-	 * Sets the unformater function. This method is called from Server side.
-	 * @param unf - the unformater function
+	 * Sets the unformater function, which parses what the user types (a shortcut) into a
+	 * date before the format does. This method is called from Server side. The function
+	 * is stored statically, so it is shared by all the dateboxes (Timebox has its own).
+	 * @param unformater - the unformater function
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getUnformater}
 	 */
 	setUnformater(unformater: zul.db.Unformater, opts?: Record<string, boolean>): this {
 		const o = this._unformater;
@@ -308,7 +337,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the unformater.
+	 * Returns the unformater function, as its source text.
+	 * @returns the source text; `undefined` if not set.
+	 * @see {@link setUnformater}
 	 */
 	getUnformater(): string | undefined {
 		return this._unformater;
@@ -317,12 +348,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets whether or not date/time parsing is to be lenient.
 	 *
-	 * <p>
 	 * With lenient parsing, the parser may use heuristics to interpret inputs
 	 * that do not precisely match this object's format. With strict parsing,
 	 * inputs must match this object's format.
-	 *
-	 * @defaultValue `true`.
+	 * @param lenient - whether the parsing is lenient
+	 * @see {@link isLenient}
 	 */
 	setLenient(lenient: boolean): this {
 		this._lenient = lenient;
@@ -330,21 +360,37 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether or not date/time parsing is to be lenient.
+	 * Returns whether or not date/time parsing is to be lenient.
 	 *
-	 * <p>
 	 * With lenient parsing, the parser may use heuristics to interpret inputs
 	 * that do not precisely match this object's format. With strict parsing,
 	 * inputs must match this object's format.
+	 * @returns `true` if the parsing is lenient.
+	 * @defaultValue `true`
+	 * @see {@link setLenient}
 	 */
 	isLenient(): boolean {
 		return this._lenient;
 	}
 
+	/**
+	 * Returns the symbols used for the localization of the month and day names.
+	 * @returns the symbols; `undefined` if not set, in which case the ones of the browser
+	 * locale are used.
+	 * @see {@link setLocalizedSymbols}
+	 */
 	getLocalizedSymbols(): zk.LocalizedSymbols | undefined {
 		return this._localizedSymbols;
 	}
 
+	/**
+	 * Sets the symbols used for the localization of the month and day names, for this
+	 * datebox, its calendar and its time box. The symbols are shared by locale name.
+	 * @param localizedSymbols - a pair of the locale name and the symbols; `undefined`
+	 * leaves the current symbols unchanged
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getLocalizedSymbols}
+	 */
 	setLocalizedSymbols(localizedSymbols?: [string, zk.LocalizedSymbols], opts?: Record<string, boolean>): this {
 		const o = this._localizedSymbols;
 
@@ -369,6 +415,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets whether enable to show the week number in the current calendar or
 	 * not. [ZK EE]
+	 * @param weekOfYear - whether to show the week number
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isWeekOfYear}
 	 * @since 6.5.0
 	 */
 	setWeekOfYear(weekOfYear: boolean, opts?: Record<string, boolean>): this {
@@ -384,9 +433,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether enable to show the week number in the current calendar
+	 * Returns whether enable to show the week number in the current calendar
 	 * or not.
+	 * @returns `true` if the week number is shown.
 	 * @defaultValue `false`
+	 * @see {@link setWeekOfYear}
 	 * @since 6.5.0
 	 */
 	isWeekOfYear(): boolean {
@@ -395,6 +446,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets whether enable to show the link that jump to today in day view
+	 * @param showTodayLink - whether to show the link
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isShowTodayLink}
 	 * @since 8.0.0
 	 */
 	setShowTodayLink(showTodayLink: boolean, opts?: Record<string, boolean>): this {
@@ -411,8 +465,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether enable to show the link that jump to today in day view
+	 * Returns whether enable to show the link that jump to today in day view
+	 * @returns `true` if the link is shown.
 	 * @defaultValue `false`
+	 * @see {@link setShowTodayLink}
 	 * @since 8.0.0
 	 */
 	isShowTodayLink(): boolean {
@@ -421,6 +477,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets the label of the link that jump to today in day view
+	 * @param todayLinkLabel - the label
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTodayLinkLabel}
 	 * @since 8.0.4
 	 */
 	setTodayLinkLabel(todayLinkLabel: string, opts?: Record<string, boolean>): this {
@@ -437,7 +496,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the label of the link that jump to today in day view
+	 * Returns the label of the link that jump to today in day view
+	 * @returns the label; `undefined` if not set, in which case the calendar shows today
+	 * formatted with its format.
+	 * @see {@link setTodayLinkLabel}
 	 * @since 8.0.4
 	 */
 	getTodayLinkLabel(): string | undefined {
@@ -448,6 +510,8 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	 * Sets whether or not date/time should be strict.
 	 * If true, any invalid input like "Jan 0" or "Nov 31" would be refused.
 	 * If false, it won't be checked and let lenient parsing decide.
+	 * @param strictDate - whether the date is strict
+	 * @see {@link isStrictDate}
 	 * @since 8.6.0
 	 */
 	setStrictDate(strictDate: boolean): this {
@@ -456,8 +520,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether or not date/time should be strict.
-	 * @defaultValue `false`.
+	 * Returns whether or not date/time should be strict.
+	 * @returns `true` if invalid dates are refused.
+	 * @defaultValue `false`
+	 * @see {@link setStrictDate}
 	 * @since 8.6.0
 	 */
 	isStrictDate(): boolean {
@@ -466,8 +532,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets the default datetime if the value is empty.
+	 * @param defaultDateTime - Default datetime. `undefined` means the current datetime.
+	 * @see {@link getDefaultDateTime}
 	 * @since 9.0.0
-	 * @param defaultDateTime - Default datetime. null means current datetime.
 	 */
 	setDefaultDateTime(defaultDateTime: DateImpl): this {
 		this._defaultDateTime = defaultDateTime;
@@ -475,8 +542,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the default datetime if the value is empty.
-	 * @defaultValue `null` (means current datetime).
+	 * Returns the default datetime if the value is empty.
+	 * @returns the default datetime; `undefined` means the current datetime.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setDefaultDateTime}
 	 * @since 9.0.0
 	 */
 	getDefaultDateTime(): DateImpl | undefined {
@@ -485,9 +554,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets the level that a user can select.
-	 * The valid options are "day", "month", and "year".
-	 *
-	 * @param selectLevel - the level that a user can select
+	 * The valid options are `day`, `month` and `year` (the client also accepts `decade`
+	 * and `today`).
+	 * @param selectLevel - the level that a user can select; the client does not validate
+	 * it, while the server throws `WrongValueException` for other values
+	 * @see {@link getSelectLevel}
 	 * @since 9.5.1
 	 */
 	setSelectLevel(selectLevel: 'day' | 'month' | 'year' | 'decade' | 'today'): this {
@@ -496,8 +567,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the level that a user can select.
+	 * Returns the level that a user can select.
+	 * @returns the level
 	 * @defaultValue `"day"`
+	 * @see {@link setSelectLevel}
 	 * @since 9.5.1
 	 */
 	getSelectLevel(): string {
@@ -506,8 +579,8 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets whether to auto close the datebox popup after changing the timezone.
-	 *
 	 * @param closePopupOnTimezoneChange - shall close the datebox popup or not
+	 * @see {@link isClosePopupOnTimezoneChange}
 	 * @since 9.6.0
 	 */
 	setClosePopupOnTimezoneChange(closePopupOnTimezoneChange: boolean): this {
@@ -516,8 +589,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether to auto close the datebox popup after changing the timezone.
+	 * Returns whether to auto close the datebox popup after changing the timezone.
+	 * @returns `true` if the popup is closed.
 	 * @defaultValue `true`
+	 * @see {@link setClosePopupOnTimezoneChange}
 	 * @since 9.6.0
 	 */
 	isClosePopupOnTimezoneChange(): boolean {
@@ -525,7 +600,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry with
+	 * the Java component's `getValueInZonedDateTime`.
+	 * @returns the value; `undefined` if empty
 	 * @since 10.0.0
 	 */
 	getValueInZonedDateTime(): DateImpl | undefined {
@@ -533,7 +610,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInZonedDateTime`.
+	 * @param valueInZonedDateTime - the date to assign
+	 * @param fromServer - whether the value comes from the server
 	 * @since 10.0.0
 	 */
 	setValueInZonedDateTime(valueInZonedDateTime: DateImpl, fromServer?: boolean): this {
@@ -541,7 +621,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry with
+	 * the Java component's `getValueInLocalDateTime`.
+	 * @returns the value; `undefined` if empty
 	 * @since 10.0.0
 	 */
 	getValueInLocalDateTime(): DateImpl | undefined {
@@ -549,7 +631,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalDateTime`.
+	 * @param valueInLocalDateTime - the date to assign
+	 * @param fromServer - whether the value comes from the server
 	 * @since 10.0.0
 	 */
 	setValueInLocalDateTime(valueInLocalDateTime: DateImpl, fromServer?: boolean): this {
@@ -557,7 +642,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry with
+	 * the Java component's `getValueInLocalDate`.
+	 * @returns the value; `undefined` if empty
 	 * @since 10.0.0
 	 */
 	getValueInLocalDate(): DateImpl | undefined {
@@ -565,7 +652,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalDate`.
+	 * @param valueInLocalDate - the date to assign
+	 * @param fromServer - whether the value comes from the server
 	 * @since 10.0.0
 	 */
 	setValueInLocalDate(valueInLocalDate: DateImpl, fromServer?: boolean): this {
@@ -573,7 +663,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry with
+	 * the Java component's `getValueInLocalTime`.
+	 * @returns the value; `undefined` if empty
 	 * @since 10.0.0
 	 */
 	getValueInLocalTime(): DateImpl | undefined {
@@ -581,7 +673,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalTime`.
+	 * @param valueInLocalTime - the date to assign
+	 * @param fromServer - whether the value comes from the server
 	 * @since 10.0.0
 	 */
 	setValueInLocalTime(valueInLocalTime: DateImpl, fromServer?: boolean): this {
@@ -589,13 +684,18 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the iconSclass name of this Datebox.
+	 * Returns the CSS class of the icon of the button.
+	 * @returns `z-icon-calendar`
 	 * @since 8.6.2
 	 */
 	getIconSclass(): string {
 		return 'z-icon-calendar';
 	}
 
+	/**
+	 * Returns whether the datebox is rendered in the rounded mold.
+	 * @returns `true`
+	 */
 	override inRoundedMold(): boolean {
 		return true;
 	}
@@ -612,13 +712,16 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		return this;
 	}
 
+	/** Re-positions the popup if it is open. It is called by the `onSize` watch. */
 	override onSize(): void {
 		if (this.isOpen())
 			Datebox._reposition(this, true);
 	}
 
 	/**
-	 * @returns the Time format of the specified format
+	 * Returns the time part of the format, such as `HH:mm:ss`, which the time box of the
+	 * popup uses; milliseconds are not supported.
+	 * @returns the time format; an empty string if the format has no time part
 	 */
 	getTimeFormat(): string {
 		//Note: S (milliseconds not supported yet)
@@ -650,14 +753,20 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the Date format of the specified format
+	 * Returns the date part of the format, with the time part removed.
+	 * @returns the date format
 	 */
 	getDateFormat(): string {
 		return this._format!.replace(/[(s.S{1,3})ahKHksm]*:?/g, '').trim();
 	}
 
 	/**
-	 * Drops down or closes the calendar to select a date.
+	 * Drops down or closes the calendar to select a date. It does nothing if the datebox
+	 * is not really visible.
+	 * @param open - `true` to drop down, `false` to close
+	 * @param _focus_ - `true` to focus the input after opening or closing; with `false`
+	 * the focus is left as is, and closing commits the value
+	 * @returns this datebox
 	 */
 	setOpen(open: boolean, _focus_: boolean): this {
 		if (this.isRealVisible()) {
@@ -670,17 +779,34 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		return this;
 	}
 
+	/**
+	 * Returns whether the popup is open.
+	 * @returns `true` if the popup is open
+	 */
 	isOpen(): boolean {
 		return !!this._pop && this._pop.isOpen();
 	}
 
+	/**
+	 * Sets the value; it is converted to the time zone of the datebox, if any.
+	 * @param value - the date
+	 * @param fromServer - whether the value comes from the server
+	 * @returns this datebox
+	 */
 	override setValue(value: DateImpl, fromServer?: boolean): this {
 		var tz = this.getTimeZone();
 		if (tz && value) value.tz(tz);
 		return super.setValue(value, fromServer);
 	}
 
-	/** @internal */
+	/**
+	 * Parses the text into a date: the unformater first (see {@link setUnformater}), then
+	 * the format. It returns an error, with the localized format in the message, if the
+	 * text cannot be parsed.
+	 * @param val - the text
+	 * @param pattern - the pattern to parse with; the format of the datebox if omitted
+	 * @returns the date, an error object, or `undefined` for an empty text
+	 */
 	override coerceFromString_(val: string | undefined, pattern?: string): zul.inp.CoerceFromStringResult | DateImpl | undefined {
 		var unf = Datebox._unformater,
 			tz = this.getTimeZone();
@@ -705,12 +831,22 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		return undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Formats the date into the text shown in the input.
+	 * @param val - the date
+	 * @param pattern - the pattern to format with; the format of the datebox if omitted
+	 * @returns the text; an empty string if there is no date
+	 */
 	override coerceToString_(val: DateImpl | undefined, pattern?: string): string {
 		return val ? new zk.fmt.Calendar().formatDate(val, pattern || this.getFormat(), this._localizedSymbols) : '';
 	}
 
-	/** @internal */
+	/**
+	 * Opens the popup, when the input is readonly and the button is visible; then calls
+	 * the super method. A disabled datebox ignores the click.
+	 * @param evt - the widget event
+	 * @param popupOnly - passed to the super method
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (this._disabled) return;
 		if (this._readonly && this._buttonVisible && this._pop && !this._pop.isOpen())
@@ -718,7 +854,12 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		super.doClick_(evt, popupOnly);
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys of the popup (Alt+Up and Alt+Down toggle it; Tab, Esc, Enter and
+	 * the arrow keys act on it) first, then calls the super method unless the event is
+	 * stopped.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		this._doKeyDown(evt);
 		if (!evt.stopped)
@@ -773,10 +914,9 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * Called when the user presses enter when this widget has the focus ({@link focus}).
-	 * <p>call the close function
-	 * @param evt - the widget event.
-	 * The original DOM event and target can be retrieved by {@link zk.Event#domEvent} and {@link zk.Event#domTarget}
+	 * Called when the user presses enter while the popup is open: closes the popup and
+	 * updates the value.
+	 * @param evt - the widget event
 	 * @internal
 	 */
 	enterPressed_(evt: zk.Event): void {
@@ -786,10 +926,8 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * Called when the user presses escape key when this widget has the focus ({@link focus}).
-	 * <p>call the close function
-	 * @param evt - the widget event.
-	 * The original DOM event and target can be retrieved by {@link zk.Event#domEvent} and {@link zk.Event#domTarget}
+	 * Called when the user presses escape while the popup is open: closes the popup.
+	 * @param evt - the widget event
 	 * @internal
 	 */
 	escPressed_(evt: zk.Event): void {
@@ -797,7 +935,13 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		evt.stop();
 	}
 
-	/** @internal */
+	/**
+	 * For an inplace datebox, adds the inplace style on Enter and removes it on other
+	 * keys, and then handles the control keys as the super method does.
+	 * @param evt - the widget event
+	 * @param simulated - see the super method
+	 * @returns `true` if the event has been processed
+	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		if (!simulated && this._inplace)
 			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
@@ -805,7 +949,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		return super.afterKeyDown_(evt, simulated);
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the button and to the `onSize`, `onScroll` and
+	 * `onShow` watches, and sets the format of the popup.
+	 * @see {@link zul.inp.FormatWidget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var btn = this.$n('btn');
@@ -819,7 +967,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		this._pop.setFormat(this.getDateFormat());
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also closes the popup and removes the listeners.
+	 * @see {@link zul.inp.FormatWidget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var pop = this._pop;
 		if (pop)
@@ -859,6 +1010,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		if (this._pop && this._closePopupOnTimezoneChange) this._pop.close();
 	}
 
+	/**
+	 * Updates the popup calendar with the new value. It is the listener of the `onChange`
+	 * event of this datebox.
+	 * @param evt - the event, whose data holds the new `value`
+	 */
 	// NOTE: data value will become string after event handler
 	onChange(evt: zk.Event & { data: zul.db.CalendarOnChangeData }): void {
 		var data = evt.data,
@@ -872,6 +1028,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 			data.value = inpValue as unknown as DateImpl; // FIXME: type mismatch
 	}
 
+	/**
+	 * Re-positions the popup when an ancestor scrolls, or closes it if the input is out
+	 * of the view. It is called by the `onScroll` watch.
+	 * @param wgt - the scrolled widget
+	 */
 	onScroll(wgt?: zk.Widget): void {
 		if (this.isOpen()) {
 			var pp = this._pop;
@@ -886,6 +1047,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		}
 	}
 
+	/**
+	 * Shows the error box, if any, when the datebox is shown. It is called by the
+	 * `onShow` watch.
+	 */
 	override onShow(): void {
 		if (this.__ebox) {
 			this.setFloating_(true);
@@ -894,13 +1059,18 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the label of the time zone
+	 * Returns the label shown before the list of the time zones.
+	 * @returns an empty string; override it to show a label
 	 */
 	getTimeZoneLabel(): string {
 		return '';
 	}
 
-	/** @internal */
+	/**
+	 * Renders the popup, including the calendar, the time box and the time zone list.
+	 * @param out - the array to push the HTML into
+	 * @protected
+	 */
 	redrawpp_(out: string[]): void {
 		out.push('<div id="', this.uuid, '-pp" class="', this.$s('popup'),
 			'" style="display:none" role="dialog" aria-labelledby="', /*safe*/ this._pop.uuid, '-title" tabindex="-1">');
@@ -927,7 +1097,11 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Updates the value to the server, unless the popup is open.
+	 * @param clear - whether to clear the error
+	 * @returns `false`
+	 */
 	override updateChange_(clear?: boolean): boolean {
 		if (!this.isOpen())
 			super.updateChange_(clear);
@@ -960,6 +1134,10 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 }
 
+/**
+ * The calendar popup of a {@link Datebox}: a {@link Calendar} that opens beneath the
+ * datebox and applies the selected date to it.
+ */
 @zk.WrapClass('zul.db.CalendarPop')
 export class CalendarPop extends zul.db.Calendar {
 	override parent!: Datebox;
@@ -973,16 +1151,32 @@ export class CalendarPop extends zul.db.Calendar {
 		this.listen({ onChange: this }, -1000);
 	}
 
+	/**
+	 * Sets the format of the calendar popup.
+	 * @param format - the date format
+	 * @returns this popup
+	 * @see {@link Datebox.setFormat}
+	 */
 	setFormat(format: string): this {
 		this._fmt = format;
 		return this;
 	}
 
+	/**
+	 * Sets the symbols used for the localization of the calendar popup.
+	 * @param localizedSymbols - the symbols
+	 * @returns this popup
+	 */
 	setLocalizedSymbols(localizedSymbols?: zk.LocalizedSymbols): this {
 		this._localizedSymbols = localizedSymbols;
 		return this;
 	}
 
+	/**
+	 * Re-renders the calendar popup, and synchronizes its shadow.
+	 * @param skipper - the skipper, or the delay in milliseconds
+	 * @returns this popup
+	 */
 	// ZK-2047: should sync shadow when shiftView
 	override rerender(skipper?: number | zk.Skipper): this {
 		super.rerender(skipper);
@@ -990,6 +1184,11 @@ export class CalendarPop extends zul.db.Calendar {
 		return this;
 	}
 
+	/**
+	 * Closes the popup, and updates the value of the datebox if `silent` is set.
+	 * @param silent - `true` to close without moving the focus back to the input; the
+	 * value is updated instead
+	 */
 	close(silent?: boolean): void {
 		var db = this.parent,
 			pp = db.$n('pp');
@@ -1033,10 +1232,18 @@ export class CalendarPop extends zul.db.Calendar {
 		jq(pp).removeClass(openClass);
 	}
 
+	/**
+	 * Returns whether the popup is open.
+	 * @returns `true` if the popup is visible
+	 */
 	isOpen(): boolean {
 		return zk(this.parent.$n('pp')).isVisible();
 	}
 
+	/**
+	 * Opens the popup beneath the datebox and positions it.
+	 * @param silent - `true` to open without moving the focus to the input
+	 */
 	open(silent?: boolean): void {
 		var db = this.parent,
 			dbn = db.$n(), pp = db.$n('pp');
@@ -1094,6 +1301,7 @@ export class CalendarPop extends zul.db.Calendar {
 		Datebox._reposition(db, silent); //ZK-3217: only need to calculate position once during open
 	}
 
+	/** Creates the shadow of the popup if required, and synchronizes it. */
 	syncShadow(): void {
 		if (!this._shadow)
 			this._shadow = new zk.eff.Shadow(this.parent.$n_('pp'), {
@@ -1102,6 +1310,11 @@ export class CalendarPop extends zul.db.Calendar {
 		this._shadow.sync();
 	}
 
+	/**
+	 * Applies the date chosen in the calendar (and the time of the time box) to the
+	 * datebox, closing the popup when the select level is reached.
+	 * @param evt - the event, whose data is a {@link CalendarOnChangeData}
+	 */
 	override onChange(evt: zk.Event & { data: zul.db.CalendarOnChangeData }): void {
 		var date: DateImpl | undefined = this.getTime(),
 			db = this.parent,
@@ -1155,6 +1368,10 @@ export class CalendarPop extends zul.db.Calendar {
 		evt.stop();
 	}
 
+	/**
+	 * Closes the popup when the `onFloatUp` watch comes from outside of the datebox.
+	 * @param ctl - the watch controller
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if (this.isOpen()) {
 			var db = this.parent;
@@ -1164,7 +1381,11 @@ export class CalendarPop extends zul.db.Calendar {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the time zone list and to the `onFloatUp`
+	 * watch.
+	 * @see {@link Calendar.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._bindTimezoneEvt();
@@ -1172,7 +1393,10 @@ export class CalendarPop extends zul.db.Calendar {
 		zWatch.listen({ onFloatUp: this });
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also removes the listeners and the shadow.
+	 * @see {@link Calendar.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onFloatUp: this });
 		this._unbindfTimezoneEvt();
@@ -1212,7 +1436,10 @@ export class CalendarPop extends zul.db.Calendar {
 	}
 
 	// ZK-2308
-	/** @internal */
+	/**
+	 * Handles the key as the calendar does; Esc also closes the popup of the datebox.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		super.doKeyDown_(evt);
 		if (evt.keyCode == 27) {
@@ -1220,7 +1447,11 @@ export class CalendarPop extends zul.db.Calendar {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns the speed of the animation of shifting the view; it is the one of the
+	 * datebox.
+	 * @returns `slow`, `fast` or the duration in milliseconds
+	 */
 	override animationSpeed_(): number | 'slow' | 'fast' {
 		return zk(this.parent).getAnimationSpeed();
 	}
@@ -1276,15 +1507,25 @@ export class CalendarPop extends zul.db.Calendar {
 	}
 }
 
+/**
+ * The time box in the popup of a {@link Datebox}, shown when its format has a time part.
+ */
 @zk.WrapClass('zul.db.CalendarTime')
 export class CalendarTime extends zul.db.Timebox {
 	override parent!: Datebox;
 
+	/** Creates the time box of the popup; it listens to its own `onChanging`. */
 	constructor() {
 		super();
 		this.listen({ onChanging: this }, -1000);
 	}
 
+	/**
+	 * Converts the time typed in the time box into the date of the datebox, and fires
+	 * `onChanging` of the datebox with the formatted value. An unparsable time is
+	 * ignored.
+	 * @param evt - the event, whose data holds the typed `value`
+	 */
 	onChanging(evt: zk.Event & { data: zul.db.CalendarOnChangeData }): void {
 		var db = this.parent,
 			oldDate = db.getValue() || db._pop.getValue(),
@@ -1315,16 +1556,17 @@ export class CalendarTime extends zul.db.Timebox {
 	}
 }
 
-/** @class zul.db.DateboxCtrl
- * @import zk.Widget
+/**
  * The extra control for the Datebox.
- * It is designed to be overriden
+ * It is designed to be overridden
  * @since 6.5.0
  */
 export var DateboxCtrl = {
 	/**
-	 * @returns whether to preserve the focus state.
+	 * Returns whether to preserve the focus state of the widget; it is designed to be
+	 * overridden.
 	 * @param wgt - a widget
+	 * @returns `true`; the default always preserves the focus
 	 */
 	isPreservedFocus(wgt: zk.Widget): boolean {
 		return true;

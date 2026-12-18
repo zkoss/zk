@@ -164,7 +164,11 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		super(props);
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; in addition to the default, it listens to the `scroll` event
+	 * of the cave node if the DOM element carries the `data-scrollable` attribute.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// B70-ZK-2069: some widget need fire onScroll event, which has
@@ -180,7 +184,11 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also stops listening to the `scroll` event started by
+	 * {@link bind_}.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._doScrollableSyncScroll) {
 			this.domUnlisten_(this.getCaveNode()!, 'onScroll', '_doScrollableSyncScroll');
@@ -189,10 +197,11 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * @returns the ID of the popup ({@link zul.wgt.Popup}) that should appear
+	 * Returns the ID of the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user right-clicks on the element (aka., context menu).
-	 *
-	 * @defaultValue `null` (no context menu).
+	 * @returns the popup ID, or the `uuid(comp_uuid)` form, possibly followed by the
+	 * position, as set by {@link setContext}; `undefined` if none.
+	 * @defaultValue `undefined` (no context menu; the server's `null`)
 	 */
 	getContext(): string | undefined {
 		return this._context;
@@ -201,61 +210,52 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	/**
 	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user right-clicks on the element (aka., context menu).
-	 * @param context - the ID of the popup widget.
-	 * @see {@link setContext}
+	 * @param context - the ID of the popup widget, optionally followed by the
+	 * position, such as `id, position=before_start`.
+	 * @see {@link getContext}
 	 */
 	setContext(context: string): this
 	/**
-	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should appear
+	 * Sets the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user right-clicks on the element (aka., context menu).
 	 *
-	 * <p>An onOpen event is sent to the context menu if it is going to
+	 * The popup widget is stored as `uuid(comp_uuid)`. Use the string overload to
+	 * pass a position or coordinates.
+	 *
+	 * An `onOpen` event is sent to the context menu if it is going to
 	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
+	 * (perhaps based on `OpenEvent.getReference`) by listening to the `onOpen`
 	 * event.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * The popup is searched by ID: it first searches the ID space of this widget,
+	 * and then the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops). If there are two widgets with the same ID in different ID
+	 * spaces, specify the UUID with `uuid(comp_uuid)`.
 	 *
-	 * <p>If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * `uuid(comp_uuid)`
+	 * The string overload accepts the following formats, where the position is the
+	 * one of {@link zul.wgt.Popup.open} (`at_pointer` if neither a position nor
+	 * coordinates are given):
+	 * - `id, position`
+	 * - `id, position=before_start`
+	 * - `id, x=15, y=20`
+	 * - `uuid(comp_uuid), position`
+	 * - `uuid(comp_uuid), x=15, y=20`
 	 *
-	 * <p>Example:<br/>
+	 * `x` and `y` can also be an expression in parentheses that is evaluated, with
+	 * the widget event (`zk.Event`) as `event` in scope, when the menu opens.
+	 * `type=toggle` closes the menu if
+	 * it is already open.
+	 * @example
+	 * Set the context menu by ID, UUID, widget, position or coordinates:
 	 * ```ts
 	 * wgt.setContext('an_id');
 	 * wgt.setContext('uuid(an_uuid)');
-	 * wgt.setContext(a_wgt);
-	 * ```
-	 * Both reference a component whose ID is "some".
-	 * But, if there are several components with the same ID,
-	 * the first one can reference to any of them.
-	 * And, the second one reference to the component in the same ID space
-	 * (of the label component).
-	 *
-	 *
-	 * <p>The context menu can be shown by a position from
-	 * {@link zul.wgt.Popup.open}
-	 * or the location of `x` and `y`, you can specify the following format:</br>
-	 * <ul>
-	 * <li>`id, position`</li>
-	 * <li>`id, position=before_start`</li>
-	 * <li>`id, x=15, y=20`</li>
-	 * <li>`uuid(comp_uuid), position`</li>
-	 * <li>`uuid(comp_uuid), x=15, y=20`</li>
-	 * </ul>
-	 * For example,
-	 * ```ts
-	 * wgt.setContext('an_id', 'start_before');
-	 * ```
-	 * Since 6.5.2, the context menu can also be shown on customized location of `x` and `y` by adding parentheses"()", for example,
-	 * ```ts
-	 * wgt.setContext('an_id', 'x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)');
+	 * wgt.setContext(a_popup);
+	 * wgt.setContext('an_id, start_before');
+	 * wgt.setContext('an_id, x=(zk.currentPointer[0] + 10), y=20');
 	 * ```
 	 * @param context - the popup widget.
+	 * @see {@link getContext}
 	 */
 	setContext(context: zul.wgt.Popup): this
 	setContext(context: zul.wgt.Popup | string): this {
@@ -266,10 +266,11 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * @returns the ID of the popup ({@link zul.wgt.Popup}) that should appear
+	 * Returns the ID of the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user clicks on the element.
-	 *
-	 * @defaultValue `null` (no popup).
+	 * @returns the popup ID, or the `uuid(comp_uuid)` form, possibly followed by the
+	 * position, as set by {@link setPopup}; `undefined` if none.
+	 * @defaultValue `undefined` (no popup; the server's `null`)
 	 */
 	getPopup(): string | undefined {
 		return this._popup;
@@ -278,61 +279,52 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	/**
 	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user clicks on the element.
-	 * @param popup - the ID of the popup widget.
-	 * @see {@link setPopup}
+	 * @param popup - the ID of the popup widget, optionally followed by the
+	 * position, such as `id, position=before_start`.
+	 * @see {@link getPopup}
 	 */
 	setPopup(popup: string): this
 	/**
-	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should appear
+	 * Sets the popup ({@link zul.wgt.Popup}) that should appear
 	 * when the user clicks on the element.
 	 *
-	 * <p>An onOpen event is sent to the popup menu if it is going to
+	 * The popup widget is stored as `uuid(comp_uuid)`. Use the string overload to
+	 * pass a position or coordinates.
+	 *
+	 * An `onOpen` event is sent to the popup if it is going to
 	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
+	 * (perhaps based on `OpenEvent.getReference`) by listening to the `onOpen`
 	 * event.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * The popup is searched by ID: it first searches the ID space of this widget,
+	 * and then the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops). If there are two widgets with the same ID in different ID
+	 * spaces, specify the UUID with `uuid(comp_uuid)`.
 	 *
-	 * <p>If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * `uuid(comp_uuid)`
+	 * The string overload accepts the following formats, where the position is the
+	 * one of {@link zul.wgt.Popup.open} (`at_pointer` if neither a position nor
+	 * coordinates are given):
+	 * - `id, position`
+	 * - `id, position=before_start`
+	 * - `id, x=15, y=20`
+	 * - `uuid(comp_uuid), position`
+	 * - `uuid(comp_uuid), x=15, y=20`
 	 *
-	 * <p>Example:<br/>
+	 * `x` and `y` can also be an expression in parentheses that is evaluated, with
+	 * the widget event (`zk.Event`) as `event` in scope, when the popup opens.
+	 * `type=toggle` closes the popup
+	 * if it is already open.
+	 * @example
+	 * Set the popup by ID, UUID, widget, position or coordinates:
 	 * ```ts
 	 * wgt.setPopup('an_id');
 	 * wgt.setPopup('uuid(an_uuid)');
-	 * wgt.setPopup(a_wgt);
-	 * ```
-	 * Both reference a component whose ID is "some".
-	 * But, if there are several components with the same ID,
-	 * the first one can reference to any of them.
-	 * And, the second one reference to the component in the same ID space
-	 * (of the label component).
-	 *
-	 *
-	 * <p>The popup menu can be shown by a position from
-	 * {@link zul.wgt.Popup.open}
-	 * or the location of `x` and `y`, you can specify the following format:</br>
-	 * <ul>
-	 * <li>`id, position`</li>
-	 * <li>`id, position=before_start`</li>
-	 * <li>`id, x=15, y=20`</li>
-	 * <li>`uuid(comp_uuid), position`</li>
-	 * <li>`uuid(comp_uuid), x=15, y=20`</li>
-	 * </ul>
-	 * For example,
-	 * ```ts
-	 * wgt.setPopup('an_id', 'start_before');
-	 * ```
-	 * Since 6.5.2, the popup can also be shown on customized location of `x` and `y` by adding parentheses"()", for example,
-	 * ```ts
-	 * wgt.setPopup('an_id', 'x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)');
+	 * wgt.setPopup(a_popup);
+	 * wgt.setPopup('an_id, start_before');
+	 * wgt.setPopup('an_id, x=(zk.currentPointer[0] + 10), y=20');
 	 * ```
 	 * @param popup - the popup widget.
+	 * @see {@link getPopup}
 	 */
 	setPopup(popup: zul.wgt.Popup): this
 	// eslint-disable-next-line zk/tsdocValidation
@@ -346,11 +338,12 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * @returns the ID of the popup ({@link zul.wgt.Popup}) that should be used
+	 * Returns the ID of the popup ({@link zul.wgt.Popup}) that should be used
 	 * as a tooltip window when the mouse hovers over the element for a moment.
 	 * The tooltip will automatically disappear when the mouse is moved away.
-	 *
-	 * @defaultValue `null` (no tooltip).
+	 * @returns the popup ID, or the `uuid(comp_uuid)` form, possibly followed by the
+	 * position, as set by {@link setTooltip}; `undefined` if none.
+	 * @defaultValue `undefined` (no tooltip; the server's `null`)
 	 */
 	getTooltip(): string | undefined {
 		return this._tooltip;
@@ -359,63 +352,51 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	/**
 	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should be used
 	 * as a tooltip window when the mouse hovers over the element for a moment.
-	 * @param tooltip - the ID of the popup widget.
-	 * @see {@link setPopup}
+	 * @param tooltip - the ID of the popup widget, optionally followed by the
+	 * position and delay, such as `id, position=before_start, delay=500`.
+	 * @see {@link getTooltip}
 	 */
 	setTooltip(tooltip: string): this
 	/**
-	 * Sets the ID of the popup ({@link zul.wgt.Popup}) that should be used
+	 * Sets the popup ({@link zul.wgt.Popup}) that should be used
 	 * as a tooltip window when the mouse hovers over the element for a moment.
 	 *
-	 * <p>An onOpen event is sent to the tooltip if it is going to
+	 * The popup widget is stored as `uuid(comp_uuid)`. Use the string overload to
+	 * pass a position, a delay or coordinates.
+	 *
+	 * An `onOpen` event is sent to the tooltip if it is going to
 	 * appear. Therefore, developers can manipulate it dynamically
-	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
+	 * (perhaps based on `OpenEvent.getReference`) by listening to the `onOpen`
 	 * event.
 	 *
-	 * <p>Note: To simplify the use, it not only searches its ID space,
-	 * but also all ID spaces in the desktop.
-	 * It first searches its own ID space, and then the other Id spaces
-	 * in the same browser window (might have one or multiple desktops).
+	 * The popup is searched by ID: it first searches the ID space of this widget,
+	 * and then the other ID spaces in the same browser window (which might have one or
+	 * multiple desktops). If there are two widgets with the same ID in different ID
+	 * spaces, specify the UUID with `uuid(comp_uuid)`.
 	 *
-	 * <p>If there are two components with the same ID (of course, in
-	 * different ID spaces), you can specify the UUID with the following
-	 * format:<br/>
-	 * `uuid(comp_uuid)`
+	 * The string overload accepts the following formats, where the position is the
+	 * one of {@link zul.wgt.Popup.open} (`at_pointer` if neither a position nor
+	 * coordinates are given) and the delay, in milliseconds, defaults to
+	 * {@link zk.tipDelay}:
+	 * - `id, position`
+	 * - `id, position=before_start, delay=500`
+	 * - `id, x=15, y=20`
+	 * - `uuid(comp_uuid), position`
+	 * - `uuid(comp_uuid), x=15, y=20`
 	 *
-	 * <p>Example:<br/>
+	 * `x` and `y` can also be an expression in parentheses that is evaluated, with
+	 * the widget event (`zk.Event`) as `event` in scope, when the tooltip opens.
+	 * @example
+	 * Set the tooltip by ID, UUID, widget, position or coordinates:
 	 * ```ts
 	 * wgt.setTooltip('an_id');
 	 * wgt.setTooltip('uuid(an_uuid)');
-	 * wgt.setTooltip(a_wgt);
+	 * wgt.setTooltip(a_popup);
+	 * wgt.setTooltip('an_id, start_before');
+	 * wgt.setTooltip('an_id, x=(zk.currentPointer[0] + 10), y=20');
 	 * ```
-	 * Both reference a component whose ID is "some".
-	 * But, if there are several components with the same ID,
-	 * the first one can reference to any of them.
-	 * And, the second one reference to the component in the same ID space
-	 * (of the label component).
-	 *
-	 *
-	 * <p>The tooltip can be shown by a position from
-	 * {@link zul.wgt.Popup.open}
-	 * or the location of `x` and `y`, and can be specified
-	 * with a delay time (in millisecond), you can specify the following format:
-	 * </br>
-	 * <ul>
-	 * <li>`id, position`</li>
-	 * <li>`id, position=before_start, delay=500`</li>
-	 * <li>`id, x=15, y=20`</li>
-	 * <li>`uuid(comp_uuid), position`</li>
-	 * <li>`uuid(comp_uuid), x=15, y=20`</li>
-	 * </ul>
-	 * For example,
-	 * ```ts
-	 * wgt.setTooltip('an_id', 'start_before');
-	 * ```
-	 * Since 6.5.2, the tooltip can also be shown on customized location of `x` and `y` by adding parentheses"()", for example,
-	 * ```ts
-	 * wgt.setPopup('an_id', 'x=(zk.currentPointer[0] + 10), y=(zk.currentPointer[1] - 10)');
-	 * ```
-	 * @param popup - the popup widget.
+	 * @param tooltip - the popup widget.
+	 * @see {@link getTooltip}
 	 */
 	setTooltip(tooltip: zul.wgt.Popup): this
 	setTooltip(tooltip: zul.wgt.Popup | string): this {
@@ -426,8 +407,9 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * @returns what keystrokes to intercept.
-	 * @defaultValue `null`.
+	 * Returns what keystrokes to intercept.
+	 * @returns the keystroke string set by {@link setCtrlKeys}; `undefined` if none.
+	 * @defaultValue `undefined` (the server's `null`)
 	 */
 	getCtrlKeys(): string | undefined {
 		return this._ctrlKeys;
@@ -436,53 +418,28 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	/**
 	 * Sets what keystrokes to intercept.
 	 *
-	 * <p>The string could be a combination of the following:
-	 * <dl>
-	 * <dt>^k</dt>
-	 * <dd>A control key, i.e., Ctrl+k, where k could be a~z, 0~9, #n</dd>
-	 * <dt>\@k</dt>
-	 * <dd>A alt key, i.e., Alt+k, where k could be a~z, 0~9, #n</dd>
-	 * <dt>$n</dt>
-	 * <dd>A shift key, i.e., Shift+n, where n could be #n.
-	 * Note: $a ~ $z are not supported.</dd>
-	 * <dt>#home</dt>
-	 * <dd>Home</dd>
-	 * <dt>#end</dt>
-	 * <dd>End</dd>
-	 * <dt>#ins</dt>
-	 * <dd>Insert</dd>
-	 * <dt>#del</dt>
-	 * <dd>Delete</dd>
-	 * <dt>#bak</dt>
-	 * <dd>Backspace</dd>
-	 * <dt>#left</dt>
-	 * <dd>Left arrow</dd>
-	 * <dt>#right</dt>
-	 * <dd>Right arrow</dd>
-	 * <dt>#up</dt>
-	 * <dd>Up arrow</dd>
-	 * <dt>#down</dt>
-	 * <dd>Down arrow</dd>
-	 * <dt>#pgup</dt>
-	 * <dd>PageUp</dd>
-	 * <dt>#pgdn</dt>
-	 * <dd>PageDn</dd>
-	 * <dt>#f1 #f2 ... #f12</dt>
-	 * <dd>Function keys representing F1, F2, ... F12</dd>
-	 * </dl>
+	 * The string could be a combination of the following:
+	 * - `^k`: a control key, i.e., Ctrl+k, where k could be a~z, 0~9, #n
+	 * - `@k`: an alt key, i.e., Alt+k, where k could be a~z, 0~9, #n
+	 * - `$n`: a shift key, i.e., Shift+n, where n could be #n.
+	 *   Note: $a ~ $z are not supported.
+	 * - `%k`: a meta (Mac command) key, i.e., Cmd+k, where k could be a~z, 0~9, #n
+	 * - `#home`, `#end`, `#ins`, `#del`, `#bak` (Backspace), `#tab`, `#space`
+	 * - `#left`, `#right`, `#up`, `#down`: the arrow keys
+	 * - `#pgup`, `#pgdn`: PageUp and PageDown
+	 * - `#f1` ~ `#f12`: the function keys
 	 *
-	 * <p>For example,
-	 * <dl>
-	 * <dt>^a^d\@c#f10#left#right</dt>
-	 * <dd>It means you want to intercept Ctrl+A, Ctrl+D, Alt+C, F10,
-	 * Left and Right.</dd>
-	 * <dt>^#left</dt>
-	 * <dd>It means Ctrl+Left.</dd>
-	 * <dt>^#f1</dt>
-	 * <dd>It means Ctrl+F1.</dd>
-	 * <dt>\@#f3</dt>
-	 * <dd>It means Alt+F3.</dd>
-	 * </dl>
+	 * An empty string clears the setting. A malformed string is reported by
+	 * `zk.error` and leaves the previous setting unchanged.
+	 *
+	 * For example,
+	 * - `^a^d@c#f10#left#right`: intercepts Ctrl+A, Ctrl+D, Alt+C, F10, Left and
+	 *   Right.
+	 * - `^#left`: Ctrl+Left.
+	 * - `^#f1`: Ctrl+F1.
+	 * - `@#f3`: Alt+F3.
+	 * @param ctrlKeys - the keystrokes to intercept.
+	 * @see {@link getCtrlKeys}
 	 */
 	setCtrlKeys(ctrlKeys: string): this {
 		if (this._ctrlKeys == ctrlKeys) return this;
@@ -576,7 +533,15 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Parses a `context`, `popup` or `tooltip` string, such as
+	 * `id, position=before_start, delay=500`, into {@link PopupParams}.
+	 * @param txt - the string to parse.
+	 * @param event - the event used to evaluate an `x` or `y` expression in parentheses;
+	 * for `context` and `popup` only, a tooltip evaluates them when it opens.
+	 * @returns the parsed parameters.
+	 * @internal
+	 */
 	_parsePopParams(txt: string, event?: zk.Event): PopupParams {
 		var params: {
 			id?: string;
@@ -617,7 +582,17 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		return params as PopupParams;
 	}
 
-	/** @internal */
+	/**
+	 * Opens the {@link getPopup | popup} if there is one; then handles the click as
+	 * {@link zk.Widget.doClick_} does.
+	 *
+	 * The popup is opened (asynchronously) at the pointer or at the specified
+	 * position, unless the click is ignored ({@link shallIgnoreClick_}) or has been
+	 * consumed by another popup. The DOM event is stopped when a popup is opened.
+	 * @param evt - the widget event.
+	 * @param popupOnly - `true` to only handle the popup and skip the default
+	 * handling of {@link zk.Widget.doClick_} (that is, not to fire `onClick`).
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (!this.shallIgnoreClick_(evt) && !evt.contextSelected) {
 			var params = this._popup ? this._parsePopParams(this._popup, evt) : {},
@@ -645,7 +620,16 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 			super.doClick_(evt); // super method doesn't accept a second parameter
 	}
 
-	/** @internal */
+	/**
+	 * Opens the {@link getContext | context menu} if there is one; then handles the
+	 * right-click as {@link zk.Widget.doRightClick_} does.
+	 *
+	 * The context menu is opened (asynchronously) at the pointer or at the specified
+	 * position, unless the click is ignored ({@link shallIgnoreClick_}) or has been
+	 * consumed by another context menu. The DOM event is stopped when a menu is
+	 * opened.
+	 * @param evt - the widget event.
+	 */
 	override doRightClick_(evt: zk.Event): void {
 		if (!this.shallIgnoreClick_(evt) && !evt.contextSelected) {
 			var params = this._context ? this._parsePopParams(this._context, evt) : {},
@@ -672,7 +656,11 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		super.doRightClick_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Schedules the {@link getTooltip | tooltip} to open if there is one and no
+	 * descendant has already done so; then calls {@link zk.Widget.doTooltipOver_}.
+	 * @param evt - the widget event.
+	 */
 	override doTooltipOver_(evt: zk.Event): void {
 		if (!evt.tooltipped && _tt_beforeBegin(this)) {
 			var params = this._tooltip ? this._parsePopParams(this._tooltip) : {},
@@ -686,13 +674,20 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 		super.doTooltipOver_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Schedules the tooltip to close (or cancels its pending opening); then calls
+	 * {@link zk.Widget.doTooltipOut_}.
+	 * @param evt - the widget event.
+	 */
 	override doTooltipOut_(evt: zk.Event): void {
 		_tt_end(this);
 		super.doTooltipOut_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Looks up a widget by ID, or by `uuid(comp_uuid)`.
+	 * @internal
+	 */
 	_smartFellow(id?: string): zk.Widget | undefined {
 		return id ? id.startsWith('uuid(') && id.endsWith(')') ?
 			zk.Widget.$(id.substring(5, id.length - 1)) :
@@ -700,7 +695,13 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	//B70-ZK-2435: catch key down event right now rather than propagate it
-	/** @internal */
+	/**
+	 * Handles the key down; if {@link getCtrlKeys}, `onOK` or `onCancel` is listened,
+	 * {@link afterKeyDown_} is called first and the parent is called only if
+	 * `afterKeyDown_` returns `false`. Otherwise, it is the same as
+	 * {@link zk.Widget.doKeyDown_}.
+	 * @param evt - the widget event.
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		if (this.getCtrlKeys() || this.isListen('onOK') || this.isListen('onCancel')) {
 			//B70-ZK-2532: if afterKeyDown_ doesn't handle evt, then propagate to super
@@ -711,18 +712,28 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * Called after {@link zk.Widget#doKeyDown_} is called and the event
-	 * propagation is not stopped.
-	 * @defaultValue handles the control keys, including onOK and onCancel,
-	 * by searching up the ancestor chain to see if any one is listening.
-	 * If found, it calls {@link beforeCtrlKeys_} for each widget that were
-	 * searched, and then fire the event.
+	 * Handles the control keys, `onOK` and `onCancel` included, after
+	 * {@link doKeyDown_} when the event propagation is not stopped; also called with
+	 * `simulated` set when no widget has the focus.
+	 *
+	 * `Enter` is `onOK`, `Esc` is `onCancel` and the other keys are `onCtrlKey`
+	 * (those of {@link setCtrlKeys}). `Enter` is left alone when the target is a
+	 * `textarea`, a `button` (unless its ID ends with `-a`) or an
+	 * `input[type=button]`. It looks up from the target for the first widget
+	 * listening to the event (for `onCtrlKey`, also with a matching key); if none, it
+	 * returns `false`. Otherwise it stops the event, and then, in a later task, calls
+	 * {@link beforeCtrlKeys_} from the target up to that widget (the firing is
+	 * skipped as soon as one returns a truthy value) and fires the event on that
+	 * widget with `reference` set to the target.
+	 *
+	 * Subclasses override it to handle keys themselves, and call `super` for the rest.
 	 * @param evt - the widget event.
 	 * @param simulated - if the event was not sent to the widget originally (rather,
-	 * it is caused by pressing when none of widget but document gains the focus)
-	 * @returns true if the event has been processed
+	 * it is caused by pressing when none of widget but document gains the focus).
+	 * It is not used by this implementation.
+	 * @returns `true` if the event has been processed (and stopped).
 	 * @see {@link setCtrlKeys}
-	 * @internal
+	 * @protected
 	 */
 	afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		var keyCode = evt.keyCode, evtnm = 'onCtrlKey', okcancel, commandKey = zk.mac && evt.metaKey;
@@ -805,29 +816,35 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Widge
 	}
 
 	/**
-	 * Called before a control key is pressed. A control key includes onOK and
-	 * onCancel; refer to #setCtrlKeys for details.
-	 * @defaultValue does nothing (but return false)
-	 * It is usually overridden by a stateful widget, such as an input box,
-	 * to update its state to the server, such as firing the onChange event.
+	 * Called, from the target widget up to the one that fires the event, before a
+	 * control key (`onCtrlKey`, `onOK` or `onCancel`; see {@link afterKeyDown_}) is
+	 * fired.
+	 *
+	 * This implementation does nothing. It is usually overridden by a stateful widget,
+	 * such as an input box, to update its state to the server, such as firing the
+	 * `onChange` event. {@link afterKeyDown_} skips the firing of the control key when
+	 * a call returns a truthy value, although this declaration returns nothing.
 	 * @param _evt - the widget event.
-	 * @returns if true, the widget want to abort the firing of the control
-	 * 		key. In other words, if true is returned, the control key is ignored.
-	 * @internal
+	 * @protected
 	 */
 	beforeCtrlKeys_(_evt: zk.Event): void {
 		// empty on purpose
 	}
 
 	/**
-	 * @returns the tooltip that is opened, or null if no tooltip is opened.
+	 * Returns the tooltip that is currently open.
+	 * @returns the tooltip that is opened, or `undefined` if no tooltip is opened.
 	 * @since 5.0.5
 	 */
 	static getOpenTooltip(): zul.wgt.Popup | undefined {
 		return _tt_tip?.isOpen() ? _tt_tip : undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the position to open a popup at: the specified one, `undefined` if
+	 * coordinates are specified, or `at_pointer`.
+	 * @internal
+	 */
 	static _getPopupPosition(params: PopupParams): string | undefined {
 		if (params.position)
 			return params.position;
