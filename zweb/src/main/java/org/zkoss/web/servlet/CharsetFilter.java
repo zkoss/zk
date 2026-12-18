@@ -32,11 +32,13 @@ import javax.servlet.ServletResponse;
  * <p>Initial parameters:
  * <dl>
  * <dt>charset</dt>
- * <dd>The default character set if it is not specified in the DSP page.
+ * <dd>The character encoding of the response.
+ * If it is empty, the container's default is used.
  * Default: UTF-8.</dd>
  * </dl>
  *
- * <p>It is actually based on {@link Charsets#setup}.
+ * <p>It is actually based on {@link Charsets#setup}, and calls
+ * {@link Charsets#cleanup} after the rest of the filter chain.
  *
  * @author tomyeh
  */

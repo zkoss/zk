@@ -38,7 +38,8 @@ import org.zkoss.web.servlet.Servlets;
 import org.zkoss.web.util.resource.ExtendletContext;
 
 /**
- * Utilities to handle portlet.
+ * Utilities to handle portlet: including a resource, and loading resources
+ * with support of the foreign context ("~ctx/").
  *
  * @author tomyeh
  */
@@ -53,14 +54,21 @@ public class Portlets {
 	 *
 	 * <p>NOTE: don't include query parameters in uri.
 	 *
-	 * @param uri the URI to include. It is OK to relevant (without leading
-	 * '/'). If starts with "/", the context path of request is assumed.
+	 * @param ctx the portlet context used to get the dispatcher.
+	 * It is also used to resolve a foreign context if uri starts with "~".
+	 * @param request the render request
+	 * @param response the render response
+	 * @param uri the URI to include. It is resolved by the portlet context.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
-	 * context path of the foreign context (without leading '/').
+	 * name of an extended context registered with
+	 * {@link Servlets#addExtendletContext} (without leading '/').
 	 * @param params the parameter map; null to ignore
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
 	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
 	 * and params contains the same parameter.
+	 * @throws IOException if the dispatcher fails to include
+	 * @throws PortletException if no dispatcher is available for the uri,
+	 * or the dispatcher fails to include
 	 */
 	public static final void include(PortletContext ctx, RenderRequest request, RenderResponse response, String uri,
 			Map params, int mode) throws IOException, PortletException {
@@ -72,16 +80,21 @@ public class Portlets {
 
 	/** Returns the request dispatch of the specified URI.
 	 *
-	 * @param ctx the context used to resolve a foreign context.
-	 * It is required only if uri starts with "~".
-	 * @param uri the URI to include. It is OK to relevant (without leading
-	 * '/'). If starts with "/", the context path of request is assumed.
+	 * @param ctx the portlet context to get the dispatcher from.
+	 * It is also used to resolve a foreign context if uri starts with "~".
+	 * @param uri the URI to include. It is resolved by the portlet context.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
-	 * context path of the foreign context (without leading '/').
+	 * name of an extended context registered with
+	 * {@link Servlets#addExtendletContext} (without leading '/').
+	 * A portlet context has no other foreign context to look for, so
+	 * a {@link SystemException} is thrown if the extended context is not found.
 	 * @param params the parameter map; null to ignore
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
 	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
 	 * and params contains the same parameter.
+	 * @return the request dispatcher; null if the portlet context returns null
+	 * @throws PortletException declared only; this implementation doesn't
+	 * throw it
 	 */
 	public static final PortletRequestDispatcher getRequestDispatcher(PortletContext ctx, String uri, Map params,
 			int mode) throws PortletException {
@@ -91,6 +104,10 @@ public class Portlets {
 	/** Returns the resource of the specified uri.
 	 * Unlike PortletContext.getResource, it handles "~" like
 	 * {@link #getRequestDispatcher} did.
+	 * @param ctx the portlet context
+	 * @param uri the URI of the resource
+	 * @return the resource, or null if not found
+	 * @throws MalformedURLException if the URI is not a valid URL
 	 */
 	public static final URL getResource(PortletContext ctx, String uri) throws MalformedURLException {
 		return new ParsedURI(ctx, uri).getResource();
@@ -99,6 +116,9 @@ public class Portlets {
 	/** Returns the resource stream of the specified uri.
 	 * Unlike PortletContext.getResource, it handles "~" like
 	 * {@link #getRequestDispatcher} did.
+	 * @param ctx the portlet context
+	 * @param uri the URI of the resource
+	 * @return the stream of the resource, or null if not found
 	 */
 	public static final InputStream getResourceAsStream(PortletContext ctx, String uri) {
 		return new ParsedURI(ctx, uri).getResourceAsStream();
@@ -185,12 +205,15 @@ public class Portlets {
 	public static final int APPEND_PARAM = Servlets.APPEND_PARAM;
 
 	/** Generates URI by appending the parameters.
+	 * It is the same as {@link Servlets#generateURI}.
+	 * @param uri the URI, which might contain a query string
 	 * @param params the parameters to append to the query string
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
 	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
 	 * and params contains the same parameter.
 	 * mode is used only if both uri contains query string and params is
 	 * not empty.
+	 * @return the encoded URI with the parameters
 	 */
 	public static final String generateURI(String uri, Map params, int mode) {
 		return Servlets.generateURI(uri, params, mode);

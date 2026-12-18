@@ -34,6 +34,12 @@ import org.zkoss.web.servlet.ServletOutputStreamWrapper;
 public class ResourceHttpServletResponse implements HttpServletResponse {
 	private final ResourceResponse _res;
 
+	/** Returns an instance of HttpServletResponse that represents the specified
+	 * resource response, or the response itself if it is an HttpServletResponse.
+	 * @param res the resource response to wrap
+	 * @return the HTTP servlet response facade
+	 * @throws IllegalArgumentException if res is null
+	 */
 	public static HttpServletResponse getInstance(ResourceResponse res) {
 		if (res instanceof HttpServletResponse)
 			return (HttpServletResponse) res;

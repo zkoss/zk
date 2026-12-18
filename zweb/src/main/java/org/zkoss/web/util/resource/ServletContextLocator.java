@@ -40,12 +40,14 @@ public class ServletContextLocator implements Locator {
 
 	/** Constructor.
 	 * A short cut of ServletContextLocator(ctx, null, null, false)
+	 * @param ctx the servlet context to locate resources
 	 */
 	public ServletContextLocator(ServletContext ctx) {
 		this(ctx, null, null, false, null);
 	}
 
 	/** Constructor.
+	 * @param ctx the servlet context to locate resources
 	 * @param acceptURL whether to URL (such as file:/, http:// and
 	 * ftp://) are accepted. In other words, {@link Servlets#getResource}
 	 * will be used.
@@ -58,6 +60,7 @@ public class ServletContextLocator implements Locator {
 
 	/** Constructor.
 	 * A short of ServletContextLocator(ctx, dir, null, false, null).
+	 * @param ctx the servlet context to locate resources
 	 * @param dir the directory used when relative path is specified
 	 * (for {@link #getResource} and {@link #getResourceAsStream}).
 	 * It must be null, empty, or starts with /.
@@ -68,6 +71,11 @@ public class ServletContextLocator implements Locator {
 
 	/** Constructor.
 	 * A short cut of ServletContextLocator(ctx, dir, prefix, false, null).
+	 * @param ctx the servlet context to locate resources
+	 * @param dir the directory used when relative path is specified.
+	 * It must be null, empty, or starts with /.
+	 * @param prefix the directory to prefix each directory specified.
+	 * It must be null, empty, or starts with /.
 	 */
 	public ServletContextLocator(ServletContext ctx, String dir, String prefix) {
 		this(ctx, dir, prefix, false, null);
@@ -75,6 +83,14 @@ public class ServletContextLocator implements Locator {
 
 	/** Constructor.
 	 * A short cut of ServletContextLocator(ctx, dir, prefix, acceptURL, null).
+	 * @param ctx the servlet context to locate resources
+	 * @param dir the directory used when relative path is specified.
+	 * It must be null, empty, or starts with /.
+	 * @param prefix the directory to prefix each directory specified.
+	 * It must be null, empty, or starts with /.
+	 * @param acceptURL whether to URL (such as file:/, http:// and
+	 * ftp://) are accepted. In other words, {@link Servlets#getResource}
+	 * will be used.
 	 */
 	public ServletContextLocator(ServletContext ctx, String dir, String prefix, boolean acceptURL) {
 		this(ctx, dir, prefix, acceptURL, null);
@@ -87,6 +103,7 @@ public class ServletContextLocator implements Locator {
 	 * <p>Another example, if prefix is "/WEB-INF/cwr" and dir is "/subdir",
 	 * then getResource("abc") will look for "/WEB-INF/cwr/subdir/abc".
 	 *
+	 * @param ctx the servlet context to locate resources
 	 * @param dir the directory used when relative path is specified
 	 * (for {@link #getResource} and {@link #getResourceAsStream}).
 	 * It must be null, empty, or starts with /.
@@ -96,6 +113,11 @@ public class ServletContextLocator implements Locator {
 	 * @param acceptURL whether to URL (such as file:/, http:// and
 	 * ftp://) are accepted. In other words, {@link Servlets#getResource}
 	 * will be used.
+	 * @param externalPrefix the string prepended to the path when it is
+	 * looked up without prefix, i.e., when prefix is null, or after the lookup
+	 * with prefix failed. Null means nothing is prepended.
+	 * @throws IllegalArgumentException if ctx is null, or dir or prefix is
+	 * not empty and doesn't start with '/'
 	 */
 	public ServletContextLocator(ServletContext ctx, String dir, String prefix, boolean acceptURL, String externalPrefix) {
 		if (ctx == null)
@@ -132,7 +154,9 @@ public class ServletContextLocator implements Locator {
 		_externalPrefix = externalPrefix;
 	}
 
-	/** Returns the servlet context. */
+	/** Returns the servlet context.
+	 * @return the servlet context used to locate resources
+	 */
 	public ServletContext getServletContext() {
 		return _ctx;
 	}

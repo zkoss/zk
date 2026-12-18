@@ -33,6 +33,8 @@ import org.zkoss.web.servlet.ServletOutputStreamWrapper;
 /**
  * A servlet response that uses another writer or stream as
  * the output.
+ * Both {@link #getWriter} and {@link #getOutputStream} are supported,
+ * no matter whether it is constructed with a writer or a stream.
  *
  * @author tomyeh
  */
@@ -47,6 +49,10 @@ public class HttpBufferedResponse extends HttpServletResponseWrapper {
 	/** Returns a buffered response with a writer, if writer is not null;
 	 * or the original response if writer is null.
 	 * It is smart enough not to wrap the same writer twice.
+	 * @param response the original response
+	 * @param writer the writer that the content is written to; null to
+	 * return response itself
+	 * @return the response that writes to the writer
 	 */
 	public static final HttpServletResponse getInstance(HttpServletResponse response, Writer writer) {
 		if (writer != null
@@ -58,6 +64,10 @@ public class HttpBufferedResponse extends HttpServletResponseWrapper {
 	/** Returns a buffered response with a output stream, if stream is not null;
 	 * or the original response if stream is null.
 	 * It is smart enough not to wrap the same stream twice.
+	 * @param response the original response
+	 * @param stream the stream that the content is written to; null to
+	 * return response itself
+	 * @return the response that writes to the stream
 	 */
 	public static final HttpServletResponse getInstance(HttpServletResponse response, OutputStream stream) {
 		if (stream != null
@@ -81,6 +91,7 @@ public class HttpBufferedResponse extends HttpServletResponseWrapper {
 	}
 
 	/** Returns whether {@link #sendRedirect} was called.
+	 * @return true if {@link #sendRedirect} has been called on this response
 	 */
 	public boolean isSendRedirect() {
 		return _bSendRedirect;
@@ -126,7 +137,8 @@ public class HttpBufferedResponse extends HttpServletResponseWrapper {
 	}
 
 	/** Useful only if StringWriter or ByteArrayOutputStream is used
-	 * to construct this object.
+	 * to construct this object: it clears the content buffered so far.
+	 * Otherwise, it does nothing.
 	 */
 	public void resetBuffer() {
 		if (_writer instanceof StringWriter) {

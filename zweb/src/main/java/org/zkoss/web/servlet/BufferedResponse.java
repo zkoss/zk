@@ -34,6 +34,9 @@ import org.zkoss.web.servlet.http.HttpBufferedResponse;
 /**
  * A servlet response that uses another writer or stream as
  * the output.
+ * {@link #getWriter} writes to the writer (or the stream with the character
+ * encoding of the response), while {@link #getOutputStream} is supported
+ * only if it is constructed with a stream.
  *
  * @author tomyeh
  */
@@ -49,6 +52,10 @@ public class BufferedResponse extends ServletResponseWrapper {
 	 * If response is HttpServletResponse, {@link HttpBufferedResponse#getInstance}
 	 * is returned.
 	 * It is smart enough not to wrap the same writer twice.
+	 * @param response the original response
+	 * @param writer the writer that the content is written to; null to
+	 * return response itself
+	 * @return the response that writes to the writer
 	 */
 	public static final ServletResponse getInstance(ServletResponse response, Writer writer) {
 		if (response instanceof HttpServletResponse)
@@ -65,6 +72,10 @@ public class BufferedResponse extends ServletResponseWrapper {
 	 * If response is HttpServletResponse, {@link HttpBufferedResponse#getInstance}
 	 * is returned.
 	 * It is smart enough not to wrap the same stream twice.
+	 * @param response the original response
+	 * @param stream the stream that the content is written to; null to
+	 * return response itself
+	 * @return the response that writes to the stream
 	 */
 	public static final ServletResponse getInstance(ServletResponse response, OutputStream stream) {
 		if (response instanceof HttpServletResponse)
@@ -130,7 +141,8 @@ public class BufferedResponse extends ServletResponseWrapper {
 	}
 
 	/** Useful only if StringWriter or ByteArrayOutputStream is used
-	 * to construct this object.
+	 * to construct this object: it clears the content buffered so far.
+	 * Otherwise, it does nothing.
 	 */
 	public void resetBuffer() {
 		if (_writer instanceof StringWriter) {

@@ -30,6 +30,12 @@ import javax.servlet.http.HttpSession;
 public class PortletHttpSession implements HttpSession {
 	private final PortletSession _sess;
 
+	/** Returns an instance of HttpSession that represents the specified
+	 * portlet session, or the session itself if it is an HttpSession.
+	 * @param sess the portlet session to wrap
+	 * @return the HTTP session facade
+	 * @throws IllegalArgumentException if sess is null
+	 */
 	public static HttpSession getInstance(PortletSession sess) {
 		if (sess instanceof HttpSession)
 			return (HttpSession) sess;
@@ -43,6 +49,7 @@ public class PortletHttpSession implements HttpSession {
 	}
 
 	/** Returns the portlet session being wrapped by this object.
+	 * @return the wrapped portlet session
 	 * @since 3.0.5
 	 */
 	public PortletSession getPortletSess() {

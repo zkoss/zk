@@ -119,6 +119,10 @@ public class ClassWebResource {
 	 * <p>On the other hand, {@link #getResource} will search
 	 * the extra locator first ({@link #getExtraLocator}) and then
 	 * the class path.
+	 * @param uri the URI of the resource, which is relative to
+	 * {@link #PATH_PREFIX}. The query string and the part from
+	 * <code>;jsession</code> are ignored.
+	 * @return the URL of the resource, or null if not found
 	 * @since 5.0.0
 	 */
 	public static URL getClassResource(String uri) {
@@ -130,6 +134,10 @@ public class ClassWebResource {
 	 * <p>On the other hand, {@link #getResourceAsStream} will search
 	 * the extra locator first ({@link #getExtraLocator}) and then
 	 * the class path.
+	 * @param uri the URI of the resource, which is relative to
+	 * {@link #PATH_PREFIX}. The query string and the part from
+	 * <code>;jsession</code> are ignored.
+	 * @return the stream of the resource, or null if not found
 	 * @since 5.0.0
 	 */
 	public static InputStream getClassResourceAsStream(String uri) {
@@ -141,6 +149,12 @@ public class ClassWebResource {
 	 * (with {@link #PATH_PREFIX}).
 	 * <p>This method becomes non-static since 5.0.0, and it
 	 * will search the extra locator ({@link #getExtraLocator}) first.
+	 * @param uri the URI of the resource, which is relative to
+	 * {@link #PATH_PREFIX}. The query string and the part from
+	 * <code>;jsession</code> are ignored.
+	 * @return the URL of the resource, or null if not found
+	 * @throws IllegalArgumentException if the class path is searched and
+	 * the URI escapes {@link #PATH_PREFIX} (e.g., with "..")
 	 */
 	public URL getResource(String uri) {
 		uri = fixURI(uri);
@@ -161,6 +175,12 @@ public class ClassWebResource {
 	 * the extra locator, if any, and then, the class path (with {@link #PATH_PREFIX}).
 	 * <p>This method becomes non-static since 5.0.0, and it
 	 * will search the extra locator ({@link #getExtraLocator}) first.
+	 * @param uri the URI of the resource, which is relative to
+	 * {@link #PATH_PREFIX}. The query string and the part from
+	 * <code>;jsession</code> are ignored.
+	 * @return the stream of the resource, or null if not found
+	 * @throws IllegalArgumentException if the class path is searched and
+	 * the URI escapes {@link #PATH_PREFIX} (e.g., with "..")
 	 */
 	public InputStream getResourceAsStream(String uri) {
 		uri = fixURI(uri);
@@ -207,6 +227,15 @@ public class ClassWebResource {
 
 	/** Returns the instance (singleton in the whole app) for
 	 * handling resources located in class path.
+	 * The instance is created by the first call and registered to the servlet
+	 * context as the extended context named ".". Later calls return it and
+	 * ignore <code>mappingURI</code>; use {@link #setMappingURI} to change it.
+	 * @param ctx the servlet context
+	 * @param mappingURI the URI that the servlet is mapped to, e.g.,
+	 * "/zkau". It must start with "/", but not end with "/".
+	 * @return the instance of the servlet context
+	 * @throws IllegalArgumentException if mappingURI is invalid and
+	 * the instance is not created yet
 	 */
 	public static final ClassWebResource getInstance(ServletContext ctx, String mappingURI) {
 		synchronized (LOCK) {
@@ -237,6 +266,7 @@ public class ClassWebResource {
 	 * The extra locator, if specified, has the higher priority than
 	 * the class path.
 	 * <p>Default: null.
+	 * @return the extra locator, or null if not available
 	 * @since 5.0.0
 	 */
 	public Locator getExtraLocator() {
@@ -247,6 +277,7 @@ public class ClassWebResource {
 	 * The extra locator, if specified, has the higher priority than
 	 * the class path.
 	 * <p>Default: null.
+	 * @param loc the extra locator; null to disable it
 	 * @since 5.0.0
 	 */
 	public void setExtraLocator(Locator loc) {
@@ -259,6 +290,12 @@ public class ClassWebResource {
 	 *
 	 * <p>If the path info is not found, nothing is generated.
 	 *
+	 * @param request the request
+	 * @param response the response
+	 * @throws IllegalArgumentException if the path info doesn't start with
+	 * {@link #PATH_PREFIX} (after normalized)
+	 * @throws ServletException if the extendlet or filter fails
+	 * @throws IOException if failed to read the resource or write the response
 	 * @since 2.4.1
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -275,8 +312,17 @@ public class ClassWebResource {
 	}
 
 	/** Process the request with the specified path.
+	 * It processes the resource with the extendlet and the filters of its
+	 * extension. If there is no extendlet, the resource is sent as is
+	 * (in UTF-8 for a text file, and compressed if the extension is set by
+	 * {@link #setCompress}). A missing resource is answered with
+	 * a 404 error, or with a script that shows the error for a JavaScript file.
 	 *
+	 * @param request the request
+	 * @param response the response
 	 * @param path the path related to the class path
+	 * @throws ServletException if the extendlet or filter fails
+	 * @throws IOException if failed to read the resource or write the response
 	 * @since 3.0.0
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response, String path)
@@ -302,7 +348,7 @@ public class ClassWebResource {
 	 * any extendlet for "dsp". However, if <code>lookup</code> is false,
 	 * it searches only "js.dsp".
 	 * @return the Extendlet (aka., resource processor),
-	 * or null if not associated yet.
+	 * or null if not associated yet or ext is null.
 	 * @since 6.0.0
 	 */
 	public Extendlet getExtendlet(String ext, boolean lookup) {
@@ -340,8 +386,10 @@ public class ClassWebResource {
 	 * the resource of the specified extension.
 	 *
 	 * @param ext the extension, e.g, "js" and "css".
-	 * @param extlet the Extendlet (a.k.a., resource processor) to add
+	 * @param extlet the Extendlet (a.k.a., resource processor) to add.
+	 * It is initialized by {@link Extendlet#init}.
 	 * @return the previous Extendlet, or null if not associated before.
+	 * @throws IllegalArgumentException if ext or extlet is null
 	 * @since 2.4.1
 	 */
 	public Extendlet addExtendlet(String ext, Extendlet extlet) {
@@ -392,8 +440,9 @@ public class ClassWebResource {
 	 *
 	 * @param ext the extension, such as "js" and "css.dsp".
 	 * @param flag either {@link #FILTER_REQUEST} or
-	 * and {@link #FILTER_INCLUDE}. If 0, {@link #FILTER_REQUEST}
-	 * is assumed.
+	 * {@link #FILTER_INCLUDE}. If 0, {@link #FILTER_REQUEST}
+	 * is assumed. If both are specified, {@link #FILTER_REQUEST} is assumed.
+	 * @return the filters, or null if none is registered for the extension
 	 * @since 3.5.1
 	 */
 	public Filter[] getFilters(String ext, int flag) {
@@ -425,11 +474,13 @@ public class ClassWebResource {
 	 * <p>Unlike {@link #addExtendlet}, multiple filters can be applied to
 	 * the same extension. The first one being added will be called first.
 	 *
-	 * @param ext the extension
-	 * @param filter the filter
+	 * @param ext the extension, e.g, "js" and "css.dsp"
+	 * @param filter the filter, which is initialized by
+	 * {@link Filter#init}
 	 * @param flags a combination of {@link #FILTER_REQUEST}
 	 * and {@link #FILTER_INCLUDE}. If 0, {@link #FILTER_REQUEST}
 	 * is assumed.
+	 * @throws IllegalArgumentException if ext or filter is null
 	 * @since 3.5.1
 	 */
 	public void addFilter(String ext, Filter filter, int flags) {
@@ -456,6 +507,8 @@ public class ClassWebResource {
 	}
 
 	/** Removes the filter ({@link Filter}) for the specified extension.
+	 * @param ext the extension, e.g, "js" and "css.dsp"
+	 * @param filter the filter to remove
 	 * @param flags a combination of {@link #FILTER_REQUEST}
 	 * and {@link #FILTER_INCLUDE}. If 0, {@link #FILTER_REQUEST}
 	 * is assumed.
@@ -511,6 +564,9 @@ public class ClassWebResource {
 	 * supports the compression encoding (accept-encoding).
 	 *
 	 * <p>Default: null (no compression at all).
+	 * @return the extensions that shall be compressed, or null if none.
+	 * It also includes the extensions that an extendlet added with
+	 * {@link ExtendletConfig#addCompressExtension}.
 	 *@since 2.4.1
 	 */
 	public String[] getCompress() {
@@ -520,7 +576,9 @@ public class ClassWebResource {
 	/** Returns whether to debug JavaScript files.
 	 * If true, it means the original (i.e., uncompressed) JavaScript files
 	 * shall be loaded instead of compressed JavaScript files.
+	 * It has no effect if {@link #isSourceMapEnabled} is true.
 	 *
+	 * @return whether to debug JavaScript files
 	 * @since 3.0.4
 	 * @see #setDebugJS
 	 */
@@ -536,7 +594,8 @@ public class ClassWebResource {
 	 * Java (i.e., uncompressed) file instead of the compressed one.
 	 * For example, if {@link #service} is called to load abc.js,
 	 * and {@link #isDebugJS}, then {@link #service} will try
-	 * to load abc.src.js first. If not found, it loads ab.js instead.
+	 * to load abc.src.js first. If not found, it loads abc.js instead.
+	 * It has no effect if {@link #isSourceMapEnabled} is true.
 	 *
 	 * <p>If {@link #isDebugJS} is false (default),
 	 * abc.js is always loaded.
@@ -554,6 +613,8 @@ public class ClassWebResource {
 	 * by HttpSessionListener#contextInitialized
 	 *
 	 * @param mappingURI mapping URI excluding PATH_PREFIX.
+	 * @throws IllegalArgumentException if mappingURI doesn't start with "/"
+	 * or ends with "/"
 	 */
 	public void setMappingURI(String mappingURI) {
 		if (!mappingURI.startsWith("/") || mappingURI.endsWith("/"))
@@ -705,7 +766,7 @@ public class ClassWebResource {
 	 *
 	 * @param prefix the prefix used to encode URL for the extendlet.
 	 * If prefix is not empty and doesn't start with '/', it will
-	 * be prefixed with '/'.
+	 * be prefixed with '/'. Null or empty means no prefix.
 	 * @since 3.6.3
 	 */
 	public void setEncodeURLPrefix(String prefix) {
@@ -718,6 +779,7 @@ public class ClassWebResource {
 
 	/** Returns the prefix used to encoding the URL, or null if no prefix.
 	 * If an non-null prefix is returned, it must start with '/'.
+	 * @return the prefix, or null if no prefix
 	 * @see ExtendletContext#encodeURL
 	 * @since 3.6.3
 	 */
@@ -878,6 +940,12 @@ public class ClassWebResource {
 
 	/**
 	 * Internal used only.
+	 * It removes the version prefix <code>/_zv<i>version</i></code> or
+	 * the prefix of {@link #getEncodeURLPrefix} from the path.
+	 * @param path the path to modify
+	 * @return the path without the prefix
+	 * @throws UnsupportedEncodingException if failed to encode a path for the
+	 * log of an unknown path
 	 * @since 10.0.0
 	 */
 	public String modifyPath(String path) throws UnsupportedEncodingException {
@@ -896,6 +964,7 @@ public class ClassWebResource {
 	}
 	/**
 	 * Returns whether source map is enabled or not.
+	 * @return whether source map is enabled
 	 * @since 10.0.0
 	 */
 	public boolean isSourceMapEnabled() {
@@ -904,6 +973,7 @@ public class ClassWebResource {
 
 	/**
 	 * Internal use only
+	 * @param sourceMapEnabled whether source map is enabled
 	 * @since 10.0.0
 	 * @hidden
 	 */
