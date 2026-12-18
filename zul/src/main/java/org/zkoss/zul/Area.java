@@ -24,7 +24,8 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * An area of a {@link Imagemap}.
+ * An area of a {@link Imagemap}. Its parent must be an {@link Imagemap} and
+ * it cannot have children.
  *
  * @author tomyeh
  */
@@ -34,24 +35,34 @@ public class Area extends AbstractComponent {
 	private String _tooltiptext;
 	private Integer _tabindex;
 
+	/** Constructs an area with no coordinates.
+	 */
 	public Area() {
 	}
 
+	/** Constructs an area with the given coordinates.
+	 * @param coords the coordinates, see {@link #setCoords}.
+	 */
 	public Area(String coords) {
 		setCoords(coords);
 	}
 
 	/** Returns the shape of this area.
 	 * <p>Default: null (means rectangle).
+	 * @return the shape as set: null, "rect", "rectangle", "circle", "circ",
+	 * "polygon" or "poly".
 	 */
 	public String getShape() {
 		return _shape;
 	}
 
 	/** Sets the shape of this area.
+	 * <p>If the value changes, the client is updated.
 	 *
+	 * @param shape the shape. An empty string is treated as null.
 	 * @exception WrongValueException if shape is not one of
 	 * null, "rect", "rectangle", "circle", "circ", "polygon", and "poly".
+	 * @see #getShape
 	 */
 	public void setShape(String shape) throws WrongValueException {
 		if (shape != null)
@@ -68,7 +79,7 @@ public class Area extends AbstractComponent {
 
 	/**
 	 * Returns null if not set.
-	 * @return the tab order of this component
+	 * @return the tab order of this component, or null if not set
 	 * @since 8.0.2
 	 */
 	public Integer getTabindexInteger() {
@@ -77,7 +88,8 @@ public class Area extends AbstractComponent {
 
 	/**
 	 * Sets the tab order of this component. Removes the tabindex attribute if it's set to null.
-	 * @param tabindex
+	 * <p>If the value changes, the client is updated.
+	 * @param tabindex the tab order, or null to remove it.
 	 */
 	public void setTabindex(Integer tabindex) {
 		if (!Objects.equals(_tabindex, tabindex)) {
@@ -87,6 +99,8 @@ public class Area extends AbstractComponent {
 	}
 
 	/** Returns the coordination of this area.
+	 * <p>Default: null.
+	 * @return the coordinates as set, or null if not set.
 	 */
 	public String getCoords() {
 		return _coords;
@@ -106,6 +120,9 @@ public class Area extends AbstractComponent {
 	 * </dl>
 	 *
 	 * <p>Note: (0, 0) is the upper-left corner.
+	 * <p>If the value changes, the client is updated.
+	 * @param coords the coordinates. An empty string is treated as null.
+	 * @see #getCoords
 	 */
 	public void setCoords(String coords) {
 		if (coords != null && coords.length() == 0)
@@ -118,12 +135,16 @@ public class Area extends AbstractComponent {
 
 	/** Returns the text as the tooltip.
 	 * <p>Default: null.
+	 * @return the tooltip text, or null if not set.
 	 */
 	public String getTooltiptext() {
 		return _tooltiptext;
 	}
 
 	/** Sets the text as the tooltip.
+	 * <p>If the value changes, the client is updated.
+	 * @param tooltiptext the tooltip text. An empty string is treated as null.
+	 * @see #getTooltiptext
 	 */
 	public void setTooltiptext(String tooltiptext) {
 		if (tooltiptext != null && tooltiptext.length() == 0)
@@ -140,6 +161,9 @@ public class Area extends AbstractComponent {
 		return false;
 	}
 
+	/** Checks if the parent is an {@link Imagemap}.
+	 * @throws UiException if parent is neither null nor an {@link Imagemap}.
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Imagemap))
 			throw new UiException("Area's parent must be imagemap, not " + parent);

@@ -25,6 +25,8 @@ import org.zkoss.zul.impl.XulElement;
  * A group container that stacks multiple {@link Avatar} components with an
  * overlapping layout. When {@link #getMaxItems()} is set, avatars beyond the
  * limit are hidden and a "+N" overflow indicator is shown.
+ * Only {@link Avatar} is accepted as a child; adding another component throws
+ * {@link UiException}.
  *
  * <p>Setting {@link #setSize(String)} or {@link #setShape(String)} on the
  * group overrides the corresponding property on all child avatars via a CSS
@@ -43,6 +45,8 @@ public class Avatargroup extends XulElement {
 
 	/** Returns the maximum number of visible avatars.
 	 * <p>Default: 0 (unlimited).
+	 * @return the maximum number of visible avatars, or 0 for unlimited.
+	 * @see #setMaxItems
 	 */
 	public int getMaxItems() {
 		return _maxItems;
@@ -50,6 +54,10 @@ public class Avatargroup extends XulElement {
 
 	/** Sets the maximum number of visible avatars. Excess avatars are hidden and
 	 * replaced with a "+N" overflow indicator. 0 means unlimited.
+	 * <p>If the value changes, the client is updated.
+	 * @param maxItems the maximum number of visible avatars; 0 for unlimited.
+	 * @throws WrongValueException if maxItems is negative.
+	 * @see #getMaxItems
 	 */
 	public void setMaxItems(int maxItems) {
 		if (maxItems < 0)
@@ -62,6 +70,9 @@ public class Avatargroup extends XulElement {
 
 	/** Returns the size override applied to all child avatars, or {@code null}
 	 * if not overriding.
+	 * <p>Default: null.
+	 * @return "small", "medium" or "large", or null if not overriding.
+	 * @see #setSize
 	 */
 	public String getSize() {
 		return _size;
@@ -70,6 +81,10 @@ public class Avatargroup extends XulElement {
 	/** Sets a uniform size for all child avatars ("small", "medium" or "large").
 	 * Applies via a CSS cascade class on the group element; the individual
 	 * avatar {@link Avatar#setSize(String)} is not changed.
+	 * <p>If the value changes, the client is updated.
+	 * @param size "small", "medium" or "large", or null to stop overriding.
+	 * @throws WrongValueException if size is none of them.
+	 * @see #getSize
 	 */
 	public void setSize(String size) throws WrongValueException {
 		size = Utils.checkEnum(size, null, "size must be small, medium or large: ", "small", "medium", "large");
@@ -81,6 +96,9 @@ public class Avatargroup extends XulElement {
 
 	/** Returns the shape override applied to all child avatars, or {@code null}
 	 * if not overriding.
+	 * <p>Default: null.
+	 * @return "circle" or "square", or null if not overriding.
+	 * @see #setShape
 	 */
 	public String getShape() {
 		return _shape;
@@ -88,6 +106,10 @@ public class Avatargroup extends XulElement {
 
 	/** Sets a uniform shape for all child avatars ("circle" or "square").
 	 * Applies via a CSS cascade class on the group element.
+	 * <p>If the value changes, the client is updated.
+	 * @param shape "circle" or "square", or null to stop overriding.
+	 * @throws WrongValueException if shape is neither.
+	 * @see #getShape
 	 */
 	public void setShape(String shape) throws WrongValueException {
 		shape = Utils.checkEnum(shape, null, "shape must be circle or square: ", "circle", "square");

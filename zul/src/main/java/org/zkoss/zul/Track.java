@@ -28,7 +28,10 @@ import org.zkoss.zul.impl.XulElement;
  * A representation of {@code <track>}.
  *
  * <p>It is expected to use with {@code <audio>} or {@code <video>}.
- * <p>{@code <track>} is not supported in Internet Explorer 9.
+ * <p>The parent must be a {@link MediaElement}, such as {@link Audio}; otherwise
+ * {@link UiException} is thrown when the parent is set.
+ * <p>The component fails to render with {@link UiException} if the source is
+ * missing, or if the kind is "subtitles" and the source language is missing.
  *
  * @author rudyhuang
  * @since 9.5.0
@@ -40,6 +43,9 @@ public class Track extends XulElement {
 	private String _src;
 	private String _srclang;
 
+	/** Constructs a Track component with no source.
+	 * The source must be set before it is rendered.
+	 */
 	public Track() {
 	}
 
@@ -47,6 +53,7 @@ public class Track extends XulElement {
 	 * Constructs a Track component with the specific source.
 	 *
 	 * @param src the source address of this track.
+	 * @throws WrongValueException if src is null or empty.
 	 */
 	public Track(String src) {
 		setSrc(src);
@@ -64,6 +71,7 @@ public class Track extends XulElement {
 	/**
 	 * Sets if this track should be enabled by default.
 	 *
+	 * <p>If the value changes, the client is updated.
 	 * @param isDefault if this track should be enabled by default.
 	 */
 	public void setDefault(boolean isDefault) {
@@ -91,7 +99,11 @@ public class Track extends XulElement {
 	 *     <li>chapters</li>
 	 *     <li>metadata</li>
 	 * </ul>
-	 * @param kind what kind of track it is.
+	 * <p>If the value changes, the client is updated.
+	 * @param kind what kind of track it is. Null is not accepted.
+	 * @throws WrongValueException if kind is not one of the keywords.
+	 * @throws UiException if kind is "subtitles", the srclang is empty and
+	 * this component is already initialized.
 	 */
 	public void setKind(String kind) {
 		if (!"subtitles".equals(kind) && !"captions".equals(kind)
@@ -117,6 +129,7 @@ public class Track extends XulElement {
 	/**
 	 * Sets a readable description of this track.
 	 *
+	 * <p>If the value changes, the client is updated.
 	 * @param label a readable description of this track.
 	 */
 	public void setLabel(String label) {
@@ -141,7 +154,9 @@ public class Track extends XulElement {
 	 * The URL must have the same origin as the parent {@code <audio>} or {@code <video>},
 	 * unless the {@code crossorigin} attribute is set.
 	 *
+	 * <p>If the value changes, the client is updated.
 	 * @param src the source address of this track.
+	 * @throws WrongValueException if src is null or empty.
 	 */
 	public void setSrc(String src) {
 		if (Strings.isEmpty(src))
@@ -166,6 +181,7 @@ public class Track extends XulElement {
 	 * It must be a valid BCP 47 language tag.
 	 * This attribute must be specified if kind is "subtitles".
 	 *
+	 * <p>If the value changes, the client is updated.
 	 * @param srclang the language of the source.
 	 */
 	public void setSrclang(String srclang) {

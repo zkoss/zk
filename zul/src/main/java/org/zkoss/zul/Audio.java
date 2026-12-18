@@ -33,10 +33,15 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * An audio clip.
+ * An audio clip, rendered as an HTML5 <code>audio</code> element.
+ * It plays the clip from the URLs of {@link #setSrc(String)} or from the
+ * content of {@link #setContent}.
  *
  * <p>An extension to XUL.
  * Only works for browsers supporting HTML5 audio tag (since ZK 7.0.0).
+ * <p>The only legal child is {@link Track}.
+ * <p>Events: onStateChange ({@link StateChangeEvent}) is sent when the client
+ * reports a change of the play state.
  *
  * @author tomyeh
  */
@@ -62,6 +67,9 @@ public class Audio extends XulElement implements MediaElement {
 	 */
 	public static final int END = 3;
 
+	/** The source URLs. It becomes null once {@link #setContent}
+	 * has replaced it.
+	 */
 	protected List<String> _src = new ArrayList<>();
 	/** The audio. _src and _audio cannot be nonnull at the same time. */
 	private org.zkoss.sound.Audio _audio;
@@ -74,13 +82,23 @@ public class Audio extends XulElement implements MediaElement {
 		addClientEvent(Audio.class, Events.ON_STATE_CHANGE, CE_IMPORTANT);
 	}
 
+	/** Constructs an audio with no source.
+	 */
 	public Audio() {
 	}
 
+	/** Constructs an audio with the given source.
+	 * @param src the URLs separated by commas (white spaces around each URL are
+	 * trimmed). It cannot be null.
+	 * @see #setSrc(String)
+	 */
 	public Audio(String src) {
 		setSrc(src);
 	}
 
+	/** Handles the onStateChange request from the client: records the play state
+	 * (see {@link #isPlaying}) and posts a {@link StateChangeEvent}.
+	 */
 	@Override
 	public void service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
@@ -94,6 +112,7 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Plays the audio at the client.
+	 * <p>Nothing is sent if the last state reported by the client is playing.
 	 */
 	public void play() {
 		if (_currentState != PLAY) {
@@ -102,6 +121,7 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Stops the audio at the client, and reset its currentTime to zero. (i.e. reset to begin)
+	 * <p>Nothing is sent if the last state reported by the client is stopped.
 	 */
 	public void stop() {
 		if (_currentState != STOP) {
@@ -110,6 +130,7 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Pauses the audio at the client.
+	 * <p>Nothing is sent if the last state reported by the client is paused.
 	 */
 	public void pause() {
 		if (_currentState != PAUSE) {
@@ -119,6 +140,8 @@ public class Audio extends XulElement implements MediaElement {
 
 	/** Returns the src.
 	 * <p>Default: [].
+	 * @return the source URLs as set, or null once {@link #setContent} has
+	 * replaced it. It is the internal list rather than a copy.
 	 */
 	public List<String> getSrc() {
 		return _src;
@@ -129,6 +152,9 @@ public class Audio extends XulElement implements MediaElement {
 	 * <p>Calling this method implies setContent(null).
 	 * In other words, the last invocation of {@link #setSrc} overrides
 	 * the previous {@link #setContent}, if any.
+	 * <p>The client is updated if the list differs from the current one.
+	 * @param src the URLs separated by commas. White spaces around each URL
+	 * are trimmed. It cannot be null.
 	 * @see #setContent
 	 */
 	public void setSrc(String src) {
@@ -146,7 +172,12 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Sets the source list.
-	 *
+	 * <p>The client is updated if the list differs from the current one.
+	 * Unlike {@link #setSrc(String)}, it does not clear the content set by
+	 * {@link #setContent}.
+	 * @param src the list of URLs, which is kept without copying. It cannot be
+	 * null.
+	 * @see #getSrc
 	 * @since 7.0.0
 	 */
 	public void setSrc(List<String> src) {
@@ -159,6 +190,7 @@ public class Audio extends XulElement implements MediaElement {
 	/** Returns whether to auto start playing the audio.
 	 *
 	 * <p>Default: false.
+	 * @return true if the audio starts playing automatically.
 	 * @since 7.0.0
 	 */
 	public boolean isAutoplay() {
@@ -166,7 +198,9 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Sets whether to auto start playing the audio.
-	 *
+	 * <p>If the value changes, the client is updated.
+	 * @param autoplay true to start playing once loaded.
+	 * @see #isAutoplay
 	 * @since 7.0.0
 	 */
 	public void setAutoplay(boolean autoplay) {
@@ -178,7 +212,8 @@ public class Audio extends XulElement implements MediaElement {
 
 	/** Returns whether and how the audio should be loaded.
 	 * "none" or "metadata" or "auto" or null
-	 * <p>Default: null.
+	 * <p>Default: null (the client leaves it to the browser).
+	 * @return "none", "metadata", "auto" or null.
 	 * @since 7.0.0
 	 */
 	public String getPreload() {
@@ -187,7 +222,10 @@ public class Audio extends XulElement implements MediaElement {
 
 	/** Sets whether and how the audio should be loaded.
 	 * Refer to <a href="http://www.w3.org/TR/html5/embedded-content-0.html#attr-media-preload">Preload Attribute Description</a> for details.
-	 * @param preload which could be one of "none", "metadata", "auto".
+	 * <p>If the value changes, the client is updated.
+	 * @param preload which could be one of "none", "metadata", "auto"
+	 * (case-insensitive). Any other value, null included, is taken as "auto".
+	 * @see #getPreload
 	 * @since 7.0.0
 	 */
 	public void setPreload(String preload) {
@@ -207,6 +245,7 @@ public class Audio extends XulElement implements MediaElement {
 	/** Returns whether to display the audio controls.
 	 *
 	 * <p>Default: false.
+	 * @return true if the controls are displayed.
 	 * @since 7.0.0
 	 */
 	public boolean isControls() {
@@ -214,6 +253,9 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Sets whether to display the audio controls.
+	 * <p>If the value changes, the client is updated.
+	 * @param controls true to display the controls.
+	 * @see #isControls
 	 * @since 7.0.0
 	 */
 	public void setControls(boolean controls) {
@@ -226,6 +268,7 @@ public class Audio extends XulElement implements MediaElement {
 	/** Returns whether to play the audio repeatedly.
 	 *
 	 * <p>Default: false.
+	 * @return true if the audio is played repeatedly.
 	 * @since 3.6.1
 	 */
 	public boolean isLoop() {
@@ -233,7 +276,9 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Sets whether to play the audio repeatedly.
-	 *
+	 * <p>If the value changes, the client is updated.
+	 * @param loop true to play repeatedly.
+	 * @see #isLoop
 	 * @since 3.6.1
 	 */
 	public void setLoop(boolean loop) {
@@ -246,6 +291,7 @@ public class Audio extends XulElement implements MediaElement {
 	/** Returns whether to mute the audio.
 	 *
 	 * <p>Default: false.
+	 * @return true if the audio is muted.
 	 * @since 7.0.0
 	 */
 	public boolean isMuted() {
@@ -253,7 +299,9 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/** Sets whether to mute the audio.
-	 *
+	 * <p>If the value changes, the client is updated.
+	 * @param muted true to mute.
+	 * @see #isMuted
 	 * @since 7.0.0
 	 */
 	public void setMuted(boolean muted) {
@@ -264,7 +312,8 @@ public class Audio extends XulElement implements MediaElement {
 	}
 
 	/**
-	 * Return whether the audio is playing.
+	 * Return whether the audio is playing, according to the last state
+	 * reported by the client.
 	 *
 	 * @return true if audio is playing;
 	 * @since 9.6.0
@@ -308,11 +357,15 @@ public class Audio extends XulElement implements MediaElement {
 	 *
 	 * <p>Default: null.
 	 *
-	 * <p>Calling this method implies setSrc(null).
+	 * <p>Calling this method clears the source list set by {@link #setSrc(String)}
+	 * ({@link #getSrc} then returns null).
 	 * In other words, the last invocation of {@link #setContent} overrides
 	 * the previous {@link #setSrc}, if any.
+	 * <p>The client is updated if the content differs from the current one or
+	 * a source was set.
 	 *
-	 * @param audio the audio to display.
+	 * @param audio the audio to play. Null is not supported: the component then fails
+	 * to render. To remove the content, call {@link #setSrc(String)} instead.
 	 * @see #setSrc
 	 */
 	public void setContent(org.zkoss.sound.Audio audio) {
@@ -328,6 +381,7 @@ public class Audio extends XulElement implements MediaElement {
 	/** Returns the content set by {@link #setContent}.
 	 * <p>Note: it won't fetch what is set thru by {@link #setSrc}.
 	 * It simply returns what is passed to {@link #setContent}.
+	 * @return the audio passed to {@link #setContent}, or null if none.
 	 */
 	public org.zkoss.sound.Audio getContent() {
 		return _audio;
