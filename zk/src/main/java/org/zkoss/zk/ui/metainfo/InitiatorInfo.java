@@ -44,9 +44,13 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 
 	/** Constructs with a class, and {@link #newInitiator} will
 	 * instantiate a new instance.
-	 * @param args the map of arguments. Ignored if null.<br/>
+	 * @param cls the class of the initiator
+	 * @param args the map of arguments (String name, String value).
+	 * The values may contain EL expressions and are passed to
+	 * {@link Initiator#doInit} after evaluated. Ignored if null.<br/>
 	 * Notice that, once assigned, the map belongs to this object, and the caller
 	 * shall not access it again
+	 * @exception UiException if cls does not implement {@link Initiator}
 	 * @since 3.6.2
 	 */
 	public InitiatorInfo(Class<? extends Initiator> cls, Map<String, String> args) {
@@ -59,6 +63,18 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 	 * instantiate a new instance.
 	 *
 	 * @param clsnm the class name; it could be an EL expression.
+	 * A name containing a dot is resolved now, while a name without a dot
+	 * (it might depend on &lt;?import?&gt;) or an EL expression is resolved
+	 * when {@link #newInitiator} is called.
+	 * @param args the map of arguments (String name, String value).
+	 * The values may contain EL expressions and are passed to
+	 * {@link Initiator#doInit} after evaluated. Ignored if null.<br/>
+	 * Notice that, once assigned, the map belongs to this object, and the caller
+	 * shall not access it again
+	 * @exception ClassNotFoundException if the class is resolved now but not found
+	 * @exception IllegalArgumentException if clsnm is null or empty
+	 * @exception UiException if the class is resolved now but does not
+	 * implement {@link Initiator}
 	 * @since 3.6.2
 	 */
 	public InitiatorInfo(String clsnm, Map<String, String> args) throws ClassNotFoundException {
@@ -84,8 +100,15 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 		}
 	}
 
-	/** Constructs with an initiator that will be reuse each time
+	/** Constructs with an initiator that will be reused each time
 	 * {@link #newInitiator} is called.
+	 * @param init the initiator
+	 * @param args the map of arguments (String name, String value).
+	 * The values may contain EL expressions and are passed to
+	 * {@link Initiator#doInit} after evaluated. Ignored if null.<br/>
+	 * Notice that, once assigned, the map belongs to this object, and the caller
+	 * shall not access it again
+	 * @exception IllegalArgumentException if init is null
 	 * @since 3.6.2
 	 */
 	public InitiatorInfo(Initiator init, Map<String, String> args) {
@@ -102,6 +125,14 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 
 	/** Creates and returns the initiator, or null if no initiator is resolved.
 	 * Notice that {@link Initiator#doInit} was called before returned.
+	 * @param pgdef the page definition whose evaluator is used
+	 * @param page the page used to evaluate the class name and the arguments,
+	 * and to resolve the class
+	 * @return the initiator, or null if the class name is an EL expression
+	 * evaluated to null or an empty string
+	 * @exception Exception if the class cannot be resolved or instantiated,
+	 * or {@link Initiator#doInit} throws it
+	 * @see #newInitiator(Evaluator, Page)
 	 */
 	public Initiator newInitiator(PageDefinition pgdef, Page page) throws Exception {
 		return newInitiator(pgdef.getEvaluator(), page);
@@ -109,6 +140,18 @@ public class InitiatorInfo extends ArgumentInfo { //directive
 
 	/** Creates and returns the initiator, or null if no initiator is resolved.
 	 * Notice that {@link Initiator#doInit} was called before returned.
+	 * If it was constructed with an initiator, that instance is returned.
+	 * Otherwise a new instance is created each time by the no-argument
+	 * constructor.
+	 * @param eval the evaluator used to evaluate the class name and the arguments
+	 * @param page the page used to evaluate them and to resolve the class.
+	 * If null, the class is resolved by the class loader of the current thread.
+	 * @return the initiator, or null if the class name is an EL expression
+	 * evaluated to null or an empty string
+	 * @exception ClassNotFoundException if the class is not found
+	 * @exception UiException if the class does not implement {@link Initiator}
+	 * @exception Exception if the class cannot be instantiated, or
+	 * {@link Initiator#doInit} throws it
 	 * @since 3.6.2
 	 */
 	public Initiator newInitiator(Evaluator eval, Page page) throws Exception {

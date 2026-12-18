@@ -29,6 +29,15 @@ public class EventHandler extends ConditionValue {
 
 	private final ZScript _zscript;
 
+	/** Constructs an event handler with an effectiveness condition.
+	 *
+	 * @param evalr the evaluator reference used to evaluate the condition.
+	 * It can be null only if cond is null.
+	 * @param zscript the script of the event handler
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if zscript is null, or cond is not
+	 * null but evalr is
+	 */
 	public EventHandler(EvaluatorRef evalr, ZScript zscript, ConditionImpl cond) {
 		super(evalr, cond);
 
@@ -37,11 +46,17 @@ public class EventHandler extends ConditionValue {
 		_zscript = zscript;
 	}
 
+	/** Constructs an event handler that is always effective.
+	 *
+	 * @param zscript the script of the event handler
+	 * @exception IllegalArgumentException if zscript is null
+	 */
 	public EventHandler(ZScript zscript) {
 		this(null, zscript, null);
 	}
 
 	/** Returns the zscript associated with this event handler.
+	 * @return the zscript (never null)
 	 */
 	public ZScript getZScript() {
 		return _zscript;

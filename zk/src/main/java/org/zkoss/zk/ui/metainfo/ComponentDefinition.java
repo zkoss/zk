@@ -38,6 +38,7 @@ import org.zkoss.zk.xel.ExValue;
 public interface ComponentDefinition extends Cloneable {
 	/** Returns the language definition, or null if it is a temporary definition
 	 * belonging to a page.
+	 * @return the language definition, or null if it belongs to a page
 	 */
 	public LanguageDefinition getLanguageDefinition();
 
@@ -45,6 +46,7 @@ public interface ComponentDefinition extends Cloneable {
 	 * It is unique in the same language, {@link LanguageDefinition},
 	 * if it belongs to a language, i.e.,
 	 * {@link #getLanguageDefinition} is not null.
+	 * @return the component name
 	 */
 	public String getName();
 
@@ -72,8 +74,7 @@ public interface ComponentDefinition extends Cloneable {
 	 * "Hi Text" is assigned to the content property of <code>comp</code>.
 	 * In other words, it is equivalent to
 	 *
-	 *<pre><code>&lt;comp content="Hi Text"/&gt;
-	 *&lt;/comp&gt;</code></pre>
+	 *<pre><code>&lt;comp content="Hi Text"/&gt;</code></pre>
 	 *
 	 * <p>It is also the same as
 	 *
@@ -101,8 +102,10 @@ public interface ComponentDefinition extends Cloneable {
 	 *
 	 * <p>If the component allows child components, it is better not to try
 	 * XML fragment as the plain text. And then, it shall return true
-	 * in {@link #isChildAllowedInTextAs}. Example, {@link org.zkoss.zul.A}.
+	 * in {@link #isChildAllowedInTextAs}. Example, {@code org.zkoss.zul.A}.
 	 *
+	 * @return the property name, or null if a Label component is created
+	 * for the text
 	 * @see #isChildAllowedInTextAs
 	 * @since 3.0.0
 	 */
@@ -119,6 +122,7 @@ public interface ComponentDefinition extends Cloneable {
 	 *&lt;/a&gt;</code></pre>
 	 *
 	 * <p>Default: false.
+	 * @return true if an XML element is allowed in the text-as area
 	 * @see #getTextAs
 	 * @since 6.0.0
 	 */
@@ -129,27 +133,32 @@ public interface ComponentDefinition extends Cloneable {
 	 * are ignored.
 	 * If true, they are converted to a label child.
 	 * <p>Default: false.
+	 * @return true if the blank text is converted to a label child
 	 * @since 3.5.0
 	 */
 	public boolean isBlankPreserved();
 
 	/** Returns whether this is a macro component.
+	 * @return true if this is a macro component
 	 * @see #getMacroURI
 	 */
 	public boolean isMacro();
 
 	/** Returns the macro URI, or null if not a macro.
+	 * @return the macro URI, or null if not a macro
 	 */
 	public String getMacroURI();
 
 	/** Returns whether this is an inline macro.
 	 * If false, you have to examine {@link #isMacro} to see whether it
 	 * is a regular macro.
+	 * @return true if this is an inline macro
 	 */
 	public boolean isInlineMacro();
 
 	/** Returns whether this is used for the native namespace.
 	 *
+	 * @return true if this is used for the native namespace
 	 * @since 3.0.0
 	 * @see LanguageDefinition#getNativeDefinition
 	 */
@@ -157,6 +166,7 @@ public interface ComponentDefinition extends Cloneable {
 
 	/** Returns whether this is a shadow element.
 	 *
+	 * @return true if this is a shadow element
 	 * @since 8.0.0
 	 * @see LanguageDefinition#getShadowDefinition
 	 */
@@ -169,23 +179,29 @@ public interface ComponentDefinition extends Cloneable {
 	 * which page a component will be created to.
 	 * Reason: the zscript interpreter is associated with a page and
 	 * it may define classes upon evaluating a page.
+	 * @return the implementation class (Class) or its name (String)
 	 */
 	public Object getImplementationClass();
 
-	/** Sets the class to implements the component.
+	/** Sets the class that implements the component.
 	 *
 	 * <p>Note: currently, classes specified in lang.xml or lang-addon.xml
 	 * must be resolved when loading the files.
 	 * However, classes specified in a page (by use of class or use attributes)
 	 * might be resolved later because it might be defined by zscript.
+	 * @param cls the implementation class
+	 * @exception org.zkoss.zk.ui.UiException if cls is not a {@link Component}
 	 */
 	public void setImplementationClass(Class<? extends Component> cls);
 
-	/** Sets the class name to implements the component.
+	/** Sets the class name that implements the component.
 	 * Unlike {@link #setImplementationClass(Class)}, the class won't
-	 * be resolved until {@link ComponentInfo#newInstance} or {@link #getImplementationClass}
-	 * is used. In other words, the class can be provided later
+	 * be resolved until {@link ComponentInfo#newInstance} or
+	 * {@link #resolveImplementationClass} is used.
+	 * In other words, the class can be provided later
 	 * (thru, usually, zscript).
+	 * @param clsnm the class name of the implementation class
+	 * @exception org.zkoss.zk.ui.UiException if clsnm is null or empty
 	 */
 	public void setImplementationClass(String clsnm);
 
@@ -207,6 +223,9 @@ public interface ComponentDefinition extends Cloneable {
 	 * If not found, it will search the interpreters of the specified
 	 * page ({@link Page#getLoadedInterpreters}).
 	 * Note: this method won't attach the component to the specified page.
+	 * @return the resolved class. If the class name of this definition is
+	 * resolved, the class replaces the name returned by
+	 * {@link #getImplementationClass}.
 	 * @exception ClassNotFoundException if the class not found
 	 */
 	public Class<?> resolveImplementationClass(Page page, String clsnm) throws ClassNotFoundException;
@@ -215,6 +234,8 @@ public interface ComponentDefinition extends Cloneable {
 	 *
 	 * <p>If {@link #resolveImplementationClass} failed to resolve,
 	 * true is returned!
+	 * @param comp the component to test
+	 * @return true if comp is an instance of the implementation class
 	 */
 	public boolean isInstance(Component comp);
 
@@ -253,6 +274,8 @@ public interface ComponentDefinition extends Cloneable {
 	 * It can be null if {@link #getImplementationClass} returns a Class
 	 * instance, and clsnm is null.
 	 * @return the new component (never null)
+	 * @exception org.zkoss.zk.ui.UiException if the class cannot be resolved
+	 * or instantiated
 	 */
 	public Component newInstance(Page page, String clsnm);
 
@@ -262,7 +285,9 @@ public interface ComponentDefinition extends Cloneable {
 	 * while {@link #newInstance(Page, String)} invokes
 	 * {@link #resolveImplementationClass} to resolve the class first.
 	 *
+	 * @param cls the class to instantiate
 	 * @return the new component (never null)
+	 * @exception org.zkoss.zk.ui.UiException if the class cannot be instantiated
 	 * @since 3.0.2
 	 */
 	public Component newInstance(Class<? extends Component> cls);
@@ -271,7 +296,8 @@ public interface ComponentDefinition extends Cloneable {
 	 *
 	 * @param name the mold name.
 	 * @param widgetClass the widget class (a.k.a., name).
-	 * Ignored if null.
+	 * If null, the mold exists but the default widget class is used for it.
+	 * @exception IllegalArgumentException if name is null or empty
 	 * @since 5.0.0 (the 2nd argument is the class name of the peer widget)
 	 */
 	public void addMold(String name, String widgetClass);
@@ -282,6 +308,8 @@ public interface ComponentDefinition extends Cloneable {
 	 * @param comp the component used to evaluate EL expression, if any,
 	 * when retrieving the widget class. Ignored if null.
 	 * @param moldName the mold name
+	 * @return the widget class, or null if neither the mold nor the default
+	 * widget class is available
 	 * @since 5.0.4
 	 */
 	public String getWidgetClass(Component comp, String moldName);
@@ -289,6 +317,7 @@ public interface ComponentDefinition extends Cloneable {
 	/** Returns the default widget class, or null if not available.
 	 * @param comp the component used to evaluate EL expression, if any,
 	 * when retrieving the widget class. Ignored if null.
+	 * @return the default widget class, or null if not available
 	 * @since 5.0.4
 	 */
 	public String getDefaultWidgetClass(Component comp);
@@ -301,10 +330,13 @@ public interface ComponentDefinition extends Cloneable {
 	public void setDefaultWidgetClass(String widgetClass);
 
 	/** Returns whether the specified mold exists.
+	 * @param name the mold name
+	 * @return true if the mold was added by {@link #addMold}
 	 */
 	public boolean hasMold(String name);
 
 	/** Returns a readonly collection of the names of the mold.
+	 * @return the mold names, or an empty collection if none
 	 */
 	public Collection<String> getMoldNames();
 
@@ -314,6 +346,7 @@ public interface ComponentDefinition extends Cloneable {
 	 * @param name the member name. The component must have a valid setter
 	 * for it.
 	 * @param value the value. It might contain expressions (${}).
+	 * @exception IllegalArgumentException if name is null or empty
 	 */
 	public void addProperty(String name, String value);
 
@@ -326,6 +359,7 @@ public interface ComponentDefinition extends Cloneable {
 	 * in the constructor of {@link org.zkoss.zk.ui.AbstractComponent#AbstractComponent}
 	 * (by invoking {@link #applyAttributes},
 	 * so they are always available no matter this method is called or not.
+	 * @param comp the component to apply the properties to
 	 */
 	public void applyProperties(Component comp);
 
@@ -334,6 +368,7 @@ public interface ComponentDefinition extends Cloneable {
 	 * <p>It is called automatically in 
 	 * {@link org.zkoss.zk.ui.AbstractComponent#AbstractComponent}, so
 	 * you rarely need to invoke this method.
+	 * @param comp the component to set the custom attributes to
 	 * @since 5.0.7
 	 */
 	public void applyAttributes(Component comp);
@@ -345,11 +380,14 @@ public interface ComponentDefinition extends Cloneable {
 	 * (String name, Object value).
 	 * @param owner the owner page; used if parent is null
 	 * @param parent the parent
+	 * @return propmap (or the new map if propmap is null) holding the
+	 * properties that are effective
 	 */
 	public Map<String, Object> evalProperties(Map<String, Object> propmap, Page owner, Component parent);
 
 	/** Returns the annotation map defined in this definition, or null
 	 * if no annotation is ever defined.
+	 * @return the annotation map, or null if no annotation is defined
 	 */
 	public AnnotationMap getAnnotationMap();
 
@@ -358,22 +396,24 @@ public interface ComponentDefinition extends Cloneable {
 	 * names or EL expressions returning classes, class names or composer
 	 * instances, or null if no apply attribute.
 	 *
+	 * @return the apply attribute, or null if not specified
 	 * @see #getParsedApply
 	 * @since 3.6.0
 	 */
 	public String getApply();
 
 	/** Return the parsed expressions of the apply attribute.
+	 * @return the parsed expressions, or null if no apply attribute
 	 * @see #getApply
 	 * @since 3.6.0
 	 */
 	public ExValue[] getParsedApply();
 
-	/** Sets the apply attribute that is is a list of {@link Composer} class
+	/** Sets the apply attribute that is a list of {@link Composer} class
 	 * or EL expressions returning classes, class names or composer instances.
 	 *
-	 * @param apply the attribute this is a list of {@link Composer} class
-	 * or EL expressions
+	 * @param apply the attribute that is a list of {@link Composer} class
+	 * or EL expressions, separated by comma. Null or empty clears it.
 	 * El expressions are allowed, but self means the parent, if available;
 	 * or page, if no parent at all. (Note: the component is not created yet
 	 * when the apply attribute is evaluated).
@@ -383,12 +423,17 @@ public interface ComponentDefinition extends Cloneable {
 
 	/** Returns the URL where this component definition is declared, or
 	 * null if not available.
+	 * @return the URL, or null if not available
 	 * @since 3.0.3
 	 */
 	public URL getDeclarationURL();
 
 	/** Clones this definition and assigns with the specified language
 	 * definition and name.
+	 * @param langdef the language definition of the clone
+	 * @param name the component name of the clone
+	 * @return the cloned definition
+	 * @exception IllegalArgumentException if name is null or empty
 	 */
 	public ComponentDefinition clone(LanguageDefinition langdef, String name);
 

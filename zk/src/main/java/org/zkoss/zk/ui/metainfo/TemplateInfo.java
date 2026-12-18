@@ -35,8 +35,14 @@ public class TemplateInfo extends BranchInfo {
 	/** Creates a template.
 	 *
 	 * @param parent the parent node (never null)
-	 * @param name the name of the template (never null)
-	 * @param params the map of parameters. Igored if null.
+	 * @param name the name of the template (never null). An empty string is
+	 * allowed.
+	 * @param src the URI to create the template from, or null if not specified.
+	 * It might contain EL expressions.
+	 * @param params the map of parameters (name to value). The values might
+	 * contain EL expressions. Ignored if null.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @throws IllegalArgumentException if name is null
 	 */
 	public TemplateInfo(NodeInfo parent, String name, String src, Map<String, String> params, ConditionImpl cond) {
 		super(parent, cond);
@@ -55,12 +61,17 @@ public class TemplateInfo extends BranchInfo {
 	}
 
 	/** Returns the name of the template info.
+	 *
+	 * @return the name (never null)
 	 */
 	public String getName() {
 		return _name;
 	}
 
 	/** Returns the URI to create the template from, or null if not specified.
+	 *
+	 * @param comp the component used to evaluate the EL expressions of the URI
+	 * @return the evaluated URI, or null if not specified
 	 */
 	public String getSrc(Component comp) {
 		return _src != null ? (String) _src.getValue(_evalr, comp) : null;
@@ -69,6 +80,9 @@ public class TemplateInfo extends BranchInfo {
 	/**
 	 * Returns a readonly map of the parameters that are assigned
  	 * to the template.
+	 *
+	 * @return an unmodifiable map of parameter names to their (unevaluated)
+	 * values, in the order they were specified. It is empty if there is none.
 	 * @since 10.0.0
 	 */
 	public Map<String, ExValue> getParameters() {
@@ -79,6 +93,11 @@ public class TemplateInfo extends BranchInfo {
 
 	/** Evaluates and returns a readonly map of parameters assigned
 	 * to this template (never null).
+	 *
+	 * @param comp the component used to evaluate the EL expressions of the
+	 * parameter values
+	 * @return a map of parameter names to evaluated values, in the order they
+	 * were specified. It is empty if there is no parameter.
 	 */
 	public Map<String, Object> resolveParameters(Component comp) {
 		if (_params == null)
@@ -95,6 +114,9 @@ public class TemplateInfo extends BranchInfo {
 	}
 
 	/**
+	 * Returns whether this TemplateInfo is the first TemplateInfo that has
+	 * annotation namespace or binding annotation.
+	 *
 	 * @return whether this TemplateInfo is the first TemplateInfo that has annotation namespace or binding annotation.
 	 * @since 8.5.2
 	 */
@@ -104,7 +126,8 @@ public class TemplateInfo extends BranchInfo {
 
 	/**
 	 * Sets whether this TemplateInfo is the first TemplateInfo that has annotation namespace or binding annotation.
-	 * @param annotationNamespacedRoot
+	 * @param annotationNamespacedRoot true if it is such a TemplateInfo
+	 * @see #isAnnotationNamespacedRoot
 	 * @since 8.5.2
 	 */
 	public void setAnnotationNamespacedRoot(boolean annotationNamespacedRoot) {

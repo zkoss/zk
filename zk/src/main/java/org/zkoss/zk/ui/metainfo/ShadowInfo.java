@@ -45,9 +45,10 @@ public class ShadowInfo extends BranchInfo {
 	 *
 	 * @param parent the parent node (never null)
 	 * @param compdef the component definition; never null
-	 * @param tag the tag name; Note: if component implements
-	 * {@link DynamicTag}, this argument must be specified.
-	 * If {@link DynamicTag} is not implemented, this argument is optional.
+	 * @param tag the tag name. It is kept for {@link #toString} only; unlike
+	 * {@link ComponentInfo}, it is not passed to a {@link DynamicTag} component.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @throws IllegalArgumentException if compdef is null
 	 */
 	public ShadowInfo(NodeInfo parent, ComponentDefinition compdef, String tag, ConditionImpl cond) {
 		super(parent, cond);
@@ -59,19 +60,24 @@ public class ShadowInfo extends BranchInfo {
 
 	/** Returns the annotation map defined in this info, or null
 	 * if no annotation is ever defined.
+	 *
+	 * @return the annotation map, or null if {@link #addAnnotation} was never called
 	 */
 	public AnnotationMap getAnnotationMap() {
 		return _annots;
 	}
 
-	/** Applies the event handlers and properties to the specified component.
-	 *
-	 * <p>It also invokes {@link ComponentDefinition#applyProperties}.
+	/** Applies the event handlers and properties of the component definition
+	 * to the specified component, i.e., it invokes
+	 * {@link ComponentDefinition#applyProperties}.
+	 * The properties added by {@link #addProperty} are not applied here;
+	 * {@link #apply} applies them.
 	 *
 	 * <p>Note: annotations are applied to the component when a component
 	 * is created. So, this method doesn't and need not to copy them.
 	 * See also {@link org.zkoss.zk.ui.AbstractComponent#AbstractComponent}.
 	 *
+	 * @param comp the component to apply to
 	 */
 	public void applyProperties(Component comp) {
 		_compdef.applyProperties(comp);
@@ -96,8 +102,13 @@ public class ShadowInfo extends BranchInfo {
 		_annots.addAnnotation(propName, annotName, annotAttrs, loc);
 	}
 
-	/** Applies the custom attributes.
+	/** Assigns the properties added by {@link #addProperty} to the specified
+	 * component, in the order they were added.
+	 * A property whose own condition is not effective is skipped by
+	 * {@link Property#assign}.
 	 * <p>Note: this method does nothing if {@link #isEffective} returns false.
+	 *
+	 * @param comp the component to assign the properties to
 	 */
 	public void apply(Component comp) {
 		if (_props != null && isEffective(comp)) {
@@ -116,12 +127,18 @@ public class ShadowInfo extends BranchInfo {
 	 *
 	 * <p>This method is preserved for backward compatibility.
 	 * It is better to use {@link #newInstance(Page, Component)}.
+	 *
+	 * @param page the page the new component belongs to
+	 * @return the new component
+	 * @throws UiException if failed to create the component
 	 */
 	public Component newInstance(Page page) {
 		return newInstance(page, null);
 	}
 
 	/** Creates an component based on this info (never null).
+	 * It always instantiates the default implementation class of the
+	 * component definition.
 	 *
 	 * <p>Like {@link ComponentDefinition#newInstance},
 	 * this method doesn't invoke {@link #applyProperties}.
@@ -130,6 +147,10 @@ public class ShadowInfo extends BranchInfo {
 	 * it is better to assign the component with a proper parent
 	 * before calling {@link #applyProperties}.
 	 *
+	 * @param page the page the new component belongs to
+	 * @param parent ignored; the new component is not attached to it
+	 * @return the new component
+	 * @throws UiException if failed to create the component
 	 */
 	public Component newInstance(Page page, Component parent) {
 		ComponentsCtrl.setCurrentInfo(this);
@@ -146,18 +167,27 @@ public class ShadowInfo extends BranchInfo {
 
 	/** Returns the language definition that {@link #getComponentDefinition}
 	 * belongs to, or null if the component definition is temporary.
+	 *
+	 * @return the language definition, or null if the component definition
+	 * is temporary
 	 */
 	public LanguageDefinition getLanguageDefinition() {
 		return _compdef.getLanguageDefinition();
 	}
 
-	/** Returns the component definition, or null if it is PageDefinition.
+	/** Returns the component definition (never null).
+	 *
+	 * @return the component definition passed to the constructor
 	 */
 	public ComponentDefinition getComponentDefinition() {
 		return _compdef;
 	}
 
 	/** Returns a readonly list of properties ({@link Property}) (never null).
+	 * Do not modify it; use {@link #addProperty} instead.
+	 *
+	 * @return the properties in the order they were added, or an empty list
+	 * if none was added
 	 */
 	public List<Property> getProperties() {
 		if (_props != null)
@@ -172,6 +202,9 @@ public class ShadowInfo extends BranchInfo {
 	 * @param name the member name. The component must have a valid setter
 	 * for it.
 	 * @param value the value. It might contain expressions (${}).
+	 * @param cond the effectiveness condition of this property, or null if
+	 * always effective
+	 * @throws IllegalArgumentException if name is null or empty
 	 */
 	public void addProperty(String name, String value, ConditionImpl cond) {
 		if (name == null || name.length() == 0)
@@ -184,8 +217,10 @@ public class ShadowInfo extends BranchInfo {
 
 	/** Adds a child.
 	 *
-	 * @exception IllegalStateException if this is not an instance of
-	 * {@link TemplateInfo} and {@link ShadowInfo}.
+	 * @param child the child to add. It must be a {@link ShadowInfo} or a
+	 * {@link TemplateInfo}.
+	 * @exception IllegalStateException if child is neither a
+	 * {@link TemplateInfo} nor a {@link ShadowInfo}.
 	 */
 	public void appendChild(NodeInfo child) {
 		if (!((child instanceof ShadowInfo) || (child instanceof TemplateInfo)))
@@ -201,20 +236,35 @@ public class ShadowInfo extends BranchInfo {
 		return sb.append(']').toString();
 	}
 
-	//F80 - store subtree's binder annotation count
+	/** Returns whether a binder annotation was found in the properties of
+	 * this shadow element when it was parsed
+	 * (see {@link org.zkoss.zk.ui.util.Configuration#getBinderAnnotations}).
+	 *
+	 * @return true if {@link #enableBindingAnnotation} was called and
+	 * {@link #disableBindingAnnotation} was not called afterwards
+	 */
 	public boolean hasBindingAnnotation() {
 		return _hasBindingAnnotation;
 	}
 
+	/** Marks that this shadow element has a binder annotation.
+	 * @see #hasBindingAnnotation
+	 */
 	public void enableBindingAnnotation() {
 		this._hasBindingAnnotation = true;
 	}
 
+	/** Marks that this shadow element has no binder annotation.
+	 * @see #hasBindingAnnotation
+	 */
 	public void disableBindingAnnotation() {
 		this._hasBindingAnnotation = false;
 	}
 
 	/**
+	 * Returns whether this ShadowInfo is the first ShadowInfo that has
+	 * annotation namespace or binding annotation.
+	 *
 	 * @return whether this ShadowInfo is the first ShadowInfo that has annotation namespace or binding annotation.
 	 * @since 8.5.2
 	 */
@@ -224,7 +274,8 @@ public class ShadowInfo extends BranchInfo {
 
 	/**
 	 * Sets whether this ShadowInfo is the first ShadowInfo that has annotation namespace or binding annotation.
-	 * @param annotationNamespacedRoot
+	 * @param annotationNamespacedRoot true if it is such a ShadowInfo
+	 * @see #isAnnotationNamespacedRoot
 	 * @since 8.5.2
 	 */
 	public void setAnnotationNamespacedRoot(boolean annotationNamespacedRoot) {

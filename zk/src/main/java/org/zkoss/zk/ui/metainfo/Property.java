@@ -74,8 +74,17 @@ public class Property extends ConditionValue {
 
 	private ReentrantLock _lock = new ReentrantLock();
 
-	/** Constructs a property with a class that is known in advance.
-	 * @exception IllegalArgumentException if name is null
+	/** Constructs a property with a value that is a string.
+	 * The value is coerced to the parameter type of the setter when the
+	 * property is assigned.
+	 *
+	 * @param evalr the evaluator reference used to evaluate the value and the
+	 * condition. It cannot be null if cond is not null.
+	 * @param name the property name, such as <code>title</code> (never null)
+	 * @param value the value; it might contain EL expressions. It can be null.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name is null, or evalr is null
+	 * but cond is not
 	 */
 	public Property(EvaluatorRef evalr, String name, String value, ConditionImpl cond) {
 		this(evalr, name, value, null, cond);
@@ -84,6 +93,14 @@ public class Property extends ConditionValue {
 	/** Constructs a property with the native content.
 	 * The native content is represented by {@link NativeInfo},
 	 * i.e., a XML fragment (a.k.a., a tree of {@link ComponentInfo}.
+	 *
+	 * @param evalr the evaluator reference used to evaluate the value and the
+	 * condition. It cannot be null if cond is not null.
+	 * @param name the property name (never null)
+	 * @param value the native content
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name is null, or evalr is null
+	 * but cond is not
 	 * @since 3.5.0
 	 */
 	public Property(EvaluatorRef evalr, String name, NativeInfo value, ConditionImpl cond) {
@@ -103,6 +120,8 @@ public class Property extends ConditionValue {
 	}
 
 	/** Returns the name of the property.
+	 *
+	 * @return the property name (never null)
 	 */
 	public String getName() {
 		return _name;
@@ -111,6 +130,8 @@ public class Property extends ConditionValue {
 	/** Returns the raw value of the property.
 	 * Note: it is the original value without evaluation.
 	 * In other words, it may contain EL expressions.
+	 * @return the raw value, or null if the value passed to the constructor
+	 * is null
 	 * @exception UnsupportedOperationException if value is the native content,
 	 * i.e., it is constructed by use of {@link #Property(EvaluatorRef, String, NativeInfo, ConditionImpl)}.
 	 * @since 3.0.0
@@ -123,14 +144,16 @@ public class Property extends ConditionValue {
 
 	/**
 	 * Returns whether the property is held by {@link NativeInfo}.
+	 * @return true if the value is the native content, i.e., it is constructed
+	 * by use of {@link #Property(EvaluatorRef, String, NativeInfo, ConditionImpl)}
 	 * @since 10.0.0
-	 * @return
 	 */
 	public boolean isNativeInfo() {
 		return _navval != null;
 	}
 
 	/** Sets the raw value of the property.
+	 * @param value the raw value; it might contain EL expressions. It can be null.
 	 * @exception UnsupportedOperationException if value is the native content,
 	 * i.e., it is constructed by use of {@link #Property(EvaluatorRef, String, NativeInfo, ConditionImpl)}.
 	 * @since 3.0.0
@@ -144,6 +167,16 @@ public class Property extends ConditionValue {
 	/** Evaluates the value to an Object.
 	 * Note: it does NOT call {@link #isEffective} and it doesn't coerce
 	 * the result (i.e., Object.class is assumed).
+	 *
+	 * <p>If the value is the native content, the content is generated as a
+	 * string, and the component must be attached to a desktop, or there must be
+	 * a current execution.
+	 *
+	 * @param comp the component used to evaluate the EL expressions
+	 * @return the evaluated value, or the generated content (a string) if the
+	 * value is the native content
+	 * @exception IllegalStateException if the value is the native content, and
+	 * comp is not attached to a desktop and there is no current execution
 	 */
 	public Object getValue(Component comp) {
 		if (_value != null)
@@ -167,6 +200,8 @@ public class Property extends ConditionValue {
 	/** Evaluates the value to an Object.
 	 * Note: it does NOT call {@link #isEffective} and it doesn't coerce
 	 * the result (i.e., Object.class is assumed).
+	 * @param page the page used to evaluate the EL expressions
+	 * @return the evaluated value
 	 * @exception UnsupportedOperationException if value is the native content,
 	 * i.e., it is constructed by use of {@link #Property(EvaluatorRef, String, NativeInfo, ConditionImpl)}.
 	 */
@@ -179,6 +214,18 @@ public class Property extends ConditionValue {
 	/** Assigns the value of this member to the specified component.
 	 *
 	 * <p>Note: this method does nothing if {@link #isEffective} returns false.
+	 *
+	 * <p>The value is evaluated first, and then assigned by the property
+	 * accessor of the component if it has one for the name. Otherwise, it is
+	 * assigned by the setter (the one that fits the value, if overloaded) or,
+	 * if there is no setter, by {@link DynamicPropertied#setDynamicProperty}.
+	 * A failure is logged and thrown.
+	 *
+	 * @param comp the component to assign to
+	 * @exception PropertyNotFoundException if the component has neither a
+	 * setter nor implements {@link DynamicPropertied}
+	 * @exception UiException if failed to assign (the cause is wrapped), e.g.,
+	 * no setter of the name supports the type of the value
 	 */
 	public void assign(Component comp) {
 		if (isEffective(comp)) {
@@ -196,6 +243,12 @@ public class Property extends ConditionValue {
 	 * <p>Don't use the reflection directly since this method searches
 	 * more signatures.
 	 *
+	 * <p>The value is coerced to the parameter type of the setter, but no EL
+	 * expression is evaluated.
+	 *
+	 * @param comp the component to assign to
+	 * @param name the property name, such as "title"
+	 * @param value the value to assign
 	 * @exception PropertyNotFoundException if the property is not found,
 	 * i.e., no corresponding method and {@link DynamicPropertied} not
 	 * implemented.
@@ -408,7 +461,11 @@ public class Property extends ConditionValue {
 	 *
 	 * <p>Don't use the reflection directly since this method searches
 	 * more signatures.
+	 * @param cls the component class
 	 * @param name the property name, such as "title".
+	 * @return the setter, taking one argument (the one whose parameter is a
+	 * string is preferred), or null if the class implements
+	 * {@link DynamicPropertied} and has no such setter
 	 * @exception PropertyNotFoundException if the property is not found,
 	 * i.e., no corresponding method and {@link DynamicPropertied} not
 	 * implemented.
