@@ -20,6 +20,11 @@ import org.zkoss.zk.au.AuResponse;
  * @since 5.0.8
  */
 public class AuLog extends AuResponse {
+	/**
+	 * Constructs a response to log the message at the client.
+	 * The client appends it to the debug log box of the page.
+	 * @param msg the message to log
+	 */
 	public AuLog(String msg) {
 		super("log", msg);
 	}

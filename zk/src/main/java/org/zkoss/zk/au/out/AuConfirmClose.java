@@ -28,6 +28,11 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuConfirmClose extends AuResponse {
+	/** Constructs a response to set the message that the browser shows to
+	 * confirm the user when he is closing the browser window.
+	 * @param mesg the message to confirm. If null or empty, the confirmation
+	 * is cancelled.
+	 */
 	public AuConfirmClose(String mesg) {
 		super("cfmClose", mesg != null ? mesg : "");
 	}

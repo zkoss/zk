@@ -29,6 +29,12 @@ import org.zkoss.zk.ui.Component;
  * @since 3.0.0
  */
 public class AuWrongValue extends AuResponse {
+	/**
+	 * Constructs a response to show the error message at the widget of
+	 * the component.
+	 * @param comp the component whose value is wrong
+	 * @param message the error message
+	 */
 	public AuWrongValue(Component comp, String message) {
 		super("wrongValue", comp, new Object[] { comp, message });
 	}
@@ -36,7 +42,8 @@ public class AuWrongValue extends AuResponse {
 	/**
 	 * Constructor for multiple wrong values.
 	 * @param data a string array, the data in the array shall be
-	 * ["uuid1", "message1", "uuid2", "message2"...]
+	 * ["uuid1", "message1", "uuid2", "message2"...]. The message of an empty
+	 * (or null) UUID is shown in an alert dialog instead.
 	 * @since 3.6.0
 	 */
 	public AuWrongValue(String[] data) {
@@ -45,6 +52,7 @@ public class AuWrongValue extends AuResponse {
 
 	/** Default: "zk.wrongValue" if {@link #getDepends} is not null (component-level),
 	 * or null if {@link #getDepends} is null (desktop level)
+	 * @return the override key, or null if it does not depend on a component
 	 * @since 5.0.2
 	 */
 	public String getOverrideKey() {

@@ -35,6 +35,7 @@ public class AuWriters {
 	 * will be used to generate the output to the client.
 	 *
 	 * <p>Default: {@link HttpAuWriter}.
+	 * @return the implementation class; never null
 	 */
 	public static Class getImplementationClass() {
 		return _awCls != null ? _awCls : HttpAuWriter.class;
@@ -42,6 +43,11 @@ public class AuWriters {
 
 	/** Sets the implementation class of {@link AuWriter} that
 	 * will be used to generate the output to the client.
+	 * The class needs a public no-argument constructor, since
+	 * {@link #newInstance} creates an instance with it.
+	 * @param cls the implementation class. If null or {@link HttpAuWriter},
+	 * the default ({@link HttpAuWriter}) is used.
+	 * @throws IllegalArgumentException if cls does not implement {@link AuWriter}
 	 */
 	public static void setImplementationClass(Class cls) {
 		if (cls != null)
@@ -53,6 +59,9 @@ public class AuWriters {
 	}
 
 	/** Creates an instance of {@link AuWriter}.
+	 * @return a new instance of the implementation class
+	 * ({@link #getImplementationClass}); never null
+	 * @throws UiException if failed to instantiate the implementation class
 	 */
 	public static AuWriter newInstance() throws UiException {
 		if (_awCls != null) {
@@ -73,6 +82,8 @@ public class AuWriters {
 	 * @param rs the array to hold the responses.
 	 * To output a response, invoke {@link #toJSON} as follows:
 	 * <code>rs.add(AuWriters.toJSON(response))</code>.
+	 * @return the JSON object that holds the given array as its
+	 * <code>rs</code> entry
 	 * @since 5.0.5
 	 */
 	public static JSONObject getJSONOutput(JSONArray rs) {
@@ -81,8 +92,13 @@ public class AuWriters {
 		return out;
 	}
 
-	/** Converts a response to a JSON object.
-	 *@since 5.0.5
+	/** Converts a response to a JSON array of its command and its encoded data
+	 * ({@link AuResponse#getEncodedData}, which evaluates any
+	 * {@link DeferredValue}).
+	 * @param response the response to convert
+	 * @return a JSON array of two elements: the command and the encoded data
+	 * (null if the response has none)
+	 * @since 5.0.5
 	 */
 	public static JSONArray toJSON(AuResponse response) {
 		final JSONArray r = new JSONArray();
@@ -92,6 +108,9 @@ public class AuWriters {
 	}
 
 	/** The content type of the output.
+	 * It is the library property <code>org.zkoss.zk.au.AuWriters.ContentType</code>,
+	 * read once when this class is loaded.
+	 * <p>Default: <code>text/plain;charset=UTF-8</code>.
 	 * @since 3.5.0
 	 */
 	public static final String CONTENT_TYPE = Library.getProperty("org.zkoss.zk.au.AuWriters.ContentType", "text/plain;charset=UTF-8");

@@ -25,6 +25,13 @@ import org.zkoss.zk.au.AuResponse;
  * @since 8.5.0
  */
 public class AuHistoryState extends AuResponse {
+	/** Constructs a response to push or replace a history state.
+	 * @param replace whether to replace the current history entry instead of
+	 * creating a new one
+	 * @param state the state object, marshaled by JSON
+	 * @param title the title for the state, which may be ignored by some browsers
+	 * @param url the URL of the new history entry. Ignored if null.
+	 */
 	public AuHistoryState(boolean replace, Object state, String title, String url) {
 		super("historyState", new Object[]{ replace, state, title, url });
 	}

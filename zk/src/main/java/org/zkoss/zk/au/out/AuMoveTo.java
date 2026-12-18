@@ -29,6 +29,12 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuMoveTo extends AuResponse {
+	/**
+	 * Constructs a response to move the browser window to the location.
+	 * Browsers might ignore the request.
+	 * @param x the left of the window (in pixels)
+	 * @param y the top of the window (in pixels)
+	 */
 	public AuMoveTo(int x, int y) {
 		super("moveTo", new Integer[] { new Integer(x), new Integer(y) });
 	}

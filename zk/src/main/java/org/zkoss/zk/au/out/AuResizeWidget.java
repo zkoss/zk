@@ -31,6 +31,7 @@ public class AuResizeWidget extends AuResponse {
 
 	/** Default: zk.resizeWgt (i.e., only one response of this class will
 	 * be sent to the client in an execution for the same component)
+	 * @return "zk.resizeWgt"
 	 */
 	public final String getOverrideKey() {
 		return "zk.resizeWgt";

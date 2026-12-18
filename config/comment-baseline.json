@@ -52,7 +52,7 @@
     "zcommon/src/main/java/org/zkoss/xel/el/ELXelExpression100.java": {"R1":1},
     "zcommon/src/main/java/org/zkoss/xel/zel/XelELResolver.java": {"R2":1},
     "zhtml/src/main/java/org/zkoss/zhtml/impl/AbstractTag.java": {"R1":1,"R6":1},
-    "zk/src/main/java/org/zkoss/zk/au/http/DHtmlUpdateServlet.java": {"R1":5},
+    "zk/src/main/java/org/zkoss/zk/au/http/DHtmlUpdateServlet.java": {"R1":3},
     "zk/src/main/java/org/zkoss/zk/scripting/bsh/BSHInterpreter.java": {"R1":2,"R6":2},
     "zk/src/main/java/org/zkoss/zk/scripting/rhino/RhinoInterpreter.java": {"R1":1,"R6":3},
     "zk/src/main/java/org/zkoss/zk/scripting/util/GenericInterpreter.java": {"R1":1},

@@ -35,17 +35,18 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
  * @author tomyeh
  */
 public class AuRequest {
-	/** Indicates whether it can be ignored by the server when the server
-	 * is busy.
+	/** The option flag of {@link #getOptions} indicating that the request can
+	 * be ignored by the server when the server is busy.
 	 */
 	public static final int BUSY_IGNORE = ComponentCtrl.CE_BUSY_IGNORE;
-	/**
-	 * Indicates whether it can be ignored by the server when the server
-	 * receives the same requests consecutively.
+	/** The option flag of {@link #getOptions} indicating that the request can
+	 * be ignored by the server when the server receives the same requests
+	 * consecutively.
 	 */
 	public static final int REPEAT_IGNORE = ComponentCtrl.CE_REPEAT_IGNORE;
-	/** Indicates whether it can be ignored by the server when the server
-	 * receives the same requests that was not processed yet.
+	/** The option flag of {@link #getOptions} indicating that the request can
+	 * be ignored by the server when the server receives the same requests
+	 * that was not processed yet.
 	 */
 	public static final int DUPLICATE_IGNORE = ComponentCtrl.CE_DUPLICATE_IGNORE;
 
@@ -63,7 +64,13 @@ public class AuRequest {
 	 * @param desktop the desktop containing the component; never null.
 	 * @param uuid the component ID (never null)
 	 * @param cmd the command of the request (never null)
-	 * @param data the data; might be null.
+	 * @param data the data; might be null, which is treated as an empty map.
+	 * The map is kept as is (not copied), and a value listed under the key
+	 * <code>z$dateKeys</code> is converted from a string to a
+	 * {@link java.util.Date} in place.
+	 * @throws IllegalArgumentException if desktop, uuid or cmd is null
+	 * @throws UiException if a value listed under <code>z$dateKeys</code>
+	 * cannot be parsed as a date
 	 * @since 5.0.0
 	 */
 	public AuRequest(Desktop desktop, String uuid, String cmd, Map<String, Object> data) {
@@ -81,8 +88,15 @@ public class AuRequest {
 	/** Constructor for a general request sent from client.
 	 * This is usually used to ask server to log or report status.
 	 *
+	 * @param desktop the desktop that the request is sent to; never null.
 	 * @param cmd the command of the request (never null)
-	 * @param data the data; might be null.
+	 * @param data the data; might be null, which is treated as an empty map.
+	 * The map is kept as is (not copied), and a value listed under the key
+	 * <code>z$dateKeys</code> is converted from a string to a
+	 * {@link java.util.Date} in place.
+	 * @throws IllegalArgumentException if desktop or cmd is null
+	 * @throws UiException if a value listed under <code>z$dateKeys</code>
+	 * cannot be parsed as a date
 	 * @since 5.0.0
 	 */
 	public AuRequest(Desktop desktop, String cmd, Map<String, Object> data) {
@@ -118,6 +132,11 @@ public class AuRequest {
 	 * <p>Used internally to identify the component and page after
 	 * an execution is activated. Applications rarely need to access this
 	 * method.
+	 * <p>It looks up the component of {@link #getUuid} in the desktop;
+	 * if there is none, it looks up the page of that UUID. Nothing happens
+	 * for a general request (without a UUID).
+	 * @throws ComponentNotFoundException if neither a component nor a page
+	 * of the UUID is found
 	 * @since 3.0.5
 	 */
 	public void activate() throws ComponentNotFoundException {
@@ -135,6 +154,7 @@ public class AuRequest {
 	}
 
 	/** Returns the command of this request, such as onClick.
+	 * @return the command (never null)
 	 * @since 5.0.0
 	 */
 	public String getCommand() {
@@ -144,6 +164,12 @@ public class AuRequest {
 	/** Returns the options,
 	 * a combination of {@link #BUSY_IGNORE},
 	 * {@link #DUPLICATE_IGNORE} and {@link #REPEAT_IGNORE}.
+	 * <p>It is the flags that the component, found by {@link #activate},
+	 * registers for the command in
+	 * {@link org.zkoss.zk.ui.sys.ComponentCtrl#getClientEvents}
+	 * (which may carry other flags of {@code ComponentCtrl} too).
+	 * It is 0 if there is no such component or the command is not registered.
+	 * @return the options
 	 * @since 5.0.0
 	 */
 	public int getOptions() {
@@ -156,7 +182,8 @@ public class AuRequest {
 		return _opts.intValue();
 	}
 
-	/** Returns the desktop; never null.
+	/** Returns the desktop that this request is sent to; never null.
+	 * @return the desktop
 	 */
 	public Desktop getDesktop() {
 		return _desktop;
@@ -165,6 +192,8 @@ public class AuRequest {
 	/** Returns the page that this request is applied for, or null
 	 * if this request is a general request -- regardless any page or
 	 * component.
+	 * <p>It is available only after {@link #activate} is called.
+	 * @return the page, or null if this is a general request or not activated yet
 	 */
 	public Page getPage() {
 		return _page;
@@ -172,7 +201,8 @@ public class AuRequest {
 
 	/** Returns the component that this request is applied for, or null
 	 * if it applies to the whole page or a general request.
-	 * @exception ComponentNotFoundException if the component is not found
+	 * <p>It is available only after {@link #activate} is called.
+	 * @return the component, or null
 	 */
 	public Component getComponent() {
 		return _comp;
@@ -183,6 +213,8 @@ public class AuRequest {
 	 * However, they are not the same if the component of the UUID has been
 	 * <i>merged</i> (as a stub component, such as {@link org.zkoss.zk.ui.sys.StubComponent})
 	 * into another one.
+	 * <p>It is null for a general request.
+	 * @return the UUID of the component or page, or null
 	 * @since 6.0.0
 	 */
 	public String getUuid() {
@@ -192,12 +224,13 @@ public class AuRequest {
 	/** Returns the data of this request.
 	 * If the client sends a string, a number or an array as data,
 	 * the data can be retrieved by the key, "". For example,
-	 * <code>getData().getInt("")</code>.
+	 * <code>getData().get("")</code>. A boolean is wrapped the same way
+	 * in the default client encoding.
 	 *
-	 * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Communication/AU_Requests/Server-side_Processing">ZK Client-side Reference: AU Requests: Server-side Processing</a>
-	 *
-	 * <p>Notice that, since 5.0.4, this method never returns null.
+	 * <p>This method never returns null.
 	 * If no data at all, it simply returns an empty map.
+	 * @return the data (never null). It is the map given to the constructor,
+	 * not a copy; the empty map returned for no data is not modifiable.
 	 * @since 5.0.0
 	 */
 	public Map<String, Object> getData() {

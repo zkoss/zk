@@ -34,14 +34,16 @@ import org.zkoss.zk.ui.Component;
  */
 public class AuClearWrongValue extends AuResponse {
 	/**
-	 * @param comps a list of components
+	 * Constructs a component-independent response for several components.
+	 * @param comps a list of components whose error boxes, if any, shall be closed
 	 */
 	public AuClearWrongValue(List<? extends Component> comps) {
 		super("clearWrongValue", comps.toArray()); //component-independent
 	}
 
 	/**
-	 * @param comps a list of components
+	 * Constructs a component-independent response for several components.
+	 * @param comps an array of components whose error boxes, if any, shall be closed
 	 */
 	public AuClearWrongValue(Component[] comps) {
 		super("clearWrongValue", comps); //component-independent

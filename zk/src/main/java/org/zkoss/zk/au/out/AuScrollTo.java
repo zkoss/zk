@@ -29,6 +29,11 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuScrollTo extends AuResponse {
+	/**
+	 * Constructs a response to scroll the browser window to the location.
+	 * @param x the horizontal position to scroll to (in pixels)
+	 * @param y the vertical position to scroll to (in pixels)
+	 */
 	public AuScrollTo(int x, int y) {
 		super("scrollTo", new Integer[] { new Integer(x), new Integer(y) });
 	}

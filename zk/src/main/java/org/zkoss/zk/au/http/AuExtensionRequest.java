@@ -30,14 +30,17 @@ public interface AuExtensionRequest {
 	 * is false.
 	 *
 	 * @param create whether to create one if not available.
+	 * @return the session, or null if not available and create is false
 	 */
 	public Session getSession(boolean create);
 
 	/** Returns the request (never null).
+	 * @return the HTTP request
 	 */
 	public HttpServletRequest getRequest();
 
 	/** Returns the response (never null).
+	 * @return the HTTP response
 	 */
 	public HttpServletResponse getResponse();
 
@@ -47,6 +50,7 @@ public interface AuExtensionRequest {
 	 * For example, if an AU processor is associated with "/upload", then
 	 * it must start with "/upload". Note: it might end with other string
 	 * depending on the URI you generated to the client.
+	 * @return the path info of the request
 	 */
 	public String getPathInfo();
 }

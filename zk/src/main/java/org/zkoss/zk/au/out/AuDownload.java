@@ -23,6 +23,8 @@ import org.zkoss.zk.au.DeferredValue;
  * A response to ask the client to download the specified URI.
  *
  * <p>data[0]: the URL to download the file from.
+ *
+ * <p>The client queues the downloads and starts them one by one.
  * 
  * @author tomyeh
  * @since 3.0.0
