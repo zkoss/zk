@@ -23,18 +23,35 @@ var _iconMap = {
 		'l': 'left',
 		'r': 'right'
 	} as const;
+/** The type of a notification, which drives its icon and style. */
 export type NotificationType = keyof typeof _iconMap;
 
+/** The options of {@link zul.wgt.Notification.show}. */
 export interface NotificationOptions {
+	/** The widget to point at; `undefined` to base on the browser window. */
 	ref?: zk.Widget;
+	/**
+	 * The position, as in {@link zul.wgt.Popup.open}.
+	 * @defaultValue `"end_center"` with a `ref`, `"middle_center"` without
+	 * (unless `off` is given).
+	 */
 	pos?: string;
+	/** The offset from the position. */
 	off?: zk.Offset;
+	/**
+	 * The duration, in milliseconds. If zero or negative, the notification does not
+	 * close by itself: a click outside closes it, or only its close button if closable.
+	 */
 	dur?: number;
+	/** The type: `"info"`, `"warning"` or `"error"`. */
 	type?: zul.wgt.NotificationType;
+	/** Whether to show a close button. */
 	closable?: boolean;
 }
 /**
- * A notification widget.
+ * A notification widget: a message that floats at a position of the page or beside
+ * a widget, with an icon of its type, and closes after a duration or on a click.
+ * Use {@link show} to show one.
  * @since 6.0.1
  */
 @zk.WrapClass('zul.wgt.Notification')
@@ -56,6 +73,12 @@ export class Notification extends zul.wgt.Popup {
 	/** @internal */
 	_type: NotificationOptions['type'];
 
+	/**
+	 * Creates a notification; it is not shown until {@link open} is called, which
+	 * {@link show} does.
+	 * @param msg - the message, which may hold HTML (it is sanitized)
+	 * @param opts - the options
+	 */
 	constructor(msg: string, opts: NotificationOptions) {
 		// @ts-expect-error: doesn't match zk.Widget.prototype.constructor
 		super(msg, opts);
@@ -66,6 +89,11 @@ export class Notification extends zul.wgt.Popup {
 		this._closable = opts.closable;
 	}
 
+	/**
+	 * Redraws the notification: the pointer (with a `ref`), the icon, the message and
+	 * the close button (if closable).
+	 * @param out - the buffer to append the HTML to
+	 */
 	override redraw(out: string[]): void {
 		var uuidHTML = this.uuid,
 			iconHTML = this.$s('icon');
@@ -81,7 +109,10 @@ export class Notification extends zul.wgt.Popup {
 		out.push('</div>'); // not encoded to support HTML
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class of the type.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var type = this._type,
 			/*safe*/ s = super.domClass_(no);
@@ -90,7 +121,11 @@ export class Notification extends zul.wgt.Popup {
 		return s;
 	}
 
-	/** @internal */
+	/**
+	 * Closes the notification when its close button is clicked; otherwise as the base
+	 * class does.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var p = evt.domTarget;
 		if (p == this.$n('cls') || p == this.$n('clsIcon')) //may click on font-icon
@@ -99,6 +134,12 @@ export class Notification extends zul.wgt.Popup {
 			super.doClick_(evt, popupOnly);
 	}
 
+	/**
+	 * Closes the notification when the user clicks outside it, if it is not closable
+	 * and its duration is zero or negative; a focus change is ignored.
+	 * @param ctl - the controller of the `onFloatUp` watch
+	 * @param opts - the options of the watch
+	 */
 	override onFloatUp(ctl: zk.ZWatchController, opts: zk.FireOptions): void {
 		if (opts && opts.triggerByFocus) //only mouse click should close notification
 			return;
@@ -119,12 +160,27 @@ export class Notification extends zul.wgt.Popup {
 			this.close({sendOnOpen: true});
 	}
 
+	/**
+	 * Opens the notification and points the arrow at `ref`.
+	 * @param ref - the widget to point at
+	 * @param offset - the offset
+	 * @param position - the position
+	 * @param opts - the options
+	 */
 	override open(ref: zk.Widget, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
 		super.open(ref, offset, position, opts);
 		this._fixarrow(ref); //ZK-1583: modify arrow position based on reference component
 		zk(this).redoCSS(-1, {'fixFontIcon': true});
 	}
 
+	/**
+	 * Moves the notification, unless `ref` is not rendered, and points the arrow at
+	 * `ref`.
+	 * @param ref - the widget to point at
+	 * @param offset - the offset
+	 * @param position - the position
+	 * @param opts - the options
+	 */
 	override position(ref: zk.Widget, offset?: zk.Offset, position?: string, opts?: zk.PositionOptions): void {
 		if (ref && !ref.$n())
 			return;
@@ -238,7 +294,6 @@ export class Notification extends zul.wgt.Popup {
 		}
 	}
 
-	/** @internal */
 	override openAnima_(ref?: zul.wgt.Ref, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
 		var self = this;
 		jq(this.$n()).fadeIn(500, function () {
@@ -246,7 +301,6 @@ export class Notification extends zul.wgt.Popup {
 		});
 	}
 
-	/** @internal */
 	override closeAnima_(opts?: zul.wgt.PopupOptions): void {
 		var self = this;
 		jq(this.$n()).fadeOut(500, function () {
@@ -254,7 +308,6 @@ export class Notification extends zul.wgt.Popup {
 		});
 	}
 
-	/** @internal */
 	override afterCloseAnima_(opts?: zul.wgt.PopupOptions): void {
 		if (opts && opts.keepVisible) {
 			this.setVisible(false);
@@ -266,19 +319,26 @@ export class Notification extends zul.wgt.Popup {
 		}
 	}
 
-	/** @internal */
 	override getPositionArgs_(): zul.wgt.PositionArgs {
 		return [this._fakeParent, undefined, this._nftPos, undefined];
 	}
 
+	/**
+	 * Moves the notification again, and re-points the arrow at its `ref`.
+	 */
 	override reposition(): void {
 		super.reposition();
 		if (this._ref) this._fixarrow(this._ref);
 	}
 
 	/**
-	 * Shows a notification.
+	 * Shows a notification, unless `opts.ref` is scrolled out of view.
+	 *
+	 * The notification is closed after `opts.dur` if it is positive.
 	 * TODO
+	 * @param msg - the message, which may hold HTML (it is sanitized)
+	 * @param pid - not used
+	 * @param opts - the options
 	 */
 	static show(msg: string, pid: string, opts: NotificationOptions): void {
 		if (!opts)

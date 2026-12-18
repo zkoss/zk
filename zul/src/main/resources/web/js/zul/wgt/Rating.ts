@@ -11,7 +11,11 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 */
 
 /**
- * An icon based rating component.
+ * An icon based rating component: a row (or column) of icons, of which the first
+ * `rating` ones are highlighted. A click on an icon sends `onChange` with the new
+ * `rating`, unless the widget is disabled or readonly; clicking the current rating
+ * again resets it to 0 if the rating is cancelable (the default). The number of
+ * icons defaults to 5 and the orientation to horizontal.
  *
  * @author wenninghsu
  * @since 8.6.0
@@ -34,7 +38,11 @@ export class Rating extends zul.Widget {
 	_readonly?: boolean;
 
 	/**
-	 * Sets the iconSclass.
+	 * Sets the style class of the icons. The widget is rerendered.
+	 * @param iconSclass - the style class of the icon
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getIconSclass
 	 */
 	setIconSclass(iconSclass: string, opts?: Record<string, boolean>): this {
 		const o = this._iconSclass;
@@ -50,14 +58,21 @@ export class Rating extends zul.Widget {
 	}
 
 	/**
-	 * @returns the iconSclass.
+	 * Returns the style class of the icons.
+	 * @returns the style class of the icon
+	 * @defaultValue `"z-icon-star"`.
 	 */
 	getIconSclass(): string {
 		return this._iconSclass;
 	}
 
 	/**
-	 * Sets the rating.
+	 * Sets the rating, i.e., how many icons are highlighted.
+	 * @param rating - the rating; 0 highlights none
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getRating
 	 */
 	setRating(rating: number, opts?: Record<string, boolean>): this {
 		const o = this._rating;
@@ -73,14 +88,21 @@ export class Rating extends zul.Widget {
 	}
 
 	/**
-	 * @returns the rating.
+	 * Returns the rating.
+	 * @returns the rating
+	 * @defaultValue `0`.
 	 */
 	getRating(): number {
 		return this._rating;
 	}
 
 	/**
-	 * Sets whether this widget is disabled
+	 * Sets whether this widget is disabled. A disabled rating ignores the clicks.
+	 * @param disabled - whether this widget is disabled
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -96,14 +118,22 @@ export class Rating extends zul.Widget {
 	}
 
 	/**
+	 * Returns whether this widget is disabled.
 	 * @returns whether this widget is disabled
+	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
 		return this._disabled;
 	}
 
 	/**
-	 * Sets whether this widget is readonly
+	 * Sets whether this widget is readonly. A readonly rating shows its value but
+	 * ignores the clicks.
+	 * @param readonly - whether this widget is readonly
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isReadonly
 	 */
 	setReadonly(readonly: boolean, opts?: Record<string, boolean>): this {
 		const o = this._readonly;
@@ -119,13 +149,14 @@ export class Rating extends zul.Widget {
 	}
 
 	/**
+	 * Returns whether this widget is readonly.
 	 * @returns whether this widget is readonly
+	 * @defaultValue `false`.
 	 */
 	isReadonly(): boolean {
 		return !!this._readonly;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var wgt = this,
@@ -136,7 +167,6 @@ export class Rating extends zul.Widget {
 		});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var wgt = this;
 		jq(wgt).children().each(function () {
@@ -145,7 +175,10 @@ export class Rating extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class of the orientation.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var scHTML = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -154,7 +187,10 @@ export class Rating extends zul.Widget {
 		return scHTML;
 	}
 
-	/** @internal */
+	/**
+	 * Changes the rating to the clicked icon, unless disabled or readonly.
+	 * @protected
+	 */
 	override doSelect_(evt: zk.Event): void {
 		if (this._disabled || this._readonly)
 			return;

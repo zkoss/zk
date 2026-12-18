@@ -13,7 +13,9 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * Space is a {@link Separator} with the orient default to "vertical".
+ * Space is a {@link zul.wgt.Separator} with the orient default to "vertical".
+ *
+ * In other words, `<space/>` is equivalent to `<separator orient="vertical"/>`.
  */
 @zk.WrapClass('zul.wgt.Space')
 export class Space extends zul.wgt.Separator {

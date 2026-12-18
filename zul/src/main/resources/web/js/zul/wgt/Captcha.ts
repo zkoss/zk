@@ -14,6 +14,9 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * The generic captcha component.
+ *
+ * The server draws the captcha image and sends it as the image source, so
+ * this widget adds nothing to {@link zul.wgt.Image}.
  */
 @zk.WrapClass('zul.wgt.Captcha')
 export class Captcha extends zul.wgt.Image {}

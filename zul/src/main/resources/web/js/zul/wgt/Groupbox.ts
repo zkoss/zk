@@ -17,8 +17,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * @defaultValue {@link getZclass}: "z-groupbox". If {@link getMold} is 3d,
  * "z-groupbox-3d" is assumed.
  *
- * <p>Events: onOpen.
- *
+ * Events: `onOpen` is sent when the user opens or closes the groupbox.
  */
 @zk.WrapClass('zul.wgt.Groupbox')
 export class Groupbox extends zul.ContainerWidget {
@@ -38,6 +37,16 @@ export class Groupbox extends zul.ContainerWidget {
 
 	/**
 	 * Opens or closes this groupbox.
+	 *
+	 * Nothing is shown or hidden if the groupbox is not closable ({@link isClosable}),
+	 * though the state is kept; the content is animated unless animation is off.
+	 * @param open - `true` to open, `false` to close
+	 * @param fromServer - whether the call comes from the server; if not, `onOpen` is
+	 * sent to the server
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isOpen
 	 */
 	setOpen(open: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._open;
@@ -65,7 +74,8 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether this groupbox is open.
+	 * Returns whether this groupbox is open.
+	 * @returns whether this groupbox is open
 	 * @defaultValue `true`.
 	 */
 	isOpen(): boolean {
@@ -73,10 +83,10 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether user can open or close the group box.
+	 * Returns whether user can open or close the group box.
 	 * In other words, if false, users are no longer allowed to
 	 * change the open status (by clicking on the title).
-	 *
+	 * @returns whether user can open or close the group box
 	 * @defaultValue `true`.
 	 */
 	isClosable(): boolean {
@@ -84,7 +94,12 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * Sets whether user can open or close the group box.
+	 * Sets whether user can open or close the group box. The groupbox is rerendered.
+	 * @param closable - whether user can open or close the group box
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._closable;
@@ -98,8 +113,10 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the CSS style for the content block of the groupbox.
+	 * Returns the CSS style for the content block of the groupbox.
 	 * Used only if {@link getMold} is not default.
+	 * @returns the style, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getContentStyle(): string | undefined {
 		return this._contentStyle;
@@ -107,9 +124,12 @@ export class Groupbox extends zul.ContainerWidget {
 
 	/**
 	 * Sets the CSS style for the content block of the groupbox.
-	 * Used only if {@link getMold} is not default.
-	 *
-	 * @defaultValue `null`.
+	 * Used only if {@link getMold} is not default. The groupbox is rerendered.
+	 * @param contentStyle - the CSS style
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getContentStyle
 	 */
 	setContentStyle(contentStyle: string, opts?: Record<string, boolean>): this {
 		const o = this._contentStyle;
@@ -123,15 +143,22 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the style class used for the content block of the groupbox.
+	 * Returns the style class used for the content block of the groupbox.
 	 * Used only if {@link getMold} is not default.
+	 * @returns the style class, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getContentSclass(): string | undefined {
 		return this._contentSclass;
 	}
 
 	/**
-	 * Sets the style class used for the content block.
+	 * Sets the style class used for the content block. The groupbox is rerendered.
+	 * @param contentSclass - the style class
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getContentSclass
 	 */
 	setContentSclass(contentSclass: string, opts?: Record<string, boolean>): this {
 		const o = this._contentSclass;
@@ -145,7 +172,9 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the title of the groupbox.
+	 * Returns the title of the groupbox. It is shown if there is no caption.
+	 * @returns the title, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 * @since 6.0.0
 	 */
 	getTitle(): string | undefined {
@@ -153,7 +182,12 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	/**
-	 * Sets the title of the groupbox.
+	 * Sets the title of the groupbox. The groupbox is rerendered.
+	 * @param title - the title
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getTitle
 	 * @since 6.0.0
 	 */
 	setTitle(title: string, opts?: Record<string, boolean>): this {
@@ -206,6 +240,12 @@ export class Groupbox extends zul.ContainerWidget {
 		out.push('</div>');
 	}
 
+	/**
+	 * Sets the height, and fits the height of the content block if the groupbox is
+	 * rendered.
+	 * @param height - the height, a CSS length
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop) this._fixHgh();
@@ -242,7 +282,6 @@ export class Groupbox extends zul.ContainerWidget {
 
 	// B60-ZK-562: Groupbox vflex=min is wrong
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin && (this.caption || this._title)) {
 			// B60-ZK-562
@@ -254,6 +293,9 @@ export class Groupbox extends zul.ContainerWidget {
 		super.setFlexSizeH_(flexSizeH, zkn, height, isFlexMin);
 	}
 
+	/**
+	 * Fits the height of the content block; it is called when the size changes.
+	 */
 	override onSize(): void {
 		this._fixHgh();
 		// B50-ZK-487
@@ -261,19 +303,20 @@ export class Groupbox extends zul.ContainerWidget {
 		// shadow not used in breeze, sapphire and silvertail,
 	}
 
-	/** @internal */
 	override clearCachedSize_(): void {
 		super.clearCachedSize_();
 		this.$n_('cave').style.height = '';
 	}
 
-	/** @internal */
 	override updateDomStyle_(): void {
 		super.updateDomStyle_();
 		if (this.desktop) this.onSize();
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the first focusable child, else the caption.
+	 * @protected
+	 */
 	override focus_(timeout?: number): boolean {
 		var cap = this.caption;
 		for (var w = this.firstChild; w; w = w.nextSibling)
@@ -282,7 +325,6 @@ export class Groupbox extends zul.ContainerWidget {
 		return !!cap?.focus_(timeout);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onSize: this});
@@ -291,7 +333,6 @@ export class Groupbox extends zul.ContainerWidget {
 			this.domListen_(tt, 'onClick', '_doTitleClick');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onSize: this});
 		const tt = this.$n('title');
@@ -307,7 +348,6 @@ export class Groupbox extends zul.ContainerWidget {
 		super.doClick_(evt, popupOnly);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.wgt.Caption) {
@@ -316,7 +356,6 @@ export class Groupbox extends zul.ContainerWidget {
 		}
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.caption) {
@@ -326,14 +365,17 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	//@Override, Bug ZK-1524: caption children should not considered.
-	/** @internal */
 	override getChildMinSize_(attr: zk.FlexOrient, wgt: zk.Widget): number {
 		if (!(wgt instanceof zul.wgt.Caption))
 			return super.getChildMinSize_(attr, wgt);
 		return 0; // FIXME: prior to TS migration, it returns nothing here.
 	}
 
-	/** @internal */
+	/**
+	 * Adds `3d` (unless the mold is `default`), `notitle` (no caption and no title) and
+	 * `collapsed` (closed, `default` mold).
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var clsHTML = super.domClass_(no);
 		if (!this._isDefault()) {
@@ -353,7 +395,6 @@ export class Groupbox extends zul.ContainerWidget {
 		return clsHTML;
 	}
 
-	/** @internal */
 	override afterAnima_(visible: boolean): void {
 		super.afterAnima_(visible);
 		this._afterOpen(visible);

@@ -13,7 +13,8 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A no-dom widget with comment scope
+ * A no-dom widget with comment scope: it renders no element of its own, only
+ * its children.
  * @since 8.0.3
  */
 @zk.WrapClass('zul.wgt.Nodom')

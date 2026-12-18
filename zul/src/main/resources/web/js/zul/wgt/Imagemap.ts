@@ -13,7 +13,12 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An image map.
+ * An image map: an image whose child {@link zul.wgt.Area} widgets are the clickable
+ * regions.
+ *
+ * A click on an area sends `onClick` with the ID of the area; a click on an image map
+ * without any area sends `onClick` with the `x` and `y` coordinates (in pixels,
+ * relative to the image).
  */
 @zk.WrapClass('zul.wgt.Imagemap')
 export class Imagemap extends zul.wgt.Image {
@@ -22,10 +27,21 @@ export class Imagemap extends zul.wgt.Image {
 	/** @internal */
 	static _stamp?: number;
 
+	/**
+	 * Returns the width of the image.
+	 * @returns the width, or `undefined` if it is not set
+	 */
 	override getWidth(): string | undefined {
 		return this._width;
 	}
 
+	/**
+	 * Sets the width, which is applied to the image (not the enclosing element).
+	 * @param width - the width, a CSS length
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	override setWidth(width: string, opts?: Record<string, boolean>): this {
 		const o = this._width;
 		this._width = width;
@@ -39,10 +55,21 @@ export class Imagemap extends zul.wgt.Image {
 		return this;
 	}
 
+	/**
+	 * Returns the height of the image.
+	 * @returns the height, or `undefined` if it is not set
+	 */
 	override getHeight(): string | undefined {
 		return this._height;
 	}
 
+	/**
+	 * Sets the height, which is applied to the image (not the enclosing element).
+	 * @param height - the height, a CSS length
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	override setHeight(height: string, opts?: Record<string, boolean>): this {
 		const o = this._height;
 		this._height = height;
@@ -56,7 +83,6 @@ export class Imagemap extends zul.wgt.Image {
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -68,22 +94,28 @@ export class Imagemap extends zul.wgt.Image {
 			//otherwise, safari will open a new window
 	}
 
+	/**
+	 * Returns the image node, the `real` sub-element.
+	 * @returns the image element, or `undefined` if it is not rendered
+	 */
 	override getImageNode(): HTMLImageElement | undefined {
 		return this.$n('real');
 	}
 
+	/**
+	 * Returns the node that holds the areas, the `map` sub-element.
+	 * @returns the map element, or `undefined` if it is not rendered
+	 */
 	override getCaveNode(): HTMLElement | undefined {
 		return this.$n('map');
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.desktop && this.firstChild == this.lastChild)
 			this._fixchd(true);
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (this.desktop && !this.firstChild)
@@ -98,7 +130,12 @@ export class Imagemap extends zul.wgt.Image {
 		img.isMap = !bArea;
 	}
 
-	/** @internal */
+	/**
+	 * Appends the size as a style and `usemap` (with areas) or `ismap` (without) to
+	 * the attributes of the image.
+	 * @returns the attributes
+	 * @protected
+	 */
 	override contentAttrs_(): string {
 		var attr = super.contentAttrs_(),
 			w = this._width,
@@ -115,6 +152,12 @@ export class Imagemap extends zul.wgt.Image {
 			' ismap="ismap"');
 	}
 
+	/**
+	 * Converts a page coordinate to one relative to the image.
+	 * @param x - the X coordinate relative to the page
+	 * @param y - the Y coordinate relative to the page
+	 * @returns the `[x, y]` offset relative to the image
+	 */
 	override fromPageCoord(x: number, y: number): zk.Offset {
 		//2997402: Imagemap rightclick/doubleclick wrong coordinates
 		var ofs = zk(this.getImageNode()).revisedOffset();
@@ -130,7 +173,12 @@ export class Imagemap extends zul.wgt.Image {
 				zk.ajaxURI('/web/zul/html/imagemap-done.html', {desktop: this.desktop, au: true});
 	}
 
-	/** Called by imagemap-done.html. */
+	/**
+	 * Called by `imagemap-done.html` when an `ismap` image is clicked; it sends
+	 * `onClick` with the coordinates to the server.
+	 * @param href - the URL that the browser followed, which carries the ID of the
+	 * widget and the coordinates
+	 */
 	static onclick(href: string): void {
 		if (zul.wgt.Imagemap._toofast()) return;
 

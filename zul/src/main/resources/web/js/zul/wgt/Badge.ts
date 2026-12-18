@@ -37,7 +37,8 @@ export class Badge extends zul.Widget {
 	/**
 	 * Returns the text value of this badge. When non-null, it takes precedence
 	 * over the count.
-	 * @defaultValue `null`.
+	 * @returns the text value, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getValue(): string | undefined { return this._value; }
 	/**
@@ -45,6 +46,9 @@ export class Badge extends zul.Widget {
 	 * the count.
 	 * @param value - the text value; an empty string clears it (normalized to
 	 * undefined).
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getValue
 	 */
 	setValue(value: string, opts?: Record<string, boolean>): this {
 		const v: string | undefined = value === '' ? undefined : value,
@@ -56,13 +60,17 @@ export class Badge extends zul.Widget {
 
 	/**
 	 * Returns the count of this badge.
+	 * @returns the count
 	 * @defaultValue `0`.
 	 */
 	getCount(): number { return this._count; }
 	/**
 	 * Sets the count of this badge. A badge is a counter, not a signed value: a
 	 * negative count is clamped to 0.
-	 * @param count - the count; must be non-negative.
+	 * @param count - the count; must be non-negative
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getCount
 	 */
 	setCount(count: number, opts?: Record<string, boolean>): this {
 		if (count < 0) {
@@ -78,6 +86,7 @@ export class Badge extends zul.Widget {
 	/**
 	 * Returns the maximum count to display before showing an overflow
 	 * indicator (e.g. "99+").
+	 * @returns the maximum count
 	 * @defaultValue `99`.
 	 */
 	getMax(): number { return this._max; }
@@ -85,7 +94,10 @@ export class Badge extends zul.Widget {
 	 * Sets the maximum count to display before showing an overflow indicator
 	 * (e.g. "99+"). The cap must be at least 1 for the overflow indicator to
 	 * make sense: a value below 1 is clamped to 1.
-	 * @param max - the maximum count; must be at least 1.
+	 * @param max - the maximum count; must be at least 1
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getMax
 	 */
 	setMax(max: number, opts?: Record<string, boolean>): this {
 		if (max < 1) {
@@ -100,12 +112,16 @@ export class Badge extends zul.Widget {
 
 	/**
 	 * Returns whether the badge is displayed when the count is zero.
+	 * @returns whether to show the badge for a zero count
 	 * @defaultValue `false`.
 	 */
 	isShowZero(): boolean { return this._showZero; }
 	/**
 	 * Sets whether the badge is displayed when the count is zero.
-	 * @param showZero - whether the badge shows when the count is zero.
+	 * @param showZero - whether the badge shows when the count is zero
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isShowZero
 	 */
 	setShowZero(showZero: boolean, opts?: Record<string, boolean>): this {
 		const o = this._showZero;
@@ -117,13 +133,18 @@ export class Badge extends zul.Widget {
 	/**
 	 * Returns whether the badge renders as a small red dot, ignoring value and
 	 * count text.
+	 * @returns whether the badge is a dot
 	 * @defaultValue `false`.
 	 */
 	isDot(): boolean { return this._dot; }
 	/**
 	 * Sets whether the badge renders as a small red dot, ignoring value and count
 	 * text.
-	 * @param dot - whether to render as a dot instead of value/count text.
+	 * @param dot - whether to render as a dot instead of value/count text
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isDot
 	 */
 	setDot(dot: boolean, opts?: Record<string, boolean>): this {
 		const o = this._dot;
@@ -137,13 +158,18 @@ export class Badge extends zul.Widget {
 
 	/**
 	 * Returns the severity (color theme).
-	 * @defaultValue `info`.
+	 * @returns the severity
+	 * @defaultValue `"info"`.
 	 */
 	getSeverity(): string { return this._severity; }
 	/**
-	 * Sets the severity (color theme). null restores the default (`info`).
-	 * @param severity - one of "info", "success", "warning", "error" or
-	 * "neutral".
+	 * Sets the severity (color theme). `null` restores the default (`info`).
+	 * @param severity - one of `"info"`, `"success"`, `"warning"`, `"error"` or
+	 * `"neutral"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSeverity
 	 */
 	setSeverity(severity: string, opts?: Record<string, boolean>): this {
 		if (severity == null) severity = 'info';
@@ -156,13 +182,19 @@ export class Badge extends zul.Widget {
 	/**
 	 * Returns the placement of the indicator relative to the wrapped child. Only
 	 * effective in wrap mode (when the badge has children).
-	 * @defaultValue `top_right`.
+	 * @returns the placement
+	 * @defaultValue `"top_right"`.
 	 */
 	getPlacement(): string { return this._placement; }
 	/**
 	 * Sets the placement of the indicator relative to the wrapped child.
-	 * @param placement - one of "top_right", "top_left", "bottom_right" or
-	 * "bottom_left".
+	 * A `null` value restores the default (`top_right`).
+	 * @param placement - one of `"top_right"`, `"top_left"`, `"bottom_right"` or
+	 * `"bottom_left"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getPlacement
 	 */
 	setPlacement(placement: string, opts?: Record<string, boolean>): this {
 		if (placement == null) placement = 'top_right';
@@ -173,7 +205,8 @@ export class Badge extends zul.Widget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-badge`.
 	 */
 	override getZclass(): string {
@@ -228,7 +261,11 @@ export class Badge extends zul.Widget {
 		return '' + this._count;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the severity style class, the placement class (wrap mode) or `standalone`,
+	 * and `dot`.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -243,13 +280,11 @@ export class Badge extends zul.Widget {
 		return sc;
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.desktop) this.updateDomClass_();
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (this.desktop) this.updateDomClass_();

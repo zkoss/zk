@@ -38,7 +38,8 @@ export class Avatar extends zul.LabelImageWidget {
 	_imgError = false;
 
 	/**
-	 * @returns the shape of this avatar.
+	 * Returns the shape of this avatar.
+	 * @returns the shape, either `"circle"` or `"square"`
 	 * @defaultValue `"circle"`.
 	 */
 	getShape(): string {
@@ -47,7 +48,13 @@ export class Avatar extends zul.LabelImageWidget {
 
 	/**
 	 * Sets the shape of this avatar.
-	 * @param shape - either "circle" or "square".
+	 * A `null` value resets it to `"circle"`; the server rejects an unknown shape,
+	 * this widget does not validate it.
+	 * @param shape - either `"circle"` or `"square"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getShape
 	 */
 	setShape(shape: string, opts?: Record<string, boolean>): this {
 		if (shape == null) shape = 'circle';
@@ -60,7 +67,8 @@ export class Avatar extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * @returns the size of this avatar.
+	 * Returns the size of this avatar.
+	 * @returns the size, one of `"small"`, `"medium"` and `"large"`
 	 * @defaultValue `"medium"`.
 	 */
 	getSize(): string {
@@ -69,7 +77,13 @@ export class Avatar extends zul.LabelImageWidget {
 
 	/**
 	 * Sets the size of this avatar.
-	 * @param size - "small", "medium" or "large".
+	 * A `null` value resets it to `"medium"`; the server rejects an unknown size,
+	 * this widget does not validate it.
+	 * @param size - `"small"`, `"medium"` or `"large"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSize
 	 */
 	setSize(size: string, opts?: Record<string, boolean>): this {
 		if (size == null) size = 'medium';
@@ -82,7 +96,8 @@ export class Avatar extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * @returns the horizontal padding (in pixels) around the rendered text.
+	 * Returns the horizontal padding around the rendered text.
+	 * @returns the padding, in pixels
 	 * @defaultValue `4` (matches Ant Design Avatar's `gap`).
 	 */
 	getGap(): number {
@@ -91,10 +106,16 @@ export class Avatar extends zul.LabelImageWidget {
 
 	/**
 	 * Sets the horizontal padding (in pixels) around the rendered text. The value
-	 * must be between 0 and 24 inclusive; an out-of-range value is clamped into
-	 * that range.
+	 * must be between 0 and 24 inclusive; unlike the server, which throws, this
+	 * widget logs an error and clamps an out-of-range value into that range.
+	 * The avatar is rebuilt at once, and the parent {@link zul.wgt.Avatargroup}
+	 * recounts its hidden avatars.
 	 * @param gap - the inset, in pixels, that the rendered initials keep from each
-	 * side.
+	 * side
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getGap
 	 */
 	setGap(gap: number, opts?: Record<string, boolean>): this {
 		// Mirror Avatar.java#setGap (0 <= gap <= 24). Clamp + warn rather than
@@ -125,9 +146,12 @@ export class Avatar extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * Sets the image URI. Overrides {@link zul.LabelImageWidget#setImage} to
+	 * Sets the image URI. Overrides {@link zul.LabelImageWidget.setImage} to
 	 * clear the transient load-failure flag whenever the URL changes, so a
 	 * fresh / recovered URL is retried instead of staying on the fallback.
+	 * @param image - the URI of the image
+	 * @param opts - see {@link zul.LabelImageWidget.setImage}
+	 * @returns this widget
 	 */
 	override setImage(image: string, opts?: Record<string, boolean>): this {
 		if (image !== this._image) this._imgError = false;
@@ -135,7 +159,8 @@ export class Avatar extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-avatar`.
 	 */
 	override getZclass(): string {
@@ -144,7 +169,11 @@ export class Avatar extends zul.LabelImageWidget {
 
 	/** @internal */ _onImgError?: EventListener;
 
-	/** @internal */
+	/**
+	 * Listens (in the capture phase, since `error` does not bubble) to the load
+	 * failure of the image, to fall back to the icon or the label.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// 'error' does NOT bubble, so listen in capture phase on root.
@@ -170,7 +199,6 @@ export class Avatar extends zul.LabelImageWidget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var root = this.$n();
 		if (root && this._onImgError)
@@ -179,7 +207,10 @@ export class Avatar extends zul.LabelImageWidget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Adds the shape and size style classes.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -189,7 +220,11 @@ export class Avatar extends zul.LabelImageWidget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML of the avatar: the image, else (also after the image failed to
+	 * load) the icon, else the first two characters of the label as initials.
+	 * @protected
+	 */
 	override domContent_(): string {
 		var /*safe*/ img = this.domImage_();
 		if (img && !this._imgError) return img;

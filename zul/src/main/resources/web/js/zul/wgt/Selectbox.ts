@@ -13,7 +13,12 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A light weight dropdown list.
+ * A light weight dropdown list: it renders a native SELECT element, so, unlike the
+ * combo box, its items are not child widgets.
+ *
+ * Event: `onSelect` is sent when the user changes the selection; its data is the
+ * selected index, or, if multiple selections are allowed, the array of the selected
+ * indexes.
  * @defaultValue {@link getZclass}: z-selectbox.
  * @author jumperchen
  * @since 6.0.0
@@ -36,7 +41,9 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	items?: string[];
 
 	/**
-	 * @returns the index of the selected item (-1 if no one is selected).
+	 * Returns the index of the selected item.
+	 * @returns the index of the selected item (-1 if no one is selected), or
+	 * `undefined` if the server did not send it
 	 */
 	getSelectedIndex(): number | undefined {
 		return this._selectedIndex;
@@ -44,6 +51,11 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 
 	/**
 	 * Selects the item with the given index.
+	 * @param selectedIndex - the index of the item; -1 deselects all
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSelectedIndex
 	 */
 	setSelectedIndex(selectedIndex: number, opts?: Record<string, boolean>): this {
 		const o = this._selectedIndex;
@@ -59,8 +71,8 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns whether it is disabled.
-	 * <p>
+	 * Returns whether it is disabled.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
@@ -69,6 +81,11 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 
 	/**
 	 * Sets whether it is disabled.
+	 * @param disabled - whether it is disabled
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -83,7 +100,8 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns whether it is multiple selections.
+	 * Returns whether multiple selections are allowed.
+	 * @returns whether it is multiple selections
 	 * @defaultValue `false`.
 	 * @since 10.0.0 for Stateless
 	 */
@@ -93,6 +111,11 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 
 	/**
 	 * Sets whether multiple selections are allowed.
+	 * @param multiple - whether multiple selections are allowed
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isMultiple
 	 * @since 10.0.0 for Stateless
 	 */
 	setMultiple(multiple: boolean, opts?: Record<string, boolean>): this {
@@ -108,7 +131,9 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
+	 * Returns the maximal length of each item's label.
+	 * @returns the maximal length, or `undefined` if it is not set
+	 * @defaultValue `undefined` (no limitation).
 	 * @since 10.0.0 for Stateless
 	 */
 	getMaxlength(): number | undefined {
@@ -116,7 +141,11 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Sets the maximal length of each option's label.
+	 * Sets the maximal length of each option's label. The widget is rerendered.
+	 * @param maxlength - the maximal length
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getMaxlength
 	 * @since 10.0.0 for Stateless
 	 */
 	setMaxlength(maxlength: number, opts?: Record<string, boolean>): this {
@@ -131,7 +160,8 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns all the selected indexes or null if no selections.
+	 * Returns all the selected indexes.
+	 * @returns all the selected indexes, or `undefined` if no selections
 	 * @since 10.0.0 for Stateless
 	 */
 	getSelectedIndexes(): number[] | undefined {
@@ -139,7 +169,15 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Sets all the selected indexes.
+	 * Sets all the selected indexes. It is applied only if multiple selections are
+	 * allowed ({@link isMultiple}); if the widget is not mounted yet, it waits until
+	 * it is.
+	 * @param selectedIndexes - the selected indexes, none negative; an index not less
+	 * than the number of options is ignored
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSelectedIndexes
 	 * @since 10.0.0 for Stateless
 	 */
 	setSelectedIndexes(selectedIndexes: number[], opts?: Record<string, boolean>): this {
@@ -170,31 +208,28 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>
+	 * Returns the name of this component.
+	 *
 	 * The name is used only to work with "legacy" Web application that handles
 	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
 	 * It doesn't work with other kind of clients.
-	 * <p>
+	 *
 	 * Don't use this method if your application is purely based on ZK's
 	 * event-driven model.
+	 * @returns the name, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getName(): string | undefined {
 		return this._name;
 	}
 
 	/**
-	 * Sets the name of this component.
-	 * <p>
-	 * The name is used only to work with "legacy" Web application that handles
-	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
-	 * It doesn't work with other kind of clients.
-	 * <p>
-	 * Don't use this method if your application is purely based on ZK's
-	 * event-driven model.
-	 *
-	 * @param name - the name of this component.
+	 * Sets the name of this component; see {@link getName} for when to use it.
+	 * @param name - the name of this component
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getName
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -214,7 +249,6 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 			this.$n_().selectedIndex = -1;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n = this.$n_();
@@ -230,7 +264,6 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 		this._fixSelIndex();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var n = this.$n_();
 		this.domUnlisten_(n, 'onChange')
@@ -272,19 +305,29 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	}
 
 	//Bug 3304408: IE does not fire onchange
-	/** @internal */
+	/**
+	 * Sends `onSelect` if the selection changed, before the blur is handled.
+	 * @protected
+	 */
 	override doBlur_(evt: zk.Event): void {
 		this._doChange(evt);
 		return super.doBlur_(evt);
 	}
 
 	//Bug 1756559: ctrl key shall fore it to be sent first
-	/** @internal */
+	/**
+	 * Sends `onSelect` if the selection changed, before the control keys are
+	 * handled.
+	 * @protected
+	 */
 	override beforeCtrlKeys_(evt: zk.Event): void {
 		this._doChange(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Appends `disabled`, `selectedIndex`, `name` and `multiple`.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		const index = this.getSelectedIndex()!, name = this.getName();
 		return super.domAttrs_(no)

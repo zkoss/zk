@@ -13,7 +13,10 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An area of a {@link Imagemap}.
+ * An area of a {@link zul.wgt.Imagemap}.
+ *
+ * A click on it is sent as the `onClick` event of the image map, with the ID of the
+ * area (or its UUID if it has no ID) as the `area` data.
  */
 @zk.WrapClass('zul.wgt.Area')
 export class Area extends zk.Widget<HTMLAreaElement> {
@@ -23,8 +26,9 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 	_coords?: string;
 
 	/**
-	 * @returns the shape of this area.
-	 * @defaultValue `null` (means rectangle).
+	 * Returns the shape of this area.
+	 * @returns the shape, or `undefined` if it is not set (means rectangle)
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getShape(): string | undefined {
 		return this._shape;
@@ -34,7 +38,11 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 	 * Sets the shape of this area.
 	 *
 	 * @param shape - the shape only allows one of
-	 * null, "rect", "rectangle", "circle", "circ", "ploygon", and "poly".
+	 * `null`, `"rect"`, `"rectangle"`, `"circle"`, `"circ"`, `"polygon"` and `"poly"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getShape
 	 */
 	setShape(shape: string, opts?: Record<string, boolean>): this {
 		const o = this._shape;
@@ -49,7 +57,9 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 	}
 
 	/**
-	 * @returns the coordination of this area.
+	 * Returns the coordinates of this area; see {@link setCoords} for the format.
+	 * @returns the coordinates, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getCoords(): string | undefined {
 		return this._coords;
@@ -58,18 +68,17 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 	/**
 	 * Sets the coords of this area.
 	 * Its content depends on {@link getShape}:
-	 * <dl>
-	 * <dt>circle</dt>
-	 * <dd>coords="x,y,r"</dd>
-	 * <dt>polygon</dt>
-	 * <dd>coords="x1,y1,x2,y2,x3,y3..."<br/>
-	 * The polygon is automatically closed, so it is not necessary to repeat
-	 * the first coordination.</dd>
-	 * <dt>rectangle</dt>
-	 * <dd>coords="x1,y1,x2,y2"</dd>
-	 * </dl>
+	 * - circle: `x,y,r`
+	 * - polygon: `x1,y1,x2,y2,x3,y3...`; the polygon is automatically closed, so it
+	 *   is not necessary to repeat the first coordination
+	 * - rectangle: `x1,y1,x2,y2`
 	 *
-	 * <p>Note: (0, 0) is the upper-left corner.
+	 * Note: (0, 0) is the upper-left corner.
+	 * @param coords - the coordinates, separated by comma
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getCoords
 	 */
 	setCoords(coords: string, opts?: Record<string, boolean>): this {
 		const o = this._coords;
@@ -84,7 +93,11 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Sends `onClick` of the parent image map, with the `area` data holding the ID (or
+	 * UUID) of this area, and stops the event.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		if (zul.wgt.Imagemap._toofast()) return;
 
@@ -93,7 +106,10 @@ export class Area extends zk.Widget<HTMLAreaElement> {
 		evt.stop();
 	}
 
-	/** @internal */
+	/**
+	 * Appends `href`, `coords` and `shape`.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ attr = super.domAttrs_(no)
 			+ ' href="javascript:;"', v;
