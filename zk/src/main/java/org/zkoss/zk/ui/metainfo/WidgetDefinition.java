@@ -28,14 +28,21 @@ import java.util.Collection;
  */
 public interface WidgetDefinition {
 	/** Returns the widget class (a JavaScript class).
+	 *
+	 * @return the widget class name, such as <code>zul.wgt.Button</code>
 	 */
 	public String getWidgetClass();
 
-	/** Returns a collection of the mold names that have the molde URL.
+	/** Returns a collection of the mold names that have the mold URI.
+	 *
+	 * @return the mold names added so far, or an empty collection
 	 */
 	public Collection<String> getMoldNames();
 
 	/** Returns whether the mold URI exists for the given mold.
+	 *
+	 * @param name the mold name
+	 * @return true if {@link #addMold} was called for the mold
 	 */
 	public boolean hasMold(String name);
 
@@ -43,6 +50,7 @@ public interface WidgetDefinition {
 	 *
 	 * @param name the mold name.
 	 * @param moldURI an URI of the mold. Ignored if null.
+	 * @throws IllegalArgumentException if name is null or empty
 	 * @since 5.0.4
 	 */
 	public void addMold(String name, String moldURI);
@@ -62,7 +70,13 @@ public interface WidgetDefinition {
 	 * are ignored.
 	 * If true, they are converted to a label child.
 	 *
-	 * <p>It is used only with <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/General_Control/iZUML">iZUML</a>.
+	 * <p>The value is taken from the component definition
+	 * ({@link ComponentDefinition#isBlankPreserved}). At the client, it matters
+	 * only to widgets declared in iZUML (the client-side ZUML): if true, the
+	 * widget class is registered so the blank text between its children is
+	 * kept.
+	 *
+	 * @return true if the blank text is converted to a label child
 	 */
 	public boolean isBlankPreserved();
 }

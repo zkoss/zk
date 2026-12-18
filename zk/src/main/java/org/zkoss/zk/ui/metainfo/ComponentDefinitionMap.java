@@ -38,12 +38,15 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 	private final boolean _ignoreCase;
 
 	/** Constructor.
+	 * @param ignoreCase whether the component names are case-insensitive
+	 * (they are then stored in lower case)
 	 */
 	public ComponentDefinitionMap(boolean ignoreCase) {
 		_ignoreCase = ignoreCase;
 	}
 
 	/** Returns whether the component names are case-insensitive.
+	 * @return true if the names are case-insensitive
 	 */
 	public boolean isCaseInsensitive() {
 		return _ignoreCase;
@@ -51,6 +54,10 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 
 	/** Returns a readonly collection of the names (String)
 	 * of component definitions defined in this map.
+	 * If the names are case-insensitive, they are in lower case.
+	 * Once the first element has been added, the returned collection is a
+	 * live view; do not modify it.
+	 * @return the names, or an empty collection if none
 	 */
 	public Collection<String> getNames() {
 		if (_compdefs != null)
@@ -60,6 +67,9 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 
 	/** Returns a readonly collection of component definitions
 	 * ({@link ComponentDefinition}) defined in this map.
+	 * Once the first element has been added, the returned collection is a
+	 * live view; do not modify it.
+	 * @return the definitions, or an empty collection if none
 	 * @since 3.6.3
 	 */
 	public Collection<ComponentDefinition> getDefinitions() {
@@ -70,7 +80,13 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 
 	/** Adds a component definition to this map.
 	 *
+	 * A definition of the same name that was added before is replaced.
+	 * The lookup by implementation class ({@link #get(Class)}) then resolves
+	 * to the most recently added definition of that class.
+	 *
 	 * <p>Thread safe.
+	 * @param compdef the component definition to add
+	 * @exception IllegalArgumentException if compdef is null
 	 */
 	public void add(ComponentDefinition compdef) {
 		if (compdef == null)
@@ -96,6 +112,9 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 	}
 
 	/** Returns whether the specified component exists.
+	 * @param name the component name (case-insensitive if
+	 * {@link #isCaseInsensitive} returns true)
+	 * @return true if a definition of the name exists
 	 */
 	public boolean contains(String name) {
 		return _compdefs != null
@@ -108,6 +127,9 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 	 * <p>Note: unlike {@link LanguageDefinition#getComponentDefinition},
 	 * this method doesn't throw ComponentNotFoundException if not found.
 	 * It just returns null.
+	 * @param name the component name (case-insensitive if
+	 * {@link #isCaseInsensitive} returns true)
+	 * @return the definition, or null if not found
 	 */
 	public ComponentDefinition get(String name) {
 		return _compdefs != null
@@ -120,6 +142,11 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 	 * <p>Note: unlike {@link LanguageDefinition#getComponentDefinition},
 	 * this method doesn't throw ComponentNotFoundException if not found.
 	 * It just returns null.
+	 * The definitions are looked up by implementation class name: the class
+	 * itself first, then its superclasses in turn.
+	 * @param cls the class to look up
+	 * @return the definition of the class or the nearest superclass that has
+	 * one, or null if not found
 	 */
 	public ComponentDefinition get(Class cls) {
 		if (_compdefsByClass != null) {
@@ -160,6 +187,9 @@ public class ComponentDefinitionMap implements Cloneable, java.io.Serializable {
 			add((ComponentDefinition) s.readObject());
 	}
 
+	/** Clones this map. The component definitions are shared, not cloned.
+	 * @return the cloned map
+	 */
 	public Object clone() {
 		final ComponentDefinitionMap clone;
 		try {

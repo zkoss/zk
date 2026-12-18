@@ -43,14 +43,20 @@ public class AttributesInfo extends ConditionLeafInfo {
 	private final int _scope;
 
 	/** Constructor.
+	 * @param parent the parent node. This info is appended to it as a child.
 	 * @param attrs the custom attributes (String name, String value).
 	 * Once called, the caller shall not access attrs again -- it belongs
 	 * to this object.
-	 * @param scope specifies the scope.
+	 * @param scope specifies the scope: "component", "space", "page",
+	 * "desktop", "session", "application" or "request".
+	 * If null, {@link #apply(Component)} uses the component scope and
+	 * {@link #apply(Page)} the page scope.
 	 * @param composite indicates the composite type.
 	 * It can be one of "none", "list" or "map".
 	 * If null or empty, "none" is assumed.
-	 * @exception IllegalArgumentException if the composite type is illegal.
+	 * @param cond the effectiveness condition, or null if always effective.
+	 * @exception IllegalArgumentException if the composite type or the scope
+	 * is illegal.
 	 * @since 3.0.6
 	 */
 	public AttributesInfo(NodeInfo parent, Map<String, String> attrs, String scope, String composite,
@@ -83,7 +89,11 @@ public class AttributesInfo extends ConditionLeafInfo {
 	 * @param attrs the custom attributes (String name, String value).
 	 * Once called, the caller shall not access attrs again -- it belongs
 	 * to this object.
-	 * @param scope specifies the scope.
+	 * @param parent the parent node. This info is appended to it as a child.
+	 * @param scope specifies the scope. See
+	 * {@link #AttributesInfo(NodeInfo, Map, String, String, ConditionImpl)}.
+	 * @param cond the effectiveness condition, or null if always effective.
+	 * @exception IllegalArgumentException if the scope is illegal.
 	 */
 	public AttributesInfo(NodeInfo parent, Map<String, String> attrs, String scope, ConditionImpl cond) {
 		this(parent, attrs, scope, null, cond);
@@ -93,6 +103,7 @@ public class AttributesInfo extends ConditionLeafInfo {
 	 * <p>Notice that, prior to 5.0.8, "component" is returned if
 	 * it is not associated with a scope (which is not correct since
 	 * this info might be associated with a page).
+	 * @return the scope name, e.g., "page", or null if not specified
 	 * @since 3.0.6
 	 */
 	public String getScope() {
@@ -100,6 +111,7 @@ public class AttributesInfo extends ConditionLeafInfo {
 	}
 
 	/** Returns the composite type: "none", "list" or "map".
+	 * @return the composite type
 	 * @since 3.0.6
 	 */
 	public String getComposite() {
@@ -107,7 +119,10 @@ public class AttributesInfo extends ConditionLeafInfo {
 	}
 
 	/** Applies the custom attributes.
+	 * Each attribute is evaluated and then set to the component, in the
+	 * specified scope or the component scope if not specified.
 	 * <p>Note: this method does nothing if {@link #isEffective} returns false.
+	 * @param comp the component to set the attributes to
 	 */
 	public void apply(Component comp) {
 		if (_attrs != null && isEffective(comp)) {
@@ -134,7 +149,10 @@ public class AttributesInfo extends ConditionLeafInfo {
 	}
 
 	/** Applies the custom attributes.
+	 * Each attribute is evaluated and then set to the page, in the
+	 * specified scope or the page scope if not specified.
 	 * <p>Note: this method does nothing if {@link #isEffective} returns false.
+	 * @param page the page to set the attributes to
 	 */
 	public void apply(Page page) {
 		if (_attrs != null && isEffective(page)) {
@@ -150,12 +168,18 @@ public class AttributesInfo extends ConditionLeafInfo {
 
 	/**
 	 * Returns the internal attributes if any.
+	 * The map is not a copy, so do not modify it. Each value is the parsed,
+	 * not yet evaluated, form of the attribute, depending on the composite
+	 * type.
+	 * @return the attributes (name to parsed value), or an empty map if none
 	 * @since 10.0.0
 	 */
 	public Map<String, Object> getAttrs() {
 		return _attrs != null ? _attrs : Collections.emptyMap();
 	}
 
+	/** Returns a string listing the names of the custom attributes.
+	 */
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(40).append("[custom-attributes:");
 		if (_attrs != null)

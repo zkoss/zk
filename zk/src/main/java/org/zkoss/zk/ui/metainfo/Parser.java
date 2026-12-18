@@ -77,6 +77,7 @@ import org.zkoss.zk.ui.util.Configuration;
 
 /**
  * Used to parse the ZUL file
+ * into a {@link PageDefinition}.
  * @author tomyeh
  */
 public class Parser {
@@ -88,8 +89,10 @@ public class Parser {
 
 	/** Constructor.
 	 *
+	 * @param wapp the Web application (never null)
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, wapp is assumed ({@link WebApp} is also assumed).
+	 * @exception IllegalArgumentException if wapp is null
 	 */
 	public Parser(WebApp wapp, Locator locator) {
 		if (wapp == null)
@@ -113,6 +116,10 @@ public class Parser {
 	 * @param path the request path.
 	 * It is used as {@link org.zkoss.zk.ui.Page#getRequestPath}, or null
 	 * if not available.
+	 * @param file the file to parse. Its extension decides the tree builder
+	 * and the default language (see {@link TreeBuilderFactory#makeBuilder}).
+	 * @return the page definition (never null)
+	 * @exception Exception if failed to read or parse the file
 	 */
 	public PageDefinition parse(File file, String path) throws Exception {
 		String extension = Servlets.getExtension(file.getName());
@@ -126,6 +133,10 @@ public class Parser {
 	 * @param path the request path.
 	 * It is used as {@link org.zkoss.zk.ui.Page#getRequestPath}, or null
 	 * if not available.
+	 * @param url the URL to parse. Its extension decides the tree builder
+	 * and the default language (see {@link TreeBuilderFactory#makeBuilder}).
+	 * @return the page definition (never null)
+	 * @exception Exception if failed to read or parse the content
 	 */
 	public PageDefinition parse(URL url, String path) throws Exception {
 		String extension = Servlets.getExtension(url.toExternalForm());
@@ -136,10 +147,14 @@ public class Parser {
 
 	/** Parses from the specified reader.
 	 *
+	 * @param reader the reader to read the content from
 	 * @param extension the default extension if doc (of reader) doesn't specify
 	 * an language. Ignored if null.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * It also decides the tree builder (see {@link TreeBuilderFactory#makeBuilder}).
+	 * @return the page definition (never null)
+	 * @exception Exception if failed to read or parse the content
 	 */
 	public PageDefinition parse(Reader reader, String extension) throws Exception {
 		return parse(TreeBuilderFactory.makeBuilder(extension).parse(reader), extension);
@@ -151,6 +166,11 @@ public class Parser {
 	 * an language. Ignored if null.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param doc the DOM tree of the content
+	 * @return the page definition (never null)
+	 * @exception Exception if failed to parse the document, e.g., a
+	 * {@link org.zkoss.zk.ui.UiException} for a syntax error, or a
+	 * {@link DefinitionNotFoundException} if the language is not found
 	 */
 	public PageDefinition parse(Document doc, String extension) throws Exception {
 		//1. parse the page and import directive if any
@@ -313,7 +333,11 @@ public class Parser {
 		return ims.toArray(new String[ims.size()]);
 	}
 
-	/** returns locator for locating resources. */
+	/** returns locator for locating resources.
+	 *
+	 * @return the locator passed to the constructor, or the Web application if
+	 * null was passed
+	 */
 	public Locator getLocator() {
 		return _locator;
 	}
@@ -1139,6 +1163,11 @@ public class Parser {
 		return attrValue;
 	}
 
+	/** The prefix of the parameter name that the parser generates for an
+	 * un-named parameter of the simplified <code>@command</code> syntax.
+	 * The zero-based index of the parameter follows it, e.g.,
+	 * <code>zk_Param_0</code>.
+	 */
 	public static final String SIMPLIFIED_COMMAND_PARAM_PREFIX = "zk_Param_";
 
 	private static String modifyAttrValueIfSimplified0(String nm, String val, int paramIndex, boolean isNamedParam) {

@@ -33,7 +33,7 @@ import org.zkoss.zk.ui.util.Clients;
 public interface MessageLoader {
 
 	/**
-	 * Load the message to output StringBuffer.
+	 * Load the message to output StringBuffer, as JavaScript code.
 	 * <p>ZK will scan the <code>MessageLoader</code> setting and invoke this
 	 * method to load the system messages in the following two circumstances.
 	 * <ol>
@@ -46,6 +46,7 @@ public interface MessageLoader {
 	 * 
 	 * @param out StringBuffer to output
 	 * @param exec current Execution
+	 * @exception IOException if an I/O error occurs while loading the messages
 	 */
 	public void load(StringBuffer out, Execution exec) throws IOException;
 }

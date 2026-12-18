@@ -30,13 +30,21 @@ import org.zkoss.zk.xel.ExValue;
 public class TextInfo extends LeafInfo {
 	private final ExValue _text;
 
-	/** Constructor
+	/** Constructs a text info without a parent.
+	 * The parent is assigned when it is appended to a {@link NodeInfo}.
+	 *
+	 * @param text the text. It might contain EL expressions. It can be null.
 	 * @since 6.0.0
 	 */
 	public TextInfo(String text) {
 		_text = text != null ? new ExValue(text, String.class) : null;
 	}
 
+	/** Constructs a text info and appends it to the parent.
+	 *
+	 * @param parent the parent node, or null if none
+	 * @param text the text. It might contain EL expressions. It can be null.
+	 */
 	public TextInfo(NodeInfo parent, String text) {
 		super(parent);
 		_text = text != null ? new ExValue(text, String.class) : null;
@@ -46,6 +54,9 @@ public class TextInfo extends LeafInfo {
 	 * Mainly used in NativeInfo.addPrologChild() when escaping special characters
 	 * inside a script tag is required, ensuring a new TextInfo instance preserving
 	 * evaluator context.
+	 *
+	 * @param evalr the evaluator reference of the new text info
+	 * @param text the text. It might contain EL expressions. It can be null.
 	 * @since 10.2.0
 	 */
 	public TextInfo(EvaluatorRef evalr, String text) {
@@ -53,19 +64,33 @@ public class TextInfo extends LeafInfo {
 		_text = text != null ? new ExValue(text, String.class) : null;
 	}
 
-	/** Returns the raw value (text).
+	/** Returns the raw value (text), i.e., the one passed to the constructor
+	 * without evaluation.
+	 *
+	 * <p>Note: it throws NullPointerException if the text passed to the
+	 * constructor is null; this is not guaranteed.
+	 *
+	 * @return the raw text, which might contain EL expressions
 	 */
 	public String getRawValue() {
 		return _text.getRawValue();
 	}
 
 	/** Returns the value after evaluation (might be null).
+	 *
+	 * @param page the page used to evaluate the EL expressions
+	 * @return the evaluated text, or null if the text passed to the constructor
+	 * is null
 	 */
 	public String getValue(Page page) {
 		return _text != null ? (String) _text.getValue(_evalr, page) : null;
 	}
 
-	/** Returns the value after evaluation.
+	/** Returns the value after evaluation (might be null).
+	 *
+	 * @param comp the component used to evaluate the EL expressions
+	 * @return the evaluated text, or null if the text passed to the constructor
+	 * is null
 	 */
 	public String getValue(Component comp) {
 		return _text != null ? (String) _text.getValue(_evalr, comp) : null;

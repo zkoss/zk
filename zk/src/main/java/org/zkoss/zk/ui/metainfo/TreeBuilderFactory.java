@@ -22,8 +22,19 @@ import org.zkoss.zk.ui.UiException;
 public class TreeBuilderFactory {
 	/**
 	 * Creates a tree builder depended on its file extension.
-	 * <p> If the file extension is missing in the {@link LanguageDefinition}, and the class of 
-	 * {@link XmlTreeBuilder} is assumed.
+	 * <p>The tree builder class is the one specified by the language definition
+	 * of the extension ({@link LanguageDefinition#getTreeBuilderClass}); it is
+	 * instantiated with its no-argument constructor.
+	 * If the language definition specifies none (or specifies the obsolete
+	 * <code>org.zkoss.zk.ui.metainfo.XulTreeBuilder</code>),
+	 * {@link XmlTreeBuilder} is used.
+	 *
+	 * @param extension the file extension, e.g., "zul". If null, "zul" is
+	 * assumed.
+	 * @return the new tree builder
+	 * @throws DefinitionNotFoundException if no language definition is
+	 * associated with the extension
+	 * @throws UiException if failed to instantiate the tree builder class
 	 */
 	public static TreeBuilder makeBuilder(String extension) {
 		LanguageDefinition ldf = LanguageDefinition.getByExtension(extension);

@@ -40,6 +40,7 @@ public interface Annotation extends java.io.Serializable {
 	 *
 	 * <p>For each declaration, there is at most one annotation with the same
 	 * name.
+	 * @return the annotation name
 	 */
 	public String getName();
 
@@ -47,17 +48,24 @@ public interface Annotation extends java.io.Serializable {
 	 * The key is a String instance, while the value is an array of
 	 * String instances (length might be zero, but it is never null).
 	 * <p>The returned map is read-only.
+	 * @return the attributes of this annotation, keyed by attribute name
 	 */
 	public Map<String, String[]> getAttributes();
 
 	/** Returns the first value of the given attribute, or null if not found.
 	 * By the first value we mean the first element in the value array.
+	 * It also returns null if the attribute is assigned with no value.
+	 * @param name the attribute name, e.g., "value"
+	 * @return the first value of the attribute, or null if not found or
+	 * the attribute has no value
 	 */
 	public String getAttribute(String name);
 
 	/** Returns all values of the given attribute, or null if not found.
 	 * Notice if the attribute is assigned with no value, a zero-length array
 	 * is returned.
+	 * @param name the attribute name, e.g., "value"
+	 * @return all values of the attribute, or null if not found
 	 * @since 6.0.0
 	 */
 	public String[] getAttributeValues(String name);
@@ -70,7 +78,8 @@ public interface Annotation extends java.io.Serializable {
 	 *private static String message(String message, Location loc) {
 	 *   return loc != null ? loc.format(message): message;
 	 *}</code></pre>
-	 *@since 6.0.0
+	 * @return the location of the annotation, or null if not available
+	 * @since 6.0.0
 	 */
 	public Location getLocation();
 }

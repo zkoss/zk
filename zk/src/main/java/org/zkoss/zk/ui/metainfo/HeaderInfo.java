@@ -41,7 +41,7 @@ import org.zkoss.zk.xel.ExValue;
  * possible to set a value in zscript and then reference it in an attribute
  * of the directive.</li>
  * <li>If a page is included by another page with the instant mode
- * ({@link org.zkoss.zul.Include#getMode}), the directives will be ignored.</li>
+ * ({@code org.zkoss.zul.Include#getMode}), the directives will be ignored.</li>
  * <li>EL is allowed for every attribute.</li>
  * <li>Since 5.0.0, the if and unless attributes are supported.</li>
  * </ul>
@@ -58,11 +58,14 @@ public class HeaderInfo { //directive
 
 	/** Constructor.
 	 *
-	 * <p>Note: it detects the href attribute (from the attrs argument), and
-	 * encodes it with {@link Executions#encodeURL}.
+	 * <p>Note: {@link #toHTML} encodes the href attribute (and the src
+	 * attribute of script and style) with {@link Executions#encodeURL}.
 	 *
 	 * @param name the tag name, such as link (never null or empty).
-	 * @param attrs a map of (String, String) attributes.
+	 * @param attrs a map of (String, String) attributes. The values may
+	 * contain EL expressions. Ignored if null or empty.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name is null or empty
 	 */
 	public HeaderInfo(String name, Map<String, String> attrs, ConditionImpl cond) {
 		if (name == null || name.length() == 0)
@@ -82,15 +85,23 @@ public class HeaderInfo { //directive
 	}
 
 	/** Returns the tag name of this header element.
+	 * @return the tag name
 	 */
 	public String getName() {
 		return _name;
 	}
 
 	/** Returns as HTML tag(s) representing this header element.
+	 * For script and style, the content attribute generates an inline
+	 * element, and the src or href attribute generates a script element or
+	 * a link element (rel defaults to stylesheet) referencing the resource.
 	 *
+	 * @param pgdef the page definition whose evaluator evaluates the
+	 * condition and the attributes.
 	 * @param page the page containing this header element.
 	 * It is used to evaluate EL expression, if any, contained in the value.
+	 * @return the HTML tag(s), or an empty string if the condition is not
+	 * effective or the element has nothing to output
 	 * @since 6.0.0
 	 */
 	public String toHTML(PageDefinition pgdef, Page page) {

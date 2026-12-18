@@ -42,6 +42,7 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	private Map<String, List<EventHandler>> _evthds;
 
 	/** Returns whether no event handler at all.
+	 * @return true if this map holds no event handler
 	 */
 	public boolean isEmpty() {
 		return _evthds == null || _evthds.isEmpty();
@@ -55,6 +56,8 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	 *
 	 * @param comp the component used to evaluate whether an event handler
 	 * is effective.
+	 * @param evtnm the event name, such as onClick
+	 * @return the first effective event handler, or null if not available
 	 * @see EventHandler#isEffective(Component)
 	 * @since 3.0.0
 	 */
@@ -71,6 +74,9 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 
 	/** Returns a readonly collection of event names (String), or
 	 * an empty collection if no event name is registered.
+	 * Once the first element has been added, the returned collection is a
+	 * live view; do not modify it.
+	 * @return the event names
 	 * @since 3.0.2
 	 */
 	public Set<String> getEventNames() {
@@ -85,7 +91,11 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	 *
 	 * <p>Unlike {@link #get(Component,String)}, it returns all
 	 * event handlers no matter whether they are effective.
+	 * The list is not a copy, so do not modify it.
 	 *
+	 * @param evtnm the event name, such as onClick
+	 * @return the event handlers in the order they were added, or null
+	 * if no handler is associated
 	 * @since 3.0.0
 	 */
 	public List<EventHandler> getAll(String evtnm) {
@@ -100,6 +110,9 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	 * Rather, the new handler is appended to the list. You can retreive
 	 * list by invoking {@link #getAll}.
 	 *
+	 * @param evtnm the event name, such as onClick
+	 * @param evthd the event handler to add
+	 * @exception IllegalArgumentException if evtnm or evthd is null
 	 * @see #getAll
 	 * @since 3.0.0
 	 */
@@ -125,6 +138,8 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	}
 
 	/** Adds all event handlers of the specified map to this map.
+	 * Each one is added as if {@link #add} is called.
+	 * @param src the map to add from. Ignored if null or empty.
 	 */
 	public void addAll(EventHandlerMap src) {
 		if (src != null && !src.isEmpty()) {
@@ -137,6 +152,8 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 	}
 
 	/** Clones this event handler map.
+	 * The event handlers are shared, not cloned.
+	 * @return the cloned map
 	 */
 	public Object clone() {
 		final EventHandlerMap clone = new EventHandlerMap();
@@ -144,6 +161,8 @@ public class EventHandlerMap implements Cloneable, java.io.Serializable {
 		return clone;
 	}
 
+	/** Returns a string listing the event handlers in this map.
+	 */
 	public String toString() {
 		return "[evthd:" + _evthds + ']';
 	}
