@@ -14,10 +14,45 @@ package org.zkoss.bind;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Generic binding conversion interface.
- * <b>U</b> is the value type of the Component attribute, <b>B</b> is the property type of the Bean
- * and <b>C</b> is the component type of the converter. 
- * 
+ * Converts a value between a component attribute and a view model property during data
+ * binding: {@link #coerceToUi} on load, and {@link #coerceToBean} on save.
+ *
+ * <p>Give a binding a converter with {@code @converter(...)}, which takes a converter
+ * instance (such as a view model property), the name of a built-in converter (such as
+ * {@code 'formattedDate'}, {@code 'formattedNumber'} or {@code 'formattedTime'}), or a
+ * class name; further arguments reach the converter through
+ * {@link BindContext#getConverterArg(String)}. A converter named by its class is created
+ * once and shared, so it must be stateless.
+ *
+ * <p>For example:
+ * <pre>{@code
+ * <vlayout viewModel="@id('vm') @init('foo.ConverterVM')">
+ *     <textbox value="@bind(vm.creationDate) @converter(vm.myConverter, format='yyyy/MM/dd')"/>
+ *     <textbox value="@bind(vm.creationDate) @converter('foo.MyDateFormatConverter', format='yyyy/MM/dd')"/>
+ *     <label value="@load(vm.price) @converter('formattedNumber', format='###,##0.00')"/>
+ * </vlayout>
+ * }</pre>
+ * <pre>{@code
+ * public class MyDateFormatConverter implements Converter<String, Date, Component> {
+ *     public String coerceToUi(Date date, Component comp, BindContext ctx) {
+ *         String format = (String) ctx.getConverterArg("format");
+ *         return date == null ? null : new SimpleDateFormat(format).format(date);
+ *     }
+ *
+ *     public Date coerceToBean(String text, Component comp, BindContext ctx) {
+ *         String format = (String) ctx.getConverterArg("format");
+ *         try {
+ *             return text == null ? null : new SimpleDateFormat(format).parse(text);
+ *         } catch (ParseException e) {
+ *             throw UiException.Aide.wrap(e);
+ *         }
+ *     }
+ * }
+ * }</pre>
+ *
+ * @param <U> the type of the component attribute
+ * @param <B> the type of the view model property
+ * @param <C> the type of the component
  * @author henrichen
  * @author dennis
  * @since 6.0.0
@@ -25,29 +60,30 @@ import org.zkoss.zk.ui.Component;
 public interface Converter<U, B, C extends Component> {
 
 	/**
-	 * Indicates the returned value should be ignored to load to a component or save to a bean, 
-	 * It is useful for writing a converter to manipulate component directly when loading or saving
-	 * Note : <br/>
-	 * If you want to return {@link #IGNORED_VALUE} in the converter method, then you need to set <b>U</b> or <b>B</b> to Object.
+	 * A value that a converter returns to skip the load into the component, or the save into
+	 * the view model. It is useful for a converter that updates the component directly.
+	 * <p>To return it, declare the type parameter {@code U} or {@code B} as {@link Object}.
 	 * @since 6.0.1
 	 */
 	public Object IGNORED_VALUE = new Object();
 
 	/**
-	 * Coerces a value to another value to load to a component
-	 * @param beanProp the bean value
-	 * @param component the component to be loaded the value
+	 * Converts a view model property value to the value to load into the component.
+	 * @param beanProp the value of the view model property
+	 * @param component the component to load the value into
 	 * @param ctx the bind context
-	 * @return the value to load to a component
+	 * @return the value to load into the component, or {@link #IGNORED_VALUE} to skip the
+	 * load
 	 */
 	public U coerceToUi(B beanProp, C component, BindContext ctx);
 
 	/**
-	 * Coerces a value to bean value to save to a bean
-	 * @param compAttr the value of component attribute.
-	 * @param component the component provides the value
+	 * Converts a component attribute value to the value to save into the view model.
+	 * @param compAttr the value of the component attribute
+	 * @param component the component that provides the value
 	 * @param ctx the bind context
-	 * @return the value to save to a bean
+	 * @return the value to save into the view model, or {@link #IGNORED_VALUE} to skip the
+	 * save
 	 */
 	public B coerceToBean(U compAttr, C component, BindContext ctx);
 }

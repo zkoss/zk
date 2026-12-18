@@ -26,7 +26,10 @@ import org.zkoss.bind.ViewModelAnnotationResolver;
 import org.zkoss.zk.ui.util.AggregationListener;
 
 /**
- * An aggregating view model annotation resolvers.
+ * Collects the {@link ViewModelAnnotationResolver} classes registered as listeners in
+ * {@code zk.xml} (or a {@code metainfo/zk/config.xml}), and resolves view model annotations
+ * by asking them in registration order. ZK Bind registers this class itself, and a default
+ * resolver that reads the annotations of the class and method directly.
  *
  * @author jameschu
  * @see ViewModelAnnotationResolver
@@ -36,6 +39,12 @@ public class ViewModelAnnotationResolvers implements AggregationListener {
 	private static final Logger log = LoggerFactory.getLogger(ViewModelAnnotationResolvers.class);
 	private static Map<String, ViewModelAnnotationResolver> _resolvers = new LinkedHashMap<>();
 
+	/**
+	 * Creates and registers one instance of the given class if it implements
+	 * {@link ViewModelAnnotationResolver}; a class already registered is skipped.
+	 * @param klass the listener class
+	 * @return {@code true} if the class is a {@link ViewModelAnnotationResolver}
+	 */
 	public boolean isHandled(Class<?> klass) {
 		if (ViewModelAnnotationResolver.class.isAssignableFrom(klass)) {
 			try {
@@ -60,11 +69,13 @@ public class ViewModelAnnotationResolvers implements AggregationListener {
 	}
 
 	/**
-	 * Get the specific annotation from the method
+	 * Returns the annotation of the given type on a view model method, as found by the first
+	 * registered resolver that finds one.
 	 *
-	 * @param method
-	 * @param annotationClass
-	 * @return T annotation
+	 * @param <T> the annotation type
+	 * @param method the method of the view model
+	 * @param annotationClass the annotation type
+	 * @return the annotation, or {@code null} if no resolver finds one
 	 * @since 9.6.0
 	 */
 	public static <T extends Annotation> T getAnnotation(Method method, Class<T> annotationClass) {
@@ -79,11 +90,13 @@ public class ViewModelAnnotationResolvers implements AggregationListener {
 	}
 
 	/**
-	 * Get the specific annotation from the class
+	 * Returns the annotation of the given type on a view model class, as found by the first
+	 * registered resolver that finds one.
 	 *
-	 * @param clazz
-	 * @param annotationClass
-	 * @return T annotation
+	 * @param <T> the annotation type
+	 * @param clazz the class of the view model
+	 * @param annotationClass the annotation type
+	 * @return the annotation, or {@code null} if no resolver finds one
 	 * @since 9.6.0
 	 */
 	public static <T extends Annotation> T getAnnotation(Class clazz, Class<T> annotationClass) {
@@ -98,11 +111,14 @@ public class ViewModelAnnotationResolvers implements AggregationListener {
 	}
 
 	/**
-	 * Get original method (if proxied)
+	 * Returns the original method of a proxied view model method: the result of the first
+	 * registered resolver that returns a method other than the given one, or else the result
+	 * of the last resolver.
 	 *
-	 * @param base
-	 * @param method
-	 * @return Method
+	 * @param base the view model
+	 * @param method the method of the view model
+	 * @return the original method; the given method or {@code null} if no resolver returns
+	 * another one
 	 * @since 9.6.0
 	 */
 	public static Method getOriginalMethod(Object base, Method method) {

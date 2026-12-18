@@ -18,8 +18,12 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.util.Callback;
 
 /**
- * A callback to invoke the destroy method in zkbind.  
- * 
+ * The callback that destroys the binders of a component tree, so the
+ * {@link org.zkoss.bind.annotation.Destroy &#64;Destroy} methods of their view models are
+ * called. ZK Bind registers it under the name {@code "destroy"} (see
+ * {@link org.zkoss.bind.init.WebAppInit}), and ZK invokes it when a component is detached or
+ * its page is destroyed.
+ *
  * @see Binder
  * @see BinderUtil
  * @see Callback
@@ -27,6 +31,11 @@ import org.zkoss.zk.ui.util.Callback;
  */
 
 public class DestroyCallback implements Callback<Component> {
+	/**
+	 * Destroys the binder of the given component, if it has a {@code viewModel} annotation,
+	 * and those of its descendants.
+	 * @param comp the component that is detached or whose page is destroyed
+	 */
 	public void call(Component comp) {
 		destroyBinder(comp);
 	}

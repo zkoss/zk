@@ -16,7 +16,9 @@ import org.zkoss.zk.ui.WebApp;
 import org.zkoss.zk.ui.util.Configuration;
 
 /**
- * The initialization of zkbind.
+ * Initializes ZK Bind when the web application starts: it registers
+ * {@link DestroyCallback} as the {@code "destroy"} callback, unless one is already
+ * registered. ZK Bind declares it in its {@code metainfo/zk/config.xml}.
  *
  * @author rudyhuang
  * @since 8.6.2

@@ -12,73 +12,75 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 package org.zkoss.bind;
 
 /**
- * The Phase of PhaseListener when doing binding.
- * There are currently seven phases that executed in that order: <br/>
- * Command :  <br/>
+ * The phases of the binding life cycle that a {@link PhaseListener} is notified of.
+ *
+ * <p>A command runs {@link #COMMAND}, which encloses the whole command and, within it, these
+ * phases in this order:
  * <ul>
- * <li>{@link #COMMAND}: do a command</li>
- * <li>{@link #VALIDATE}: do validate before a command or zk event</li>
- * <li>{@link #SAVE_BEFORE}: do save bindings before executing a command</li>
- * <li>{@link #LOAD_BEFORE}: do load bindings before executing a command</li>
- * <li>{@link #EXECUTE}: execute a command</li>
- * <li>{@link #SAVE_AFTER}: do save bindings after executing a command</li>
- * <li>{@link #LOAD_AFTER}: do load bindings after executing a command</li>
- * <li>{@link #SAVE_BINDING}: do a save binding</li>
- * <li>{@link #LOAD_BINDING}: do a load binding</li>
+ * <li>{@link #VALIDATE}: validate the values to save; if validation fails, the remaining
+ * phases are skipped</li>
+ * <li>{@link #SAVE_BEFORE}: run the save bindings that run before the command</li>
+ * <li>{@link #LOAD_BEFORE}: run the load bindings that run before the command</li>
+ * <li>{@link #EXECUTE}: execute the command method of the view model</li>
+ * <li>{@link #SAVE_AFTER}: run the save bindings that run after the command</li>
+ * <li>{@link #LOAD_AFTER}: run the load bindings that run after the command</li>
  * </ul>
- *  <br/>
- * Global Command :  <br/>
- * <ul>
- * <li>{@link #GLOBAL_COMMAND}: do a global command</li>
- * <li>{@link #EXECUTE}: execute a command</li>
- * </ul>
- * 
+ * <p>A global command runs {@link #GLOBAL_COMMAND}, which encloses {@link #EXECUTE}.
+ * Each save or load binding runs {@link #SAVE_BINDING} or {@link #LOAD_BINDING} whenever it
+ * runs: within a command, on its own trigger event, on the initial load or on a reload after
+ * a change notification. A prompt save binding with a validator also runs {@link #VALIDATE}.
+ * The binder runs {@link #INITIAL_BINDING} once for each component attribute other than
+ * {@code form} and {@code children} that has a {@code @bind}, {@code @load}, {@code @save} or
+ * {@code @ref} annotation, while it creates the bindings of that attribute.
+ *
  * @author dennis
  * @since 6.0.0
  */
 public enum Phase {
 	/**
-	 * command phase.
+	 * The phase of a whole command.
 	 */
 	COMMAND,
 	/**
-	 * global command phase.
+	 * The phase of a whole global command.
 	 */
 	GLOBAL_COMMAND,
 	/**
-	 * validate phase.
+	 * The phase that validates the values to save.
 	 */
 	VALIDATE,
 	/**
-	 * save before command phase.
+	 * The phase that runs the save bindings before a command is executed.
 	 */
 	SAVE_BEFORE,
 	/**
-	 * load before command phase.
+	 * The phase that runs the load bindings before a command is executed.
 	 */
 	LOAD_BEFORE,
 	/**
-	 * command execution phase.
+	 * The phase that executes the command method of the view model.
 	 */
 	EXECUTE,
 	/**
-	 * save after command phase.
+	 * The phase that runs the save bindings after a command is executed.
 	 */
 	SAVE_AFTER,
 	/**
-	 * load after command phase.
+	 * The phase that runs the load bindings after a command is executed.
 	 */
 	LOAD_AFTER,
 	/**
-	 * save binding phase.
+	 * The phase of one save binding.
 	 */
 	SAVE_BINDING,
 	/**
-	 * load binding phase.
+	 * The phase of one load binding.
 	 */
 	LOAD_BINDING,
 	/**
-	 * initial binding phase
+	 * The phase that creates the bindings of a component attribute from its {@code @bind},
+	 * {@code @load}, {@code @save} and {@code @ref} annotations; not run for the {@code form} or
+	 * {@code children} attribute.
 	 * @since 8.0.0
 	 */
 	INITIAL_BINDING

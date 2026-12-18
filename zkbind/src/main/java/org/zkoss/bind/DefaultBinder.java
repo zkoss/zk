@@ -20,11 +20,14 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.event.EventQueues;
 
 /**
- * ZK default Binder, use this class if you want to new a binder and control components though {@link Binder} API. <br/>
- * After new a instance, you have to call {@link #init(Component, Object, Map)} first, then call
- * {@link #addCommandBinding(Component, String, String, java.util.Map)}, {@link #addPropertyLoadBindings(Component, String, String, String[], String[], java.util.Map, String, java.util.Map)}
- * ...etc to assign the binding.<br/>
- * After all the add binding done, you have to call {@link #loadComponent(Component, boolean)} to trigger first loading of the binding. <br/> 
+ * A binder for adding bindings in Java code through the {@link Binder} API, rather than by
+ * annotations in a ZUL page.
+ *
+ * <p>After creating an instance, call {@link #init(Component, Object, Map)} first, then add
+ * the bindings with {@link #addCommandBinding(Component, String, String, java.util.Map)},
+ * {@link #addPropertyLoadBindings(Component, String, String, String[], String[], java.util.Map, String, java.util.Map)}
+ * and the other {@code add...Binding} methods, and finally call
+ * {@link #loadComponent(Component, boolean)} to load the bindings for the first time.
  * @author dennischen
  * @since 6.0.0
  */
@@ -32,16 +35,19 @@ public class DefaultBinder extends BinderImpl {
 	private static final long serialVersionUID = 1463169907348730644L;
 
 	/**
-	 * new a binder with default event queue name and scope
+	 * Creates a binder that uses the default event queue name and scope.
 	 */
 	public DefaultBinder() {
 		this(null, null);
 	}
 
 	/**
-	 * new a binder with event queue name and scope
-	 * @param qname event queue name
-	 * @param qscope event queue scope, see {@link EventQueues}
+	 * Creates a binder that uses the given event queue for global commands and change
+	 * notifications. Binders that share a queue name and scope receive each other's global
+	 * commands and notifications.
+	 * @param qname the event queue name, or {@code null} or empty for the default name
+	 * @param qscope the event queue scope, such as {@link EventQueues#DESKTOP}, or
+	 * {@code null} or blank for the default scope, {@link EventQueues#DESKTOP}
 	 */
 	public DefaultBinder(String qname, String qscope) {
 		super(qname, qscope);

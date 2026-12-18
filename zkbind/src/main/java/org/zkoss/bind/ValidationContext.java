@@ -14,89 +14,102 @@ package org.zkoss.bind;
 import java.util.Map;
 
 /**
- * The context for validation 
+ * The context that a {@link Validator} receives: the property to validate, the other
+ * properties validated with it, the validator arguments, and the validity status.
  * @author dennis
  * @since 6.0.0
  */
 public interface ValidationContext {
 
-	/** 
-	 * Checks status of validation context valid or not, it is a global status of same command, 
-	 * any validator of this validation phase call {@link #setInvalid()} will set this false. 
-	 * @return true of result is valid, false if any {@link Validator} called {@link #setInvalid()}. Note, default is true. 
+	/**
+	 * Returns whether the validation is valid so far. This status is shared by all
+	 * validators of the same command: it becomes {@code false} once any of them calls
+	 * {@link #setInvalid()}.
+	 * <p>Default: {@code true}.
+	 * @return {@code false} if any {@link Validator} called {@link #setInvalid()}
+	 * @see #isLocalValid()
 	 */
 	boolean isValid();
 
-	/** 
-	 * Checks status of local validation context valid or not, it only relates to one validator. 
-	 * @return true of result is valid, false if this {@link Validator} called {@link #setInvalid()}, default is true.
-	 * @since 6.5.3 
+	/**
+	 * Returns whether the current validator has found the value valid; unlike
+	 * {@link #isValid()}, this status concerns only one validator.
+	 * <p>Default: {@code true}.
+	 * @return {@code false} if the current {@link Validator} called {@link #setInvalid()}
+	 * @since 6.5.3
 	 */
 	boolean isLocalValid();
 
 	/**
-	 * set invalid
+	 * Marks the validation as invalid, which sets both {@link #isValid()} and
+	 * {@link #isLocalValid()} to {@code false}.
 	 */
 	void setInvalid();
 
 	/**
-	 * get the command that trigger the validation
-	 * @return the command, null if a prompt-save-binding
+	 * Returns the name of the command that triggered the validation.
+	 * @return the command name, or {@code null} for a prompt save binding
 	 */
 	String getCommand();
 
 	/**
-	 * get dependent properties that need to be validated.
-	 * you usually use this method to get value of other properties to do complex validation or
-	 * a form validation
-	 * Notice that if the property is under a collection, you would see "$each", which represents "each"
-	 * @return the properties map.
+	 * Returns the properties validated together with the main property, by property name. Use
+	 * it to read the values of other properties in a validation that depends on several
+	 * properties, or in a form validation.
+	 * <p>A property under a collection is named with {@code "$each"}, which represents
+	 * {@code each}.
+	 * @return the properties, by property name
 	 */
 	Map<String, Property[]> getProperties();
 
 	/**
-	 * get dependent properties by the property name.
-	 * you usually use this method to get a value of other properties to do complex validation or
-	 * a form validation
-	 * Notice that if the property is under a collection, you would see "$each", which represents "each"
+	 * Returns the properties of the given name validated together with the main property. Use it
+	 * to read the values of other properties in a validation that depends on several
+	 * properties, or in a form validation.
+	 * <p>A property under a collection is named with {@code "$each"}, which represents
+	 * {@code each}.
 	 * @param name the property name
-	 * @return the properties array
+	 * @return the properties of the name, or {@code null} if none is validated under that name
 	 */
 	Property[] getProperties(String name);
 
 	/**
-	 * get dependent properties by a base object.
-	 * this method returns a Map (key is the property name) of properties that have same base object. 
-	 * It is useful in the form validation case to get all dependent property that related to a form.
-	 * For example in a validator of a form, <pre>{@code
-	 * Map<String,Property> beanProps = ctx.getProperties(ctx.getProperty().getBase());
-	 * Map<String,Property> formProps = ctx.getProperties(ctx.getProperty().getValue());
+	 * Returns the properties of the given base object validated together with the main property,
+	 * by property name. It is useful in a form validator to get all properties of the form,
+	 * for example:
+	 * <pre>{@code
+	 * Map<String, Property> beanProps = ctx.getProperties(ctx.getProperty().getBase());
+	 * Map<String, Property> formProps = ctx.getProperties(ctx.getProperty().getValue());
 	 * }</pre>
-	 * Notice that if the property is under a collection, you would see "$each", which represents "each"
-	 * @param base the base object of properties
-	 * @return a Map of properties that has same base object.
+	 * <p>A property under a collection is named with {@code "$each"}, which represents
+	 * {@code each}.
+	 * @param base the base object of the properties
+	 * @return the properties of the base object, by property name
 	 * @since 6.0.1
 	 */
 	Map<String, Property> getProperties(Object base);
 
 	/**
-	 * Returns validator arg value of the given key
-	 * This is a shortcut of <code>getBindContext().getValidatorArg()</code> 
-	 * @param key the key to the value.
-	 * @return value of validator arg of the given key
+	 * Returns the validator argument of the given name, as in
+	 * {@code @validator('beanValidator', key='fn')}. A shortcut of
+	 * {@code getBindContext().getValidatorArg(key)}.
+	 * @param key the argument name
+	 * @return the argument value, or {@code null} if none
 	 * @since 6.0.1
 	 */
 	public Object getValidatorArg(String key);
 
 	/**
-	 * get the main property that need to be validated. 
-	 * Notice that if the property is under a collection, you would see "$each", which represents "each"
-	 * @return the main property.
+	 * Returns the main property to validate; its value is the value to be saved.
+	 * <p>A property under a collection is named with {@code "$each"}, which represents
+	 * {@code each}.
+	 * @return the main property
 	 */
 	Property getProperty();
 
 	/**
-	 * @return current bind context
+	 * Returns the bind context of the validation.
+	 * @return the bind context
 	 */
 	BindContext getBindContext();
 

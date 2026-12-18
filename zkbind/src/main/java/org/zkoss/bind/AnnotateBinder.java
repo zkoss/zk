@@ -23,7 +23,14 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zk.ui.event.EventQueues;
 
 /**
- * ZK Annotated Binder, it parse the component annotation and handles the binding of components and view model.
+ * The binder that builds its bindings from the data binding annotations of a ZUL page, such
+ * as {@code @bind}, {@code @load}, {@code @save} and {@code @command}.
+ * {@link BindComposer} creates one for each component it is applied to; the
+ * {@code binder="@init(...)"} annotation or the library property
+ * {@code org.zkoss.bind.AnnotateBinder.class} selects a subclass instead.
+ *
+ * <p>To use it without {@link BindComposer}, call {@link #init(Component, Object, Map)},
+ * then {@link #initAnnotatedBindings()}, then {@link #loadComponent(Component, boolean)}.
  * @author henrichen
  * @author dennischen
  * @since 6.0.0
@@ -33,36 +40,41 @@ public class AnnotateBinder extends BinderImpl {
 	private boolean _initBindings;
 
 	/**
-	 * new a annotate binder with default event queue name and scope
+	 * Creates a binder that uses the default event queue name and scope.
 	 */
 	public AnnotateBinder() {
 		this(null, null);
 	}
 
 	/**
-	 * new a binder with event queue name and scope
-	 * @param qname event queue name
-	 * @param qscope event queue scope, see {@link EventQueues}
+	 * Creates a binder that uses the given event queue for global commands and change
+	 * notifications. Binders that share a queue name and scope receive each other's global
+	 * commands and notifications.
+	 * @param qname the event queue name, or {@code null} or empty for the default name
+	 * @param qscope the event queue scope, such as {@link EventQueues#DESKTOP}, or
+	 * {@code null} or blank for the default scope, {@link EventQueues#DESKTOP}
 	 */
 	public AnnotateBinder(String qname, String qscope) {
 		super(qname, qscope);
 	}
 
 	/**
-	 *  {@inheritDoc}
-	 * <b>since 6.0.2</b>, this method will take care of super's {@link Binder#init(Component, Object, Map)} only<br>
-	 * If {@link AnnotateBinder} need to be used manually, {@link #initAnnotatedBindings()} need to be invoked for scanning and building binding syntax tree.
-	 *  @see #initAnnotatedBindings()  
+	 * {@inheritDoc}
+	 * <p>Since 6.0.2, this method only initializes the binder and does not parse the
+	 * annotations; call {@link #initAnnotatedBindings()} afterwards to build the bindings.
+	 * @see #initAnnotatedBindings()
 	 */
 	public void init(Component comp, Object vm, Map<String, Object> initArgs) {
 		super.init(comp, vm, initArgs);
 	}
 
 	/**
-	 * This method will parse Zul component's annotation that user declared and call {@link Binder}'s addBindings series methods 
-	 * to initiate binder's internal binding syntax trees, which then will cooperate with context(for look up variables) and be used by Binder's EL engine 
-	 * while {@link #loadComponent(Component, boolean)} or {@link Command} been triggered.<br>
-	 *   
+	 * Parses the data binding annotations of the root component and its descendants, and
+	 * adds the bindings they declare through the {@code add...Binding} methods of
+	 * {@link Binder}. The bindings then take effect when {@link #loadComponent(Component, boolean)}
+	 * is called or a {@link Command &#64;Command} is executed.
+	 * @throws UiException if this binder is not initialized yet, or if this method was
+	 * already called
 	 * @since 6.0.2
 	 */
 	public void initAnnotatedBindings() {
@@ -76,7 +88,10 @@ public class AnnotateBinder extends BinderImpl {
 	}
 
 	/**
-	 * Internal use only
+	 * Returns the view model to use, which a subclass may wrap in a proxy;
+	 * {@code AnnotateBinder} itself returns it unchanged. Internal use only.
+	 * @param viewModel the view model
+	 * @return the view model or its proxy
 	 */
 	public Object createViewModelProxyIfEnabled(Object viewModel) {
 		return viewModel;

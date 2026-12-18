@@ -19,7 +19,9 @@ import org.zkoss.bind.ValidationContext;
 import org.zkoss.bind.Validator;
 
 /**
- * A composite validator that contains multiple validators and forward the validation to them.   
+ * A validator that runs several validators in turn on the same context; each of them runs
+ * even if an earlier one finds the value invalid. It cannot be changed after creation, so it
+ * can be shared between binders.
  * @author dennis
  * @since 6.0.0
  */
@@ -30,10 +32,18 @@ public class CompositeValidator implements Validator, Serializable {
 	//I don't provide addValidator method since this class might be share between binders, 
 	//if we provide addValidator, then we have to consider the thread-safe issue in validate();
 
+	/**
+	 * Creates a validator that runs the given validators in order.
+	 * @param validator the validators; the list is copied
+	 */
 	public CompositeValidator(List<Validator> validator) {
 		_validators = new ArrayList<Validator>(validator);
 	}
 
+	/**
+	 * Creates a validator that runs the given validators in order.
+	 * @param validators the validators
+	 */
 	public CompositeValidator(Validator... validators) {
 		_validators = new ArrayList<Validator>();
 		for (Validator v : validators) {
