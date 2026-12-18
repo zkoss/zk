@@ -12,6 +12,11 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/**
+ * A slide animation that was requested while another one was still running
+ * on the same element; it is replayed after the running one completes.
+ * @internal
+ */
 export interface Anima {
 	anima: string;
 	el: HTMLElement;
@@ -79,10 +84,13 @@ function _checkPosition(self: zk.JQZK, css: Record<string, string>): zk.JQZK {
 }
 
 /**
- * @returns whether there is some animation taking place.
+ * Tells whether some animation is taking place, i.e., whether the jQuery
+ * effects queue has a pending timer.
+ *
  * If you'd like to have a function to be called only when no animation
  * is taking place (such as waiting for sliding down to be completed),
- * you could use {@link zk.afterMount}.
+ * use {@link zk.afterAnimate}.
+ * @returns whether there is some animation taking place.
  * @see {@link zk.afterAnimate}
  */
 export function animating(): boolean {
@@ -92,15 +100,16 @@ zk.animating = animating;
 /**
  * Executes a function only when no animation is taking place.
  * If there is some animation, the specified function will be queued
- * and invoked after the animation is done.
- * <p>If the delay argument is not specified and no animation is taking place,
- * the function is executed with `setTimeout(fn, 0)`.
+ * and invoked after the animation is done (`delay` is ignored then).
+ *
+ * If no animation is taking place and `delay` is omitted, the function is
+ * executed with `setTimeout(fn, 0)`.
  * @param fn - the function to execute
- * @param delay - (int) how many milliseconds to wait before execute if
- * there is no animation is taking place. If omitted, 0 is assumed.
+ * @param delay - how many milliseconds to wait before executing the function if
+ * no animation is taking place. If omitted, 0 is assumed.
  * If negative, the function is executed immediately.
- * @returns true if this method has been called before return (delay must
- * be negative, and no animation); otherwise, undefined is returned.
+ * @returns `true` if the function has been called before this method returns
+ * (`delay` is negative and no animation is taking place); otherwise, `undefined`.
  * @see {@link zk.animating}
  * @since 5.0.6
  */
@@ -121,20 +130,23 @@ export var _anique: Record<string, Anima[]> = {};
 zk._anique = _anique;
 
 export namespace anima_global {
+	/**
+	 * The slide animations of the object returned by `zk(...)`; for example,
+	 * `zk(n).slideDown(wgt, opts)`.
+	 */
 	export class zjq extends zk.JQZK {
 		/**
-		 * Get the value of animation speed assigned through client attribute "data-animationspeed"
-		 * @param defaultValue - default value if widget doesn't have this attribute.
-		 * <p>
-		 * Allowed values:
-		 * <dl>
-		 * <dt>`Integer`</dt>
-		 * <dd>It can be any integer value</dd>
-		 * <dt>`String`</dt>
-		 * <dd>This value can be "slow" or "fast", which is the same as jQuery Animation</dd>
-		 * </dl>
-		 * </p>
-		 * @returns an Integer or String.
+		 * Gets the animation speed assigned through the client attribute
+		 * `data-animationspeed` of the main node of the widget that owns the first
+		 * matched element, or of the closest ancestor that has the attribute.
+		 *
+		 * The attribute value is either an integer (milliseconds) or `"slow"`/`"fast"`
+		 * (the jQuery names). A value that is neither is ignored.
+		 * @param defaultValue - the value to use if no (valid) attribute is found.
+		 * If omitted, jQuery's default speed (400 ms) is used. `0` is kept as is.
+		 * @returns the animation speed in milliseconds. `slow` and `fast` are converted
+		 * to milliseconds only if they come from the attribute; a speed name passed as
+		 * `defaultValue` is returned as is.
 		 * @since 7.0.3
 		 */
 		getAnimationSpeed(defaultValue?: 'slow' | 'fast' | number): 'slow' | 'fast' | number {
@@ -151,21 +163,20 @@ export namespace anima_global {
 			return typeof animationSpeed === 'number' && !isNaN(animationSpeed) ? animationSpeed : (defaultValue === 0 ? 0 : defaultValue || jqSpeed._default);
 		}
 		/**
-		 * Slides down (show) of the matched DOM element(s).
+		 * Slides down (shows) the matched DOM element(s): the element grows from
+		 * zero size towards the anchor edge until it reaches its full size.
+		 *
+		 * If the element is being animated, the request is queued (by the widget's
+		 * UUID) and replayed after that animation completes. After the animation,
+		 * the `onRestore` and the shown watches of `wgt` are fired.
+		 *
+		 * The duration given in `opts` is only the fallback of
+		 * {@link getAnimationSpeed}; a `data-animationspeed` attribute wins.
 		 * @param wgt - the widget that owns the DOM element
-		 * @param opts - the options. Ignored if not specified.
-		 * Allowed options:
-		 * <dl>
-		 * <dt>anchor</dt>
-		 * <dd>The anchor position which can be `t`, `b`,
-		 * `l`, and `r`. Default: `t`.</dd>
-		 * <dt>easing</dt>
-		 * <dd>The name of the easing effect that you want to use (plugin required). There are two built-in values, "linear" and "swing".</dd>
-		 * <dt>duration</dt>
-		 * <dd>The duration of animation (unit: milliseconds). Default: 400</dd>
-		 * <dt>afterAnima</dt>
-		 * <dd>The function to invoke after the animation.</dd>
-		 * </dl>
+		 * @param opts - the options (see {@link zk.SlideOptions}); `anchor`
+		 * defaults to `t` and `duration` to 250 milliseconds. Note that
+		 * `afterAnima` of this object is replaced by a wrapper that calls it.
+		 * @returns this object
 		 */
 		slideDown(wgt: zk.Widget, opts?: zk.SlideOptions): this {
 			if (_checkAnimated(this, wgt, opts, 'slideDown'))
@@ -212,21 +223,21 @@ export namespace anima_global {
 			return this;
 		}
 		/**
-		 * Slides up (hide) of the matched DOM element(s).
+		 * Slides up (hides) the matched DOM element(s): the element shrinks towards
+		 * the anchor edge until it is hidden.
+		 *
+		 * If the element is being animated, the request is queued (by the widget's
+		 * UUID) and replayed after that animation completes. The `onHide` watch of
+		 * `wgt` is fired when the animation starts, and the element is hidden
+		 * (`display: none`) when it ends.
+		 *
+		 * The duration given in `opts` is only the fallback of
+		 * {@link getAnimationSpeed}; a `data-animationspeed` attribute wins.
 		 * @param wgt - the widget that owns the DOM element
-		 * @param opts - the options. Ignored if not specified.
-		 * Allowed options:
-		 * <dl>
-		 * <dt>anchor</dt>
-		 * <dd>The anchor position which can be `t`, `b`,
-		 * `l`, and `r`. Default: `t`.</dd>
-		 * <dt>easing</dt>
-		 * <dd>The name of the easing effect that you want to use (plugin required). There are two built-in values, "linear" and "swing".</dd>
-		 * <dt>duration</dt>
-		 * <dd>The duration of animation (unit: milliseconds). Default: 400</dd>
-		 * <dt>afterAnima</dt>
-		 * <dd>The function to invoke after the animation.</dd>
-		 * </dl>
+		 * @param opts - the options (see {@link zk.SlideOptions}); `anchor`
+		 * defaults to `t` and `duration` to 250 milliseconds. Note that
+		 * `afterAnima` of this object is replaced by a wrapper that calls it.
+		 * @returns this object
 		 */
 		slideUp(wgt: zk.Widget, opts?: zk.SlideOptions): this {
 			if (_checkAnimated(this, wgt, opts, 'slideUp'))
@@ -269,21 +280,21 @@ export namespace anima_global {
 			return this;
 		}
 		/**
-		 * Slides out (hide) of the matched DOM element(s).
+		 * Slides out (hides) the matched DOM element(s): the element moves by its
+		 * own size towards the anchor side, keeping its size, and is hidden at the end.
+		 *
+		 * If the element is being animated, the request is queued (by the widget's
+		 * UUID) and replayed after that animation completes. The `onHide` watch of
+		 * `wgt` is fired when the animation starts, and the element is hidden
+		 * (`display: none`) when it ends.
+		 *
+		 * The duration given in `opts` is only the fallback of
+		 * {@link getAnimationSpeed}; a `data-animationspeed` attribute wins.
 		 * @param wgt - the widget that owns the DOM element
-		 * @param opts - the options. Ignored if not specified.
-		 * Allowed options:
-		 * <dl>
-		 * <dt>anchor</dt>
-		 * <dd>The anchor position which can be `t`, `b`,
-		 * `l`, and `r`. Default: `t`.</dd>
-		 * <dt>easing</dt>
-		 * <dd>The name of the easing effect that you want to use (plugin required). There are two built-in values, "linear" and "swing".</dd>
-		 * <dt>duration</dt>
-		 * <dd>The duration of animation (unit: milliseconds). Default: 400</dd>
-		 * <dt>afterAnima</dt>
-		 * <dd>The function to invoke after the animation.</dd>
-		 * </dl>
+		 * @param opts - the options (see {@link zk.SlideOptions}); `anchor`
+		 * defaults to `t` and `duration` to 350 milliseconds. Note that
+		 * `afterAnima` of this object is replaced by a wrapper that calls it.
+		 * @returns this object
 		 */
 		slideOut(wgt: zk.Widget, opts?: zk.SlideOptions): this {
 			if (_checkAnimated(this, wgt, opts, 'slideOut'))
@@ -322,21 +333,20 @@ export namespace anima_global {
 			return this;
 		}
 		/**
-		 * Slides in (show) of the matched DOM element(s).
+		 * Slides in (shows) the matched DOM element(s): the element starts one size
+		 * away on the anchor side and moves into its place, keeping its size.
+		 *
+		 * If the element is being animated, the request is queued (by the widget's
+		 * UUID) and replayed after that animation completes. After the animation,
+		 * the `onRestore` and the shown watches of `wgt` are fired.
+		 *
+		 * The duration given in `opts` is only the fallback of
+		 * {@link getAnimationSpeed}; a `data-animationspeed` attribute wins.
 		 * @param wgt - the widget that owns the DOM element
-		 * @param opts - the options. Ignored if not specified.
-		 * Allowed options:
-		 * <dl>
-		 * <dt>anchor</dt>
-		 * <dd>The anchor position which can be `t`, `b`,
-		 * `l`, and `r`. Default: `t`.</dd>
-		 * <dt>easing</dt>
-		 * <dd>The name of the easing effect that you want to use (plugin required). There are two built-in values, "linear" and "swing".</dd>
-		 * <dt>duration</dt>
-		 * <dd>The duration of animation (unit: milliseconds). Default: 400</dd>
-		 * <dt>afterAnima</dt>
-		 * <dd>The function to invoke after the animation.</dd>
-		 * </dl>
+		 * @param opts - the options (see {@link zk.SlideOptions}); `anchor`
+		 * defaults to `t` and `duration` to 350 milliseconds. Note that
+		 * `afterAnima` of this object is replaced by a wrapper that calls it.
+		 * @returns this object
 		 */
 		slideIn(wgt: zk.Widget, opts?: zk.SlideOptions): this {
 			if (_checkAnimated(this, wgt, opts, 'slideIn'))
@@ -383,16 +393,26 @@ export namespace anima_global {
 			_saveProp(this, prop);
 		}
 		/**
-		 * Initializes the animation with the default effect, such as
-		 * firing the onSize watch.
-		 * <p>Example:<br/>
-		 * `zk(n).defaultAnimaOpts(wgt, opts, prop, true).jq.css(css).show().animate(...);`
-		 * @param wgt - the widget
-		 * @param opts - the options. Ignored if not specified.
-		 * It depends on the effect being taken
-		 * @param prop - an array of properties, such `['top', 'left', 'position']`.
+		 * Initializes the animation with the default effect: it schedules
+		 * the start-up work (firing `onHide` unless `visible`, then calling
+		 * `opts.beforeAnima`), and replaces `opts.afterAnima` with a wrapper that
+		 * runs when the animation ends. The wrapper removes the animation wrapper,
+		 * restores `prop` as saved by the slide methods, fires `onRestore` and the
+		 * shown watches (if `visible`) or hides the element (otherwise), calls the
+		 * original `afterAnima`, calls {@link zk.Widget.afterAnima_} and replays
+		 * the queued slide requests of `wgt`.
+		 *
+		 * Example:
+		 * ```ts
+		 * zk(n).defaultAnimaOpts(wgt, opts, prop, true).jq.css(css).show().animate(...);
+		 * ```
+		 * @param wgt - the widget that owns the DOM element
+		 * @param opts - the options, which is modified (see above)
+		 * @param prop - an array of style properties to restore after the animation,
+		 * such as `['top', 'left', 'position']`.
 		 * @param visible - whether the result of the animation will make
 		 * the DOM element visible
+		 * @returns this object
 		 * @since 5.0.6
 		 */
 		defaultAnimaOpts(wgt: zk.Widget, opts: zk.SlideOptions, prop: string[], visible?: boolean): this {

@@ -13,7 +13,12 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A big decimal.
+ * A decimal number of arbitrary length, kept as a digit string so no precision
+ * is lost on the client.
+ * @remarks
+ * The constructor parses its argument like `parseFloat`: an optional leading
+ * `-`, digits and at most one `.` are taken, and the first other character ends
+ * the number. A leading `+` is not stripped; it stays in the stored value. The decimal point is always `.` here, not {@link zk.DECIMAL}.
  */
 export class BigDecimal extends zk.Object {
 	/** @internal */
@@ -25,7 +30,9 @@ export class BigDecimal extends zk.Object {
 	/** @internal */
 	declare _value: string;
 	/**
-	 * @param value - a number or a string
+	 * Creates a big decimal.
+	 * @param value - a number or a string. A falsy value (`0`, `''`) is taken as
+	 * `'0'`; a string is parsed up to its first invalid character.
 	 */
 	constructor(value: number | string) {
 		super();
@@ -55,6 +62,7 @@ export class BigDecimal extends zk.Object {
 		this._value = value;
 	}
 	/**
+	 * Returns the precision, i.e., the number of digits after the decimal point.
 	 * @returns the precision.
 	 * @defaultValue `0`
 	 */
@@ -62,13 +70,22 @@ export class BigDecimal extends zk.Object {
 		return this._precision;
 	}
 	/**
-	 * Sets the precision
+	 * Sets the precision, i.e., the number of digits after the decimal point.
+	 * It only changes where the point is placed in the stored digits; it does
+	 * not round or pad them.
 	 * @param precision - the precision
+	 * @returns this object, so calls can be chained
+	 * @see {@link getPrecision}
 	 */
 	setPrecision(precision: number): this {
 		this._precision = precision;
 		return this;
 	}
+	/**
+	 * Converts this big decimal to a JavaScript number. A value too long for a
+	 * `number` loses its low digits.
+	 * @returns the number
+	 */
 	$toNumber(): number {
 		var v = parseFloat(this._value), p;
 		if (this._negative)
@@ -78,9 +95,11 @@ export class BigDecimal extends zk.Object {
 		return v;
 	}
 	/**
-	 * @returns a string for this big decimal (per the original form).
+	 * Returns a string for this big decimal (per the original form), always with
+	 * `.` as the decimal point and `-` as the minus sign.
 	 * To have a Locale-dependent string, use {@link BigDecimal.$toLocaleString}
 	 * instead.
+	 * @returns the string; an empty string if there is no digit
 	 */
 	$toString(): string { //toString is reserved keyword for IE
 		if (this._value.length == 0) return '';
@@ -92,7 +111,9 @@ export class BigDecimal extends zk.Object {
 		return (this._negative ? '-' : '') + this._value.substring(0, j) + (this._dot || this._precision ? '.' + valFixed + this._value.substring(j) : '');
 	}
 	/**
-	 * @returns a Locale-dependent string for this big decimal(for human's eye).
+	 * Returns a Locale-dependent string for this big decimal (for human's eye),
+	 * using {@link zk.DECIMAL} and {@link zk.MINUS}.
+	 * @returns the string; an empty string if there is no digit
 	 */
 	$toLocaleString(): string { //toLocaleString is reserved keyword for IE
 		if (this._value.length == 0) return '';
@@ -105,19 +126,31 @@ export class BigDecimal extends zk.Object {
 		}
 		return (this._negative ? zk.MINUS : '') + this._value.substring(0, j) + (this._precision ? zk.DECIMAL + this._value.substring(j) : '');
 	}
+	/**
+	 * Returns the value that `JSON.stringify` writes for this object.
+	 * @returns a number when it converts back to the same string, otherwise the
+	 * string, so that no digit is lost
+	 */
 	toJSON(): unknown {
 		return this.$toString() == String(this.$toNumber()) ? this.$toNumber() : this.$toString();
 	}
 }
 
 /**
- * A long integer.
+ * A long integer of arbitrary length, kept as a digit string so no precision is
+ * lost on the client.
+ * @remarks
+ * The constructor keeps an optional leading sign and the digits, and the first
+ * other character ends the number. Only a single non-digit character is turned
+ * into `'NaN'`; a longer string with no leading digit gives an empty value.
  */
 export class Long extends zk.Object {
 	/** @internal */
 	declare _value: string;
 	/**
-	 * @param value - a number or a string
+	 * Creates a long integer.
+	 * @param value - a number or a string. A falsy value (`0`, `''`) is taken as
+	 * `'0'`; a string is parsed up to its first invalid character.
 	 */
 	constructor(value: number | string) {
 		super();
@@ -142,6 +175,10 @@ export class Long extends zk.Object {
 	}
 	/**
 	 * Scales the number as value * 10 ^ digits.
+	 * @remarks
+	 * A negative `digits` drops that many trailing digits (the result is `'0'` if
+	 * none is left). A positive one appends zeros to a local copy only, so the
+	 * stored value is not changed.
 	 * @param digits - the number of digits to scale.
 	 * If zero, nothing changed.
 	 * @since 5.0.10
@@ -157,21 +194,34 @@ export class Long extends zk.Object {
 			} else if (digits < 0)
 				this._value = (n += digits) <= 0 ? '0' : val.substring(0, n);
 	}
+	/**
+	 * Converts this long integer to a JavaScript number. A value beyond
+	 * `Number.MAX_SAFE_INTEGER` loses its low digits.
+	 * @returns the number
+	 */
 	$toNumber(): number {
 		return parseFloat(this._value);
 	}
 	/**
-	 * @returns a string for this long integer
+	 * Returns a string for this long integer.
 	 * To have a Locale-dependent string, use {@link Long.$toLocaleString}
 	 * instead.
+	 * @returns the string
 	 */
 	$toString(): string { //toString is reserved keyword for IE
 		return this._value;
 	}
 	/**
-	 * @returns a Locale-dependent string for this long integer.
+	 * Returns a Locale-dependent string for this long integer. It is the same
+	 * function as `$toString`: the digits are not grouped or localized.
+	 * @returns the string
 	 */
 	$toLocaleString = Long.prototype.$toString;
+	/**
+	 * Returns the value that `JSON.stringify` writes for this object.
+	 * @returns a number when it converts back to the same string, otherwise the
+	 * string, so that no digit is lost
+	 */
 	toJSON(): unknown {
 		return this.$toString() == String(this.$toNumber()) ? this.$toNumber() : this.$toString();
 	}
