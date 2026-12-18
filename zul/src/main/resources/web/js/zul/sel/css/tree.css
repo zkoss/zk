@@ -126,6 +126,7 @@
 .z-treecol-content .z-treecol-checkable {
     vertical-align: baseline;
     margin-right: var(--zk-spacing-1);
+    cursor: pointer;
 }
 
 /* Room for the out-of-flow sort icon (12px, right: spacing-1) plus a spacing-1 gap. */
@@ -525,6 +526,10 @@
 .z-treecol-sizing {
     cursor: col-resize;
     box-shadow: inset -2px 0 0 var(--zk-color-primary);
+}
+
+.z-treecol-sizing .z-treecol-content .z-treecol-checkable {
+    cursor: inherit;
 }
 
 /* Narrow image/icon header column — same squeeze as the checkable column (see

@@ -147,6 +147,10 @@
     box-shadow: inset -2px 0 0 var(--zk-color-primary);
 }
 
+.z-listheader-sizing .z-listheader-checkable {
+    cursor: inherit;
+}
+
 /* ─── Listheader-button (menupopup trigger) ─────────────────────────────────
    Rendered when <listheader menupopup="..."> is set. Same MD3 progressive-
    disclosure pattern as Grid's column-button: invisible by default, fades in
@@ -654,6 +658,7 @@
     display: inline-block;
     max-width: 100%;
     vertical-align: top;
+    cursor: pointer;
 }
 
 /* In a centred column the row centres the box in its flex row, so a 40px span that overflows the cell
