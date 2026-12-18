@@ -36,6 +36,8 @@ public class Locators {
 	/**
 	 * Returns the default resource locator which is an instance of
 	 * {@link ClassLocator}.
+	 *
+	 * @return the default locator
 	 */
 	public static final Locator getDefault() {
 		return _locator;
@@ -65,12 +67,16 @@ public class Locators {
 	 * must contain '*', this method always tries to locate the file by
 	 * inserting the locale before '.'. In other words,
 	 * Files.locate("/a/b*.c") is similar to
-	 * Locators.locate(("/a/b.c", null, a_file_locator);
+	 * Locators.locate("/a/b.c", null, a_file_locator).
 	 *
+	 * @param file the file name, such as "/a/b.ext"
 	 * @param locale the locale; null means the current locale
-	 * @return the URL containing proper locale characters; null if not found.
-	 * Note: it could compare it with the file argument with ==, because
-	 * this method will return the same string if it is the result.
+	 * @param locator the locator used to look up each candidate file
+	 * @return the location information ({@link URLLocation#file} is the file
+	 * with proper locale characters; {@link URLLocation#locale} is the locale matched,
+	 * or null if the file without locale characters is found); null if not found.
+	 * Note: it could compare {@link URLLocation#file} with the file argument
+	 * with ==, because this method will return the same string if it is the result.
 	 */
 	public static final
 	URLLocation locate(String file, Locale locale, Locator locator) {
@@ -80,6 +86,10 @@ public class Locators {
 	 * Locates the input stream based on the locale, and returns the info
 	 * of StreamLocation.
 	 *
+	 * @param file the file name, such as "/a/b.ext"
+	 * @param locale the locale; null means the current locale
+	 * @param locator the locator used to look up each candidate file
+	 * @return the location information, or null if not found
 	 * @see #locate
 	 */
 	public static final StreamLocation
@@ -88,9 +98,18 @@ public class Locators {
 	}
 	/** the location information. */
 	public static class URLLocation {
+		/** The URL of the resource found. */
 		public final URL url;
+		/** The file name found, with the proper locale characters. */
 		public final String file;
+		/** The locale matched, or null if the file without locale characters is found. */
 		public final Locale locale;
+		/** Constructs the location information.
+		 *
+		 * @param url the URL of the resource found
+		 * @param file the file name found
+		 * @param locale the locale matched, or null
+		 */
 		public URLLocation(URL url, String file, Locale locale) {
 			this.url = url;
 			this.file = file;
@@ -102,8 +121,15 @@ public class Locators {
 	}
 	/** the location information. */
 	public static class StreamLocation {
+		/** The input stream of the resource found. */
 		public final InputStream stream;
+		/** The locale matched, or null if the file without locale characters is found. */
 		public final Locale locale;
+		/** Constructs the location information.
+		 *
+		 * @param stream the input stream of the resource found
+		 * @param locale the locale matched, or null
+		 */
 		public StreamLocation(InputStream stream, Locale locale) {
 			this.stream = stream;
 			this.locale = locale;

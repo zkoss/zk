@@ -45,6 +45,9 @@ public class ContentTypes {
 	/** A map of (String contentType, String format). */
 	private static final Map<String, String> _ct2fmt = new HashMap<String, String>(64);
 
+	/** Constructs the utilities. Subclassing is allowed, but all methods
+	 * are static.
+	 */
 	protected ContentTypes() {}
 
 	private static MediaTypeResolver _mtr;
@@ -52,6 +55,8 @@ public class ContentTypes {
 	/** Returns whether the content type is binary.
 	 * @param ctype the content type, e.g., text/plain
 	 * If ctype is null or empty, false is returned.
+	 * @return true if ctype is not empty, and neither starts with "text/"
+	 * nor contains "script"
 	 * @since 3.0.6
 	 */
 	public static final boolean isBinary(String ctype) {
@@ -61,6 +66,13 @@ public class ContentTypes {
 
 	/** Returns the content type of the specified format,
 	 * such as "html" and "pdf", or null if not found (or format is null).
+	 *
+	 * <p>The format is trimmed and converted to lower case first. If it
+	 * contains dots (e.g., "tar.gz") and is not found, the part after each
+	 * dot is looked up in turn ("tar.gz" and then "gz").
+	 *
+	 * @param format the format, such as "html" and "pdf"
+	 * @return the content type, such as "text/html", or null if not found
 	 */
 	public static final String getContentType(String format) {
 		if (format == null)
@@ -83,7 +95,13 @@ public class ContentTypes {
 			format = format.substring(j + 1);
 		}
 	}
-	/** Returns the format of the specified content type, or null if not found.
+	/** Returns the format of the specified content type.
+	 * The parameters after ';' (such as the charset) are ignored.
+	 * If the content type is not registered, the part after '/' is returned
+	 * (or the whole ctype if it contains no '/'), so it never returns null.
+	 *
+	 * @param ctype the content type, such as "text/html"
+	 * @return the format, such as "html"
 	 * @exception IllegalArgumentException if ctype is null
 	 */
 	public static final String getFormat(String ctype) {
@@ -115,6 +133,14 @@ public class ContentTypes {
 	 *
 	 * <p>You rarely need to invoke this method, unless your format is not
 	 * by the default mapping.
+	 *
+	 * <p>The format and content type are kept as given, while
+	 * {@link #getContentType} looks up a lower-case format and
+	 * {@link #getFormat} a lower-case content type. Pass them in lower case.
+	 *
+	 * @param format the format, such as "pdf"
+	 * @param ctype the content type, such as "application/pdf"
+	 * @exception NullPointerException if format or ctype is null
 	 */
 	public static final void put(String format, String ctype) {
 		if (format == null || ctype == null)

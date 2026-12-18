@@ -48,7 +48,7 @@ import org.zkoss.lang.Objects;
  *  (i.e., strong reachable).</li>
  *  <li>The mapping might not be removed when GC demanding memory
  *  if the criteria doesn't meet.</li>
- *  <li>It is not serializable.</li>
+ *  <li>It is serializable if the keys and values are.</li>
  * </ul>
  *
  * <p>Like other maps, it is not thread-safe. To get one, use
@@ -93,11 +93,17 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 			this.access = System.currentTimeMillis();
 		}
 
-		/** Returns the value. */
+		/** Returns the value.
+		 *
+		 * @return the value
+		 */
 		public final V getValue() {
 			return this.value;
 		}
-		/** Returns the last access time. */
+		/** Returns the last access time.
+		 *
+		 * @return the last access time, in milliseconds since the epoch
+		 */
 		public final long getAccessTime() {
 			return this.access;
 		}
@@ -120,6 +126,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * add it back.
 	 *
 	 * <p>Default: does nothing
+	 *
+	 * @param v the expunged value
 	 */
 	protected void onExpunge(Value<V> v) {
 	}
@@ -145,6 +153,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * You might override it to return true, such that expunge is enforced
 	 * no matter GC was activated.
 	 *
+	 * @return true if values shall be examined for expunging
 	 * @see #canExpunge
 	 */
 	protected boolean shallExpunge() {
@@ -177,6 +186,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 *
 	 * @param size the current size. It is used instead of size(), since
 	 * the entry might not be removed yet (such as {@link FastReadCache}).
+	 * @param v the value to test
 	 * @return a combination of EXPUNGE_xxx
 	 * @see #shallExpunge
 	 */
@@ -244,6 +254,9 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	/** Constructs a cache map with the specified max size and lifetime.
 	 * Unlike LinkedHashMap, the default order is the access order,
 	 * i.e., the order is changed once accessed, including get().
+	 *
+	 * @param maxSize the maximal allowed size. See {@link #setMaxSize}.
+	 * @param lifetime the minimal lifetime in milliseconds. See {@link #setLifetime}.
 	 * @since 3.0.0
 	 */
 	public CacheMap(int maxSize, int lifetime) {
@@ -259,6 +272,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	/** Constructs a cache map.
 	 * Unlike LinkedHashMap, the default order is the access order,
 	 * i.e., the order is changed once accessed, including get().
+	 *
+	 * @param cap the initial capacity
 	 */
 	public CacheMap(int cap) {
 		this(cap, 0.75f, true);
@@ -266,6 +281,9 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	/** Constructs a cache map.
 	 * Unlike LinkedHashMap, the default order is the access order,
 	 * i.e., the order is changed once accessed, including get().
+	 *
+	 * @param cap the initial capacity
+	 * @param load the load factor
 	 */
 	public CacheMap(int cap, float load) {
 		this(cap, load, true);
@@ -279,6 +297,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		this(16, 0.75f, accessOrder);
 	}
 	/** Constructs a cache map with the specified max size and lifetime.
+	 * @param maxSize the maximal allowed size. See {@link #setMaxSize}.
+	 * @param lifetime the minimal lifetime in milliseconds. See {@link #setLifetime}.
 	 * @param accessOrder whether to use the access order.
 	 * Specify false for the insertion order.
 	 * @since 6.0.0
@@ -289,6 +309,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		setLifetime(lifetime);
 	}
 	/** Constructs a cache map.
+	 * @param cap the initial capacity
+	 * @param load the load factor
 	 * @param accessOrder whether to use the access order.
 	 * Specify false for the insertion order.
 	 * @since 6.0.0
@@ -308,6 +330,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * Gets the minimal lifetime, unit=milliseconds.
 	 * An mapping won't be removed by GC unless the minimal lifetime
 	 * or the maximal allowed size exceeds.
+	 *
+	 * @return the minimal lifetime in milliseconds
 	 * @see #getMaxSize
 	 */
 	public int getLifetime() {
@@ -317,7 +341,7 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * Sets the minimal lifetime. Default: {@link #DEFAULT_LIFETIME}.
 	 *
 	 * @param lifetime the lifetime, unit=milliseconds;
-	 * if non-positive, they will be removed immediately.
+	 * if non-positive, a mapping is removable as soon as the map expunges.
 	 * @see #getLifetime
 	 */
 	public void setLifetime(int lifetime) {
@@ -329,6 +353,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	 * or the maximal allowed size exceeds.
 	 * <p>Notice: getMaxSize() is only a soft limit. It takes effect only if
 	 * GC takes place.
+	 *
+	 * @return the maximal allowed size
 	 * @see #getLifetime
 	 */
 	public int getMaxSize() {
@@ -336,6 +362,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	}
 	/**
 	 * Sets the maximal allowed size.
+	 *
+	 * @param maxsize the maximal allowed size
 	 * @see #getMaxSize
 	 */
 	public void setMaxSize(int maxsize) {
@@ -347,6 +375,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return _map.isEmpty();
 	}
 	/** Returns whether it is empty without trying to expunge first.
+	 *
+	 * @return true if it has no mapping
 	 * @since 3.0.1
 	 */
 	public boolean isEmptyWithoutExpunge() {
@@ -357,6 +387,8 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 		return _map.size();
 	}
 	/** Returns the size without trying to expunge first.
+	 *
+	 * @return the number of mappings
 	 * @since 3.0.1
 	 */
 	public int sizeWithoutExpunge() {
@@ -379,6 +411,9 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	/** Returns the value without trying to expunge for more
 	 * memory.
 	 * It is useful if you want to preserve all entries.
+	 *
+	 * @param key the key to look up
+	 * @return the value, or null if not found
 	 */
 	public V getWithoutExpunge(Object key) {
 		final Value<V> v = _map.get(key); //re-order
@@ -395,6 +430,9 @@ public class CacheMap<K,V> implements Map<K,V>, Cache<K,V>, java.io.Serializable
 	}
 	/** Tests if the given key exists without trying to expunge for more
 	 * memory.
+	 *
+	 * @param key the key to look up
+	 * @return true if the key exists
 	 */
 	public boolean containsKeyWithoutExpunge(Object key) {
 		return _map.containsKey(key);

@@ -87,14 +87,21 @@ public class Maps {
 	 * <p>Note: (1) whitespace in the {...} block are all preserved.<br>
 	 * (2) if only whitespaces is between '=' and '{', they are ignored.
 	 *
+	 * @param map the map to put the key-value pairs to
+	 * @param sm the input stream to read from. It is closed when the reading
+	 * is done (not closed if the charset is unsupported).
 	 * @param charset the charset; if null, it detects UTF-16 BOM (0xfe 0xff
 	 * or 0xff 0xfe). If no UTF-16 BOM, UTF-8 is always assumed.
+	 * If it starts with "UTF", a UTF-16 BOM is detected too and overrides it,
+	 * and a UTF-8 BOM is skipped.
 	 * Note 1: UTF-8's BOM (0xef 0xbb 0xbf) is optional, so we don't count on it.
 	 * Note 2: ISO-8859-1 is not used because we cannot tell its difference
 	 * from UTF-8 (while some of our properties files are in UTF-8).
 	 *
 	 * @param caseInsensitive whether the key used to access the map
 	 * is case-insensitive. If true, all keys are converted to lower cases.
+	 * @exception IOException if failed to read the stream
+	 * @exception IllegalSyntaxException if the nesting of '{' and '}' is invalid
 	 */
 	public final static void load(Map<? super String, ? super String> map, InputStream sm, String charset,
 	boolean caseInsensitive) throws IOException {
@@ -212,6 +219,13 @@ public class Maps {
 	/**
 	 * Reads a property list (key and element pairs) from the input stream,
 	 * by specifying the charset.
+	 *
+	 * @param map the map to put the key-value pairs to
+	 * @param sm the input stream to read from. It is closed when the reading
+	 * is done (not closed if the charset is unsupported).
+	 * @param charset the charset; see {@link #load(Map, InputStream, String, boolean)}
+	 * @exception IOException if failed to read the stream
+	 * @exception IllegalSyntaxException if the nesting of '{' and '}' is invalid
 	 */
 	public final static void load(Map<? super String, ? super String> map, InputStream sm, String charset)
 	throws IOException {
@@ -221,8 +235,13 @@ public class Maps {
 	/** Reads a property list (key and element pairs) from the input stream,
 	 * by detecting correct charset.
 	 *
+	 * @param map the map to put the key-value pairs to
+	 * @param sm the input stream to read from. It is closed when the reading
+	 * is done (not closed if the charset is unsupported).
 	 * @param caseInsensitive whether the key used to access the map
 	 * is case-insensitive. If true, all keys are converted to lower cases.
+	 * @exception IOException if failed to read the stream
+	 * @exception IllegalSyntaxException if the nesting of '{' and '}' is invalid
 	 */
 	public final static void load(Map<? super String, ? super String> map, InputStream sm,
 	boolean caseInsensitive) throws IOException {
@@ -230,6 +249,12 @@ public class Maps {
 	}
 	/** Reads a property list (key and element pairs) from the input stream,
 	 * by detecting correct charset.
+	 *
+	 * @param map the map to put the key-value pairs to
+	 * @param sm the input stream to read from. It is closed when the reading
+	 * is done (not closed if the charset is unsupported).
+	 * @exception IOException if failed to read the stream
+	 * @exception IllegalSyntaxException if the nesting of '{' and '}' is invalid
 	 */
 	public final static void load(Map<? super String, ? super String> map, InputStream sm) throws IOException {
 		load(map, sm, null, false);
@@ -240,6 +265,14 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>parse(map, src, '=', separator, quote, false, false, false);</code></pre>
 	 *
+	 * @param map the map to put parsed results to; null to create a
+	 * new hash map.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ' ' or ','.
+	 * @param quote the quote character to surround the value; see
+	 * {@link #parse(Map, String, char, char, char, boolean, boolean)}
+	 * @return the map being generated
+	 * @exception IllegalSyntaxException if syntax errors
 	 * @see #parse(Map, String, char, char, char, boolean, boolean)
 	 * @see #parseMultiple
 	 */
@@ -254,6 +287,15 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>parse(map, src, '=', separator, quote, asValue, false, false);</code></pre>
 	 *
+	 * @param map the map to put parsed results to; null to create a
+	 * new hash map.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ' ' or ','.
+	 * @param quote the quote character to surround the value; see
+	 * {@link #parse(Map, String, char, char, char, boolean, boolean)}
+	 * @param asValue whether to consider the substring without = as a value
+	 * @return the map being generated
+	 * @exception IllegalSyntaxException if syntax errors
 	 * @see #parse(Map, String, char, char, char, boolean, boolean)
 	 * @see #parseMultiple
 	 * @since 2.4.0
@@ -269,6 +311,15 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>parse(map, src, pairSeparator, separator, quote, false, false, false);</code></pre>
 	 *
+	 * @param map the map to put parsed results to; null to create a
+	 * new hash map.
+	 * @param src the string to parse
+	 * @param pairSeparator the separator of key and value, e.g., '=' or ':'.
+	 * @param separator the separator, e.g., ' ' or ','.
+	 * @param quote the quote character to surround the value; see
+	 * {@link #parse(Map, String, char, char, char, boolean, boolean)}
+	 * @return the map being generated
+	 * @exception IllegalSyntaxException if syntax errors
 	 * @see #parse(Map, String, char, char, char, boolean, boolean)
 	 * @see #parseMultiple
 	 * @since 7.0.1
@@ -284,6 +335,16 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>parse(map, src, '=', separator, quote, asValue, parenthesis, false);</code></pre>
 	 *
+	 * @param map the map to put parsed results to; null to create a
+	 * new hash map.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ' ' or ','.
+	 * @param quote the quote character to surround the value; see
+	 * {@link #parse(Map, String, char, char, char, boolean, boolean)}
+	 * @param asValue whether to consider the substring without = as a value
+	 * @param parenthesis whether to parse parenthesis in the value
+	 * @return the map being generated
+	 * @exception IllegalSyntaxException if syntax errors
 	 * @see #parse(Map, String, char, char, char, boolean, boolean)
 	 * @see #parseMultiple
 	 * @since 6.0.0
@@ -318,7 +379,6 @@ public class Maps {
 	 * @param src the string to parse
 	 * @param pairSeparator the separator of key and value, e.g., '=' or ':'.
 	 * @param separator the separator, e.g., ' ' or ','.
-
 	 * @param quote the quote character to surround the value.
 	 * Ignored if quote is (char)0.<br/>
 	 * Since 3.6.0: if quote is (char)1, then both ' and " are accepted.<br>
@@ -326,22 +386,20 @@ public class Maps {
 	 * quote is '\''.<br/>
 	 * Note: the quote is taken off before storing to the map.<br/>
 	 * Note: the quote can <i>not</i> be used to surround the name
-
 	 * @param asValue whether to consider the substring without = as
 	 * a value (with the null key), or as a key (with the null value)
 	 * For example, a12 is considered as a key if asValue is false.
 	 * However, if you surround it with a quote, it is always considered
 	 * as a value. For example, 'a12' is considered as a value no matter
 	 * asValue is true or not.
-
 	 * @param parenthesis whether to parse parenthesis in the value, {}, () and [].
 	 * If true, the separator is ignored inside the parenthesis.
 	 * Specify true if the value might contain EL expressions.
 	 * Note: it has no effect to the name.
-
 	 * @return the map being generated.
 	 *
 	 * @exception IllegalSyntaxException if syntax errors
+	 * @exception IllegalArgumentException if separator is (char)0
 	 * @see CollectionsX#parse
 	 * @see #toString(Map, char, char)
 	 * @since 7.0.1
@@ -358,6 +416,17 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>parseMultiple(map, src, '=', separator, quote, asValue, parenthesis);</code></pre>
 	 *
+	 * @param map the map to put parsed results to (each value is a list of
+	 * String objects); null to create a new hash map.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ' ' or ','.
+	 * @param quote the quote character to surround the value; see
+	 * {@link #parseMultiple(Map, String, char, char, char, boolean, boolean)}
+	 * @param asValue whether to consider the substring without = as a value
+	 * @param parenthesis whether to parse parenthesis in the value
+	 * @return the map being generated. The value of the map is
+	 * a list of String objects (List&lt;String&gt;).
+	 * @exception IllegalSyntaxException if syntax errors
 	 * @see #parseMultiple(Map, String, char, char, char, boolean, boolean)
 	 * @see CollectionsX#parse
 	 * @see #toString(Map, char, char, char)
@@ -406,23 +475,21 @@ public class Maps {
 	 * quote is '\''.<br/>
 	 * Note: the quote is taken off before storing to the map.<br/>
 	 * Note: the quote can <i>not</i> be used to surround the name
-
 	 * @param asValue whether to consider the substring without = as
 	 * a value (with the null key), or as a key (with the null value)
 	 * For example, a12 is considered as a key if asValue is false.
 	 * However, if you surround it with a quote, it is always considered
 	 * as a value. For example, 'a12' is considered as a value no matter
 	 * asValue is true or not.
-
 	 * @param parenthesis whether to parse parenthesis in the value, {}, () and [].
 	 * If true, the separator is ignored inside the parenthesis.
 	 * Specify true if the value might contain EL expressions.
 	 * Note: it has no effect to the name.
-
 	 * @return the map being generated. The value of the map is
 	 * a list of String objects (List&lt;String&gt;).
 	 *
 	 * @exception IllegalSyntaxException if syntax errors
+	 * @exception IllegalArgumentException if separator is (char)0
 	 * @see CollectionsX#parse
 	 * @see #toString(Map, char, char, char)
 	 * @since 7.0.1
@@ -632,6 +699,13 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>toString(map, quote, separator, '=');</code></pre>
 	 *
+	 * @param map the map to convert from
+	 * @param quote the quotation character; 0 means no quotation surrounding
+	 * the value
+	 * @param separator the separator between two name=value pairs
+	 * @return the string, or an empty string if the map is empty
+	 * @exception IllegalSyntaxException if a key is null or empty
+	 * @exception IllegalArgumentException if separator is (char)0
 	 * @see #toString(Map, char, char, char)
 	 * @see #parse(Map, String, char, char, char)
 	 */
@@ -646,6 +720,10 @@ public class Maps {
 	 * the value
 	 * @param separator the separator between two name=value pairs
 	 * @param pairSeparator the separator between name and value
+	 * @return the string, or an empty string if the map is empty.
+	 * An entry with a null value is written as the key only.
+	 * @exception IllegalSyntaxException if a key is null or empty
+	 * @exception IllegalArgumentException if separator is (char)0
 	 * @see #parse(Map, String, char, char, char)
 	 * @since 7.0.1
 	 */
@@ -658,6 +736,12 @@ public class Maps {
 	 * It is the same as<br/>
 	 * <pre><code>toStringBuffer(sb, map, quote, separator, '=');</code></pre>
 	 * 
+	 * @param sb the string buffer to append to
+	 * @param map the map to convert from
+	 * @param quote the quotation character; 0 means no quotation surrounding
+	 * the value
+	 * @param separator the separator between two name=value pairs
+	 * @return sb
 	 * @see #toStringBuffer(StringBuffer, Map, char, char, char)
 	 * @see #toString(Map, char, char, char)
 	 */
@@ -666,6 +750,15 @@ public class Maps {
 		return 	toStringBuffer(sb, map, quote, separator, '=');
 	}
 	/** Converts a map to string and append to a string buffer.
+	 * @param sb the string buffer to append to
+	 * @param map the map to convert from
+	 * @param quote the quotation character; 0 means no quotation surrounding
+	 * the value
+	 * @param separator the separator between two name=value pairs
+	 * @param pairSeparator the separator between name and value
+	 * @return sb
+	 * @exception IllegalSyntaxException if a key is null or empty
+	 * @exception IllegalArgumentException if separator is (char)0
 	 * @see #toString(Map, char, char, char)
 	 * @since 7.0.1
 	 */
@@ -726,7 +819,12 @@ public class Maps {
 		}
 	}
 	/**
-	 * Transfer {@code Set<<Map.Entry<K, V>>} to be serializable
+	 * Transfer {@code Set<Map.Entry<K, V>>} to be serializable
+	 * @param <K> the key type
+	 * @param <V> the value type
+	 * @param entry the entry set to transfer
+	 * @return a new set (in the iteration order of the given set) of serializable entries
+	 * copied from the given entries
 	 * @since 8.0.0
 	 */
 	public static <K, V> Set<SerializableEntry<K, V>> transferToSerializableEntrySet(Set<Map.Entry<K, V>> entry) {
@@ -746,11 +844,20 @@ public class Maps {
 	    private final K key;
 	    private V val;
 	
+	    /** Constructs an entry with the given key and value.
+	     *
+	     * @param key the key
+	     * @param val the value
+	     */
 	    public SerializableEntry(K key, V val) {
 	        this.key = key;
 	        this.val = val;
 	    }
 	
+	    /** Constructs an entry by copying the key and value of the given entry.
+	     *
+	     * @param entry the entry to copy from
+	     */
 	    public SerializableEntry(Map.Entry<K, V> entry) {
 	        this.key = entry.getKey();
 	        this.val = entry.getValue();
@@ -797,6 +904,11 @@ public class Maps {
 
 	/**
 	 * Returns a map containing the given mappings.
+	 *
+	 * @param args the keys and values alternately, i.e., key1, value1, key2, value2...
+	 * The number of arguments must be even, otherwise the behavior is undefined
+	 * (currently an ArrayIndexOutOfBoundsException is thrown).
+	 * @return a new modifiable hash map
 	 * @since 10.0.0
 	 */
 	public static Map of(Object... args) {

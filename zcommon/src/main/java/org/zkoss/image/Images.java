@@ -46,8 +46,11 @@ public class Images {
      * Not applicable to "png".
      * @param encodeAlpha  Whether to encode alpha transparency.
      * Not applicable to "png".
+     * @return the encoded image
      * @exception IllegalArgumentException if name doesn't contain an
      * extension with supported format.
+     * @exception IOException if failed to encode the image, or the encoded
+     * data is not a recognizable image
 	 */
 	public static Image encode(String name, RenderedImage image,
 	float quality, boolean encodeAlpha)
@@ -62,8 +65,11 @@ public class Images {
 	 * @param name The name of the image. The extension of the name must
 	 * be the format. For example, foo.png and foo.jpeg.
 	 * @param image  The AWT image to be encoded.
+     * @return the encoded image
      * @exception IllegalArgumentException if name doesn't contain an
      * extension with supported format.
+     * @exception IOException if failed to encode the image, or the encoded
+     * data is not a recognizable image
 	 */
 	public static Image encode(String name, RenderedImage image)
 	throws IOException {

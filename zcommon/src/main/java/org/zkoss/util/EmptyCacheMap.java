@@ -18,7 +18,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * An empty cache map.
+ * An empty cache map that stores nothing: {@link #put} does nothing and
+ * returns null, so the map is always empty, and the lifetime and the maximal
+ * size are always 0 (their setters do nothing).
  *
  * @author jameschu
  * @since 9.6.0

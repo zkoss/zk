@@ -55,6 +55,8 @@ public class Labels {
 	 * on the current Locale, or null if no found.
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
+	 * @param key the key of the label
+	 * @return the label, or null if not found
 	 * @see #getSegmentedLabels
 	 */
 	public static final String getLabel(String key) {
@@ -67,6 +69,9 @@ public class Labels {
 	 * Then, it, if not null, invokes {@link MessageFormats#format} to format it.
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
+	 * @param key the key of the label
+	 * @param args the arguments to format the label
+	 * @return the formatted label, or null if not found
 	 * @since 3.0.6
 	 */
 	public static final String getLabel(String key, Object[] args) {
@@ -79,7 +84,9 @@ public class Labels {
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
 	 *
+	 * @param key the key of the label
 	 * @param defValue the value being returned if the key is not found
+	 * @return the label, or defValue if not found
 	 * @since 3.6.0
 	 */
 	public static final String getLabel(String key, String defValue) {
@@ -93,7 +100,10 @@ public class Labels {
 	 * Then, it, if not null, invokes {@link MessageFormats#format} to format it.
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
+	 * @param key the key of the label
 	 * @param defValue the value being returned if the key is not found
+	 * @param args the arguments to format the label (or the default value)
+	 * @return the formatted label or default value, or null if both are null
 	 * @since 3.6.0
 	 */
 	public static final String getLabel(String key, String defValue, Object[] args) {
@@ -118,6 +128,7 @@ public class Labels {
 	 * EL expressions.
 	 * <p>On the other hand, {@link #getLabel} does not split them, and
 	 * you could access them by, say, <code>getLabel("a.b.d")</code>.
+	 * @return the map of the segmented labels
 	 * @since 5.0.7
 	 */
 	public static final Map<String, Object> getSegmentedLabels() {
@@ -127,6 +138,8 @@ public class Labels {
 	/** Returns the label of the specified key based on the current locale.
 	 * Unlike {@link #getLabel(String)}, it throws an exception if not found.
 	 *
+	 * @param key the key of the label
+	 * @return the label
 	 * @exception SystemException if no such label
 	 * @since 3.0.6
 	 */
@@ -138,10 +151,13 @@ public class Labels {
 		return s;
 	}
 	/** Returns the label of the specified key and formats it
-	 * with the specified argument, or null if not found.
+	 * with the specified argument.
 	 * Unlike {@link #getLabel(String, Object[])}, it throws an exception if not found.
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
+	 * @param key the key of the label
+	 * @param args the arguments to format the label
+	 * @return the formatted label
 	 * @exception SystemException if no such label
 	 * @since 3.0.6
 	 */
@@ -163,6 +179,7 @@ public class Labels {
 	 *
 	 * <p>Default: no resolver at all.
 	 *
+	 * @param resolv the variable resolver, or null to remove it
 	 * @return the previous resolver, or null if no resolver.
 	 */
 	public static final
@@ -171,12 +188,15 @@ public class Labels {
 	}
 	/** Registers a locator which is used to load the Locale-dependent
 	 * labels from other resource, such as servlet contexts.
+	 *
+	 * @param locator the locator to register
 	 */
 	public static final void register(LabelLocator locator) {
 		_loader.register(locator);
 	}
 	/** Registers a locator which is used to load the Locale-dependent
 	 * labels from other resource, such as database.
+	 * @param locator the locator to register
 	 * @since 5.0.5
 	 */
 	public static final void register(LabelLocator2 locator) {

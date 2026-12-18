@@ -27,6 +27,8 @@ import javax.imageio.ImageIO;
  * @since 3.0.7
  */
 public class PNGEncoder implements ImageEncoder {
+	/** Constructs a PNG encoder.
+	 */
 	public PNGEncoder() {
 	}
 
@@ -40,11 +42,18 @@ public class PNGEncoder implements ImageEncoder {
 	public float getQuality() {
 		return 1.0f;
 	}
+	/** Does nothing, since the quality is not applicable to PNG.
+	 */
 	public void setQuality(float quality) {
 	}
+	/** Always returns false, because the setting is not used.
+	 * ImageIO writes the alpha channel whenever the image has one.
+	 */
 	public boolean isEncodingAlpha() {
 		return false;
 	}
+	/** Does nothing.
+	 */
 	public void setEncodingAlpha(boolean encodeAlpha) {
 	}
 }

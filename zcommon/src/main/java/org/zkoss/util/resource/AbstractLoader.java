@@ -33,10 +33,27 @@ import org.zkoss.util.URLs;
 public abstract class AbstractLoader<K, V> implements Loader<K, V> {
 	private static final Logger log = LoggerFactory.getLogger(AbstractLoader.class);
 
+	/** Returns whether to call {@link #getLastModified}.
+	 *
+	 * @param src the source of the resource
+	 * @param expiredMillis how many milli-seconds are expired after the last check
+	 * @return true if expiredMillis is positive
+	 */
 	public boolean shallCheck(K src, long expiredMillis) {
 		return expiredMillis > 0;
 		//FUTURE: prolong if src.url's protocol is http, https or ftp
 	}
+	/** Returns the last modified time of the source, which must be a URL
+	 * or a File.
+	 * If the modified time is unknown, 0 is returned (so it is not reloaded).
+	 * If the source cannot be accessed (URL) or does not exist (File), -1 is returned.
+	 *
+	 * @param src the URL or File of the resource
+	 * @return the last modified time, 0 if unknown, or -1 if reload is required
+	 * or not exists
+	 * @exception NullPointerException if src is null
+	 * @exception IllegalArgumentException if src is neither a URL nor a File
+	 */
 	public long getLastModified(K src) {
 		if (src instanceof URL) {
 			URLConnection conn = null;

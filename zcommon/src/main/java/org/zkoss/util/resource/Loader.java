@@ -28,9 +28,14 @@ public interface Loader<K, V> {
 	 *
 	 * @param expiredMillis how many milli-seconds are expired after the last
 	 * check. In most cases, just return true if expiredMillis &gt; 0
+	 * @param src the source of the resource
+	 * @return true if {@link #getLastModified} shall be called
 	 */
 	public boolean shallCheck(K src, long expiredMillis);
 	/** Returns the last modified time, or -1 if reload is required or not exists.
+	 *
+	 * @param src the source of the resource
+	 * @return the last modified time, or -1 if reload is required or not exists
 	 */
 	public long getLastModified(K src);
 	/** Loads the resource.
@@ -42,7 +47,8 @@ public interface Loader<K, V> {
 	 * of {@link Resource}. Then, the return value of {@link ResourceCache#get}
 	 * will be {@link Resource#resource}.
 	 *
-	 * @return null if not found
+	 * @param src the source of the resource
+	 * @return the loaded resource, or null if not found
 	 * @exception Exception you might throw any exception which will be
 	 * passed back to the caller of {@link ResourceCache#get}
 	 */
@@ -61,6 +67,11 @@ public interface Loader<K, V> {
 		 */
 		public final boolean cacheable;
 
+		/** Constructs a resource.
+		 *
+		 * @param resource the real resource
+		 * @param cacheable whether the resource shall be cached
+		 */
 		public Resource(V resource, boolean cacheable) {
 			this.cacheable = cacheable;
 			this.resource = resource;
