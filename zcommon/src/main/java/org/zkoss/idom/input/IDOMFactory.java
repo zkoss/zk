@@ -27,10 +27,10 @@ import org.zkoss.idom.ProcessingInstruction;
 import org.zkoss.idom.Text;
 
 /**
- * A DOM factory. It is the interface used by SaxBuild to create
- * corresponding vertices. By implementing this interface or
- * overriding DefaultDomFactory, caller could create a set of
- * vertices other than the default ones.
+ * A DOM factory. It is the interface used by {@link SAXBuilder} (through
+ * {@link SAXHandler}) to create corresponding vertices. By implementing
+ * this interface or extending {@link DefaultIDOMFactory}, caller could
+ * create a set of vertices other than the default ones.
  *
  * @author tomyeh
  * @see SAXBuilder
@@ -38,18 +38,33 @@ import org.zkoss.idom.Text;
 public interface IDOMFactory {
 	/**
 	 * Creates an Attribute without namespace.
+	 *
+	 * @param lname the local name
+	 * @param value the value
+	 * @return the new attribute
 	 */
 	public Attribute newAttribute(String lname, String value);
 	/**
 	 * Creates an Attribute with namespace.
+	 *
+	 * @param ns the namespace
+	 * @param lname the local name
+	 * @param value the value
+	 * @return the new attribute
 	 */
 	public Attribute newAttribute(Namespace ns, String lname, String value);
 	/**
 	 * Creates a CData.
+	 *
+	 * @param text the text
+	 * @return the new CDATA section
 	 */
 	public CData newCData(String text);
 	/**
 	 * Creates a Comment.
+	 *
+	 * @param text the text of the comment
+	 * @return the new comment
 	 */
 	public Comment newComment(String text);
 	/**
@@ -58,26 +73,38 @@ public interface IDOMFactory {
 	 * @param elementName the root element's name
 	 * @param publicId the public Id; null for empty
 	 * @param systemId the system Id; null for empty
+	 * @return the new document type
 	 */
 	public DocType newDocType(String elementName, String publicId, String systemId);
 	/**
 	 * Creates a Document.
 	 *
+	 * @param rootElement the root element; null for not available
 	 * @param docType the document type; null for not available
+	 * @return the new document
 	 */
 	public Document newDocument(Element rootElement, DocType docType);
 	/**
 	 * Creates an Element with a namespace.
+	 *
+	 * @param ns the namespace
+	 * @param lname the local name
+	 * @return the new element
 	 */
 	public Element newElement(Namespace ns, String lname);
 	/**
 	 * Creates an Element without namespace.
+	 *
+	 * @param lname the local name
+	 * @return the new element
 	 */
 	public Element newElement(String lname);
 	/**
 	 * Creates a processing instruction.
 	 *
+	 * @param target the target
 	 * @param data the raw data; null for empty
+	 * @return the new processing instruction
 	 */
 	public ProcessingInstruction
 	newProcessingInstruction(String target, String data);
@@ -85,10 +112,14 @@ public interface IDOMFactory {
 	 * Creates an EntityReference.
 	 *
 	 * @param name the entity reference's name
+	 * @return the new entity reference
 	 */
 	public EntityReference newEntityRef(String name);
 	/**
 	 * Creates a Text.
+	 *
+	 * @param text the text
+	 * @return the new text
 	 */
 	public Text newText(String text);
 }

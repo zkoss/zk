@@ -38,13 +38,18 @@ public interface Textual {
 	 * Splits at the specified offset into two Textual objects.
 	 * The new textual object is inserted right after this one.
 	 *
-	 * @return the new textual object; null if offset is no less than length
+	 * @param offset the offset, in characters, at which to split
+	 * @return the new textual object; null if nothing is split.
+	 * Note: AbstractTextual currently returns null for any offset smaller
+	 * than the length
 	 */
 	public Textual split(int offset);
 
 	/**
 	 * Returns true if this textual object is part of the parent's text.
 	 * Currently, only Element.getText uses it.
+	 *
+	 * @return whether this object is part of the parent's text
 	 */
 	public boolean isPartOfParentText();
 
@@ -52,6 +57,8 @@ public interface Textual {
 	 * Returns true if this textual object is allowed to be coalesced with
 	 * its siblings with the same type (class).
 	 * It is used by Group.coalesce.
+	 *
+	 * @return whether this object may be coalesced with its siblings
 	 */
 	public boolean isCoalesceable();
 }

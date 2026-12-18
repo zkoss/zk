@@ -35,14 +35,15 @@ public interface Attributable {
 	 * <p>The returned list is "live". Any modification to it affects
 	 * the object that owns the attributes.
 	 *
-	 * <p>If the new added attribute has the same tag name as
-	 * that of any existent attribute, DOMException is thrown.
-	 * Thus, it is, sometimes, more convenient to ue setAttribute.
+	 * <p>Adding an attribute that has the same tag name as an existent one,
+	 * or that already has an owner, throws {@link DOMException}.
+	 * Thus, it is, sometimes, more convenient to use
+	 * {@link #setAttribute(Attribute)}.
 	 *
 	 * <p>Naming reason: we don't call it getAttributes() to avoid
 	 * the name conflict with Node.getAttributes().
 	 *
-	 * @return an empty list if no attribute at all
+	 * @return the live list of attributes; empty if no attribute at all
 	 */
 	public List<Attribute> getAttributeItems();
 
@@ -55,7 +56,8 @@ public interface Attributable {
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
-	 * @param mode the search mode; zero or any combination of Item.FIND_xxx
+	 * @param mode the search mode; zero or any combination of Item.FIND_xxx,
+	 * except {@link Item#FIND_RECURSIVE}
 	 * @return the index if found; -1 if not found
 	 */
 	public int
@@ -74,13 +76,15 @@ public interface Attributable {
 	 * Gets the value of the first attribute that matches
 	 * the giving criteria, or null if not found.
 	 *
-	 * <p>According to Section 3.3.3 of XML 1.0 spec, the value is normalized,
-	 * including trimmed.
+	 * <p>The value is returned as stored: it is neither normalized nor
+	 * trimmed (see {@link Attribute#setValue}).
 	 *
 	 * @param namespace the namespace URI if FIND_BY_PREFIX is not specified;
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
+	 * @param mode the search mode; zero or any combination of Item.FIND_xxx,
+	 * except {@link Item#FIND_RECURSIVE}
 	 * @return the value of the attribute; null if not found
 	 */
 	public String getAttributeValue(String namespace, String name, int mode);
@@ -89,6 +93,10 @@ public interface Attributable {
 	 *
 	 * <p>Note: unlike W3C's getAttribute, which returns empty if not specified,
 	 * this method returns null if not specified.
+	 *
+	 * @param tname the tag name (i.e., {@link Attribute#getName}) --
+	 * consists of the prefix and the local name
+	 * @return the value of the attribute; null if not found
 	 */
 	public String getAttributeValue(String tname);
 
@@ -102,8 +110,9 @@ public interface Attributable {
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
-	 * @param mode the search mode; zero or any combination of Item.FIND_xxx
-	 * @return the index if found; -1 if not found
+	 * @param mode the search mode; zero or any combination of Item.FIND_xxx,
+	 * except {@link Item#FIND_RECURSIVE}
+	 * @return the attribute; null if not found
 	 */
 	public Attribute getAttributeItem(String namespace, String name, int mode);
 	/**
@@ -125,8 +134,10 @@ public interface Attributable {
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
-	 * @param mode the search mode; zero or any combination of Item.FIND_xxx
-	 * @return null if not found
+	 * @param mode the search mode; zero or any combination of Item.FIND_xxx,
+	 * except {@link Item#FIND_RECURSIVE}
+	 * @return a list of the matched attributes, in the order of the
+	 * attributes; empty if none matches. It is not a live view of the attributes
 	 */
 	public List<Attribute> getAttributes(String namespace, String name, int mode);
 
@@ -137,6 +148,9 @@ public interface Attributable {
 	 *
 	 * @param attr the new attribute to add
 	 * @return the attribute being replaced; null if no one is replaced
+	 * @exception DOMException if the new attribute already has an owner
+	 * (an attribute must be detached first), or its namespace conflicts with
+	 * the one in scope on this element
 	 */
 	public Attribute setAttribute(Attribute attr);
 	/**
@@ -145,11 +159,19 @@ public interface Attributable {
 	 * and added.
 	 *
 	 * <p>Note: it looks similar to Attribute(String, String), <i>but</i>
-	 * this method requires the <i>tag</i> name.
+	 * this method requires the <i>tag</i> name. A new attribute is created
+	 * with {@link Attribute#Attribute(String, String)}, i.e., without a
+	 * namespace and with tname as its local name. Thus, a tname with a
+	 * prefix is accepted only to update an existent attribute (or for
+	 * <code>xml:lang</code> and <code>xml:space</code>); otherwise,
+	 * DOMException is thrown.
 	 *
 	 * @param tname the tag name (i.e., Attribute.getName)
-	 * @param value the new value.
-	 * @return the attribute being replaced; null if no one is replaced
+	 * @param value the new value
+	 * @return the existent attribute whose value has been updated;
+	 * null if a new attribute was created
+	 * @exception DOMException if the tag name of a new attribute is invalid,
+	 * or the value is invalid
 	 */
 	public Attribute setAttributeValue(String tname, String value);
 }

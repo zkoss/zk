@@ -19,7 +19,7 @@ import java.io.Serializable;
 
 /**
  * Represents the namespace.
- * A namespace is immutable, so you have to get a new one
+ * A namespace is immutable, so you have to create a new one to change it.
  *
  * @author tomyeh
  * @see Item
@@ -43,6 +43,10 @@ public final class Namespace implements Serializable, Cloneable {
 	private String _uri;
 
 	/** Returns the special namespace if prefix is special, or null if not.
+	 *
+	 * @param prefix the namespace prefix; not null
+	 * @return {@link #XML_NAMESPACE} for <code>xml</code>,
+	 * {@link #XMLNS_NAMESPACE} for <code>xmlns</code>, or null for others
 	 */
 	public static Namespace getSpecial(String prefix) {
 		if (prefix.equals("xml"))
@@ -65,8 +69,9 @@ public final class Namespace implements Serializable, Cloneable {
 	/**
 	 * Constructor.
 	 *
-	 * @param prefix String prefix to map to this namespace.
-	 * @param uri String URI for namespace.
+	 * @param prefix String prefix to map to this namespace; empty for none.
+	 * It cannot be null
+	 * @param uri String URI for namespace; empty for none. It cannot be null
 	 * @exception DOMException with NAMESPACE_ERR if the given prefix and uri
 	 * is invalid
 	 */
@@ -83,6 +88,10 @@ public final class Namespace implements Serializable, Cloneable {
 
 	/**
 	 * Gets the tag name of the giving local name.
+	 *
+	 * @param name the local name, which cannot contain a colon
+	 * @return the local name if the prefix is empty; otherwise, the prefix,
+	 * a colon and the local name
 	 */
 	public final String tagNameOf(String name) {
 		assert(name.indexOf(':') < 0);
@@ -93,12 +102,16 @@ public final class Namespace implements Serializable, Cloneable {
 
 	/**
 	 * Gets the prefix mapped to this Namespace.
+	 *
+	 * @return the prefix; an empty string if none
 	 */
 	public final String getPrefix() {
 		return _prefix;
 	}
 	/**
 	 * Gets the namespace URI for this Namespace.
+	 *
+	 * @return the URI; an empty string if none
 	 */
 	public final String getURI() {
 		return _uri;
@@ -111,6 +124,9 @@ public final class Namespace implements Serializable, Cloneable {
 	 * <p>Note: unlike equals, it throws DOMException if prefix
 	 * is the same but URI is different.
 	 *
+	 * @param ns the namespace to compare with
+	 * @return true if both the prefix and the URI are the same; false if
+	 * the prefixes are different
 	 * @exception DOMException if they have the same prefix
 	 * but with different namespace URI
 	 */

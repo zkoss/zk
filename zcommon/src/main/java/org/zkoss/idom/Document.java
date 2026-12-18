@@ -31,7 +31,9 @@ import org.zkoss.util.NotableLinkedList;
 
 /**
  * Represents Document which is also W3C/DOM's document,
- * i.e., org.w3c.dom.Document.
+ * i.e., org.w3c.dom.Document. It is the root of an iDOM tree.
+ * It accepts at most one root element and one document type, and
+ * comments, processing instructions and entity references.
  *
  * @author tomyeh
  * @see Element
@@ -43,29 +45,43 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 	private boolean _stdalone, _stricterrck = true;
 
 	/** Constructor.
+	 *
+	 * @param root the root element; null to have none
+	 * @param dt the document type; null to have none
+	 * @exception DOMException if root or dt belongs to another parent
 	 */
 	public Document(Element root, DocType dt) {
 		setRootElement(root);
 		setDocType(dt);
 	}
 	/** Constructor.
+	 *
+	 * @param root the root element; null to have none
+	 * @exception DOMException if root belongs to another parent
 	 */
 	public Document(Element root) {
 		setRootElement(root);
 	}
-	/** Constructor.
+	/** Constructor of an empty document.
 	 */
 	public Document() {
 	}	
 
 	/**
 	 * Gets the root element.
+	 *
+	 * @return the root element; null if none
 	 */
 	public final Element getRootElement() {
 		return _root;
 	}
 	/**
 	 * Sets the root element.
+	 * The existent root element, if any, is replaced at the same position;
+	 * otherwise, the new one is appended to the children.
+	 *
+	 * @param root the root element; null to remove the root element
+	 * @exception DOMException if root belongs to another parent
 	 */
 	public final void setRootElement(Element root) {
 		if (root == null) {
@@ -80,12 +96,19 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 	}
 	/**
 	 * Gets the document type.
+	 *
+	 * @return the document type; null if none
 	 */
 	public final DocType getDocType() {
 		return _docType;
 	}
 	/**
 	 * Sets the document type.
+	 * The existent document type, if any, is replaced at the same position;
+	 * otherwise, the new one is appended to the children.
+	 *
+	 * @param docType the document type; null to remove the document type
+	 * @exception DOMException if docType belongs to another parent
 	 */
 	public final void setDocType(DocType docType) {
 		if (docType == null) {
@@ -162,6 +185,10 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 	 *
 	 * <p>Unlike other implementations (Xerces or Crimson), the returned list
 	 * is a snapshot of the current tree -- not a "live" representation.
+	 *
+	 * <p>Note: unlike W3C/DOM, only the children of this document (i.e.,
+	 * the root element) are examined, not the other descendants.
+	 * To search the descendants, use {@link Element#getElementsByTagName}.
 	 */
 	public final NodeList getElementsByTagName(String tname) {
 		return new FacadeNodeList(getElements(tname));
@@ -170,6 +197,10 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 	 *
 	 * <p>Unlike other implementations (Xerces or Crimson), the returned list
 	 * is a snapshot of the current tree -- not a "live" representation.
+	 *
+	 * <p>Note: unlike W3C/DOM, only the children of this document (i.e.,
+	 * the root element) are examined, not the other descendants.
+	 * To search the descendants, use {@link Element#getElementsByTagNameNS}.
 	 */
 	public final NodeList getElementsByTagNameNS
 	(String nsURI, String lname) {
@@ -237,7 +268,15 @@ public class Document extends AbstractGroup implements org.w3c.dom.Document {
 		return sb.append(']').toString();
 	}
 
+	/** The list of the children of a document. It accepts only
+	 * {@link Element} (at most one), {@link DocType} (at most one),
+	 * {@link Comment}, {@link ProcessingInstruction} and
+	 * {@link EntityReference}, and throws {@link DOMException} for
+	 * anything else. It also keeps the root element and the document type
+	 * of the document in sync.
+	 */
 	protected class ChildArray extends NotableLinkedList<Item> {
+		/** Constructs an empty list. */
 		protected ChildArray() {
 		}
 		protected void onAdd(Item newElement, Item followingElement) {

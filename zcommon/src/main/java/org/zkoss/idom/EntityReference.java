@@ -19,7 +19,7 @@ import org.zkoss.idom.impl.AbstractGroup;
 import org.zkoss.lang.Objects;
 
 /**
- * The iDOM entity reference.
+ * The iDOM entity reference, e.g., <code>&amp;name;</code>.
  *
  * @author tomyeh
  */
@@ -29,6 +29,11 @@ implements org.w3c.dom.EntityReference {
 	protected String _name;
 
 	/** Constructor.
+	 *
+	 * @param name the name of the entity, without the leading ampersand and
+	 * the trailing semicolon
+	 * @exception DOMException if the name is empty or not a valid XML name;
+	 * null is not checked
 	 */
 	public EntityReference(String name) {
 		setName(name);

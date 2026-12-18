@@ -58,7 +58,11 @@ public class IDOMs {
 	private static final Logger log = LoggerFactory.getLogger(IDOMs.class);
 
 	/** Returns the required element.
-	 * @param elemnm the element name
+	 *
+	 * @param e the element to look into
+	 * @param elemnm the tag name of the child element
+	 * @return the first child element with the tag name
+	 * @exception IllegalSyntaxException if the child element is not found
 	 */
 	public static final Element getRequiredElement(Element e, String elemnm)
 	throws IllegalSyntaxException {
@@ -71,6 +75,11 @@ public class IDOMs {
 	/** Returns the required element value.
 	 * <p>Note: the returned value may be an empty string (if the element
 	 * contains no text at all).
+	 *
+	 * @param e the element to look into
+	 * @param elemnm the tag name of the child element
+	 * @return the text of the first child element with the tag name,
+	 * trimmed
 	 * @exception IllegalSyntaxException if the element is not found
 	 */
 	public static final String getRequiredElementValue(Element e, String elemnm)
@@ -82,7 +91,11 @@ public class IDOMs {
 		return sub.getText(true);
 	}
 	/** Returns the required attribute value.
-	 * @exception IllegalSyntaxException if the element is not found
+	 *
+	 * @param e the element that owns the attribute
+	 * @param attrnm the tag name of the attribute
+	 * @return the value of the attribute
+	 * @exception IllegalSyntaxException if the attribute is not found
 	 */
 	public static final String getRequiredAttributeValue(Element e, String attrnm)
 	throws IllegalSyntaxException {
@@ -93,6 +106,9 @@ public class IDOMs {
 		return attr.getValue();
 	}
 	/** Returns the first child element, or null if no child element at all.
+	 *
+	 * @param group the group to look into
+	 * @return the first child element; null if there is none
 	 */
 	public static final Element getFirstElement(Group group) {
 		final Iterator it = group.getElements().iterator();
@@ -102,7 +118,13 @@ public class IDOMs {
 	/** Returns the first element whose sub-element called "name" has the
 	 * same content as the name argument, or null if not found.
 	 *
-	 * @param elems a list of elements to look for the specified name
+	 * The content is compared after trimmed.
+	 *
+	 * @param elems a list of elements to look for the specified name;
+	 * all items must be {@link Element}
+	 * @param name the name to look for; null matches an element that has no
+	 * such sub-element
+	 * @return the first element that matches; null if not found
 	 */
 	public static final Element findElement(List elems, String name) {
 		for (final Iterator it = elems.iterator(); it.hasNext();) {
@@ -115,16 +137,26 @@ public class IDOMs {
 
 	/** Parses a tree of parameter elements into a map.
 	 *
-	 * <p>The tree of parameter elements is as follows.
+	 * <p>Each child element of elm named by the type argument is a parameter
+	 * of the following form, where the names of the sub-elements are
+	 * specified by the name and value arguments. Their text is trimmed.
+	 * If a name appears more than once, the last value wins.
 	 * <pre><code>
 	 * &lt;type&gt;
 	 *   &lt;name&gt;any&lt;/name&gt;
-	 *   &lt;vaue&gt;any&lt;/vaue&gt;
+	 *   &lt;value&gt;any&lt;/value&gt;
 	 * &lt;/type&gt;
 	 * </code></pre>
 	 *
+	 * @param elm the element that contains the parameter elements
+	 * @param type the tag name of the parameter elements
+	 * @param name the tag name of the sub-element that holds the parameter name
+	 * @param value the tag name of the sub-element that holds the parameter
+	 * value
 	 * @return the map after parsed (never null). An empty map is returned
 	 * if no parameter is defined. The map is in the same order of the element tree.
+	 * @exception IllegalSyntaxException if a parameter element lacks the name
+	 * or the value sub-element
 	 */
 	public static final
 	Map<String, String> parseParams(Element elm, String type, String name, String value) {
@@ -140,6 +172,14 @@ public class IDOMs {
 	
 	/** Formats the specified element for better readability by
 	 * adding white spaces.
+	 *
+	 * <p>It inserts a text node of a new line and a tab before each child
+	 * element that is the first child or that follows another element,
+	 * recursively. An element that follows other kind of item (e.g.,
+	 * a text) is left as is. The same indentation is used at every level.
+	 * The element is modified in place.
+	 *
+	 * @param e the element to format
 	 */
 	public static void format(Element e) {
 		boolean elemFound = true;
@@ -164,6 +204,14 @@ public class IDOMs {
 	/** Converts elements to their contents if the giving object is
 	 * an element or an array or a collection of elements.
 	 * One item of an collection might be another collection or array.
+	 *
+	 * <p>A collection or an array is not modified: if any of its items is
+	 * converted, a new {@link LinkedList} or array of the converted items
+	 * is returned; otherwise, the argument itself is returned.
+	 *
+	 * @param obj the object to convert
+	 * @return the content of the element, or the converted collection or
+	 * array, or obj itself if nothing is converted
 	 */
 	@SuppressWarnings("unchecked")
 	public static final Object toContents(Object obj) {
@@ -205,8 +253,12 @@ public class IDOMs {
 	 * <p>Unlike {@link #toContents}, it handles only a collection of elements
 	 * -- all items must be elements.
 	 *
+	 * <p>If there are fewer values than elements, the content of the
+	 * remaining elements is set to null. The extra values are ignored.
+	 *
 	 * @param elems the collection of elements
 	 * @param val the value which could be an object, an array or a collection
+	 * @see Element#setContent(Object)
 	 */
 	public static final void setContents(Collection<Element> elems, Object val) {
 		Object[] ary = null;
@@ -226,6 +278,12 @@ public class IDOMs {
 
 	/** Transforms a document to a string.
 	 * The string is XML correct.
+	 *
+	 * @param doc the document to transform
+	 * @return the XML text of the document
+	 * @exception TransformerConfigurationException if a transformer cannot be
+	 * created
+	 * @exception TransformerException if the transformation fails
 	 */
 	public final static String toString(Document doc)
 	throws TransformerConfigurationException, TransformerException {
@@ -237,6 +295,8 @@ public class IDOMs {
 	 * Print a readable tree of the specified group to System.out.
 	 * It is for debug purpose and the generated format is <i>not</i> XML.
 	 * To generate XML, uses {@link Transformer} or {@link #toString}.
+	 *
+	 * @param group the group to print
 	 * @see #toString
 	 */
 	@SuppressForbidden
@@ -247,6 +307,9 @@ public class IDOMs {
 	 * Print a readable tree of the specified group to the specified stream.
 	 * It is for debug purpose and the generated format is <i>not</i> XML.
 	 * To generate XML, uses {@link Transformer} or {@link #toString}.
+	 *
+	 * @param s the stream to print to
+	 * @param group the group to print
 	 * @see #toString
 	 */
 	@SuppressForbidden
@@ -257,6 +320,12 @@ public class IDOMs {
 	 * Print a readable tree of the specified group to the specified writer.
 	 * It is for debug purpose and the generated format is <i>not</i> XML.
 	 * To generate XML, uses {@link Transformer} or {@link #toString}.
+	 *
+	 * <p>Each item is printed with its toString, preceded by two spaces
+	 * per level of depth.
+	 *
+	 * @param s the writer to print to
+	 * @param group the group to print
 	 * @see #toString
 	 */
 	public static final void dumpTree(PrintWriter s, Group group) {
@@ -291,6 +360,11 @@ public class IDOMs {
 	 * @param doc the document to check
 	 * @param url the URL used to show the readable message if the
 	 * version doesn't match
+	 * @return true if the versions match or the version info is not found;
+	 * false if they don't match (the reason is logged)
+	 * @exception Exception if the version info is incomplete
+	 * ({@link IllegalSyntaxException}), or the version class cannot be
+	 * loaded or has no accessible static field called <code>UID</code>
 	 * @since 3.0.0
 	 */
 	public static boolean checkVersion(Document doc, URL url)

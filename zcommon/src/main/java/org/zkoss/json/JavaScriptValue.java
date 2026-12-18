@@ -14,6 +14,9 @@ package org.zkoss.json;
 
 /**
  * Used to generate a snippet of the JavaScript code.
+ * When it is part of a value that is converted to JSON (e.g., an item of
+ * a {@link JSONArray} or {@link JSONObject}), the snippet is written as is,
+ * rather than as a quoted string, so the client evaluates it as code.
  *
  * @author tomyeh
  * @since 6.0.0
@@ -27,6 +30,7 @@ public class JavaScriptValue implements org.zkoss.json.JSONAware, java.io.Serial
 	 * For example, "{what: 123, another: 'a'}".
 	 * The content is generated directly to the AU response, so it must be
 	 * a valid JavaScript code.
+	 * @exception IllegalArgumentException if js is null
 	 */
 	public JavaScriptValue(String js) {
 		if (js == null)
@@ -34,6 +38,10 @@ public class JavaScriptValue implements org.zkoss.json.JSONAware, java.io.Serial
 		_js = js;
 	}
 
+	/** Returns the snippet of the JavaScript code as is.
+	 *
+	 * @return the snippet passed to the constructor
+	 */
 	public String toJSONString() {
 		return _js;
 	}

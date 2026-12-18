@@ -27,12 +27,13 @@ import org.zkoss.idom.ProcessingInstruction;
 import org.zkoss.idom.Text;
 
 /**
- * The default iDOM factory.
+ * The default iDOM factory. It creates the iDOM classes, such as
+ * {@link Element} and {@link Text}, with their public constructors.
  *
  * @author tomyeh
  */
 public class DefaultIDOMFactory implements IDOMFactory {
-	/** Constructor.
+	/** Constructs a default factory.
 	 */
 	public DefaultIDOMFactory() {
 	}

@@ -30,7 +30,7 @@ import org.zkoss.mesg.MCommon;
 import org.zkoss.util.Maps;
 
 /**
- * The iDOM processing instruction.
+ * The iDOM processing instruction, i.e., <code>&lt;?target data?&gt;</code>.
  *
  * @author tomyeh
  */
@@ -42,12 +42,25 @@ implements org.w3c.dom.ProcessingInstruction {
 	protected String _rawData;
 
 	/** Constructor.
+	 *
+	 * @param target the target of the instruction
+	 * @param data the raw data; null is considered as empty
+	 * @exception DOMException if the target is not valid, e.g., it contains
+	 * a colon or is <code>xml</code>
 	 */
 	public ProcessingInstruction(String target, String data) {
 		setTarget(target);
 		setData(data);
 	}
-	/** Constructor.
+	/** Constructor that sets the data with a map.
+	 *
+	 * @param target the target of the instruction
+	 * @param data the data; each entry is a (name, value) pair.
+	 * See {@link #setData(Map)}
+	 * @exception DOMException if the target is not valid, e.g., it contains
+	 * a colon or is <code>xml</code>
+	 * @exception org.zkoss.lang.SystemException if a name in the map is not
+	 * allowed
 	 */
 	public ProcessingInstruction(String target, Map<String, String> data) {
 		setTarget(target);
@@ -58,9 +71,20 @@ implements org.w3c.dom.ProcessingInstruction {
 	protected ProcessingInstruction() {
 	}
 
+	/** Returns the target of this instruction.
+	 *
+	 * @return the target
+	 */
 	public final String getTarget() {
 		return _target;
 	}
+	/** Sets the target of this instruction.
+	 *
+	 * @param target the target
+	 * @exception DOMException if the target is not valid, e.g., it contains
+	 * a colon or is <code>xml</code>
+	 * @see #getTarget
+	 */
 	public final void setTarget(String target) {
 		if (!Objects.equals(_target, target)) {
 			Verifier.checkPITarget(target, getLocator());
@@ -68,9 +92,21 @@ implements org.w3c.dom.ProcessingInstruction {
 		}
 	}
 
+	/** Returns the raw data of this instruction.
+	 *
+	 * @return the raw data; never null once it is set (an instance created
+	 * by the protected constructor has null until then)
+	 * @see #parseData
+	 */
 	public final String getData() {
 		return _rawData;
 	}
+	/** Sets the raw data of this instruction.
+	 *
+	 * @param data the raw data; null is considered as empty
+	 * @see #getData
+	 * @see #setData(Map)
+	 */
 	public final void setData(String data) {
 		if (data == null)
 			data = "";
@@ -78,16 +114,26 @@ implements org.w3c.dom.ProcessingInstruction {
 		_rawData = data;
 	}
 	/** Returns the parsed data in the form of Map (never null).
+	 * See {@link #parseToMap} for the syntax. The map is a new one.
+	 *
+	 * @return the (name, value) pairs of the data, in their order
+	 * @exception org.zkoss.util.IllegalSyntaxException if the raw data
+	 * cannot be parsed
 	 */
 	public final Map<String, String> parseData() {
 		return parseToMap(new LinkedHashMap<String, String>(), getData());
 	}
 	/**
 	 * Sets the raw data with a data map.
-	 * Each entry in the data map is a (name, value) pair.
+	 * Each entry in the data map is a (name, value) pair, written as
+	 * <code>name="value"</code> and separated by a space; an entry whose
+	 * value is null is written as the name only.
 	 *
-	 * @exception org.zkoss.util.IllegalSyntaxException if name contains
+	 * @param data the data map; each key is a name
+	 * @exception org.zkoss.lang.SystemException if a name contains
 	 * an invalid character: '=', ' ', '\'', '"'
+	 * @see #getData
+	 * @see #parseData
 	 */
 	public final void setData(Map<String, String> data) {
 		final String notAllowed = "= '\"";
@@ -106,18 +152,25 @@ implements org.w3c.dom.ProcessingInstruction {
 
 	/**
 	 * Parses the raw data into a map.
-	 * Each entry in the data map is a (name, value) pair.
-	 * This method will convert a value to a number, either Integer
-	 * or Double, if appropriate.
+	 * Each entry in the data map is a (name, value) pair, separated by
+	 * white spaces. A value can be quoted with either <code>'</code> or
+	 * <code>"</code>; a name without <code>=</code> has a null value.
+	 * The values are always strings (they are not converted to numbers),
+	 * and the entities <code>&amp;quot;</code>, <code>&amp;amp;</code>,
+	 * <code>&amp;lt;</code> and <code>&amp;gt;</code> in them are decoded.
 	 *
 	 * <p>Most of characters are considered as ordinary (like 'a'),
 	 * exception '"', '='
 	 *
-	 * <p>For example, the string will cause ("a12", Intger(12)),
+	 * <p>For example, the string will cause ("a12", "12"),
 	 * ("b+3", null), ("345", null), ("c6", "abc=125&amp;3?5"):<br>
-	 * a12 =12 b+3 345 c6=\t'abc=125&amp;3?5'
+	 * a12 =12 b+3 345 c6=\t'abc=125&amp;amp;3?5'
 	 *
-	 * @return the map (never null)
+	 * @param map the map to hold the entries; if null, a new map is created
+	 * unless the raw data is empty
+	 * @param rawData the raw data to parse
+	 * @return the map (never null); an empty map if the raw data is null or
+	 * blank and map is null
 	 * @exception org.zkoss.util.IllegalSyntaxException if syntax erros
 	 */
 	public static final Map<String, String> parseToMap(Map<String, String> map, String rawData) {

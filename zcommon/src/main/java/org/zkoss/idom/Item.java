@@ -70,6 +70,8 @@ public interface Item extends Cloneable {
 	 * For vertices that support namespace (implements Namespaceable),
 	 * it is the same as getTagName.
 	 *
+	 * @return the name; for example, <code>#document</code> for a document,
+	 * <code>#text</code> for a text item
 	 * @see Namespaceable#getTagName
 	 */
 	public String getName();
@@ -78,18 +80,20 @@ public interface Item extends Cloneable {
 	 * For vertices that support namespace (implements Namespaceable),
 	 * it is the same as setTagName.
 	 *
-	 * @exception DOMException with NOT_SUPPORTED_ERR if this item
-	 * doesn't allow to change the name, e.g., Document and DocType
-	 *
+	 * @param name the new name
+	 * @exception DOMException with INVALID_ACCESS_ERR if this item
+	 * doesn't allow to change the name, e.g., Document, Text and Comment
 	 * @see Namespaceable#setTagName
+	 * @see #getName
 	 */
 	public void setName(String name);
 
 	/**
-	 * Gets the text of this item, or null if it is neither {@link Textual}
-	 * nor {@link Element}.
+	 * Gets the text of this item, or null if it has no text representation,
+	 * e.g., Document and DocType.
 	 * For Element, the text is the concatenation of all its textual
-	 * children, including Text, CDATA, and Binary.
+	 * children, including Text, CDATA, and Binary. For Attribute, it is
+	 * the value, and for ProcessingInstruction, it is the raw data.
 	 *
 	 * <p>Besides String-type value, some item, e.g., Binary, allows
 	 * any type of objects. Caller could test whether a item implements
@@ -97,13 +101,17 @@ public interface Item extends Cloneable {
 	 * For binable vertices, getText is actually getValue().toString().
 	 *
 	 * <p>The returned value is neither trimmed nor normalized.
+	 *
+	 * @return the text; null if this item has no text representation
 	 */
 	public String getText();
 	/**
 	 * Sets the text of this item.
 	 *
-	 * @exception DOMException with NOT_SUPPORTED_ERR if this item
-	 * doesn't allow to change the value, e.g., Document and Element
+	 * @param obj the new text
+	 * @exception DOMException with INVALID_ACCESS_ERR if this item
+	 * doesn't allow to change the text, e.g., Document and Element
+	 * @see #getText
 	 */
 	public void setText(String obj);
 
@@ -112,6 +120,8 @@ public interface Item extends Cloneable {
 	 * The owning document is the first document in its ancestor.
 	 * For DOM, the document can only be the root, so the owning documents
 	 * of vertices in a DOM tree are all the same.
+	 *
+	 * @return the document; null if this item is not (yet) added to a document
 	 */
 	public Document getDocument();
 
@@ -124,12 +134,7 @@ public interface Item extends Cloneable {
 	 *
 	 * <p>It has the similar effect as:<br>
 	 * getParent().getChildren().remove(this).
-	 *
-	 * <p>Naming reason: we don't call this method as getChildren() to be
-	 * compatible with the naming style of Attributable.attributes -- which
-	 * is limited to org.w3c.dom.Attr.getAttributes.
-	 * Also, it doesn't have the setter and it is "live", so it
-	 * 'seem' better to call it getChildren().
+	 * It does nothing if this item has no parent.
 	 *
 	 * @return this item
 	 */
@@ -137,6 +142,9 @@ public interface Item extends Cloneable {
 
 	/**
 	 * Gets the parent item.
+	 *
+	 * @return the parent; null if this item has no parent (for example, a
+	 * document, a detached item or an attribute)
 	 */
 	public Group getParent();
 
@@ -155,6 +163,9 @@ public interface Item extends Cloneable {
 	public void setLocator(Locator loc);
 
 	/** Clones this item. Unlike other objects, it does a deep cloning.
+	 * The clone has no parent (i.e., it is detached).
+	 *
+	 * @return the clone
 	 * @since 5.0,8
 	 */
 	public Object clone();
@@ -164,6 +175,8 @@ public interface Item extends Cloneable {
 	 *
 	 * <p><b><i>DO NOT</i></b> call this method. It is used internally.
 	 * Instead, use detach or thru getChildren().
+	 *
+	 * @param parent the new parent
 	 */
 	public void setParent(Group parent);
 }
