@@ -25,10 +25,12 @@ import org.zkoss.zk.ui.Session;
  */
 public interface SessionResolver {
 	/** Returns the session, or null if no session available and
-	 * <code>create</code> is false.
+	 * {@code create} is false.
 	 *
 	 * @param create whether to create the session if not found.
-	 * If true, a new session will be create if there is no one available.
+	 * If true, a new session will be created if there is no one available.
+	 * @return the session, or null if not available and {@code create}
+	 * is false
 	 */
 	public Session getSession(boolean create);
 }

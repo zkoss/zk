@@ -29,6 +29,9 @@ public interface DesktopCacheProvider {
 	 *
 	 * <p>The implementation might ignore session and use a global cache
 	 * instead. Moreover, it might implement a cache supporting clustering.
+	 *
+	 * @param session the session whose desktop cache is requested
+	 * @return the desktop cache
 	 */
 	public DesktopCache getDesktopCache(Session session);
 
@@ -37,6 +40,7 @@ public interface DesktopCacheProvider {
 	 * If not, it might ignore this method.
 	 *
 	 * <p>Application shall never access this method.
+	 * @param session the destroyed session
 	 */
 	public void sessionDestroyed(Session session);
 
@@ -44,6 +48,7 @@ public interface DesktopCacheProvider {
 	 * (a.k.a., serialized).
 	 *
 	 * <p>It is called when {@link org.zkoss.zk.ui.sys.WebAppCtrl#sessionWillPassivate} is called.
+	 * @param sess the session being passivated
 	 */
 	public void sessionWillPassivate(Session sess);
 
@@ -51,14 +56,17 @@ public interface DesktopCacheProvider {
 	 * (a.k.a., deserialized).
 	 *
 	 * <p>It is called when {@link org.zkoss.zk.ui.sys.WebAppCtrl#sessionDidActivate} is called.
+	 * @param sess the session that was activated
 	 */
 	public void sessionDidActivate(Session sess);
 
 	/** Starts the provider.
+	 * @param wapp the Web application this provider serves
 	 */
 	public void start(WebApp wapp);
 
 	/** Stops the provider.
+	 * @param wapp the Web application this provider served
 	 */
 	public void stop(WebApp wapp);
 }

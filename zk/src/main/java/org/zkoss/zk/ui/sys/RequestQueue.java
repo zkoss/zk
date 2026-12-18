@@ -31,6 +31,8 @@ import org.zkoss.zk.au.AuRequest;
  */
 public interface RequestQueue {
 	/** Returns if no more request available in the queue.
+	 * Requests that are obsolete (their component was moved to another desktop)
+	 * are discarded while checking.
 	 *
 	 * @return whether no more request is available in the queue.
 	 * @since 3.0.5
@@ -39,6 +41,8 @@ public interface RequestQueue {
 
 	/** Returns the next request, or null if no more request.
 	 * Once returned, the request is removed from the queue.
+	 *
+	 * @return the next request, or null if no more request
 	 */
 	public AuRequest nextRequest();
 
@@ -47,6 +51,10 @@ public interface RequestQueue {
 	 * i.e., {@link AuRequest#activate} will be called before adding
 	 * to queue. If the component is not found or does not belong to
 	 * the current execution, it will be ignored.
+	 * <p>A request that is redundant, according to its
+	 * {@link AuRequest#getOptions}, replaces or discards the queued one.
+	 *
+	 * @param requests the requests to add
 	 */
 	public void addRequests(Collection<AuRequest> requests);
 

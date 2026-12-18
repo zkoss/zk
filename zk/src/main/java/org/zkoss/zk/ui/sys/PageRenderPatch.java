@@ -23,7 +23,8 @@ import org.zkoss.zk.ui.Page;
  * to allow the deployer to plug-in a patch for particular portal container.
  *
  * <p>To specify a patch, use a library property called
- * "org.zkoss.zk.portlet.PageRenderPatch.class" (refer to {@link Attributes#PORTLET_RENDER_PATCH_CLASS}.
+ * "org.zkoss.zk.portlet.PageRenderPatch.class"
+ * (refer to {@link Attributes#PORTLET_RENDER_PATCH_CLASS}).
  *
  * @author tomyeh
  * @since 5.0.0
@@ -44,10 +45,12 @@ public interface PageRenderPatch {
 	 * <p>If {@link #beforeRender} returns a writer, the writer will become
 	 * the result argument.
 	 * @param reqInfo the request information
+	 * @param page the page that was rendered
 	 * @param result the result returned by {@link #beforeRender}, and
 	 * the rendering result of a page will be written to it.
 	 * @param out the real output sent to the client. It is the writer
 	 * to write the patched result to.
+	 * @throws IOException if failed to write to the output
 	 */
 	public void patchRender(RequestInfo reqInfo, Page page, Writer result, Writer out) throws IOException;
 }

@@ -31,6 +31,7 @@ public interface SessionCtrl {
 	 * is called.
 	 * Don't call this method directly. Otherwise, the result is unpredictable.
 	 *
+	 * @param deviceType the device type, such as ajax
 	 * @since 2.4.1
 	 */
 	public void setDeviceType(String deviceType);
@@ -40,6 +41,8 @@ public interface SessionCtrl {
 	 * <p>Note: this is an utility to implement {@link DesktopCacheProvider},
 	 * which might or might not use this method. Other part of ZK shall not
 	 * access this method.
+	 *
+	 * @return the desktop cache, or null if not available
 	 */
 	public DesktopCache getDesktopCache();
 
@@ -70,6 +73,8 @@ public interface SessionCtrl {
 	 * For example, you might manually invalidate the http session
 	 * and recreate one. Then, you have to call this method to associate
 	 * the ZK session with the new created session.
+	 *
+	 * @param nativeSession the native session to associate the ZK session with
 	 */
 	public void recover(Object nativeSession);
 
@@ -78,6 +83,8 @@ public interface SessionCtrl {
 	 *
 	 * <p>Note: ZK doesn't invalidate it immediately (until the event
 	 * has been processed), so the session might be still alive.
+	 *
+	 * @return whether the session is invalidated
 	 */
 	public boolean isInvalidated();
 

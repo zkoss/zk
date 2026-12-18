@@ -47,6 +47,7 @@ public interface ExecutionCtrl {
 	 * <p>Since 3.6.0, this method returns the first page if
 	 * {@link #setCurrentPage} was not called (such as Server Push).
 	 *
+	 * @return the current page
 	 * @see Desktop#getPage
 	 */
 	public Page getCurrentPage();
@@ -54,11 +55,13 @@ public interface ExecutionCtrl {
 	/** Sets the current page.
 	 * Though an execution might process many pages, it processes update requests
 	 * one-by-one and each update request is associated with a page.
+	 * @param page the current page
 	 */
 	public void setCurrentPage(Page page);
 
 	/** Returns the current page definition, which is pushed when
 	 * evaluating a page (from a page definition).
+	 * @return the current page definition, or null if none is being evaluated
 	 */
 	public PageDefinition getCurrentPageDefinition();
 
@@ -76,10 +79,12 @@ public interface ExecutionCtrl {
 	 * if the real target is different from {@link Event#getTarget}.
 	 * Of course, it is transparent to the event listeners since the real
 	 * event will be passed to the listener (rather than the proxy event).
+	 * @return the next event, or null if none is queued
 	 */
 	public Event getNextEvent();
 
 	/** Returns whether this execution is activated.
+	 * @return true if it is activated
 	 */
 	public boolean isActivated();
 
@@ -108,7 +113,9 @@ public interface ExecutionCtrl {
 	 */
 	public void onDeactivate();
 
-	/** Called when this execution is about to become a non-current execution.
+	/** Called before {@link #onDeactivate}, when this execution is about to
+	 * become a non-current execution.
+	 * The callbacks added by {@link #addOnDeactivate} are called here.
 	 *
 	 * <p>It is used as callback notification.
 	 *
@@ -121,16 +128,25 @@ public interface ExecutionCtrl {
 
 	/**
 	 * Adds a callback method to be executed only once after the execution
-	 * activated.
-	 * @param callback
+	 * activated. The callback is kept in the desktop of the current execution
+	 * and called, with null as the argument, at the next {@link #onActivate}
+	 * of an execution of that desktop.
+	 * Nothing is registered if the current execution has no desktop.
+	 * @param callback the callback to execute
+	 * @exception IllegalStateException if there is no current execution
 	 * @since 7.0.5
 	 */
 	public void addOnActivate(Callback callback);
 
 	/**
 	 * Adds a callback method to be executed only once after the execution
-	 * being deactivated (i.e. do the callback in {@link ExecutionCtrl#onBeforeDeactivate()}.
-	 * @param callback
+	 * being deactivated (i.e. do the callback in
+	 * {@link ExecutionCtrl#onBeforeDeactivate()}).
+	 * The callback is kept in the desktop of the current execution
+	 * and called, with null as the argument, once.
+	 * Nothing is registered if the current execution has no desktop.
+	 * @param callback the callback to execute
+	 * @exception IllegalStateException if there is no current execution
 	 * @since 7.0.5
 	 */
 	public void addOnDeactivate(Callback callback);
@@ -140,15 +156,18 @@ public interface ExecutionCtrl {
 	 * If in recovering, no response is sent to the client.
 	 * It assumes the server is recovering the desktop and all it contains
 	 * to match the client's status.
+	 * @return true if it is in recovering
 	 */
 	public boolean isRecovering();
 
 	/** Returns the {@link Visualizer} for this execution.
 	 * It is the same as {@link DesktopCtrl#getVisualizer}.
+	 * @return the visualizer, or null if this execution has no desktop
 	 */
 	public Visualizer getVisualizer();
 
 	/** Sets the content type.
+	 * @param contentType the content type
 	 * @since 5.0.0
 	 */
 	public void setContentType(String contentType);
@@ -160,6 +179,7 @@ public interface ExecutionCtrl {
 	 * <p>Currently, it is used to communicate between WebManager.newDesktop
 	 * and DesktopImpl's constructor.
 	 *
+	 * @param desktop the desktop
 	 * @exception IllegalArgumentException if desktop is null
 	 * @exception IllegalStateException if there is already a desktop
 	 * is associated with it.
@@ -168,24 +188,28 @@ public interface ExecutionCtrl {
 	public void setDesktop(Desktop desktop);
 
 	/** Sets the sequence ID of the current request.
+	 * @param reqId the request ID, or null if not available
 	 * @since 3.0.5
 	 */
 	public void setRequestId(String reqId);
 
 	/** Returns the sequence ID of the current request, or null if not
 	 * available. Not all clients support the request ID.
+	 * @return the request ID, or null
 	 * @since 3.0.5
 	 */
 	public String getRequestId();
 
 	/** Returns the collection of the AU responses ({@link AuResponse})
 	 * that shall be generated to the output, or null if not available.
+	 * @return the responses, or null
 	 * @since 5.0.0
 	 */
 	public Collection<AuResponse> getResponses();
 
 	/** Sets the collection of the AU responses ({@link AuResponse})
 	 * that shall be generated to the output.
+	 * @param responses the responses, or null if not available
 	 * @since 5.0.0
 	 */
 	public void setResponses(Collection<AuResponse> responses);
@@ -194,12 +218,14 @@ public interface ExecutionCtrl {
 	 * if the execution is not under serving an event.
 	 * <p>Unlike most of other methods, this method could be accessed
 	 * by another thread.
+	 * @return the information of the event being served, or null
 	 * @since 5.0.6
 	 */
 	public ExecutionInfo getExecutionInfo();
 
 	/** Sets the information of the event being served, or null if not under
 	 * serving an event.
+	 * @param evtinf the information of the event being served, or null
 	 * @since 5.0.6
 	 */
 	public void setExecutionInfo(ExecutionInfo evtinf);
@@ -209,6 +235,8 @@ public interface ExecutionCtrl {
 	 * <p>Notice that it looks only for the variables defined
 	 * in {@link org.zkoss.zk.ui.Execution#addVariableResolver}. To get a variable an EL expression
 	 * can reference, please use {@link org.zkoss.zk.ui.Execution#getVariableResolver} instead.
+	 * @param name the name of the variable
+	 * @return the object, or null if not defined
 	 * @since 6.0.0
 	 */
 	public Object getExtraXelVariable(String name);
@@ -225,6 +253,7 @@ public interface ExecutionCtrl {
 	 * @param base the base object. If null, it looks for a top-level variable.
 	 * If not null, it looks for a member of the base object (such as getter).
 	 * @param name the property to retrieve.
+	 * @return the object, or null if not defined
 	 * @see #getExtraXelVariable(String)
 	 * @since 6.0.0
 	 */

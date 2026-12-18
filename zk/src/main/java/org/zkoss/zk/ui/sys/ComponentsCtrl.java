@@ -60,14 +60,25 @@ public class ComponentsCtrl {
 	private static final ThreadLocal<Object> _compdef = new ThreadLocal<>();
 	private static final ThreadLocal<Component> _rootParent = new ThreadLocal<>();
 
-	/** Returns the automatically generate component's UUID/ID.
+	/** Returns the automatically generated component's UUID/ID.
+	 * It is the prefix followed by the number encoded by {@link #encodeId}.
+	 *
+	 * @param prefix the prefix of the ID
+	 * @param val the number to encode
+	 * @return the generated ID
 	 */
 	public static final String toAutoId(String prefix, int val) {
 		return encodeId(new StringBuffer(16).append(prefix), val);
 	}
 
-	/** Returns an ID representing the specified number
-	 * The ID consists of 0-9, a-z and _.
+	/** Appends an ID representing the specified number to the buffer and
+	 * returns the whole content of the buffer.
+	 * The appended part consists of 0-9, a-z and _.
+	 * A negative number is mapped to a non-negative one first.
+	 *
+	 * @param sb the buffer to append to (usually holding the prefix)
+	 * @param val the number to encode
+	 * @return the content of sb after appending
 	 * @since 5.0.5
 	 */
 	public static final String encodeId(StringBuffer sb, int val) {
@@ -97,6 +108,12 @@ public class ComponentsCtrl {
 	 * Note: true is returned if id is null.
 	 * Also notice that this method doesn't check if a custom ID generator
 	 * ({@link org.zkoss.zk.ui.sys.IdGenerator}) is assigned.
+	 * An ID is considered automatically generated if it has at least five
+	 * characters, starts with a lower case letter, followed by an upper case
+	 * letter or a digit, a letter or a digit, and an upper case letter.
+	 *
+	 * @param id the ID to test
+	 * @return true if the ID looks automatically generated, or id is null
 	 * @since 5.0.3
 	 */
 	public static final boolean isAutoUuid(String id) {
@@ -127,6 +144,7 @@ public class ComponentsCtrl {
 
 	/** Checks if the given UUID is valid.
 	 * UUID cannot be empty and can only have alphanumeric characters or underscore.
+	 * @param uuid the UUID to check
 	 * @exception UiException if uuid is not valid.
 	 */
 	public static void checkUuid(String uuid) {
@@ -142,7 +160,12 @@ public class ComponentsCtrl {
 	}
 
 	/** Returns if the attribute name is reserved.
+	 * Any non-null name is reserved, except <code>use</code>, <code>if</code>,
+	 * <code>unless</code>, <code>apply</code> and <code>forEach</code>.
 	 * If name is null, false is returned.
+	 *
+	 * @param name the attribute name
+	 * @return true if the name is reserved
 	 * @since 3.0.0
 	 */
 	public static final boolean isReservedAttribute(String name) {
@@ -154,6 +177,8 @@ public class ComponentsCtrl {
 	 * {@link org.zkoss.zk.ui.sys.ComponentCtrl#onPageAttached}
 	 * and {@link org.zkoss.zk.ui.sys.ComponentCtrl#onPageDetached}
 	 *
+	 * @return the root parent set by {@link #setRootParent} in the current
+	 * thread, or null if none
 	 * @since 8.5.1
 	 */
 	public static final Component getRootParent() {
@@ -163,6 +188,7 @@ public class ComponentsCtrl {
 	/** Sets root parent
 	 * <p>Used only internally.
 	 *
+	 * @param comp the root parent, or null to clear it for the current thread
 	 * @since 8.5.1
 	 */
 	public static final void setRootParent(Component comp) {
@@ -175,9 +201,11 @@ public class ComponentsCtrl {
 
 
 	/** Returns the current component info {@link ComponentInfo},
-	 * definition ({@link ComponentDefinition} or null, which is used only by
+	 * definition ({@link ComponentDefinition}) or shadow info
+	 * ({@link ShadowInfo}) of the current thread, or null, which is used only by
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.AbstractComponent}.
+	 * @return the current info, or null if none
 	 * @since 3.0.0
 	 */
 	public static final Object getCurrentInfo() {
@@ -188,6 +216,7 @@ public class ComponentsCtrl {
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.AbstractComponent}.
 	 * <p>Used only internally.
+	 * @param compdef the definition, or null to clear it for the current thread
 	 * @since 3.0.0
 	 */
 	public static final void setCurrentInfo(ComponentDefinition compdef) {
@@ -198,10 +227,11 @@ public class ComponentsCtrl {
 		}
 	}
 
-	/** Sets the current component definition, which is used only by
+	/** Sets the current component info, which is used only by
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.AbstractComponent}.
 	 * <p>Used only internally.
+	 * @param compInfo the info, or null to clear it for the current thread
 	 * @since 3.0.0
 	 */
 	public static void setCurrentInfo(ComponentInfo compInfo) {
@@ -216,6 +246,7 @@ public class ComponentsCtrl {
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.AbstractComponent}.
 	 * <p>Used only internally.
+	 * @param compInfo the info, or null to clear it for the current thread
 	 * @since 8.0.0
 	 */
 	public static void setCurrentInfo(ShadowInfo compInfo) {
@@ -226,7 +257,7 @@ public class ComponentsCtrl {
 		}
 	}
 
-	/** Pares the event expression.
+	/** Parses the event expression.
 	 *
 	 * <p>There are several formats for the event expression:
 	 * <ul>
@@ -248,6 +279,9 @@ public class ComponentsCtrl {
 	 * if deferred is false or EL is evaluated to a component,
 	 * or a path, otherwise.
 	 * The second component is the event name.
+	 * @throws ComponentNotFoundException if the path cannot be resolved to
+	 * a component when deferred is false
+	 * @throws UiException if the event name is not valid
 	 * @since 3.0.0
 	 */
 	public static Object[] parseEventExpression(Component comp, String evtexpr, Component defaultComp, boolean deferred)
@@ -311,6 +345,9 @@ public class ComponentsCtrl {
 	 * <p>See {@link org.zkoss.zk.ui.metainfo.ComponentInfo#setForward}
 	 * for more information.
 	 *
+	 * @param comp the component to add the forwards to
+	 * @param forward the forward condition; nothing happens if null
+	 * @throws UiException if an event name is not valid
 	 * @since 3.0.0
 	 */
 	public static final void applyForward(Component comp, String forward) {
@@ -377,6 +414,11 @@ public class ComponentsCtrl {
 
 	/** Returns the method for handling the specified event, or null
 	 * if not available.
+	 *
+	 * @param cls the component class
+	 * @param evtnm the event name, e.g., onClick
+	 * @return the method taking an {@link Event}, otherwise the one taking no
+	 * argument, or null if neither is found
 	 */
 	public static final Method getEventMethod(Class<?> cls, String evtnm) {
 		final Pair<Class<?>, String> key = new Pair<Class<?>, String>(cls, evtnm);
@@ -400,11 +442,10 @@ public class ComponentsCtrl {
 
 	/** Sets the cache that stores the information about event handler methods.
 	 *
-	 * <p>Default: {@link FastReadCache}. In additions, the number of caches is default
-	 * to 97 and can be changed by use of the org.zkoss.zk.ui.eventMethods.cache.number
-	 * property. The maximal allowed size of each cache, if GC, is default to 30
-	 * and can be changed by use of the org.zkoss.zk.ui.eventMethods.cache.maxSize
-	 * property.
+	 * <p>Default: a {@link FastReadCache} with a soft maximal size of 600
+	 * (changeable by the <code>org.zkoss.zk.ui.event.methods.cache.maxSize</code>
+	 * library property), whose entries unused for four hours may be removed
+	 * when GC takes place.
 	 *
 	 * @param cache the cache. It cannot be null. It must be thread safe.
 	 * Once assigned, the caller shall not access it again.
@@ -425,6 +466,8 @@ public class ComponentsCtrl {
 	 * ({@link JavaScriptValue}) that can be used
 	 * to mount the specified widget at the clients.
 	 *
+	 * @param comps the components to redraw
+	 * @return one JavaScript value per component, in the order of comps
 	 * @since 5.0.0
 	 */
 	public static final Collection<JavaScriptValue> redraw(Collection<? extends Component> comps) {
@@ -443,7 +486,9 @@ public class ComponentsCtrl {
 		}
 	}
 
-	/** Represents a dummy definition. */
+	/** Represents a dummy definition. Its name is <code>[anonymous]</code>
+	 * and it accepts any non-null component as an instance.
+	 */
 	public static final ComponentDefinition DUMMY = new ComponentDefinition() {
 
 		public LanguageDefinition getLanguageDefinition() {

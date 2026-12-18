@@ -33,6 +33,10 @@ public interface PropertiesRenderer {
 	 * If the generated properties have the same as the component's default
 	 * properties, they will be both sent to the client and the default one
 	 * will be evaluated first, and then the custom properties.
+	 *
+	 * @param comp the component whose properties are being rendered
+	 * @param render the renderer to write the additional properties to
+	 * @throws java.io.IOException if failed to render
 	 */
 	public void renderProperties(Component comp, ContentRenderer render) throws java.io.IOException;
 }

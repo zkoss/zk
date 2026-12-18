@@ -42,12 +42,15 @@ public interface WebAppCtrl {
 	public void destroy();
 
 	/** Returns the UI engine for this Web application (never null).
+	 *
+	 * @return the UI engine
 	 */
 	public UiEngine getUiEngine();
 
 	/** Sets the UI engine for this Web application.
 	 * The UI engine is stateful so it is not safe to change it
 	 * if there are active sessions.
+	 * The previous engine is stopped and the new one is started.
 	 * @param engine the UI engine
 	 * @exception IllegalArgumentException if engine is null.
 	 * @since 3.6.0
@@ -57,10 +60,15 @@ public interface WebAppCtrl {
 	/** Returns the desktop cache.
 	 * A shortcut of {@link #getDesktopCacheProvider}'s
 	 * {@link DesktopCacheProvider#getDesktopCache}.
+	 *
+	 * @param sess the session
+	 * @return the desktop cache of the session
 	 */
 	public DesktopCache getDesktopCache(Session sess);
 
 	/** Returns the desktop cache provider.
+	 *
+	 * @return the desktop cache provider
 	 */
 	public DesktopCacheProvider getDesktopCacheProvider();
 
@@ -72,6 +80,8 @@ public interface WebAppCtrl {
 	public void setDesktopCacheProvider(DesktopCacheProvider provider);
 
 	/** Returns the UI factory for this Web application (never null).
+	 *
+	 * @return the UI factory
 	 */
 	public UiFactory getUiFactory();
 
@@ -83,6 +93,8 @@ public interface WebAppCtrl {
 	public void setUiFactory(UiFactory factory);
 
 	/** Returns the failover manager, or null if not available.
+	 *
+	 * @return the failover manager, or null if not available
 	 */
 	public FailoverManager getFailoverManager();
 
@@ -95,6 +107,7 @@ public interface WebAppCtrl {
 
 	/** Returns the ID generator, or null if not available.
 	 *
+	 * @return the ID generator, or null if not available
 	 * @since 2.4.1
 	 */
 	public IdGenerator getIdGenerator();
@@ -108,6 +121,7 @@ public interface WebAppCtrl {
 
 	/** Returns the session cache (never null).
 	 * The session cache is used to store ZK sessions.
+	 * @return the session cache
 	 * @since 3.0.5
 	 */
 	public SessionCache getSessionCache();
@@ -121,28 +135,35 @@ public interface WebAppCtrl {
 
 	/** Returns the AU decoder for this Web application,
 	 * or null if not assigned.
+	 * @return the AU decoder, or null if not assigned
 	 * @since 5.0.4
 	 */
 	public AuDecoder getAuDecoder();
 
 	/** Sets the AU decoder for this Web application.
 	 * <p>Default: null (using the system default).
+	 * @param audec the AU decoder, or null to use the system default
 	 * @since 5.0.4
 	 */
 	public void setAuDecoder(AuDecoder audec);
 
 	/** Notification that the session is about to be passivated
 	 * (a.k.a., serialized).
+	 *
+	 * @param sess the session about to be passivated
 	 */
 	public void sessionWillPassivate(Session sess);
 
 	/** Notification that the session has just been activated
 	 * (a.k.a., deserialized).
+	 *
+	 * @param sess the session that has just been activated
 	 */
 	public void sessionDidActivate(Session sess);
 
 	/** Called when the native session of the specified session
 	 * has been destroyed
+	 * @param sess the ZK session whose native session has been destroyed
 	 * @since 3.5.1
 	 */
 	void sessionDestroyed(Session sess);

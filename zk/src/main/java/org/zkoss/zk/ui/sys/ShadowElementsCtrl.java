@@ -39,6 +39,8 @@ public class ShadowElementsCtrl {
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.HtmlShadowElement}.
 	 * <p>Used only internally.
+	 *
+	 * @param shadowInfo the info to set for the current thread, or null to clear it
 	 */
 	public static final void setCurrentInfo(Object shadowInfo) {
 		if (shadowInfo != null) {
@@ -52,6 +54,8 @@ public class ShadowElementsCtrl {
 	 * {@link org.zkoss.zk.ui.sys.UiEngine} to communicate with
 	 * {@link org.zkoss.zk.ui.HtmlShadowElement}.
 	 * <p>Used only internally.
+	 *
+	 * @return the info of the current thread, or null if not set
 	 */
 	public static final Object getCurrentInfo() {
 		return _shadowInfo.get();
@@ -60,6 +64,9 @@ public class ShadowElementsCtrl {
 	/** Sets the current distributed index info, which is used only by
 	 * {@link org.zkoss.zk.ui.HtmlShadowElement}.
 	 * <p>Used only internally.
+	 *
+	 * @param host the host component
+	 * @param indexMapInfo the info to set for the host, or null to remove it
 	 */
 	public static final void setDistributedIndexInfo(Component host, Object indexMapInfo) {
 		Map<Component, Object> objectMap = _distributedIndexInfo.get();
@@ -84,6 +91,9 @@ public class ShadowElementsCtrl {
 	/** Returns the current distributed index info, which is used only by
 	 * {@link org.zkoss.zk.ui.HtmlShadowElement}.
 	 * <p>Used only internally.
+	 *
+	 * @param host the host component
+	 * @return the info of the host in the current thread, or null if not set
 	 */
 	public static final Object getDistributedIndexInfo(Component host) {
 		Map<Component, Object> objectMap = _distributedIndexInfo.get();
@@ -96,6 +106,11 @@ public class ShadowElementsCtrl {
 	 * for the component developer to invoke
 	 * {@link Template#create(Component, Component, org.zkoss.xel.VariableResolver, org.zkoss.zk.ui.util.Composer)}
 	 * by themselves and invoke this to filter out shadows.
+	 *
+	 * @param shadows the components that might include shadow elements
+	 * @return the components with the shadow elements replaced by their distributed
+	 * children, or the given array itself if there is nothing to filter
+	 * (including null or empty)
 	 */
 	public static final Component[] filterOutShadows(Component[] shadows) {
 		if (shadows == null || shadows.length == 0)

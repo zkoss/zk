@@ -28,7 +28,7 @@ import org.zkoss.zk.ui.event.EventListener;
  * A server-push thread is a working thread that want to manipulate a desktop
  * whenever it wants, rather than in an event listener.
  *
- * <p>There are several to implement (or, to simulate) the server-push feature
+ * <p>There are several ways to implement (or, to simulate) the server-push feature
  * on a HTTP-based application.
  *
  * <p>First, the server-push feature can be simulated by client's polling.
@@ -36,8 +36,8 @@ import org.zkoss.zk.ui.event.EventListener;
  * server-push threads.
  * The client can adjust the frequency based on the response time
  * (in proportion to the server load) (see {@link org.zkoss.zk.ui.impl.PollingServerPush} for details).
- * To poll, the client usually send the dummy command that does nothing
- * but trigger {@link #onPiggyback} to be execute.
+ * To poll, the client usually sends the dummy command that does nothing
+ * but trigger {@link #onPiggyback} to be executed.
  *
  * <p>Second, the server-push feature can be implemented by maintaining
  * a persistent connection between client and server. It is also
@@ -55,6 +55,8 @@ public interface ServerPush {
 	 * In other words, it is true if it is between
 	 * {@link org.zkoss.zk.ui.Executions#activate} and
 	 * {@link org.zkoss.zk.ui.Executions#deactivate}.
+	 *
+	 * @return whether the working thread of the server push is active
 	 * @since 3.5.2
 	 */
 	public boolean isActive();
@@ -65,6 +67,8 @@ public interface ServerPush {
 	 * <p>{@link #start} is called when {@link Desktop#enableServerPush}
 	 * is called to enable the server-push feature for the specified
 	 * desktop.
+	 *
+	 * @param desktop the desktop this controller serves
 	 */
 	public void start(Desktop desktop);
 
@@ -95,10 +99,11 @@ public interface ServerPush {
 	 * Of course, it could schedule it by itself.
 	 * @param task the task to execute
 	 * @param event the event to be passed to the task (i.e., the event listener).
-	 * It could null or any instance as long as the task recognizes it.
+	 * It could be null or any instance as long as the task recognizes it.
 	 * @param scheduler the default scheduler to schedule the task.
 	 * The implementation usually delegates the scheduling back to it.
 	 * If you prefer to handle it by yourself, you could ignore it.
+	 * @param <T> the type of the event passed to the task
 	 * @since 5.0.6
 	 */
 	public <T extends Event> void schedule(EventListener<T> task, T event, Scheduler<T> scheduler);
@@ -121,15 +126,19 @@ public interface ServerPush {
 	 *
 	 * @param timeout the maximum time to wait in milliseconds.
 	 * Ignored (i.e., never timeout) if non-positive.
+	 * @return whether it is activated or it is timeout.
+	 * The only reason it returns false is timeout.
 	 * @exception InterruptedException if it is interrupted by other thread
 	 * @exception DesktopUnavailableException if the desktop is removed
 	 * (when activating).
-	 * @return whether it is activated or it is timeout.
-	 * The only reason it returns false is timeout.
 	 */
 	public boolean activate(long timeout) throws InterruptedException, DesktopUnavailableException;
 
 	/** Deactivates the current thread (which must be a server-push thread).
+	 *
+	 * <p>The default implementation counts nested activations: if the thread
+	 * activated more than once, the server push is deactivated only by the
+	 * last matching call.
 	 *
 	 * @param stop whether to stop after deactivate
 	 * @return true if it is stopped

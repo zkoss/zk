@@ -40,6 +40,7 @@ public class DigestUtilsHelper {
 	 * Calculates the MD5 digest and returns the value as a 32 character hex string.
 	 * @param data data stream to digest (will not be closed)
 	 * @return MD5 digest as a hex string
+	 * @throws IOException if reading the stream fails
 	 */
 	public static String md5Hex(InputStream data) throws IOException {
 		return encodeHexString(md5(data));
@@ -67,6 +68,7 @@ public class DigestUtilsHelper {
 	 * Calculates the MD5 digest and returns the value as a 16 element <code>byte[]</code>.
 	 * @param data data stream to digest (will not be closed)
 	 * @return MD5 digest
+	 * @throws IOException if reading the stream fails
 	 */
 	public static byte[] md5(InputStream data) throws IOException {
 		MessageDigest md = getMd5Digest();
@@ -88,9 +90,9 @@ public class DigestUtilsHelper {
 
 	/**
 	 * Returns a <code>MessageDigest</code> for the given <code>algorithm</code>.
-	 * @param algorithm
-	 * @return An MD5 digest instance.
-	 * @throws IllegalArgumentException
+	 * @param algorithm the name of the digest algorithm, e.g., <code>MD5</code>
+	 * @return a digest instance of the given algorithm
+	 * @throws IllegalArgumentException if the algorithm is not available
      */
 	public static MessageDigest getDigest(String algorithm) {
 		try {
@@ -198,12 +200,13 @@ public class DigestUtilsHelper {
 	}
 
 	/**
-	 * Converts a String into an array of bytes.
+	 * Converts a String of hexadecimal digits into an array of bytes.
 	 *
 	 * @param data
-	 *            a byte[] to convert to Hex characters
-	 * @return A String containing hexadecimal characters
-	 * @throws IllegalArgumentException
+	 *            a String of hexadecimal digits
+	 * @return A byte array containing the decoded binary data
+	 * @throws IllegalArgumentException if data has an odd length or contains
+	 *            a character that is not a hexadecimal digit
 	 */
 	public static byte[] decodeHexString(String data) throws IllegalArgumentException {
 		return decodeHex(data.toCharArray());
@@ -217,7 +220,8 @@ public class DigestUtilsHelper {
 	 * @param data
 	 *            An array of characters containing hexadecimal digits
 	 * @return A byte array containing binary data decoded from the supplied char array.
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException if data has an odd length or contains
+	 *            a character that is not a hexadecimal digit
 	 */
 	public static byte[] decodeHex(final char[] data) throws IllegalArgumentException {
 
@@ -249,7 +253,7 @@ public class DigestUtilsHelper {
 	 * @param index
 	 *            The index of the character in the source
 	 * @return An integer
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException if ch is not a hexadecimal digit
 	 */
 	protected static int toDigit(final char ch, final int index) throws IllegalArgumentException {
 		final int digit = Character.digit(ch, 16);

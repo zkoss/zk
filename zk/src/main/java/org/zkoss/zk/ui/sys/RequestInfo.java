@@ -28,27 +28,38 @@ import org.zkoss.zk.ui.WebApp;
  */
 public interface RequestInfo {
 	/** Returns the Web application; never null.
+	 *
+	 * @return the Web application
 	 */
 	public WebApp getWebApp();
 
 	/** Returns the session, or null if not available.
+	 *
+	 * @return the session, or null if not available
 	 */
 	public Session getSession();
 
 	/** Returns the desktop, or null if not created yet.
 	 * In other words, it returns null if
 	 * {@link org.zkoss.zk.ui.sys.UiFactory#newDesktop} is called.
+	 *
+	 * @return the desktop, or null if not created yet
 	 */
 	public Desktop getDesktop();
 
 	/** Returns the native request. For HTTP, it is
 	 * javax.servlet.http.HttpServletRequest.
+	 *
+	 * @return the native request, or null if not available
 	 */
 	public Object getNativeRequest();
 
 	/** Returns the locator used to retrieve resources, such as
 	 * taglib and zscript files, or null if {@link #getWebApp} will be used
 	 * as the locator.
+	 *
+	 * @return the locator, or null if {@link #getWebApp} is used as the locator
+	 * @see #setLocator
 	 */
 	public Locator getLocator();
 
@@ -57,6 +68,7 @@ public interface RequestInfo {
 	 *
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, {@link #getWebApp} is used.
+	 * @see #getLocator
 	 */
 	public void setLocator(Locator locator);
 }

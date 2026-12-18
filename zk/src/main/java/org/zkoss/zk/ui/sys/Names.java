@@ -40,13 +40,24 @@ public class Names {
 	}
 
 	/** Returns a set of readonly reserved words.
+	 * They are <code>arg</code>, <code>desktop</code>, <code>event</code>,
+	 * <code>page</code>, <code>self</code>, <code>session</code> and
+	 * <code>spaceOwner</code>.
+	 *
+	 * @return an unmodifiable set of the reserved names
 	 */
 	public static final Set<String> getReservedNames() {
 		return _reves;
 	}
 
-	/** Returns whether the specified is valid.
-	 * It also invokes {@link #isReserved}.
+	/** Returns whether the specified name is valid.
+	 * A name is valid if it is not {@link #isReserved reserved} and consists
+	 * only of the letters a-z and A-Z, the digits and the underscore
+	 * (an empty name is valid, too).
+	 * name must not be null.
+	 *
+	 * @param name the name to test; it cannot be null
+	 * @return true if the name is valid
 	 */
 	public static final boolean isValid(String name) {
 		if (isReserved(name))
@@ -62,6 +73,9 @@ public class Names {
 
 	/** Returns whether the specified name is reserved.
 	 * If true, you cannot use it in zscript (and EL).
+	 *
+	 * @param name the name to test
+	 * @return true if the name is one of {@link #getReservedNames}
 	 */
 	public static final boolean isReserved(String name) {
 		return _reves.contains(name);

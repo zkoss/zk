@@ -32,10 +32,14 @@ import org.zkoss.lang.Objects;
 public class XmlContentRenderer implements ContentRenderer {
 	private final StringBuffer _buf = new StringBuffer(128);
 
+	/** Constructs a renderer with an empty buffer.
+	 */
 	public XmlContentRenderer() {
 	}
 
 	/** Returns the content being rendered.
+	 *
+	 * @return the buffer that holds the rendered attributes, each prefixed with a space
 	 */
 	public StringBuffer getBuffer() {
 		return _buf;
@@ -44,6 +48,8 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a String property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value. It is encoded as an attribute value and an attribute
+	 * is rendered even if it is null or empty (null is rendered as {@code "null"}).
 	 */
 	public void render(String name, String value) {
 		HTMLs.appendAttribute(_buf, name, value, false);
@@ -52,6 +58,7 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a Date property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value, rendered by its {@code toString()}
 	 */
 	public void render(String name, Date value) {
 		HTMLs.appendAttribute(_buf, name, Objects.toString(value), false);
@@ -60,14 +67,16 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders an Object property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value, rendered by its {@code toString()}
 	 */
 	public void render(String name, Object value) {
 		HTMLs.appendAttribute(_buf, name, Objects.toString(value), false);
 	}
 
-	/** Renders a date property.
+	/** Renders an int property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, int value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -76,6 +85,7 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a long property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, long value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -84,6 +94,7 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a short property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, short value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -92,14 +103,16 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a byte property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, byte value) {
 		HTMLs.appendAttribute(_buf, name, value);
 	}
 
 	/** Renders a boolean property.
-	 * @param name the property name. Note: it must be a legal JavaScript
-	 * variable name.
+	 * @param name the property name. Note: it must be a legal XML
+	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, boolean value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -108,6 +121,7 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a double property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, double value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -116,6 +130,7 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a float property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, float value) {
 		HTMLs.appendAttribute(_buf, name, value);
@@ -124,18 +139,25 @@ public class XmlContentRenderer implements ContentRenderer {
 	/** Renders a char property.
 	 * @param name the property name. Note: it must be a legal XML
 	 * attribute name.
+	 * @param value the value
 	 */
 	public void render(String name, char value) {
 		HTMLs.appendAttribute(_buf, name, "" + value);
 	}
 
 	/** Renders the value by converting it to string.
+	 *
+	 * @param name the property name. Note: it must be a legal XML
+	 * attribute name.
+	 * @param value the value
 	 */
 	public void renderDirectly(String name, Object value) {
 		render(name, Objects.toString(value));
 	}
 
 	/** Renders every entry in listeners by use of {@link #render(String, Object)}.
+	 *
+	 * @param listeners the map of the property names to the values to render
 	 */
 	public void renderWidgetListeners(Map<String, String> listeners) {
 		for (Iterator it = listeners.entrySet().iterator(); it.hasNext();) {
@@ -145,6 +167,8 @@ public class XmlContentRenderer implements ContentRenderer {
 	}
 
 	/** Renders every entry in overrides by use of {@link #render(String, Object)}.
+	 *
+	 * @param overrides the map of the property names to the values to render
 	 */
 	public void renderWidgetOverrides(Map<String, String> overrides) {
 		renderWidgetListeners(overrides);

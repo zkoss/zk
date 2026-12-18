@@ -33,6 +33,8 @@ public interface PageConfig {
 	 *
 	 * <p>Note: if {@link org.zkoss.zk.ui.Page#setId} was called with
 	 * a non-empty value before, this method is ignored.
+	 *
+	 * @return the page identifier, or null if it shall be generated
 	 */
 	public String getId();
 
@@ -40,6 +42,8 @@ public interface PageConfig {
 	 * This method is used only in the recovering mode
 	 * ({@link ExecutionCtrl#isRecovering}).
 	 * In other words, it is null if not in the recovering mode.
+	 *
+	 * @return the page's UUID, or null if not in the recovering mode
 	 */
 	public String getUuid();
 
@@ -47,6 +51,8 @@ public interface PageConfig {
 	 *
 	 * <p>Note: if {@link org.zkoss.zk.ui.Page#setTitle} was called with
 	 * a non-empty value before, this method is ignored.
+	 *
+	 * @return the page title, or null if not available
 	 */
 	public String getTitle();
 
@@ -55,13 +61,17 @@ public interface PageConfig {
 	 *
 	 * <p>Note: if {@link org.zkoss.zk.ui.Page#setStyle} was called with
 	 * a non-empty value before, this method is ignored.
+	 *
+	 * @return the page's CSS style, or null if none
 	 */
 	public String getStyle();
 
 	/**
-	 * Return the page's viewport, or "auto" if not specified.
+	 * Returns the page's viewport, or "auto" if not specified.
 	 * <p>Note: if {@link org.zkoss.zk.ui.Page#setViewport} was called with
 	 * a non-empty value before, this method is ignored.
+	 *
+	 * @return the page's viewport, or "auto" if not specified
 	 * @since 6.5.0
 	 */
 	public String getViewport();
@@ -73,6 +83,7 @@ public interface PageConfig {
 	 * <p>Since it is generated before ZK's default tags (such as CSS and JS),
 	 * it cannot override ZK's default behaviors.
 	 *
+	 * @return the content, or an empty string if nothing to generate
 	 * @see #getAfterHeadTags
 	 * @since 5.0.5
 	 */
@@ -85,6 +96,7 @@ public interface PageConfig {
 	 * <p>Since it is generated after ZK's default tags (such as CSS and JS),
 	 * it could override ZK's default behaviors.
 	 *
+	 * @return the content, or an empty string if nothing to generate
 	 * @see #getBeforeHeadTags
 	 * @since 5.0.5
 	 */
@@ -97,6 +109,8 @@ public interface PageConfig {
 	 * {@link java.util.Date} or {@link String} (and never null).
 	 * The third element indicates whether to add (rather than set)
 	 * header. It is an instance of Boolean (and never null).
+	 *
+	 * @return the response headers, or an empty collection if none
 	 * @since 5.0.2
 	 */
 	public Collection<Object[]> getResponseHeaders();
