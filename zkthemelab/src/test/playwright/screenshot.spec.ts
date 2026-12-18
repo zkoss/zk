@@ -3320,3 +3320,90 @@ test.describe('component in a tab caption', () => {
     await expect(page.locator('.z-combobox-popup:visible')).toHaveCount(1);
   });
 });
+
+// The tab bar and the panels share one closed outline drawn by the tabbox, with no doubled edge.
+// Fixture: web/pv/tabbox-outline-guard.zul
+test.describe('tabbox outline', () => {
+  const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+  const DIVIDER = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
+  const CASES = [
+    ['to-top', 'top'], ['to-bottom', 'bottom'], ['to-left', 'left'], ['to-right', 'right'],
+    ['to-top-scroll', 'top'], ['to-bottom-scroll', 'bottom'], ['to-toolbar', 'top'],
+  ] as const;
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/pv/tabbox-outline-guard.zul');
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+  });
+
+  for (const [sclass, orient] of CASES) {
+    test(`tabbox — ${sclass}: the tab bar and the panels share one closed 1px outline`, { tag: '@ZK-6430' }, async ({ page }) => {
+      const m = await page.evaluate(([sclass, sides]) => {
+        const resolve = (prop: string, value: string) => {
+          const probe = document.createElement('div');
+          probe.style.setProperty(prop, value);
+          document.body.append(probe);
+          const v = getComputedStyle(probe).getPropertyValue(prop);
+          probe.remove();
+          return v;
+        };
+        const widths = (el: Element) => Object.fromEntries(sides.map(s => [s, parseFloat(getComputedStyle(el).getPropertyValue(`border-${s}-width`))]));
+        const tbx = document.querySelector(`.${sclass}`)!;
+        const cs = getComputedStyle(tbx);
+        return {
+          tabbox: widths(tbx),
+          colors: sides.map(s => cs.getPropertyValue(`border-${s}-color`)),
+          radius: cs.borderTopLeftRadius,
+          tabs: widths(tbx.querySelector(':scope > .z-tabs')!),
+          panels: widths(tbx.querySelector(':scope > .z-tabpanels')!),
+          color: resolve('color', 'var(--zk-tab-border-color)'),
+          card: resolve('border-top-left-radius', 'var(--zk-shape-card)'),
+        };
+      }, [sclass, SIDES] as const);
+
+      expect(m.tabbox, 'the tabbox draws the outline on all four sides').toEqual({ top: 1, right: 1, bottom: 1, left: 1 });
+      expect(m.colors, 'the outline uses --zk-tab-border-color').toEqual([m.color, m.color, m.color, m.color]);
+      expect(m.radius, 'the outline has the card radius').toBe(m.card);
+      expect(m.panels, 'the panels draw no frame of their own').toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+      const divider = DIVIDER[orient];
+      expect(m.tabs, `the tab bar keeps only its divider towards the panels (${divider})`)
+        .toEqual({ top: 0, right: 0, bottom: 0, left: 0, [divider]: 1 });
+    });
+  }
+
+  for (const sclass of ['to-top-scroll', 'to-bottom-scroll']) {
+    test(`tabbox — ${sclass}: the scroll buttons and their divider line up with the strip`, { tag: '@ZK-6430' }, async ({ page }) => {
+      const m = await page.evaluate((sclass) => {
+        const tbx = document.querySelector(`.${sclass}`)!;
+        const rect = (sel: string) => {
+          const r = tbx.querySelector(`:scope > ${sel}`)!.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+        };
+        const outer = tbx.getBoundingClientRect();
+        const inner = { top: outer.top + 1, bottom: outer.bottom - 1, left: outer.left + 1, right: outer.right - 1 };
+        return { inner, tabs: rect('.z-tabs'), l: rect('.z-tabbox-left-scroll'), r: rect('.z-tabbox-right-scroll') };
+      }, sclass);
+      for (const btn of [m.l, m.r]) {
+        expect(btn.top, 'button top = strip top').toBeCloseTo(m.tabs.top, 0);
+        expect(btn.bottom, 'button bottom = strip bottom').toBeCloseTo(m.tabs.bottom, 0);
+      }
+      expect(m.l.left, 'left button starts inside the outline').toBeCloseTo(m.inner.left, 0);
+      expect(m.r.right, 'right button ends inside the outline').toBeCloseTo(m.inner.right, 0);
+    });
+  }
+
+  test('tabbox — the toolbar sits in the strip row inside the outline', { tag: '@ZK-6430' }, async ({ page }) => {
+    const m = await page.evaluate(() => {
+      const tbx = document.querySelector('.to-toolbar')!;
+      const o = tbx.getBoundingClientRect();
+      const t = tbx.querySelector(':scope > .z-tabs')!.getBoundingClientRect();
+      const b = tbx.querySelector(':scope > .z-toolbar')!.getBoundingClientRect();
+      return { innerTop: o.top + 1, innerRight: o.right - 1, tabsTop: t.top, tabsBottom: t.bottom, top: b.top, right: b.right, bottom: b.bottom };
+    });
+    expect(m.top, 'toolbar top = strip top').toBeCloseTo(m.tabsTop, 0);
+    expect(m.top, 'toolbar starts inside the outline').toBeCloseTo(m.innerTop, 0);
+    expect(m.right, 'toolbar ends inside the outline').toBeCloseTo(m.innerRight, 0);
+    expect(m.bottom, 'toolbar stays in the strip row').toBeLessThanOrEqual(m.tabsBottom + 0.5);
+  });
+});

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6430.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 18 15:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the tab bar and the panels of each tabbox share one closed outline; the box is not open at the tab bar's side and no edge is doubled.
+	</label>
+	<tabbox id="top" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="bottom" orient="bottom" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="left" orient="left" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="right" orient="right" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+</zk>
