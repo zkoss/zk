@@ -20,8 +20,10 @@ import org.zkoss.bind.BindContext;
  */
 public interface CommandBinding extends Binding {
 	/**
-	 * Call the command associated with this binding.
-	 * @param ctx the binding runtime context 
+	 * Call the command associated with this binding. The default implementation
+	 * invokes the public view-model method named by the command expression with
+	 * the context attributes as a Map; the binder does not use it to run commands.
+	 * @param ctx the binding runtime context
 	 */
 	public void execute(BindContext ctx);
 

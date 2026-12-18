@@ -32,33 +32,42 @@ public interface SaveBinding extends Binding {
 	public void save(BindContext ctx);
 
 	/**
-	 * do the validation by validator
-	 * @param vctx
+	 * do the validation by validator.
+	 * Callers should check {@link #hasValidator()} first; the default
+	 * implementations throw a {@link NullPointerException} if there is no validator.
+	 * @param vctx the validation context
 	 */
 	public void validate(ValidationContext vctx);
 
 	/**
 	 * Returns {@link Property} to be validated.
+	 * It is provided whether or not this binding has a validator.
 	 * @param ctx the binding runtime context
-	 * @return {@link Property} to be validated.
+	 * @return the {@link Property} to be validated
 	 */
 	public Property getValidate(BindContext ctx);
 
 	/**
 	 * Returns whether to do validation. which means, if true, than getValidator should not return null
-	 * @return whether to do validation.
+	 * @return whether this binding has a validator, i.e. whether to do validation.
 	 */
 	public boolean hasValidator();
 
 	/**
 	 * return {@link Validator} to do validation
-	 * @return the validator if existed
+	 * The validator expression is evaluated on each call; if it yields a string,
+	 * the validator registered under that name in the binder is returned; the
+	 * binder throws if no validator is registered under that name.
+	 * @return the validator if existed; null if this binding has no validator
+	 * @throws ClassCastException if the validator expression yields neither a
+	 * {@link Validator} nor a string
 	 */
 	public Validator getValidator();
 
 	/**
 	 * Returns an argument {@code <tags, object>} pairs map for validator.
-	 * @return an argument {@code <tags, object>} pairs map for validator.
+	 * @return an argument {@code <tags, object>} pairs map for validator; null if
+	 * no argument is specified.
 	 */
 	public Map<String, Object> getValidatorArgs();
 }

@@ -26,7 +26,12 @@ import org.zkoss.zul.ListModelArray;
 import org.zkoss.zul.ListModelList;
 
 /**
- * ELResolver for {@link ListModel}.
+ * ELResolver for {@link ListModel}. A property that is a number, character,
+ * boolean or numeric string resolves to the element at that index; out of range
+ * resolves to null. Setting a value in range writes the element of a
+ * {@link ListModelArray} or {@link ListModelList}, and throws
+ * {@link PropertyNotWritableException} for any other ListModel; out of range is
+ * ignored.
  * @author henrichen
  * @since 6.0.0
  */

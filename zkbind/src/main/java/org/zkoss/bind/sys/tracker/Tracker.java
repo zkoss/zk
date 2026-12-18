@@ -37,6 +37,7 @@ public interface Tracker {
 	 * @param srcComp the source component with the associated binding
 	 * @param srcSeries the dot series as an array of source property name.
 	 * @param srcBinding the associated binding
+	 * @param dependsOnComp the component of the depends-on property
 	 * @param dependsOnSeries the dot series as an array of dependsOn property name.
 	 */
 	public void addDependsOn(Component srcComp, String[] srcSeries, Binding srcBinding, Component dependsOnComp,
@@ -70,7 +71,8 @@ public interface Tracker {
 	 * Returns all bindings that associated with the specified property.
 	 * @param base base object
 	 * @param propName property name
-	 * @return all LoadBindings that associated with the specified property.
+	 * @return a new set of all LoadBindings that associated with the specified
+	 * property, including those associated with the kid bases.
 	 */
 	public Set<LoadBinding> getLoadBindings(Object base, String propName);
 
@@ -78,7 +80,8 @@ public interface Tracker {
 	 * Returns all direct bindings that associated with the specified property.
 	 * @param base base object
 	 * @param propName property name
-	 * @return all direct LoadBindings that associated with the specified property.
+	 * @return a new set of all direct LoadBindings that associated with the
+	 * specified property.
 	 * @since 10.2.0
 	 */
 	public Set<LoadBinding> getDirectLoadBindings(Object base, String propName);
@@ -87,7 +90,8 @@ public interface Tracker {
 	 * Returns all bindings that associated with the kid bases of specified property.
 	 * @param base base object
 	 * @param propName property name
-	 * @return all bindings that associated with the kid bases of specified property.
+	 * @return a new set of all bindings that associated with the kid bases of
+	 * specified property.
 	 * @since 10.2.0
 	 */
 	public Set<LoadBinding> getKidBaseLoadBindings(Object base, String propName);

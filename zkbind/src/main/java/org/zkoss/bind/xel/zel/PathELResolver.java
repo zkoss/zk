@@ -27,7 +27,9 @@ import org.zkoss.zel.impl.parser.AstIdentifier;
 import org.zkoss.zel.impl.parser.Node;
 
 /**
- * Handle dot series path when evaluating expression.
+ * Handle dot series path when evaluating expression. It never resolves a value:
+ * it records the path and the number of the remaining kids of the expression in
+ * the EL context, for the other resolvers to read.
  * @author henrichen
  * @since 6.0.0
  */

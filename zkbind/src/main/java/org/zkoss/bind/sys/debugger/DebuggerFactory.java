@@ -28,7 +28,12 @@ public abstract class DebuggerFactory {
 	private static DebuggerFactory _factory;
 	private static boolean _instanceSet;
 
+	/** The library property that enables the debugger when set to {@code true}. */
 	public static final String ENABLE_PROP = "org.zkoss.bind.DebuggerFactory.enable";
+	/**
+	 * The library property of the factory class name; the default factory is used
+	 * if it is empty.
+	 */
 	public static final String FACTORY_CLASS_PROP = "org.zkoss.bind.DebuggerFactory.class";
 
 	/**
@@ -45,7 +50,12 @@ public abstract class DebuggerFactory {
 
 	/**  
 	 * Thread safe method to get the factory instance
+	 * The factory is created once, and only if {@link #ENABLE_PROP} is
+	 * {@code true}.
 	 * @return default factory, null if there is no factory existed
+	 * @throws org.zkoss.zk.ui.UiException on the first call, if the class of
+	 * {@link #FACTORY_CLASS_PROP} cannot be loaded or instantiated; later calls
+	 * return null
 	 */
 	public static DebuggerFactory getInstance() {
 		if (_instanceSet) {

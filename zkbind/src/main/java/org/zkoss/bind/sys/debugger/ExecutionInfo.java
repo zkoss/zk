@@ -20,13 +20,22 @@ import org.zkoss.zk.ui.Component;
  */
 public interface ExecutionInfo {
 
-	/** the component of this info **/
+	/**
+	 * the component of this info
+	 * @return the component of this info
+	 */
 	public Component getComponent();
 
-	/** the type of this info **/
+	/**
+	 * the type of this info
+	 * @return the type of this info
+	 */
 	public String getType();
 
-	/** the note of this info **/
+	/**
+	 * the note of this info
+	 * @return the note of this info
+	 */
 	public String getNote();
 
 }

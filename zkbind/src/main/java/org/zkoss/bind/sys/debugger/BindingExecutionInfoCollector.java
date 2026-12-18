@@ -21,16 +21,19 @@ public interface BindingExecutionInfoCollector {
 
 	/**
 	 * push the execution stack
+	 * @param name the name of the execution to push
 	 */
 	void pushStack(String name);
 
 	/**
 	 * pop the execution stack
+	 * @return the name of the popped execution
 	 */
 	String popStack();
 
 	/**
 	 * add an execution information
+	 * @param info the execution information to add
 	 */
 	void addInfo(ExecutionInfo info);
 }

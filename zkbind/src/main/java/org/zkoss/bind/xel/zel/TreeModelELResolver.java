@@ -25,7 +25,9 @@ import org.zkoss.zel.PropertyNotWritableException;
 import org.zkoss.zul.TreeModel;
 
 /**
- * ELResolver for {@link TreeModel}.
+ * ELResolver for {@link TreeModel}. An {@code int[]} (or another array of numbers)
+ * property of the base resolves to the child at that path. It is read-only: setting
+ * a value does nothing.
  * @author dennis
  * @since 6.0.0
  */
