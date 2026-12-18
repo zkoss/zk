@@ -30,11 +30,14 @@ package org.zkoss.zk.ui.util;
  */
 public interface ForEachStatus {
 	/** Returns the status of the enclosing forEach statement.
+	 *
+	 * @return the status of the enclosing iteration, or null if there is none
 	 */
 	public ForEachStatus getPrevious();
 
 	/**
 	 * Returns the object of this iteration.
+	 * @return the object of the current round
 	 * @since 8.0.0
 	 */
 	public Object getCurrent();
@@ -46,31 +49,43 @@ public interface ForEachStatus {
 	 *
 	 * <p>For example, if the iteration starts at the fifth element
 	 * (forEachBegin is 4), then the first value returned by this method will be 4.
+	 *
+	 * @return the 0-based index of the current round
 	 */
 	public int getIndex();
 
 	/** Returns the index (starting from 0) that the iteration begins at,
 	 * or null if not specified (and 0 is assumed).
+	 *
+	 * @return the begin index, or null if not specified
 	 */
 	public Integer getBegin();
 
 	/** Returns the index (starting from 0) that the iteration ends at,
 	 * or null if not specified (and the last element is assumed).
+	 *
+	 * @return the end index, or null if not specified
 	 */
 	public Integer getEnd();
 
 	/**Returns whether the current round is the first pass through the iteration
+	 *
+	 * @return true if it is the first round
 	 * @since 8.0.0
 	 */
 	public boolean isFirst();
 
 	/**Returns whether the current round is the last pass through the iteration
+	 *
+	 * @return true if it is the last round
 	 * @since 8.0.0
 	 */
 	public boolean isLast();
 
 	/** Returns the value of the 'step' attribute for the associated tag,
 	 * or null if no 'step' attribute was specified.
+	 *
+	 * @return the step, or null if not specified
 	 * @since 8.0.0
 	 */
 	public Integer getStep();
@@ -81,7 +96,8 @@ public interface ForEachStatus {
 	 * iteration (in context with all rounds the current iteration will
 	 * perform). As an example, an iteration with begin = 5, end = 15, and step
 	 * = 5 produces the counts 1, 2, and 3 in that order.
-	 * 
+	 *
+	 * @return the 1-based count of the current round
 	 * @since 8.0.0
 	 */
 	public int getCount();

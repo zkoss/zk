@@ -32,6 +32,8 @@ public abstract class GenericInitiator implements Initiator, InitiatorExt {
 	}
 
 	/** It is used only for backward compatibility. Don't use it.
+	 * It does nothing; {@link #doAfterCompose(Page, Component[])} calls it.
+	 * @param page the page being evaluated
 	 */
 	public void doAfterCompose(Page page) {
 	}

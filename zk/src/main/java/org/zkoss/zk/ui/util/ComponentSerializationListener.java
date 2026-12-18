@@ -35,10 +35,14 @@ import org.zkoss.zk.ui.Component;
  */
 public interface ComponentSerializationListener {
 	/** Called when a component is going to serialize this object.
+	 *
+	 * @param comp the component that holds this object
 	 */
 	public void willSerialize(Component comp);
 
 	/** Called when a component has de-serialized this object back.
+	 *
+	 * @param comp the component that holds this object
 	 */
 	public void didDeserialize(Component comp);
 }

@@ -35,7 +35,8 @@ import org.zkoss.zk.ui.Session;
  *
  * <p>Similarly, you can configure the time zone (that is used by
  * some components, such as Datebox) as follows:<br/>
- *   <code>sess.setAttribute({@link org.zkoss.web.Attributes#PREFERRED_TIME_ZONE}, myLocale);</code>
+ *   <code>sess.setAttribute({@link org.zkoss.web.Attributes#PREFERRED_TIME_ZONE},
+ *   myTimeZone);</code>
  *
  * <p>How this interface is used.
  * <ol>
@@ -68,6 +69,10 @@ import org.zkoss.zk.ui.Session;
 public interface RequestInterceptor {
 	/** Called before a request is processed by ZK Loader or ZK
 	 * Update Engine.
+	 *
+	 * <p>To reject the request, throw an exception. It is wrapped in a
+	 * {@link org.zkoss.zk.ui.UiException} and propagated, so the request is
+	 * not processed.
 	 *
 	 * @param sess the session (never null)
 	 * @param request the request (never null).

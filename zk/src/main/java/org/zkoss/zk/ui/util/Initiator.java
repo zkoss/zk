@@ -28,6 +28,8 @@ import org.zkoss.zk.ui.Page;
  *
  * <p>Once specified, an instance is created and {@link #doInit} is called
  * before the page is evaluated.
+ * An initiator registered as a listener in WEB-INF/zk.xml is invoked in the same
+ * way for every page, with an empty map of arguments.
  * <p>If you'd like to intercept other activity, you could implement
  * {@link InitiatorExt} too.
  * Then, {@link InitiatorExt#doAfterCompose} is called
@@ -65,6 +67,9 @@ public interface Initiator {
 	 * Of course, it is better to have a more meaningful name for
 	 * each argument.
 	 * If no argument is specified, args is an empty map (never null).
+	 * @throws Exception if the initialization fails. It is wrapped in
+	 * a {@link org.zkoss.zk.ui.UiException} and aborts the evaluation of the page;
+	 * {@link InitiatorExt#doCatch} and {@link InitiatorExt#doFinally} are not called.
 	 */
 	public void doInit(Page page, Map<String, Object> args) throws Exception;
 }

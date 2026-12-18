@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.Session;
  * <li>First, you specify a class that implements this interface
  * in WEB-INF/zk.xml as a listener.
  * </li>
- * <li>Then, even time ZK loader creates a new session, an instance of
+ * <li>Then, every time ZK loader creates a new session, an instance of
  * the specified class is instantiated and {@link #init} is called.</li>
  * </ol>
  * 
@@ -42,6 +42,9 @@ public interface SessionInit {
 	 * @param request the request caused the session being created.
 	 * If HTTP and servlet, it is javax.servlet.http.HttpServletRequest.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws Exception if the initialization fails. It is wrapped in a
+	 * {@link org.zkoss.zk.ui.UiException} and propagated to the request that
+	 * creates the session.
 	 * @since 3.0.1
 	 */
 	public void init(Session sess, Object request) throws Exception;

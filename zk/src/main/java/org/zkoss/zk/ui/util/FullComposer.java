@@ -19,7 +19,7 @@ package org.zkoss.zk.ui.util;
  * to indicate that it requires the full control.
  * By full control we mean, in addition to the component it is associated,
  * the method of {@link Composer}/{@link ComposerExt} will be called
- * when composing every its child component.
+ * when composing every descendant component.
  *
  * <p>For example,
  * <pre><code>

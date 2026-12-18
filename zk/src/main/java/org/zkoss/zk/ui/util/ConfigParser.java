@@ -29,6 +29,11 @@ import org.zkoss.idom.Element;
  * </system-config>
  * }</pre>
  *
+ * <p>Each parser is instantiated once when the configuration is loaded.
+ * An element of zk.xml that ZK does not recognize is passed to the parsers
+ * in the order they are registered, until one of them returns true;
+ * if none does, an error is logged.
+ *
  * @author tomyeh
  * @since 5.0.0
  */

@@ -25,6 +25,8 @@ import java.io.InputStream;
  *
  * <p>It is currently used to decide the encoding of the upload file
  * if specified by {@link Configuration#setUploadCharsetFinder}.
+ * It is consulted only for an uploaded {@code text/*} file whose content
+ * type carries no charset parameter.
  *
  * @author tomyeh
  * @since 3.0.0
@@ -35,6 +37,9 @@ public interface CharsetFinder {
 	 *
 	 * @param contentType the content type (never null)
 	 * @param content the content
+	 * @return the character set, or null if it is unable to determine one
+	 * (then {@link Configuration#getUploadCharset} is used)
+	 * @throws IOException if failed to read the content
 	 */
 	public String getCharset(String contentType, InputStream content) throws IOException;
 }

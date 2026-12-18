@@ -53,6 +53,7 @@ public class URIInfo {
 
 	/** Constructor.
 	 * It is equivalent to URIInfo(uri, SEND_REDIRECT).
+	 * @param uri the URI. (Notice that URI is not encoded with servlet context yet)
 	 */
 	public URIInfo(String uri) {
 		this(uri, SEND_REDIRECT);
