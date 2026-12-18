@@ -183,10 +183,15 @@ export class Tabpanel extends zul.ContainerWidget {
 		if (hgh && hgh != 'auto') {
 			if (!tabbox.inAccordionMold()) {
 				const n = this.$n_(),
-					extraHgh = tabbox.isHorizontal() ? zk(tabbox.tabs).offsetHeight()
-													 : zk(n.parentNode).padBorderHeight();
+					extraHgh = zk(n.parentNode).padBorderHeight()
+						+ (tabbox.isHorizontal() ? zk(tabbox.tabs).offsetHeight() : 0);
 				// B50-ZK-473: Tabpanel in vertical Tabbox should always have full height
 				n.style.height = jq.px0(zk(tabbox).contentHeight() - extraHgh);
+				if (tabbox.isHorizontal()) {
+					// ZK-6430: the sizes above are rounded, and a fraction too much raises a scrollbar
+					if (n.style.maxHeight == '100%') n.style.maxHeight = '';
+					if (jq(n).css('max-height') == 'none') n.style.maxHeight = '100%';
+				}
 			} else {
 				const n = this.$n_();
 				let hgh = tbx.offsetHeight - zk(n.parentNode).padBorderHeight();
