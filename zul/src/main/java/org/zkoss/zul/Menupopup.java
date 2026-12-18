@@ -25,8 +25,9 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zk.ui.ext.Disable;
 
 /**
- * A container used to display menus. It should be placed inside a
- * {@link Menu}.
+ * A container used to display menus. It is usually placed inside a
+ * {@link Menu}. Only {@link Menuitem}, {@link Menuseparator} and {@link Menu}
+ * are allowed as children.
  *
  * <p>Supported event: onOpen.<br/>
  * Note: to have better performance, onOpen is sent only if
@@ -55,7 +56,14 @@ public class Menupopup extends Popup {
 	/**
 	 * Sets the current active item in this menupopup.
 	 *
+	 * <p>The request is sent to the client as an AU response, which highlights the
+	 * item. The client ignores the request if the item is not eligible to be
+	 * active at the client when the response arrives.
+	 *
 	 * @param childIndex the index of menupopup children
+	 * @throws WrongValueException if {@code childIndex} is out of bound, or the
+	 * child at the index is neither a {@link Menuitem} nor a {@link Menu}
+	 * @throws UiException if the child at the index is disabled or invisible
 	 * @since 8.6.0
 	 */
 	public void setActive(int childIndex) {

@@ -29,6 +29,15 @@ import org.zkoss.zul.impl.XulElement;
  * the id of the popup to either the {@link #setPopup},
  * {@link #setContext} or {@link #setTooltip} attribute of the element.
  *
+ * <p>A popup is invisible until it is opened, and its visibility is managed by
+ * {@link #open} and {@link #close}: {@link #setVisible} is not allowed.
+ *
+ * <p>Events: onOpen<br/>
+ * Sent by the client when the popup is opened or closed there. The server
+ * updates the visible state of the popup and then posts the
+ * {@link org.zkoss.zk.ui.event.OpenEvent}, whose
+ * {@link org.zkoss.zk.ui.event.OpenEvent#isOpen} tells which one it is.
+ *
  * <p>Default {@link #getZclass}: z-popup.(since 3.5.0)
  *
  * @author tomyeh
@@ -38,10 +47,17 @@ public class Popup extends XulElement {
 		addClientEvent(Popup.class, Events.ON_OPEN, CE_IMPORTANT);
 	}
 
+	/** Creates a popup that is closed (invisible) initially.
+	 */
 	public Popup() {
 		super.setVisible(false);
 	}
 
+	/** Creates a popup for a subclass that decides the initial visibility.
+	 * @param visible false to make the popup closed (invisible) initially,
+	 * the same as {@link #Popup()}; true to leave the visibility untouched,
+	 * which is visible for a component
+	 */
 	protected Popup(boolean visible) {
 		// some sub class should construct without setVisible(false)
 		if (!visible)
@@ -58,8 +74,8 @@ public class Popup extends XulElement {
 	 * However, if you want to show it manually, you can invoke this
 	 * method directly.
 	 *
-	 * @param x the X coordinate
-	 * @param y the Y coordinate
+	 * @param x the X coordinate, in pixels relative to the page
+	 * @param y the Y coordinate, in pixels relative to the page
 	 * @since 3.0.0
 	 */
 	public void open(String x, String y) {
@@ -82,8 +98,8 @@ public class Popup extends XulElement {
 	 * However, if you want to show it manually, you can invoke this
 	 * method directly.
 	 *
-	 * @param x the X coordinate
-	 * @param y the Y coordinate
+	 * @param x the X coordinate, in pixels relative to the page
+	 * @param y the Y coordinate, in pixels relative to the page
 	 * @since 3.0.0
 	 */
 	public void open(int x, int y) {
@@ -91,12 +107,12 @@ public class Popup extends XulElement {
 	}
 
 	/**
-	 * Opens this popup right below the specified component at the client.
+	 * Opens this popup at the pointer, relative to the specified component.
 	 * <p>By default the position "at_pointer" is assumed.(since 5.0.0)
-	 * 
-	 * @see Popup#open(Component, String)
+	 *
 	 * @param ref the reference component to position the popup.
 	 * It cannot be null.
+	 * @see Popup#open(Component, String)
 	 * @since 3.0.0
 	 */
 	public void open(Component ref) {
@@ -104,7 +120,8 @@ public class Popup extends XulElement {
 	}
 
 	/**
-	 * Opens this popup right below the specified component at the client.
+	 * Opens this popup next to the specified component at the client,
+	 * at the specified position.
 	 * <p>In most cases, the popup is shown automatically when specified
 	 * in the tooltip, popup and context properties
 	 * ({@link XulElement#setTooltip}, {@link XulElement#setPopup},
@@ -140,12 +157,11 @@ public class Popup extends XulElement {
 	 * </ul>
 	 * 
 	 * @param ref the reference component to position the popup.
-	 * It cannot be null. 
-	 * @param position the descriptions above are for a locale where the UI is 
-	 * displayed left to right and top to bottom. In this case, before is the top,
-	 * after is the bottom, start is the left and end is the right. For right to left locales,
-	 * start is the right and end is the left. 
-	 * 
+	 * It cannot be null.
+	 * @param position one of the values above. The descriptions above are for a
+	 * locale where the UI is displayed left to right and top to bottom. In this
+	 * case, before is the top, after is the bottom, start is the left and end is
+	 * the right. For right to left locales, start is the right and end is the left.
 	 * @since 3.6.1
 	 */
 	public void open(Component ref, String position) {
@@ -177,6 +193,9 @@ public class Popup extends XulElement {
 
 	/** Not allowed.
 	 * Use {@link #open} to open, and {@link #close} to close.
+	 * @param visible ignored
+	 * @return never returns normally
+	 * @throws UnsupportedOperationException always
 	 */
 	public boolean setVisible(boolean visible) {
 		throw new UnsupportedOperationException("Use open/close instead");
@@ -190,6 +209,8 @@ public class Popup extends XulElement {
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
 	 * it also handles onOpen.
+	 * @param request the AU request
+	 * @param everError whether any error ever occurred before
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

@@ -36,6 +36,10 @@ public class Menuseparator extends XulElement {
 		return false;
 	}
 
+	/** Returns whether this separator is placed in a {@link Menupopup}, rather
+	 * than directly in a {@link Menubar}.
+	 * @return whether the parent is a {@link Menupopup}
+	 */
 	public boolean isPopup() {
 		return getParent() instanceof Menupopup;
 	}
