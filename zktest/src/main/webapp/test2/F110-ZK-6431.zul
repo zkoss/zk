@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6431.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 18 15:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the success buttons are emerald (#007d4c) and the warning buttons a deep orange (#ba4a00).
+	</label>
+	<hlayout>
+		<button id="success" label="OK" sclass="z-button-success"/>
+		<button id="outlinedSuccess" label="OK" sclass="z-button-outlined-success"/>
+		<button id="warning" label="Careful" sclass="z-button-warning"/>
+		<button id="outlinedWarning" label="Careful" sclass="z-button-outlined-warning"/>
+		<button id="textWarning" label="Careful" sclass="z-button-text-warning"/>
+	</hlayout>
+</zk>

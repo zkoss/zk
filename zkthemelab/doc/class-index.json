@@ -9856,6 +9856,20 @@
    "z-south-splitter-button",
    "z-south-title"
   ],
+  "pv/button-status-color-guard.zul": [
+   "z-button",
+   "z-button-outlined-success",
+   "z-button-outlined-warning",
+   "z-button-success",
+   "z-button-text-success",
+   "z-button-text-warning",
+   "z-button-warning",
+   "z-hlayout",
+   "z-hlayout-inner",
+   "z-page",
+   "z-vlayout",
+   "z-vlayout-inner"
+  ],
   "pv/camera-guard.zul": [
    "z-camera",
    "z-camera-real",

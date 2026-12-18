@@ -1,0 +1,17 @@
+<?page title="Button status colour guard" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for color.spec.ts: the filled, outlined and text buttons of the success and warning colours. Lives under
+     pv/ so gallery-scan, forced-colors-gallery and font-size-equivalence do not pick it up as a page. -->
+<zk>
+<vlayout spacing="16px">
+    <hlayout spacing="16px">
+        <button label="Success" sclass="z-button-success"/>
+        <button label="Success" sclass="z-button-outlined-success"/>
+        <button label="Success" sclass="z-button-text-success"/>
+    </hlayout>
+    <hlayout spacing="16px">
+        <button label="Warning" sclass="z-button-warning"/>
+        <button label="Warning" sclass="z-button-outlined-warning"/>
+        <button label="Warning" sclass="z-button-text-warning"/>
+    </hlayout>
+</vlayout>
+</zk>
