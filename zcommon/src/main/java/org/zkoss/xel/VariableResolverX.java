@@ -32,7 +32,7 @@ package org.zkoss.xel;
  * @since 5.0.0
  */
 public interface VariableResolverX extends VariableResolver {
-	/** Resolves the the given variable on the given base object.
+	/** Resolves the given variable on the given base object.
 	 *
 	 * <p>It resolves not only top-level variables but also properties.
 	 * For example, when resolving <code>foo.duke</code>,
@@ -45,6 +45,8 @@ public interface VariableResolverX extends VariableResolver {
 	 * @param base the base object whose property value is to be returned,
 	 * or null to resolve a top-level variable.
 	 * @param name the name of the variable (or property) to resolve
+	 * @return the value of the variable (or property), or null if not found
+	 * @throws XelException if failed to resolve the variable
 	 */
 	public Object resolveVariable(XelContext ctx, Object base, Object name)
 	throws XelException;

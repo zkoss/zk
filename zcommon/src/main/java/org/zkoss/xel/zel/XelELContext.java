@@ -42,6 +42,13 @@ public class XelELContext extends ELContext {
 			}
 		};
 
+	/** Constructs a ZEL context based on a XEL context.
+	 * If xelc has the attribute named after
+	 * {@code org.zkoss.zel.ImportHandler.PageClassResolver}'s class name,
+	 * it is registered as the page class resolver of this context.
+	 *
+	 * @param xelc the XEL context. It cannot be null.
+	 */
 	public XelELContext(XelContext xelc) {
 		_xelc = xelc;
 		_resolver = newELResolver(xelc);
@@ -50,6 +57,11 @@ public class XelELContext extends ELContext {
 			putContext(ImportHandler.PageClassResolver.class, classResolver);
 	}
 
+	/** Creates the resolver of this context.
+	 *
+	 * @param xelc the XEL context
+	 * @return a {@link XelELResolver} based on xelc
+	 */
 	protected ELResolver newELResolver(XelContext xelc) {
 		return new XelELResolver(xelc);
 	}
@@ -64,6 +76,10 @@ public class XelELContext extends ELContext {
 		return EMPTY_VAR_MAPPER; //not support
 	}
 	
+	/** Returns the XEL context this context is based on.
+	 *
+	 * @return the XEL context
+	 */
 	protected XelContext getXelContext() {
 		return _xelc;
 	}

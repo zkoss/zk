@@ -37,6 +37,10 @@ implements FunctionMapper, FunctionMapperExt, java.io.Serializable {
 	 * It checks whether any of them is null, or equals. And, returns
 	 * the non-null one if another is null.
 	 * If both null, it returns null.
+	 *
+	 * @param first the first function mapper, or null
+	 * @param second the second function mapper, or null
+	 * @return the combined function mapper, or null if both are null
 	 */
 	public static final
 	FunctionMapper combine(FunctionMapper first, FunctionMapper second) {
@@ -54,6 +58,11 @@ implements FunctionMapper, FunctionMapperExt, java.io.Serializable {
 	/** Constructor.
 	 * It is better to use {@link #combine} instead of this method
 	 * since it checks whether any of them is null or equals.
+	 *
+	 * @param first the first function mapper. It has the higher priority,
+	 * i.e., it is tried first.
+	 * @param second the second function mapper, tried if the first one
+	 * resolves nothing
 	 */
 	public DualFunctionMapper(FunctionMapper first, FunctionMapper second) {
 		_first = first;

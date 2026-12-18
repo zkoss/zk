@@ -39,8 +39,8 @@ import org.zkoss.xel.taglib.TaglibDefinition;
  *
  * @author tomyeh
  * @since 3.0.0
- * @since Taglib
- * @since Taglibs
+ * @see Taglib
+ * @see Taglibs
  */
 public class TaglibMapper
 implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
@@ -49,6 +49,8 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 	/** Map(String name, Class cls). */
 	protected Map<String, Class> _clses;
 
+	/** Constructs an empty mapper.
+	 */
 	public TaglibMapper() {
 	}
 
@@ -56,6 +58,7 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 	 *
 	 * @param name the logic name of the class
 	 * @param cls the class to import
+	 * @throws IllegalArgumentException if name is null or empty, or cls is null
 	 */
 	public void addClass(String name, Class cls) {
 		if (name == null || name.length() == 0 || cls == null)
@@ -69,6 +72,7 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 	 * @param prefix the prefix of the name
 	 * @param name the logic name of the function
 	 * @param func the function
+	 * @throws IllegalArgumentException if name is null or empty, or func is null
 	 */
 	public void addFunction(String prefix, String name, Function func) {
 		if (name == null || name.length() == 0 || func == null)
@@ -79,6 +83,12 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 	}
 
 	/** Loads function and class definitions from taglib.
+	 * The definitions of the same URL are cached, so a second load reads
+	 * from the cache (see {@link Taglibs#load(URL)}).
+	 *
+	 * @param prefix the prefix of the functions
+	 * @param url the URL of the taglib (TLD) file
+	 * @throws XelException if failed to load the taglib
 	 */
 	public void load(String prefix, URL url) throws XelException {
 		try {
@@ -88,11 +98,26 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		}
 	}
 	/** Loads function and class definitions from taglib.
+	 *
+	 * @param taglib the taglib to load, i.e., its prefix and URI
+	 * @param locator the locator used to locate the taglib
+	 * @throws XelException if the taglib is not found or failed to load
+	 * @see #load(String, String, Locator)
 	 */
 	public void load(Taglib taglib, Locator locator) {
 		load(taglib.getPrefix(), taglib.getURI(), locator);
 	}
 	/** Loads function and class definitions from taglib.
+	 * If the URI contains "://", it is not looked up with the locator.
+	 * Otherwise, the locator is tried first. The taglibs defined by
+	 * /metainfo/tld/config.xml (see {@link Taglibs#getDefaultURL}) are a
+	 * fallback, tried only if the URI is not found as a resource.
+	 *
+	 * @param prefix the prefix of the functions
+	 * @param uri the URI of the taglib
+	 * @param locator the locator used to locate the taglib
+	 * @throws IllegalArgumentException if prefix or uri is null
+	 * @throws XelException if the taglib is not found or failed to load
 	 */
 	public void load(String prefix, String uri, Locator locator)
 	throws XelException {
@@ -111,6 +136,12 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		load(prefix, url);
 	}
 	/** Loads function and class definitions from DOM.
+	 * Unlike {@link #load(String, URL)}, the result is not cached.
+	 *
+	 * @param prefix the prefix of the functions
+	 * @param root the root element of the taglib
+	 * @throws IllegalArgumentException if prefix or root is null
+	 * @throws XelException if failed to load the definitions
 	 */
 	public void load(String prefix, Element root)
 	throws XelException {

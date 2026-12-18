@@ -57,8 +57,10 @@ public class Evaluators {
 
 	/** Returns the implementation for the specified evaluator name.
 	 *
-	 * @param name the name of the evaluator, say, MVEL.
+	 * @param name the name of the evaluator, say, MVEL. It is case insensitive.
+	 * @return the class of the expression factory
 	 * @exception SystemException if not found or the class not found.
+	 * @exception IllegalArgumentException if name is null or empty
 	 */
 	@SuppressWarnings("unchecked")
 	public static final Class<? extends ExpressionFactory> getEvaluatorClass(String name) {
@@ -92,7 +94,8 @@ public class Evaluators {
 	 * for the specified evaluator name
 	 * exists.
 	 *
-	 * @param name the name of the evaluator, say, MVEL.
+	 * @param name the name of the evaluator, say, MVEL. It is case insensitive.
+	 * @return whether the evaluator exists. false if name is null
 	 */
 	public static final boolean exists(String name) {
 		if (name == null) return false;
@@ -113,6 +116,7 @@ public class Evaluators {
 	 * @param evalcls the class name of the evaluator, a.k.a., the expression factory
 	 * ({@link ExpressionFactory}).
 	 * @return the previous class name, or null if not defined yet
+	 * @exception IllegalArgumentException if name or evalcls is null or empty
 	 */
 	public static final String add(String name, String evalcls) {
 		if (name == null || name.length() == 0
@@ -134,15 +138,18 @@ public class Evaluators {
 	 * The evaluator is also known as the expression factory,
 	 * {@link ExpressionFactory}.
 	 *
-	 * <pre><code>
-&lt;xel-config&gt;
-  &lt;evaluator-name&gt;SuperEL&lt;/evaluator-name&gt;&lt;!-- case insensitive --!&gt;
-  &lt;evaluator-class&gt;my.MySuperEvaluator&lt;/evaluator-class&gt;
-&lt;/xel-config&gt;
-	 * </code></pre>
+	 * <pre>{@code
+<xel-config>
+  <evaluator-name>SuperEL</evaluator-name><!-- case insensitive -->
+  <evaluator-class>my.MySuperEvaluator</evaluator-class>
+</xel-config>
+	 * }</pre>
 	 *
-	 * @param config the XML element called zscript-config
-	 * @return the previous class, or null if not defined yet
+	 * @param config the XML element called xel-config
+	 * @return the previous class name, or null if not defined yet
+	 * @exception org.zkoss.util.IllegalSyntaxException if the evaluator-name
+	 * or evaluator-class element is missing
+	 * @exception IllegalArgumentException if the name or the class is empty
 	 */
 	public static final String add(Element config) {
 		//Spec: it is OK to declare an nonexist factory, since
@@ -190,6 +197,16 @@ public class Evaluators {
 
 	/** Resolves the variable based on the the specified context and
 	 * variable resolver.
+	 * If the resolver is an instance of {@link VariableResolverX},
+	 * {@link VariableResolverX#resolveVariable(XelContext,Object,Object)}
+	 * will be invoked (with a simple context wrapping the resolver, if ctx is null).
+	 * Otherwise, only a top-level variable (base is null) can be resolved.
+	 * @param ctx the context. It can be null.
+	 * @param resolver the variable resolver. If null, null will be returned.
+	 * @param base the base object whose property is to be resolved,
+	 * or null to resolve a top-level variable
+	 * @param name the name of the variable (or property) to resolve
+	 * @return the resolved value, or null if not found
 	 * @since 5.0.0
 	 */
 	public static Object resolveVariable(XelContext ctx,
@@ -207,7 +224,12 @@ public class Evaluators {
 	 * is an instance of {@link VariableResolverX}, then
 	 * {@link VariableResolverX#resolveVariable(XelContext,Object,Object)}
 	 * will be invoked.
+	 * Otherwise, only a top-level variable (base is null) can be resolved.
 	 * @param ctx the context. If null, null will be returned.
+	 * @param base the base object whose property is to be resolved,
+	 * or null to resolve a top-level variable
+	 * @param name the name of the variable (or property) to resolve
+	 * @return the resolved value, or null if not found
 	 * @since 5.0.0
 	 */
 	public static Object resolveVariable(XelContext ctx, Object base, Object name) {
@@ -227,6 +249,8 @@ public class Evaluators {
 	 * <p>Notice that it is always better to invoke {@link #resolveVariable(XelContext,Object,Object)}
 	 * if {@link XelContext} is available.
 	 * @param resolver the variable resolver. If null, null will be returned.
+	 * @param name the name of the top-level variable to resolve
+	 * @return the resolved value, or null if not found
 	 * @since 5.0.0
 	 */
 	public static Object resolveVariable(VariableResolver resolver, String name) {

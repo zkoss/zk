@@ -31,11 +31,15 @@ public interface Function {
 	 *
 	 * <p>Returns an array of length 0 if the underlying method
 	 * takes no parameters.
+	 *
+	 * @return the parameter types of this function
 	 */
 	public Class<?>[] getParameterTypes();
 	/** Returns a Class object that represents the formal return type
 	 * of the method
 	 * represented by this Method object.
+	 *
+	 * @return the return type of this function
 	 */
 	public Class<?> getReturnType();
 	/** Invokes this method with the specified arguments.
@@ -46,10 +50,16 @@ public interface Function {
 	 * ZK Spreadsheet's expressions.
 	 * @param args the arguments used for the method call.
 	 * If null, an Object array with zero length is assumed.
+	 * @return the result of the invocation
+	 * @throws Exception if the invocation failed. For a {@link
+	 * org.zkoss.xel.util.MethodFunction}, the exception thrown by the
+	 * underlying method is wrapped in an InvocationTargetException.
 	 */
 	public Object invoke(Object obj, Object... args) throws Exception;
 
 	/** Converts this function to a method, or null if unable to convert.
+	 *
+	 * @return the method, or null if unable to convert
 	 */
 	public Method toMethod();
 }

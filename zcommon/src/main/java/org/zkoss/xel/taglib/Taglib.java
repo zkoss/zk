@@ -25,6 +25,12 @@ package org.zkoss.xel.taglib;
 public class Taglib {
 	private final String _prefix, _uri;
 
+	/** Constructs a taglib.
+	 *
+	 * @param prefix the prefix of the taglib. It cannot be null.
+	 * @param uri the URI of the taglib. It cannot be null.
+	 * @throws NullPointerException if prefix or uri is null
+	 */
 	public Taglib(String prefix, String uri) {
 		if (prefix == null || uri == null)
 			throw new NullPointerException();
@@ -32,11 +38,15 @@ public class Taglib {
 		_uri = uri;
 	}
 
-	/** Returns the prefix. */
+	/** Returns the prefix.
+	 * @return the prefix
+	 */
 	public String getPrefix() {
 		return _prefix;
 	}
-	/** Returns the uri. */
+	/** Returns the uri.
+	 * @return the URI
+	 */
 	public String getURI() {
 		return _uri;
 	}
