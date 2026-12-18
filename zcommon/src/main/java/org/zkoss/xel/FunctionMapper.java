@@ -29,13 +29,16 @@ public interface FunctionMapper {
 	 * prefix.
 	 *
 	 * <p>Note: not all EL evaluator support {@link #resolveFunction}.
-	 * Currently only JSP 2.0/2.1 EL-based expression factories
-	 * support this method.
+	 * The built-in expression factories
+	 * ({@link org.zkoss.xel.el.ELFactory} and
+	 * {@link org.zkoss.xel.zel.ELFactory}) support this method.
 	 * You can check {@link ExpressionFactory#isSupported} for this
 	 * support.
 	 *
 	 * @param prefix the prefix of the function, or "" if no prefix
 	 * @param name the name of the function to resolve
+	 * @return the function, or null if not found
+	 * @throws XelException if failed to resolve the function
 	 */
 	public Function resolveFunction(String prefix, String name)
 	throws XelException;

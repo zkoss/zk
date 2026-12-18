@@ -43,7 +43,7 @@ public class Expressions {
 
 	/** An dummy expression that does nothing.
 	 * It is usually used as a flag to denote exceptional cases.
-	 * It it serializable.
+	 * It is serializable.
 	 */
 	public static final Expression DUMMY_EXPRESSION = new DummyExpr();
 
@@ -51,12 +51,11 @@ public class Expressions {
 
 	/** Instantiates an instance of {@link ExpressionFactory}.
 	 *
-	 * <p>The default class is {@link org.zkoss.xel.el.ELFactory},
-	 * which supports EL 2.0.
-	 * If you run under JVM 1.5 or later and deploy
-	 * <a href="http://code.google.com/p/zel/">zel.jar</a> in your class 
-	 * path, the default class is then {@link org.zkoss.xel.zel.ELFactory}
-	 * which supports EL 2.2.
+	 * <p>The default class is {@link org.zkoss.xel.zel.ELFactory},
+	 * which is based on ZEL (the zel module) and supports EL 2.2 and later.
+	 * Only if the class org.zkoss.zel.impl.ExpressionFactoryImpl cannot be
+	 * loaded by the current thread's context class loader, it falls back to
+	 * {@link org.zkoss.xel.el.ELFactory}, which supports EL 2.0.
 	 * To override it, you can specify the class by calling
 	 * {@link #setExpressionFactoryClass}, or use
 	 * {@link #newExpressionFactory(Class)} instead.
@@ -64,6 +63,8 @@ public class Expressions {
 	 * <p>For the ZK user, you can override it with zk.xml
 	 * or org.zkoss.zk.ui.util.Configuration.
 	 *
+	 * @return a new expression factory, of the class specified by
+	 * {@link #setExpressionFactoryClass} or the default class
 	 * @exception XelException if the specified class failed to load,
 	 * or instantiate.
 	 */
@@ -73,12 +74,11 @@ public class Expressions {
 	}
 	/** Instantiates an instance of {@link ExpressionFactory}.
 	 *
-	 * <p>The default class is {@link org.zkoss.xel.el.ELFactory},
-	 * which supports EL 2.0.
-	 * If you run under JVM 1.5 or later and deploy
-	 * <a href="http://code.google.com/p/zel/">zel.jar</a> in your class 
-	 * path, the default class is then {@link org.zkoss.xel.zel.ELFactory}
-	 * which supports EL 2.2.
+	 * <p>The default class is {@link org.zkoss.xel.zel.ELFactory},
+	 * which is based on ZEL (the zel module) and supports EL 2.2 and later.
+	 * Only if the class org.zkoss.zel.impl.ExpressionFactoryImpl cannot be
+	 * loaded by the current thread's context class loader, it falls back to
+	 * {@link org.zkoss.xel.el.ELFactory}, which supports EL 2.0.
 	 * To override it, you can specify the class by calling
 	 * {@link #setExpressionFactoryClass}, or specifying the class you prefer
 	 * in the expfcls argument.
@@ -87,7 +87,9 @@ public class Expressions {
 	 * or org.zkoss.zk.ui.util.Configuration.
 	 *
 	 * @param expfcls the class that implements {@link ExpressionFactory},
-	 * or null to use the default.
+	 * or null to use the class specified by
+	 * {@link #setExpressionFactoryClass}, or the default if not specified.
+	 * @return a new expression factory
 	 * @exception XelException if the specified class failed to load,
 	 * or instantiate.
 	 */
@@ -138,10 +140,17 @@ public class Expressions {
 	 * @param ctx the context information to evaluate the expression
      * It can be null, in which case no functions are supported for this
      * invocation.
+     * Note: {@link org.zkoss.xel.zel.ELFactory}, the default, does not accept
+     * null and throws NullPointerException.
 	 * @param expression the expression to be evaluated.
 	 * Note: the expression is enclosed
 	 * with ${ and }, regardless of what implementation is used.
 	 * @param expectedType the expected type of the result of the evaluation
+	 * @return the result of the evaluation
+	 * @throws XelException if the expression is illegal or the evaluation
+	 * failed. The default factory, {@link org.zkoss.xel.zel.ELFactory}, does
+	 * not wrap runtime exceptions, so they (such as
+	 * org.zkoss.zel.ELException) are thrown as is.
 	 */
 	public static final Object evaluate(XelContext ctx,
 	String expression, Class<?> expectedType)
@@ -152,12 +161,11 @@ public class Expressions {
 	/** Sets the implementation of the expression factory that shall
 	 * be used by the whole system, or null to use the system default.
 	 *
-	 * <p>Default: null - it means {@link org.zkoss.xel.el.ELFactory},
-	 * which supports EL 2.0.
-	 * If you run under JVM 1.5 or later and deploy
-	 * <a href="http://code.google.com/p/zel/">zel.jar</a> in your class 
-	 * path, the default class is then {@link org.zkoss.xel.zel.ELFactory}
-	 * which supports EL 2.2.
+	 * <p>Default: null - it means {@link org.zkoss.xel.zel.ELFactory},
+	 * which is based on ZEL (the zel module) and supports EL 2.2 and later.
+	 * Only if the class org.zkoss.zel.impl.ExpressionFactoryImpl cannot be
+	 * loaded by the current thread's context class loader, it falls back to
+	 * {@link org.zkoss.xel.el.ELFactory}, which supports EL 2.0.
 	 *
 	 * <p>Note: you can only specify an implementation that is compatible
 	 * with JSP EL here, since all built-in pages depend on it.
@@ -165,6 +173,8 @@ public class Expressions {
 	 * @param expfcls the implementation class, or null to use the default.
 	 * Note: expfcls must implement {@link ExpressionFactory}.
 	 * If null, the system default is used.
+	 * @throws IllegalArgumentException if expfcls does not implement
+	 * {@link ExpressionFactory}
 	 */
 	public static final void setExpressionFactoryClass(Class<? extends ExpressionFactory> expfcls) {
 		if (expfcls != null && !ExpressionFactory.class.isAssignableFrom(expfcls))
@@ -174,6 +184,8 @@ public class Expressions {
 	/** Returns the implementation of the expression factory that
 	 * is used by the whole system, or null to use the system default.
 	 *
+	 * @return the class set by {@link #setExpressionFactoryClass},
+	 * or null if the system default is used
 	 * @see #setExpressionFactoryClass
 	 */
 	public static final Class<? extends ExpressionFactory> getExpressionFactoryClass() {

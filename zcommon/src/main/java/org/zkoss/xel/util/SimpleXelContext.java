@@ -34,22 +34,38 @@ public class SimpleXelContext implements XelContext {
 	private FunctionMapper _mapper;
 	private Map<String, Object> _attrs;
 
+	/** Constructs a context with a variable resolver and a function mapper.
+	 *
+	 * @param resolver the variable resolver, or null if not available
+	 * @param mapper the function mapper, or null if not available
+	 */
 	public SimpleXelContext(VariableResolver resolver, FunctionMapper mapper) {
 		_resolver = resolver;
 		_mapper = mapper;
 	}
+	/** Constructs a context with a variable resolver, and without a
+	 * function mapper.
+	 *
+	 * @param resolver the variable resolver, or null if not available
+	 */
 	public SimpleXelContext(VariableResolver resolver) {
 		_resolver = resolver;
 	}
+	/** Constructs a context without a variable resolver or a function mapper.
+	 */
 	public SimpleXelContext() {
 	}
 
 	/** Sets the variable resolver, or null if not available.
+	 *
+	 * @param resolver the variable resolver
 	 */
 	public void setVariableResolver(VariableResolver resolver) {
 		_resolver = resolver;
 	}
 	/** Sets the function mapper, or null if not available.
+	 *
+	 * @param mapper the function mapper
 	 */
 	public void setFunctionMapper(FunctionMapper mapper) {
 		_mapper = mapper;

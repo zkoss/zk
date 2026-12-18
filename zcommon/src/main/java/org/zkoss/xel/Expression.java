@@ -25,6 +25,11 @@ package org.zkoss.xel;
  */
 public interface Expression {
 	/** Evaluates an expression that was previously prepared.
+	 *
+	 * @param ctx the context information (variable resolver, function mapper
+	 * and attributes) used to evaluate the expression
+	 * @return the result of the evaluation
+	 * @throws XelException if the evaluation failed
 	 */
 	public Object evaluate(XelContext ctx)
 	throws XelException;

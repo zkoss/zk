@@ -40,6 +40,11 @@ import org.zkoss.zel.StaticFieldELResolver;
 import org.zkoss.zel.impl.stream.StreamELResolverImpl;
 /**
  * An XEL implementation of ZEL ELResolver.
+ * It first lets the default resolvers of ZEL (beans, maps, lists, arrays,
+ * resource bundles, static fields and streams, see {@link #getELResolver})
+ * resolve a property. If none of them resolves it,
+ * the {@link VariableResolver} of the XEL context is asked
+ * (see {@link #resolve}).
  *
  * @since 6.0.0
  */
@@ -74,16 +79,31 @@ public class XelELResolver extends ELResolver {
 		REFERENCE_BINDING = tempCls;
 		GET_VALUE = tempMethod;
 	}
+	/** The XEL context this resolver is based on. */
 	protected final XelContext _ctx;
 
-	/** Constructor.
+	/** Constructs a resolver based on a XEL context.
+	 *
+	 * @param ctx the XEL context. Its variable resolver is used to resolve
+	 * a variable not resolved by the default ZEL resolvers.
 	 */
 	public XelELResolver(XelContext ctx) {
 		_ctx = ctx;
 	}
+	/** Returns the ZEL resolver that is tried before the variable resolver
+	 * of the XEL context.
+	 *
+	 * @return the shared default resolver, a composite of the ZEL resolvers
+	 * of beans, maps, lists, arrays, resource bundles, static fields
+	 * and streams
+	 */
 	protected ELResolver getELResolver() {
 		return DEFAULT;
 	}
+	/** Returns the XEL context this resolver is based on.
+	 *
+	 * @return the XEL context
+	 */
 	protected XelContext getXelContext() {
 		return _ctx;
 	}
@@ -97,6 +117,18 @@ public class XelELResolver extends ELResolver {
 		final Object o = getELResolver().getValue(ctx, base, property);
 		return ctx.isPropertyResolved() ? o : resolve(ctx, base, property); 
 	}
+	/** Resolves the property with the variable resolver of the XEL context.
+	 * If the resolver is a {@link VariableResolverX}, it is asked with
+	 * the base and the property. Otherwise, only a top-level variable
+	 * (base is null) is resolved. If the value is not null, the property
+	 * is marked as resolved.
+	 *
+	 * @param ctx the ZEL context
+	 * @param base the base object, or null to resolve a top-level variable
+	 * @param property the property (or variable) to resolve
+	 * @return the value, or null if there is no variable resolver
+	 * or it resolves nothing
+	 */
 	protected Object resolve(ELContext ctx, Object base, Object property) {
 		VariableResolver resolver = _ctx.getVariableResolver();
 		if (resolver != null) {
@@ -188,6 +220,8 @@ public class XelELResolver extends ELResolver {
 	}
 
 	/**
+	 * A bean name resolver that holds no bean: it resolves no name, and
+	 * setting a bean value does nothing.
 	 * It's a class copied from StandardELContext
 	 * @author Chunfu
 	 *
