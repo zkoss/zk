@@ -11,6 +11,9 @@ Copyright (C) 2013 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.bind.sys;
 
+/**
+ * Binding for loading the template of a component.
+ */
 public interface LoadTemplateBinding extends LoadBinding {
 
 }

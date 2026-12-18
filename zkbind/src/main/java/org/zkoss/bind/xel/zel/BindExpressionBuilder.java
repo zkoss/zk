@@ -50,8 +50,15 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 
 	private static final Logger _log = LoggerFactory.getLogger(BindExpressionBuilder.class);
 	private static final String _isVisitedKey = BindExpressionBuilder.class + "_isVisted";
+	/** The EL context of the expression. */
 	protected final BindELContext _ctx;
 
+	/**
+	 * Constructs the builder.
+	 * @param expression the expression to build
+	 * @param ctx the EL context, a {@link BindELContext}
+	 * @throws ELException if the expression is invalid
+	 */
 	public BindExpressionBuilder(String expression, ELContext ctx) throws ELException {
 		super(expression, ctx);
 		_ctx = (BindELContext) ctx;
@@ -59,6 +66,11 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 
 	//20110815, allow handle value dot series script (e.g. x.y.z ? a.b.c : d.e.f)
 	//will call back for each token node.
+	/**
+	 * Visits a node and adds the tracking of its dot series.
+	 * @param node the node
+	 * @throws ELException if the visit fails
+	 */
 	public void visit(Node node) throws ELException {
 		super.visit(node);
 		visitNode(node);
@@ -75,6 +87,13 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 
 	//to tracing load property dependency or form field(both save and load)
 	//path example, [vm,.p1,.firstName] or [fx.firstName]
+	/**
+	 * Adds the tracking of a dot series to the tracker of the binder, unless the
+	 * evaluation ignores the tracker ({@link BinderCtrl#IGNORE_TRACKER}), and records
+	 * the field name when the series starts with a form.
+	 * Nothing is done if the context has no binding or the series is empty.
+	 * @param series the dot series, e.g. {@code [vm, .p1, .firstName]}
+	 */
 	protected void addTracking(List<String> series) {
 		final Binding binding = _ctx.getBinding();
 		final boolean dotracker = !_ctx.ignoreTracker();
@@ -153,6 +172,11 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 		}
 	}
 
+	/**
+	 * Collects the dot series of a value or identifier node and adds its tracking.
+	 * Nothing is done if the context has no binding.
+	 * @param node the node
+	 */
 	protected void visitNode(Node node) {
 		if (_ctx.getBinding() == null)
 			return; //no need to build tracker, we are not in binding expression

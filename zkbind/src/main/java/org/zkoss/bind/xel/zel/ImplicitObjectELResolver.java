@@ -31,6 +31,10 @@ import org.zkoss.zel.impl.lang.EvaluationContext;
  */
 public class ImplicitObjectELResolver extends ELResolver {
 
+	/**
+	 * The bind context attribute that holds a {@code Map} from the name to the
+	 * value of the implicit objects.
+	 */
 	public static final String IMPLICIT_OBJECTS = "$IMPLICIT_OBJECTS$";
 
 	@SuppressWarnings("unchecked")
