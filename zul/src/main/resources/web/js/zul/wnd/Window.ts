@@ -368,33 +368,33 @@ function _getPosByParent(wgt: zul.wnd.Window, l: string, t: string): [string, st
 }
 
 /**
- * A window.
+ * A window: a container that can be embedded in the page or shown as an overlapped,
+ * popup, modal or highlighted window ({@link getMode}), with a title bar that can
+ * have close, maximize and minimize buttons.
  *
- * <p>Unlike other elements, each {@link Window} is an independent ID space.
+ * Unlike other elements, each {@link Window} is an independent ID space.
  * It means a window and all its descendants forms a ID space and
  * the ID of each of them is unique in this space.
  * You could retrieve any of them in this space by calling {@link Window.$f}.
  *
- * <p>If a window X is a descendant of another window Y, X's descendants
+ * If a window X is a descendant of another window Y, X's descendants
  * are not visible in Y's space. To retrieve a descendant, say Z, of X,
- * you have to invoke Y.$f('X').$f('Z').
+ * you have to invoke `Y.$f('X').$f('Z')`.
  *
- * <p>Events:<br/>
- * onMove, onOpen, onMaximize, onMinimize, and onClose.<br/>
- * Note: to have better performance, onOpen is sent only if a
- * non-deferrable event listener is registered.
+ * Events: `onMove`, `onOpen`, `onSize`, `onZIndex`, `onMaximize`, `onMinimize` and
+ * `onClose`.
  *
- * <p>`onClose` is sent when the close button is pressed
+ * `onClose` is sent when the close button is pressed
  * (if {@link isClosable} is true). The window has to detach or hide
  * the window.
  *
- * <p>On the other hand, `onOpen` is sent when a popup
+ * On the other hand, `onOpen` is sent when a popup
  * window (i.e., {@link getMode} is popup) is closed due to user's activity
- * (such as press ESC). This event is only a notification.
+ * (such as clicking outside of it). This event is only a notification.
  * In other words, the popup is hidden before the event is sent to the server.
  * The application cannot prevent the window from being hidden.
  *
- * @defaultValue {@link getZclass}: z-window.
+ * The default {@link getZclass} is `z-window`.
  */
 @zk.WrapClass('zul.wnd.Window')
 export class Window extends zul.ContainerWidget {
@@ -414,6 +414,7 @@ export class Window extends zul.ContainerWidget {
 	_nativebar = true;
 	/** @internal */
 	_title?: string;
+	/** The caption of this window, or `undefined` if it has none. */
 	caption?: zul.wgt.Caption;
 	/** @internal */
 	_skipper: zul.wnd.Skipper;
@@ -458,6 +459,12 @@ export class Window extends zul.ContainerWidget {
 	/** @internal */
 	_offset?: zk.Offset;
 
+	/**
+	 * Constructs a window. It listens to its own `onMaximize`, `onClose`, `onMove`,
+	 * `onSize` and `onZIndex` events with the lowest priority, to keep its state up
+	 * to date.
+	 * @param props - the properties to set
+	 */
 	constructor(props: Record<string, unknown>) {
 		super(props);
 		this._fellows = {};
@@ -471,11 +478,15 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * Sets the mode to overlapped, popup, modal, embedded or highlighted.
+	 * Sets the mode to overlapped, popup, modal, embedded or highlighted. The window
+	 * is redrawn if it changed. {@link doOverlapped}, {@link doPopup},
+	 * {@link doModal}, {@link doEmbedded} and {@link doHighlighted} call it.
 	 *
-	 * @param name - the mode which could be one of
-	 * "embedded", "overlapped", "popup", "modal", "highlighted".
-	 * Note: it cannot be "modal". Use {@link doModal} instead.
+	 * @param mode - the mode which could be one of
+	 * `"embedded"`, `"overlapped"`, `"popup"`, `"modal"`, `"highlighted"`
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getMode
 	 */
 	setMode(mode: WindowMode, opts?: Record<string, boolean>): this {
 		const o = this._mode;
@@ -488,12 +499,22 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Returns the current mode.
+	 * @returns `"embedded"`, `"overlapped"`, `"popup"`, `"modal"` or `"highlighted"`
+	 * @defaultValue `"embedded"`
+	 */
 	getMode(): WindowMode {
 		return this._mode;
 	}
 
 	/**
-	 * Sets the title.
+	 * Sets the title shown in the title bar. If the window has a caption, the caption
+	 * is updated at once; otherwise the window is redrawn if it changed.
+	 * @param title - the title
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getTitle
 	 */
 	setTitle(title: string, opts?: Record<string, boolean>): this {
 		const o = this._title;
@@ -510,20 +531,27 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the title.
+	 * Returns the title shown in the title bar.
 	 * Besides this attribute, you could use {@link zul.wgt.Caption} to define
 	 * a more sophisticated caption (aka., title).
-	 * <p>If a window has a caption whose label ({@link zul.wgt.Caption#getLabel})
-	 * is not empty, then this attribute is ignored.
-	 * @defaultValue empty.
+	 *
+	 * With a caption, the caption shows `title - label` (or only the title if the
+	 * caption has no label).
+	 * @returns the title, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server sends it only if it is not empty)
 	 */
 	getTitle(): string | undefined {
 		return this._title;
 	}
 
 	/**
-	 * Sets the border (either none or normal).
-	 * @param border - the border. If null or "0", "none" is assumed.
+	 * Sets the border (either `none` or `normal`). The window is redrawn if it
+	 * changed. Unlike the server, the client does not turn null, `"0"` or `"false"`
+	 * into `"none"`, or `"true"` into `"normal"`.
+	 * @param border - the border
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getBorder
 	 */
 	setBorder(border: string, opts?: Record<string, boolean>): this {
 		const o = this._border;
@@ -537,13 +565,13 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the border.
+	 * Returns the border.
 	 * The border actually controls what the content style class is
-	 * is used. In fact, the name of the border (except "normal")
-	 * is generate as part of the style class used for the content block.
-	 * Refer to {@link getContentSclass} for more details.
-	 *
-	 * @defaultValue `"none"`.
+	 * used. In fact, the name of the border (except `"normal"`)
+	 * is generated as part of the style class of the window: `"none"` adds
+	 * `z-window-noborder`, and another value adds `z-window-<name>`.
+	 * @returns the border
+	 * @defaultValue `"none"`
 	 */
 	getBorder(): string {
 		return this._border;
@@ -551,12 +579,14 @@ export class Window extends zul.ContainerWidget {
 
 	/**
 	 * Sets whether to show a close button on the title bar.
-	 * If closable, a button is displayed and the onClose event is sent
-	 * if an user clicks the button.
+	 * If closable, a button is displayed and the `onClose` event is sent
+	 * if a user clicks the button. The window is redrawn if it changed.
 	 *
-	 * @defaultValue `false`.
-	 *
-	 * <p>Note: the close button won't be displayed if no title or caption at all.
+	 * Note: the close button won't be displayed if no title or caption at all.
+	 * @param closable - `true` to display the close button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._closable;
@@ -570,16 +600,21 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether to show a close button on the title bar.
+	 * Returns whether to show a close button on the title bar.
+	 * @returns `true` if the window is closable
+	 * @defaultValue `false`
 	 */
 	isClosable(): boolean {
 		return !!this._closable;
 	}
 
 	/**
-	 * Sets whether the window is sizable.
-	 * If true, an user can drag the border to change the window width.
-	 * @defaultValue `false`.
+	 * Sets whether the user can resize the window by dragging its edges. The
+	 * resizing is enabled or disabled at once if the window is bound to the desktop.
+	 * @param sizable - `true` to let the user resize the window
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isSizable
 	 */
 	setSizable(sizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._sizable;
@@ -600,7 +635,9 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether the window is sizable.
+	 * Returns whether the user can resize the window by dragging its edges.
+	 * @returns `true` if the user can resize the window
+	 * @defaultValue `false`
 	 */
 	isSizable(): boolean {
 		return !!this._sizable;
@@ -610,10 +647,14 @@ export class Window extends zul.ContainerWidget {
 	 * Sets whether to display the maximizing button and allow the user to maximize
 	 * the window, when a window is maximized, the button will automatically
 	 * change to a restore button with the appropriate behavior already built-in
-	 * that will restore the window to its previous size.
-	 * @defaultValue `false`.
+	 * that will restore the window to its previous size. The window is redrawn if it
+	 * changed.
 	 *
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * Note: the maximize button won't be displayed if no title or caption at all.
+	 * @param maximizable - `true` to display the maximize button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMaximizable
 	 */
 	setMaximizable(maximizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._maximizable;
@@ -627,9 +668,10 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether to display the maximizing button and allow the user to maximize
+	 * Returns whether to display the maximizing button and allow the user to maximize
 	 * the window.
-	 * @defaultValue `false`.
+	 * @returns `true` if the window is maximizable
+	 * @defaultValue `false`
 	 */
 	isMaximizable(): boolean {
 		return !!this._maximizable;
@@ -637,13 +679,15 @@ export class Window extends zul.ContainerWidget {
 
 	/**
 	 * Sets whether to display the minimizing button and allow the user to minimize
-	 * the window. Note that this button provides no implementation -- the behavior
-	 * of minimizing a window is implementation-specific, so the MinimizeEvent
-	 * event must be handled and a custom minimize behavior implemented for this
-	 * option to be useful.
+	 * the window. Clicking it hides the window and sends the `onMinimize` event; the
+	 * application decides how the user gets it back, such as by calling
+	 * {@link setMinimized} with `false`. The window is redrawn if it changed.
 	 *
-	 * @defaultValue `false`.
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * Note: the minimize button won't be displayed if no title or caption at all.
+	 * @param minimizable - `true` to display the minimize button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMinimizable
 	 */
 	setMinimizable(minimizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._minimizable;
@@ -657,9 +701,10 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether to display the minimizing button and allow the user to minimize
+	 * Returns whether to display the minimizing button and allow the user to minimize
 	 * the window.
-	 * @defaultValue `false`.
+	 * @returns `true` if the window is minimizable
+	 * @defaultValue `false`
 	 */
 	isMinimizable(): boolean {
 		return !!this._minimizable;
@@ -673,7 +718,14 @@ export class Window extends zul.ContainerWidget {
 	 * will be original size. Note that the maximized effect will run at client's
 	 * sizing phase not initial phase.
 	 *
-	 * @defaultValue `false`.
+	 * Only the state is stored if the window is not visible on the page and `maximized`
+	 * is `true`. The `onMaximize` event is sent to the server unless `fromServer` is
+	 * `true` and the window is not visible on the page.
+	 * @param maximized - `true` to maximize the window, `false` to restore it
+	 * @param fromServer - `true` if the call comes from the server
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isMaximized
 	 */
 	setMaximized(maximized: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._maximized;
@@ -765,15 +817,24 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether the window is maximized.
+	 * Returns whether the window is maximized.
+	 * @returns `true` if the window is maximized
+	 * @defaultValue `false`
 	 */
 	isMaximized(): boolean {
 		return !!this._maximized;
 	}
 
 	/**
-	 * Sets whether the window is minimized.
-	 * @defaultValue `false`.
+	 * Sets whether the window is minimized: it is hidden, and restored (shown) again
+	 * with `false`. A maximized window is restored first. The `onMinimize` event is
+	 * sent to the server unless `fromServer` is `true`.
+	 * @param minimized - `true` to minimize the window, `false` to restore it
+	 * @param fromServer - `true` if the call comes from the server, so that no
+	 * `onMinimize` event is sent back
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isMinimized
 	 */
 	setMinimized(minimized: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._minimized;
@@ -812,16 +873,21 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether the window is minimized.
-	 * @defaultValue `false`.
+	 * Returns whether the window is minimized.
+	 * @returns `true` if the window is minimized
+	 * @defaultValue `false`
 	 */
 	isMinimized(): boolean {
 		return !!this._minimized;
 	}
 
 	/**
-	 * Sets the CSS style for the content block of the window.
-	 * @defaultValue `null`.
+	 * Sets the CSS style for the content block of the window. The window is
+	 * redrawn if it changed.
+	 * @param contentStyle - the CSS style
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getContentStyle
 	 */
 	setContentStyle(contentStyle: string, opts?: Record<string, boolean>): this {
 		const o = this._contentStyle;
@@ -835,14 +901,21 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the CSS style for the content block of the window.
+	 * Returns the CSS style for the content block of the window.
+	 * @returns the CSS style, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`)
 	 */
 	getContentStyle(): string | undefined {
 		return this._contentStyle;
 	}
 
 	/**
-	 * Sets the style class used for the content block.
+	 * Sets the style class used for the content block. The window is redrawn if it
+	 * changed.
+	 * @param contentSclass - the style class
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getContentSclass
 	 */
 	setContentSclass(contentSclass: string, opts?: Record<string, boolean>): this {
 		const o = this._contentSclass;
@@ -856,7 +929,9 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the style class used for the content block.
+	 * Returns the style class used for the content block.
+	 * @returns the style class, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`)
 	 */
 	getContentSclass(): string | undefined {
 		return this._contentSclass;
@@ -866,27 +941,28 @@ export class Window extends zul.ContainerWidget {
 	 * Sets how to position the window at the client screen.
 	 * It is meaningless if the embedded mode is used.
 	 *
-	 * @param pos - how to position. It can be null (the default), or
-	 * a combination of the following values (by separating with comma).
-	 * <dl>
-	 * <dt>center</dt>
-	 * <dd>Position the window at the center. {@link setTop} and {@link setLeft}
-	 * are both ignored.</dd>
-	 * <dt>left</dt>
-	 * <dd>Position the window at the left edge. {@link setLeft} is ignored.</dd>
-	 * <dt>right</dt>
-	 * <dd>Position the window at the right edge. {@link setLeft} is ignored.</dd>
-	 * <dt>top</dt>
-	 * <dd>Position the window at the top edge. {@link setTop} is ignored.</dd>
-	 * <dt>bottom</dt>
-	 * <dd>Position the window at the bottom edge. {@link setTop} is ignored.</dd>
-	 * <dt>parent</dt>
-	 * <dd>Position the window relative to its parent.
-	 * That is, the left and top ({@link getTop} and {@link getLeft})
-	 * is an offset to his parent's let-top corner.</dd>
-	 * </dl>
-	 * <p>For example, "left,center" means to position it at the center of
+	 * The window is re-positioned at once, unless it is embedded.
+	 *
+	 * - `center`: position the window at the center. {@link setTop} and
+	 *   {@link setLeft} are both ignored.
+	 * - `nocenter`: not to position the window at the center. A modal window, by
+	 *   default, is positioned at the center; this prevents it, and the real position
+	 *   depends on {@link setTop} and {@link setLeft}.
+	 * - `left`: position the window at the left edge. {@link setLeft} is ignored.
+	 * - `right`: position the window at the right edge. {@link setLeft} is ignored.
+	 * - `top`: position the window at the top edge. {@link setTop} is ignored.
+	 * - `bottom`: position the window at the bottom edge. {@link setTop} is ignored.
+	 * - `parent`: position the window relative to its parent. That is, the left and
+	 *   top ({@link getTop} and {@link getLeft}) is an offset to its parent's
+	 *   left-top corner.
+	 *
+	 * For example, `"left,center"` means to position it at the center of
 	 * the left edge.
+	 * @param position - how to position. It can be null (the default), or
+	 * a combination of the values above (by separating with comma).
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getPosition
 	 */
 	setPosition(position: string, opts?: Record<string, boolean>): this {
 		const o = this._position;
@@ -900,22 +976,27 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns how to position the window at the client screen.
+	 * Returns how to position the window at the client screen.
 	 * It is meaningless if the embedded mode is used.
 	 *
-	 * @defaultValue `null` which depends on {@link getMode}:
-	 * If overlapped or popup, {@link setLeft} and {@link setTop} are
+	 * If it is not set, it depends on {@link getMode}:
+	 * if overlapped or popup, {@link setLeft} and {@link setTop} are
 	 * assumed. If modal or highlighted, it is centered.
+	 * A move by the user clears it, except `parent` and `nocenter`.
+	 * @returns the position, or `undefined` if it depends on the mode
+	 * @defaultValue `undefined` (the server's `null`)
 	 */
 	getPosition(): string | undefined {
 		return this._position;
 	}
 
 	/**
-	 * Sets the minimum height in pixels allowed for this window.
-	 * If negative, 100 is assumed.
-	 * @defaultValue `100`.
-	 * <p>Note: Only applies when {@link isSizable} = true.
+	 * Sets the minimum height, in pixels, the user can resize this window to.
+	 * It applies only when {@link isSizable} is `true`. Unlike the server, the client
+	 * does not replace a negative value by 100.
+	 * @param minheight - the minimum height in pixels
+	 * @returns this widget
+	 * @see getMinheight
 	 */
 	setMinheight(minheight: number): this { //TODO
 		this._minheight = minheight;
@@ -923,19 +1004,21 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the minimum height.
-	 * @defaultValue `100`.
-	 * @returns int
+	 * Returns the minimum height, in pixels, the user can resize this window to.
+	 * @returns the minimum height in pixels
+	 * @defaultValue `100`
 	 */
 	getMinheight(): number { //TODO
 		return this._minheight;
 	}
 
 	/**
-	 * Sets the minimum width in pixels allowed for this window. If negative,
-	 * 200 is assumed.
-	 * @defaultValue `200`.
-	 * <p>Note: Only applies when {@link isSizable} = true.
+	 * Sets the minimum width, in pixels, the user can resize this window to.
+	 * It applies only when {@link isSizable} is `true`. Unlike the server, the client
+	 * does not replace a negative value by 200.
+	 * @param minwidth - the minimum width in pixels
+	 * @returns this widget
+	 * @see getMinwidth
 	 */
 	setMinwidth(minwidth: number): this { //TODO
 		this._minwidth = minwidth;
@@ -943,18 +1026,22 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the minimum width.
-	 * @defaultValue `200`.
-	 * @returns int
+	 * Returns the minimum width, in pixels, the user can resize this window to.
+	 * @returns the minimum width in pixels
+	 * @defaultValue `200`
 	 */
 	getMinwidth(): number { //TODO
 		return this._minwidth;
 	}
 
 	/**
-	 * Sets whether to show the shadow of an overlapped/popup/modal
-	 * window. It is meaningless if it is an embedded window.
-	 * @defaultValue `true`.
+	 * Sets whether to show the shadow of an overlapped/popup/modal/highlighted
+	 * window. It is meaningless if it is an embedded window. The shadow is created or
+	 * destroyed at once.
+	 * @param shadow - `true` to show the shadow
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isShadow
 	 */
 	setShadow(shadow: boolean, opts?: Record<string, boolean>): this {
 		const o = this._shadow;
@@ -973,15 +1060,17 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns whether to show the shadow of an overlapped/popup/modal
+	 * Returns whether to show the shadow of an overlapped/popup/modal/highlighted
 	 * window. It is meaningless if it is an embedded window.
+	 * @returns `true` if the shadow is shown
+	 * @defaultValue `true`
 	 */
 	isShadow(): boolean {
 		return this._shadow;
 	}
 
 	/**
-	 * Re-position the window based on the value of {@link getPosition}.
+	 * Re-positions the window based on the value of {@link getPosition}.
 	 * @since 5.0.3
 	 */
 	repos(): void {
@@ -989,7 +1078,8 @@ export class Window extends zul.ContainerWidget {
 	}
 
 	/**
-	 * Makes this window as overlapped with other components.
+	 * Makes this window as overlapped with other components, i.e., sets the mode
+	 * to `"overlapped"`.
 	 */
 	doOverlapped(): void {
 		this.setMode('overlapped');
@@ -997,42 +1087,53 @@ export class Window extends zul.ContainerWidget {
 
 	/**
 	 * Makes this window as popup, which is overlapped with other component
-	 * and auto-hiden when user clicks outside of the window.
+	 * and auto-hidden when user clicks outside of the window, i.e., sets the mode
+	 * to `"popup"`.
 	 */
 	doPopup(): void {
 		this.setMode('popup');
 	}
 
 	/**
-	 * Makes this window as highlited. The visual effect is
-	 * the similar to the modal window.
+	 * Makes this window as highlighted, i.e., sets the mode to `"highlighted"`.
+	 * The visual effect is similar to the modal window.
 	 */
 	doHighlighted(): void {
 		this.setMode('highlighted');
 	}
 
 	/**
-	 * Makes this window as a modal dialog.
+	 * Makes this window as a modal dialog, i.e., sets the mode to `"modal"`.
 	 * It will automatically center the window (ignoring {@link getLeft} and
-	 * {@link getTop}).
+	 * {@link getTop}), unless {@link getPosition} is `"nocenter"`.
 	 */
 	doModal(): void {
 		this.setMode('modal');
 	}
 
 	/**
-	 * Makes this window as embeded with other components (Default).
+	 * Makes this window as embedded with other components (Default), i.e., sets the
+	 * mode to `"embedded"`.
 	 */
 	doEmbedded(): void {
 		this.setMode('embedded');
 	}
 
-	/** @internal */
+	/**
+	 * Synchronizes the shadow and the mask after an animation.
+	 * @param visible - whether the animation made the window visible
+	 * @protected
+	 */
 	override afterAnima_(visible: boolean): void { //mode="highlighted" action="hide:slideDown"
 		super.afterAnima_(visible);
 		this.zsync();
 	}
 
+	/**
+	 * Synchronizes the shadow and the mask of a non-embedded window with the
+	 * window, or removes the shadow if it is embedded.
+	 * @param opts - the options passed to the base class
+	 */
 	override zsync(opts?: zk.Object): void {
 		super.zsync(opts);
 		if (this.desktop) {
@@ -1057,11 +1158,19 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Removes the window when the close button is clicked, unless the window is
+	 * created by the server (the server handles the event then).
+	 */
 	onClose(): void {
 		if (!this.inServer) //let server handle if in server
 			this.parent!.removeChild(this);
 	}
 
+	/**
+	 * Remembers the position the window was moved to, and notifies the descendants.
+	 * @param evt - the `onMove` event, which carries the `left` and `top`
+	 */
 	onMove(evt: zk.Event & zul.wnd.Dimension): void {
 		this._left = evt.left;
 		this._top = evt.top;
@@ -1069,6 +1178,11 @@ export class Window extends zul.ContainerWidget {
 			zWatch.fireDown('onMove', this);
 	}
 
+	/**
+	 * Remembers the position and size the window was maximized or restored to.
+	 * @param evt - the `onMaximize` event, which carries the `left`, `top`, `width`
+	 * and `height`
+	 */
 	onMaximize(evt: zk.Event<zul.wnd.Dimension>): void {
 		var data = evt.data!;
 		this._top = data.top;
@@ -1077,6 +1191,12 @@ export class Window extends zul.ContainerWidget {
 		this._width = data.width;
 	}
 
+	/**
+	 * Applies the size and position the user resized the window to, and fires `onMove`
+	 * if the position changed.
+	 * @param evt - the `onSize` event, which carries the `left`, `top`, `width` and
+	 * `height`
+	 */
 	onSizeEvent(evt: zk.Event<zul.wnd.Dimension>): void {
 		var data = evt.data!,
 			node = this.$n_(),
@@ -1110,14 +1230,27 @@ export class Window extends zul.ContainerWidget {
 		});
 	}
 
+	/**
+	 * Synchronizes the shadow and the mask when the z-index changed.
+	 * @param evt - the event
+	 */
 	onZIndex(evt: zk.Event): void {
 		this.zsync();
 	}
 
+	/**
+	 * Synchronizes the shadow and the mask after a response (when the browser has no
+	 * CSS3 shadow).
+	 * @param evt - the event
+	 */
 	onResponse(evt: zk.Event): void {
 		this.onZIndex(evt);
 	}
 
+	/**
+	 * Fires a size event after the commands of a response, if a child was added,
+	 * removed or changed its visibility and a child has a flex.
+	 */
 	onCommandReady(): void {
 		if (this.desktop && this._shallSize) {
 			this._shallSize = false;
@@ -1130,6 +1263,10 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Shows the window again, and re-syncs its shadow, when an ancestor is shown.
+	 * @param ctl - the controller of the watch
+	 */
 	onShow(ctl: zk.ZWatchController): void {
 		var w = ctl.origin;
 		if (this != w && this._mode != 'embedded'
@@ -1139,6 +1276,10 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Hides the window, and re-syncs its shadow, when an ancestor is hidden.
+	 * @param ctl - the controller of the watch
+	 */
 	onHide(ctl: zk.ZWatchController): void {
 		var w = ctl.origin;
 		if (this != w && this._mode != 'embedded'
@@ -1152,6 +1293,11 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Re-sizes the window when it or an ancestor is resized: it keeps a maximized
+	 * window at the size of its parent, fixes the height of the content and
+	 * re-positions a floating window.
+	 */
 	override onSize(): void {
 		_hideShadow(this);
 		if (this._maximized)
@@ -1165,6 +1311,12 @@ export class Window extends zul.ContainerWidget {
 		this.zsync();
 	}
 
+	/**
+	 * Brings a floating window to the top when it, or a widget inside it, is
+	 * clicked. A popup window is hidden, and `onOpen` is sent to the server, when
+	 * something outside of it is clicked.
+	 * @param ctl - the controller of the watch
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		/*
 			* ZK-1309: If window already has mask, ignore onFloatUp routine.
@@ -1235,6 +1387,12 @@ export class Window extends zul.ContainerWidget {
 
 	}
 
+	/**
+	 * Shows or hides this window. A maximized or minimized window is restored first.
+	 * A modal window is marked or unmarked as the current modal one.
+	 * @param visible - `true` to show it, `false` to hide it
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this._visible != visible) {
 			if (this._maximized) {
@@ -1272,6 +1430,11 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the height and re-sizes the window.
+	 * @param height - the height, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop)
@@ -1280,6 +1443,11 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the width and re-sizes the window.
+	 * @param width - the width, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop)
@@ -1287,6 +1455,11 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the top position and re-syncs the shadow.
+	 * @param top - the top, such as `"50px"`
+	 * @returns this widget
+	 */
 	override setTop(top: string): this {
 		_hideShadow(this);
 		super.setTop(top);
@@ -1294,6 +1467,11 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the left position and re-syncs the shadow.
+	 * @param left - the left, such as `"50px"`
+	 * @returns this widget
+	 */
 	override setLeft(left: string): this {
 		_hideShadow(this);
 		super.setLeft(left);
@@ -1301,6 +1479,12 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the z-index and re-syncs the shadow and the mask if it changed.
+	 * @param zIndex - the z-index
+	 * @param opts - the options passed to the base class
+	 * @returns this widget
+	 */
 	override setZIndex(zIndex: number, opts: {floatZIndex?: boolean; fire?: boolean}): this {
 		const old = this._zIndex;
 		super.setZIndex(zIndex, opts);
@@ -1309,11 +1493,23 @@ export class Window extends zul.ContainerWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the z-index. It is the same as {@link setZIndex}.
+	 * @param zindex - the z-index
+	 * @param opts - the options passed to the base class
+	 * @returns this widget
+	 */
 	override setZindex(zindex: number, opts: {floatZIndex?: boolean; fire?: boolean}): this {
 		return this.setZIndex(zindex, opts);
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the first descendant that takes the focus (not on a mobile browser),
+	 * then the caption, then the anchor of a modal window.
+	 * @param timeout - the delay in milliseconds before focusing
+	 * @returns `true` if something got the focus
+	 * @protected
+	 */
 	override focus_(timeout?: number): boolean {
 		var cap = this.caption;
 		if (!zk.mobile) { //Bug ZK-1314: avoid focus on input widget to show keyboard on ipad
@@ -1331,7 +1527,11 @@ export class Window extends zul.ContainerWidget {
 		return false;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style classes of the border, of a missing title bar (`noheader`) and
+	 * of the mode.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ cls = super.domClass_(no),
 			bordercls = this._border;
@@ -1349,7 +1549,6 @@ export class Window extends zul.ContainerWidget {
 		return cls;
 	}
 
-	/** @internal */
 	override onChildVisible_(child: zk.Widget): void {
 		super.onChildVisible_(child);
 		if (this.desktop) {
@@ -1357,7 +1556,10 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Remembers a caption child, and redraws the window then.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.wgt.Caption) {
@@ -1366,7 +1568,10 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Forgets a removed caption, and redraws the window then.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.caption) {
@@ -1378,13 +1583,21 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Inserts the HTML of the child, except a caption, which is drawn by the window
+	 * itself.
+	 * @protected
+	 */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		if (!(child instanceof zul.wgt.Caption)) // B50-ZK-275
 			super.insertChildHTML_(child, before, desktop);
 	}
 
-	/** @internal */
+	/**
+	 * Adds `display:none` for a minimized window and `position:absolute` for a
+	 * non-embedded one.
+	 * @protected
+	 */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var /*safe*/ style = super.domStyle_(no);
 		if ((!no || !no.visible) && this._minimized)
@@ -1394,7 +1607,6 @@ export class Window extends zul.ContainerWidget {
 		return style;
 	}
 
-	/** @internal */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -1427,6 +1639,9 @@ export class Window extends zul.ContainerWidget {
 		zWatch.listen({onCommandReady: this});
 	}
 
+	/**
+	 * Detaches this window, after unbinding its children first.
+	 */
 	override detach(): void {
 		// ZK-3910: the side effect of the removing iframe, the ckeditor would throw the error message
 		// at console. It should unbind ckeditor before remove it. Put here can works well on every browser.
@@ -1443,7 +1658,6 @@ export class Window extends zul.ContainerWidget {
 		super.detach();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var node = this.$n_();
 		zk(node).beforeHideOnUnbind();
@@ -1515,7 +1729,13 @@ export class Window extends zul.ContainerWidget {
 		this.$n_().style.cursor = this._backupCursor || '';
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click on the close, maximize or minimize button, then passes every
+	 * click to the base class as well.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle only the `popup` of the widget
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var n: HTMLElement | undefined = evt.domTarget;
 		if (!n.id)
@@ -1540,24 +1760,36 @@ export class Window extends zul.ContainerWidget {
 		super.doClick_(evt, popupOnly);
 	}
 
-	//@Override, children minimum flex might change window dimension, have to re-position. bug #3007908.
-	/** @internal */
+	/**
+	 * Re-positions a modal window, since the `min` flex of the children might change
+	 * its size.
+	 * @protected
+	 */
+	// bug #3007908: children's min flex might change the window size
 	override afterChildrenMinFlex_(orient: zk.FlexOrient): void {
 		super.afterChildrenMinFlex_(orient);
 		if (_isModal(this._mode)) //win hflex="min"
 			_updDomPos(this, true, false, true); //force re-position since window width might changed. //B70-ZK-2891
 	}
 
-	//@Override, children minimize flex might change window dimension, have to re-position. bug #3007908.
-	/** @internal */
+	/**
+	 * Re-positions a modal window, since the flex of the children might change its
+	 * size.
+	 * @protected
+	 */
+	// bug #3007908: children's flex might change the window size
 	override afterChildrenFlex_(cwgt?: zk.Widget): void {
 		super.afterChildrenFlex_(cwgt);
 		if (_isModal(this._mode))
 			_updDomPos(this, true, false, true); //force re-position since window width might changed. //B70-ZK-2891
 	}
 
-	//@Override, Bug ZK-1524: caption children should not considered.
-	/** @internal */
+	/**
+	 * Returns the minimum size of the child; a caption without a fixed size is not
+	 * counted.
+	 * @protected
+	 */
+	// ZK-1524: caption children should not be considered
 	override getChildMinSize_(attr: zk.FlexOrient, wgt: zk.Widget): number {
 		var including = true;
 		if (wgt == this.caption) {
@@ -1574,8 +1806,12 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
-	//@Override, related to Bug ZK-1799
-	/** @internal */
+	/**
+	 * Returns the horizontal edge of the content, taking the wrappers of the caption
+	 * into account when the width is the one of the caption.
+	 * @protected
+	 */
+	// ZK-1799: related to the caption width
 	override getContentEdgeWidth_(width: number): number {
 		if (this.caption && (width == this.caption.$n_().offsetWidth)) {
 			var p = this.$n_(),
@@ -1600,8 +1836,12 @@ export class Window extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Adds the height of the title to the flex height when the window is sized by its
+	 * content (`min` flex).
+	 * @protected
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin) {
 			height += this._titleHeight();
@@ -1609,28 +1849,46 @@ export class Window extends zul.ContainerWidget {
 		super.setFlexSizeH_(flexSizeH, zkn, height, isFlexMin);
 	}
 
-	//@Override, do not count size of floating window in flex calculation. bug #3172785.
-	/** @internal */
+	/**
+	 * Returns `true` for a window that is not embedded, so that a floating window is
+	 * not counted in the flex calculation.
+	 * @param type - `"w"` for the width or `"h"` for the height
+	 * @returns `true` if the window is not embedded
+	 * @protected
+	 */
+	// bug #3172785: do not count a floating window in flex
 	override ignoreFlexSize_(type: zk.FlexOrient): boolean {
 		return this._mode != 'embedded';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the close button.
+	 * @internal
+	 */
 	getClosableIconClass_(): string {
 		return 'z-icon-times';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the maximize button.
+	 * @internal
+	 */
 	getMaximizableIconClass_(): string {
 		return 'z-icon-expand';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the restore button of a maximized window.
+	 * @internal
+	 */
 	getMaximizedIconClass_(): string {
 		return 'z-icon-compress';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the minimize button.
+	 * @internal
+	 */
 	getMinimizableIconClass_(): string {
 		return 'z-icon-minus';
 	}
@@ -1790,6 +2048,10 @@ export class Window extends zul.ContainerWidget {
 	static _aftermove = _aftermove;
 }
 
+/**
+ * The skipper used when a {@link Window} is redrawn: after the content is restored,
+ * it re-positions and re-syncs a non-embedded window.
+ */
 @zk.WrapClass('zul.wnd.Skipper')
 export class Skipper extends zk.Skipper {
 	/** @internal */
@@ -1800,6 +2062,12 @@ export class Skipper extends zk.Skipper {
 		this._w = wnd;
 	}
 
+	/**
+	 * Restores the skipped content, then re-positions and re-syncs the window if it
+	 * is not embedded.
+	 * @param wgt - the window
+	 * @param skip - the skipped element
+	 */
 	override restore(wgt: zk.Widget, skip: HTMLElement | undefined): void {
 		super.restore(wgt, skip);
 		var w = this._w;
@@ -1810,15 +2078,17 @@ export class Skipper extends zk.Skipper {
 	}
 }
 
-/** @class zul.wnd.WindowRenderer
- * The renderer used to render a window.
- * It is designed to be overriden
+/**
+ * The renderer used to render a {@link Window}.
+ * It is designed to be overridden.
  * @since 5.0.5
  */
 export var WindowRenderer = {
 	/**
-	 * @returns whether to check the border's height.
+	 * Returns whether to check the border's height.
 	 * @param wgt - the window
+	 * @returns `false` for a popup window, or for an embedded window with no
+	 * border; `true` otherwise
 	 */
 	shallCheckBorder(wgt: zul.wnd.Window): boolean {
 		return wgt._mode != 'popup'

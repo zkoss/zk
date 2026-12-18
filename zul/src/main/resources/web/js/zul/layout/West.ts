@@ -14,9 +14,12 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 /**
- * A west region of a border layout.
- * @defaultValue {@link getZclass}: z-west.
- * @defaultValue {@link getCmargins} is "0,0,0,0"
+ * The west region of a {@link Borderlayout}, placed at the left and spanning
+ * the height between the north and south regions. Its size is its width
+ * ({@link setSize}).
+ *
+ * The default {@link getZclass} is `z-west`, and the default {@link getCmargins}
+ * is `"0,0,0,0"` on the client.
  */
 @zk.WrapClass('zul.layout.West')
 export class West extends zul.layout.LayoutRegion {
@@ -24,34 +27,44 @@ export class West extends zul.layout.LayoutRegion {
 	_sumFlexWidth = true; //indicate shall add this flex width for borderlayout. @See _fixMinFlex in widget.js
 	/** @internal */
 	_maxFlexHeight = true; //indicate shall check if the maximum flex height for borderlayout. @See _fixMinFlex in widget.js
+	/** The side the region slides from: `"l"`. */
 	override sanchor = 'l';
 	/** @internal */
 	override _cmargins = [0, 0, 0, 0];
 
 	/**
-	 * The height can't be specified in this component because its height is
-	 * determined by other region components ({@link North} or {@link South}).
+	 * Does nothing: the height can't be specified in this component because its
+	 * height is determined by other region components ({@link North} or
+	 * {@link South}).
+	 * @param height - ignored
+	 * @returns this widget
 	 */
 	override setHeight(height: string): this {
 		return this;
 	}
 
 	/**
-	 * @returns The value {@link zul.layout.Borderlayout.WEST}.
+	 * Returns the position of this region.
+	 * @returns the value {@link zul.layout.Borderlayout.WEST}
 	 */
 	override getPosition(): string {
 		return zul.layout.Borderlayout.WEST;
 	}
 
 	/**
-	 * @returns the size of this region. This method is shortcut for {@link getWidth}.
+	 * Returns the size of this region, the same as {@link getWidth}.
+	 * @returns the width, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the size is left to the content of the region and CSS)
 	 */
 	getSize(): string | undefined {
 		return this.getWidth();
 	}
 
 	/**
-	 * Sets the size of this region. This method is shortcut for {@link setWidth}.
+	 * Sets the size of this region, the same as {@link setWidth}.
+	 * @param size - the width, such as `"100px"` or `"20%"`
+	 * @returns this widget
+	 * @see getSize
 	 */
 	setSize(size: string): this {
 		return this.setWidth(size);
