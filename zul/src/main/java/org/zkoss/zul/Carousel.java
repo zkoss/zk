@@ -28,6 +28,27 @@ import org.zkoss.zul.impl.XulElement;
 
 /**
  * A carousel (slideshow) container. Children must be {@link Carouselitem}.
+ * One slide is active at a time; the user can move between slides with the
+ * arrows, the indicators or the keyboard, and the carousel can advance by itself
+ * ({@link #setAutoplay autoplay}).
+ *
+ * <p>Events:
+ * <ul>
+ * <li>onSelect ({@link org.zkoss.zk.ui.event.SelectEvent}): sent after the
+ * carousel moves to another slide, by the user or by autoplay.
+ * {@code getSelectedItems()} and
+ * {@code getReference()} hold the newly active {@link Carouselitem}, and the
+ * server-side {@link #getActiveIndex active index} is updated before the event is
+ * posted.</li>
+ * <li>onChanging ({@link InputEvent}): sent before the carousel moves to another
+ * slide, by the user or by autoplay (an autoplay move is sent only if a
+ * listener is registered). {@code getValue()} is the target index (a String) and
+ * {@code getPreviousValue()} is the old index (an Integer). It cannot veto the
+ * change.</li>
+ * </ul>
+ * An event whose index is out of range of the current children is dropped.
+ * Adding a child re-renders the carousel; removing one also moves the active
+ * index back into range.
  *
  * <p>Default {@link #getZclass}: "z-carousel".
  *
@@ -54,16 +75,22 @@ public class Carousel extends XulElement {
 	private String _orient = "horizontal";
 	private String _effect = "slide";
 
+	/** Creates an empty carousel.
+	 */
 	public Carousel() {
 	}
 
 	/** Returns the index of the currently active slide.
+	 * <p>Default: 0.
 	 * <p>Matches what {@link #renderProperties} actually sends to the client:
 	 * when the stored {@code _activeIndex} exceeds the current child count
 	 * (e.g. ZUL set <code>activeIndex='5'</code> before adding children),
 	 * the value is clamped to {@code count - 1} — or 0 when there are no
 	 * slides — for both render and getter so callers never observe an index
 	 * that doesn't correspond to a real slide.
+	 * @return the zero-based index of the active slide
+	 * @see #setActiveIndex
+	 * @see #getSelectedItem
 	 */
 	public int getActiveIndex() {
 		final int count = getChildren().size();
@@ -73,13 +100,18 @@ public class Carousel extends XulElement {
 	}
 
 	/** Sets the index of the currently active slide.
+	 * <p>No onSelect or onChanging event is sent for a change made by this method.
 	 * @param activeIndex the zero-based index of the slide to activate; must be
-	 *     in {@code [0, slideCount-1]} once the carousel has rendered. Setting a
-	 *     different value pushes the new value to the client via {@code smartUpdate}.
-	 * @throws WrongValueException if the carousel has already rendered and
-	 *     {@code activeIndex} is outside {@code [0, slideCount-1]}. Before the
-	 *     first render the value is stored unchecked, because a ZUL page may set
-	 *     it above the carousel's own {@code carouselitem} children.
+	 *     in {@code [0, slideCount-1]} once the carousel has been rendered to the
+	 *     client for the first time (0 is also accepted when there is no slide).
+	 *     Setting a different value pushes the new value to the client via
+	 *     {@code smartUpdate}.
+	 * @throws WrongValueException if {@code activeIndex} is negative, or if the
+	 *     carousel is already initialized and {@code activeIndex} is not less than the
+	 *     slide count. Until the carousel is initialized a non-negative value is
+	 *     stored unchecked, because a ZUL page may set it above the carousel's own
+	 *     {@code carouselitem} children.
+	 * @see #getActiveIndex
 	 */
 	public void setActiveIndex(int activeIndex) throws WrongValueException {
 		if (activeIndex < 0)
@@ -100,6 +132,8 @@ public class Carousel extends XulElement {
 
 	/** Returns whether the carousel advances through its slides automatically.
 	 * <p>Default: false.
+	 * @return whether autoplay is enabled
+	 * @see #setAutoplay
 	 * @since 11.0.0
 	 */
 	public boolean isAutoplay() {
@@ -107,8 +141,14 @@ public class Carousel extends XulElement {
 	}
 
 	/** Sets whether the carousel advances through its slides automatically.
+	 * <p>Autoplay pauses while the cursor hovers over the carousel
+	 * (see {@link #setPause}), while the page is hidden, and stays stopped when the
+	 * browser asks for reduced motion; while autoplay is on, the user can also
+	 * toggle it with the Space key when the keyboard is enabled
+	 * ({@link #setKeyboard}).
 	 * @param autoplay true to start advancing slides automatically (using the
 	 *     {@link #getInterval interval}), false to leave navigation manual.
+	 * @see #isAutoplay
 	 */
 	public void setAutoplay(boolean autoplay) {
 		if (_autoplay != autoplay) {
@@ -119,6 +159,8 @@ public class Carousel extends XulElement {
 
 	/** Returns the autoplay interval in milliseconds.
 	 * <p>Default: 5000.
+	 * @return the interval in milliseconds
+	 * @see #setInterval
 	 * @since 11.0.0
 	 */
 	public int getInterval() {
@@ -126,9 +168,12 @@ public class Carousel extends XulElement {
 	}
 
 	/** Sets the autoplay interval in milliseconds.
+	 * @param interval the time in milliseconds a slide stays before autoplay
+	 * advances to the next one; at least 500
 	 * @throws WrongValueException if {@code interval} is less than 500ms — the
 	 *     animation cannot reliably finish (and screen readers cannot
 	 *     announce the slide change) inside a tighter window.
+	 * @see #getInterval
 	 */
 	public void setInterval(int interval) throws WrongValueException {
 		if (interval < 500)
@@ -141,6 +186,8 @@ public class Carousel extends XulElement {
 
 	/** Returns whether the previous/next navigation arrows are shown.
 	 * <p>Default: true.
+	 * @return whether the arrows are shown
+	 * @see #setShowArrows
 	 * @since 11.0.0
 	 */
 	public boolean isShowArrows() {
@@ -149,6 +196,7 @@ public class Carousel extends XulElement {
 
 	/** Sets whether the previous/next navigation arrows are shown.
 	 * @param showArrows true to display the navigation arrows, false to hide them.
+	 * @see #isShowArrows
 	 */
 	public void setShowArrows(boolean showArrows) {
 		if (_showArrows != showArrows) {
@@ -159,6 +207,8 @@ public class Carousel extends XulElement {
 
 	/** Returns whether the slide indicators (the position dots) are shown.
 	 * <p>Default: true.
+	 * @return whether the indicators are shown
+	 * @see #setShowIndicators
 	 * @since 11.0.0
 	 */
 	public boolean isShowIndicators() {
@@ -167,6 +217,7 @@ public class Carousel extends XulElement {
 
 	/** Sets whether the slide indicators (the position dots) are shown.
 	 * @param showIndicators true to display the indicators, false to hide them.
+	 * @see #isShowIndicators
 	 */
 	public void setShowIndicators(boolean showIndicators) {
 		if (_showIndicators != showIndicators) {
@@ -178,6 +229,8 @@ public class Carousel extends XulElement {
 	/** Returns whether the carousel wraps around from the last slide back to the
 	 * first (and vice versa).
 	 * <p>Default: true.
+	 * @return whether the carousel wraps around
+	 * @see #setLoop
 	 * @since 11.0.0
 	 */
 	public boolean isLoop() {
@@ -187,6 +240,7 @@ public class Carousel extends XulElement {
 	/** Sets whether the carousel wraps around from the last slide back to the
 	 * first (and vice versa).
 	 * @param loop true to wrap around continuously, false to stop at the ends.
+	 * @see #isLoop
 	 */
 	public void setLoop(boolean loop) {
 		if (_loop != loop) {
@@ -196,8 +250,9 @@ public class Carousel extends XulElement {
 	}
 
 	/** Whether autoplay pauses while the cursor hovers over the carousel.
-	 * Mirrors Bootstrap's <code>data-bs-pause="hover"</code> behavior.
 	 * <p>Default: true.
+	 * @return whether autoplay pauses on hover
+	 * @see #setPause
 	 * @since 11.0.0
 	 */
 	public boolean isPause() {
@@ -206,6 +261,7 @@ public class Carousel extends XulElement {
 
 	/** Sets whether autoplay pauses while the cursor hovers over the carousel.
 	 * @param pause true to pause autoplay on hover, false to keep advancing.
+	 * @see #isPause
 	 */
 	public void setPause(boolean pause) {
 		if (_pause != pause) {
@@ -215,8 +271,10 @@ public class Carousel extends XulElement {
 	}
 
 	/** Whether the carousel reacts to left/right arrow keys when focused.
-	 * Mirrors Bootstrap's <code>keyboard</code> option.
+	 * When the orientation is "vertical", the up/down arrow keys work as well.
 	 * <p>Default: true.
+	 * @return whether keyboard navigation is enabled
+	 * @see #setKeyboard
 	 * @since 11.0.0
 	 */
 	public boolean isKeyboard() {
@@ -225,6 +283,7 @@ public class Carousel extends XulElement {
 
 	/** Sets whether the carousel reacts to left/right arrow keys when focused.
 	 * @param keyboard true to enable arrow-key navigation, false to disable it.
+	 * @see #isKeyboard
 	 */
 	public void setKeyboard(boolean keyboard) {
 		if (_keyboard != keyboard) {
@@ -235,6 +294,8 @@ public class Carousel extends XulElement {
 
 	/** Returns the orientation along which the slides advance.
 	 * <p>Default: "horizontal".
+	 * @return "horizontal" or "vertical"
+	 * @see #setOrient
 	 * @since 11.0.0
 	 */
 	public String getOrient() {
@@ -246,6 +307,7 @@ public class Carousel extends XulElement {
 	 *     as "horizontal".
 	 * @throws WrongValueException if {@code orient} is neither "horizontal" nor
 	 *     "vertical".
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		orient = Utils.checkEnum(orient, "horizontal", "orient must be horizontal or vertical: ", "horizontal", "vertical");
@@ -257,6 +319,8 @@ public class Carousel extends XulElement {
 
 	/** Returns the transition effect used when moving between slides.
 	 * <p>Default: "slide".
+	 * @return "slide", "fade" or "none"
+	 * @see #setEffect
 	 * @since 11.0.0
 	 */
 	public String getEffect() {
@@ -268,6 +332,7 @@ public class Carousel extends XulElement {
 	 *     as "slide".
 	 * @throws WrongValueException if {@code effect} is none of "slide", "fade"
 	 *     or "none".
+	 * @see #getEffect
 	 */
 	public void setEffect(String effect) throws WrongValueException {
 		effect = Utils.checkEnum(effect, "slide", "effect must be slide/fade/none: ", "slide", "fade", "none");
@@ -385,6 +450,8 @@ public class Carousel extends XulElement {
 	 * <p>The lookup uses the same clamped index as {@link #getActiveIndex} so
 	 * the two getters stay in agreement when {@code _activeIndex} was set
 	 * out of range before any child was attached.
+	 * @return the active {@link Carouselitem}, or null if there is no slide
+	 * @see #getActiveIndex
 	 */
 	public Carouselitem getSelectedItem() {
 		java.util.List<?> children = getChildren();

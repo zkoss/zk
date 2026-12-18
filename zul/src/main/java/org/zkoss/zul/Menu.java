@@ -34,9 +34,16 @@ import org.zkoss.zul.impl.LabelImageElement;
  * An element, much like a button, that is placed on a menu bar.
  * When the user clicks the menu element, the child {@link Menupopup}
  * of the menu will be displayed.
- * This element is also used to create submenus (of {@link Menupopup}.
- * 
- * <p>Default {@link #getZclass}: z-mean. (since 3.5.0)
+ * This element is also used to create submenus (inside a {@link Menupopup}).
+ * It can be a child of a {@link Menubar} or a {@link Menupopup}, and owns at
+ * most one {@link Menupopup}; no other child is allowed.
+ *
+ * <p>Events: onClick<br/>
+ * If a listener is registered and the menu is enabled and has a Menupopup,
+ * clicking the menu sends the onClick event. For a topmost menu, clicking its
+ * arrow part opens the popup instead.
+ *
+ * <p>Default {@link #getZclass}: z-menu. (since 3.5.0)
  * @author tomyeh
  */
 public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable {
@@ -49,25 +56,36 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 		addClientEvent(Menu.class, Events.ON_CHANGE, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/** Creates a menu with no label and no image.
+	 */
 	public Menu() {
 	}
 
+	/** Creates a menu with the specified label.
+	 * @param label the label of the menu
+	 */
 	public Menu(String label) {
 		super(label);
 	}
 
+	/** Creates a menu with the specified label and image.
+	 * @param label the label of the menu
+	 * @param src the URI of the image of the menu
+	 */
 	public Menu(String label, String src) {
 		super(label, src);
 	}
 
-	/** Returns whether this is an top-level menu, i.e., not owning
+	/** Returns whether this is a top-level menu, i.e., not owned
 	 * by another {@link Menupopup}.
+	 * @return false if the parent is a {@link Menupopup}, otherwise true
 	 */
 	public boolean isTopmost() {
 		return !(getParent() instanceof Menupopup);
 	}
 
 	/** Returns the {@link Menupopup} it owns, or null if not available.
+	 * @return the popup child, or null if the menu has none
 	 */
 	public Menupopup getMenupopup() {
 		return _popup;
@@ -80,6 +98,8 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 	 *
 	 * <p>Default: empty ("").
 	 *
+	 * @return the content, never null
+	 * @see #setContent
 	 * @since 5.0.0
 	 */
 	public String getContent() {
@@ -91,12 +111,21 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 	 *
 	 * <p>It is useful to show the description in more versatile way.
 	 * 
-	 * <p>There is a way to create Colorbox automatically by using
-	 * #color=#RRGGBB, usage example <code>setContent("#color=#FFFFFF")</code>
+	 * <p>The client shows the content in a box when the menu is clicked, if the
+	 * menu has no {@link Menupopup}. If the value is changed, it is sent to the
+	 * client with {@link #smartUpdate}.
+	 *
+	 * <p>In ZK PE and EE, there is a way to create Colorbox automatically by using
+	 * #color=#RRGGBB, usage example <code>setContent("#color=#FFFFFF")</code>.
+	 * When the user picks a color, the server updates the content to the new
+	 * "#color=..." value without updating the client, and posts an
+	 * {@link org.zkoss.zk.ui.event.InputEvent} (onChange) holding it.
 	 *
 	 * <p>Note: since 10.0.0, the content is sanitized by default to avoid XSS attack, and
 	 * please don't use JavaScript in the content.
-	 * 
+	 *
+	 * @param content the content; null is treated as an empty string
+	 * @see #getContent
 	 * @since 5.0.0
 	 */
 	public void setContent(String content) {
@@ -110,6 +139,8 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 
 	/** Returns whether it is disabled.
 	 * <p>Default: false.
+	 * @return whether the menu is disabled
+	 * @see #setDisabled
 	 * @since 8.0.3
 	 */
 	public boolean isDisabled() {
@@ -117,6 +148,10 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 	}
 
 	/** Sets whether it is disabled.
+	 * <p>A disabled menu does not open its popup when clicked. If the value is
+	 * changed, it is sent to the client with {@link #smartUpdate}.
+	 * @param disabled whether the menu is disabled
+	 * @see #isDisabled
 	 * @since 8.0.3
 	 */
 	public void setDisabled(boolean disabled) {
@@ -130,6 +165,8 @@ public class Menu extends LabelImageElement implements org.zkoss.zk.ui.ext.Disab
 	 * Opens the menupopup that belongs to the menu.
 	 * <p>
 	 * Note that this function is only applied when it is topmost menu, i.e. the parent of the menu is {@link Menubar}
+	 * <p>The request is sent to the client as an AU response; nothing happens
+	 * if the parent is not a {@link Menubar}.
 	 * @since 6.0.0
 	 */
 	public void open() {

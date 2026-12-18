@@ -21,8 +21,9 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A toolbar.
- * 
+ * A toolbar. It lays out its children, usually {@link Toolbarbutton}, in a row
+ * or a column ({@link #setOrient}).
+ *
  * <p>Mold:
  * <ol>
  * <li>default</li>
@@ -30,7 +31,7 @@ import org.zkoss.zul.impl.XulElement;
  * foot toolbar.</li>
  * </ol>
  * <p>Default {@link #getZclass}: z-toolbar
- *  
+ *
  * @author tomyeh
  */
 public class Toolbar extends XulElement {
@@ -40,21 +41,27 @@ public class Toolbar extends XulElement {
 	private boolean _overflowPopup;
 	private String _overflowPopupIconSclass = "z-icon-ellipsis-h";
 
+	/** Creates a horizontal toolbar.
+	 */
 	public Toolbar() {
 	}
 
-	/**
+	/** Creates a toolbar with the specified orient.
 	 * @param orient either "horizontal" or "vertical".
+	 * @throws WrongValueException if {@code orient} is null or neither of the two
+	 * values
 	 */
 	public Toolbar(String orient) {
 		this();
 		setOrient(orient);
 	}
 
-	/** 
+	/**
 	 * Returns the alignment of any children added to this toolbar. Valid values
 	 * are "start", "end" and "center".
 	 * <p>Default: "start"
+	 * @return the alignment
+	 * @see #setAlign
 	 * @since 3.5.0
 	 */
 	public String getAlign() {
@@ -64,8 +71,11 @@ public class Toolbar extends XulElement {
 	/**
 	 * Sets the alignment of any children added to this toolbar. Valid values
 	 * are "start", "end" and "center".
-	 * <p>Default: "start", if null, "start" is assumed.
-	 * 
+	 * <p>If the value is changed, it is sent to the client with {@link #smartUpdate}.
+	 *
+	 * @param align one of "start", "end" and "center"; null is treated as "start"
+	 * @throws WrongValueException if {@code align} is none of the valid values
+	 * @see #getAlign
 	 * @since 3.5.0
 	 */
 	public void setAlign(String align) {
@@ -89,13 +99,19 @@ public class Toolbar extends XulElement {
 
 	/** Returns the orient.
 	 * <p>Default: "horizontal".
+	 * @return "horizontal" or "vertical"
+	 * @see #setOrient
 	 */
 	public String getOrient() {
 		return _orient;
 	}
 
 	/** Sets the orient.
+	 * <p>If the value is changed, it is sent to the client with {@link #smartUpdate}.
 	 * @param orient either "horizontal" or "vertical".
+	 * @throws WrongValueException if {@code orient} is null or neither of the two
+	 * values
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"vertical".equals(orient))
@@ -111,9 +127,10 @@ public class Toolbar extends XulElement {
 	 * Return whether toolbar has a button that shows a popup
 	 * which contains those content weren't able to fit in the toolbar.
 	 * If overflowPopup is false, toolbar will display multiple rows when content is wider than toolbar.
-	 * Default: false.
+	 * <p>Default: false.
 	 *
 	 * @return whether toolbar has a button that shows a popup
+	 * @see #setOverflowPopup
 	 * @since 8.6.0
 	 */
 	public boolean isOverflowPopup() {
@@ -125,7 +142,10 @@ public class Toolbar extends XulElement {
 	 * which contains those content weren't able to fit in the toolbar.
 	 * If overflowPopup is false, toolbar will display multiple rows when content is wider than toolbar.
 	 *
+	 * <p>If the value is changed, it is sent to the client with {@link #smartUpdate}.
+	 *
 	 * @param overflowPopup whether toolbar has a button that shows a popup
+	 * @see #isOverflowPopup
 	 * @since 8.6.0
 	 */
 	public void setOverflowPopup(boolean overflowPopup) {
@@ -152,8 +172,9 @@ public class Toolbar extends XulElement {
 
 	/**
 	 * Returns the overflow sclass name of overflow popup icon of this toolbar.
-	 * Default: z-icon-ellipsis-h.
+	 * <p>Default: z-icon-ellipsis-h.
 	 * @return the overflow popup icon sclass name of this toolbar.
+	 * @see #setOverflowPopupIconSclass
 	 * @since 9.6.0
 	 */
 	public String getOverflowPopupIconSclass() {
@@ -163,8 +184,10 @@ public class Toolbar extends XulElement {
 	/**
 	 * When {@link #isOverflowPopup} is true, toolbar has a button that shows a popup
 	 * users can customize the overflow popup icon.
-	 * Default: z-icon-ellipsis-h.
-	 * @param overflowPopupIconSclass refer to FontAwesome Cheatsheet.
+	 * <p>If the value is changed, it is sent to the client with {@link #smartUpdate}.
+	 * @param overflowPopupIconSclass the icon CSS class, such as
+	 * "z-icon-ellipsis-h" (default)
+	 * @see #getOverflowPopupIconSclass
 	 * @since 9.6.0
 	 */
 	public void setOverflowPopupIconSclass(String overflowPopupIconSclass) {
