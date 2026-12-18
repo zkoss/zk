@@ -38,7 +38,7 @@ import org.zkoss.lang.Library;
  * By repeatable-read we mean, after {@link #close}, the next invocation of
  * {@link #read} will re-open the reader.
  *
- * <p>{@link RepeatableInputStream} actually creates a temporary space
+ * <p>{@link RepeatableReader} actually creates a temporary space
  * to buffer the content, so it can be re-opened again after closed.
  * Notice that the temporary space (a.k.a., the buffered reader)
  * is never closed until garbage-collected.
@@ -94,6 +94,10 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * <p>Use this method instead of instantiating {@link RepeatableReader}
 	 * with the constructor.
 	 *
+	 * @param rd the reader to make repeatable. A {@link CharArrayReader} or
+	 * {@link StringReader} is reset when closed, and a reader that is already
+	 * {@link Repeatable} is returned as is.
+	 * @return a reader that can be read repeatedly, or null if {@code rd} is null
 	 * @see #getInstance(File)
 	 */
 	public static Reader getInstance(Reader rd) {
@@ -113,8 +117,11 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
+	 * @param file the file to read
 	 * @param charset the charset. If null, "UTF-8" is assumed.
+	 * @return a reader that can be read repeatedly
 	 * @exception IllegalArgumentException if file is null.
+	 * @exception FileNotFoundException if file is not found.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(String, String)
 	 * @since 3.0.8
@@ -138,7 +145,10 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
+	 * @param file the file to read
+	 * @return a reader that can be read repeatedly
 	 * @exception IllegalArgumentException if file is null.
+	 * @exception FileNotFoundException if file is not found.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(String)
 	 */
@@ -158,7 +168,8 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 *
 	 * @param filename the file name
 	 * @param charset the charset. If null, "UTF-8" is assumed.
-	 * @exception IllegalArgumentException if file is null.
+	 * @return a reader that can be read repeatedly
+	 * @exception NullPointerException if filename is null.
 	 * @exception FileNotFoundException if file is not found.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(File, String)
@@ -180,7 +191,8 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * content of the file to make it repeatable-read.
 	 *
 	 * @param filename the file name
-	 * @exception IllegalArgumentException if file is null.
+	 * @return a reader that can be read repeatedly
+	 * @exception NullPointerException if filename is null.
 	 * @exception FileNotFoundException if file is not found.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(File)
@@ -200,8 +212,10 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
+	 * @param url the URL of the resource
 	 * @param charset the charset. If null, "UTF-8" is assumed.
-	 * @exception IllegalArgumentException if file is null.
+	 * @return a reader that can be read repeatedly
+	 * @exception IllegalArgumentException if url is null.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(String, String)
 	 * @since 3.0.8
@@ -223,7 +237,9 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
-	 * @exception IllegalArgumentException if file is null.
+	 * @param url the URL of the resource
+	 * @return a reader that can be read repeatedly
+	 * @exception IllegalArgumentException if url is null.
 	 * @see #getInstance(Reader)
 	 * @see #getInstance(String)
 	 */

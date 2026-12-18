@@ -22,12 +22,14 @@ public interface ContextClassLoaderFactory {
 	/**
 	 * Returns the context ClassLoader for the reference class.
 	 * @param reference the reference class where it is invoked from.
+	 * @return the context class loader
 	 */
 	public ClassLoader getContextClassLoader(Class<?> reference);
 
 	/**
 	 * Returns the context ClassLoader for a class name.
 	 * @param className the reference class name where it is invoked from.
+	 * @return the context class loader
 	 * @since 8.5.1
 	 */
 	public ClassLoader getContextClassLoaderForName(String className);

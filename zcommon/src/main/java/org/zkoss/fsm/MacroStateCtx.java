@@ -23,15 +23,22 @@ package org.zkoss.fsm;
  * is terminated.
  * 4. Upon {@link StateCtx#onStop} is called on the state, 
  * {@link StateMachine#onStop(boolean)} is triggered on the inner machine
+ * @param <E> the type of the state token of the outer machine
+ * @param <C> the type of the input class of the outer machine
+ * @param <IN> the type of the input
+ * @param <E2> the type of the state token of the inner machine
+ * @param <C2> the type of the input class of the inner machine
  * @since 6.0.0
  * @author simonpai
  */
 public class MacroStateCtx<E, C, IN, E2, C2> extends StateCtx<E, C, IN> {
 	
+	/** The inner state machine. */
 	protected final StateMachine<E2, C2, IN> _submachine;
 	
 	/**
 	 * Construct a macro state, which consists of a state machine by itself.
+	 * @param submachine the inner state machine driven by this state
 	 */
 	public MacroStateCtx(StateMachine<E2, C2, IN> submachine) {
 		super();
@@ -40,18 +47,22 @@ public class MacroStateCtx<E, C, IN, E2, C2> extends StateCtx<E, C, IN> {
 	
 	
 	
+	/** Starts the inner machine with the input that landed on this state. */
 	protected void onLand(IN input, C inputClass, E origin) {
 		_submachine.start(input);
 	}
 	
+	/** Feeds the input to the inner machine, which keeps running. */
 	protected void onReturn(IN input, C inputClass) {
 		_submachine.run(input);
 	}
 	
+	/** Terminates the inner machine, which is reset. */
 	protected void onLeave(IN input, C inputClass, E destination) {
 		_submachine.terminateAt(input);
 	}
 	
+	/** Forwards the stop to the inner machine. */
 	protected void onStop(boolean endOfInput) {
 		_submachine.onStop(endOfInput);
 	}

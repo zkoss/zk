@@ -41,12 +41,15 @@ public class Messages implements MessageConst {
 
 	private static Formatter _formatter;
 
+	/** Prevents instantiation from outside; the methods are static. */
 	protected Messages() {//prohibit from inited
 	}
 
 	/**
 	 * Gets a message based on the specified code without formating arguments.
 	 * <p>Equivalent to get(code, null).
+	 * @param code the code
+	 * @return the message; never be null
 	 */
 	public static final String get(int code) {
 		return get(code, null, getLocale());
@@ -54,6 +57,9 @@ public class Messages implements MessageConst {
 	/**
 	 * Gets a message based on the locale of current user with
 	 * ONE format-argument.
+	 * @param code the code
+	 * @param fmtArg the argument to format the message
+	 * @return the message; never be null
 	 */
 	public static final String get(int code, Object fmtArg) {
 		return get(code, new Object[] {fmtArg}, getLocale());
@@ -62,6 +68,9 @@ public class Messages implements MessageConst {
 	 * Gets a message based on the locale of current user.
 	 * <p>Equivalent to get(code, fmtArgs, current_locale).
 	 * The current_locale argument depends on the implementation.
+	 * @param code the code
+	 * @param fmtArgs the argument lists to format the message
+	 * @return the message; never be null
 	 */
 	public static final String get(int code, Object[] fmtArgs) {
 		return get(code, fmtArgs, getLocale());
@@ -117,12 +126,13 @@ public class Messages implements MessageConst {
 	 * Gets a message based on the specified code. If not found, returns
 	 * an error message to denote it.
 	 *
-	 * <p>If fmtArgs is not null,
+	 * <p>If fmtArgs is not null or empty,
 	 * {@link org.zkoss.text.MessageFormats#format} is called to format
 	 * the message. However, unlike MessageFormat's default behavior,
 	 * all null objects are treated as an empty string rather than "null".
 	 *
 	 * <p>It also recognizes {@link org.zkoss.lang.Objects#UNKNOWN}.
+	 * If fmtArgs is null or empty, the message is returned without formatting.
 	 *
 	 * @param code the code
 	 * @param fmtArgs the argument lists to format the message
@@ -159,12 +169,15 @@ public class Messages implements MessageConst {
 	}
 	/** Returns the formatter used by {@link #get(int, Object[], Locale)},
 	 * or null if not set.
+	 * @return the formatter
 	 */
 	public static Formatter getFormatter() {
 		return _formatter;
 	}
 	/** Sets the formatter used by {@link #get(int, Object[], Locale)}.
 	 * <p>Default: null.
+	 * @param fmt the formatter, or null to use the default behavior
+	 * @see #getFormatter
 	 */
 	public static void setFormatter(Formatter fmt) {
 		_formatter = fmt;
@@ -172,6 +185,8 @@ public class Messages implements MessageConst {
 
 	/**
 	 * Gets the message type of the specified code.
+	 * @param code the code
+	 * @return the high 16 bits of the code, which identify the message bundle
 	 */
 	public static final int getType(int code) {
 		return code & 0xffff0000;
@@ -181,6 +196,8 @@ public class Messages implements MessageConst {
 	 */
 	public static interface Formatter {
 		/** Formats the specified object into a string.
+		 * @param o the object to format, which is an argument of the message
+		 * @return the formatted object, which is passed to the message format
 		 */
 		public Object format(Object o);
 	}

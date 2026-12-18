@@ -29,6 +29,8 @@ public class Primitives {
 
 	/**
 	 * Convert Boolean object to primitive  boolean.
+	 * @param obj the Boolean object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final boolean toPrimitive(Boolean obj) {
 		return obj.booleanValue();
@@ -36,12 +38,16 @@ public class Primitives {
 
 	/**
 	 * Convert primitive boolean to Boolean.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Boolean toWrapper(boolean obj) {
 		return Boolean.valueOf(obj);
 	}
 	/**
 	 * Convert Byte object to primitive  byte.
+	 * @param obj the Byte object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final byte toPrimitive(Byte obj) {
 		return obj.byteValue();
@@ -49,6 +55,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive byte to Byte.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Byte toWrapper(byte obj) {
 		return new Byte(obj);
@@ -56,6 +64,8 @@ public class Primitives {
 
 	/**
 	 * Convert Character object to primitive  char.
+	 * @param obj the Character object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final char toPrimitive(Character obj) {
 		return obj.charValue();
@@ -63,6 +73,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive char to Character.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Character toWrapper(char obj) {
 		return new Character(obj);
@@ -70,6 +82,8 @@ public class Primitives {
 
 	/**
 	 * Convert Double object to primitive  double.
+	 * @param obj the Double object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final double toPrimitive(Double obj) {
 		return obj.doubleValue();
@@ -77,6 +91,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive double to Double.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Double toWrapper(double obj) {
 		return new Double(obj);
@@ -84,6 +100,8 @@ public class Primitives {
 
 	/**
 	 * Convert Float object to primitive  float.
+	 * @param obj the Float object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final float toPrimitive(Float obj) {
 		return obj.floatValue();
@@ -91,6 +109,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive float to Float.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Float toWrapper(float obj) {
 		return new Float(obj);
@@ -98,6 +118,8 @@ public class Primitives {
 
 	/**
 	 * Convert Integer object to primitive  int.
+	 * @param obj the Integer object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final int toPrimitive(Integer obj) {
 		return obj.intValue();
@@ -105,6 +127,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive int to Integer.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Integer toWrapper(int obj) {
 		return new Integer(obj);
@@ -112,6 +136,8 @@ public class Primitives {
 
 	/**
 	 * Convert Long object to primitive  long.
+	 * @param obj the Long object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final long toPrimitive(Long obj) {
 		return obj.longValue();
@@ -119,6 +145,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive long to Long.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Long toWrapper(long obj) {
 		return new Long(obj);
@@ -126,6 +154,8 @@ public class Primitives {
 
 	/**
 	 * Convert Short object to primitive  short.
+	 * @param obj the Short object; it cannot be null
+	 * @return the primitive value
 	 */
 	public static final short toPrimitive(Short obj) {
 		return obj.shortValue();
@@ -133,6 +163,8 @@ public class Primitives {
 
 	/**
 	 * Convert primitive short to Short.
+	 * @param obj the primitive value
+	 * @return the wrapper object
 	 */
 	public static final Short toWrapper(short obj) {
 		return new Short(obj);
@@ -186,6 +218,8 @@ public class Primitives {
 	/** Returns the notation of a primitive class,
 	 * or ((char)0) if it is not a primitive class.
 	 * Example, I for int, Z for boolean...
+	 * @param className the class name, e.g., int
+	 * @return the notation, or (char)0 if className is not a primitive class
 	 */
 	public static final char getNotation(String className) {
 		final PrimInfo pi = _prims2i.get(className);
@@ -194,6 +228,9 @@ public class Primitives {
 	/** Returns the default value of a primitive class,
 	 * or null if it is not a primitive class.
 	 * Example, getDefaultValue(int.class) returns Integer(0).
+	 * It returns null for void.class, too.
+	 * @param cls the class
+	 * @return the default value, i.e., zero or false, or null
 	 */
 	public static final Object getDefaultValue(Class cls) {
 		final PrimInfo pi = _prims2i.get(cls.getName());
@@ -202,6 +239,8 @@ public class Primitives {
 	/** Converts a primitive from name to the class,
 	 * or null if it is not a primitive class.
 	 * <p>Example, toClass("int") returns int.class.
+	 * @param clsName the class name, e.g., int
+	 * @return the primitive class, or null
 	 */
 	public static final Class toClass(String clsName) {
 		final PrimInfo pi = _prims2i.get(clsName);
@@ -210,6 +249,8 @@ public class Primitives {
 	/** Returns the primitive class of the giving wrapper class,
 	 * or null if it is not a wrapper class.
 	 * <p>Example, toPrimitive(Integer.class) returns int.class.
+	 * @param wrapper the wrapper class
+	 * @return the primitive class, or null
 	 */
 	public static final Class toPrimitive(Class wrapper) {
 		return _primc2c.get(wrapper);
@@ -217,6 +258,8 @@ public class Primitives {
 	/** Returns the wrapper class of a primitive class,
 	 * or null if it is not a primitive class.
 	 * <p>Example, toWrapper(int.class) return Integer.class.
+	 * @param primitive the primitive class
+	 * @return the wrapper class, or null
 	 */
 	public static final Class toWrapper(Class primitive) {
 		if (!primitive.isPrimitive())
@@ -231,6 +274,8 @@ public class Primitives {
 		}
 	}
 	/** Tests whether a class name is a primitive class, e.g., int and void.
+	 * @param clsName the class name
+	 * @return true if it is the name of a primitive class
 	 */
 	public static final boolean isPrimitive(String clsName) {
 		return _prims2i.containsKey(clsName);

@@ -28,22 +28,29 @@ public class MutableInteger implements Comparable<MutableInteger> {
 	/** The value of the mutable integer. */
 	public int value;
 
+	/** Constructs a mutable integer with the specified value.
+	 * @param value the initial value
+	 */
 	public MutableInteger(int value) {
 		this.value = value;
 	}
 
 	/** Returns the value of this {@link MutableInteger} as an int.
+	 * @return the value
 	 */
 	public int intValue() {
 		return this.value;
 	}
 	/** Sets the value of this {@link MutableInteger}.
+	 * @param value the new value
+	 * @see #intValue
 	 */
 	public void setValue(int value) {
 		this.value = value;
 	}
 	/** Compares two {@link MutableInteger} objects numerically.
 	 *
+	 * @param o the object to compare to
 	 * @return the value 0 if the argument is numerically equal to this;
 	 * a value less than 0 if the argument is numerically greater than this;
 	 * and a value greater than 0 if the argument is numerically less than this.

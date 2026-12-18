@@ -42,6 +42,7 @@ import org.zkoss.util.Locales;
  * @author tomyeh
  */
 public class Files {
+	/** Prevents instantiation from outside; the utilities are static. */
 	protected Files() {}
 
 	private static final Logger log = org.slf4j.LoggerFactory.getLogger(Files.class);
@@ -55,6 +56,8 @@ public class Files {
 
 	/** Corrects the separator from '/' to the system dependent one.
 	 * Note: always uses '/' even though Windows uses '\\'.
+	 * @param flnm the file name that uses '/' as the separator
+	 * @return the file name with the system-dependent separator
 	 */
 	public final static String correctSeparator(String flnm) {
 		return File.separatorChar != '/' ?
@@ -65,6 +68,9 @@ public class Files {
 	 * (but its length might zero).
 	 * <p>Notice: this method is memory hungry.
 	 * <p>Notice: it doesn't close <code>in</code>
+	 * @param in the input stream to read
+	 * @return all the bytes read until the end of the stream
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final byte[] readAll(InputStream in)
 	throws IOException {
@@ -79,6 +85,10 @@ public class Files {
 	/** Returns all characters in the reader, never null
 	 * (but its length might zero).
 	 * <p>Notice: this method is memory hungry.
+	 * <p>Notice: it doesn't close <code>reader</code>
+	 * @param reader the reader to read
+	 * @return all the characters read until the end of the reader
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final StringBuffer readAll(Reader reader)
 	throws IOException {
@@ -91,6 +101,7 @@ public class Files {
 	 * <p>Notice: it doesn't close <code>reader</code> or <code>writer</code>
 	 * @param writer the destination
 	 * @param reader the source
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final void copy(Writer writer, Reader reader)
 	throws IOException {
@@ -104,6 +115,7 @@ public class Files {
 	 * <p>Notice: it doesn't close <code>in</code> or <code>out</code>
 	 * @param out the destination
 	 * @param in the source
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final void copy(OutputStream out, InputStream in)
 	throws IOException {
@@ -115,11 +127,14 @@ public class Files {
 	}
 
 	/** Copies a reader into a file (the original content, if any, are erased).
+	 * The parent directories of the destination are created if necessary.
 	 * The source and destination files will be closed after copied.
 	 *
 	 * @param dst the destination
 	 * @param reader the source
-	 * @param charset the charset; null as default (ISO-8859-1).
+	 * @param charset the charset; null to use the default charset of the
+	 * platform.
+	 * @throws IOException if an I/O error occurs
 	 */
 	@SuppressForbidden
 	public static final void copy(File dst, Reader reader, String charset)
@@ -140,9 +155,11 @@ public class Files {
 	}
 	/** Copies an input stream into a file
 	 * (the original content, if any, are erased).
+	 * The parent directories of the destination are created if necessary.
 	 * The file will be closed after copied.
 	 * @param dst the destination
 	 * @param in the source
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final void copy(File dst, InputStream in)
 	throws IOException {
@@ -160,7 +177,7 @@ public class Files {
 		}
 	}
 
-	/** Preserves the last modified time and other attributes if possible.
+	/** Preserves the last modified time if possible.
 	 * @see #copy(File, File, int)
 	 */
 	public static int CP_PRESERVE = 0x0001;
@@ -172,7 +189,7 @@ public class Files {
 	 * @see #copy(File, File, int)
 	 */
 	public static int CP_OVERWRITE = 0x0004;
-	/** Skips the SVN related files.
+	/** Skips the directories named .svn.
 	 * @since 5.0.0
 	 */
 	public static int CP_SKIP_SVN = 0x1000;
@@ -182,8 +199,18 @@ public class Files {
 	 * <p>If neither {@link #CP_UPDATE} nor {@link #CP_OVERWRITE},
 	 * IOException is thrown if the destination exists.
 	 *
+	 * <p>If src is a file and dst is a directory, src is copied into dst. If
+	 * both are directories, the content of src is copied into dst, and empty
+	 * directories are not created.
+	 *
+	 * @param dst the destination
+	 * @param src the file or directory to copy
 	 * @param flags any combination of {@link #CP_UPDATE}, {@link #CP_PRESERVE},
-	 * {@link #CP_OVERWRITE}.	 
+	 * {@link #CP_OVERWRITE} and {@link #CP_SKIP_SVN}.
+	 * @throws IOException if src does not exist (FileNotFoundException), src is
+	 * a directory while dst is a file, src and dst are the same file, or the
+	 * destination file exists and neither CP_UPDATE nor CP_OVERWRITE is
+	 * specified, or an I/O error occurs
 	 */
 	public static final void copy(File dst, File src, int flags)
 	throws IOException {
@@ -247,7 +274,10 @@ public class Files {
 			copy(new File(dst, srcs[j].getName()), srcs[j], flags);
 		}
 	}
-	/** Deletes all files under the specified path.
+	/** Deletes all files under the specified path, and the path itself.
+	 * It stops at the first file that cannot be deleted.
+	 * @param file the file or directory to delete
+	 * @return true if everything is deleted
 	 */
 	public static final boolean deleteAll(File file) {
 		if (file.isDirectory()) {
@@ -262,6 +292,7 @@ public class Files {
 	}
 
 	/** Close an input stream without throwing an exception.
+	 * @param strm the input stream to close. Ignored if null.
 	 */
 	public static final void close(InputStream strm) {
 		if (strm != null) {
@@ -272,6 +303,7 @@ public class Files {
 		}
 	}
 	/** Close a reader without throwing an exception.
+	 * @param reader the reader to close. Ignored if null.
 	 */
 	public static final void close(Reader reader) {
 		if (reader != null) {
@@ -282,6 +314,7 @@ public class Files {
 		}
 	}
 	/** Close an output stream without throwing an exception.
+	 * @param strm the output stream to close. Ignored if null.
 	 * @since 5.0.4
 	 */
 	public static final void close(OutputStream strm) {
@@ -293,6 +326,7 @@ public class Files {
 		}
 	}
 	/** Close a writer without throwing an exception.
+	 * @param writer the writer to close. Ignored if null.
 	 * @since 5.0.4
 	 */
 	public static final void close(Writer writer) {
@@ -309,6 +343,7 @@ public class Files {
 	 * @param parentPath the parent's path
 	 * @param childPath the child's path
 	 * If it starts with "/", parentPath is ignored.
+	 * @return the normalized path
 	 * @since 5.0.0
 	 */
 	public static final String normalize(String parentPath, String childPath) {
@@ -330,6 +365,7 @@ public class Files {
 	 * (e.g., c:). However, it handles //.
 	 *
 	 * @param path the path to normalize. If null, an empty string is returned.
+	 * @return the normalized path
 	 * @since 5.0.0
 	 */
 	public static final String normalize(String path) {
@@ -403,6 +439,9 @@ public class Files {
 	/** Writes the specified string buffer to the specified writer.
 	 * Use this method instead of out.write(sb.toString()), if sb.length()
 	 * is large.
+	 * @param out the writer to write to
+	 * @param sb the characters to write
+	 * @throws IOException if an I/O error occurs
 	 * @since 5.0.0
 	 */
 	public static final void write(Writer out, StringBuffer sb)
@@ -412,26 +451,30 @@ public class Files {
 			out.write(sb.charAt(j));
 	}
 
-	/** Locates a file based o the current Locale. It never returns null.
+	/** Locates a file based on the current Locale. It never returns null.
 	 *
 	 * <p>If the filename contains "*", it will be replaced with a proper Locale.
 	 * For example, if the current Locale is zh_TW and the resource is
 	 * named "ab*.cd", then it searches "ab_zh_TW.cd", "ab_zh.cd" and
 	 * then "ab.cd", until any of them is found.
 	 *
-	 * <blockquote>Note: "*" must be right before ".", or the last character.
-	 * For example, "ab*.cd" and "ab*" are both correct, while
-	 * "ab*cd" and "ab*\/cd" are ignored.</blockquote>
+	 * <blockquote>Note: "*" should be right before ".", or the last character.
+	 * For example, "ab*.cd" and "ab*" are both correct. Otherwise, the locale
+	 * is inserted at "*" all the same, e.g., "ab*cd" is searched as
+	 * "ab_zh_TWcd".</blockquote>
 	 *
 	 * <p>Unlike {@link org.zkoss.util.resource.Locators#locate}, the filename
 	 * must contain '*', while {@link org.zkoss.util.resource.Locators#locate}
 	 * always tries to locate the file by
 	 * inserting the locale before '.'. In other words,
 	 * Files.locate("/a/b*.c") is similar to
-	 * Locators.locate(("/a/b.c", null, a_file_locator);
+	 * Locators.locate("/a/b.c", null, a_file_locator);
 	 *
 	 * @param flnm the filename to locate. If it doesn't contain any '*',
-	 * it is returned directly. If the file is not found, flnm is returned, too.
+	 * it is returned directly. If the file is not found, the filename without
+	 * the locale (i.e., '*' removed) is returned.
+	 * @return the first file name that exists, searched from the most specific
+	 * locale (language, country and variant) to none
 	 * @see Locales#getCurrent
 	 * @since 5.0.0
 	 */

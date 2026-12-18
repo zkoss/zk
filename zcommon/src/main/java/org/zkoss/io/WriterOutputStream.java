@@ -22,6 +22,12 @@ import java.io.IOException;
 
 /**
  * An output stream that is on top of a writer.
+ * The bytes written are decoded with the specified charset and passed to
+ * the writer. Closing the stream closes the writer.
+ *
+ * <p>Note: multi-byte sequences passed to {@link #write(int)} are
+ * recognised for UTF-8 only (up to three bytes); for other charsets, a byte with
+ * the high bit set is assumed to start a two-byte character.
  *
  * @author tomyeh
  */
@@ -33,7 +39,9 @@ public class WriterOutputStream extends OutputStream {
 
 	/** Constructs an out stream with the specified encoding.
 	 *
+	 * @param writer the writer to write the decoded characters to
 	 * @param charset the charset. If null, "UTF-8" is assumed.
+	 * @exception IllegalArgumentException if writer is null
 	 */
 	public WriterOutputStream(Writer writer, String charset) {
 		if (writer == null) throw new IllegalArgumentException("null");
@@ -42,6 +50,8 @@ public class WriterOutputStream extends OutputStream {
 		_charset = charset == null ? "UTF-8": charset;
 	}
 	/** Constructs an output stream assuming UTF-8 encoding.
+	 * @param writer the writer to write the decoded characters to
+	 * @exception IllegalArgumentException if writer is null
 	 */
 	public WriterOutputStream(Writer writer) {
 		this(writer, null);
