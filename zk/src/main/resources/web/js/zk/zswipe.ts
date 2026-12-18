@@ -27,23 +27,60 @@ function _doEvt(wevt: zk.Event): void {
 //				wevt.domEvent.stop();
 	}
 }
+/** The options of {@link Swipe}. */
 export interface SwipeOptions {
+	/**
+	 * The displacement (pixel) beyond which the page scrolling is prevented.
+	 * @defaultValue `5`
+	 */
 	scrollThreshold: number;
+	/**
+	 * The longest time (millisecond) from the start to the end of a swipe. A
+	 * slower gesture is not a swipe, and the event carries no direction.
+	 * @defaultValue `500`
+	 */
 	duration: number;
+	/**
+	 * The displacement (pixel) used to tell a horizontal swipe from a vertical one:
+	 * the swipe is horizontal if it moves farther than this on the X axis, or else
+	 * vertical if it does on the Y axis. It is not a minimum: a shorter swipe has a
+	 * direction, too.
+	 * @defaultValue `30`
+	 */
 	minDisplacement: number;
+	/**
+	 * Used only for a swipe that moves no farther than {@link minDisplacement} on both
+	 * axes: it is vertical if its Y displacement exceeds its X displacement by more than
+	 * `maxDisplacement - minDisplacement` (in pixels), or else horizontal. It has no effect
+	 * if it is at least twice `minDisplacement`, as with the defaults.
+	 * @defaultValue `75`
+	 */
 	maxDisplacement: number;
 }
+/** The options ({@link zk.Event.opts}) of an `onSwipe` event. */
 export interface SwipeEventOptions extends zk.EventOptions {
+	/** Where and when the gesture started. */
 	start: {coords: zk.Offset; time: number};
+	/** Where and when the gesture ended. */
 	stop: {coords: zk.Offset; time: number};
+	/** The direction of the swipe; `undefined` if it took {@link SwipeOptions.duration} or longer. */
 	dir: 'left' | 'right' | 'up' | 'down';
 }
 /**
  * A swipe object used to make a DOM element swipe-able.
+ * @remarks
+ * When a swipe ends, an `onSwipe` event is sent to the widget, i.e., the widget's
+ * `doSwipe_` is called. Its data holds `dispT` (the time in milliseconds) and, only if
+ * that is shorter than {@link SwipeOptions.duration}, `dispX` and `dispY` (the absolute
+ * displacement in pixels) and `dir`; otherwise these three are `undefined`. It is loaded
+ * only when touch is enabled ({@link zk.touchEnabled}).
  */
 export class Swipe extends zk.Object {
+	/** The object that receives `onSwipe`; `undefined` after {@link destroy}. */
 	declare widget?: zk.Widget;
+	/** The swipe-able DOM element; `undefined` after {@link destroy}. */
 	declare node?: HTMLElement;
+	/** The options in effect, defaults filled in; `undefined` after {@link destroy}. */
 	declare opts?: SwipeOptions;
 	/**
 	 * The Constructor.
@@ -51,13 +88,9 @@ export class Swipe extends zk.Object {
 	 * It can be anything, but it is usually a widget ({@link zk.Widget}).
 	 * @param node - the DOM element that is made to be swipe-able.
 	 * If omitted and widget is a widget, {@link zk.Widget.$n} is assumed.
-	 * @param opts - options. Allowed options:
-	 * <ul>
-	 * <li>int scrollThreshold: swipe displacement(pixel). When larger than threshold, prevent page scrolling. Default: 5.</li>
-	 * <li>int duration: swipe start to end time duration(millisecond). When larger than time duration, it is not a swipe action. Default: 500.</li>
-	 * <li>int minDisplacement: the minimum swipe displacement(pixel). When smaller than minimum displacement, it is not a swipe action. Default: 30.</li>
-	 * <li>int maxDisplacement: the maximum swipe displacement(pixel). When larger than maximum displacement, it is not a swipe action. Default: 75.</li>
-	 * </ul>
+	 * @param opts - the options; an omitted one takes its default. See
+	 * {@link SwipeOptions}.
+	 * @throws a string if no DOM element can be found for `node` or `widget`
 	 */
 	constructor(widget: zk.Widget, node?: HTMLElement, opts?: Partial<SwipeOptions>) {
 		super();
@@ -80,6 +113,8 @@ export class Swipe extends zk.Object {
 	/**
 	 * Destroys this swipe-able object.
 	 * This method must be called to clean up, if you don't want to associate the swipe-able feature to a DOM element.
+	 * @param node - the DOM element to stop listening on. It should be the one
+	 * given to the constructor (or the widget's own node).
 	 */
 	destroy(node: HTMLElement): void {
 		jq(node).off(startEvt, this.proxy(this._swipeStart));

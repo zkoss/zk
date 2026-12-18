@@ -101,76 +101,78 @@ function _onSizeTarget(wgt: zk.Widget): zk.Widget {
 	return j1 > 0 || j2 > 0 ? j1 > j2 ? r1 : r2 : wgt;
 }
 
+/** The options of {@link zUtl.isChar}. A truthy value turns the option on. */
 export interface IsCharOptions {
+	/** Accepts the digits `0` to `9`. */
 	digit: boolean | number;
+	/** Accepts the upper-case letters `A` to `Z`. */
 	upper: boolean | number;
+	/** Accepts the lower-case letters `a` to `z`. */
 	lower: boolean | number;
+	/** Accepts a space, a tab, a line feed or a carriage return. */
 	whitespace: boolean | number;
+	/** Accepts the character that is the key, if the value is truthy. */
 	[char: string]: boolean | number | undefined;
 }
 
+/** The options of {@link zUtl.encodeXML}. */
 export interface EncodeXmlOptions {
+	/** Whether to replace whitespace with `&nbsp;`; it implies `multiline`. */
 	pre?: boolean;
+	/** Whether to replace a line feed with `<br/>`. */
 	multiline?: boolean;
+	/**
+	 * The maximal allowed length of the text. A longer text is cut and `...` is
+	 * appended. It is ignored if `pre` or `multiline` is on.
+	 */
 	maxlength?: number;
 }
 
+/** The options of {@link zUtl.progressbox} and {@link zUtl.destroyProgressbox}. */
 export interface ProgressboxOptions {
+	/**
+	 * Whether the box makes the client busy (it increases {@link zk.busy} and
+	 * blurs the focus; {@link zUtl.destroyProgressbox} decreases it).
+	 */
 	busy: boolean;
 }
 
+/** The options of {@link zUtl.go}. */
 export interface GoOptions {
+	/**
+	 * The name of the target browser window, such as `_self`, `_blank`, `_parent`
+	 * and `_top`, as allowed in the `target` attribute of an HTML form.
+	 * The current window is assumed if omitted.
+	 */
 	target: string;
+	/**
+	 * Whether the new page replaces the current page's position in the history
+	 * list. It is ignored if `target` is specified.
+	 */
 	overwrite: boolean;
 }
 
 export namespace utl_global {
-	/** @class zUtl
-	 * @import zk.Widget
-	 * @import zk.xml.Utl
-	 * The basic utilities.
-	 * <p>For more utilities, refer to {@link Utl}.
+	/**
+	 * The basic utilities, all static methods.
 	 */
 	export class zUtl { //static methods
 		//Character
 		/**
-		 * @returns whether the character is according to its opts.
+		 * Tests whether the character is accepted by `opts`.
 		 * @param cc - the character
-		 * @param opts - the options.
-		 * <table border="1" cellspacing="0" width="100%">
-		 * <caption> Allowed Options
-		 * </caption>
-		 * <tr>
-		 * <th> Name
-		 * </th><th> Allowed Values
-		 * </th><th> Description
-		 * </th></tr>
-		 * <tr>
-		 * <td> digit
-		 * </td><td> true, false
-		 * </td><td> Specifies the character is digit only.
-		 * </td></tr>
-		 * <tr>
-		 * <td> upper
-		 * </td><td> true, false
-		 * </td><td> Specifies the character is upper case only.
-		 * </td></tr>
-		 * <tr>
-		 * <td> lower
-		 * </td><td> true, false
-		 * </td><td> Specifies the character is lower case only.
-		 * </td></tr>
-		 * <tr>
-		 * <td> whitespace
-		 * </td><td> true, false
-		 * </td><td> Specifies the character is whitespace only.
-		 * </td></tr>
-		 * <tr>
-		 * <td> opts[cc]
-		 * </td><td> true, false
-		 * </td><td> Specifies the character is allowed only.
-		 * </td></tr>
-		 * </table>
+		 * @param opts - the options. The character is accepted if it matches
+		 * any option that is turned on (a truthy value):
+		 *
+		 * | Name | Allowed Values | Description |
+		 * | --- | --- | --- |
+		 * | `digit` | true, false | accepts a digit |
+		 * | `upper` | true, false | accepts an upper-case letter |
+		 * | `lower` | true, false | accepts a lower-case letter |
+		 * | `whitespace` | true, false | accepts a whitespace |
+		 * | `opts[cc]` | true, false | accepts the character `cc` itself |
+		 *
+		 * @returns whether the character is accepted
 		 */
 		static isChar(cc: string, opts: Partial<IsCharOptions>): boolean {
 			return !!((opts.digit && cc >= '0' && cc <= '9')
@@ -182,18 +184,26 @@ export namespace utl_global {
 
 		//HTML/XML
 		/**
-		 * Parses the specifie text into a map.
-		 * For example
+		 * Parses the specified text into a map of `name=value` pairs.
+		 * A pair without `=` is dropped. Each pair is trimmed, and so is the value;
+		 * whitespace between the name and `=` stays in the name.
+		 * If a name appears more than once, the first one wins.
+		 * @example
+		 * Parses two pairs, and then two pairs whose values are quoted with `'`.
 		 * ```ts
 		 * zUtl.parseMap("a=b,c=d");
-		 * zUtl.parseMap("a='b c',c=de", ',', "'\"");
+		 * zUtl.parseMap("a='b,c',d='e'", ',', "'");
 		 * ```
-		* @param text - the text to parse
-		* @param separator - the separator. If omitted, `','`
-		* is assumed
-		* @param quote - the quote to handle. Ignored if omitted.
-		* @returns the map
-		*/
+		 * @param text - the text to parse
+		 * @param separator - the separator. If omitted, `','`
+		 * is assumed
+		 * @param quote - a single quote character, e.g., `"'"` (it is used as a
+		 * regular expression). A separator inside a quoted part does not split it;
+		 * the quotes stay in the value. If given, the separator must be given too,
+		 * and every pair must be quoted: a pair without quotes is merged into the
+		 * next one or lost. If omitted, quotes are not handled.
+		 * @returns the map
+		 */
 		static parseMap(text: string, separator?: string, quote?: string): Record<string, string> {
 			var map = {};
 			if (text) {
@@ -224,7 +234,12 @@ export namespace utl_global {
 
 		/**
 		 * Encodes the string to a valid URL string.
+		 * An absolute `http(s)` URL is normalized by `new URL(url).href`. Otherwise
+		 * the name and the value of each query parameter are encoded with
+		 * `encodeURIComponent`, and the path is left as is. A query parameter
+		 * without `=` is written as `name=undefined`.
 		 * @param url - the url to encode
+		 * @returns the encoded URL
 		 * @since 10.0.0
 		 */
 		static encodeURL(url: string): string {
@@ -247,9 +262,12 @@ export namespace utl_global {
 		}
 
 		/**
-		 * Encodes the string to a valid XML attribute string.
-		 * Refer to {@link Utl} for more XML utilities.
-		 * @param txt - the text to encode
+		 * Encodes the string to a valid XML attribute string, i.e., replaces
+		 * the double quote, the single quote and the backtick with their entities.
+		 * `&`, `<` and `>` are not
+		 * touched, so use {@link encodeXML} for text content.
+		 * @param txt - the text to encode. `null` or `undefined` is taken as an
+		 * empty string.
 		 * @returns the encoded text.
 		 * @since 8.0.0
 		 */
@@ -258,15 +276,14 @@ export namespace utl_global {
 			return _encodeXMLAttr0(txt);
 		}
 		/**
-		 * Encodes the string to a valid XML string.
-		 * Refer to {@link Utl} for more XML utilities.
-		 * @param txt - the text to encode
-		 * @param opts - the options. Allowd value:
-		 * <ul>
-		 * <li>pre - whether to replace whitespace with `&nbsp;`</li>
-		 * <li>multiline - whether to replace linefeed with `<br>`</li>
-		 * <li>maxlength - the maximal allowed length of the text</li>
-		 * </ul>
+		 * Encodes the string to a valid XML string, i.e., replaces `&`, `<`, `>`,
+		 * the double quote, the single quote and the backtick with their entities.
+		 * @remarks
+		 * With `pre` or `multiline` set, only `&`, `<`, `>` and `"` are encoded.
+		 * When `maxlength` cuts the text, it sets `opts.maxlength` to `0`.
+		 * @param txt - the text to encode. `null` or `undefined` is taken as an
+		 * empty string.
+		 * @param opts - the options. See {@link EncodeXmlOptions}.
 		 * @returns the encoded text.
 		 */
 		// eslint-disable-next-line zk/noNull
@@ -318,7 +335,10 @@ export namespace utl_global {
 		}
 		/**
 		 * Decodes the XML string into a normal string.
-		 * For example, `&lt;` is convert to `<`
+		 * For example, `&lt;` is converted to `<`. It handles `&lt;`, `&gt;`,
+		 * `&amp;`, `&quot;` and the numeric references (`&#65;`, `&#x41;`).
+		 * The entity name is looked up without validation, and a malformed
+		 * numeric reference is not validated either.
 		 * @param txt - the text to decode
 		 * @returns the decoded string
 		 */
@@ -353,26 +373,31 @@ export namespace utl_global {
 		 */
 		static cellps0 = ' cellpadding="0" cellspacing="0" border="0"';
 		/**
-		 * A shortcut of `'<img style="height:0;width:0"/>'`.
+		 * A shortcut of `'<img style="height:0;width:0" aria-hidden="true"/>'`.
 		 */
 		static img0 = '<img style="height:0;width:0" aria-hidden="true"/>';
 		/**
-		 * A shortcut of `'<i style="height:0;width:0"/>'`.
+		 * A shortcut of `'<i style="height:0;width:0"></i>'`.
 		 */
 		static i0 = '<i style="height:0;width:0"></i>';
 		/**
-		 * @returns today.
+		 * Returns today.
 		 * @param full - if true, returns the full time, else only returns year, month, and day.
-		 * If omitted, false is assumed
+		 * @param tz - the time zone ID, such as `'Asia/Taipei'`. The default
+		 * time zone is used if omitted.
+		 * @returns today.
 		 */
 		static today(full: boolean, tz?: string): DateImpl
 		/**
-		 * @returns today.
+		 * Returns today, with the time elements named in the format.
 		 * @param fmt - the time format, such as HH:mm:ss.SSS
 		 * If a time element such as seconds not specified in the format, it will
 		 * be considered as 0. For example, if the format is "HH:mm", then
 		 * the returned object will be today, this hour and this minute, but
 		 * the second and milliseconds will be zero.
+		 * @param tz - the time zone ID, such as `'Asia/Taipei'`. The default
+		 * time zone is used if omitted.
+		 * @returns today.
 		 * @since 5.0.6
 		 */
 		static today(fmt: string, tz?: string): DateImpl
@@ -390,16 +415,18 @@ export namespace utl_global {
 				hr, min, sec, msec], tz);
 		}
 		/**
-		 * @returns if one is ancestor of the other.
+		 * Tests whether `p` is an ancestor of `c` (or `c` itself).
 		 * It assumes the object has either a method called `getParent`
 		 * or a field called `parent`.
-		 * A typical example is used to test the widgets ({@link Widget}).
+		 * A typical example is used to test the widgets ({@link zk.Widget}).
 		 *
-		 * <p>Notice that, if you want to test DOM elements, please use
+		 * Notice that, if you want to test DOM elements, please use
 		 * {@link jq.isAncestor} instead.
 		 *
-		 * @param p - the parent. This method return true if p is null or p is the same as c
+		 * @param p - the parent. This method returns true if p is null or p is
+		 * the same as c
 		 * @param c - the child
+		 * @returns whether `p` is `c` or one of its ancestors
 		 * @see {@link jq.isAncestor}
 		 */
 		static isAncestor(p?: zk.Object, c?: zk.Object & {getParent?(): zk.Widget}): boolean
@@ -414,12 +441,17 @@ export namespace utl_global {
 		//progress//
 		/**
 		 * Creates a message box to indicate something is being processed
+		 * @remarks
+		 * If `mask` is true and the page is embedded in another page (a contained
+		 * page exists), the busy mask is applied to each contained page instead and
+		 * no box is created.
 		 * @param id - the ID of the DOM element being created
-		 * @param msg - the message to shown
+		 * @param msg - the message to show. It is sanitized as HTML.
 		 * @param mask - whether to show sem-transparent mask to prevent
 		 * the user from accessing it.
 		 * @param icon - the CSS class used to shown an icon in the box.
 		 * Ignored if not specified.
+		 * @param opts - the options. See {@link ProgressboxOptions}.
 		 * @see {@link destroyProgressbox}
 		 */
 		static progressbox(id: string, msg: string, mask?: boolean, icon?: string, opts?: Partial<ProgressboxOptions>): void {
@@ -512,6 +544,8 @@ export namespace utl_global {
 		/**
 		 * Removes the message box created by {@link progressbox}.
 		 * @param id - the ID of the DOM element of the message box
+		 * @param opts - the options. Pass the same `busy` as `progressbox` did.
+		 * See {@link ProgressboxOptions}.
 		 */
 		static destroyProgressbox(id: string, opts?: Partial<ProgressboxOptions>): void {
 			if (opts?.busy && --zk.busy < 0)
@@ -536,15 +570,11 @@ export namespace utl_global {
 		/**
 		 * Navigates to the specified URL.
 		 * @param url - the URL to go to
-		 * @param opts - the options. Allowed values:
-		 * <ul>
-		 * <li>target - the name of the target browser window. The same browswer
-		 * window is assumed if omitted. You can use any value allowed in
-		 * the target attribute of the HTML FORM tag, such as _self, _blank,
-		 * _parent and _top.</li>
-		 * <li>overwrite - whether load a new page in the current browser window.
-		 * If true, the new page replaces the previous page's position in the history list.</li>
-		 * </ul>
+		 * @param opts - the options. See {@link GoOptions}. If omitted, the
+		 * current window navigates to `url`, and the page is reloaded if `url`
+		 * is empty, or if it has a `#` fragment and the part before it is exactly
+		 * the current path and query (such as `/foo.zul#x`, but not `#x` alone or
+		 * an absolute URL).
 		 */
 		static go(url: string, opts?: Partial<GoOptions>): void {
 			opts = opts || {};
@@ -575,11 +605,13 @@ export namespace utl_global {
 		}
 
 		/**
-		 * @returns all descendant frames of the given window.
-		 * <p>To retrieve all, invoke `zUtl.frames(top)`.
+		 * Returns all descendant frames of the given window.
+		 *
+		 * To retrieve all, invoke `zUtl.frames(top)`.
 		 * Notice: w is included in the returned array.
 		 * If you want to exclude it, invoke `zUtl.frames(w).$remove(w)`.
 		 * @param w - the browser window
+		 * @returns the window itself followed by its descendant frames
 		 * @since 5.0.4
 		 */
 		static frames(w: Window): Window[] {
@@ -589,9 +621,10 @@ export namespace utl_global {
 		}
 
 		/**
-		 * Converts an integer array to a string.
+		 * Converts an integer array to a string, separated by commas.
 		 * @param ary - the integer array to convert.
 		 * If null, an empty string is returned.
+		 * @returns the string, e.g., `'1,2,3'`
 		 * @see {@link stringToInts}
 		 * @deprecated Use `[].join()` instead.
 		 */
@@ -601,11 +634,12 @@ export namespace utl_global {
 		}
 		/**
 		 * Converts a string separated by comma to an array of integers.
-		 * @see {@link intsToString}
 		 * @param text - the string to convert.
-		 * If null, null is returned.
+		 * If null, `undefined` is returned.
 		 * @param defaultValue - the default value used if the value
 		 * is not specified. For example, zUtl.stringToInts("1,,3", 2) returns [1, 2, 3].
+		 * @returns the integers
+		 * @see {@link intsToString}
 		 */
 		static stringToInts(text: string | undefined, defaultValue: number): number[] | undefined {
 			if (text == null)
@@ -627,11 +661,11 @@ export namespace utl_global {
 			return list;
 		}
 		/**
-		 * Converts a map to a string
-		 * @see {@link intsToString}
+		 * Converts a map to a string, e.g., `'a=b c=d'`.
 		 * @param map - the map to convert
 		 * @param assign - the symbol for assignment. If omitted, '=' is assumed.
-		 * @param separator - the symbol for separator. If omitted, ',' is assumed.
+		 * @param separator - the symbol for separator. If omitted, a space is assumed.
+		 * @returns the string; an empty string if the map is empty
 		 */
 		static mapToString(map: Record<string, string>, assign?: string, separator?: string): string {
 			assign = assign || '=';
@@ -647,10 +681,12 @@ export namespace utl_global {
 		 * Notice that the attribute won't be appended if val is empty or false.
 		 * In other words, it is equivalent to<br/>
 		 * `val ? ' ' + nm + '="' + val + '"': ""`.
-		 * <p>If you want to generate the attribute no matter what val is, use
-		 * {@link (appendAttr:ARGS_3)}.
+		 *
+		 * If you want to generate the attribute no matter what val is, use
+		 * {@link (appendAttr:ARGS_3)}. The value is not encoded.
 		 * @param nm - the name of the attribute
 		 * @param val - the value of the attribute
+		 * @returns the attribute with a leading space, or an empty string
 		 * @since 5.0.3
 		 *
 		 * {@label ARGS_2}
@@ -658,11 +694,12 @@ export namespace utl_global {
 		static appendAttr(nm: string, val: unknown): string
 		/**
 		 * Appends an attribute.
-		 * Notice that the attribute won't be appended.
+		 * The attribute is appended if `val` is truthy or `force` is true.
 		 * @param nm - the name of the attribute
 		 * @param val - the value of the attribute
 		 * @param force - whether to append attribute no matter what value it is.
 		 * If false (or omitted), it is the same as {@link (appendAttr:ARGS_2)}.
+		 * @returns the attribute with a leading space, or an empty string
 		 * @since 5.0.3
 		 *
 		 * {@label ARGS_3}
@@ -673,6 +710,13 @@ export namespace utl_global {
 		}
 		/**
 		 * Fires beforeSize, onFitSize, onSize and afterSize
+		 * @remarks
+		 * Nothing happens if the widget is not attached to a desktop. The firing
+		 * is postponed while the client information requested by the server is
+		 * pending (until the AU response to it is processed) or images are being
+		 * loaded ({@link loadImage}). The events are fired
+		 * against the widget that the size change really affects, which can be an
+		 * ancestor of `wgt` when `wgt` and its ancestors have `min` flex.
 		 * @param wgt - the widget which the zWatch event will be fired against.
 		 * @param bfsz - the beforeSize mode:
 		 * <ul>
@@ -706,7 +750,8 @@ export namespace utl_global {
 			}
 		}
 		/**
-		 * Fires beforeSize, onShow, onFitSize, onSize and afterSize
+		 * Fires onShow, and then beforeSize, onFitSize, onSize and afterSize
+		 * (see {@link fireSized}).
 		 * @param wgt - the widget which the zWatch event will be fired against.
 		 * @param bfsz - the beforeSize mode:
 		 * <ul>
@@ -723,7 +768,8 @@ export namespace utl_global {
 		}
 		/**
 		 * Loads an image before ZK client engine to calculate the widget's layout.
-		 * @param url - the loading image's localation
+		 * It does nothing if the image is already being loaded.
+		 * @param url - the loading image's location
 		 * @since 6.0.0
 		 */
 		static loadImage(url: string): void {
@@ -733,7 +779,8 @@ export namespace utl_global {
 			}
 		}
 		/**
-		 * Checks whether all the loading images are finish.
+		 * Checks whether any image requested by {@link loadImage} is still loading.
+		 * @returns whether an image is still loading
 		 * @see {@link loadImage}
 		 * @since 6.0.0
 		 */
@@ -743,7 +790,15 @@ export namespace utl_global {
 			return false;
 		}
 		/**
-		 * Get week numbers of year for a specific date
+		 * Gets the week number of the year for a specific date.
+		 * @param year - the year
+		 * @param month - the month, zero-based (`0` is January)
+		 * @param date - the day of the month
+		 * @param firstDayOfWeek - the first day of a week, as `Date.getDay()`
+		 * (`0` is Sunday)
+		 * @param minimalDaysInFirstWeek - the minimal number of days of the new
+		 * year that a week needs to count as the first week of the year
+		 * @returns the week number, starting at `1`
 		 * @since 8.5.1
 		 */
 		static getWeekOfYear(year: number, month: number, date: number, firstDayOfWeek: number,
@@ -756,7 +811,9 @@ export namespace utl_global {
 		}
 		/**
 		 * Converts the dataURL to Blob object.
-		 * This function is not supported in IE9 and below.
+		 * @param dataURL - the base64-encoded data URL, such as
+		 * `data:image/png;base64,...`
+		 * @returns the blob, whose type is the MIME type of the data URL
 		 */
 		static convertDataURLtoBlob(dataURL: string): Blob {
 			var byteString = window.atob(dataURL.split(',')[1]),
@@ -772,19 +829,24 @@ export namespace utl_global {
 			return new Blob([arrayBuffer], {type: mimeString});
 		}
 		/**
-		 * @returns the ratio of the resolution in physical pixels to the resolution in CSS pixels for the current display device.
+		 * Returns the ratio of the resolution in physical pixels to the
+		 * resolution in CSS pixels for the current display device.
 		 * For more information, please visit https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio
+		 * @returns the ratio
 		 * @since 8.6.0
 		 */
 		static getDevicePixelRatio(): number {
 			return window.devicePixelRatio || window.screen.deviceXDPI / window.screen.logicalXDPI;
 		}
 		/**
-		 * @returns the Promise whose fulfillment handler receives a MediaStream object when the requested media has successfully been obtained.
-		 * Note: this function may returns a Promise that is rejected, if this browser not support getUserMedia.
+		 * Requests the media input, such as the camera, by
+		 * `navigator.mediaDevices.getUserMedia`.
+		 * Note: this function may return a Promise that is rejected, if this
+		 * browser does not support getUserMedia.
 		 * For more information, please visit https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
-		 *
 		 * @param constraints - a constraints object specifying the types of media to request
+		 * @returns the Promise whose fulfillment handler receives a MediaStream
+		 * object when the requested media has successfully been obtained.
 		 * @since 8.6.1
 		 */
 		static getUserMedia(constraints: MediaStreamConstraints): Promise<MediaStream> {
@@ -807,6 +869,9 @@ export namespace utl_global {
 		 * Creates and returns a new, throttled version of the passed function, that,
 		 * when invoked repeatedly, will only actually call the original function at most once per every wait milliseconds.
 		 * Useful for rate-limiting events that occur faster than you can keep up with.
+		 * The first call runs at once, and a call within the wait time is
+		 * postponed to the end of it. The throttled function returns the result
+		 * of the last execution of the original one.
 		 *
 		 * Adapted from `_.throttle` of Underscore.js 1.9.1,
 		 * (c) 2009-2018 Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors, MIT license.
@@ -855,9 +920,10 @@ export namespace utl_global {
 		 * Copyright (c) 2012-2018 The Debounce Contributors, MIT license.
 		 *
 		 * @param func - the passed function
-		 * @param wait - wait milliseconds
+		 * @param wait - wait milliseconds. `100` if `null` or `undefined`.
 		 * @param immediate - trigger the function on the leading instead of the trailing edge of the wait interval
-		 * @returns a new debounced version of the passed function
+		 * @returns a new debounced version of the passed function, which returns
+		 * the result of its last execution (`undefined` before the first one)
 		 * @since 9.6.0
 		 */
 		static debounce<T, A extends unknown[], R>(func: (this: T, ...args: A) => R, wait: number,
@@ -895,13 +961,19 @@ export namespace utl_global {
 			return debounced;
 		}
 		/**
-		 * Check if the two objects has the same value
+		 * Checks whether the two objects have the same value.
+		 * @remarks
+		 * Objects are compared by their own enumerable keys, deeply, so two
+		 * objects with no such keys, such as two `Date`s, are equal. Functions are
+		 * always taken as equal, and `NaN` equals `NaN`. Nothing more than the own
+		 * enumerable keys is compared, so a primitive and an object with no such
+		 * key, e.g., `isEqualObject(1, {})`, are also taken as equal.
 		 *
 		 * Adapted from `_.isEqual` of Underscore.js 1.9.1,
 		 * (c) 2009-2018 Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors, MIT license.
 		 * @param a - object
 		 * @param b - object
-		 * @returns the two object is the same or not
+		 * @returns whether the two objects have the same value
 		 * @since 10.0.0
 		 */
 		static isEqualObject(a: unknown, b: unknown): boolean {

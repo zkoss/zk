@@ -10,6 +10,12 @@
 
 Copyright (C) 2022 Potix Corporation. All Rights Reserved.
 */
+/**
+ * The entry point of the `zk` package: it loads the client engine and re-exports
+ * its modules. Importing it has the side effects of installing `zk`, `jq` and
+ * the other globals, loading the third-party libraries (jQuery, Moment, DOMPurify,
+ * and so on) and the browser- and touch-specific parts.
+ */
 export default {};
 import './crashmsg';
 require('./ext/jquery');

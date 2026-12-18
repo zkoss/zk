@@ -154,13 +154,18 @@ zk.override(zk.Widget.prototype, _xWidget, {
 	_pt: [0, 0],
 	_cancelMouseUp: false,
 	_cancelClick: <number | undefined> undefined,
-	/** @internal */
+	/**
+	 * Creates a {@link zk.Swipe} for the node if the widget listens to `onSwipe`
+	 * or the node has the attribute `data-swipeable` set to `true`.
+	 */
 	bindSwipe_() {
 		var node = this.$n() as HTMLElement;
 		if (this.isListen('onSwipe') || jq(node).data('swipeable'))
 			this._swipe = new zk.Swipe(this, node);
 	},
-	/** @internal */
+	/**
+	 * Destroys the {@link zk.Swipe} created by {@link bindSwipe_}.
+	 */
 	unbindSwipe_() {
 		var swipe = this._swipe;
 		if (swipe) {
@@ -168,7 +173,10 @@ zk.override(zk.Widget.prototype, _xWidget, {
 			swipe.destroy(swipe.node!); // ZK-6090: _unbind0() already cleared this.$n()
 		}
 	},
-	/** @internal */
+	/**
+	 * If the widget listens to `onDoubleClick`, simulates it with touch: two taps on
+	 * the node within 500 milliseconds fire `onDoubleClick`.
+	 */
 	bindDoubleTap_() {
 		if (this.isListen('onDoubleClick')) {
 			var doubleClickTime = 500;
@@ -183,7 +191,10 @@ zk.override(zk.Widget.prototype, _xWidget, {
 				.on('touchend', this.proxy(this._dblTapEnd));
 		}
 	},
-	/** @internal */
+	/**
+	 * Clears the double-tap handler set by {@link bindDoubleTap_}. When called from
+	 * `unbind_`, `$n()` is already cleared, so the touch listeners stay on the DOM element.
+	 */
 	unbindDoubleTap_() {
 		if (this.isListen('onDoubleClick')) {
 			this._startTap = undefined;
@@ -225,7 +236,11 @@ zk.override(zk.Widget.prototype, _xWidget, {
 			tevt.preventDefault(); //stop ios zoom
 		}
 	},
-	/** @internal */
+	/**
+	 * If the widget listens to `onRightClick` (or is a zul widget with a context menu),
+	 * simulates it with touch: holding a finger on the node for 800 milliseconds fires
+	 * `onRightClick`, unless the finger moves more than 3 pixels or is lifted earlier.
+	 */
 	bindTapHold_() {
 		if (this.isListen('onRightClick') || (window.zul && this instanceof zul.Widget && this.getContext())) { //also register context menu to tapHold event
 			this._holdTime = 800;
@@ -266,7 +281,10 @@ zk.override(zk.Widget.prototype, _xWidget, {
 				.on('touchend', this.proxy(this._tapHoldEnd));
 		}
 	},
-	/** @internal */
+	/**
+	 * Clears the tap-and-hold handlers set by {@link bindTapHold_}. When called from
+	 * `unbind_`, `$n()` is already cleared, so the touch listeners stay on the DOM element.
+	 */
 	unbindTapHold_() {
 		if (this.isListen('onRightClick') || (window.zul && this instanceof zul.Widget && this.getContext())) { //also register context menu to tapHold event
 			this._startHold = this._cancelHold = undefined;
@@ -332,6 +350,13 @@ zk.override(zk.Widget.prototype, _xWidget, {
 var _jqEvent: Partial<JQuery.Event> = {},
 	_jqEventSpecial = {};
 zk.augment(jq.fn, {
+	/**
+	 * Registers an event listener. For the ZK event names in {@link JQZK.eventTypes}
+	 * (`zmousedown`, `zmouseup`, `zmousemove`, `zdblclick` and `zcontextmenu`), it
+	 * listens to the mapped DOM events (touch and mouse for the first three), and a touch
+	 * event is converted to the corresponding mouse event before the listener is called.
+	 * Any other type is passed to jQuery.
+	 */
 	// @ts-expect-error: incompatible with the signature in the original jQuery
 	on: function (this: JQuery, type: string, selector, data: unknown, fn: unknown, ...rest: unknown[]) {
 		var evtType: string | undefined;
@@ -360,6 +385,9 @@ zk.augment(jq.fn, {
 		}
 		return this;
 	},
+	/**
+	 * Unregisters an event listener registered by {@link on}.
+	 */
 	// @ts-expect-error: incompatible with the signature in the original jQuery
 	off: function (this: JQuery, type: string, selector: unknown, fn: unknown, ...rest: unknown[]) {
 		var evtType: string | undefined;
@@ -379,7 +407,17 @@ zk.augment(jq.fn, {
 	}
 });
 zk.override(jq.Event.prototype as JQuery.Event, _jqEvent, {
+	/**
+	 * The original DOM event, if the listener was registered with a ZK event name such as
+	 * `zmousedown`: the touch event this event is converted from, or the mouse event itself
+	 * if there was no conversion.
+	 */
 	touchEvent: <TouchEvent | undefined> undefined,
+	/**
+	 * Stops the event propagation and prevents the default action. If the event is
+	 * converted from a touch event, the touch event is stopped too (its default action is
+	 * prevented only if cancelable).
+	 */
 	stop() {
 		_jqEvent.stop!.bind(this as JQuery.Event)();
 		var tEvt: TouchEvent | undefined;

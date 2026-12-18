@@ -319,7 +319,7 @@ declare global {
 		 * @returns the text-relevant style of the specified styles
 		 * (same as HTMLs.getTextRelevantStyle in Java).
 		 * ```ts
-		 * jq.filterTextStyle({width:"100px", fontSize: "10pt"});
+		 * jq.filterTextStyle({width:"100px", 'font-size': "10pt"});
 		 * //return {font-size: "10pt"}
 		 *```
 		 *
