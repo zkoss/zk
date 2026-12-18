@@ -13,12 +13,28 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 	it will be useful, but WITHOUT ANY WARRANTY.
 */
 export namespace mount_global {
-	//define a package and returns the package info (used in WpdExtendlet)
+	/**
+	 * Defines a package and returns the package info. The server calls it from
+	 * the generated `.wpd` of a package.
+	 * @param nm - the package name
+	 * @param wv - whether the package has a version (i.e., is versioned for the cache)
+	 * @returns the package info `{n, p}`, or `undefined` if the package is loaded already
+	 */
 	export function zkpi(nm: string, wv: boolean): Record<string, unknown> | undefined {
 		return zk.isLoaded(nm) ? undefined : {n: nm, p: zk.$package(nm, false, wv)};
 	}
 
-	//ZK JSP: page creation (backward compatible)
+	/**
+	 * Creates a page, for the JSP tag of the old ZK versions (kept for
+	 * backward compatibility). It calls {@link zkx} with an empty page.
+	 * @param pguid - the UUID of the page
+	 * @param dtid - the ID of the desktop
+	 * @param contextURI - the context path of the application
+	 * @param updateURI - the URI of the AU requests
+	 * @param resourceURI - the URI of the web resources
+	 * @param reqURI - the path of the request
+	 * @param props - the other properties of the page
+	 */
 	export function zkpb(pguid: string, dtid: string, contextURI: string, updateURI: string, resourceURI: string, reqURI: string, props: Record<string, string>): void {
 		if (props === undefined && typeof reqURI !== 'string') { //ZK-4827: for backward compatible (other addons, ex. zuljsp)
 			props = reqURI;
@@ -35,10 +51,19 @@ export namespace mount_global {
 			}), {}, []]);
 	}
 
-	//ZK JSP (useless; backward compatible)
+	/** Does nothing. It is kept for the old JSP tag (backward compatible). */
 	export const zkpe = zk.$void;
 
-	//Initializes with version and options
+	/**
+	 * Initializes the client with the version of the server and the options.
+	 * The server calls it once per page.
+	 * @param ver - the ZK version
+	 * @param build - the build number
+	 * @param ctxURI - the context path of the application
+	 * @param updURI - the URI of the AU requests
+	 * @param modVers - the versions of the modules, keyed by the module name
+	 * @param opts - the options, passed to {@link zkopt}
+	 */
 	export function zkver(ver: string, build: string, ctxURI: string, updURI: string, modVers: Record<string, string>, opts: Record<string, unknown>): void {
 		zk.version = ver;
 		zk.build = build;
@@ -53,7 +78,13 @@ export namespace mount_global {
 		window.zkopt(opts);
 	}
 
-	//Define a mold
+	/**
+	 * Defines the molds of a widget class. If the class is not loaded yet, it
+	 * waits until the loading is done. A mold can be a function, or
+	 * `[widgetClass, moldName]` to reuse the mold of another class.
+	 * @param wgtcls - the widget class
+	 * @param molds - the molds, keyed by the mold name
+	 */
 	export function zkmld(wgtcls: Record<string, unknown>, molds: Record<string, (() => void)>): void {
 		if (!wgtcls.$oid) {
 			zk.afterLoad(function () {
@@ -70,7 +101,12 @@ export namespace mount_global {
 		}
 	}
 
-	//Run Ajax-as-a-service's main
+	/**
+	 * Runs the main function of an Ajax-as-a-service application: it loads the
+	 * package, waits until the mounting is done and then calls `fn`.
+	 * @param pkg - the package to load
+	 * @param fn - the main function
+	 */
 	export function zkamn(pkg: string, fn: (() => void)): void {
 		zk.load(pkg, function () {
 			setTimeout(function () {
@@ -154,17 +190,19 @@ export function _apac(fn: () => void, _which_?: string): void {
 zk._apac = _apac;
 
 /**
- * Adds a function that will be executed after the mounting is done. By mounting we mean the creation of peer widgets.
- * <p>By mounting we mean the creation of the peer widgets under the
- * control of the server. To run after the mounting of the peer widgets,
- * <p>If the delay argument is not specified and no mounting is taking place,
- * the function is executed with `setTimeout(fn, 0)`.
+ * Adds a function that will be executed after the mounting is done.
+ * By mounting we mean the creation of the peer widgets under the control of
+ * the server.
+ *
+ * If the page is not ready, the function waits for it; if packages are still
+ * loading, it runs after they are loaded. If no mounting is taking place, it is
+ * executed with `setTimeout(fn, delay)`.
  * @param fn - the function to execute after mounted
  * @param delay - (since 5.0.6) how many milliseconds to wait before execute if
  * there is no mounting taking place. If omitted, 0 is assumed.
  * If negative, the function is executed immediately (if no mounting is taking place).
- * @returns true if this method has been called before return (delay must
- * be negative, and no mounting); otherwise, undefined is returned.
+ * @returns true if `fn` has been called before return (delay must
+ * be negative, and no mounting); otherwise, false.
  * @see {@link mounting}
  * @see {@link afterLoad}
  * @see {@link afterAnimate}
@@ -191,14 +229,13 @@ zk.afterMount = afterMount;
 
 /**
  * Adds a function that will be executed after all of the onSize events are done.
- * <p>Here lists the execution phases:
- * <ol>
- *     <li>After the page loaded, the function added in the afterResze() will be invoked</li>
- *     <li>After the browser resized, the function added in the afterResze() will be invoked</li>
- *     <li>After zWatch.fire/fireDown('onSize'), the function added in the afterResze() will be invoked</li>
- * </ol>
- * </p>
- * @param fn - the function to execute after resized
+ * A function runs once; it has to be added again to run after the next time.
+ *
+ * The functions are invoked:
+ * 1. After the page loaded.
+ * 2. After the browser resized.
+ * 3. After `zWatch.fire`/`fireDown('onSize')`.
+ * @param fn - the function to execute after resized. Ignored if falsy.
  * @since 6.5.2
  */
 export function afterResize(fn: () => void): void {
@@ -207,6 +244,7 @@ export function afterResize(fn: () => void): void {
 }
 zk.afterResize = afterResize;
 
+/** Invokes and removes all the functions added by {@link afterResize}. */
 export function doAfterResize(): void {
 	for (var fn: undefined | CallableFunction; fn = _aftResizes.shift();) {
 		fn();
@@ -507,7 +545,16 @@ function breathe(fn: CallableFunction): boolean {
 }
 
 export namespace mount_global {
-	//define a desktop
+	/**
+	 * Defines a desktop, or updates the URIs of the existing one, and makes it the
+	 * current desktop of the mounting.
+	 * @param dtid - the ID of the desktop
+	 * @param contextURI - the context path of the application
+	 * @param updateURI - the URI of the AU requests
+	 * @param resourceURI - the URI of the web resources
+	 * @param reqURI - the path of the request
+	 * @returns the desktop
+	 */
 	export function zkdt(dtid?: string, contextURI?: string, updateURI?: string, resourceURI?: string, reqURI?: string): zk.Desktop {
 		var dt = zk.Desktop.$(dtid);
 		if (dt == null) {
@@ -523,14 +570,25 @@ export namespace mount_global {
 		return dt;
 	}
 
-	//widget creations
-	// wi's index meaning
-	// wi[0] = widget type
-	// wi[1] = uuid
-	// wi[2] = widget properties
-	// wi[3] = shadow properties - since ZK 8.0.0
-	// wi[4] = children
-	// wi[5] = mold
+	/**
+	 * Creates the widgets of a page (or an AU response) from the information
+	 * generated by the server, and mounts them. A failure is reported by
+	 * {@link zk.error}.
+	 * @remarks
+	 * The meaning of the indexes of `wi`:
+	 * - `wi[0]`: the widget type; `0` for a page
+	 * - `wi[1]`: the UUID
+	 * - `wi[2]`: the widget properties
+	 * - `wi[3]`: the shadow properties (since 8.0.0)
+	 * - `wi[4]`: the children
+	 * - `wi[5]`: the mold
+	 *
+	 * @param wi - the widget information; omitted if there is only `aucmds`
+	 * @param extra - the delay (browser loading), which postpones the mounting
+	 * if truthy, or `[stub, filter]` (AU response)
+	 * @param aucmds - the AU commands, as pairs of a command and its data
+	 * @param js - the JavaScript code to evaluate first
+	 */
 	export function zkx(wi?: WidgetInfo, extra?: ExtraInfo, aucmds?: AuCmds, js?: string): void { //extra is either delay (BL) or [stub, filter] (AU)
 		zk.mounting = true;
 
@@ -595,12 +653,22 @@ export namespace mount_global {
 		window.zkx(...args as unknown as []); //args[2] (aucmds) must be null
 	}
 
-	//Run AU commands (used only with ZHTML)
+	/**
+	 * Runs the AU commands (used only with ZHTML). Its arguments are pairs of a
+	 * command and its data.
+	 */
 	export function zkac(): void {
 		doAuCmds(arguments as never);
 	}
 
-	//mount and zkx (BL)
+	/**
+	 * Calls {@link zkx} between {@link zkmb} and {@link zkme}, i.e., mounts the
+	 * page for the browser loading.
+	 * @param wi - see {@link zkx}
+	 * @param extra - see {@link zkx}
+	 * @param aucmds - see {@link zkx}
+	 * @param js - see {@link zkx}
+	 */
 	export function zkmx(wi?: WidgetInfo, extra?: ExtraInfo, aucmds?: AuCmds, js?: string): void {
 		window.zkmb();
 		try {
@@ -610,21 +678,30 @@ export namespace mount_global {
 		}
 	}
 
-	//begin of mounting
+	/**
+	 * Marks the beginning of a mounting, and starts to show the processing
+	 * indicator (after a short delay).
+	 * @param bindOnly - whether to bind the existing DOM to the widgets instead of
+	 * replacing it
+	 */
 	export function zkmb(bindOnly?: boolean): void {
 		_mntctx.bindOnly = bindOnly;
 		var t = 390 - (Date.now() - _t0);
 		zk.startProcessing(t > 0 ? t : 0);
 	}
 
-	//end of mounting
+	/** Marks the end of a mounting, and forgets the current desktop. */
 	export function zkme(): void {
 		_mntctx.curdt = undefined;
 		_mntctx.bindOnly = false;
 	}
 
-	// window scope
-	// register data-attributres handler (since 8.0.0
+	/**
+	 * Registers a handler of a `data-` attribute.
+	 * @param name - the name of the attribute, without the `data-` prefix
+	 * @param script - the script of the handler
+	 * @since 8.0.0
+	 */
 	export function zkdh(name: string, script: string): void {
 		zk.addDataHandler('data-' + name, script);
 	}

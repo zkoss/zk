@@ -47,7 +47,19 @@ function updCnt(): number {
 	return (zk.loading = _xloadings.length);
 }
 
-export function setLoaded(pkg: string, wait?: boolean): void { //internal
+/**
+ * Marks a package as loaded (or as loading, if it is waiting for its initialization),
+ * and, once nothing is loading any more, runs the functions registered
+ * with {@link afterLoad}.
+ * It is called by the generated package descriptors (`.wpd`) and {@link zk.$package};
+ * you rarely need to call it directly.
+ * @param pkg - the package name
+ * @param wait - whether the package is loaded but not initialized yet. If true,
+ * the package is not regarded as loaded and the functions registered
+ * with {@link afterLoad}
+ * are not run until it is marked again without `wait`.
+ */
+export function setLoaded(pkg: string, wait?: boolean): void {
 	_xloadings.$remove(pkg);
 	_loading[pkg] = true;
 
@@ -82,7 +94,7 @@ export function setLoaded(pkg: string, wait?: boolean): void { //internal
 	}
 }
 /**
- * Notify ZK that the name of the JavaScript file is loaded.
+ * Notifies ZK that the name of the JavaScript file is loaded.
  * This method is designed to be used with {@link loadScript}, such
  * that ZK Client knows if a JavaScript file is loaded.
  * @param name - the name of the JavaScript file.
@@ -95,7 +107,7 @@ export function setScriptLoaded(name: string): void {//_zkf,
 /**
  * Tests if a package is loaded (or being loaded).
  * @param pkg - the package name
- * @param loading - [Optional; default: false]
+ * @param loading - whether to regard a package that is being loaded as loaded.
  * If true is specified, this method returns true if the package is loaded or being loaded. If false or omitted, it returns true only if the package is loaded.
  * @returns true if loaded
  * @see {@link load}
@@ -105,24 +117,33 @@ export function isLoaded(pkg: string, loading?: boolean): boolean {
 }
 /**
  * Loads the specified package(s). This method is called automatically when mounting the peer widgets. However, if an application developer wants to access JavaScript packages that are not loaded, he has to invoke this method.
- * <p>The loading of a package is asynchronous, so you cannot create the widget immediately. Rather, use the `func` argument, func, or use #afterLoad to execute.
+ *
+ * The loading of a package is asynchronous, so you cannot create the widget immediately.
+ * Rather, use the `func` argument, or use {@link afterLoad} to execute.
  * ```ts
  * zk.load('zul.utl', function () {
  *   new zul.utl.Timer();
  * });
  * ```
- * @param pkg - the package name
+ * @param pkg - the package name. To load several packages, separate them with a comma.
  * @param func - the function to execute after all packages are loaded. Ignored if omitted. Notice that func won't be executed until all requested packages are loaded; not just what are specified here.
- * @returns true if all required packages are loaded
+ * @returns true if nothing needs to be loaded, i.e., the packages are loaded and no other
+ * package is being loaded
  */
 export function load(pkg: string, func?: CallableFunction): boolean
 /**
- * Loads the specified package(s). This method is called automatically when mounting the peer widgets. However, if an application developer wants to access JavaScript packages that are not loaded, he has to invoke this method.
- * <p>The loading of a package is asynchronous, so you cannot create the widget immediately. Rather, use the `func` argument, func, or use #afterLoad to execute.
- * @param pkg - the package name
- * @param dt - the desktop used to get URI of the JavaScript file ({@link ajaxURI}). If null, the first desktop is assumed.
+ * Loads the specified package(s) from the URI of the given desktop. This method is called
+ * automatically when mounting the peer widgets. However, if an application developer
+ * wants to access JavaScript packages that are not loaded, he has to invoke this method.
+ *
+ * The loading of a package is asynchronous, so you cannot create the widget immediately.
+ * Rather, use the `func` argument, or use {@link afterLoad} to execute.
+ * @param pkg - the package name. To load several packages, separate them with a comma.
+ * @param dt - the desktop used to get URI of the JavaScript file ({@link ajaxURI}). If
+ * omitted, the first desktop is assumed.
  * @param func - the function to execute after all packages are loaded. Ignored if omitted. Notice that func won't be executed until all requested packages are loaded; not just what are specified here.
- * @returns true if all required packages are loaded
+ * @returns true if nothing needs to be loaded, i.e., the packages are loaded and no other
+ * package is being loaded
  * @see {@link load}
  */
 export function load(pkg: string, dt?: zk.Desktop, func?: CallableFunction): boolean
@@ -173,14 +194,15 @@ export function _load(pkg: string, dt?: zk.Desktop): boolean { //called by mount
 /**
  * Loads a JavaScript file.
  * @param src - the URL of the JavaScript file.
- * @param name - the name to shown up in the progressing dialog.
+ * @param name - the name that identifies the file while it is loading.
  * Specify a non-empty string if you want ZK not to create widgets until
- * this file is loaded. Ignored if not specified or null.
+ * this file is loaded. Ignored if not specified.
  * If you specify a name here, you have to call {@link setScriptLoaded}
  * when the script is loaded. Otherwise, {@link zk.loading} won't be zero
  * and ZK Client Engine is halted.
- * @param charset - the charset. UTF-8 is assumed if null.
- * @param force - the script to be loaded. (no matter it is loading or loaded)
+ * @param charset - the charset. UTF-8 is assumed if omitted.
+ * @param force - whether to load the script even if the name is loaded or being loaded
+ * (it is skipped if `name` is specified and the name is already loaded or loading).
  * @param callback - the function to execute after the JavaScript file loaded. (since 9.6.3)
  */
 export function loadScript(src: string, name?: string, charset?: string, force?: boolean, callback?: CallableFunction): void { // FIXME: return ZKCoreUtilityStatic;
@@ -202,7 +224,7 @@ export function loadScript(src: string, name?: string, charset?: string, force?:
 	jq.head()?.appendChild(e);
 }
 /**
- * Loads a CSS file.
+ * Loads a CSS file by appending a `link` element to the document head.
  * @param href - the URL of the CSS file.
  * @param id - the identifier. Ignored if not specified.
  * @param media - the media attribute. Ignored if not specified.
@@ -226,8 +248,11 @@ export function loadCSS(href: string, id?: string, media?: string, callback?: Ca
 }
 
 /**
- * @returns the version of the specified package, or null if not available.
+ * Returns the version of the specified package.
+ * If the package has no version of its own, the version of its closest
+ * parent package (e.g., `zul` for `zul.wgt`) is returned.
  * @param pkg - the package name
+ * @returns the version, or `undefined` if not available
  */
 export function getVersion(pkg: string): string | undefined {
 	for (var ver: string | undefined; pkg; pkg = pkg.substring(0, pkg.lastIndexOf('.')))
@@ -244,10 +269,14 @@ export function setVersion(pkg: string, ver: string): void {
 	_pkgver[pkg] = ver;
 }
 /**
- * Declare a package that must be loaded when loading another package.
- * <p>Notice that it doesn't guarantee the loading order of the two packages. Thus, it is better to do in #afterLoad if a code snippet depends on both packages.
- * @param a - the name of the package that depends another package. In other words, calling #loading against this package will cause dependedPkgnn being loaded.
- * @param b - the name of the package that shall be loaded if another package is being loaded.
+ * Declares a package that must be loaded when loading another package.
+ *
+ * Notice that it doesn't guarantee the loading order of the two packages. Thus, it is
+ * better to do in {@link afterLoad} if a code snippet depends on both packages.
+ * @param a - the name of the package that depends on another package. In other words,
+ * once this package is loaded (immediately, if it already is), the package `b` is
+ * loaded too.
+ * @param b - the name of the package that shall be loaded when `a` is loaded.
  * In other words, it reads "a depends on b".
  * @see {@link afterLoad}
  */
@@ -263,8 +292,9 @@ export function depends(a: string, b: string): void {
 }
 
 /**
- * Declares a function that shall be executed after all requested packages are loaded (i.e., {@link loading} is 0).
- * If all packages has been loaded, the function is executed immediately
+ * Declares a function that shall be executed after all requested packages are loaded
+ * (i.e., {@link zk.loading} is 0).
+ * If all packages have been loaded, the function is executed immediately
  * and this method returns true.
  * @param func - the function to execute
  * @returns whether func has been executed
@@ -275,11 +305,17 @@ export function depends(a: string, b: string): void {
 export function afterLoad(func: CallableFunction): boolean
 /**
  * Declares a function that shall be executed only if the specified
- * package(s) are loaded (and {@link loading} is 0). Notice that it won't cause the package(s) to execute. Rather, it defers the execution of the specified function until someone else loads the package (by use of {@link load}).
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/General_Control/JavaScript_Packaging">JavaScript Packaging</a>
- * <p>To know whether all requested packages are loaded (i.e., ZK is not loading any package), you can check {@link loading} if it is 0.
- * <p>Notice that functions specified in the second format execute before those specified in the first format.
- * <p>Example
+ * package(s) are loaded (and {@link zk.loading} is 0). Notice that it won't cause the
+ * package(s) to execute. Rather, it defers the execution of the specified function until
+ * someone else loads the package (by use of {@link load}).
+ *
+ * To know whether all requested packages are loaded (i.e., ZK is not loading any
+ * package), you can check {@link zk.loading} if it is 0.
+ *
+ * Notice that, once the packages are loaded, the functions specified in the second
+ * format are queued ahead of those specified in the first format.
+ * @example
+ * Declaring the functions in the different formats.
  * ```ts
  * zk.afterLoad('foo', function() {new foo.Foo();});
  * zk.afterLoad('foo1,foo2', function() {new foo1.Foo(foo2.Foo);});
@@ -287,6 +323,9 @@ export function afterLoad(func: CallableFunction): boolean
  * ```
  * @param pkgs - the package(s) that the specified function depends on. In other words, the function is evaluated only if the package(s) are loaded. If you want to specify multiple packages, separate them with comma.
  * @param func - the function to execute
+ * @param front - whether to queue the function ahead of those registered without
+ * `front` if the packages are already loaded but something else is still loading.
+ * It is for ZK's internal use ({@link load} registers its callback in this way).
  * @see {@link afterLoad}
  * @see {@link depends}
  * @see {@link load}
@@ -330,12 +369,19 @@ export function afterLoad(a: string | CallableFunction, b?: CallableFunction, fr
 	}
 }
 /**
- * @returns the URI of the server (so called host) for the specified package.
- * <p>ZK Client Engine loads the packages from the same server that returns the HTML page.
- * If a package might be loaded from a different server, you can invoke #setHost to specify it and then #getHost will return the correct URL for the specified package.
+ * Returns the URI of the server (so called host) for the specified package.
+ *
+ * ZK Client Engine loads the packages from the same server that returns the HTML page.
+ * If a package might be loaded from a different server, you can invoke {@link setHost} to
+ * specify it and then {@link getHost} will return the correct URL for the
+ * specified package.
  * @param pkg - the package name
  * @param js - whether the returned URL is used to load the JavaScript file.
- * {@link load} will pass true to this argument to indicate the URI is used to load the JavaScript file. However, if you just want the URL to send the request back (such as json-p with jQuery's json), don't pass anything (or pass false) to this argument.
+ * {@link load} will pass true to this argument to indicate the URI is used to load the
+ * JavaScript file. However, if you just want the URL to send the request back (such as
+ * json-p with jQuery's json), pass false to this argument.
+ * @returns the host (or, if `js` is true, the host followed by the resource URI), or
+ * `undefined` if the package is loaded from the same server
  * @see {@link setHost}
  */
 export function getHost(pkg: string, js: boolean): string {
@@ -346,10 +392,10 @@ export function getHost(pkg: string, js: boolean): string {
 }
 /**
  * Defines the URL of the host for serving the specified packages.
- * @param host - the host, such as http://www.zkoss.org.
- * @param resURI - the resource URI, such as /zkdemo/zkau,
+ * @param host - the host, such as `https://www.zkoss.org`.
+ * @param resURI - the resource URI, such as `/zkdemo/zkau`,
  * that is used to load the JavaScript files
- * @param pkgs - an array of pckage names (String)
+ * @param pkgs - an array of package names (String)
  * @see {@link getHost}
  */
 export function setHost(host: string, resURI: string, pkgs: string[]): void {

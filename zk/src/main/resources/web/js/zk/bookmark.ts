@@ -21,7 +21,11 @@ function getBookmark(): string {
 	return nm || _initbk;
 }
 
-/** Checks whether the bookmark is changed. */
+/**
+ * Checks whether the bookmark (the URL fragment) differs from the last known one.
+ * If so, it sends `onBookmarkChange` (with the new bookmark) to the server and
+ * calls {@link zk.bmk.onURLChange}.
+ */
 function checkBookmark(): void {
 	const nm = getBookmark();
 	if (nm != _curbk) {
@@ -69,21 +73,51 @@ let _startCheck: (() => void) | undefined = function () {
 };
 zk._apac(_startCheck); //see mount.js (after page AU cmds)
 
+/**
+ * The bookmark utilities, also available as `zk.bmk`. They keep the URL
+ * fragment and the server's bookmark (`Desktop.setBookmark`) in sync.
+ */
 export let bmk = {
+	/**
+	 * Checks whether the bookmark is changed and notifies the server if so.
+	 * It is called on `hashchange` and by a 250 ms timer once the page is mounted.
+	 */
 	checkBookmark,
-	/** Sets a bookmark that user can use forward and back buttons */
+	/**
+	 * Sets a bookmark, so the user can use the forward and back buttons.
+	 *
+	 * Before the page is mounted, it only remembers `nm` as the initial bookmark.
+	 * After that, it changes the URL fragment (to `nm` encoded with `encodeURI`) and
+	 * then calls {@link onURLChange}. Nothing happens if `nm` is the current bookmark.
+	 * @param nm - the bookmark, without the leading `#`. An empty string clears
+	 * the fragment.
+	 * @param replace - whether to replace the current history entry rather than
+	 * adding a new one.
+	 */
 	bookmark(nm: string, replace: boolean): void {
 		if (_startCheck)
 			_curbk = _initbk = nm;
 		else
 			(zk.bmk.bookmark = _bookmark)(nm, replace);
 	},
-	/** called when bookmark.html is loaded*/
+	/**
+	 * Called when the bookmark page is loaded (legacy). It does nothing; it remains
+	 * for compatibility.
+	 * @param src - the URL of the loaded page. Unused.
+	 */
 	onIframeLoaded(src: string): void {
 		// This method shouldn't do anything.
 	},
 
-	/** check if URL is changed */
+	/**
+	 * Tells the parent page that the URL of this page has changed, if this page is
+	 * shown in an iframe: it calls `parent.onIframeURLChange(iframeId, url)` when
+	 * that function exists and the URL differs from the last one reported.
+	 * The first zul page loaded into the iframe is only recorded (as `z_xsrc` and
+	 * `z_xurl`), not reported. Nothing happens for a top-level page, and an error, such
+	 * as accessing a cross-origin parent, is only logged. It is called after a
+	 * bookmark change.
+	 */
 	onURLChange(): void { //called by mount.js
 		try {
 			const ifr = window.frameElement as HTMLIFrameElement;

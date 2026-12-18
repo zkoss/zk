@@ -13,6 +13,13 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 Object.assign<zk.JQZK, Partial<zk.JQZK>>(zjq.prototype, {
+	/**
+	 * Calculates the cumulative scroll offset of the first matched element, as
+	 * {@link JQZK.scrollOffset} does, except that only `body` and `div` ancestors are
+	 * counted (no `div` is counted if the element is an `img` or a `tr`), to work around
+	 * an Opera bug.
+	 * @returns the cumulative scroll offset `[left, top]`
+	 */
 	scrollOffset(): zk.Offset {
 		//Fix opera bug (see the page function)
 		// If tag is "img" or "tr", the "div" element's scrollTop should be ignored.

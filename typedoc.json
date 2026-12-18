@@ -10,7 +10,7 @@
   "hideGenerator": true,
   "skipErrorChecking": true,
   "visibilityFilters": {
-    "protected": false,
+    "protected": true,
     "private": false,
     "inherited": false,
     "external": false,

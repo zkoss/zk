@@ -12,9 +12,13 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/** The orientation of a flex calculation: `'w'` for the width, `'h'` for the height. */
 export type FlexOrient = 'w' | 'h';
+/** The size to apply to a widget by {@link zk.Widget.setFlexSize_}. */
 export interface FlexSize {
+	/** The width to set. It is left untouched if omitted. */
 	width?: string | number;
+	/** The height to set. It is left untouched if omitted. */
 	height?: string | number;
 }
 
@@ -313,10 +317,23 @@ function _fixContentSizedFlex(fContainer: HTMLElement, ctl?: zk.ZWatchController
 }
 
 export namespace flex_global {
+	/**
+	 * The flex engine behind `hflex` and `vflex` of a widget. A widget listens to
+	 * its handlers through {@link zWatch} while it has a flex; it is not meant to
+	 * be called by an application, but a widget class may call {@link fixMinFlex}.
+	 * @remarks
+	 * A widget whose parent offers a CSS flex container (and has
+	 * {@link zk.Widget.setCssflex}'s CSS flex on) is laid out by the browser
+	 * ({@link applyCSSFlex}); otherwise the sizes are calculated here
+	 * ({@link fixFlex}). The `min` flex is always calculated here
+	 * ({@link fixMinFlex}).
+	 */
 	export const zFlex = {
 		/**
-		 * beforeSize for read was created to prevent tremendous forced reflows
-		 * as a result of doing both read and write in beforeSize.
+		 * The `_beforeSizeForRead` watch handler of a widget that has a flex. It
+		 * reads the scroll state of the widget before `beforeSize` modifies the
+		 * DOM, to prevent tremendous forced reflows as a result of doing both read
+		 * and write in `beforeSize`.
 		 * @since 9.5.1
 		 */
 		beforeSizeForRead(this: zk.Widget): void {
@@ -325,6 +342,15 @@ export namespace flex_global {
 			// ZK-4154 prevent from forced reflow
 			wgt._beforeSizeHasScroll = !!(n && (n.scrollTop || n.scrollLeft));
 		},
+		/**
+		 * The `beforeSize` watch handler of a widget that has a flex. For a
+		 * visible widget outside of the mounting phase, it resets the size that
+		 * a previous calculation set for a non-`min` hflex or vflex, so the
+		 * widget can be measured and flexed again.
+		 * @param ctl - the watch controller (unused)
+		 * @param opts - the options passed to the watch (unused)
+		 * @param cleanup - whether to clear the cached minimal size first
+		 */
 		beforeSize(this: zk.Widget, ctl: unknown, opts: unknown, cleanup: boolean): void {
 			let wgt = this, p;
 			if (cleanup)
@@ -350,15 +376,37 @@ export namespace flex_global {
 			}
 		},
 
+		/**
+		 * The `beforeSize` watch handler of a widget that has a `min` flex inside
+		 * a CSS flex container. It only clears the cached minimal size.
+		 * @param ctl - the watch controller (unused)
+		 * @param opts - the options passed to the watch (unused)
+		 * @param cleanup - whether to clear the cached minimal size
+		 */
 		beforeSizeClearCachedSize(this: zk.Widget, ctl: unknown, opts: unknown, cleanup: boolean): void {
 			const wgt = this;
 			if (cleanup)
 				wgt.clearCachedSize_();
 		},
 
+		/**
+		 * The `onSize` watch handler of a widget that has a flex and is not laid
+		 * out by a CSS flex container. It calls {@link fixFlex}.
+		 */
 		onSize(this: zk.Widget): void {
 			zFlex.fixFlex(this);
 		},
+		/**
+		 * Calculates and applies the sizes of the widget and its siblings that
+		 * have an `hflex` or a `vflex`, by distributing the room that the parent
+		 * has left among them according to their weights. A sibling with `min`
+		 * flex is measured by {@link fixMinFlex} first.
+		 * @remarks
+		 * It does nothing if a sibling has done the calculation already, if the
+		 * widget has no flex, or if its parent vetoes it
+		 * ({@link zk.Widget.beforeChildrenFlex_}).
+		 * @param wgt - the widget that has an `hflex` or a `vflex`
+		 */
 		fixFlex(wgt: zk.Widget): void {
 			let hflexWgt;
 			if (wgt._flexFixed || (!wgt._nvflex && !wgt._nhflex)) { //other vflex/hflex sibliing has done it!
@@ -557,6 +605,11 @@ export namespace flex_global {
 			wgt.parent.afterChildrenFlex_(wgt);
 			wgt._flexFixed = false;
 		},
+		/**
+		 * The `onFitSize` watch handler of a widget that has a `min` flex. It
+		 * measures the minimal size by {@link fixMinFlex} if it is not cached yet
+		 * and the widget is really visible.
+		 */
 		onFitSize(this: zk.Widget): void {
 			const wgt = this,
 				c = wgt.$n();
@@ -569,10 +622,29 @@ export namespace flex_global {
 					zFlex.fixMinFlex(wgt, c, 'h');
 			}
 		},
+		/**
+		 * Calculates the minimal size of the widget, i.e., the room that its
+		 * children (or its content) need, applies it to the widget and caches it
+		 * (`_hflexsz` or `_vflexsz`). A cached size is returned as is.
+		 * @param wgt - the widget that has a `min` flex
+		 * @param wgtn - the DOM element of the widget
+		 * @param o - the orientation: `'w'` for the width, `'h'` for the height
+		 * @returns the size in pixels, including the margin of the widget; `0`
+		 * for any other orientation
+		 */
 		fixMinFlex(wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrient): number {
 			//find the max size of all children
 			return (o == 'h' ? _fixMinVflex : o == 'w' ? _fixMinHflex : _zero)(wgt, wgtn, o, wgt.beforeMinFlex_(o));
 		},
+		/**
+		 * The `onSize` watch handler of a widget that has a flex and whose parent
+		 * is a CSS flex container. It turns the `hflex` and `vflex` of the widget
+		 * and its siblings into CSS flex properties of their flex items (and
+		 * `min` ones through {@link fixMinFlex}), and marks the container with
+		 * the `z-flex`, `z-flex-row` or `z-flex-column` class.
+		 * @param ctl - the watch controller. Used to run the content-size check
+		 * once per round of the same event.
+		 */
 		applyCSSFlex(this: zk.Widget, ctl?: zk.ZWatchController): void {
 			const wgt = this;
 			if (!wgt._nvflex && !wgt._nhflex)
@@ -694,6 +766,23 @@ export namespace flex_global {
 
 			pwgt.afterChildrenFlex_(wgt);
 		},
+		/**
+		 * Removes the CSS flex properties that {@link applyCSSFlex} gave to the
+		 * widget's flex item (and, approximately, to its siblings' if asked), and
+		 * the flex classes of
+		 * the container once no sibling uses them. It then calls
+		 * {@link zk.Widget.afterClearFlex_}. It does nothing if no CSS flex was
+		 * applied to the widget.
+		 * @remarks
+		 * Unlike the other methods, `o` here is the direction in the page:
+		 * `'h'` (horizontal) clears the `hflex`, and `'w'` clears the `vflex`.
+		 * @param wgt - the widget
+		 * @param o - `'h'` to clear the horizontal flex (`hflex`), `'w'` to clear
+		 * the vertical one (`vflex`)
+		 * @param clearAllSiblings - whether to clear the siblings as well. It gates
+		 * only part of the condition that decides which properties are removed
+		 * (operator precedence), so it is not an exact switch.
+		 */
 		clearCSSFlex(wgt: zk.Widget, o: FlexOrient, clearAllSiblings?: boolean): void {
 			if (!wgt._cssFlexApplied) return;
 
@@ -745,6 +834,18 @@ export namespace flex_global {
 
 			wgt.afterClearFlex_();
 		},
+		/**
+		 * Gets how the widget's siblings are laid out in its parent's flex
+		 * container. Children that are ignored for flex
+		 * ({@link zk.Widget.ignoreFlexSize_}) or whose DOM is outside of the
+		 * container are skipped.
+		 * @param wgt - a child of the widget whose flex container is examined
+		 * @returns `isFlexRow` is whether the container's main axis is the row
+		 * (the parent's {@link zk.Widget.getFlexDirection_}, or the guess made
+		 * from the `display` of the items if it gives none), and
+		 * `flexContainerChildren` and `childrenWidgets` are the flex items and the
+		 * widgets inside them, in the same order
+		 */
 		getFlexInfo(wgt: zk.Widget): { isFlexRow: boolean; flexContainerChildren: HTMLElement[]; childrenWidgets: zk.Widget[] } {
 			let pwgt = wgt.parent,
 				cwgt = pwgt!.firstChild,
