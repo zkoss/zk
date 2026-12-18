@@ -41,13 +41,18 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zk.ui.sys.WebAppCtrl;
 
 /**
- * File download utilities.
+ * File download utilities. Each method asks the client to download the content,
+ * which the browser then offers to save. They work only while an
+ * {@link org.zkoss.zk.ui.Execution} is active, e.g., in an event listener.
+ * The client processes several downloads one by one, with a short delay in between.
  *
  * @author tomyeh
  * @see Fileupload
  */
 public class Filedownload {
 	/** Open a download dialog to save the specified content at the client.
+	 * The suggested file name is {@link Media#getName}.
+	 * @param media the media to download
 	 */
 	public static void save(Media media) {
 		save(media, null);
@@ -58,7 +63,8 @@ public class Filedownload {
 	 *
 	 * @param media the media to download
 	 * @param flnm the suggested file name, e.g., myfile.pdf.
-	 * If null, {@link Media#getName} is assumed.
+	 * If null, {@link Media#getName} is assumed. If the name has no extension,
+	 * {@link Media#getFormat} is appended as the extension, if any.
 	 */
 	public static void save(Media media, String flnm) {
 		final Desktop desktop = Executions.getCurrent().getDesktop();
@@ -68,7 +74,7 @@ public class Filedownload {
 	/** Open a download dialog to save the specified content at the client
 	 * with the suggested file name.
 	 *
-	 * @param content the content
+	 * @param content the binary content
 	 * @param contentType the content type (a.k.a., MIME type),
 	 * e.g., application/pdf
 	 * @param flnm the suggested file name, e.g., myfile.pdf.
@@ -172,7 +178,8 @@ public class Filedownload {
 	 * Downloads multiple media files using their original filenames.
 	 * The files will be downloaded sequentially to avoid browser cancellation issues.
 	 *
-	 * @param medias the media files to download
+	 * @param medias the media files to download. Nothing happens if it is null
+	 * or empty.
 	 * @since 10.3.0
 	 */
 	public static void saveMultiple(Media... medias) {
@@ -189,6 +196,8 @@ public class Filedownload {
 	 * The files will be downloaded sequentially to avoid browser cancellation issues.
 	 *
 	 * @param mediaMap a map of media to filename pairs. If filename is null, the original media name is used.
+	 * Nothing happens if the map is null or empty. The files are downloaded in
+	 * the iteration order of the map.
 	 * @since 10.3.0
 	 */
 	public static void saveMultiple(Map<Media, String> mediaMap) {
@@ -204,7 +213,8 @@ public class Filedownload {
 	 * Downloads multiple files using DownloadItem objects.
 	 * The files will be downloaded sequentially to avoid browser cancellation issues.
 	 *
-	 * @param items the download items containing media and optional custom filenames
+	 * @param items the download items containing media and optional custom filenames.
+	 * Nothing happens if it is null or empty.
 	 * @since 10.3.0
 	 */
 	public static void saveMultiple(DownloadItem... items) {
@@ -219,8 +229,15 @@ public class Filedownload {
 	/**
 	 * Downloads multiple media files as a single ZIP archive.
 	 *
-	 * @param medias the media files to include in the ZIP
-	 * @param zipFilename the name of the ZIP file (e.g., "download.zip")
+	 * Each entry is named after {@link Media#getName}, with the same extension
+	 * rule as {@link #saveAsZip(Map, String)}.
+	 *
+	 * @param medias the media files to include in the ZIP. Nothing happens if it
+	 * is null or empty.
+	 * @param zipFilename the name of the ZIP file (e.g., "download.zip").
+	 * If null or empty, "download.zip" is used; ".zip" is appended if missing.
+	 * @throws UiException if the ZIP file cannot be created, e.g., two entries
+	 * have the same name.
 	 * @since 10.3.0
 	 */
 	public static void saveAsZip(Media[] medias, String zipFilename) {
@@ -237,8 +254,16 @@ public class Filedownload {
 	/**
 	 * Downloads multiple media files with custom names as a single ZIP archive.
 	 *
-	 * @param mediaMap a map of media to filename pairs. If filename is null, the original media name is used.
-	 * @param zipFilename the name of the ZIP file (e.g., "download.zip")
+	 * An entry name without an extension gets {@link Media#getFormat} as its
+	 * extension, if any; it falls back to "file" if no name is available.
+	 * Text media are written in UTF-8.
+	 *
+	 * @param mediaMap a map of media to filename pairs. If filename is null or empty, the
+	 * original media name is used. Nothing happens if the map is null or empty.
+	 * @param zipFilename the name of the ZIP file (e.g., "download.zip").
+	 * If null or empty, "download.zip" is used; ".zip" is appended if missing.
+	 * @throws UiException if the ZIP file cannot be created, e.g., two entries
+	 * have the same name or a media cannot be read.
 	 * @since 10.3.0
 	 */
 	@SuppressForbidden
@@ -313,8 +338,12 @@ public class Filedownload {
 	/**
 	 * Downloads multiple files using DownloadItem objects as a single ZIP archive.
 	 *
-	 * @param items the download items to include in the ZIP
-	 * @param zipFilename the name of the ZIP file (e.g., "download.zip")
+	 * @param items the download items to include in the ZIP. Nothing happens if it
+	 * is null or empty.
+	 * @param zipFilename the name of the ZIP file (e.g., "download.zip").
+	 * If null or empty, "download.zip" is used; ".zip" is appended if missing.
+	 * @throws UiException if the ZIP file cannot be created.
+	 * @see #saveAsZip(Map, String)
 	 * @since 10.3.0
 	 */
 	public static void saveAsZip(DownloadItem[] items, String zipFilename) {
@@ -342,6 +371,7 @@ public class Filedownload {
 		 *
 		 * @param media the media to download
 		 * @param filename the custom filename (can be null to use media's original name)
+		 * @throws IllegalArgumentException if media is null.
 		 */
 		public DownloadItem(Media media, String filename) {
 			if (media == null)
@@ -354,6 +384,7 @@ public class Filedownload {
 		 * Creates a download item using the media's original filename.
 		 *
 		 * @param media the media to download
+		 * @throws IllegalArgumentException if media is null.
 		 */
 		public DownloadItem(Media media) {
 			this(media, null);
@@ -365,6 +396,7 @@ public class Filedownload {
 		 * @param media the media to download
 		 * @param filename the custom filename
 		 * @return a new DownloadItem instance
+		 * @throws IllegalArgumentException if media is null.
 		 */
 		public static DownloadItem of(Media media, String filename) {
 			return new DownloadItem(media, filename);
@@ -375,15 +407,22 @@ public class Filedownload {
 		 *
 		 * @param media the media to download
 		 * @return a new DownloadItem instance
+		 * @throws IllegalArgumentException if media is null.
 		 */
 		public static DownloadItem of(Media media) {
 			return new DownloadItem(media);
 		}
 
+		/** Returns the media to download.
+		 * @return the media, never null.
+		 */
 		public Media getMedia() {
 			return media;
 		}
 
+		/** Returns the custom file name.
+		 * @return the file name, or null if the media's own name is used.
+		 */
 		public String getFilename() {
 			return filename;
 		}

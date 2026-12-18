@@ -23,7 +23,8 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * The same as HTML A tag.
+ * An anchor that is rendered as an HTML <code>a</code> element, with an optional
+ * label and image.
  * <p>Default {@link #getZclass}: z-a.
  * @author jumperchen
  * @since 5.0.0
@@ -36,18 +37,29 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 		addClientEvent(A.class, Events.ON_BLUR, CE_DUPLICATE_IGNORE);
 	}
 
+	/** Constructs an anchor with neither label nor image.
+	 */
 	public A() {
 	}
 
+	/** Constructs an anchor with the given label.
+	 * @param label the label, or null for no label.
+	 */
 	public A(String label) {
 		super(label);
 	}
 
+	/** Constructs an anchor with the given label and image.
+	 * @param label the label, or null for no label.
+	 * @param image the URI of the image, or null for no image.
+	 * @see #setImage
+	 */
 	public A(String label, String image) {
 		super(label, image);
 	}
 
 	/** Returns whether it is disabled.
+	 * A disabled anchor ignores the user's click on the client.
 	 * <p>Default: false.
 	 */
 	public boolean isDisabled() {
@@ -55,6 +67,9 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/** Sets whether it is disabled.
+	 * <p>If the value changes, the client is updated.
+	 * @param disabled true to disable the anchor.
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if ((_auxinf != null && _auxinf.disabled) != disabled) {
@@ -65,6 +80,9 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 
 	/** Returns a list of component IDs that shall be disabled when the user
 	 * clicks this anchor.
+	 * <p>Default: null.
+	 * @return the comma-separated list, or null if not set.
+	 * @see #setAutodisable
 	 * @since 7.0.2
 	 */
 	public String getAutodisable() {
@@ -93,9 +111,13 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 	 * <pre><code>if (something_happened){
 	 *  ok.setDisabled(false);
 	 *  cancel.setDisabled(false);
-	 *</code></pre>
+	 * }
+	 * </code></pre>
 	 *
-	 * <p>Default: null.
+	 * <p>If the value changes, the client is updated.
+	 * @param autodisable a comma-separated list of component IDs, or null to
+	 * disable nothing. An empty string is kept as is.
+	 * @see #getAutodisable
 	 * @since 7.0.2
 	 */
 	public void setAutodisable(String autodisable) {
@@ -105,15 +127,20 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 		}
 	}
 
-	/** Returns the direction.
+	/** Returns the direction of the layout between the label and the image.
 	 * <p>Default: "normal".
+	 * @return "normal" or "reverse".
 	 */
 	public String getDir() {
 		return _auxinf != null ? _auxinf.dir : "normal";
 	}
 
 	/** Sets the direction to layout with image.
+	 * <p>If the value changes, the client is updated.
 	 * @param dir either "normal" or "reverse".
+	 * @throws WrongValueException if dir is neither "normal" nor "reverse"
+	 * (null included).
+	 * @see #getDir
 	 */
 	public void setDir(String dir) throws WrongValueException {
 		if (!"normal".equals(dir) && !"reverse".equals(dir))
@@ -126,16 +153,20 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 	}
 
 	/** Returns the href that the browser shall jump to, if an user clicks
-	 * this button.
-	 * <p>Default: null. If null, the button has no function unless you
+	 * this anchor.
+	 * <p>Default: null. If null, the anchor has no function unless you
 	 * specify the onClick event listener.
-	 * <p>If it is not null, the onClick event won't be sent.
+	 * @return the href as set, or null if not set. The client receives it
+	 * encoded by {@link org.zkoss.zk.ui.Execution#encodeURL}.
 	 */
 	public String getHref() {
 		return _auxinf != null ? _auxinf.href : null;
 	}
 
 	/** Sets the href.
+	 * <p>If the value changes, the client is updated.
+	 * @param href the href, or null or an empty string to clear it.
+	 * @see #getHref
 	 */
 	public void setHref(String href) {
 		if (href != null && href.length() == 0)
@@ -148,17 +179,20 @@ public class A extends LabelImageElement implements org.zkoss.zk.ui.ext.Disable 
 
 	/** Returns the target frame or window.
 	 *
-	 * <p>Note: it is useful only if href ({@link #setHref}) is specified
-	 * (i.e., use the onClick listener).
+	 * <p>Note: it is useful only if href ({@link #setHref}) is specified.
 	 *
 	 * <p>Default: null.
+	 * @return the target frame or window, or null if not set.
 	 */
 	public String getTarget() {
 		return _auxinf != null ? _auxinf.target : null;
 	}
 
 	/** Sets the target frame or window.
-	 * @param target the name of the frame or window to hyperlink.
+	 * <p>If the value changes, the client is updated.
+	 * @param target the name of the frame or window to hyperlink, or null or an
+	 * empty string to clear it.
+	 * @see #getTarget
 	 */
 	public void setTarget(String target) {
 		if (target != null && target.length() == 0)

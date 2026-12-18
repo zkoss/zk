@@ -28,11 +28,13 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * An image.
- * <p>
- * [Since 6.0.0]
- * <p>To turn on the preload image function for this component, you have to specify the component's
- * attribute map with key "org.zkoss.zul.image.preload" to true. That is, for
+ * An image, rendered as an HTML <code>img</code> element. The image comes from a
+ * URI ({@link #setSrc}) or from an image object ({@link #setContent}).
+ * <p>The component has no child.
+ *
+ * <p>To turn on the preload image function for this component (since 6.0.0),
+ * you have to specify the component's attribute map with key
+ * "org.zkoss.zul.image.preload" to true. That is, for
  * example, if in a zul file, you shall specify &lt;custom-attributes&gt; of the
  * component like this:</p>
  *
@@ -41,23 +43,23 @@ import org.zkoss.zul.impl.XulElement;
  * &lt;/image&gt;
  * </code></pre>
  * 
- * Or specify it onto the root component.
+ * Or specify it onto an ancestor component, which applies to all images under it.
  * For example,
  * <pre><code> &lt;window ...&gt;
  *     &lt;custom-attributes org.zkoss.zul.image.preload=&quot;true&quot;/&gt;
  *     &lt;image .../&gt;
  * &lt;/window&gt;
  * </code></pre>
- * [Since 6.5.2]
- * <p>Preload image function is also configurable from zk.xml by setting library properties.
+ * <p>Preload image function is also configurable from zk.xml by setting
+ * library properties (since 6.5.2).
  * For example,
- * <pre><code> &lt;library-property/&gt;
- *     &lt;name&gt;org.zkoss.zul.image.preload&lt;/name/&gt;
- *     &lt;value&gt;true&lt;/value/&gt;
- * &lt;/library-property/&gt;
+ * <pre><code> &lt;library-property&gt;
+ *     &lt;name&gt;org.zkoss.zul.image.preload&lt;/name&gt;
+ *     &lt;value&gt;true&lt;/value&gt;
+ * &lt;/library-property&gt;
  * </code></pre>
- * 
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Customization/Alphafix_for_IE6">how to fix the alpha transparency problem of PNG files found in IE6?</a>
+ * It is turned off by default.
+ *
  * @author tomyeh
  */
 public class Image extends XulElement {
@@ -69,15 +71,24 @@ public class Image extends XulElement {
 	private byte _imgver;
 	private byte _hoverimgver;
 
+	/** Constructs an image with no source.
+	 */
 	public Image() {
 	}
 
+	/** Constructs an image with the given source URI.
+	 * @param src the URI of the image source.
+	 * @see #setSrc
+	 */
 	public Image(String src) {
 		setSrc(src);
 	}
 
 	/** Returns the source URI of the image.
 	 * <p>Default: null.
+	 * @return the URI as set, or null if not set or if the image is set by
+	 * {@link #setContent(org.zkoss.image.Image)}. The client receives it
+	 * encoded by {@link org.zkoss.zk.ui.Execution#encodeURL}.
 	 */
 	public String getSrc() {
 		return _src;
@@ -89,7 +100,11 @@ public class Image extends XulElement {
 	 * In other words, the last invocation of {@link #setSrc} overrides
 	 * the previous {@link #setContent}, if any.
 	 *
-	 * @param src the URI of the image source
+	 * <p>If the image or the URI changes, the client is updated. If no image
+	 * is available (null or empty src and no content), a blank image is sent.
+	 *
+	 * @param src the URI of the image source. Null or an empty string clears it.
+	 * @see #getSrc
 	 * @see #setContent(org.zkoss.image.Image)
 	 * @see #setContent(RenderedImage)
 	 */
@@ -111,7 +126,10 @@ public class Image extends XulElement {
 	 * In other words, the last invocation of {@link #setContent} overrides
 	 * the previous {@link #setSrc}, if any.
 	 *
-	 * @param image the image to display.
+	 * <p>The client is updated if the content differs from the current one or
+	 * a source was set; a non-null content then reloads.
+	 *
+	 * @param image the image to display, or null to clear it.
 	 * @see #setSrc
 	 */
 	public void setContent(org.zkoss.image.Image image) {
@@ -132,6 +150,8 @@ public class Image extends XulElement {
 	 * <p>If you want more control such as different format, quality,
 	 * and naming, you can use {@link Images} directly.
 	 *
+	 * @param image the rendered image to display, or null to clear it.
+	 * @throws UiException if the image cannot be encoded.
 	 * @since 3.0.7
 	 */
 	public void setContent(RenderedImage image) {
@@ -145,6 +165,7 @@ public class Image extends XulElement {
 	/** Returns the content set by {@link #setContent(org.zkoss.image.Image)}.
 	 * <p>Note: it won't fetch what is set thru by {@link #setSrc}.
 	 * It simply returns what is passed to {@link #setContent(org.zkoss.image.Image)}.
+	 * @return the image, or null if none.
 	 */
 	public org.zkoss.image.Image getContent() {
 		return _image;
@@ -177,6 +198,8 @@ public class Image extends XulElement {
 	/** Returns the URI of the hover image.
 	 * The hover image is used when the mouse is moving over this component.
 	 * <p>Default: null.
+	 * @return the URI as set, or null if not set or if the hover image is set by
+	 * {@link #setHoverContent(org.zkoss.image.Image)}.
 	 * @since 3.5.0
 	 */
 	public String getHover() {
@@ -188,9 +211,11 @@ public class Image extends XulElement {
 	 * <p>Calling this method implies setHoverContent(null).
 	 * In other words, the last invocation of {@link #setHover} overrides
 	 * the previous {@link #setHoverContent}, if any.
-	 * @since 3.5.0
+	 * @param src the URI of the hover image. Null or an empty string clears it.
+	 * @see #getHover
 	 * @see #setHoverContent(org.zkoss.image.Image)
 	 * @see #setHoverContent(RenderedImage)
+	 * @since 3.5.0
 	 */
 	public void setHover(String src) {
 		if (src != null && src.length() == 0)
@@ -209,7 +234,7 @@ public class Image extends XulElement {
 	 * <p>Calling this method implies setHover(null).
 	 * In other words, the last invocation of {@link #setHoverContent} overrides
 	 * the previous {@link #setHover}, if any.
-	 * @param image the image to display.
+	 * @param image the hover image to display, or null to clear it.
 	 * @since 3.5.0
 	 * @see #setHover
 	 */
@@ -232,6 +257,9 @@ public class Image extends XulElement {
 	 *
 	 * <p>If you want more control such as different format, quality,
 	 * and naming, you can use {@link Images} directly.
+	 * @param image the rendered image to use as the hover image. It cannot be
+	 * null; use {@link #setHoverContent(org.zkoss.image.Image)} to clear it.
+	 * @throws UiException if the image cannot be encoded.
 	 * @since 3.5.0
 	 */
 	public void setHoverContent(RenderedImage image) {

@@ -22,7 +22,8 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A progress meter is a bar that indicates how much of a task has been completed. 
+ * A progress meter is a bar that indicates how much of a task has been completed.
+ * The component has no child. Its default width is 100px.
  *
  * <p>Default {@link #getZclass}: z-progressmeter. (since 3.5.0)
  *
@@ -33,16 +34,24 @@ public class Progressmeter extends XulElement {
 	private boolean _resetWidth = true; //B80-ZK-2895
 	private boolean _indeterminate = false; //F86-ZK-3629
 
+	/** Constructs a progress meter with the value 0 and the width of 100px.
+	 */
 	public Progressmeter() {
 		super.setWidth("100px");
 	}
 
+	/** Constructs a progress meter with the given value.
+	 * @param value the current value, between 0 and 100 inclusive.
+	 * @throws UiException if value is out of the range.
+	 * @see #setValue
+	 */
 	public Progressmeter(int value) {
 		this();
 		setValue(value);
 	}
 
 	/** Overrides the method in HtmlBasedComponent, to avoid misuse hflex and width at the same time.
+	 * <p>Once it is called, {@link #setHflex} no longer clears the width.
 	 * @since 8.0.1
 	 */
 	@Override
@@ -52,6 +61,8 @@ public class Progressmeter extends XulElement {
 	}
 
 	/** Overrides the method in HtmlBasedComponent, to avoid misuse hflex and width at the same time.
+	 * <p>Unless {@link #setWidth} has been called, it first resets the default
+	 * width of 100px to empty.
 	 * @since 8.0.1
 	 */
 	@Override
@@ -63,6 +74,10 @@ public class Progressmeter extends XulElement {
 
 	/** Sets the current value of the progress meter.
 	 * <p>Range: 0~100.
+	 * <p>If the value changes, the client is updated.
+	 * @param value the value in percent, between 0 and 100 inclusive.
+	 * @throws UiException if value is out of the range.
+	 * @see #getValue
 	 */
 	public void setValue(int value) {
 		if (value < 0 || value > 100)
@@ -74,12 +89,17 @@ public class Progressmeter extends XulElement {
 	}
 
 	/** Returns the current value of the progress meter.
+	 * <p>Default: 0.
+	 * @return the value in percent, between 0 and 100.
 	 */
 	public int getValue() {
 		return _val;
 	}
 
 	/** Sets the indeterminate state of the progress meter.
+	 * <p>If the value changes, the client is updated.
+	 * @param indeterminate whether it is in the indeterminate state.
+	 * @see #isIndeterminate
 	 * @since 8.6.1
 	 */
 	public void setIndeterminate(boolean indeterminate) {
@@ -89,7 +109,9 @@ public class Progressmeter extends XulElement {
 		}
 	}
 	
-	/** Returns the indeterminate state of the progress meter.(default false)
+	/** Returns the indeterminate state of the progress meter.
+	 * <p>Default: false.
+	 * @return true if it is in the indeterminate state.
 	 * @since 8.6.1
 	 */
 	public boolean isIndeterminate() {

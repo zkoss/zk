@@ -41,6 +41,12 @@ import org.zkoss.zul.mesg.MZul;
  * Represents the message box.
  *
  * <p>You don't create {@link Messagebox} directly. Rather, use {@link #show}.
+ * It works only while an {@link org.zkoss.zk.ui.Execution} is active, e.g., in
+ * an event listener.
+ *
+ * <p>If the event thread is disabled (the system default), {@link #show} does
+ * not wait for the user and returns the OK button. To know which button the
+ * user clicks, pass an {@link EventListener}.
  *
  * <p>A non-XUL extension.
  *
@@ -118,38 +124,45 @@ public class Messagebox {
 
 	/** Shows a message box and returns what button is pressed.
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
-	 * @param buttons an array of buttons to show.
-	 * The buttons will be displayed in the same order in the array.
-	 * @param btnLabels the label used for each button specified in the buttons
-	 * argument. If null, the default label will be used.
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
-	 * @param focus one of button to have to focus. If null, the first button
-	 * will gain the focus.
+	 * @param buttons the buttons to show, displayed in the order of the array.
+	 * If null, only {@link Button#OK} is shown.
+	 * @param btnLabels the label of each button in the buttons argument, by the same
+	 * index. If null, or shorter than buttons, the default label is used for the
+	 * buttons without one.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus the button to focus. If null, no button is focused explicitly.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled (system default), this method always
-	 * return {@link Button#OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked with an instance of {@link ClickEvent}.
-	 * You can identify which button is clicked
+	 * If the event processing thread is disabled (system default), this method
+	 * returns {@link Button#OK} right after the dialog is shown. To know which
+	 * button is pressed, you have to pass an event listener. Then, when the user
+	 * clicks a button, the event listener is invoked with an instance of
+	 * {@link ClickEvent}. You can identify which button is clicked
 	 * by examining {@link ClickEvent#getButton} or {@link ClickEvent#getName}.
 	 * If the close button is clicked, the onClose event is sent and
-	 * {@link ClickEvent#getButton} return null;
-	 * @return the button being pressed.
-	 * Note: if the event processing thread is disabled (system default), it always
-	 * returns {@link Button#OK}.
+	 * {@link ClickEvent#getButton} returns null. The dialog is closed after the
+	 * listener returns, unless the listener stops the propagation of the event.
 	 * @param params the parameters passed to the template. Ignored if null.
 	 * Notice it will override the default parameters if there is any conflict.
 	 * You could pass anything as long as the template ({@link #setTemplate})
 	 * recognized. For the default template, typical parameters are<br/>
 	 * <code>width</code>: the width of the dialog.<br/>
-	 * <code>icon</code>: the URI of the icon
-	 * <code>sclass</code>: the CSS class name of the top level Window (since 7.0.1)
+	 * <code>icon</code>: the style class name(s) of the icon element.<br/>
+	 * <code>sclass</code>: the CSS class name of the top level Window.
+	 * @return the button being pressed.
+	 * If the event processing thread is disabled (system default), it always
+	 * returns {@link Button#OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns null.
+	 * @throws IllegalArgumentException if any element of buttons is null.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 6.0.0
 	 */
 	public static Button show(String message, String title, Button[] buttons, String[] btnLabels, String icon,
@@ -203,31 +216,38 @@ public class Messagebox {
 
 	/** Shows a message box and returns what button is pressed.
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
-	 * @param buttons an array of buttons to show.
-	 * The buttons will be displayed in the same order in the array.
-	 * @param btnLabels the label used for each button specified in the buttons
-	 * argument. If null, the default label will be used.
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
-	 * @param focus one of button to have to focus. If null, the first button
-	 * will gain the focus.
+	 * @param buttons the buttons to show, displayed in the order of the array.
+	 * If null, only {@link Button#OK} is shown.
+	 * @param btnLabels the label of each button in the buttons argument, by the same
+	 * index. If null, or shorter than buttons, the default label is used for the
+	 * buttons without one.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus the button to focus. If null, no button is focused explicitly.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled (system default), this method always
-	 * return {@link Button#OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked with an instance of {@link ClickEvent}.
-	 * You can identify which button is clicked
+	 * If the event processing thread is disabled (system default), this method
+	 * returns {@link Button#OK} right after the dialog is shown. To know which
+	 * button is pressed, you have to pass an event listener. Then, when the user
+	 * clicks a button, the event listener is invoked with an instance of
+	 * {@link ClickEvent}. You can identify which button is clicked
 	 * by examining {@link ClickEvent#getButton} or {@link ClickEvent#getName}.
 	 * If the close button is clicked, the onClose event is sent and
-	 * {@link ClickEvent#getButton} return null;
+	 * {@link ClickEvent#getButton} returns null. The dialog is closed after the
+	 * listener returns, unless the listener stops the propagation of the event.
 	 * @return the button being pressed.
-	 * Note: if the event processing thread is disabled (system default), it always
-	 * returns {@link Button#OK}.
+	 * If the event processing thread is disabled (system default), it always
+	 * returns {@link Button#OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns null.
+	 * @throws IllegalArgumentException if any element of buttons is null.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 6.0.0
 	 */
 	public static Button show(String message, String title, Button[] buttons, String[] btnLabels, String icon,
@@ -237,29 +257,35 @@ public class Messagebox {
 
 	/** Shows a message box and returns what button is pressed.
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
-	 * @param buttons an array of buttons to show.
-	 * The buttons will be displayed in the same order in the array.
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
-	 * @param focus one of button to have to focus. If null, the first button
-	 * will gain the focus.
+	 * @param buttons the buttons to show, displayed in the order of the array.
+	 * If null, only {@link Button#OK} is shown.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus the button to focus. If null, no button is focused explicitly.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled (system default), this method always
-	 * return {@link Button#OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked with an instance of {@link ClickEvent}.
-	 * You can identify which button is clicked
+	 * If the event processing thread is disabled (system default), this method
+	 * returns {@link Button#OK} right after the dialog is shown. To know which
+	 * button is pressed, you have to pass an event listener. Then, when the user
+	 * clicks a button, the event listener is invoked with an instance of
+	 * {@link ClickEvent}. You can identify which button is clicked
 	 * by examining {@link ClickEvent#getButton} or {@link ClickEvent#getName}.
 	 * If the close button is clicked, the onClose event is sent and
-	 * {@link ClickEvent#getButton} return null;
+	 * {@link ClickEvent#getButton} returns null. The dialog is closed after the
+	 * listener returns, unless the listener stops the propagation of the event.
 	 * @return the button being pressed.
-	 * Note: if the event processing thread is disabled (system default), it always
-	 * returns {@link Button#OK}.
+	 * If the event processing thread is disabled (system default), it always
+	 * returns {@link Button#OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns null.
+	 * @throws IllegalArgumentException if any element of buttons is null.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 6.0.0
 	 */
 	public static Button show(String message, String title, Button[] buttons, String icon, Button focus,
@@ -268,7 +294,36 @@ public class Messagebox {
 	}
 
 	/** Shows a message box and returns what button is pressed.
-	 * A shortcut to show(message, title, buttons, icon, null, listener).
+	 * A shortcut to show(message, title, buttons, null, icon, null, listener, null).
+	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
+	 * @param title the title. If null, {@link WebApp#getAppName} is used.
+	 * @param buttons the buttons to show, displayed in the order of the array.
+	 * If null, only {@link Button#OK} is shown.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param listener the event listener which is invoked when a button
+	 * is clicked. Ignored if null.
+	 * It is useful if the event processing thread is disabled
+	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
+	 * If the event processing thread is disabled (system default), this method
+	 * returns {@link Button#OK} right after the dialog is shown. To know which
+	 * button is pressed, you have to pass an event listener. Then, when the user
+	 * clicks a button, the event listener is invoked with an instance of
+	 * {@link ClickEvent}. You can identify which button is clicked
+	 * by examining {@link ClickEvent#getButton} or {@link ClickEvent#getName}.
+	 * If the close button is clicked, the onClose event is sent and
+	 * {@link ClickEvent#getButton} returns null. The dialog is closed after the
+	 * listener returns, unless the listener stops the propagation of the event.
+	 * @return the button being pressed.
+	 * If the event processing thread is disabled (system default), it always
+	 * returns {@link Button#OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns null.
+	 * @throws IllegalArgumentException if any element of buttons is null.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 6.0.0
 	 */
 	public static Button show(String message, String title, Button[] buttons, String icon,
@@ -277,7 +332,33 @@ public class Messagebox {
 	}
 
 	/** Shows a message box and returns what button is pressed.
-	 * A shortcut to show(message, null, buttons, INFORMATION, null, listener).
+	 * A shortcut to show(message, null, buttons, null, INFORMATION, null,
+	 * listener, null).
+	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
+	 * @param buttons the buttons to show, displayed in the order of the array.
+	 * If null, only {@link Button#OK} is shown.
+	 * @param listener the event listener which is invoked when a button
+	 * is clicked. Ignored if null.
+	 * It is useful if the event processing thread is disabled
+	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
+	 * If the event processing thread is disabled (system default), this method
+	 * returns {@link Button#OK} right after the dialog is shown. To know which
+	 * button is pressed, you have to pass an event listener. Then, when the user
+	 * clicks a button, the event listener is invoked with an instance of
+	 * {@link ClickEvent}. You can identify which button is clicked
+	 * by examining {@link ClickEvent#getButton} or {@link ClickEvent#getName}.
+	 * If the close button is clicked, the onClose event is sent and
+	 * {@link ClickEvent#getButton} returns null. The dialog is closed after the
+	 * listener returns, unless the listener stops the propagation of the event.
+	 * @return the button being pressed.
+	 * If the event processing thread is disabled (system default), it always
+	 * returns {@link Button#OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns null.
+	 * @throws IllegalArgumentException if any element of buttons is null.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 6.0.0
 	 */
 	public static Button show(String message, Button[] buttons, EventListener<ClickEvent> listener) {
@@ -285,62 +366,75 @@ public class Messagebox {
 	}
 
 	/** Shows a message box and returns what button is pressed.
+	 * A shortcut to show(message, title, buttons, icon, 0, null).
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
 	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
-	 * and {@link #IGNORE}. If zero, {@link #OK} is assumed
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 */
 	public static int show(String message, String title, int buttons, String icon) {
 		return show(message, title, buttons, icon, 0, null);
 	}
 
 	/** Shows a message box and returns what button is pressed.
+	 * A shortcut to show(message, title, buttons, icon, 0, listener).
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
 	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
-	 * and {@link #IGNORE}. If zero, {@link #OK} is assumed
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled, this method always
-	 * return {@link #OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked. You can identify which button is clicked
-	 * by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName}) as shown
-	 * in the following table. Alternatively, you can examine the value
+	 * If the event processing thread is disabled, this method returns
+	 * {@link #OK} right after the dialog is shown. To know which button is
+	 * pressed, you have to pass an event listener. Then, when the user clicks a
+	 * button, the event listener is invoked. You can identify which button is
+	 * clicked by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName})
+	 * as shown in the following table. Alternatively, you can examine the value
 	 * of {@link org.zkoss.zk.ui.event.Event#getData}, which must be an
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
-	 * and so on.
+	 * and so on, or -1 for the close button.
 	 * <table border="1">
-	 *<caption>Buttons and their event names</caption>
-	 *<tr><td>Button Name</td><td>Event Name</td></tr>
-	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
-	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
-	 *<tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
-	 *<tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
-	 *<tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
-	 *<tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
-	 *<tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
-	 *</table>
+	 * <caption>Buttons and their event names</caption>
+	 * <tr><td>Button</td><td>Event Name</td></tr>
+	 * <tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
+	 * <tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
+	 * <tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
+	 * <tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
+	 * <tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
+	 * <tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
+	 * <tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
+	 * <tr><td>The close button on the right-top corner (x)</td><td>onClose</td></tr>
+	 * </table>
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.4
 	 */
 	public static int show(String message, String title, int buttons, String icon, EventListener<Event> listener) {
@@ -348,23 +442,29 @@ public class Messagebox {
 	}
 
 	/** Shows a message box and returns what button is pressed.
+	 * A shortcut to show(message, title, buttons, icon, focus, null).
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
 	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
-	 * and {@link #IGNORE}. If zero, {@link #OK} is assumed
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.0
 	 */
 	public static int show(String message, String title, int buttons, String icon, int focus) {
@@ -373,46 +473,52 @@ public class Messagebox {
 
 	/** Shows a message box and returns what button is pressed.
 	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
 	 * @param title the title. If null, {@link WebApp#getAppName} is used.
 	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
-	 * and {@link #IGNORE}. If zero, {@link #OK} is assumed
-	 * @param icon one of predefined images: {@link #QUESTION},
-	 * {@link #EXCLAMATION}, {@link #ERROR}, {@link #NONE}, or any style class
-	 * name(s) to show an image.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled, this method always
-	 * return {@link #OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked. You can identify which button is clicked
-	 * by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName}) as shown
-	 * in the following table. Alternatively, you can examine the value
+	 * If the event processing thread is disabled, this method returns
+	 * {@link #OK} right after the dialog is shown. To know which button is
+	 * pressed, you have to pass an event listener. Then, when the user clicks a
+	 * button, the event listener is invoked. You can identify which button is
+	 * clicked by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName})
+	 * as shown in the following table. Alternatively, you can examine the value
 	 * of {@link org.zkoss.zk.ui.event.Event#getData}, which must be an
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
-	 * and so on.
+	 * and so on, or -1 for the close button.
 	 * <table border="1">
-	 *<caption>Buttons and their event names</caption>
-	 *<tr><td>Button</td><td>Event Name</td></tr>
-	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
-	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
-	 *<tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
-	 *<tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
-	 *<tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
-	 *<tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
-	 *<tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
-	 *</table>
+	 * <caption>Buttons and their event names</caption>
+	 * <tr><td>Button</td><td>Event Name</td></tr>
+	 * <tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
+	 * <tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
+	 * <tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
+	 * <tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
+	 * <tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
+	 * <tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
+	 * <tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
+	 * <tr><td>The close button on the right-top corner (x)</td><td>onClose</td></tr>
+	 * </table>
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.4
 	 */
 	public static int show(String message, String title, int buttons, String icon, int focus,
@@ -424,6 +530,14 @@ public class Messagebox {
 
 	/** Shows a message box and returns what button is pressed.
 	 * A shortcut to show(message, null, OK, INFORMATION).
+	 *
+	 * @param message the message to show. It is shown as plain text: markup is
+	 * escaped and new lines are kept.
+	 * @return the button being pressed, which is {@link #OK}.
+	 * If the event processing thread is enabled and the dialog is closed with
+	 * the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 */
 	public static int show(String message) {
 		return show(message, null, OK, INFORMATION, 0, null);
@@ -432,13 +546,25 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object[])}.
+	 * @param args the arguments to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 */
 	public static int show(int messageCode, Object[] args, int titleCode, int buttons, String icon) {
 		return show(messageCode, args, titleCode, buttons, icon, 0, null);
@@ -447,17 +573,29 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object[])}.
+	 * @param args the arguments to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.0
 	 */
 	public static int show(int messageCode, Object[] args, int titleCode, int buttons, String icon, int focus) {
@@ -467,41 +605,54 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object[])}.
+	 * @param args the arguments to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled, this method always
-	 * return {@link #OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked. You can identify which button is clicked
-	 * by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName}) as shown
-	 * in the following table. Alternatively, you can examine the value
+	 * If the event processing thread is disabled, this method returns
+	 * {@link #OK} right after the dialog is shown. To know which button is
+	 * pressed, you have to pass an event listener. Then, when the user clicks a
+	 * button, the event listener is invoked. You can identify which button is
+	 * clicked by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName})
+	 * as shown in the following table. Alternatively, you can examine the value
 	 * of {@link org.zkoss.zk.ui.event.Event#getData}, which must be an
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
-	 * and so on.
+	 * and so on, or -1 for the close button.
 	 * <table border="1">
-	 *<caption>Buttons and their event names</caption>
-	 *<tr><td>Button</td><td>Event Name</td></tr>
-	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
-	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
-	 *<tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
-	 *<tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
-	 *<tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
-	 *<tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
-	 *<tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
-	 *</table>
+	 * <caption>Buttons and their event names</caption>
+	 * <tr><td>Button</td><td>Event Name</td></tr>
+	 * <tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
+	 * <tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
+	 * <tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
+	 * <tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
+	 * <tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
+	 * <tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
+	 * <tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
+	 * <tr><td>The close button on the right-top corner (x)</td><td>onClose</td></tr>
+	 * </table>
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.4
 	 */
 	public static int show(int messageCode, Object[] args, int titleCode, int buttons, String icon, int focus,
@@ -513,13 +664,25 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object)}.
+	 * @param arg the argument to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 */
 	public static int show(int messageCode, Object arg, int titleCode, int buttons, String icon) {
 		return show(messageCode, arg, titleCode, buttons, icon, 0, null);
@@ -528,17 +691,29 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object)}.
+	 * @param arg the argument to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.0
 	 */
 	public static int show(int messageCode, Object arg, int titleCode, int buttons, String icon, int focus) {
@@ -548,41 +723,54 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int, Object)}.
+	 * @param arg the argument to format the message.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled, this method always
-	 * return {@link #OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked. You can identify which button is clicked
-	 * by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName}) as shown
-	 * in the following table. Alternatively, you can examine the value
+	 * If the event processing thread is disabled, this method returns
+	 * {@link #OK} right after the dialog is shown. To know which button is
+	 * pressed, you have to pass an event listener. Then, when the user clicks a
+	 * button, the event listener is invoked. You can identify which button is
+	 * clicked by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName})
+	 * as shown in the following table. Alternatively, you can examine the value
 	 * of {@link org.zkoss.zk.ui.event.Event#getData}, which must be an
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
-	 * and so on.
+	 * and so on, or -1 for the close button.
 	 * <table border="1">
-	 *<caption>Buttons and their event names</caption>
-	 *<tr><td>Button</td><td>Event Name</td></tr>
-	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
-	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
-	 *<tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
-	 *<tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
-	 *<tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
-	 *<tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
-	 *<tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
-	 *</table>
+	 * <caption>Buttons and their event names</caption>
+	 * <tr><td>Button</td><td>Event Name</td></tr>
+	 * <tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
+	 * <tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
+	 * <tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
+	 * <tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
+	 * <tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
+	 * <tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
+	 * <tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
+	 * <tr><td>The close button on the right-top corner (x)</td><td>onClose</td></tr>
+	 * </table>
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.4
 	 */
 	public static int show(int messageCode, Object arg, int titleCode, int buttons, String icon, int focus,
@@ -594,8 +782,24 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int)}.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}).
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 */
 	public static int show(int messageCode, int titleCode, int buttons, String icon) {
 		return show(messageCode, titleCode, buttons, icon, 0);
@@ -604,12 +808,28 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int)}.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
+	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}).
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.0
 	 */
 	public static int show(int messageCode, int titleCode, int buttons, String icon, int focus) {
@@ -619,42 +839,53 @@ public class Messagebox {
 	/** Shows a message box by specifying a message code, and returns what
 	 * button is pressed.
 	 *
+	 * @param messageCode the message code, which is looked up with
+	 * {@link Messages#get(int)}.
 	 * @param titleCode the message code for the title. If non-positive,
-	 * the default title is used.
-	 * @param focus one of button to have to focus. If 0, the first button
-	 * will gain the focus. One of {@link #OK}, {@link #CANCEL},
+	 * the default title ({@link WebApp#getAppName}) is used.
+	 * @param buttons a combination of {@link #OK}, {@link #CANCEL},
+	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
+	 * and {@link #IGNORE}. If zero, no button is created.
+	 * @param icon the style class name(s) of the icon: one of {@link #QUESTION},
+	 * {@link #EXCLAMATION}, {@link #INFORMATION}, {@link #ERROR}, {@link #NONE},
+	 * or your own style class name(s).
+	 * @param focus one of button to have to focus. If 0, no button is focused
+	 * explicitly. One of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}.
 	 * @param listener the event listener which is invoked when a button
 	 * is clicked. Ignored if null.
 	 * It is useful if the event processing thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#enableEventThread}).
-	 * If the event processing thread is disabled, this method always
-	 * return {@link #OK}. To know which button is pressed, you have to pass an
-	 * event listener. Then, when the user clicks a button, the event
-	 * listener is invoked. You can identify which button is clicked
-	 * by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName}) as shown
-	 * in the following table. Alternatively, you can examine the value
+	 * If the event processing thread is disabled, this method returns
+	 * {@link #OK} right after the dialog is shown. To know which button is
+	 * pressed, you have to pass an event listener. Then, when the user clicks a
+	 * button, the event listener is invoked. You can identify which button is
+	 * clicked by examining the event name ({@link org.zkoss.zk.ui.event.Event#getName})
+	 * as shown in the following table. Alternatively, you can examine the value
 	 * of {@link org.zkoss.zk.ui.event.Event#getData}, which must be an
 	 * integer representing the button, such as {@link #OK}, {@link #YES}
-	 * and so on.
+	 * and so on, or -1 for the close button.
 	 * <table border="1">
-	 *<caption>Buttons and their event names</caption>
-	 *<tr><td>Button</td><td>Event Name</td></tr>
-	 *<tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
-	 *<tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
-	 *<tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
-	 *<tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
-	 *<tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
-	 *<tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
-	 *<tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
-	 *<tr><td>The close button on the right-top corner (x)<br>since 5.0.2</td><td>onClose</td></tr>
-	 *</table>
+	 * <caption>Buttons and their event names</caption>
+	 * <tr><td>Button</td><td>Event Name</td></tr>
+	 * <tr><td>OK</td><td>onOK ({@link #ON_OK})</td></tr>
+	 * <tr><td>Cancel</td><td>onCancel ({@link #ON_CANCEL})</td></tr>
+	 * <tr><td>Yes</td><td>onYes ({@link #ON_YES})</td></tr>
+	 * <tr><td>No</td><td>onNo ({@link #ON_NO})</td></tr>
+	 * <tr><td>Retry</td><td>onRetry ({@link #ON_RETRY})</td></tr>
+	 * <tr><td>Abort</td><td>onAbort ({@link #ON_ABORT})</td></tr>
+	 * <tr><td>Ignore</td><td>onIgnore ({@link #ON_IGNORE})</td></tr>
+	 * <tr><td>The close button on the right-top corner (x)</td><td>onClose</td></tr>
+	 * </table>
 	 * @return the button being pressed (one of {@link #OK}, {@link #CANCEL},
 	 * {@link #YES}, {@link #NO}, {@link #ABORT}, {@link #RETRY},
 	 * and {@link #IGNORE}).
-	 * Note: if the event processing thread is disabled, it always
-	 * returns {@link #OK}.
+	 * If the event processing thread is disabled, it always
+	 * returns {@link #OK}. If it is enabled and the dialog is closed
+	 * with the close button, it returns 0.
+	 * @throws UiException if the dialog cannot be shown (the failure is wrapped
+	 * when the event thread is enabled).
 	 * @since 3.0.4
 	 */
 	public static int show(int messageCode, int titleCode, int buttons, String icon, int focus,
@@ -712,6 +943,10 @@ public class Messagebox {
 	 *
 	 * <p>In other words, just adjust the label and layout and don't
 	 * change the component's ID.
+	 * <p>Default: <code>~./zul/html/messagebox.zul</code>.
+	 * @param uri the URI of the template.
+	 * @throws IllegalArgumentException if uri is null or empty.
+	 * @see #getTemplate
 	 */
 	public static void setTemplate(String uri) {
 		if (uri == null || uri.length() == 0)
@@ -720,6 +955,8 @@ public class Messagebox {
 	}
 
 	/** Returns the template used to create the message dialog.
+	 * @return the URI of the template.
+	 * @see #setTemplate
 	 */
 	public static String getTemplate() {
 		return _templ;
@@ -767,6 +1004,11 @@ public class Messagebox {
 	 * @since 6.0.0
 	 */
 	public static class ClickEvent extends Event {
+		/** Constructs the event.
+		 * @param name the event name, such as {@link Messagebox#ON_YES}.
+		 * @param target the component that receives the event.
+		 * @param button the button being clicked, or null for the close button.
+		 */
 		public ClickEvent(String name, Component target, Button button) {
 			super(name, target, button);
 		}
@@ -774,6 +1016,7 @@ public class Messagebox {
 		/** Returns the button being clicked. If the close button on the
 		 * title is clicked, this method returns null (and {@link #getName} returns
 		 * onClose).
+		 * @return the button being clicked, or null for the close button.
 		 */
 		public Button getButton() {
 			return (Button) getData();

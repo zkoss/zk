@@ -64,8 +64,7 @@ import org.zkoss.zul.impl.XulElement;
  *
  * <p>If you need to generate the HTML tags directly
  * without enclosing with SPAN, you can use the Native namespace,
- * http://www.zkoss.org/2005/zk/native.
- * Refer to <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/UI_Patterns/HTML_Tags">ZK Developer's Reference</a> for more information.
+ * {@code http://www.zkoss.org/2005/zk/native}.
  *
  * <p>A non-XUL extension.
  *
@@ -81,28 +80,34 @@ public class Html extends XulElement {
 
 	/** Constructs a {@link Html} component to embed HTML tags
 	 * with the specified content.
+	 * @param content the HTML tags to embed, or null for an empty content.
+	 * @see #setContent
 	 */
 	public Html(String content) {
 		_content = content != null ? content : "";
 	}
 
 	/** Returns the embedded content (i.e., HTML tags).
+	 * <p>Default: empty ("").
+	 * <p>Deriving class can override it to return whatever it wants
+	 * other than null.
+	 * @return the embedded content, never null.
 	 */
 	public String getContent() {
 		return _content;
 	}
 
 	/** Sets the embedded content (i.e., HTML tags).
-	 * <p>Default: empty ("").
-	 * <p>Deriving class can override it to return whatever it wants
-	 * other than null.
+	 * <p>If the content changes, the client is updated.
 	 *
 	 * <h4>Security Note</h4>
 	 * <p>Unlike other methods, the content assigned to this method
 	 * is generated directly to the browser without escaping.
 	 * Thus, it is better not to have something input by the user to avoid
-	 * any <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/Security_Tips/Cross-site_scripting">XSS</a>
-	 * attach.
+	 * any cross-site scripting (XSS) attack.
+	 *
+	 * @param content the HTML tags to embed. Null is treated as an empty string.
+	 * @see #getContent
 	 */
 	public void setContent(String content) {
 		if (content == null)
