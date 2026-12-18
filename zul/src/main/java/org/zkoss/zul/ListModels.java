@@ -30,8 +30,19 @@ import org.zkoss.zul.ext.Selectable;
 import org.zkoss.zul.ext.SelectionControl;
 
 /**
- * A utility for handling {@link ListModel}.
- *  
+ * Utilities for {@link ListModel}: the matching comparators for
+ * {@link ListSubModel#getSubModel}, and {@link #toListSubModel}, which wraps
+ * any model so that a {@link Combobox} or an EE {@code Chosenbox} that uses it shows
+ * only the elements that match the text the user typed.
+ * <pre>{@code
+ * combobox.setModel(ListModels.toListSubModel(new ListModelList<>(names)));
+ * }</pre>
+ *
+ * <p>Each comparator returns 0 if the element matches the typed text and 1
+ * otherwise, so it is a match test, not an ordering. It converts the typed
+ * text and the element with {@link Objects#toString(Object)}; a null or
+ * empty typed text matches nothing.
+ *
  * @author jumperchen
  * @since 5.0.4
  */
@@ -41,11 +52,8 @@ public class ListModels {
 	}
 
 	/**
-	 * A comparator for {@link ListSubModel#getSubModel} to check if
-	 * a value retrieved from the model matches the user typed.
-	 * To compare, it will convert them to String instances, and
-	 * return 0 (i.e., matched), when the value starts with
-	 * the user typed, and both of them are not empty.
+	 * Matches an element whose string form starts with the typed text,
+	 * case-sensitively. A null element matches nothing.
 	 */
 	public static final Comparator STRING_COMPARATOR = new Comparator() {
 		public int compare(Object key, Object value) {
@@ -55,11 +63,8 @@ public class ListModels {
 	};
 
 	/**
-	 * A comparator for {@link ListSubModel#getSubModel} to check if
-	 * a value retrieved from the model contains the user typed.
-	 * To compare, it will convert them to String instances, and
-	 * return 0 (i.e., matched), when the value contains
-	 * the user typed (case-insensitive), and both of them are not empty.
+	 * Matches an element whose string form contains the typed text,
+	 * case-sensitively. A null element matches nothing.
 	 * @since 10.3.0
 	 */
 	public static final Comparator STRING_CONTAINS_COMPARATOR = new Comparator() {
@@ -70,13 +75,11 @@ public class ListModels {
 	};
 
 	/**
-	 * A comparator for {@link ListSubModel#getSubModel} to check if
-	 * a value retrieved from the model matches the user typed.
-	 * It assumes the model is {@link Map}, and the value is
-	 * Map.Entry.
-	 * To compare, it will convert them to String instances, and
-	 * return 0 when the value (Map.Entry's getValue())
-	 * starts with the user typed, and both of them are not empty.
+	 * Matches a {@link Map.Entry}, the element of a {@link ListModelMap},
+	 * whose value's string form starts with the typed text, case-sensitively.
+	 * A null element matches nothing. For a non-empty typed text, an element
+	 * that is not a {@link Map.Entry} throws {@link ClassCastException}, and
+	 * an entry with a null value throws {@link NullPointerException}.
 	 */
 	public static final Comparator MAP_COMPARATOR = new Comparator() {
 		public int compare(Object key, Object value) {
@@ -87,13 +90,9 @@ public class ListModels {
 	};
 
 	/**
-	 * A comparator for {@link ListSubModel#getSubModel} to check if
-	 * a value retrieved from the model matches the user typed.
-	 * It assumes the model is {@link Map}, and the value is
-	 * Map.Entry.
-	 * To compare, it will convert them to String instances, and
-	 * return 0 when the value (Map.Entry's getValue())
-	 * contains the user typed, and both of them are not empty.
+	 * Matches a {@link Map.Entry}, the element of a {@link ListModelMap},
+	 * whose value's string form contains the typed text, case-sensitively.
+	 * It treats elements the same way as {@link #MAP_COMPARATOR}.
 	 * @since 10.3.0
 	 */
 	public static final Comparator MAP_CONTAINS_COMPARATOR = new Comparator() {
@@ -105,31 +104,50 @@ public class ListModels {
 	};
 
 	/**
-	 * Returns a proxy instance of the given model that implements
-	 * {@link ListSubModel} and {@link ListModel} interface.
-	 * @param model a model
-	 * @param comparator used to compare the value typed by user and
-	 * the value from the model. The first argument is the value typed by user,
-	 * and the second argument is the value retrieved from the model.
-	 * It shall return 0 if they matched (i.e., shall be shown).
-	 * @param nRows the maximal allowed number of matched items.
+	 * Returns a model that wraps the given one and implements
+	 * {@link ListSubModel}. The wrapper reads the elements and the selection from
+	 * {@code model} and adds and removes its listeners on it; its
+	 * {@code getListDataListeners} returns an empty list. {@code model} must implement
+	 * {@link Selectable}: its selection methods, except
+	 * {@code setSelectionControl} and {@code getSelectionControl} (which do
+	 * nothing and return null), and {@code getSubModel} throw
+	 * {@link ClassCastException} otherwise.
+	 *
+	 * <p>{@code getSubModel(value, n)} returns a new {@link ListModelList} of
+	 * the matching elements, in order, with the {@link Selectable#isMultiple}
+	 * of {@code model} and the selected ones among them selected. A null or
+	 * empty value matches every element, without the comparator. The number
+	 * of matches is {@code n}, or the given {@code nRows} if {@code n} is
+	 * negative; the search stops after a match brings it to zero or below,
+	 * so a limit of zero or less still returns the first match.
+	 * @param <T> the class of the elements
+	 * @param model the model to wrap
+	 * @param comparator the match test: it gets the typed text first and an
+	 * element second, and returns 0 if the element matches
+	 * @param nRows the number of matches when the caller passes a negative
+	 * one
+	 * @return the wrapping model
 	 */
 	public static <T> ListModel<T> toListSubModel(ListModel<T> model, Comparator<T> comparator, int nRows) {
 		return new SubModel<T>(model, comparator, nRows);
 	}
 
 	/**
-	 * Returns a proxy instance of the given model that implements
-	 * {@link ListSubModel} and {@link ListModel} interface.
-	 * @param model a model
-	 * @param comparator used to compare the value typed by user and
-	 * the value from the model. The first argument is the value typed by user,
-	 * and the second argument is the value retrieved from the model.
-	 * It shall return 0 if they matched (i.e., shall be shown).
-	 * @param nRows the maximal allowed number of matched items.
-	 * @param initRenderCount the number of items to be rendered initially when
-	 * the input is empty (Support for Chosenbox).
-	 *
+	 * Returns a model that wraps the given one and implements
+	 * {@link ListSubModel}, as {@link #toListSubModel(ListModel, Comparator, int)}
+	 * does, except that a null or empty value returns the first
+	 * {@code initRenderCount} elements when {@code initRenderCount} is
+	 * positive, such as the options an EE {@code Chosenbox} shows before the user
+	 * types.
+	 * @param <T> the class of the elements
+	 * @param model the model to wrap
+	 * @param comparator the match test: it gets the typed text first and an
+	 * element second, and returns 0 if the element matches
+	 * @param nRows the number of matches when the caller passes a negative
+	 * one
+	 * @param initRenderCount the number of elements returned for an empty
+	 * value; 0 or less to use the usual limit
+	 * @return the wrapping model
 	 * @since 10.3.0
 	 */
 	public static <T> ListModel<T> toListSubModel(ListModel<T> model, Comparator<T> comparator, int nRows, int initRenderCount) {
@@ -137,18 +155,15 @@ public class ListModels {
 	}
 
 	/**
-	 * Returns a proxy instance of the given model that implements
-	 * {@link ListSubModel} and {@link ListModel} interface.
-	 * <p>The default comparator depends on the type of the model, if the
-	 * model is an instance of {@link ListModelMap}, {@link #MAP_COMPARATOR} is used.
-	 * Otherwise, {@link #STRING_COMPARATOR} is used.
-	 * <p>If you want more control, use {@link #toListSubModel(ListModel, Comparator, int, int)}
-	 * instead.
-	 * @param model a {@link ListModel}
-	 * @param initRenderCount the number of items to be rendered initially when
-	 * the input is empty (Support for Chosenbox).
+	 * Returns {@link #toListSubModel(ListModel, Comparator, int, int)} with
+	 * {@link #MAP_COMPARATOR} for a {@link ListModelMap},
+	 * {@link #STRING_COMPARATOR} for any other model, and 15 matches.
+	 * @param <T> the class of the elements
+	 * @param model the model to wrap
+	 * @param initRenderCount the number of elements returned for an empty
+	 * value; 0 or less to use the usual limit
+	 * @return the wrapping model
 	 * @see #toListSubModel(ListModel, Comparator, int, int)
-	 *
 	 * @since 10.3.0
 	 */
 	public static <T> ListModel<T> toListSubModel(ListModel<T> model, int initRenderCount) {
@@ -156,15 +171,12 @@ public class ListModels {
 	}
 
 	/**
-	 * Returns a proxy instance of the given model that implements
-	 * {@link ListSubModel} and {@link ListModel} interface.
-	 * <p>The default comparator depends on the type of the model, if the
-	 * model is an instance of {@link ListModelMap}, {@link #MAP_COMPARATOR} is used.
-	 * Otherwise, {@link #STRING_COMPARATOR} is used.
-	 * <p>In additions, the maximal allowed number of matched items is 15.
-	 * <p>If you want more control, use {@link #toListSubModel(ListModel, Comparator, int)}
-	 * instead.
-	 * @param model a {@link ListModel}
+	 * Returns {@link #toListSubModel(ListModel, Comparator, int)} with
+	 * {@link #MAP_COMPARATOR} for a {@link ListModelMap},
+	 * {@link #STRING_COMPARATOR} for any other model, and 15 matches.
+	 * @param <T> the class of the elements
+	 * @param model the model to wrap
+	 * @return the wrapping model
 	 * @see #toListSubModel(ListModel, Comparator, int)
 	 */
 	@SuppressWarnings("unchecked")
@@ -178,6 +190,7 @@ public class ListModels {
 	 * or {@link SimpleListModel#getMaxNumberInSubModel} of a {@link SimpleListModel}.
 	 * Returns -1 for any other model.
 	 * @param model the model to inspect
+	 * @return the maximal number of matches, or -1 for any other model
 	 * @since 11.0.0
 	 */
 	public static int getSubModelRows(ListModel<?> model) {
@@ -219,18 +232,12 @@ public class ListModels {
 		}
 
 		/**
-		 * Returns the subset of the list model data that matches the specified
-		 * value. It is usually used for implementation of auto-complete.
-		 * 
-		 * @param value
-		 *            the value to retrieve the subset of the list model. It is
-		 *            the key argument when invoking {@link #inSubModel}. this
-		 *            string.
-		 * @param nRows
-		 *            the maximal allowed number of matched items. If negative,
-		 *            it means the caller allows any number, but the
-		 *            implementation usually limits to a certain number (for
-		 *            better performance).
+		 * Returns a new {@link ListModelList} of the matching elements; see
+		 * {@link ListModels#toListSubModel(ListModel, Comparator, int)}.
+		 *
+		 * @param value the typed text; null or empty matches every element
+		 * @param nRows the maximum number of matches; negative for the
+		 * wrapper's default
 		 */
 		@SuppressWarnings("unchecked")
 		public ListModel<E> getSubModel(Object value, int nRows) {

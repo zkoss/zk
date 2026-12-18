@@ -23,17 +23,33 @@ import org.zkoss.zul.event.ListDataListener;
 import org.zkoss.zul.ext.Selectable;
 
 /**
- * This interface defines the methods that components like {@link Listbox}
- * and {@link Grid} use to get the content of items.
+ * The data model of components that show a list of elements, such as
+ * {@link Listbox}, {@link Grid}, {@link Combobox} and {@link Selectbox}.
+ * The component reads the elements by index and listens to the model's
+ * {@link org.zkoss.zul.event.ListDataEvent}s to update itself when the data
+ * changes.
  *
- * <p>If the list model is used with sortable listbox or grid,
- * the developer must also implement {@link org.zkoss.zul.ext.Sortable}.
+ * <p>Besides this interface, a model usually implements:
+ * <ul>
+ * <li>{@link Selectable}, to keep the selection. {@link Listbox},
+ * {@link Combobox} and {@link Selectbox} throw a
+ * {@link org.zkoss.zk.ui.UiException} when they are given a model that does
+ * not implement it.</li>
+ * <li>{@link org.zkoss.zul.ext.Sortable}, to let a listbox or grid sort the
+ * data when the user clicks a sortable column header.</li>
+ * </ul>
  *
- * <p>To use with {@link Listbox} and other components that
- * supports the selection, {@link Selectable} must be implemented too.
+ * <p>Extend {@link AbstractListModel} to get {@link Selectable}, plus the
+ * listener and paging support, or use one of the ready-made models, which also
+ * implement {@link org.zkoss.zul.ext.Sortable}: {@link ListModelList},
+ * {@link ListModelArray}, {@link ListModelSet}, {@link ListModelMap} and
+ * {@link SimpleListModel}.
  *
- * <p>For more information, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/MVC/Model/List_Model">ZK Developer's Reference: List Model</a>
+ * <pre>{@code
+ * ListModelList<String> model = new ListModelList<>(List.of("Apple", "Orange"));
+ * listbox.setModel(model);
+ * model.add("Banana"); // the listbox shows the new element
+ * }</pre>
  *
  * @author tomyeh
  * @see Grid
@@ -43,26 +59,38 @@ import org.zkoss.zul.ext.Selectable;
  * @see Selectable
  */
 public interface ListModel<E> {
-	/** Returns the value at the specified index.
+	/** Returns the element at the specified index.
+	 *
+	 * @param index the index, from 0 to {@link #getSize} - 1
+	 * @return the element at the index
 	 */
 	public E getElementAt(int index);
 
-	/** Returns the length of the list.
+	/** Returns the number of elements in the list.
+	 * @return the number of elements
 	 */
 	public int getSize();
 
-	/** Adds a listener to the list that's notified each time a change
-	 * to the data model occurs. 
+	/** Adds a listener that is notified each time the data of this model
+	 * changes. Components add their own listener when the model is assigned
+	 * to them.
+	 *
+	 * @param l the listener to add
 	 */
 	public void addListDataListener(ListDataListener l);
 
-	/** Removes a listener from the list that's notified each time
-	 * a change to the data model occurs. 
+	/** Removes a listener added by {@link #addListDataListener}.
+	 *
+	 * @param l the listener to remove
 	 */
 	public void removeListDataListener(ListDataListener l);
 
 	/**
-	 * Returns all listeners.
+	 * Returns the listeners added to this model.
+	 *
+	 * <p>The default implementation returns an empty list;
+	 * {@link AbstractListModel} returns its registered listeners.
+	 * @return the listeners added to this model; an empty list by default
 	 * @since 10.0.0
 	 */
 	public default List<ListDataListener> getListDataListeners() {

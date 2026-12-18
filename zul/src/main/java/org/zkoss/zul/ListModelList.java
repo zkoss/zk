@@ -32,11 +32,23 @@ import org.zkoss.zul.event.ListDataEvent;
 import org.zkoss.zul.ext.Sortable;
 
 /**
- * <p>This is the {@link ListModel} as a {@link java.util.List} to be used with {@link Listbox}.
- * Add or remove the contents of this model as a List would cause the associated Listbox to change accordingly.</p> 
+ * A {@link ListModel} that is also a {@link List}: changing it through the
+ * {@code List} methods fires the matching {@link ListDataEvent}, so the
+ * components that use it, such as {@link Listbox}, {@link Grid} and
+ * {@link Combobox}, update themselves. It also keeps the selection
+ * ({@link org.zkoss.zul.ext.Selectable}) and supports sorting
+ * ({@link Sortable}).
  *
- * <p>For more information, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/MVC/Model/List_Model">ZK Developer's Reference: List Model</a>
+ * <pre>{@code
+ * ListModelList<String> model = new ListModelList<>(List.of("Apple", "Orange"));
+ * listbox.setModel(model);
+ * model.add("Banana");             // INTERVAL_ADDED: a new item is shown
+ * model.set(0, "Apricot");         // CONTENTS_CHANGED: the first item is rendered again
+ * model.addToSelection("Banana");  // the item of "Banana" is selected
+ * }</pre>
+ *
+ * <p>Removing an element also removes it from the selection. Changing the
+ * list returned by {@link #getInnerList} fires no event.
  *
  * @author Henri Chen
  * @see ListModel
@@ -46,6 +58,7 @@ import org.zkoss.zul.ext.Sortable;
 public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E>, List<E>, java.io.Serializable {
 	private static final long serialVersionUID = 20120206122641L;
 
+	/** The list that holds the elements; see {@link #getInnerList}. */
 	protected List<E> _list;
 
 	private Comparator<E> _sorting;
@@ -53,20 +66,16 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	private boolean _sortDir;
 
 	/**
-	 * Constructor
+	 * Creates a model on top of the given list, or of a copy of it.
 	 *
-	 * @param list the list to represent
-	 * @param live whether to have a 'live' {@link ListModel} on top of
-	 * the specified list.
-	 * If false, the content of the specified list is copied.
-	 * If true, this object is a 'facade' of the specified list,
-	 * i.e., when you add or remove items from this ListModelList,
-	 * the inner "live" list would be changed accordingly.
-	 *
-	 * However, it is not a good idea to modify <code>list</code>
-	 * if it is passed to this method with live is true,
-	 * since {@link Listbox} is not smart enough to handle it.
-	 * Instead, modify it thru this object.
+	 * @param list the list of elements
+	 * @param live true to use {@code list} directly, so changes made through
+	 * this model change {@code list}; false to copy it into a new
+	 * {@link ArrayList}. With {@code live} true, change the elements through
+	 * this model only: changing {@code list} directly fires no event, so the
+	 * components that use the model are not updated.
+	 * @throws NullPointerException if {@code list} is null and {@code live}
+	 * is false
 	 * @since 2.4.0
 	 */
 	public ListModelList(List<E> list, boolean live) {
@@ -74,27 +83,28 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	/**
-	 * Constructor.
+	 * Creates an empty model backed by a new {@link ArrayList}.
 	 */
 	public ListModelList() {
 		_list = new ArrayList<E>();
 	}
 
 	/**
-	 * Constructor.
-	 * It makes a copy of the specified collection (i.e., not live).
-	 *
-	 * <p>Notice that if the data is static or not shared, it is better to
-	 * use <code>ListModelList(c, true)</code> instead, since
-	 * making a copy is slower.
+	 * Creates a model with a copy of the given collection, in its iteration
+	 * order. To use a list without copying it, use
+	 * {@link #ListModelList(List, boolean)} with {@code live} true.
+	 * @param c the elements
+	 * @throws NullPointerException if {@code c} is null
 	 */
 	public ListModelList(Collection<? extends E> c) {
 		_list = new ArrayList<E>(c);
 	}
 
 	/**
-	 * Constructor.
-	 * It makes a copy of the specified array (i.e., not live).
+	 * Creates a model with a copy of the given array; changing the array later
+	 * does not change the model.
+	 * @param array the elements
+	 * @throws NullPointerException if {@code array} is null
 	 * @since 2.4.1
 	 */
 	public ListModelList(E[] array) {
@@ -104,18 +114,27 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	/**
-	 * Constructor.
-	 * @param initialCapacity the initial capacity for this ListModelList.
+	 * Creates an empty model backed by a new {@link ArrayList} of the given
+	 * initial capacity.
+	 * @param initialCapacity the initial capacity of the list
+	 * @throws IllegalArgumentException if {@code initialCapacity} is negative
 	 */
 	public ListModelList(int initialCapacity) {
 		_list = new ArrayList<E>(initialCapacity);
 	}
 
 	/**
-	 * Remove from fromIndex(inclusive) to toIndex(exclusive). If fromIndex equals toIndex, 
-	 * this methods do nothing.
-	 * @param fromIndex the begin index (inclusive) to be removed.
-	 * @param toIndex the end index (exclusive) to be removed.
+	 * Removes the elements from {@code fromIndex} (inclusive) to
+	 * {@code toIndex} (exclusive), stopping at the end of the list. It does
+	 * nothing if the indexes are equal or {@code fromIndex} is the size of
+	 * the list. Otherwise it fires one {@link ListDataEvent#INTERVAL_REMOVED}
+	 * event for the removed range, then removes the removed elements from the
+	 * selection.
+	 * @param fromIndex the index of the first element to remove
+	 * @param toIndex the index after the last element to remove
+	 * @throws UiException if {@code fromIndex} is greater than {@code toIndex}
+	 * @throws IndexOutOfBoundsException if {@code fromIndex} is negative or
+	 * greater than the size of the list
 	 */
 	public void removeRange(int fromIndex, int toIndex) {
 		if (fromIndex > toIndex) {
@@ -143,7 +162,11 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	/**
-	 * Get the inner real List.
+	 * Returns the list that holds the elements: the list given to
+	 * {@link #ListModelList(List, boolean)} with {@code live} true, or the
+	 * list this model created. Changing it directly fires no event, so the
+	 * components that use this model are not updated.
+	 * @return the list that holds the elements
 	 */
 	public List<E> getInnerList() {
 		return _list;
@@ -157,11 +180,19 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.get(j);
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link ListDataEvent#INTERVAL_ADDED} event for the added
+	 * element.
+	 */
 	public void add(int index, E element) {
 		_list.add(index, element);
 		fireEvent(ListDataEvent.INTERVAL_ADDED, index, index);
 	}
 	
+	/** {@inheritDoc}
+	 * <p>It fires a {@link ListDataEvent#INTERVAL_ADDED} event for the added
+	 * element.
+	 */
 	public boolean add(E o) {
 		int i1 = _list.size();
 		boolean ret = _list.add(o);
@@ -170,9 +201,12 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 	}
 
 	/**
-	 * Notifies a change of the same element to trigger an event of {@link ListDataEvent#CONTENTS_CHANGED}.
-	 * @param element
-	 * @return true if the element exists
+	 * Fires a {@link ListDataEvent#CONTENTS_CHANGED} event for the given
+	 * element, so the components render it again after its content changed.
+	 * Only the first occurrence, found with {@link #indexOf}, is notified.
+	 * @param element the changed element
+	 * @return true if the element is in this model; false if it is not, and
+	 * no event is fired
 	 * @since 8.0.0
 	 */
 	public boolean notifyChange(E element) {
@@ -184,6 +218,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires one {@link ListDataEvent#INTERVAL_ADDED} event for the added
+	 * elements. It does nothing and returns false if {@code c} is empty.
+	 */
 	public boolean addAll(Collection<? extends E> c) {
 		int sz = c.size();
 		if (sz <= 0) {
@@ -196,6 +234,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return ret;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires one {@link ListDataEvent#INTERVAL_ADDED} event for the added
+	 * elements. It does nothing and returns false if {@code c} is empty.
+	 */
 	public boolean addAll(int index, Collection<? extends E> c) {
 		int sz = c.size();
 		if (sz <= 0) {
@@ -207,6 +249,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return ret;
 	}
 
+	/** {@inheritDoc}
+	 * <p>If the list is not empty, it clears the selection, then fires a
+	 * {@link ListDataEvent#INTERVAL_REMOVED} event for all elements.
+	 */
 	public void clear() {
 		int i2 = _list.size() - 1;
 		if (i2 < 0) {
@@ -226,6 +272,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.containsAll(c);
 	}
 
+	/** Returns whether the given object is a list with the same elements in
+	 * the same order, as {@link List#equals} defines. The selection is not
+	 * compared.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -252,6 +302,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.isEmpty();
 	}
 
+	/** {@inheritDoc}
+	 * <p>The iterator's {@code remove} removes the element from the selection
+	 * and fires a {@link ListDataEvent#INTERVAL_REMOVED} event.
+	 */
 	public Iterator<E> iterator() {
 		return new Iterator<E>() {
 			private Iterator<E> _it = _list.iterator();
@@ -285,6 +339,12 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return listIterator(0);
 	}
 
+	/** {@inheritDoc}
+	 * <p>The iterator fires the matching event for {@code add}
+	 * ({@link ListDataEvent#INTERVAL_ADDED}), {@code remove}
+	 * ({@link ListDataEvent#INTERVAL_REMOVED}, after removing the element from
+	 * the selection) and {@code set} ({@link ListDataEvent#CONTENTS_CHANGED}).
+	 */
 	public ListIterator<E> listIterator(final int index) {
 		return new ListIterator<E>() {
 			private ListIterator<E> _it = _list.listIterator(index);
@@ -337,6 +397,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		};
 	}
 
+	/** {@inheritDoc}
+	 * <p>It removes the element from the selection, then fires a
+	 * {@link ListDataEvent#INTERVAL_REMOVED} event.
+	 */
 	public E remove(int index) {
 		E ret = _list.get(index);
 		removeFromSelection(ret);
@@ -347,6 +411,9 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return ret;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It removes the first occurrence as {@link #remove(int)} does.
+	 */
 	public boolean remove(Object o) {
 		int index = indexOf(o);
 		if (index >= 0) {
@@ -356,6 +423,12 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link ListDataEvent#INTERVAL_REMOVED} event for each run
+	 * of consecutive removed elements, and removes them from the selection.
+	 * If {@code c} is this model or its inner list, it clears the selection
+	 * and the list as {@link #clear} does.
+	 */
 	public boolean removeAll(Collection<?> c) {
 		if (_list == c || this == c) {
 			clearSelection();
@@ -365,6 +438,12 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return removePartial(c, true);
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link ListDataEvent#INTERVAL_REMOVED} event for each run
+	 * of consecutive removed elements, and removes them from the selection.
+	 * If {@code c} is this model or its inner list, it does nothing and
+	 * returns false.
+	 */
 	public boolean retainAll(Collection<?> c) {
 		if (_list == c || this == c) {
 			return false;
@@ -412,6 +491,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return removed;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link ListDataEvent#CONTENTS_CHANGED} event. The replaced
+	 * element is not removed from the selection.
+	 */
 	public E set(int index, E element) {
 		E ret = _list.set(index, element);
 		fireEvent(ListDataEvent.CONTENTS_CHANGED, index, index);
@@ -422,6 +505,12 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.size();
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns a new {@code ListModelList} on top of the sub-list, so
+	 * changes through it change this model's elements. Its events go to the
+	 * listeners of the returned model, not to those of this model, and its
+	 * selection is separate.
+	 */
 	public List<E> subList(int fromIndex, int toIndex) {
 		List<E> list = _list.subList(fromIndex, toIndex);
 		//bug 2448987: sublist must be live
@@ -436,11 +525,13 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return _list.toArray(a);
 	}
 
-	/** Sorts the data.
+	/** Sorts the elements with the given comparator and fires a
+	 * {@link ListDataEvent#STRUCTURE_CHANGED} event. The selection keeps the
+	 * same elements.
 	 *
-	 * @param cmpr the comparator.
-	 * @param ascending whether to sort in the ascending order.
-	 * It is ignored since this implementation uses cmprt to compare.
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
 	 */
 	public void sort(Comparator<E> cmpr, final boolean ascending) {
 		_sorting = cmpr;
@@ -449,18 +540,33 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		fireEvent(ListDataEvent.STRUCTURE_CHANGED, -1, -1);
 	}
 
+	/** Sorts again with the comparator and direction of the last
+	 * {@link #sort(Comparator, boolean)}.
+	 * @throws UiException if no comparator is set, that is,
+	 * {@link #sort(Comparator, boolean)} was never called or was last called
+	 * with null
+	 */
 	public void sort() {
 		if (_sorting == null)
 			throw new UiException("The sorting comparator is not assigned, please use sort(Comparator cmpr, final boolean ascending)");
 		sort(_sorting, _sortDir);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort(Comparator, boolean)}, according to
+	 * its {@code ascending} argument; otherwise "natural".
+	 */
 	public String getSortDirection(Comparator<E> cmpr) {
 		if (Objects.equals(_sorting, cmpr))
 			return _sortDir ? "ascending" : "descending";
 		return "natural";
 	}
 
+	/** Returns a copy of this model, as {@link AbstractListModel#clone} does,
+	 * with a copy of the elements in a new {@link ArrayList}.
+	 * This class does not implement {@link Cloneable}, so it throws
+	 * {@link InternalError} unless a subclass implements it.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		ListModelList<E> clone = (ListModelList<E>) super.clone();
@@ -469,6 +575,10 @@ public class ListModelList<E> extends AbstractListModel<E> implements Sortable<E
 		return clone;
 	}
 
+	/** Fires the {@link ListDataEvent#SELECTION_CHANGED} event with the index
+	 * of the first occurrence of {@code e} as index0, or -1 if it is not in
+	 * the list.
+	 */
 	protected void fireSelectionEvent(E e) {
 		fireEvent(ListDataEvent.SELECTION_CHANGED, indexOf(e), -1);
 	}

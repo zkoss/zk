@@ -32,8 +32,26 @@ import org.zkoss.zul.event.ListDataEvent;
 import org.zkoss.zul.ext.Sortable;
 
 /**
- * <p>This is the {@link ListModel} as a {@link java.util.Set} to be used with {@link Listbox}.
- * Add or remove the contents of this model as a Set would cause the associated Listbox to change accordingly.</p> 
+ * A {@link ListModel} that is also a {@link Set}. Adding or removing
+ * elements through this model fires {@link ListDataEvent}s, so the
+ * components that use it, such as {@link Listbox} and {@link Grid}, update
+ * themselves. The index of an element is its position in the iteration order
+ * of the inner set, so {@link #getElementAt} and {@link #indexOf} take linear
+ * time.
+ *
+ * <p>The constructors that copy create a {@link LinkedHashSet}, which keeps
+ * the insertion order. With an inner set of another kind, given with
+ * {@code live} true, the events are coarser: a {@link SortedSet} gets the
+ * same events at the element's sorted position, except for {@link #addAll},
+ * which fires a {@link ListDataEvent#CONTENTS_CHANGED} event with both
+ * indexes -1, while any other set fires that event for each addition or
+ * removal, except {@link #clear}, which fires a
+ * {@link ListDataEvent#INTERVAL_REMOVED} event for all elements, so the
+ * components render all elements again.
+ *
+ * <p>It keeps the selection ({@link org.zkoss.zul.ext.Selectable}): removing
+ * an element also removes it from the selection. Changing the set returned by
+ * {@link #getInnerSet} fires no event.
  *
  * @author Henri Chen
  * @see ListModel
@@ -43,6 +61,7 @@ import org.zkoss.zul.ext.Sortable;
 public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>, Set<E>, java.io.Serializable {
 	private static final long serialVersionUID = 20120206122849L;
 
+	/** The set that holds the elements; see {@link #getInnerSet}. */
 	protected Set<E> _set;
 
 	private Comparator<E> _sorting;
@@ -50,20 +69,16 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	private boolean _sortDir;
 
 	/**
-	 * Constructor
+	 * Creates a model on top of the given set, or of a copy of it.
 	 *
-	 * @param set the set to represent
-	 * @param live whether to have a 'live' {@link ListModel} on top of
-	 * the specified set.
-	 * If false, the content of the specified set is copied.
-	 * If true, this object is a 'facade' of the specified set,
-	 * i.e., when you add or remove items from this {@link ListModelSet},
-	 * the inner "live" set would be changed accordingly.
-	 *
-	 * However, it is not a good idea to modify <code>set</code>
-	 * if it is passed to this method with live is true,
-	 * since {@link Listbox} is not smart enough to handle it.
-	 * Instead, modify it thru this object.
+	 * @param set the elements
+	 * @param live true to use {@code set} directly, so changes through this
+	 * model change it; false to copy it into a {@link LinkedHashSet}. With
+	 * {@code live} true, change the elements through this model only:
+	 * changing {@code set} directly fires no event, so the components that
+	 * use the model are not updated.
+	 * @throws NullPointerException if {@code live} is false and {@code set}
+	 * is null
 	 * @since 2.4.0
 	 */
 	public ListModelSet(Set<E> set, boolean live) {
@@ -71,27 +86,28 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	/**
-	 * Constructor.
+	 * Creates an empty model backed by a {@link LinkedHashSet}.
 	 */
 	public ListModelSet() {
 		_set = new LinkedHashSet<E>();
 	}
 
 	/**
-	 * Constructor.
-	 * It makes a copy of the specified collection (i.e., not live).
-	 *
-	 * <p>Notice that if the data is static or not shared, it is better to
-	 * use <code>ListModelSet(set, true)</code> instead, since
-	 * making a copy is slower.
+	 * Creates a model with a copy of the given collection, in its iteration
+	 * order and without duplicates. To use a set without copying it, use
+	 * {@link #ListModelSet(Set, boolean)} with {@code live} true.
+	 * @param c the elements
+	 * @throws NullPointerException if {@code c} is null
 	 */
 	public ListModelSet(Collection<? extends E> c) {
 		_set = new LinkedHashSet<E>(c);
 	}
 
 	/**
-	 * Constructor.
-	 * It makes a copy of the specified array (i.e., not live).
+	 * Creates a model with the elements of the given array, in order and
+	 * without duplicates.
+	 * @param array the elements
+	 * @throws NullPointerException if {@code array} is null
 	 * @since 2.4.1
 	 */
 	public ListModelSet(E[] array) {
@@ -101,24 +117,32 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	/**
-	 * Constructor.
-	 * @param initialCapacity the initial capacity for this ListModelSet.
+	 * Creates an empty model backed by a {@link LinkedHashSet} of the given
+	 * initial capacity.
+	 * @param initialCapacity the initial capacity of the inner set
+	 * @throws IllegalArgumentException if {@code initialCapacity} is negative
 	 */
 	public ListModelSet(int initialCapacity) {
 		_set = new LinkedHashSet<E>(initialCapacity);
 	}
 
 	/**
-	 * Constructor.
-	 * @param initialCapacity the initial capacity for this ListModelMap.
-	 * @param loadFactor the loadFactor to increase capacity of this ListModelMap.
+	 * Creates an empty model backed by a {@link LinkedHashSet} of the given
+	 * initial capacity and load factor.
+	 * @param initialCapacity the initial capacity of the inner set
+	 * @param loadFactor the load factor of the inner set
+	 * @throws IllegalArgumentException if {@code initialCapacity} is negative
+	 * or {@code loadFactor} is not positive
 	 */
 	public ListModelSet(int initialCapacity, float loadFactor) {
 		_set = new LinkedHashSet<E>(initialCapacity, loadFactor);
 	}
 
 	/**
-	 * Get the inner real set.
+	 * Returns the set that holds the elements: the set given with
+	 * {@code live} true, or the one this model created. Changing it directly
+	 * fires no event, so the components that use this model are not updated.
+	 * @return the set that holds the elements
 	 */
 	public Set<E> getInnerSet() {
 		return _set;
@@ -128,6 +152,10 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set.size();
 	}
 
+	/** {@inheritDoc}
+	 * <p>It walks the inner set, so it takes linear time.
+	 * @throws IndexOutOfBoundsException if {@code j} is out of range
+	 */
 	public E getElementAt(int j) {
 		if (j < 0 || j >= _set.size())
 			throw new IndexOutOfBoundsException("" + j);
@@ -140,9 +168,11 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	/**
-	 * Notifies a change of the same element to trigger an event of {@link ListDataEvent#CONTENTS_CHANGED}.
-	 * @param element
-	 * @return true if the element exists
+	 * Fires a {@link ListDataEvent#CONTENTS_CHANGED} event for the given
+	 * element, so the components render it again after its content changed.
+	 * @param element the changed element
+	 * @return true if the element is in this model; false if it is not, and
+	 * no event is fired
 	 * @since 8.0.0
 	 */
 	public boolean notifyChange(E element) {
@@ -155,8 +185,13 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	/**
-	 * This implementation optimized on the LinkedHashSet(which guarantees the sequence of the added item). 
-	 * Other implementation needs one more linear search.
+	 * Adds the element if it is not in the set yet and fires an event:
+	 * {@link ListDataEvent#INTERVAL_ADDED} at the last index for a
+	 * {@link LinkedHashSet}, at the element's index for a {@link SortedSet},
+	 * otherwise {@link ListDataEvent#CONTENTS_CHANGED} with both indexes -1.
+	 * Nothing is fired if the element is already in the set.
+	 * @param o the element to add
+	 * @return true if the element was added
 	 */
 	public boolean add(E o) {
 		if (!_set.contains(o)) {
@@ -182,9 +217,14 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 	}
 
 	/**
-	 * This implementation optimized on the LinkedHashSet(which 
-	 * guarantees the sequence of the added item). 
-	 * Other implementation needs one more linear search.
+	 * Adds the elements that are not in the set yet. For a
+	 * {@link LinkedHashSet} it fires one {@link ListDataEvent#INTERVAL_ADDED}
+	 * event for the added elements, or none if none was added. For any other
+	 * set it fires {@link ListDataEvent#CONTENTS_CHANGED} with both indexes
+	 * -1, even if nothing was added.
+	 * @param c the elements to add
+	 * @return true if the set changed
+	 * @throws NullPointerException if {@code c} is null
 	 */
 	public boolean addAll(Collection<? extends E> c) {
 		if (_set instanceof LinkedHashSet) {
@@ -211,6 +251,10 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		}
 	}
 
+	/** Removes all elements, clears the selection and fires
+	 * {@link ListDataEvent#INTERVAL_REMOVED}; nothing happens if the model is
+	 * already empty.
+	 */
 	public void clear() {
 		int i2 = _set.size() - 1;
 		if (i2 < 0) {
@@ -229,6 +273,10 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set.containsAll(c);
 	}
 
+	/** Returns whether the inner set equals the given set, or the inner set
+	 * of the given {@code ListModelSet}, as {@link Set#equals} defines it. The
+	 * selection is not compared.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -247,6 +295,13 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set.toString();
 	}
 
+	/** {@inheritDoc}
+	 * <p>Removing through the returned iterator removes the element from the
+	 * selection and fires {@link ListDataEvent#INTERVAL_REMOVED} for a
+	 * {@link LinkedHashSet} or {@link SortedSet}. For any other set it calls
+	 * the inner iterator's {@code remove} twice, which throws
+	 * {@link IllegalStateException} after removing the element.
+	 */
 	public Iterator<E> iterator() {
 		return new Iterator<E>() {
 			private Iterator<E> _it = _set.iterator();
@@ -278,6 +333,13 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		};
 	}
 
+	/** Removes the element and its selection, and fires
+	 * {@link ListDataEvent#INTERVAL_REMOVED} for a {@link LinkedHashSet} or
+	 * {@link SortedSet}, otherwise {@link ListDataEvent#CONTENTS_CHANGED} with
+	 * both indexes -1. Nothing is fired if the element is not in the set.
+	 * @param o the element to remove
+	 * @return true if the element was removed
+	 */
 	public boolean remove(Object o) {
 		boolean ret = false;
 		if (_set.contains(o)) {
@@ -295,7 +357,10 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return ret;
 	}
 
-	/** Returns the index of the specified object, or -1 if not found.
+	/** Returns the position of the given element in the iteration order of
+	 * the inner set, or -1 if it is not in the set. It takes linear time.
+	 * @param o the element to look for; may be null
+	 * @return the position of the element, or -1 if it is not in the set
 	 */
 	public int indexOf(Object o) {
 		int j = 0;
@@ -306,6 +371,15 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return -1;
 	}
 
+	/** Removes the elements that are in {@code c} from the set and from
+	 * the selection. For a {@link LinkedHashSet} or {@link SortedSet} it fires one
+	 * {@link ListDataEvent#INTERVAL_REMOVED} event per run of removed
+	 * elements; for any other set, one {@link ListDataEvent#CONTENTS_CHANGED}
+	 * event with both indexes -1 if the set changed. If {@code c} is this
+	 * model or its inner set, it calls {@link #clear} and returns true.
+	 * @param c the elements to remove
+	 * @return true if the set changed
+	 */
 	public boolean removeAll(Collection<?> c) {
 		if (_set == c || this == c) {
 			clear();
@@ -326,6 +400,15 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		}
 	}
 
+	/** Removes the elements that are not in {@code c} from the set and
+	 * from the selection, firing events as {@link #removeAll} does. If {@code c} is
+	 * this model or its inner set, nothing changes. For a {@link LinkedHashSet}
+	 * or {@link SortedSet} inner set, it stops once it has kept as many
+	 * elements as {@code c} holds, so later elements that are not in {@code c}
+	 * can remain.
+	 * @param c the elements to keep
+	 * @return true if the set changed
+	 */
 	public boolean retainAll(Collection<?> c) {
 		if (_set == c || this == c) {
 			return false;
@@ -399,11 +482,15 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return _set.toArray(a);
 	}
 
-	/** Sorts the data.
+	/** Sorts the elements with the given comparator, by clearing the inner
+	 * set and adding them back in sorted order, and fires a
+	 * {@link ListDataEvent#STRUCTURE_CHANGED} event. The resulting order is
+	 * the sorted one only if the inner set keeps the insertion order, as a
+	 * {@link LinkedHashSet} does; a {@link SortedSet} keeps its own order.
 	 *
-	 * @param cmpr the comparator.
-	 * @param ascending whether to sort in the ascending order.
-	 * It is ignored since this implementation uses cmpr to compare.
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
 	 */
 	public void sort(Comparator<E> cmpr, final boolean ascending) {
 		final List<E> copy = new ArrayList<E>(_set);
@@ -415,18 +502,33 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		fireEvent(ListDataEvent.STRUCTURE_CHANGED, -1, -1);
 	}
 
+	/** Sorts again with the comparator and direction of the last
+	 * {@link #sort(Comparator, boolean)}.
+	 * @throws UiException if no comparator is set, that is,
+	 * {@link #sort(Comparator, boolean)} was never called or was last called
+	 * with null
+	 */
 	public void sort() {
 		if (_sorting == null)
 			throw new UiException("The sorting comparator is not assigned, please use sort(Comparator cmpr, final boolean ascending)");
 		sort(_sorting, _sortDir);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort(Comparator, boolean)}, according to
+	 * its {@code ascending} argument; otherwise "natural".
+	 */
 	public String getSortDirection(Comparator<E> cmpr) {
 		if (Objects.equals(_sorting, cmpr))
 			return _sortDir ? "ascending" : "descending";
 		return "natural";
 	}
 
+	/** Returns a copy of this model, as {@link AbstractListModel#clone} does,
+	 * with a copy of the elements in a new {@link LinkedHashSet}.
+	 * This class does not implement {@link Cloneable}, so it throws
+	 * {@link InternalError} unless a subclass implements it.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		ListModelSet<E> clone = (ListModelSet<E>) super.clone();
@@ -435,6 +537,9 @@ public class ListModelSet<E> extends AbstractListModel<E> implements Sortable<E>
 		return clone;
 	}
 
+	/** Fires the {@link ListDataEvent#SELECTION_CHANGED} event with the
+	 * position of {@code e} as index0, or -1 if it is not in the set.
+	 */
 	protected void fireSelectionEvent(E e) {
 		fireEvent(ListDataEvent.SELECTION_CHANGED, indexOf(e), -1);
 	}

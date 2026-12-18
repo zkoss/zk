@@ -35,18 +35,49 @@ import org.zkoss.zul.event.ListDataEvent;
 import org.zkoss.zul.ext.Sortable;
 
 /**
- * <p>This is the {@link ListModel} as a {@link java.util.Map} to be used with {@link Listbox}.
- * Add or remove the contents of this model as a List would cause the associated Listbox to change accordingly.</p>
+ * A {@link ListModel} that is also a {@link Map}; its elements are the
+ * entries ({@link Map.Entry}) of the map. Putting or removing entries through
+ * this model, or through its {@link #keySet} and {@link #entrySet} views or
+ * the iterator of its {@link #values} view (see there for its limits), fires
+ * {@link ListDataEvent}s, so the components that
+ * use it, such as {@link Listbox} and {@link Grid}, update themselves. The
+ * index of an entry is its position in the iteration order of the inner map,
+ * so {@link #getElementAt} and {@link #indexOf} take linear time.
+ * <pre>{@code
+ * ListModelMap<String, Integer> model = new ListModelMap<>();
+ * model.put("apple", 3);
+ * listbox.setModel(model);
+ * listbox.setItemRenderer((Listitem item, Map.Entry<String, Integer> entry,
+ *         int index) ->
+ *     item.setLabel(entry.getKey() + ": " + entry.getValue()));
+ * }</pre>
+ *
+ * <p>The constructors that copy create a {@link LinkedHashMap}, which keeps
+ * the insertion order. With an inner map of another kind, given with
+ * {@code live} true, the events are coarser: a {@link SortedMap} gets the
+ * same events at the entry's sorted position, except for {@link #putAll},
+ * which fires a {@link ListDataEvent#CONTENTS_CHANGED} event with both
+ * indexes -1, while any other map fires that event for each addition or
+ * removal, except {@link #clear}, which fires a
+ * {@link ListDataEvent#INTERVAL_REMOVED} event for all entries, so the
+ * components render all entries again. Replacing the value of an existing key
+ * fires a {@link ListDataEvent#CONTENTS_CHANGED} event at its index for any
+ * map.
+ *
+ * <p>It keeps the selection of entries
+ * ({@link org.zkoss.zul.ext.Selectable}). Changing the map returned by
+ * {@link #getInnerMap} fires no event.
  *
  * @author Henri Chen
  * @see ListModel
  * @see ListModelList
- * @see ListModelMap
+ * @see ListModelSet
  */
 public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		implements Sortable<Map.Entry<K, V>>, Map<K, V>, java.io.Serializable {
 	private static final long serialVersionUID = 20120206122736L;
 
+	/** The map that holds the entries; see {@link #getInnerMap}. */
 	protected Map<K, V> _map;
 
 	private Comparator<Map.Entry<K, V>> _sorting;
@@ -54,20 +85,16 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 	private boolean _sortDir;
 
 	/**
-	 * Constructor.
+	 * Creates a model on top of the given map, or of a copy of it.
 	 *
-	 * @param map the map to represent
-	 * @param live whether to have a 'live' {@link ListModel} on top of
-	 * the specified map.
-	 * If false, the content of the specified map is copied.
-	 * If true, this object is a 'facade' of the specified map,
-	 * i.e., when you add or remove items from this {@link ListModelMap},
-	 * the inner "live" map would be changed accordingly.
-	 *
-	 * However, it is not a good idea to modify <code>map</code>
-	 * if it is passed to this method with live is true,
-	 * since {@link Listbox} is not smart enough to handle it.
-	 * Instead, modify it thru this object.
+	 * @param map the entries
+	 * @param live true to use {@code map} directly, so changes through this
+	 * model change it; false to copy it into a {@link LinkedHashMap}. With
+	 * {@code live} true, change the entries through this model only:
+	 * changing {@code map} directly fires no event, so the components that
+	 * use the model are not updated.
+	 * @throws NullPointerException if {@code live} is false and {@code map}
+	 * is null
 	 * @since 2.4.0
 	 */
 	public ListModelMap(Map<K, V> map, boolean live) {
@@ -75,43 +102,50 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 	}
 
 	/**
-	 * Constructor.
+	 * Creates an empty model backed by a {@link LinkedHashMap}.
 	 */
 	public ListModelMap() {
 		_map = new LinkedHashMap<K, V>();
 	}
 
 	/**
-	 * Constructor.
-	 * It makes a copy of the specified map (i.e., not live).
-	 *
-	 * <p>Notice that if the data is static or not shared, it is better to
-	 * use <code>ListModelMap(map, true)</code> instead, since
-	 * making a copy is slower.
+	 * Creates a model with a copy of the given map, in its iteration order.
+	 * To use a map without copying it, use
+	 * {@link #ListModelMap(Map, boolean)} with {@code live} true.
+	 * @param map the entries
+	 * @throws NullPointerException if {@code map} is null
 	 */
 	public ListModelMap(Map<? extends K, ? extends V> map) {
 		_map = new LinkedHashMap<K, V>(map);
 	}
 
 	/**
-	 * Constructor.
-	 * @param initialCapacity the initial capacity for this ListModelMap.
+	 * Creates an empty model backed by a {@link LinkedHashMap} of the given
+	 * initial capacity.
+	 * @param initialCapacity the initial capacity of the inner map
+	 * @throws IllegalArgumentException if {@code initialCapacity} is negative
 	 */
 	public ListModelMap(int initialCapacity) {
 		_map = new LinkedHashMap<K, V>(initialCapacity);
 	}
 
 	/**
-	 * Constructor.
-	 * @param initialCapacity the initial capacity for this ListModelMap.
-	 * @param loadFactor the loadFactor to increase capacity of this ListModelMap.
+	 * Creates an empty model backed by a {@link LinkedHashMap} of the given
+	 * initial capacity and load factor.
+	 * @param initialCapacity the initial capacity of the inner map
+	 * @param loadFactor the load factor of the inner map
+	 * @throws IllegalArgumentException if {@code initialCapacity} is negative
+	 * or {@code loadFactor} is not positive
 	 */
 	public ListModelMap(int initialCapacity, float loadFactor) {
 		_map = new LinkedHashMap<K, V>(initialCapacity, loadFactor);
 	}
 
 	/**
-	 * Get the inner real Map.
+	 * Returns the map that holds the entries: the map given with
+	 * {@code live} true, or the one this model created. Changing it directly
+	 * fires no event, so the components that use this model are not updated.
+	 * @return the map that holds the entries
 	 */
 	public Map<K, V> getInnerMap() {
 		return _map;
@@ -122,7 +156,13 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 	}
 
 	/**
-	 * Returns the entry (Map.Entry) at the specified index.
+	 * Returns the entry at the given position in the iteration order of the
+	 * inner map. Each call returns a new {@link Map.Entry} that reads the
+	 * inner map's entry and equals any entry with the same key and value; its
+	 * {@code setValue} writes to the map without firing an event. It walks
+	 * the map, so it takes linear time.
+	 * @param j the index of the entry
+	 * @throws IndexOutOfBoundsException if {@code j} is out of range
 	 */
 	@SuppressWarnings("unchecked")
 	public Map.Entry<K, V> getElementAt(int j) {
@@ -213,6 +253,10 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 	}
 
+	/** Removes all entries, clears the selection and fires
+	 * {@link ListDataEvent#INTERVAL_REMOVED}; nothing happens if the model is
+	 * already empty.
+	 */
 	public void clear() {
 		int i2 = _map.size() - 1;
 		if (i2 < 0) {
@@ -231,10 +275,22 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return _map.containsValue(value);
 	}
 
+	/** {@inheritDoc}
+	 * <p>Removing through the returned set, or its iterator, removes the
+	 * entries from the selection and fires events as {@link #remove} does.
+	 * For a {@link LinkedHashMap} or {@link SortedMap} inner map, its
+	 * {@code retainAll} stops once it has kept as many entries as its argument
+	 * holds, so later entries that are not in the argument can remain.
+	 * Adding to it throws {@link UnsupportedOperationException}.
+	 */
 	public Set<Map.Entry<K, V>> entrySet() {
 		return new Entries(_map.entrySet());
 	}
 
+	/** Returns whether the inner map equals the given map, or the inner map
+	 * of the given {@code ListModelMap}, as {@link Map#equals} defines it. The
+	 * selection is not compared.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -257,10 +313,31 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return _map.isEmpty();
 	}
 
+	/** {@inheritDoc}
+	 * <p>Removing through the returned set, or its iterator, fires events as
+	 * {@link #remove} does. For a {@link LinkedHashMap} or {@link SortedMap}
+	 * inner map, its {@code removeAll} and {@code retainAll} also remove the
+	 * entries from the selection, and {@code retainAll} stops once it has kept
+	 * as many keys as its argument holds, so later keys that are not in the
+	 * argument can remain. Its {@code remove} and its iterator's {@code remove}
+	 * leave the entries selected. Adding to it throws
+	 * {@link UnsupportedOperationException}.
+	 */
 	public Set<K> keySet() {
 		return new Keys(_map.keySet());
 	}
 
+	/** Associates the value with the key. For a new key it fires
+	 * {@link ListDataEvent#INTERVAL_ADDED} at the last index for a
+	 * {@link LinkedHashMap}, at the key's index for a {@link SortedMap},
+	 * otherwise {@link ListDataEvent#CONTENTS_CHANGED} with both indexes -1.
+	 * For an existing key it fires {@link ListDataEvent#CONTENTS_CHANGED} at
+	 * the key's index, or nothing if the value equals the current one.
+	 * @param key the key
+	 * @param o the value
+	 * @return the previous value, or null if the key was not in the map; if
+	 * the value equals the current one, {@code o}
+	 */
 	public V put(K key, V o) {
 		final V ret;
 		if (_map.containsKey(key)) {
@@ -292,9 +369,11 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return ret;
 	}
 
-	/** Returns the index of the specified object based on the key.
+	/** Returns the index of the entry with the given key, or -1 if there is
+	 * none. It takes linear time.
 	 *
-	 * @param o the key to look for
+	 * @param o the key to look for; may be null
+	 * @return the index of the entry, or -1 if there is none
 	 */
 	public int indexOfKey(Object o) {
 		int j = 0;
@@ -305,10 +384,11 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return -1;
 	}
 
-	/** Returns the index of the specified object based on the entry
-	 * (Map.Entry).
+	/** Returns the index of the entry equal to the given one, that is with
+	 * the same key and value, or -1 if there is none. It takes linear time.
 	 *
-	 * @param o the object to look for. It must be an instance of Map.Entry.
+	 * @param o the {@link Map.Entry} to look for; any other object gives -1
+	 * @return the index of the entry, or -1 if there is none
 	 */
 	public int indexOf(Object o) {
 		int j = 0;
@@ -319,6 +399,15 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return -1;
 	}
 
+	/** Puts all entries of the given map. For a {@link LinkedHashMap}, each
+	 * existing key is put as {@link #put} does, and the new keys are added
+	 * with one {@link ListDataEvent#INTERVAL_ADDED} event whose first index is
+	 * the size of {@code c}, not the old size of this model. For any other map
+	 * it fires one {@link ListDataEvent#CONTENTS_CHANGED} event with both
+	 * indexes -1. Nothing happens if {@code c} is the inner map.
+	 * @param c the entries to put
+	 * @throws NullPointerException if {@code c} is null
+	 */
 	public void putAll(Map<? extends K, ? extends V> c) {
 		if (c == _map)
 			return;
@@ -355,6 +444,13 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 	}
 
+	/** Removes the entry with the given key and its selection, and fires
+	 * {@link ListDataEvent#INTERVAL_REMOVED} for a {@link LinkedHashMap} or
+	 * {@link SortedMap}, otherwise {@link ListDataEvent#CONTENTS_CHANGED} with
+	 * both indexes -1. Nothing is fired if the key is not in the map.
+	 * @param key the key of the entry to remove
+	 * @return the removed value, or null if the key was not in the map
+	 */
 	public V remove(Object key) {
 		if (_map.containsKey(key)) {
 			//bug #1819318 Problem while using SortedSet with Databinding
@@ -395,15 +491,29 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return _map.size();
 	}
 
+	/** {@inheritDoc}
+	 * <p>Removing through the returned collection's iterator fires events
+	 * as {@link #remove} does, but leaves the removed entries in the
+	 * selection. Its {@code clear}, {@code remove} and {@code removeAll} throw
+	 * {@link NullPointerException}, and so does its {@code retainAll}, except
+	 * with this collection, which returns false. Adding to it throws
+	 * {@link UnsupportedOperationException}.
+	 */
 	public Collection<V> values() {
 		return new Values(_map.values());
 	}
 
-	/** Sorts the data.
+	/** Sorts the entries with the given comparator, by clearing the inner
+	 * map and putting them back in sorted order, and fires a
+	 * {@link ListDataEvent#STRUCTURE_CHANGED} event. The resulting order is
+	 * the sorted one only if the inner map keeps the insertion order, as a
+	 * {@link LinkedHashMap} does; a {@link SortedMap} keeps its own order.
 	 *
-	 * @param cmpr the comparator.
-	 * @param ascending whether to sort in the ascending order.
-	 * It is ignored since this implementation uses cmpr to compare.
+	 * @param cmpr the comparator of {@link Map.Entry}s, such as a
+	 * {@link FieldComparator} on {@code key} or {@code value}
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
+	 * @throws UiException if {@code cmpr} throws {@link ClassCastException}
 	 */
 	public void sort(Comparator<Map.Entry<K, V>> cmpr, final boolean ascending) {
 		final List<Map.Entry<K, V>> copy = new ArrayList<Map.Entry<K, V>>(_map.entrySet());
@@ -421,12 +531,22 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		fireEvent(ListDataEvent.STRUCTURE_CHANGED, -1, -1);
 	}
 
+	/** Sorts again with the comparator and direction of the last
+	 * {@link #sort(Comparator, boolean)}.
+	 * @throws UiException if no comparator is set, that is,
+	 * {@link #sort(Comparator, boolean)} was never called or was last called
+	 * with null
+	 */
 	public void sort() {
 		if (_sorting == null)
 			throw new UiException("The sorting comparator is not assigned, please use sort(Comparator cmpr, final boolean ascending)");
 		sort(_sorting, _sortDir);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort(Comparator, boolean)}, according to
+	 * its {@code ascending} argument; otherwise "natural".
+	 */
 	public String getSortDirection(Comparator<Map.Entry<K, V>> cmpr) {
 		if (Objects.equals(_sorting, cmpr))
 			return _sortDir ? "ascending" : "descending";
@@ -813,6 +933,11 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		}
 	}
 
+	/** Returns a copy of this model, as {@link AbstractListModel#clone} does,
+	 * with a copy of the entries in a new {@link LinkedHashMap}.
+	 * This class does not implement {@link Cloneable}, so it throws
+	 * {@link InternalError} unless a subclass implements it.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		ListModelMap<K, V> clone = (ListModelMap<K, V>) super.clone();
@@ -821,16 +946,27 @@ public class ListModelMap<K, V> extends AbstractListModel<Map.Entry<K, V>>
 		return clone;
 	}
 
+	/** Fires the {@link ListDataEvent#SELECTION_CHANGED} event with the index
+	 * of {@code e}, by {@link #indexOf}, as index0, or -1 if it is not in the
+	 * map.
+	 */
 	protected void fireSelectionEvent(Entry<K, V> e) {
 		fireEvent(ListDataEvent.SELECTION_CHANGED, indexOf(e), -1);
 	}
 
+	/** Writes the selection as the number of selected entries followed by
+	 * their keys, so the selection is restored to the entries of the
+	 * deserialized map.
+	 */
 	protected void writeSelection(java.io.ObjectOutputStream s) throws java.io.IOException {
 		s.writeInt(_selection.size());
 		for (final Map.Entry<K, V> sel : _selection)
 			s.writeObject(sel.getKey());
 	}
 
+	/** Reads the keys written by {@link #writeSelection}; the selection is
+	 * then mapped back to the entries with those keys.
+	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	protected void readSelection(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		_selection = newEmptySelection();

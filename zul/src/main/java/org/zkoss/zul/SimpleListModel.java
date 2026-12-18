@@ -29,15 +29,21 @@ import org.zkoss.zul.event.ListDataEvent;
 import org.zkoss.zul.ext.Sortable;
 
 /**
- * A simple implementation of {@link ListModel}.
- * <p>Note: It assumes the content is immutable. If not, use {@link ListModelList}
- * or {@link ListModelArray} instead.
- * In additions, it stores the data in the array format, so if the original
- * data is not an array. It is better not to use this class.
+ * A read-only {@link ListModel} on top of an array. It offers no method to
+ * change the elements and fires no event when the array changes; for data
+ * that changes, use {@link ListModelList} or {@link ListModelArray}. A
+ * {@link List} given to the constructor is copied into an array.
  *
- * <p>Also notice that {@link SimpleListModel} also implements
- * {@link ListSubModel}. It means when it is used with {@link Combobox},
- * only the data that matches what the user typed will be shown.
+ * <p>It supports sorting ({@link Sortable}) and keeps the selection
+ * ({@link org.zkoss.zul.ext.Selectable}).
+ *
+ * <p>It also implements {@link ListSubModel} (since 3.0.2): a
+ * {@link Combobox} that uses it shows only the elements whose string form
+ * starts with the text the user typed, at most 15 by default; see
+ * {@link #getSubModel}.
+ * <pre>{@code
+ * combobox.setModel(new SimpleListModel<>(new String[] {"Apple", "Apricot", "Banana"}));
+ * }</pre>
  * 
  * @author tomyeh
  * @see ListModelArray
@@ -56,40 +62,35 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 
 	private boolean _sortDir;
 
-	/** Constructor.
+	/** Creates a model on top of the given array, or of a copy of it.
 	 *
-	 * @param data the array to represent
-	 * @param live whether to have a 'live' {@link ListModel} on top of
-	 * the specified list.
-	 * If false, the content of the specified list is copied.
-	 * If true, this object is a 'facade' of the specified list,
-	 * i.e., when you add or remove items from this ListModelList,
-	 * the inner "live" list would be changed accordingly.
-	 *
-	 * However, it is not a good idea to modify <code>data</code>
-	 * once it is passed to this method with live is true,
-	 * since {@link Listbox} is not smart enough to handle it.
+	 * @param data the elements
+	 * @param live true to use {@code data} directly, so sorting reorders it;
+	 * false to copy it. With {@code live} true, do not change {@code data}
+	 * afterwards: no event is fired, so the components that use the model
+	 * are not updated.
+	 * @throws NullPointerException if {@code live} is false and {@code data}
+	 * is null
 	 * @since 2.4.1
 	 */
 	public SimpleListModel(E[] data, boolean live) {
 		_data = live ? data : ArraysX.duplicate(data);
 	}
 
-	/** Constructor.
-	 * It made a copy of the specified array (<code>data</code>).
-	 *
-	 * <p>Notice that if the data is static or not shared, it is better to
-	 * use <code>SimpleListModelMap(data, true)</code> instead, since
-	 * making a copy is slower.
+	/** Creates a model with a copy of the given array. To use the array
+	 * without copying it, use {@link #SimpleListModel(Object[], boolean)} with
+	 * {@code live} true.
+	 * @param data the elements
+	 * @throws NullPointerException if {@code data} is null
 	 */
 	public SimpleListModel(E[] data) {
 		this(data, false);
 	}
 
-	/** Constructor.
-	 * Notice the data will be converted to an array, so the performance
-	 * is not good if the data is huge. Use {@link ListModelList} instead
-	 * if the data is huge.
+	/** Creates a model with the elements of the given list, copied into an
+	 * array; for a large list, {@link ListModelList} avoids the copy.
+	 * @param data the elements
+	 * @throws NullPointerException if {@code data} is null
 	 * @since 2.4.1
 	 */
 	public SimpleListModel(List<? extends E> data) {
@@ -100,16 +101,21 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		return _data.length;
 	}
 
+	/** {@inheritDoc}
+	 * @throws ArrayIndexOutOfBoundsException if {@code j} is out of range
+	 */
 	@SuppressWarnings("unchecked")
 	public E getElementAt(int j) {
 		return (E) _data[j];
 	}
 
-	/** Sorts the data.
+	/** Sorts the elements with the given comparator and fires a
+	 * {@link ListDataEvent#STRUCTURE_CHANGED} event. The selection keeps the
+	 * same elements.
 	 *
-	 * @param cmpr the comparator.
-	 * @param ascending whether to sort in the ascending order.
-	 * It is ignored since this implementation uses cmpr to compare.
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
 	 */
 	@SuppressWarnings("unchecked")
 	public void sort(Comparator<E> cmpr, final boolean ascending) {
@@ -119,12 +125,22 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		fireEvent(ListDataEvent.STRUCTURE_CHANGED, -1, -1);
 	}
 
+	/** Sorts again with the comparator and direction of the last
+	 * {@link #sort(Comparator, boolean)}.
+	 * @throws UiException if no comparator is set, that is,
+	 * {@link #sort(Comparator, boolean)} was never called or was last called
+	 * with null
+	 */
 	public void sort() {
 		if (_sorting == null)
 			throw new UiException("The sorting comparator is not assigned, please use sort(Comparator cmpr, final boolean ascending)");
 		sort(_sorting, _sortDir);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort(Comparator, boolean)}, according to
+	 * its {@code ascending} argument; otherwise "natural".
+	 */
 	public String getSortDirection(Comparator<E> cmpr) {
 		if (Objects.equals(_sorting, cmpr))
 			return _sortDir ? "ascending" : "descending";
@@ -132,24 +148,18 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 	}
 
 	/**
-	 * Returns the subset of the list model data that matches
-	 * the specified value.
-	 * It is usually used for implementation of auto-complete.
+	 * Returns a new {@code SimpleListModel} with the elements, in order, for
+	 * which {@link #inSubModel} returns true, up to the number that
+	 * {@link #getMaxNumberInSubModel} returns for {@code nRows}. The returned
+	 * model has no selection and no listeners.
 	 *
-	 * <p>The implementation uses {@link #inSubModel} to check if
-	 * the returned object of {@link #getElementAt} shall be in
-	 * the sub model.
-	 * 
-	 * <p>Notice the maximal allowed number of items is decided by
-	 * {@link #getMaxNumberInSubModel}, which, by default, returns 15
-	 * if nRows is negative.
+	 * <p>The search stops after a match brings the remaining count to zero
+	 * or below, so an {@code nRows} of 0 still returns the first match.
 	 *
-	 * @param value the value to retrieve the subset of the list model.
-	 * It is the key argument when invoking {@link #inSubModel}.
-	 * this string.
-	 * @param nRows the maximal allowed number of matched items.
-	 * If negative, it means the caller allows any number, but the implementation
-	 * usually limits to a certain number (for better performance).
+	 * @param value the text the user typed; passed to {@link #inSubModel} as
+	 * its key
+	 * @param nRows the maximum number of matches; negative for the default of
+	 * {@link #getMaxNumberInSubModel}
 	 * @see #inSubModel
 	 * @see #getMaxNumberInSubModel
 	 * @since 3.0.2
@@ -168,23 +178,26 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		return new SimpleListModel<E>(data);
 	}
 
-	/** Returns the maximal allowed number of matched items in the sub-model
-	 * returned by {@link #getSubModel}.
-	 * <p>Default: {@code nRows < 0 ? 15: nRows}.
+	/** Returns the maximum number of matches in the model that
+	 * {@link #getSubModel} returns. Override it to change the limit.
+	 * <p>Default: 15 if {@code nRows} is negative, otherwise {@code nRows}.
+	 * @param nRows the {@code nRows} argument of {@link #getSubModel}
+	 * @return the maximum number of matches
 	 * @since 5.0.4
 	 */
 	protected int getMaxNumberInSubModel(int nRows) {
 		return nRows < 0 ? 15 : nRows;
 	}
 
-	/** Compares if the given value shall belong to the submodel represented
-	 * by the key.
-	 * <p>Default: converts both key and value to String objects and
-	 * then return true if the String object of value starts with
-	 * the String object
-	 * @param key the key representing the submodel. In autocomplete,
-	 * it is the value entered by user.
-	 * @param value the value in this model.
+	/** Returns whether the given element belongs to the model that
+	 * {@link #getSubModel} returns for the given key. Override it to match
+	 * differently, such as ignoring case.
+	 * <p>Default: true if the string form of {@code value} starts with the
+	 * string form of {@code key}, case-sensitively; a null value counts as
+	 * the empty string. A null or empty key matches nothing.
+	 * @param key the text the user typed
+	 * @param value an element of this model; may be null
+	 * @return true if the element belongs to the returned model
 	 * @see #getSubModel
 	 * @since 5.0.4
 	 */
@@ -193,6 +206,11 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		return !idx.isEmpty() && Optional.ofNullable(value).orElse("").toString().startsWith(idx);
 	}
 
+	/** Returns a copy of this model, as {@link AbstractListModel#clone} does,
+	 * with a copy of the array.
+	 * This class does not implement {@link Cloneable}, so it throws
+	 * {@link InternalError} unless a subclass implements it.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		SimpleListModel clone = (SimpleListModel) super.clone();
@@ -201,6 +219,10 @@ public class SimpleListModel<E> extends AbstractListModel<E>
 		return clone;
 	}
 
+	/** Fires the {@link ListDataEvent#SELECTION_CHANGED} event with the index
+	 * of the first occurrence of {@code e} as index0. If {@code e} is not in
+	 * the array, index0 is the last index, or -1 if the model is empty.
+	 */
 	protected void fireSelectionEvent(E e) {
 		int index = -1;
 		for (int j = 0; j < _data.length; ++j) {
