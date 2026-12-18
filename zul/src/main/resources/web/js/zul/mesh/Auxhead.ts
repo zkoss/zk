@@ -15,12 +15,11 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * Used to define a collection of auxiliary headers ({@link Auxheader}).
  *
- * <p>Non XUL element.
+ * Non XUL element.
  * @defaultValue {@link getZclass}: z-auxhead.
  */
 @zk.WrapClass('zul.mesh.Auxhead')
 export class Auxhead extends zul.mesh.HeadWidget {
-	/** @internal */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// B50-3306729: the first header should have border-left when the first column is covered with other header

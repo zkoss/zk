@@ -55,7 +55,14 @@ function _onSizeLater(wgt: Frozen): void {
 
 /**
  * A frozen component to represent a frozen column or row in grid, like MS Excel.
+ * The leftmost {@link getColumns} columns stay in place while the other columns
+ * scroll horizontally, and the {@link getRightColumns} rightmost columns can be
+ * frozen too.
+ *
+ * Smooth (pixel-level) scrolling is used unless {@link setSmooth} turns it off,
+ * and it is always used on mobile devices.
  * @defaultValue {@link getZclass}: z-frozen.
+ * @since 5.0.0
  */
 @zk.WrapClass('zul.mesh.Frozen')
 export class Frozen extends zul.Widget {
@@ -87,16 +94,25 @@ export class Frozen extends zul.Widget {
 	_firstNotFrozenCols?: HTMLElement[];
 
 	/**
-	 * @returns the number of columns to freeze.
-	 * @defaultValue `0`
+	 * @returns the number of columns to freeze, `undefined` (no column is frozen)
+	 * until the server sends it, which it does only if the value is positive.
+	 * @defaultValue `undefined`.
 	 */
 	getColumns(): number | undefined {
 		return this._columns;
 	}
 
 	/**
-	 * Sets the number of columns to freeze.(from left to right)
-	 * @param columns - positive only
+	 * Sets the number of columns to freeze (from left to right).
+	 * A negative value is treated as zero. If the new value is positive, the sizes
+	 * and the scroll position are updated at once if this widget is bound;
+	 * if it is zero, this widget is rerendered.
+	 *
+	 * @param columns - zero or positive; the server throws `WrongValueException` on a
+	 * negative value, the client clamps it to 0
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getColumns}
 	 */
 	setColumns(columns: number, opts?: Record<string, boolean>): this {
 		const o = this._columns;
@@ -120,9 +136,14 @@ export class Frozen extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether to enable smooth (pixel-level) frozen scrolling.
+	 * Sets whether to enable smooth (pixel-level) frozen scrolling. It only stores
+	 * the value: nothing is rerendered or recalculated. Smooth scrolling is always
+	 * used on mobile devices, whatever the value is.
+	 *
 	 * @param smooth - true to scroll smoothly, false for the legacy
 	 * column-by-column snapping.
+	 * @returns this widget
+	 * @defaultValue `true`.
 	 * @since 8.5.0 (available in CE since 11.0.0)
 	 */
 	setSmooth(smooth: boolean): this {
@@ -131,17 +152,22 @@ export class Frozen extends zul.Widget {
 	}
 
 	/**
-	 * @returns the start position of the scrollbar.
-	 * @defaultValue `0`
+	 * @returns the start position of the scrollbar, that is the number of the
+	 * columns, after the frozen ones, that are scrolled out.
+	 * @defaultValue `0`.
 	 */
 	getStart(): number {
 		return this._start;
 	}
 
 	/**
-	 * Sets the start position of the scrollbar.
-	 * @defaultValue `0`
+	 * Sets the start position of the scrollbar and, if it changes, scrolls to it
+	 * by {@link syncScroll}. It does not validate the value.
+	 *
 	 * @param start - the column number
+	 * @param opts - set `force` to `true` to scroll even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getStart}
 	 */
 	setStart(start: number, opts?: Record<string, boolean>): this {
 		// ZK-6065: smooth frozen tracks pixel scrollLeft, clear it on a
@@ -161,7 +187,7 @@ export class Frozen extends zul.Widget {
 
 	/**
 	 * @returns the number of columns to freeze on the right.
-	 * @defaultValue `0`
+	 * @defaultValue `0`.
 	 * @since 8.6.2 (available in CE since 11.0.0)
 	 */
 	getRightColumns(): number {
@@ -169,8 +195,14 @@ export class Frozen extends zul.Widget {
 	}
 
 	/**
-	 * Sets the number of columns to freeze on the right.
-	 * @param rightColumns - positive only
+	 * Sets the number of columns to freeze on the right (from right to left).
+	 * This widget is rerendered if the value changes while it is bound.
+	 * It is only meaningful for smooth frozen.
+	 *
+	 * @param rightColumns - the number of columns, positive only
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getRightColumns}
 	 * @since 8.6.2 (available in CE since 11.0.0)
 	 */
 	setRightColumns(rightColumns: number, opts?: Record<string, boolean>): this {
@@ -183,7 +215,12 @@ export class Frozen extends zul.Widget {
 	}
 
 	/**
-	 * Sets the current pixel scroll offset (smooth frozen only).
+	 * Sets the current pixel scroll offset (smooth frozen only), and, if this
+	 * widget is bound, smooth mode is on and the mesh widget uses the native
+	 * scrollbar, scrolls the mesh widget to it.
+	 *
+	 * @param currentLeft - the horizontal scroll offset, in pixels
+	 * @returns this widget
 	 * @since 8.5.1 (available in CE since 11.0.0)
 	 */
 	setCurrentLeft(currentLeft: number): this {
@@ -196,6 +233,10 @@ export class Frozen extends zul.Widget {
 
 	/**
 	 * Synchronizes the scrollbar according to {@link getStart}.
+	 * It does nothing unless the mesh widget uses the native scrollbar.
+	 *
+	 * @param start - the start position to use instead of {@link getStart}; it is
+	 * ignored in the legacy (not smooth) mode
 	 */
 	syncScroll(start?: number): void {
 		if (!this._smoothFrozenEnabled()) {
@@ -242,7 +283,9 @@ export class Frozen extends zul.Widget {
 	}
 
 	/**
-	 * Synchronizes the scrollbar according to parent ebody scrollleft.
+	 * Synchronizes the scrollbar according to the scroll position of the body of
+	 * the parent mesh widget.
+	 * It does nothing unless the mesh widget uses the native scrollbar.
 	 */
 	syncScrollByParentBody(): void {
 		if (!this._smoothFrozenEnabled()) {
@@ -293,7 +336,6 @@ export class Frozen extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var p = this.parent!,
@@ -333,7 +375,6 @@ export class Frozen extends zul.Widget {
 			jq(this.parent?.$n('body')).css('scrollbar-width', 'none');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		// ZK-6065 / ZK-5842: restore mobile scrollbar, clear frozen borders.
 		if (zk.mobile)
@@ -365,6 +406,11 @@ export class Frozen extends zul.Widget {
 	}
 
 	// Bug ZK-2264, we should resync the variable of _scrollScale, which do the same as HeadWidget.js
+	/**
+	 * Synchronizes the frozen state after an AU response: it scrolls to
+	 * {@link getStart} if a synchronization is pending (native scrollbar), or
+	 * recalculates the scroll scale otherwise.
+	 */
 	onResponse(): void {
 		if (this.parent!._nativebar) {
 			// refix-ZK-3100455 : grid/listbox with frozen trigger "invalidate" should _syncFrozenNow
@@ -378,6 +424,11 @@ export class Frozen extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Recalculates the sizes of the frozen part (the frozen columns, the scrollbar)
+	 * after the mesh widget is resized. It does nothing in smooth mode if no
+	 * column is frozen.
+	 */
 	override onSize(): void {
 		if (!this._smoothFrozenEnabled()) {
 			this._onSizeLegacy();
@@ -778,7 +829,6 @@ export class Frozen extends zul.Widget {
 		this._shallSync = false;
 	}
 
-	/** @internal */
 	override beforeParentChanged_(p: zk.Widget | undefined): void {
 		//bug B50-ZK-238
 		//ZK-2651: JS Error showed when clear grid children component that include frozen

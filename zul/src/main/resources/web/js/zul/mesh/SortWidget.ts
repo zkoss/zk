@@ -12,13 +12,26 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/**
+ * A widget whose label or value can be compared when sorting, see
+ * {@link SortWidget.sorting}.
+ */
 export interface SortableWidget extends zk.Widget {
+	/**
+	 * Returns the label of the widget.
+	 * @returns the label, which is compared first if the widget has one.
+	 */
 	getLabel?(): string | undefined;
+	/**
+	 * Returns the value of the widget.
+	 * @returns the value, which is compared if the widget has no label getter.
+	 */
 	getValue?(): unknown;
 }
 
 /**
- * A skeletal implementation for a sortable widget.
+ * A skeletal implementation for a sortable widget, i.e. a header that can sort
+ * (or group) the items of its mesh widget when the user clicks it.
  */
 @zk.WrapClass('zul.mesh.SortWidget')
 export abstract class SortWidget extends zul.mesh.HeaderWidget {
@@ -29,6 +42,11 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	/** @internal */
 	_sortDescending = 'none';
 	
+	/**
+	 * Returns the widget that holds the items to sort.
+	 * @returns the widget that holds the items to sort, such as the rows of a grid,
+	 * or `undefined` if not available.
+	 */
 	abstract getMeshBody(): zk.Widget | undefined;
 
 	/**
@@ -42,13 +60,18 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	/**
 	 * Sets the sort direction. This does not sort the data, it only serves
 	 * as an indicator as to how the widget is sorted.
+	 * If this widget is bound, the sort icon is updated at once.
 	 *
-	 * <p>If you use {@link sort} to sort rows,
+	 * If you use {@link sort} to sort rows,
 	 * the sort direction is maintained automatically.
 	 * If you want to sort it in customized way, you have to set the
 	 * sort direction manually.
 	 *
-	 * @param sortDirection - one of "ascending", "descending" and "natural"
+	 * @param sortDirection - one of `ascending`, `descending` and `natural`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getSortDirection}
 	 */
 	setSortDirection(sortDirection: zul.mesh.SortDirection, opts?: Record<string, boolean>): this {
 		const o = this._sortDirection;
@@ -72,15 +95,24 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	}
 
 	/**
-	 * @returns the ascending sorter, or null if not available.
+	 * @returns the ascending sorter: `none` if there is no sorter, `fromServer` if
+	 * the sorter is a comparator at the server, or `client` or `client(number)` if
+	 * the data is sorted at the client (see {@link setSort}).
+	 * @defaultValue `"none"`.
 	 */
 	getSortAscending(): string {
 		return this._sortAscending;
 	}
 
 	/**
-	 * Sets the ascending sorter with "client", "auto", or null for
-	 * no sorter for the ascending order.
+	 * Sets the ascending sorter with `client`, `client(number)`, `fromServer`, or
+	 * an empty value (treated as `none`) for no sorter for the ascending order.
+	 * If this widget is bound, the sort direction is reset to `natural`.
+	 *
+	 * @param sortAscending - the ascending sorter
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getSortAscending}
 	 */
 	setSortAscending(sortAscending: string, opts?: Record<string, boolean>): this {
 		const o = this._sortAscending;
@@ -100,15 +132,24 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	}
 
 	/**
-	 * @returns the descending sorter, or null if not available.
+	 * @returns the descending sorter: `none` if there is no sorter, `fromServer`
+	 * if the sorter is a comparator at the server, or `client` or `client(number)`
+	 * if the data is sorted at the client (see {@link setSort}).
+	 * @defaultValue `"none"`.
 	 */
 	getSortDescending(): string {
 		return this._sortDescending;
 	}
 
 	/**
-	 * Sets the descending sorter with "client", "auto", or null for
-	 * no sorter for the descending order.
+	 * Sets the descending sorter with `client`, `client(number)`, `fromServer`, or
+	 * an empty value (treated as `none`) for no sorter for the descending order.
+	 * If this widget is bound, the sort direction is reset to `natural`.
+	 *
+	 * @param sortDescending - the descending sorter
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getSortDescending}
 	 */
 	setSortDescending(sortDescending: string, opts?: Record<string, boolean>): this {
 		const o = this._sortDescending;
@@ -127,6 +168,10 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 		return this;
 	}
 
+	/**
+	 * Creates a sortable widget and registers {@link onSort} as its `onSort`
+	 * listener (priority -1000).
+	 */
 	constructor() {
 		super(); // FIXME: params to be decided
 		this.listen({onSort: this}, -1000);
@@ -134,16 +179,22 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 
 	/**
 	 * Sets the type of the sorter.
-	 * You might specify either "auto", "client", or "none".
+	 * If the type starts with `client`, both the ascending and the descending
+	 * sorters are set to it; otherwise (`none`, or any other type) both are set
+	 * to `none`.
 	 *
-	 * <p>If "client" or "client(number)" is specified,
+	 * If `client` or `client(number)` is specified,
 	 * the sort functionality will be done by Javascript at client without notifying
 	 * to server, that is, the order of the component in the row is out of sync.
-	 * <ul>
-	 * <li> "client" : it is treated by a string</li>
-	 * <li> "client(number)" : it is treated by a number</li>
-	 * </ul>
-	 * <p>Note: client sorting cannot work in model case.
+	 *
+	 * - `client`: it is treated by a string
+	 * - `client(number)`: it is treated by a number
+	 *
+	 * Note: client sorting cannot work in model case.
+	 *
+	 * @param sort - the type of the sorter
+	 * @returns this widget
+	 * @see {@link setSortAscending}
 	 */
 	setSort(sort: string): this {
 		if (sort && sort.startsWith('client')) {
@@ -156,13 +207,20 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 		return this;
 	}
 
-	/** @internal */
 	override isSortable_(): boolean {
 		return this._sortAscending != 'none' || this._sortDescending != 'none';
 	}
 
 	/**
-	 * Sorts the data.
+	 * Sorts the data of the mesh widget at the client, in the given direction.
+	 * It does nothing and returns `false` if the data cannot be sorted at the
+	 * client in that direction, see {@link checkClientSort_}. Otherwise, it stops
+	 * `evt`, reorders the items by {@link sorting} and updates the sort directions
+	 * of the headers.
+	 *
+	 * @param ascending - `true` to sort ascending, `false` to sort descending
+	 * @param evt - the event that causes the sorting
+	 * @returns whether the data is sorted at the client
 	 */
 	sort(ascending: boolean, evt: zk.Event): boolean {
 		if (!this.checkClientSort_(ascending))
@@ -176,10 +234,17 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	}
 
 	/**
-	 * Check the status whether can be sort in client side.
-	 * @since 5.0.6
+	 * Checks whether the data can be sorted at the client in the given direction.
+	 * It is `false` if the sort direction is already the given one, the sorter of
+	 * that direction is `fromServer` or `none`, the mesh widget is missing, or it
+	 * is in model mode (the server sorts then). A subclass can add conditions.
+	 *
+	 * @param ascending - `true` for the ascending order, `false` for the descending
+	 * one
+	 * @returns whether the data can be sorted at the client
 	 * @see {@link sort}
-	 * @internal
+	 * @since 5.0.6
+	 * @protected
 	 */
 	checkClientSort_(ascending: boolean): boolean {
 		var dir = this.getSortDirection();
@@ -204,10 +269,15 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	}
 
 	/**
-	 * Replaced the child widgets with the specified order.
-	 * @since 5.0.6
+	 * Reorders the items of the mesh body by the cell of this column, using
+	 * {@link sorting} (numerically if the sorter is `client(number)`), and updates
+	 * the sort directions of the headers. The body is unbound and rendered again.
+	 *
+	 * @param ascending - `true` for the ascending order, `false` for the descending
+	 * one
 	 * @see {@link sort}
-	 * @internal
+	 * @since 5.0.6
+	 * @protected
 	 */
 	replaceCavedChildrenInOrder_(ascending: boolean): void {
 		var mesh = this.getMeshWidget()!,
@@ -251,9 +321,16 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 	}
 
 	/**
-	 * The default implementation to compare the data.
+	 * The default implementation to compare the data. It compares the label
+	 * (`getLabel`) of a widget, or its value (`getValue`) if it has no label
+	 * getter, or the widget itself if it has neither.
+	 *
 	 * @param a - the first object to be compared.
 	 * @param b - the second object to be compared.
+	 * @param isNumber - `true` to compare as numbers (`client(number)`), `false`
+	 * to compare as they are
+	 * @returns a negative number, zero or a positive number if `a` is less than,
+	 * equal to or greater than `b`
 	 */
 	sorting(a: zul.mesh.SortableWidget, b: zul.mesh.SortableWidget, isNumber: boolean): number {
 		var v1: never, v2: never;
@@ -280,6 +357,15 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 			w.setSortDirection(w == this ? direction : 'natural');
 	}
 
+	/**
+	 * Handles the `onSort` event by invoking {@link sort}.
+	 *
+	 * If {@link getSortDirection} is `ascending`, it sorts descending, if it is
+	 * `descending`, it sorts ascending. Otherwise, it tries ascending first and
+	 * then descending.
+	 *
+	 * @param evt - the `onSort` event
+	 */
 	onSort(evt: zk.Event): void {
 		var dir = this.getSortDirection();
 		if ('ascending' == dir)
@@ -290,7 +376,6 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 			this.sort(false, evt);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this._sortAscending != 'none' || this._sortDescending != 'none') {
@@ -310,12 +395,14 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * An unused stub, which returns `undefined`.
+	 * @internal
+	 */
 	getColumnMenuPopup_(): unknown { return; }
 
 	/** @internal */
