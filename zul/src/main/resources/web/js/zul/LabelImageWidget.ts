@@ -15,6 +15,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
 
 // `zul.wgt.ADBS.prototype.autodisable` requires the properties _adbs, _disabled,
 // and _autodisable to be public.
+/** A {@link LabelImageWidget} that can be disabled, such as a button. */
 export interface LabelImageWidgetWithDisable extends LabelImageWidget {
 	/** @internal */
 	_adbs?: boolean;
@@ -24,6 +25,7 @@ export interface LabelImageWidgetWithDisable extends LabelImageWidget {
 	setDisabled(disabled?: boolean, opts?: Record<string, boolean>): this;
 }
 
+/** A {@link LabelImageWidget} that can be disabled and supports `autodisable`. */
 export interface LabelImageWidgetWithAutodisable extends LabelImageWidgetWithDisable {
 	/** @internal */
 	_autodisable?: string;
@@ -33,6 +35,13 @@ export interface LabelImageWidgetWithAutodisable extends LabelImageWidgetWithDis
 
 /**
  * A skeletal implementation for ZUL widgets that support both label and image.
+ *
+ * The corresponding Java class is `org.zkoss.zul.impl.LabelImageElement`.
+ *
+ * @remarks
+ * A subclass renders the content with {@link domContent_} (the image, the icon and
+ * the label, in this order), and overrides {@link updateDomContent_} if it can
+ * update the DOM tree smartly when the label, an icon or the image changes.
  */
 @zk.WrapClass('zul.LabelImageWidget')
 export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElement> extends zul.Widget<TElement> {
@@ -57,7 +66,13 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 
 	/**
 	 * Sets the label.
-	 * Thus, you want to smart-update, you have to override {@link updateDomContent_}.
+	 *
+	 * If the widget is bound and its DOM element holds nothing but a text node, the
+	 * text is replaced directly; otherwise {@link updateDomContent_} is called, which
+	 * re-renders the widget unless overridden.
+	 * @param label - the label.
+	 * @param opts - `force` to update the DOM tree even if the label is unchanged.
+	 * @see {@link getLabel}
 	 */
 	setLabel(label: string, opts?: Record<string, boolean>): this {
 		const o = this._label;
@@ -80,16 +95,21 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the label (never null).
-	 * @defaultValue `""`.
+	 * Returns the label.
+	 * @returns the label (never `undefined`).
+	 * @defaultValue `""`
+	 * @see {@link setLabel}
 	 */
 	getLabel(): string {
 		return this._label;
 	}
 
 	/**
-	 * Sets the icon font, if iconSclasses is set, iconSclass will be ignored, iconSclasses will take precedence over iconSclass
+	 * Sets the icon font. If {@link setIconSclasses} is set, `iconSclass` is ignored.
+	 * The DOM tree is updated with {@link updateDomContent_} if the widget is bound.
 	 * @param iconSclass - a CSS class name for the icon font
+	 * @param opts - `force` to update the DOM tree even if the value is unchanged.
+	 * @see {@link getIconSclass}
 	 * @since 7.0.0
 	 */
 	setIconSclass(iconSclass: string, opts?: Record<string, boolean>): this {
@@ -104,8 +124,12 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * Sets multiple icons font, if iconSclasses is set, iconSclass will be ignored, iconSclasses will take precedence over iconSclass
-	 * @param iconSclasses - a CSS class name String array for the icon font
+	 * Sets multiple icon fonts, rendered as a stack. If it is set, `iconSclass` is
+	 * ignored. The DOM tree is updated with {@link updateDomContent_} if the widget is
+	 * bound.
+	 * @param iconSclasses - a CSS class name array for the icon font
+	 * @param opts - `force` to update the DOM tree even if the value is unchanged.
+	 * @see {@link getIconSclasses}
 	 * @since 10.0.0
 	 */
 	setIconSclasses(iconSclasses: string[], opts?: Record<string, boolean>): this {
@@ -120,7 +144,10 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the CSS class name for the icon font (`iconSclass`)
+	 * Returns the CSS class name for the icon font.
+	 * @returns the CSS class name; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setIconSclass}
 	 * @since 7.0.0
 	 */
 	getIconSclass(): string | undefined {
@@ -128,7 +155,10 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the CSS class name string array for the icon font (`iconSclass`)
+	 * Returns the CSS class names for the stacked icon fonts.
+	 * @returns the CSS class name array; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setIconSclasses}
 	 * @since 10.0.0
 	 */
 	getIconSclasses(): string[] | undefined {
@@ -136,8 +166,12 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * * Sets the iconTooltip, if iconTooltips is set, iconTooltip will be ignored, iconTooltips will take precedence over iconTooltip
-	 * @param iconTooltip - a content string for iconTooltip
+	 * Sets the tooltip text (the `title` attribute) of the icon. If
+	 * {@link setIconTooltips} is set, `iconTooltip` is ignored. The DOM tree is
+	 * updated with {@link updateDomContent_} if the widget is bound.
+	 * @param iconTooltip - the tooltip text of the icon
+	 * @param opts - `force` to update the DOM tree even if the value is unchanged.
+	 * @see {@link getIconTooltip}
 	 * @since 10.0.0
 	 */
 	setIconTooltip(iconTooltip: string, opts?: Record<string, boolean>): this {
@@ -152,8 +186,12 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * Sets multiple iconTooltips, if iconTooltips is set, iconTooltip will be ignored, iconTooltips will take precedence over iconTooltip
-	 * @param iconTooltips - a content string array for iconTooltip
+	 * Sets the tooltip texts of the stacked icons, in the order of
+	 * {@link setIconSclasses}. If it is set, `iconTooltip` is ignored. The DOM tree is
+	 * updated with {@link updateDomContent_} if the widget is bound.
+	 * @param iconTooltips - the tooltip texts of the icons
+	 * @param opts - `force` to update the DOM tree even if the value is unchanged.
+	 * @see {@link getIconTooltips}
 	 * @since 10.0.0
 	 */
 	setIconTooltips(iconTooltips: string[], opts?: Record<string, boolean>): this {
@@ -168,7 +206,10 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the iconTooltip content
+	 * Returns the tooltip text of the icon.
+	 * @returns the tooltip text; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setIconTooltip}
 	 * @since 10.0.0
 	 */
 	getIconTooltip(): string | undefined {
@@ -176,7 +217,10 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the iconTooltip content string array
+	 * Returns the tooltip texts of the stacked icons.
+	 * @returns the tooltip text array; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setIconTooltips}
 	 * @since 10.0.0
 	 */
 	getIconTooltips(): string[] | undefined {
@@ -184,8 +228,14 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * Sets the image URI. The image would hide if `src == null`
+	 * Sets the image URI.
+	 *
+	 * If the image node exists, it is updated in place and hidden when `image` is
+	 * empty; otherwise, if the widget is bound, {@link updateDomContent_} is called.
+	 * The image is preloaded if the server enabled the preload.
 	 * @param image - the URI of the image
+	 * @param opts - `force` to update the DOM tree even if the image is unchanged.
+	 * @see {@link getImage}
 	 */
 	setImage(image: string, opts?: Record<string, boolean>): this {
 		const o = this._image;
@@ -210,16 +260,20 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the image URI.
-	 * @defaultValue `null`.
+	 * Returns the image URI.
+	 * @returns the image URI; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setImage}
 	 */
 	getImage(): string | undefined {
 		return this._image;
 	}
 
 	/**
-	 * Sets the image URI.
+	 * Sets the URI of the hover image.
 	 * The hover image is used when the mouse is moving over this component.
+	 * @param hoverImage - the URI of the hover image
+	 * @see {@link getHoverImage}
 	 */
 	setHoverImage(hoverImage: string): this {
 		this._hoverImage = hoverImage;
@@ -227,46 +281,76 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the URI of the hover image.
+	 * Returns the URI of the hover image.
 	 * The hover image is used when the mouse is moving over this component.
-	 * @defaultValue `null`.
+	 * @returns the URI of the hover image; `undefined` if not set.
+	 * @defaultValue `undefined`
+	 * @see {@link setHoverImage}
 	 */
 	getHoverImage(): string | undefined {
 		return this._hoverImage;
 	}
 
-	// for stateless and client mvvm to treat as "image" attribute at client side
+	/**
+	 * Returns the image URI; it is the `image` property under another name, for
+	 * stateless and client MVVM to treat the image content as `image`.
+	 * @returns the image URI; `undefined` if not set.
+	 * @see {@link getImage}
+	 */
 	getImageContent(): string | undefined {
 		return this.getImage();
 	}
-	// for stateless and client mvvm to treat as "image" attribute at client side
+	/**
+	 * Sets the image URI; it is {@link setImage} under another name, for stateless and
+	 * client MVVM to treat the image content as `image`.
+	 * @param imageContent - the URI of the image
+	 * @param opts - `force` to update the DOM tree even if the image is unchanged.
+	 * @see {@link getImageContent}
+	 */
 	setImageContent(imageContent: string, opts?: Record<string, boolean>): this {
 		return this.setImage(imageContent, opts);
 	}
 
-	// for stateless and client mvvm to treat as "hoverImage" attribute at client side
+	/**
+	 * Returns the URI of the hover image; it is the `hoverImage` property under
+	 * another name, for stateless and client MVVM.
+	 * @returns the URI of the hover image; `undefined` if not set.
+	 * @see {@link getHoverImage}
+	 */
 	getHoverImageContent(): string | undefined {
 		return this.getHoverImage();
 	}
-	// for stateless and client mvvm to treat as "hoverImage" attribute at client side
+	/**
+	 * Sets the URI of the hover image; it is {@link setHoverImage} under another name,
+	 * for stateless and client MVVM.
+	 * @param hoverImageContent - the URI of the hover image
+	 * @see {@link getHoverImageContent}
+	 */
 	setHoverImageContent(hoverImageContent: string): this {
 		return this.setHoverImage(hoverImageContent);
 	}
 
 	/**
-	 * Updates the DOM tree for the modified label and image. It is called by
-	 * {@link setLabel} and {@link setImage} to update the new content of the
-	 * label and/or image to the DOM tree.
-	 * @defaultValue invoke {@link zk.Widget#rerender} to redraw and re-bind.
-	 * @internal
+	 * Updates the DOM tree for the modified label, icon or image.
+	 *
+	 * It is called, only if the widget is bound, by {@link setLabel},
+	 * {@link setImage} and the icon setters when they cannot update the DOM tree
+	 * directly. This implementation calls {@link zk.Widget.rerender} to redraw and
+	 * re-bind. A subclass overrides it to update only the content part, for example
+	 * with {@link domContent_}, and calls `super` if it cannot.
+	 * @protected
 	 */
 	updateDomContent_(): void {
 		this.rerender();
 	}
 
 	/**
-	 * @returns the HTML image content.
-	 * @internal
+	 * Returns the HTML of the image.
+	 *
+	 * A subclass overrides it to render the image differently. The result is
+	 * inserted as HTML by {@link domContent_} and the molds.
+	 * @returns an `img` tag with the encoded image URI, or `""` if there is no image.
+	 * @protected
 	 */
 	domImage_(): string {
 		var img = this._image;
@@ -274,7 +358,11 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the icon font class name with HTML content.
+	 * Returns the HTML of the icon: an `i` tag for {@link getIconSclass}, or a
+	 * `z-icon-stack` `span` of them for {@link getIconSclasses}, with the tooltips as
+	 * `title`. Called by {@link domContent_} and by the subclasses that render the
+	 * icon themselves.
+	 * @returns the HTML of the icon, or `""` if there is no icon.
 	 * @since 7.0.0
 	 * @internal
 	 */
@@ -307,20 +395,27 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 	}
 
 	/**
-	 * @returns the encoded label.
-	 * @see {@link zUtl.encodeXML}
-	 * @internal
+	 * Returns the HTML of the label.
+	 *
+	 * A subclass overrides it to render the label differently, such as not encoding.
+	 * @returns the label encoded with {@link zUtl.encodeXML}.
+	 * @see {@link getLabel}
+	 * @protected
 	 */
 	domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel());
 	}
 
 	/**
-	 * @returns the HTML content of the label and image.
-	 * It is a fragment of HTML that you can use in the mold.
+	 * Returns the HTML content of the image, the icon and the label, in this order and
+	 * separated by a space. It is a fragment of HTML that you can use in the mold.
+	 *
+	 * A subclass overrides it to add its own markup around the parts.
+	 * @returns the HTML content; `""` if there is none.
 	 * @see {@link domImage_}
+	 * @see {@link domIcon_}
 	 * @see {@link domLabel_}
-	 * @internal
+	 * @protected
 	 */
 	domContent_(): string {
 		const labelHTML = this.domLabel_(),
@@ -338,20 +433,29 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Shows the hover image, if any, and then calls the super method.
+	 * @param evt - the widget event.
+	 */
 	override doMouseOver_(evt: zk.Event): void {
 		this._updateHoverImage(true);
 		super.doMouseOver_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Restores the image, if there is a hover image, and then calls the super method.
+	 * @param evt - the widget event.
+	 */
 	override doMouseOut_(evt: zk.Event): void {
 		this._updateHoverImage();
 		super.doMouseOut_(evt);
 	}
 
 	/**
-	 * @returns the image node if any.
+	 * Returns the DOM node of the image: the first `img` element of the widget.
+	 * The node is cached until {@link clearCache} is called.
+	 * @returns the image node; `undefined` if there is no image or the widget is not
+	 * bound.
 	 */
 	getImageNode(): HTMLImageElement | undefined {
 		if (!this._eimg && this._image) {
@@ -373,6 +477,9 @@ export abstract class LabelImageWidget<TElement extends HTMLElement = HTMLElemen
 		}
 	}
 
+	/**
+	 * Clears the cached image node, and then calls the super method.
+	 */
 	override clearCache(): void {
 		this._eimg = undefined;
 		super.clearCache();

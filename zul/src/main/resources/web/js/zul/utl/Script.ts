@@ -15,7 +15,8 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * A component to generate script codes that will be evaluated at the client.
  * It is similar to HTML SCRIPT tag.
- * @import zul.wgt.Label
+ *
+ * The corresponding Java class is `org.zkoss.zul.Script`.
  */
 @zk.WrapClass('zul.utl.Script')
 export class Script extends zk.Widget {
@@ -30,14 +31,18 @@ export class Script extends zk.Widget {
 	/** @internal */
 		// eslint-disable-next-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
 	_fn?: Function;
+	/** The packages to load before the script is evaluated, separated by commas; it is
+	 * set by the server and cleared after it is used once.
+	 */
 	packages?: string;
 
 	/**
-	 * @returns the content of the script element.
+	 * Returns the content of the script element.
 	 * By content we mean the JavaScript codes that will be enclosed
 	 * by the HTML SCRIPT element.
-	 *
-	 * @defaultValue `null`.
+	 * @returns the content; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setContent}
 	 */
 	getContent(): string | undefined {
 		return this._content;
@@ -47,6 +52,13 @@ export class Script extends zk.Widget {
 	 * Sets the content of the script element.
 	 * By content we mean the JavaScript codes that will be enclosed
 	 * by the HTML SCRIPT element.
+	 *
+	 * A changed non-empty content is compiled into a function, which is evaluated once
+	 * after the page is mounted (at once if the widget is already attached), with
+	 * `this` being this widget.
+	 * @param content - the JavaScript codes
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getContent}
 	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
 		const o = this._content;
@@ -66,22 +78,27 @@ export class Script extends zk.Widget {
 	}
 
 	/**
-	 * @returns the URI of the source that contains the script codes.
-	 * @defaultValue `null`.
+	 * Returns the URI of the source that contains the script codes.
+	 * @returns the URI; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setSrc}
 	 */
 	getSrc(): string | undefined {
 		return this._src;
 	}
 
 	/**
-	 * Sets the URI of the source that contains the script codes.
+	 * Sets the URI of the source that contains the script codes. A changed non-empty
+	 * URI is loaded with a `script` element (at once if the widget is already
+	 * attached).
 	 *
-	 * <p>You either add the script codes directly with the {@link Label}
-	 * children, or
-	 * set the URI to load the script codes with {@link setSrc}.
+	 * You either add the script codes directly with the {@link zul.wgt.Label}
+	 * children, or set the URI to load the script codes with {@link setSrc}.
 	 * But, not both.
 	 *
 	 * @param src - the URI of the source that contains the script codes
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getSrc}
 	 */
 	setSrc(src: string, opts?: Record<string, boolean>): this {
 		const o = this._src;
@@ -99,10 +116,12 @@ export class Script extends zk.Widget {
 	}
 
 	/**
-	 * @returns the character enconding of the source.
+	 * Returns the character encoding of the source.
 	 * It is used with {@link getSrc}.
-	 *
-	 * @defaultValue `null`.
+	 * @returns the character encoding; `undefined` if not set, in which case `UTF-8` is
+	 * used.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setCharset}
 	 */
 	getCharset(): string | undefined {
 		return this._charset;
@@ -111,6 +130,8 @@ export class Script extends zk.Widget {
 	/**
 	 * Sets the character encoding of the source.
 	 * It is used with {@link setSrc}.
+	 * @param charset - the character encoding, such as `UTF-8`
+	 * @see {@link getCharset}
 	 */
 	setCharset(charset: string): this {
 		this._charset = charset;
@@ -164,24 +185,39 @@ export class Script extends zk.Widget {
 		this._nodeSolved = true;
 	}
 
-	/** @internal */
+	/**
+	 * Ignores the size of the widget in the vflex and hflex calculation.
+	 * @param attr - the attribute, `w` or `h`
+	 * @returns `true`
+	 */
 	override ignoreFlexSize_(attr: string): boolean {
 		// ZK-2248: ignore widget dimension in vflex/hflex calculation
 		return true;
 	}
 
+	/**
+	 * Renders nothing, since the script element is created when it is evaluated.
+	 * @param out - the array to push the HTML into; nothing is pushed
+	 * @param skipper - not used
+	 */
 	override redraw(out: string[], skipper?: zk.Skipper): void {
 		// empty
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget, which is never visible, and evaluates the script.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._visible = false; //Bug ZK-1516: no DOM element widget should always return false.
 		this._exec();
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also removes the `script` element appended to the body.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		jq(this._node).remove(); // ZK-4043: the script DOM is appended in body, a manual remove is needed.
 		super.unbind_(skipper, after, keepRod);

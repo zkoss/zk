@@ -15,10 +15,12 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * Fires one or more timer after a specified delay.
  *
- * <p>{@link Timer} is a special component that is invisible.
+ * {@link Timer} is a special component that is invisible. It fires the `onTimer`
+ * event each time it expires; it is sent to the server if listened.
  *
- * <p>Notice that the timer won't fire any event until it is attached
- * to a page.
+ * Notice that the timer won't fire any event until it is attached to a page.
+ *
+ * The corresponding Java class is `org.zkoss.zul.Timer`.
  */
 @zk.WrapClass('zul.utl.Timer')
 export class Timer extends zk.Widget {
@@ -34,15 +36,22 @@ export class Timer extends zk.Widget {
 	_tid?: number;
 
 	/**
-	 * @returns whether the timer shall send Event repeatly.
-	 * @defaultValue `false`.
+	 * Returns whether the timer shall send Event repeatedly.
+	 * @returns `true` if the event is sent each time the delay expires; `false` if it
+	 * is sent once and the timer then stops.
+	 * @defaultValue `false`
+	 * @see {@link setRepeats}
 	 */
 	isRepeats(): boolean {
 		return this._repeats;
 	}
 
 	/**
-	 * Sets whether the timer shall send Event repeatly.
+	 * Sets whether the timer shall send Event repeatedly. The timer is restarted (stopped
+	 * if not running) when the widget is attached and the value is changed.
+	 * @param repeats - whether to send the event repeatedly
+	 * @param opts - `force` to restart even if the value is unchanged.
+	 * @see {@link isRepeats}
 	 */
 	setRepeats(repeats: boolean, opts?: Record<string, boolean>): this {
 		const o = this._repeats;
@@ -56,9 +65,11 @@ export class Timer extends zk.Widget {
 	}
 
 	/**
-	 * @returns the delay, the number of milliseconds between
+	 * Returns the delay, the number of milliseconds between
 	 * successive action events.
-	 * @defaultValue `0` (immediately).
+	 * @returns the delay in milliseconds
+	 * @defaultValue `0` (immediately)
+	 * @see {@link setDelay}
 	 */
 	getDelay(): number {
 		return this._delay;
@@ -66,7 +77,11 @@ export class Timer extends zk.Widget {
 
 	/**
 	 * Sets the delay, the number of milliseconds between
-	 * successive action events.
+	 * successive action events. The timer is restarted (stopped if not running) when the
+	 * widget is attached and the value is changed.
+	 * @param delay - the delay in milliseconds
+	 * @param opts - `force` to restart even if the value is unchanged.
+	 * @see {@link getDelay}
 	 */
 	setDelay(delay: number, opts?: Record<string, boolean>): this {
 		const o = this._delay;
@@ -80,8 +95,12 @@ export class Timer extends zk.Widget {
 	}
 
 	/**
-	 * @returns whether this timer is running.
-	 * @defaultValue `true`.
+	 * Returns whether this timer is running.
+	 *
+	 * A timer that is not repeating becomes not running when it fires.
+	 * @returns `true` if the timer is running.
+	 * @defaultValue `true`
+	 * @see {@link setRunning}
 	 * @see {@link play}
 	 * @see {@link stop}
 	 */
@@ -90,7 +109,11 @@ export class Timer extends zk.Widget {
 	}
 
 	/**
-	 * Start or stops the timer.
+	 * Starts or stops the timer. The timer is restarted (stopped if not running) when the
+	 * widget is attached and the value is changed.
+	 * @param running - `true` to start, `false` to stop
+	 * @param opts - `force` to restart even if the value is unchanged.
+	 * @see {@link isRunning}
 	 */
 	setRunning(running: boolean, opts?: Record<string, boolean>): this {
 		const o = this._running;
@@ -104,14 +127,16 @@ export class Timer extends zk.Widget {
 	}
 
 	/**
-	 * Starts the timer.
+	 * Starts the timer; it is the same as `setRunning(true)`.
+	 * @see {@link setRunning}
 	 */
 	play(): void {
 		this.setRunning(true);
 	}
 
 	/**
-	 * Stops the timer.
+	 * Stops the timer; it is the same as `setRunning(false)`.
+	 * @see {@link setRunning}
 	 */
 	stop(): void {
 		this.setRunning(false);
@@ -166,18 +191,29 @@ export class Timer extends zk.Widget {
 		});
 	}
 	
+	/**
+	 * Renders nothing, since a timer is invisible.
+	 * @param out - the array to push the HTML into; nothing is pushed
+	 * @param skipper - not used
+	 */
 	override redraw(out: string[], skipper?: zk.Skipper): void {
 		// empty
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget, which is never visible, and starts the timer if it is running.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._visible = false; //Bug ZK-1516: no DOM element widget should always return false.
 		if (this._running) this._play();
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also stops the timer.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._stop();
 		super.unbind_(skipper, after, keepRod);

@@ -88,7 +88,8 @@ function _activateNextMenu(menu: zul.menu.Menu): void {
  * A container used to display menus. It should be placed inside a
  * {@link Menu}.
  *
- * @defaultValue {@link getZclass}: z-menupopup.
+ * The corresponding Java class is `org.zkoss.zul.Menupopup`.
+ * The default ZCSS class is `z-menupopup`.
  */
 @zk.WrapClass('zul.menu.Menupopup')
 export class Menupopup extends zul.wgt.Popup {
@@ -106,6 +107,11 @@ export class Menupopup extends zul.wgt.Popup {
 	/** @internal */
 	_reverseDirection?: boolean;
 
+	/**
+	 * Synchronizes the shadow and the other visual states with the position of the
+	 * menupopup.
+	 * @param opts - the options passed to the super method
+	 */
 	override zsync(opts?: zk.Object): void {
 		super.zsync(opts);
 
@@ -186,6 +192,11 @@ export class Menupopup extends zul.wgt.Popup {
 		}
 	}
 
+	/**
+	 * Closes the menupopup, removes the active effects of its menu and items, and hides
+	 * the shadow.
+	 * @param opts - the options, see the super method
+	 */
 	override close(opts?: zul.wgt.PopupOptions): void {
 		if (this.isOpen())
 			zul.menu._nOpen = (zul.menu._nOpen || 0) - 1;
@@ -201,6 +212,18 @@ export class Menupopup extends zul.wgt.Popup {
 		(this.$class as typeof Menupopup)._rmActive(this);
 	}
 
+	/**
+	 * Opens the menupopup. If no offset is given, it is positioned against the anchor of
+	 * the menu that owns it: after the start of a topmost menu of a horizontal menubar
+	 * and at the end otherwise (unless `position` is specified). The position is then
+	 * re-synchronized to avoid covering the parent menu or leaving the viewport.
+	 * @param ref - the reference; replaced by the anchor of the owner menu when `offset`
+	 * is not given
+	 * @param offset - the offset of the popup
+	 * @param position - the position, see {@link zul.wgt.Popup.open}
+	 * @param opts - the options; if omitted, `sendOnOpen` and `disableMask` are `true`.
+	 * With `focusFirst`, the first item is focused with the down key.
+	 */
 	override open(ref?: zul.wgt.Ref, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
 		if (!this.isOpen())
 			zul.menu._nOpen = (zul.menu._nOpen || 0) + 1;
@@ -225,11 +248,18 @@ export class Menupopup extends zul.wgt.Popup {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns `false`: a menupopup does not use a stackup (iframe shim).
+	 * @returns `false`
+	 */
 	override shallStackup_(): boolean {
 		return false;
 	}
 
+	/**
+	 * Brings the menupopup to the top and synchronizes its shadow.
+	 * @returns the z-index of the menupopup
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setTopmost(): number {
 		const result = super.setTopmost();
@@ -237,6 +267,12 @@ export class Menupopup extends zul.wgt.Popup {
 		return result;
 	}
 
+	/**
+	 * Closes the menupopup unless the origin is in it. It is called by the `onFloatUp`
+	 * watch; a toggle triggered by the click of the same owner is ignored.
+	 * @param ctl - the watch controller
+	 * @param opts - the options of the watch
+	 */
 	override onFloatUp(ctl: zk.ZWatchController, opts: zk.FireOptions): void {
 		if (!this.isVisible())
 			return;
@@ -292,6 +328,10 @@ export class Menupopup extends zul.wgt.Popup {
 		this.close({sendOnOpen: true});
 	}
 
+	/**
+	 * Synchronizes the shadow and focuses the anchor, when the menupopup is shown. It is
+	 * called by the `onShow` watch.
+	 */
 	override onShow(): void {
 		this.zsync();
 		var anc = this.getAnchor_();
@@ -306,13 +346,18 @@ export class Menupopup extends zul.wgt.Popup {
 
 	}
 
+	/** Closes the menupopup and hides the shadow. It is called by the `onHide` watch. */
 	onHide(): void {
 		if (this.isOpen())
 			this.close();
 		this._hideShadow();
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the `onHide` and `onResponse` watches and to
+	 * the mouse entering and leaving.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onHide: this, onResponse: this});
@@ -323,7 +368,11 @@ export class Menupopup extends zul.wgt.Popup {
 		if (!zk.css3) jq.onzsync(this);
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also closes the menupopup, destroys the shadow and removes
+	 * the listeners.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.isOpen())
 			this.close();
@@ -340,6 +389,10 @@ export class Menupopup extends zul.wgt.Popup {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Re-synchronizes the shadow and the position after a response, if the menupopup is
+	 * open. It is called by the `onResponse` watch.
+	 */
 	override onResponse(): void {
 		if (!this.isOpen())
 			return; // Bug 2950364
@@ -350,7 +403,13 @@ export class Menupopup extends zul.wgt.Popup {
 		this._syncPos(); // For Bug ZK-2160, resync position again after invoking supers.
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys: Up and Down move the active item, Left and Right close the
+	 * menupopup or open a submenu or move to another menu of the menubar, Enter and Space
+	 * click the active item, Esc closes the menupopup and Tab leaves it. Then calls the
+	 * super method; except Tab and Esc, the event is stopped.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		var w: zk.Widget | undefined = this._currentChild(),
 			menu: zul.menu.Menu | undefined,
@@ -491,7 +550,12 @@ export class Menupopup extends zul.wgt.Popup {
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Stops a click on the anchor, so the menupopup does not close when the click is
+	 * caused by the space key; then calls the super method.
+	 * @param evt - the widget event
+	 * @param popupOnly - passed to the super method
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		// Prevent from closing the popup if being triggered by space key.
 		// https://bugzilla.mozilla.org/show_bug.cgi?id=1220143
@@ -501,7 +565,9 @@ export class Menupopup extends zul.wgt.Popup {
 	}
 
 	/**
-	 * @returns the {@link Menubar} that contains this menuitem, or null if not available.
+	 * Returns the {@link Menubar} that contains this menupopup, if its parent is a
+	 * menubar or a menu.
+	 * @returns the menubar; `undefined` if not available.
 	 * @since 5.0.5
 	 */
 	getMenubar(): zul.menu.Menubar | undefined {
@@ -535,8 +601,11 @@ export class Menupopup extends zul.wgt.Popup {
 	}
 
 	/**
-	 * Sets the current active item in this menupopup.
+	 * Sets the current active item in this menupopup, with the hover effect. It does
+	 * nothing if the child at the index is not an active item, i.e., it is invisible,
+	 * disabled or not a menu or menuitem.
 	 * @param childIndex - the index of menupopup children
+	 * @returns this menupopup
 	 * @since 8.6.0
 	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
@@ -563,12 +632,19 @@ export class Menupopup extends zul.wgt.Popup {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the anchor element of the menupopup.
+	 * @internal
+	 */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the anchor of the menupopup, or falls back to the default.
+	 * @param timeout - the delay, in milliseconds, before focusing
+	 * @returns `true` if the anchor is focused, or the result of the super method.
+	 */
 	override focus_(timeout?: number): boolean {
 		if (zk(this.getAnchor_()).focus(timeout)) {
 			return true;
@@ -576,12 +652,19 @@ export class Menupopup extends zul.wgt.Popup {
 		return super.focus_(timeout);
 	}
 
-	/** @internal */
+	/**
+	 * Remembers the active item.
+	 * @param wgt - the active item
+	 * @internal
+	 */
 	addActive_(wgt: zk.Widget): void {
 		this._curIndex = _indexOfVisibleMenu(this, wgt);
 	}
 
-	/** @internal */
+	/**
+	 * Removes the active effect of the current active item.
+	 * @internal
+	 */
 	removeActive_(): void {
 		const currentActive = this._currentChild();
 		if (currentActive) {
@@ -590,7 +673,10 @@ export class Menupopup extends zul.wgt.Popup {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Removes the active effect of all the items, and closes the open submenus.
+	 * @internal
+	 */
 	removeAllChildrenActive_(): void {
 		for (let child: zk.Widget | undefined = this?.firstChild; child != undefined; child = child.nextSibling) {
 			if (child instanceof zul.menu.Menuitem) {
@@ -625,4 +711,7 @@ export class Menupopup extends zul.wgt.Popup {
 		}
 	}
 }
+/** The number of the menupopups that are open, maintained by {@link Menupopup.open} and
+ * {@link Menupopup.close}.
+ */
 export var _nOpen = 0;
