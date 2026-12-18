@@ -24,34 +24,35 @@ function _load(pkgs: string[], f: (() => void), weave: boolean): void {
 	} : f);
 }
 
-/** Utilities to handle widgets, such as the information about widgets.
- */
-
 /**
  * @class zk.wgt.WidgetInfo
  * Information of widgets.
- * <p>When this package (zk.wgt) is loaded, all widget informations defined
+ * When this package (`zk.wgt`) is loaded, all widget informations defined
  * in the server are loaded automatically.
  */
 export var WidgetInfo = {
 	/**
-	 * A map ({@link Map}) of widget informations (readonly).
-	 * The key is the widget name, such as textbox, and the value is
+	 * A map of widget informations (readonly).
+	 * The key is the widget name, such as `textbox`, and the value is
 	 * the class name. However the value might be changed in the future,
 	 * so it is better to iterate only the keys.
-	 * <p>To add a mapping, use {@link WidgetInfo.register}.
-	 * @type Map
+	 * To add a mapping, use {@link register}.
+	 * The map initially holds `page` (`zk.Page`).
 	 */
 	all: _wgtInfs,
 	/**
-	 * @returns the class name of the widget, such as `"zul.inp.Textbox"`.
-	 * @param wgtnm - the widget name, such as textbox
+	 * Returns the class name of a widget.
+	 * @param wgtnm - the widget name, such as `textbox`
+	 * @returns the class name of the widget, such as `"zul.inp.Textbox"`; `undefined`
+	 * if the widget name is not registered
 	 */
 	getClassName(wgtnm: string): string {
 		return _wgtInfs[wgtnm] as string;
 	},
 	/**
-	 * Registers an arry of widget information.
+	 * Registers an array of widget information. The widget name of a class is
+	 * its last segment with the first letter in lower case, e.g., `window` for
+	 * `zul.wnd.Window`. A name that was registered before is overwritten.
 	 * @param infs - an array of widget class names. For example,
 	 * `['zul.wnd.Window', 'zul.inp.Textbox']`.
 	 */
@@ -64,13 +65,13 @@ export var WidgetInfo = {
 		}
 	},
 	/**
-	 * Loads all packages requires by all widgets.
+	 * Loads all packages required by all registered widgets.
 	 * It is usually used in a visual designer, such as ZK Weaver, to
 	 * make sure the classes of all widgets are available to use.
 	 * @param f - the function to run after all packages are loaded
 	 * @param weave - whether to load the package used for ZK weaver.
-	 * For example, if a package is called zul.wnd, then we assume zul.wnd.wv is the package
-	 * for widgets defined in zul.wnd to communicate with ZK Weaver.
+	 * For example, if a package is called `zul.wnd`, then we assume `zul.wnd.wv` is
+	 * the package for widgets defined in `zul.wnd` to communicate with ZK Weaver.
 	 */
 	loadAll(f: () => void, weave: boolean): void {
 		var pkgmap = {}, pkgs: string[] = [];

@@ -285,9 +285,19 @@ function _parseHTML(text: string, handler: HTMLHandler): void {
     }
 }
 
+/**
+ * The ZK debugger (also exposed as `zDebug`): dumps a widget tree or the HTML of a
+ * widget into a console panel appended to the page.
+ */
 export var Debugger = {
+    /** The ID of the DOM element of the console panel. */
     outId: 'zk_debugger',
 
+    /**
+     * Returns the console panel, creating it at the end of the body if it does
+     * not exist.
+     * @returns the console `div` element
+     */
     getConsole(): HTMLElement {
         let console = jq(this.outId, zk)[0];
         if (!console) {
@@ -299,6 +309,15 @@ export var Debugger = {
         return console;
     },
 
+    /**
+     * Dumps the HTML of a widget as a checked tree. It is rendered with
+     * `wgt.redraw()` if `wgt` is a widget; otherwise `wgt.toString()` is used.
+     * Unmatched tags are reported in red together with the number of errors.
+     * Nothing is dumped if the text is empty.
+     * @param wgt - the widget (or an object whose string form is HTML) to dump
+     * @param handler - the handler that formats the parsed HTML. Default: a new
+     * {@link DefaultHandler}
+     */
     dumpDomTree(wgt: any, handler?: DefaultHandler): void {
         let text;
         if (wgt && typeof wgt.$instanceof == 'function' && wgt.$instanceof(zk.Widget)) {
@@ -319,12 +338,24 @@ export var Debugger = {
         }
     },
 
+    /**
+     * Dumps a widget and its descendants, one widget per line, indented by depth.
+     * Each line shows the widget name (the tag name for a plain `widget`) and its
+     * ID (`$id`) or UUID (`#uuid`). The header shows the number of widgets.
+     * @param wgt - the root widget to dump
+     */
     dumpWidgetTree(wgt: any): void {
         const out: string[] = [], inf = {cnt: 0};
         _dumpWgt(out, wgt, 0, inf);
         this._dump('Total: ' + inf.cnt, out.join(''));
     },
 
+    /**
+     * Dumps a widget and its descendants as ZUL. The attributes are collected from
+     * the widget's getters that have a matching setter; empty values, objects and
+     * the defaults are omitted. The header shows the number of widgets.
+     * @param wgt - the root widget to dump
+     */
     dumpWidgetTree4Zul(wgt: any): void {
         const out = ['&lt;zk xmlns:h="native"&gt;\n'], inf = {cnt: 0};
         _dumpWgt4Zul(out, wgt, 0, inf);
@@ -332,6 +363,7 @@ export var Debugger = {
         this._dump('Total: ' + inf.cnt, out.join(''));
     },
 
+    /** @internal */
     _dump(header: string, content: string): void {
         const console = this.getConsole();
         // ZK-5864 Rewrite the <pre> tag to improve readability.
@@ -343,11 +375,26 @@ export var Debugger = {
     }
 }
 
+/**
+ * The default handler that {@link Debugger.dumpDomTree} uses to turn parsed HTML into
+ * an indented, highlighted HTML text and to count the errors found.
+ */
 export class DefaultHandler {
+    /** @internal */
     _errorNumber: number = 0;
+    /** The generated HTML fragments, in order. */
     out: string[] = [];
+    /** The names of the start tags that have not been closed. */
     stack: string[] = [];
 
+    /**
+     * Handles an end tag. It is reported as an error if it does not match the
+     * latest unclosed start tag.
+     * @param deep - the nesting depth, used for the indentation
+     * @param content - the end tag, such as `</div>`
+     * @param isEmpty - whether the element has no content, so the tag stays on
+     * the line of its start tag
+     */
     endTag(deep: number, content: string, isEmpty?: boolean): void {
         const startTag = this.stack.pop();
         const endTag = content.substring(2, content.length - 1);
@@ -361,14 +408,28 @@ export class DefaultHandler {
         this.out.push(isEmpty ? '' : _space(deep), zUtl.encodeXML(content), '\n');
     }
 
+    /**
+     * Handles a comment.
+     * @param deep - the nesting depth, used for the indentation
+     * @param content - the comment, including `<!--` and `-->`
+     */
     comment(deep: number, content: string): void {
         this.out.push(_space(deep), zUtl.encodeXML(content), '\n');
     }
 
+    /**
+     * Handles a start tag.
+     * @param deep - the nesting depth, used for the indentation
+     * @param content - the start tag, including `<` and `>`
+     * @param isSingle - whether it is a self-closing tag (`<x/>`)
+     * @param isEmpty - whether the element has no content, so no line break
+     * follows
+     */
     startTag(deep: number, content: string, isSingle: boolean, isEmpty?: boolean): void {
         this.out.push(_space(deep), this._parseAttribute(content, isSingle), isEmpty ? '' : '\n');
     }
 
+    /** @internal */
     _parseAttribute(content: string, isSingle: boolean): string {
         const out: string[] = [];
         let odd, start, c;
@@ -419,6 +480,11 @@ export class DefaultHandler {
         return out.join('');
     }
 
+    /**
+     * Handles text content. Content that contains `>` is reported as an error.
+     * @param deep - the nesting depth, used for the indentation
+     * @param content - the text
+     */
     content(deep: number, content: string): void {
         if (content.indexOf('>') > -1)
             this.error(content);
@@ -426,15 +492,27 @@ export class DefaultHandler {
             this.out.push(_space(deep), zUtl.encodeXML(content), '\n');
     }
 
+    /**
+     * Reports a piece of text that cannot be parsed and counts it as an error.
+     * @param content - the text that caused the error
+     */
     error(content: string): void {
         this._errorNumber++;
         this.out.push('<span style="color:red"> Error caused by {', zUtl.encodeXML(content), '}</span>\n');
     }
 
+    /**
+     * Returns the generated HTML.
+     * @returns the HTML text of everything handled so far
+     */
     toHTML(): string {
         return this.out.join('');
     }
 
+    /**
+     * Returns the number of errors found so far.
+     * @returns the error count
+     */
     getErrorNumber(): number {
         return this._errorNumber;
     }

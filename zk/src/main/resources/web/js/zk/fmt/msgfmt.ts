@@ -12,7 +12,28 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/**
+ * @class zk.fmt.Text
+ * Utilities to format texts and messages.
+ */
 export var Text = {
+	/**
+	 * Formats a message by substituting `{n}` with the n-th argument. A backslash
+	 * keeps the next character from starting a substitution and stays in the result;
+	 * an `n`, `t` or `r` after it becomes a line feed, a tab or a carriage return, so
+	 * `format('a\\nb')` returns `a`, `\`, a line feed, `b`. An unterminated `{` is
+	 * kept as is. The message is returned unchanged if it has no substitution or escape.
+	 *
+	 * @example
+	 * Substituting arguments
+	 * ```ts
+	 * zk.fmt.Text.format("{0} of {1}", 3, 10); //"3 of 10"
+	 * ```
+	 * @param msg - the message pattern, e.g. `"{0} of {1}"`
+	 * @param rest - the arguments; `{0}` is the first one. An index with no
+	 * matching argument is replaced by `"undefined"`
+	 * @returns the formatted message
+	 */
 	format(msg: string, ...rest: (string|number)[]): string {
 		var i = 0, sb = '';
 		for (var j = 0, len = msg.length, cc, k: number; j < len; ++j) {
@@ -40,12 +61,15 @@ export var Text = {
 		return sb || msg;
 	},
 	/**
-	 * Formatting a filesize depending on its value:
-	 * ≥ 1024 GB: 1.0 TB,
-	 * ≥ 1024 MB: 1.0 GB,
-	 * ≥ 1024 KB: 1.0 MB,
-	 * ≥ 1024 B : 1.0 KB,
-	 * else: bytes. Decimal point is determined by System language.
+	 * Formats a file size with the largest unit, up to TB, that keeps the value below
+	 * 1024 (a TB value is not reduced further):
+	 * `≥ 1024 GB` gives TB, `≥ 1024 MB` gives GB, `≥ 1024 KB` gives MB,
+	 * `≥ 1024 B` gives KB, and anything smaller is shown in bytes.
+	 * A value in KB or larger has one decimal digit, such as `1.0 MB`, and uses
+	 * the localized unit labels (`msgzk.KBYTES` etc.); the decimal point is always
+	 * `.`. A size below 1024 is the number followed directly by `msgzk.BYTES`.
+	 * @param bytes - the size in bytes
+	 * @returns the formatted size with its unit
 	 */
 	formatFileSize(bytes: number): string {
 		var divider = 1024;
