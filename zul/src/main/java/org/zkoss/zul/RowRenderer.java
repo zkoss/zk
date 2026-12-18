@@ -17,36 +17,60 @@ Copyright (C) 2007 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * Identifies components that can be used as "rubber stamps" to paint
- * the cells in a {@link Grid}.
+ * Renders the data of a {@link ListModel} element into a {@link Row} of a
+ * {@link Grid}.
  *
- * <p>If you need better control, your renderer can also implement
- * {@link RowRendererExt}.
- * If you need better control about generating {@link Group} and
- * {@link Groupfoot}, your renderer can also implement
- * {@link GroupRendererExt}.
+ * <p>Assign a renderer with {@link Grid#setRowRenderer(RowRenderer)}.
+ * Without one, the grid uses its {@code model} template or, if there is no
+ * template, a single {@link Label} showing the data converted by
+ * {@link org.zkoss.lang.Objects#toString(Object)}.
+ * The grid calls {@link #render} only for a row that is not loaded yet, so
+ * with paging or render-on-demand only the rows about to be shown are
+ * rendered.
  *
- * <p>In addition, you could also
- * implement {@link RendererCtrl}. For example, starts an transaction,
- * and uses it to render all rows for the same request.
+ * <pre>{@code
+ * grid.setRowRenderer((Row row, Person person, int index) -> {
+ *     row.appendChild(new Label(person.getName()));
+ *     row.appendChild(new Label(String.valueOf(person.getAge())));
+ *     row.setValue(person);
+ * });
+ * }</pre>
+ *
+ * <p>To control how the grid creates the rows and their placeholder cells,
+ * implement {@link RowRendererExt} too; for the group heads and group feet
+ * of a {@link GroupsModel}, implement {@link GroupRendererExt}.
+ * To be notified before and after a batch of rows is rendered (for example,
+ * to use one transaction for the whole batch), implement {@link RendererCtrl}.
  *
  * @author tomyeh
  * @see ListModel
- * @see Listbox
+ * @see Grid
  * @see RowRendererExt
  * @see GroupRendererExt
  */
 public interface RowRenderer<T> {
 	/** Renders the data to the specified row.
 	 *
-	 * @param row the row to render the result.
-	 * Note: when this method is called, the row has no child
-	 * at all, unless you don't return
-	 * {@link RowRendererExt#DETACH_ON_RENDER} when
-	 * {@link RowRendererExt#getControls} is called.
+	 * <p>The row is already attached to the grid. Unless this renderer
+	 * implements {@link RowRendererExt} and {@link RowRendererExt#getControls}
+	 * leaves out {@link RowRendererExt#DETACH_ON_RENDER}, the row has no
+	 * child when this method is called; otherwise it still holds the
+	 * placeholder cell created by {@link RowRendererExt#newCell}.
+	 * If the row has no child when this method returns, the placeholder
+	 * cell is attached back.
 	 *
-	 * @param data that is returned from {@link ListModel#getElementAt}
-	 * @param index the index of the data that is currently being rendered 
+	 * <p>Append one component per column. When the model is a
+	 * {@link GroupsModel}, the row is a {@link Group} or a {@link Groupfoot}
+	 * for a group head or foot.
+	 *
+	 * @param row the row to render the data into
+	 * @param data the model element, as returned by {@link ListModel#getElementAt}
+	 * @param index the index of the data in the model
+	 * @throws Exception if the data cannot be rendered. The grid appends a
+	 * {@link Label} with the exception message to the row, marks it loaded and
+	 * passes the exception to {@link RendererCtrl#doCatch} if this renderer
+	 * implements {@link RendererCtrl}; otherwise it rethrows it wrapped in a
+	 * {@link org.zkoss.zk.ui.UiException}.
 	 */
 	public void render(Row row, T data, int index) throws Exception;
 }

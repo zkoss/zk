@@ -20,18 +20,32 @@ import org.zkoss.zul.event.GroupsDataListener;
 import org.zkoss.zul.ext.GroupsSortableModel;
 
 /**
- * The interface defines a suitable data model for grouping {@link Listbox}
- * and {@link Grid}.
+ * The data model of a {@link Listbox} or {@link Grid} that shows its data
+ * in groups. Each group has a head, its children and an optional foot.
  *
- * <p>H: the class representing a group header,
- * F: the class representing a group footer,
- * and D: the class representing each item of data (in a group).
+ * <p>Generics:
+ * <dl>
+ * <dt>D</dt><dd>The class of each child (an element of a group)</dd>
+ * <dt>H</dt><dd>The class of each group head</dd>
+ * <dt>F</dt><dd>The class of each group foot</dd>
+ * </dl>
  *
- * <p>If the data model is used with sortable listbox or grid,
- * the developer must also implement {@link GroupsSortableModel}.
+ * <p>Assign it with {@link Listbox#setModel(GroupsModel)} or
+ * {@link Grid#setModel(GroupsModel)}. The component shows each group as a
+ * {@link Listgroup} or {@link Group} with the head, then the children, then
+ * a {@link Listgroupfoot} or {@link Groupfoot} with the foot if
+ * {@link #hasGroupfoot} returns true. The children of a closed group are not
+ * rendered until the group is opened. The component listens to the model's
+ * {@link org.zkoss.zul.event.GroupsDataEvent}s to update itself when the
+ * data changes.
  *
- * <p>For more information, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/MVC/Model/Groups_Model">ZK Developer's Reference: Groups Model</a>
+ * <p>To sort the data when the user clicks a sortable column header, the
+ * model must also implement {@link GroupsSortableModel}. A {@link Listbox}
+ * uses the selection of the model if it implements
+ * {@link org.zkoss.zul.ext.Selectable}; otherwise it keeps the selection
+ * itself.
+ * {@link GroupsModelArray} implements both; {@link SimpleGroupsModel} keeps
+ * fixed groups. {@link AbstractGroupsModel} is a base for your own model.
  *
  * @author tomyeh
  * @since 3.5.0
@@ -39,70 +53,84 @@ import org.zkoss.zul.ext.GroupsSortableModel;
  * @see ListModel
  */
 public interface GroupsModel<D, H, F> {
-	/** Returns the group value at the specified index.
-	 * It is used to render {@link Group} and {@link Listgroup}.
+	/** Returns the head of the group at the specified index.
+	 * It is the data rendered into the {@link Group} or {@link Listgroup}.
 	 * @param groupIndex the index of the group.
+	 * @return the head of the group
 	 */
 	public H getGroup(int groupIndex);
 
 	/** Returns the number of groups.
+	 * @return the number of groups
 	 */
 	public int getGroupCount();
 
-	/** Returns the child value of the specified group at the specified index.
+	/** Returns the child at the specified index of the specified group.
 	 * @param groupIndex the index of the group.
-	 * @param index the index of the element in the group.
+	 * @param index the index of the child in the group.
+	 * @return the child
 	 */
 	public D getChild(int groupIndex, int index);
 
 	/** Returns the number of children of the specified group.
-	 * <p>Note: it does <i>not</i> include the group foot ({@link #getGroupfoot}).
+	 * <p>Note: it does <i>not</i> include the group head or foot.
 	 * @param groupIndex the index of the group.
+	 * @return the number of children of the group
 	 */
 	public int getChildCount(int groupIndex);
 
-	/** Returns the foot value of the specified group, or null if the specified group
-	 * does not have any foot.
-	 * It is used to render {@link Groupfoot} and {@link Listgroupfoot}.
+	/** Returns the foot of the specified group, or null if the group has no
+	 * foot. It is the data rendered into the {@link Groupfoot} or
+	 * {@link Listgroupfoot}.
 	 *
-	 * <p>Note: it is ignored if {@link #hasGroupfoot} returns false.
+	 * <p>Note: it is called only if {@link #hasGroupfoot} returns true.
 	 * @param groupIndex the index of the group.
+	 * @return the foot of the group, or null if it has none
 	 */
 	public F getGroupfoot(int groupIndex);
 
-	/** Returns if the specified group has a foot value.
+	/** Returns whether the specified group has a foot. If false, the component
+	 * shows no group foot for the group.
 	 * @param groupIndex the index of the group.
+	 * @return true if the group has a foot
 	 */
 	public boolean hasGroupfoot(int groupIndex);
 
-	/** Adds a listener to the groups that's notified each time a change
-	 * to the data model occurs. 
+	/** Adds a listener that is notified each time the data of this model
+	 * changes. Components add their own listener when the model is assigned
+	 * to them.
+	 * @param l the listener to add
 	 */
 	public void addGroupsDataListener(GroupsDataListener l);
 
-	/** Removes a listener from the groups that's notified each time
-	 * a change to the data model occurs. 
+	/** Removes a listener added by {@link #addGroupsDataListener}.
+	 * @param l the listener to remove
 	 */
 	public void removeGroupsDataListener(GroupsDataListener l);
 
-	/** Whether the group is open at the specified index.
-	 * It is used to render {@link Group} and {@link Listgroup}.
-	 * <p> Default: true
+	/** Returns whether the group at the specified index is open.
+	 * The component reads it when it renders the model, and shows the
+	 * children of a closed group only after the group is opened.
 	 * @param groupIndex the index of the group.
+	 * @return true if the group is open
 	 * @since 6.0.0
 	 */
 	public boolean isGroupOpened(int groupIndex);
 
 	/** Opens the group at the specified index.
+	 * The component calls it when the user opens a group.
 	 * @param groupIndex the index of the group.
-	 * @return if it has been added successfully; false if it was opened.
+	 * @return true if the group was closed and is opened now; false if it
+	 * was already open.
 	 * @since 6.0.0
 	 */
 	public boolean addOpenGroup(int groupIndex);
 
 	/** Closes the group at the specified index.
+	 * The component calls it when the user closes a group.
 	 * @param groupIndex the index of the group.
-	 * @return if it has been removed successfully; false if it was closed.
+	 * @return true if the group was open and is closed now; false if it
+	 * was already closed.
 	 * @since 6.0.0
 	 */
 	public boolean removeOpenGroup(int groupIndex);

@@ -1946,9 +1946,8 @@ public class Tree extends MeshElement {
 	/** Sets the renderer which is used to render each item
 	 * if {@link #getModel} is not null.
 	 *
-	 * <p>Note: changing a render will not cause the tree to re-render.
-	 * If you want it to re-render, you could assign the same model again
-	 * (i.e., setModel(getModel())), or fire an {@link TreeDataEvent} event.
+	 * <p>Note: assigning another renderer renders the whole tree again in a
+	 * later event if {@link #getModel} is not null.
 	 *
 	 * @param renderer the renderer, or null to use the default.
 	 * @exception UiException if failed to initialize with the model

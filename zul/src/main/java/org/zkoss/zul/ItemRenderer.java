@@ -19,22 +19,29 @@ package org.zkoss.zul;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Used to generated the HTML fragment for the data associated
- * with a component, such as {@link Selectbox}.
- * 
+ * Renders each element of a component's model to a string, for components
+ * that show a model element as a string rather than as child components,
+ * such as {@link Selectbox}.
+ *
+ * <p>The owner component calls {@link #render} once for each element when it
+ * renders its model, and decides how the string is shown. {@link Selectbox},
+ * for example, shows it as the text of an option, escaped by the browser widget.
+ *
  * @author jumperchen
  * @since 6.0.0
  */
 public interface ItemRenderer<T> {
 
-	/** Renders the data to the corresponding HTML fragment, and returns
-	 * the HTML fragment.
+	/** Renders the data to a string and returns it.
 	 *
 	 * @param owner the component that this renderer belongs to (never null).
-	 * @param data that is returned from {@link ListModel#getElementAt}
-	 * @param index the data index that is currently being rendered 
-	 * @return the HTML fragment representing the data. It depends
-	 * on the component this renderer belongs to.
+	 * @param data the model element being rendered
+	 * @param index the index of the data in a list model, or among its siblings
+	 * in a tree model
+	 * @return the string representing the data. How it is shown depends
+	 * on the owner component.
+	 * @throws Exception if the data cannot be rendered. {@link Selectbox}
+	 * wraps it in a {@link org.zkoss.zk.ui.UiException}.
 	 */
 	public String render(Component owner, T data, int index) throws Exception;
 }

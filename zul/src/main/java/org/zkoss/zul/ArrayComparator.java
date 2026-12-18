@@ -17,11 +17,13 @@ import java.util.Comparator;
 import java.util.Objects;
 
 /**
- * Compares the specified element of the array.
- * It assumes the data passed to {@link #compare} is an array, and
- * it compares the n-th element, where n is passed in the constructor,
- * {@link #ArrayComparator} (the index parameter).
- * It also assumes the element must implement {@link Comparable}.
+ * Compares two arrays by their items at a given index, such as the rows of a
+ * two-dimensional array shown in a {@link Grid} or {@link Listbox}.
+ *
+ * <p>The items at the index must implement {@link Comparable}. If an object
+ * passed to {@link #compare} is a {@link TreeNode}, its
+ * {@link TreeNode#getData data} is compared instead, so it also works with
+ * the nodes of a {@link DefaultTreeModel}.
  *
  * @author tomyeh
  * @since 5.0.6
@@ -30,15 +32,24 @@ public class ArrayComparator<E> implements Comparator<E>, java.io.Serializable {
 	private final int _index;
 	private final boolean _ascending;
 
-	/** The constructor.
-	 * @param index which index of an array to compare
-	 * @param ascending whether to sort as ascending (or descending).
+	/** Creates a comparator of the items at the given index.
+	 * @param index the index of the item to compare in each array
+	 * @param ascending true to sort in ascending order, false to sort in
+	 * descending order
 	 */
 	public ArrayComparator(int index, boolean ascending) {
 		_index = index;
 		_ascending = ascending;
 	}
 
+	/** Compares the items at {@link #getIndex} of the two arrays, reversing
+	 * the result if the order is descending.
+	 * @throws IllegalArgumentException if an object is not an array
+	 * @throws ArrayIndexOutOfBoundsException if an array is too short
+	 * @throws ClassCastException if the item of {@code o1} is not
+	 * {@link Comparable}
+	 * @throws NullPointerException if an object, or the item of {@code o1}, is null
+	 */
 	@SuppressWarnings("unchecked")
 	public int compare(E o1, E o2) {
 		int v = ((Comparable) Array.get(getCompareObject(o1), _index))
@@ -52,13 +63,15 @@ public class ArrayComparator<E> implements Comparator<E>, java.io.Serializable {
 		return o;
 	}
 
-	/** Returns the index of the element.
+	/** Returns the index of the item compared in each array.
+	 * @return the index of the item compared in each array
 	 */
 	public int getIndex() {
 		return _index;
 	}
 
-	/** Returns whether the sorting is ascending.
+	/** Returns whether the order is ascending.
+	 * @return true if the order is ascending
 	 */
 	public boolean isAscending() {
 		return _ascending;
