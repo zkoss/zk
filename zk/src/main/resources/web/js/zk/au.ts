@@ -12,31 +12,62 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 	This program is distributed under LGPL Version 2.1 in the hope that
 	it will be useful, but WITHOUT ANY WARRANTY.
 */
+/**
+ * A listener of failed AU requests, registered with {@link zAu.onError}.
+ * It receives the response and the error code, and returns `true` to ignore the error.
+ */
 export type ErrorHandler = (response: AuResponse, errCode: number | string) => boolean;
 
+/**
+ * The type of {@link zAu.ajaxErrorHandler}.
+ * It receives the failed response, its status, its status text and the retry
+ * value, and returns the retry value (see {@link zAu.ajaxErrorHandler}).
+ */
 export type AjaxErrorHandler = (req: Response, status: number, statusText: string, ajaxReqTries?: number) => number;
 
+/** A command of an AU response. */
 export interface AuCommand {
+	/** The command name, such as `setAttr`. */
 	cmd: string;
+	/**
+	 * The arguments of the command. For a command of {@link zAu.cmd1}, the
+	 * first argument is the UUID of the target widget until it is resolved.
+	 */
 	data: ({ $u?: string } & zk.Widget | undefined)[]; // command-specific
 }
 
+/** The commands of one AU response, with the information of that response. */
 export interface AuCommands extends Array<AuCommand> {
+	/** The response ID (used to process the responses in sequence). */
 	rid?: string | number;
+	/** The desktop that the response belongs to (used by the performance meter). */
 	dt?: zk.Desktop;
+	/** The performance-meter IDs of the response (the `ZK-Client-Complete` header). */
 	pfIds?: string | null; // eslint-disable-line zk/noNull
+	/** The `rtags` of the request that this response answers. */
 	rtags?: Record<string, unknown>;
 }
 
+/** The information of an AU request that is being sent or waits to be re-sent. */
 export interface AuRequestInfo {
+	/** The sequence ID ({@link zAu.seqId}) when the request was sent. */
 	sid: number;
+	/** The URI that the request is sent to. */
 	uri: string;
+	/** The desktop that the request belongs to. */
 	dt: zk.Desktop;
+	/** The encoded content of the request. */
 	content: string | FormData;
+	/** Whether the request is implicit, i.e., no progress prompt is shown. */
 	implicit: boolean;
+	/**
+	 * Whether all events in the request are ignorable, i.e., its failure is not reported.
+	 */
 	ignorable: boolean;
 	tmout: number;
+	/** The merged `rtags` of the events in the request. */
 	rtags: Record<string, unknown>;
+	/** Whether to use Ajax even if a WebSocket is ready. */
 	forceAjax: boolean;
 	uploadCallbacks?: unknown[];
 	header?: Record<string, string>;
@@ -49,6 +80,7 @@ declare global {
 		responseText?: string;
 	}
 }
+/** The part of an Ajax (or WebSocket) response that the AU engine relies on. */
 export interface AuResponse extends Partial<Pick<XMLHttpRequest,
 	| 'responseText'
 	| 'readyState'
@@ -353,53 +385,76 @@ function _afterAction(wgt: zk.Widget, act: [CallableFunction, unknown]): boolean
 }
 
 /**
- * @class zAu
- * @import zk.Widget
- * @import zk.Desktop
- * @import zk.Event
- * @import zk.AuCmd0
- * @import zk.AuCmd1
  * The AU Engine used to send the AU requests to the server and to process
  * the AU responses.
  */
 export namespace au_global {
 	export namespace zAu {
+		/**
+		 * Whether sending AU requests is disabled. It is set when the desktop becomes
+		 * obsolete, before redirecting the whole window, or by an alert that asks to
+		 * stop AU requests.
+		 * @defaultValue `false`
+		 */
 		export var disabledRequest = false;
 		/** @internal */
 		export var _cInfoReg = false;
 		/** @internal */
 		export var _fetch = window.fetch.bind(window);
+		/**
+		 * The time (`Date.now()`) when the client engine last became idle after
+		 * processing AU responses.
+		 */
 		export let doneTime: number;
+		/** The time (`Date.now()`) when the last AU request was sent. */
 		export let sentTime: number;
+		/**
+		 * The widgets whose attributes are set (by `setAttr` or `setAttrs`) in the AU
+		 * response being processed. Their pending rerendering runs after all commands
+		 * of the response are processed.
+		 */
 		export let doAfterProcessWgts: zk.Widget[] | undefined;
 
-		/** Implements this function to be called if the request fails.
-		 * The function receives four arguments: The XHR (XMLHttpRequest) object,
-		 * a number describing the status of the request, a string describing the text
-		 * of the status, and a number describing the retry value to re-send.
+		/**
+		 * Implements this function to be called if the response of an AU request has an
+		 * HTTP status other than 200, unless an {@link onError} listener ignores the error
+		 * or an error URI is set for the status (see {@link setErrorURI}).
+		 * The function receives four arguments: the response (a Fetch API `Response`),
+		 * the status of the request, the text of the status, and the retry value.
+		 * It returns the retry value: if it is greater than zero, the request is re-sent
+		 * after {@link zk.resendTimeout} milliseconds and the value is decremented
+		 * (the function is then called again with the remaining value). Otherwise, the
+		 * request is not re-sent. Once it is set, ZK's own handling of such a response
+		 * (the automatic retry and the retry confirmation) is skipped.
+		 *
+		 * It is not called if the request cannot be sent, or for a `ZK-Error` header in a
+		 * 200 response. ZK handles those itself: it asks the user to retry a failed send, or
+		 * a `ZK-Error` of 5501 (out of sequence) or 5502 (activation timeout).
 		 *
 		 * For example,
 		 * ```ts
 		 * zAu.ajaxErrorHandler = function (req, status, statusText, ajaxReqTries) {
-		 * 	 if (ajaxReqTries == null)
-		 * 	    ajaxReqTries = 3; // retry 3 times
-		 *
-		 *    // reset the resendTimeout, for more detail, please refer to
-		 *    // http://books.zkoss.org/wiki/ZK_Configuration_Reference/zk.xml/The_client-config_Element/The_auto-resend-timeout_Element
+		 *    // reset the resendTimeout (the auto-resend-timeout in zk.xml)
 		 *    zk.resendTimeout = 2000;//wait 2 seconds to resend.
 		 *
 		 *    if (!zAu.confirmRetry("FAILED_TO_RESPONSE", status+(statusText?": "+statusText:"")))
 		 *       return 0; // no retry;
-		 *    return ajaxReqTries;
+		 *    return 1; // re-send once; if it fails again, this function asks again
 		 * }
 		 * ```
-		 * @param req - the object of XMLHttpRequest
+		 * @param req - the response of the failed request
 		 * @param status - the status of the request
 		 * @param statusText - the text of the status from the request
-		 * @param ajaxReqTries - the retry value for re-sending the request, if undefined means the function is invoked first time.
+		 * @param ajaxReqTries - the remaining retry value. It is `undefined` or `0` on the
+		 * first failure (`0` once any request has succeeded), and also `0` when the retries
+		 * are used up.
 		 * @since 6.5.2
 		 */
 		export let ajaxErrorHandler: AjaxErrorHandler | undefined;
+		/**
+		 * The name of the AU command being processed, or `undefined` if none. If a command
+		 * is skipped or fails, its name remains until a later command completes.
+		 */
 		export let processPhase: string | undefined;
 		/** @internal */
 		export let _clientInfo: unknown[];
@@ -439,18 +494,19 @@ export namespace au_global {
 				_detached.push(wgt);
 		}
 		/**
-		 * Register a listener that will be called when the Ajax request failed.
+		 * Registers a listener that will be called when the Ajax request failed.
 		 * The listener shall be `function (response, errCode)`
-		 *
-		 * where response is an instance of response from Fetch API,
-		 * and errCode is the error code.
-		 * Furthermore, the listener could return true to ignore the error.
-		 * In other words, if true is returned, the error is ignored (the
+		 * where `response` is the response from the Fetch API,
+		 * and `errCode` is the error code.
+		 * The listener could return `true` to ignore the error. In other words,
+		 * if `true` is returned, the error is ignored (the
 		 * listeners registered after won't be called either).
-		 * <p>Notice that response.status might be 200, since ZK might send the error
-		 * back with the ZK-Error header.
 		 *
-		 * <p>To remove the listener, use {@link unError}.
+		 * Notice that `response.status` might be 200, since ZK might send the error
+		 * back with the `ZK-Error` header.
+		 *
+		 * To remove the listener, use {@link unError}.
+		 * @param fn - the listener
 		 * @since 5.0.4
 		 * @see {@link unError}
 		 * @see {@link confirmRetry}
@@ -459,7 +515,8 @@ export namespace au_global {
 			_onErrs.push(fn);
 		}
 		/**
-		 * Unregister a listener for handling errors.
+		 * Unregisters a listener for handling errors.
+		 * @param fn - the listener registered with {@link onError}
 		 * @since 5.0.4
 		 * @see {@link onError}
 		 */
@@ -492,8 +549,9 @@ export namespace au_global {
 			ex ? zk.error(ex, false, errMsg) : zk.error(errMsg);
 		}
 		/**
-		 * @returns the URI for the specified error.
+		 * Returns the URI for the specified error.
 		 * @param code - the error code
+		 * @returns the URI, or `undefined` if none is set
 		 */
 		export function getErrorURI(code: number): string | undefined {
 			return zAu._errURIs['' + code];
@@ -518,9 +576,9 @@ export namespace au_global {
 				zAu._errURIs['' + String(code)] = uri!;
 		}
 		/**
-		 * Sets the URI for the server-push related error.
+		 * Returns the URI for the server-push related error.
 		 * @param code - the error code
-		 * @returns the URI.
+		 * @returns the URI, or `undefined` if none is set
 		 */
 		export function getPushErrorURI(code: number): string {
 			return _perrURIs['' + code];
@@ -547,16 +605,23 @@ export namespace au_global {
 		}
 
 		/**
-		 * @returns whether ZK Client Engine is busy for processing something,
-		 * such as mounting the widgets, processing the AU responses and on.
+		 * Returns whether ZK Client Engine is busy for processing something,
+		 * such as mounting the widgets, processing the AU responses and so on.
+		 * @returns `true` if it is busy
 		 */
 		export function processing(): boolean {
 			return zk.mounting || !!cmdsQue.length || !!zAu.ajaxReq || !!zAu.pendingReqInf;
 		}
 
 		/**
-		 * @returns extra headers that will be passed for each AU request to the server,
-		 * please note that this will be ignored for requests via websocket and rmDesktop.
+		 * Returns the extra headers that will be passed for each AU request to
+		 * the server.
+		 * Override it to add your own headers. The default implementation returns
+		 * an empty map.
+		 *
+		 * Notice that the headers are ignored for the requests sent via WebSocket and
+		 * for the `rmDesktop` request.
+		 * @returns a map of header names to values
 		 * @since 10.2.0
 		 */
 		export function getExtraHeaders(): Record<string, string> {
@@ -567,12 +632,14 @@ export namespace au_global {
 		 * Sends an AU request and appends it to the end if there is other pending
 		 * AU requests.
 		 *
-		 * @param aureq - the request. If {@link Event.target} is null,
-		 * the request will be sent to each desktop at the client.
+		 * @param aureq - the request. If {@link Event.target} is not specified (or is the
+		 * default desktop), the request will be sent to each desktop at the client.
 		 * @param timeout - the time (milliseconds) to wait before sending the request.
-		 * 0 is assumed if not specified or negative.
-		 * If negative, the request is assumed to be implicit, i.e., no message will
-		 * be shown if an error occurs.
+		 * If negative, the request is only queued: it is marked as deferred (`defer`
+		 * in {@link Event.opts}), so it is implicit, and it is sent together with
+		 * the next
+		 * request that is not negative.
+		 * @defaultValue `0`
 		 */
 		export function send(aureq: zk.Event, timeout = 0): void {
 			//ZK-2790: when unload event is triggered, the desktop is destroyed
@@ -595,12 +662,13 @@ export namespace au_global {
 		}
 		/**
 		 * Sends an AU request by placing in front of any other pending request.
-		 * @param aureq - the request. If {@link Event.target} is null,
+		 * @param aureq - the request. If {@link Event.target} is not specified,
 		 * the request will be sent to each desktop at the client.
 		 * @param timeout - the time (milliseconds) to wait before sending the request.
-		 * 0 is assumed if not specified or negative.
-		 * If negative, the request is assumed to be implicit, i.e., no message will
-		 * be shown if an error occurs.
+		 * If negative, the request is only queued in front and is sent together with
+		 * the next request that is sent (unlike {@link send}, it is not marked
+		 * as deferred).
+		 * @defaultValue `0`
 		 */
 		export function sendAhead(aureq: zk.Event, timeout = 0): void {
 			const t = aureq.target;
@@ -677,24 +745,25 @@ export namespace au_global {
 
 		/**
 		 * Processes the AU response sent from the server.
-		 * <p>Don't call it directly at the client.
+		 * Don't call it directly at the client.
 		 * @param cmd - the command, such as echo
-		 * @param data - the data in a JSON string.
+		 * @param data - the data in a JSON string. An empty string means no argument.
 		 */
 		export function process(cmd: string, data: string): void {
 			doProcess(cmd, (data ? jq.evalJSON(data) : []) as never);
 		}
 		/**
-		 * @returns whether to ignore the ESC keystroke.
-		 * It returns true if ZK Client Engine is sending an AU request
+		 * Returns whether to ignore the ESC keystroke.
+		 * @returns `true` if ZK Client Engine is sending an AU request
 		 */
 		export function shallIgnoreESC(): boolean {
 			return !!zAu.ajaxReq;
 		}
 		/**
-		 * Process the specified commands.
+		 * Processes the specified commands.
 		 * @param dtid - the desktop's ID
-		 * @param rs - a list of responses
+		 * @param rs - a list of responses, each of which is a pair of the command name
+		 * and the array of its arguments
 		 * @since 5.0.5
 		 */
 		export function doCmds(dtid: string, rs: [string, ({ $u?: string } & zk.Widget | undefined)[]][]): void {
@@ -766,11 +835,17 @@ export namespace au_global {
 		}
 
 		/**
-		 * Called before sending an AU request.
-		 * @defaultValue append {@link zk.Widget.autag} to `uri`.
-		 * <p>It is designed to be overriden by an application to record
-		 * what AU requests have been sent. For example, to work with Google Analytics,
-		 * you can add the following code:
+		 * Called before sending an AU request, to give the application a chance to
+		 * change the request URI.
+		 * @remarks
+		 * It is designed to be overridden by an application to record
+		 * what AU requests have been sent. The default implementation appends
+		 * the {@link zk.Widget.autag | autag} of the request's target widget
+		 * (and, if the URI has no `/_/` part yet, the desktop's request path) to `uri`;
+		 * it returns `uri` unchanged if the target has no `autag`.
+		 *
+		 * @example
+		 * To work with Google Analytics, add the following code:
 		 * ```html
 		 * <script defer="true"><![CDATA[
 		 * var pageTracker = _gat._getTracker("UA-123456");
@@ -797,7 +872,8 @@ export namespace au_global {
 		 * @param uri - the AU's request URI (such as /zkau)
 		 * @param aureq - the AU request
 		 * @param dt - the desktop
-		 * @returns the AU's request URI.
+		 * @returns the AU's request URI, to which the default implementation has
+		 * appended the target's `autag`.
 		 * @since 5.0.2
 		 */
 		export function beforeSend(uri: string, aureq: zk.Event, dt?: zk.Desktop): string {
@@ -818,20 +894,22 @@ export namespace au_global {
 			return uri;
 		}
 		/**
-		 * @returns the content to send to the server.
+		 * Encodes an AU request into the content to send to the server.
+		 * @remarks
 		 * By default, it is encoded into several parameters and the data
-		 * parameters (data_*) is encoded in JSON.
-		 * <p>If you prefer to encode it into another format, you could override
-		 * this method, and also implement a Java interface called
-		 * <a href="http://www.zkoss.org/javadoc/latest/zk/org/zkoss/zk/au/AuDecoder.html">org.zkoss.zk.au.AuDecoder</a>
-		 * to decode the format at the server.
-		 * <p>If you prefer to encode it into URI, you could override
-		 * {@link beforeSend}.
+		 * parameters (`data_*`) are encoded in JSON.
+		 *
+		 * If you prefer to encode it into another format, you could override
+		 * this method, and also implement the Java interface
+		 * `org.zkoss.zk.au.AuDecoder` to decode the format at the server.
+		 *
+		 * If you prefer to encode it into the URI, you could override {@link beforeSend}.
 		 * @param j - the order of the AU request. ZK sends a batch of AU
 		 * request at once and this argument indicates the order an AU request is
 		 * (starting from 0).
 		 * @param aureq - the AU request
 		 * @param dt - the desktop
+		 * @returns the content to send to the server.
 		 * @since 5.0.4
 		 */
 		export function encode(j: number, aureq: zk.Event, dt: zk.Desktop): string {
@@ -864,9 +942,13 @@ export namespace au_global {
 		}
 
 		/**
-		 * Enforces all pending AU requests of the specified desktop to send immediately
-		 * @returns whether it is sent successfully. If it has to wait
-		 * for other condition, this method returns false.
+		 * Enforces all pending AU requests of the specified desktop to send immediately.
+		 * @param dt - the desktop
+		 * @returns `false` if nothing is sent because sending is disabled
+		 * ({@link disabledRequest}), the page is unloading, or there is no pending
+		 * request; otherwise `true`,
+		 * even if the sending is postponed until the mounting or the previous request
+		 * is done.
 		 */
 		export function sendNow(dt: zk.Desktop): boolean {
 			// ZK-5906: a request deferred past unload would reach the removed desktop and redirect to timeout-uri
@@ -1021,7 +1103,9 @@ export namespace au_global {
 			return true;
 		}
 		/**
-		 * Add the AU request to the ajax queue.
+		 * Adds the AU request to the ajax queue of the desktop.
+		 * It does nothing if the desktop is obsolete.
+		 * @param dt - the desktop
 		 * @param aureq - the request.
 		 * @since 7.0.3
 		 */
@@ -1030,7 +1114,9 @@ export namespace au_global {
 				dt._aureqs.push(aureq);
 		}
 		/**
-		 * @returns all pending AU requests, an array of {@link Event}
+		 * Returns all pending AU requests of the desktop.
+		 * @param dt - the desktop
+		 * @returns an array of {@link Event}
 		 * @since 7.0.3
 		 */
 		export function getAuRequests(dt: zk.Desktop): zk.Event[] {
@@ -1047,6 +1133,8 @@ export namespace au_global {
 		}
 		/**
 		 * A map of Ajax default setting used to send the AU requests.
+		 * The default is based on `jq.ajaxSettings` with `global` off and
+		 * `application/x-www-form-urlencoded;charset=UTF-8` as the content type.
 		 */
 		export const ajaxSettings = zk.$default({
 			global: false,
@@ -1100,21 +1188,23 @@ export namespace au_global {
 		}
 
 		/**
-		 * Creates widgets based on an array of JavaScritp codes generated by
-		 * Component.redraw() at the server.
-		 * <p>This method is usually used with Java's ComponentsCtrl.redraw, and
-		 * {@link zk.Widget.replaceCavedChildren_}.
-		 * <p>Notice that, since the creation of widgets might cause some packages
-		 * to be loaded, the callback function, fn, might be called after this
-		 * method is returned
+		 * Creates widgets based on an array of JavaScript codes generated by
+		 * `Component.redraw()` at the server.
+		 *
+		 * This method is usually used with Java's `ComponentsCtrl.redraw`,
+		 * and {@link zk.Widget.replaceCavedChildren_}.
+		 *
+		 * Notice that, since the creation of widgets might cause some packages
+		 * to be loaded, the callback function, `fn`, might be called after this
+		 * method is returned.
 		 * @param codes - an array of JavaScript objects generated at the server.
-		 * For example, `smartUpdate("foo", ComponentsCtrl.redraw(getChildren());`
-		 * @param fn - the callback function. When the widgets are created.
+		 * For example, `smartUpdate("foo", ComponentsCtrl.redraw(getChildren()))`
+		 * @param fn - the callback function, called when the widgets are created.
 		 * `fn` is called with an array of {@link zk.Widget}. In other words,
 		 * the callback's signature is as follows:<br/>
 		 * `void callback(zk.Widget[] wgts);`
 		 * @param filter - the filter to avoid the use of widgets being replaced.
-		 * Ignored if null
+		 * Ignored if omitted.
 		 * @since 5.0.2
 		 */
 		export function createWidgets(codes: ArrayLike<unknown>[], fn: (wgts: zk.Widget[]) => void, filter?: (wgt: zk.Widget) => zk.Widget | undefined): void {
@@ -1262,6 +1352,13 @@ export namespace au_global {
 			return false;
 		}
 
+		/**
+		 * Parses the response text of an AU request and queues its commands.
+		 * @param reqInf - the information of the request that the response answers
+		 * @param response - the response
+		 * @returns `false` if the response is empty or cannot be parsed (an error is
+		 * shown for the latter); otherwise `true`
+		 */
 		export function pushReqCmds(reqInf: AuRequestInfo, response: AuResponse): boolean {
 			var dt = reqInf.dt,
 				rt = response.responseText;
@@ -1300,7 +1397,11 @@ export namespace au_global {
 			return true;
 		}
 
-		/* internal use only */
+		/**
+		 * Called when an AU response is handled: it processes the queued commands and
+		 * then sends the pending requests, if any.
+		 * @param sid - the sequence ID of the response, if any
+		 */
 		export function afterResponse(sid?: string): void {
 			zAu._doCmds(sid); //invokes checkProgressing
 
@@ -1311,6 +1412,15 @@ export namespace au_global {
 					ajaxSend2(dts[dtid], 0);
 			}
 		}
+		/**
+		 * Converts the data of an AU request to a JSON string.
+		 * If the data has `pageX` and `pageY` but no `x`, `x` and `y` are filled with the
+		 * coordinates relative to the target. A `DateImpl` value is converted and its key
+		 * is recorded in `z$dateKeys`. This method changes `data` in place.
+		 * @param target - the target widget of the request
+		 * @param data - the data to convert
+		 * @returns the JSON string
+		 */
 		export function toJSON(
 			target: zk.Widget | undefined,
 			data: // `pageX` and `pageY` should co-exist
@@ -1414,16 +1524,25 @@ export namespace au_global {
 			}
 			return data;
 		}
+		/**
+		 * The flag that an AU request is being sent (its value is `true` rather than an
+		 * `XMLHttpRequest`), or `undefined` if none.
+		 */
 		export let ajaxReq: XMLHttpRequest | undefined;
-		/* internal use only */
+		/** The information of the AU request being sent, or `undefined` if none. */
 		export let ajaxReqInf: AuRequestInfo | undefined;
-		/* internal use only */
+		/** The retry value of the current request (see {@link ajaxErrorHandler}). */
 		export let ajaxReqTries: number;
-		/* internal use only */
+		/**
+		 * The maximum number of AU requests sent at once; the rest are sent afterwards.
+		 */
 		export const ajaxReqMaxCount = 300;
-		/* internal use only */
+		/**
+		 * The sequence ID (1~9999) of the request being sent; it starts at a number
+		 * derived from the current time.
+		 */
 		export var seqId = (Date.now() % 9999) + 1;
-		/* internal use only */
+		/** The request waiting to be re-sent, or `undefined` if none. */
 		export let pendingReqInf: AuRequestInfo | undefined;
 		/** @internal */
 		export let _errCode: string | number | undefined;
@@ -1445,12 +1564,26 @@ export namespace au_global {
 					dt[prop] = s;
 			}
 		}
+		/**
+		 * Re-sends the AU request after the timeout. It does nothing if the response
+		 * of the request was already received (its sequence ID is no longer current).
+		 * @param reqInf - the information of the request to re-send
+		 * @param timeout - the delay in milliseconds
+		 * @defaultValue `0`
+		 */
 		export function ajaxReqResend(reqInf: AuRequestInfo, timeout?: number): void {
 			if (zAu.seqId == reqInf.sid) {//skip if the response was recived
 				zAu.pendingReqInf = reqInf;
 				setTimeout(ajaxReqResend2, timeout ?? 0);
 			}
 		}
+		/**
+		 * Calls the listeners registered with {@link onError} in the order
+		 * of registration.
+		 * @param response - the response of the failed request
+		 * @param errCode - the error code
+		 * @returns `true` if a listener ignores the error (the rest are not called)
+		 */
 		export function onResponseError(response: AuResponse, errCode: number | string): boolean {
 			//$clone first since it might add or remove onError
 			for (var errs = _onErrs.$clone(), fn: undefined | ErrorHandler; fn = errs.shift();)
@@ -1460,23 +1593,26 @@ export namespace au_global {
 		}
 
 		/**
-		 * @class zk.AuCmd0
-		 * The AU command handler for processes commands not related to widgets,
-		 * sent from the server.
-		 * @see {@link zAu.cmd0}
+		 * The AU command handlers for the commands sent from the server that have no target
+		 * widget as the required first argument (compare {@link cmd1}). Some still take the
+		 * UUID of a widget as an ordinary argument, such as `showBusy` and `wrongValue`.
 		 */
 		export namespace cmd0 { //no uuid at all
 			/**
-			 * Sets a bookmark
+			 * Sets a bookmark.
 			 * @param bk - the bookmark
 			 * @param replace - if true, it will replace the bookmark without creating
-			 * 		a new one history.
+			 * a new history entry.
 			 */
 			export function bookmark(bk: string, replace: boolean): void {
 				zk.bmk.bookmark(bk, replace);
 			}
 			/**
 			 * Shows an error to indicate the desktop is timeout.
+			 * It marks the desktop obsolete and disables AU requests, and shows a dialog
+			 * with the Reload and Cancel buttons. If `msg` starts with `script:`,
+			 * the rest
+			 * is evaluated as JavaScript instead.
 			 * @param dtid - the desktop UUID
 			 * @param msg - the error message
 			 */
@@ -1512,6 +1648,11 @@ export namespace au_global {
 			 * Shows an alert to indicate some error occurs.
 			 * For widget's error message, use {@link wrongValue} instead.
 			 * @param msg - the error message
+			 * @param title - the title of the alert
+			 * @param icon - the icon, such as `ERROR` or `INFORMATION`. `ERROR` is
+			 * used if omitted.
+			 * @param disabledAuRequest - whether to disable AU
+			 * requests ({@link disabledRequest})
 			 */
 			export function alert(msg: string, title: string, icon: string, disabledAuRequest: boolean): void {
 				if (disabledAuRequest)
@@ -1520,6 +1661,8 @@ export namespace au_global {
 			}
 			/**
 			 * Redirects to the specified URL.
+			 * Unless `target` is specified, or the URL only changes the bookmark of the
+			 * current page, AU requests are disabled afterwards.
 			 * @param url - the URL to redirect to
 			 * @param target - the window name to show the content
 			 * of the URL. If omitted, it will replace the current content.
@@ -1549,13 +1692,15 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Changes the brower window's titile.
+			 * Changes the browser window's title.
 			 * @param title - the new title
 			 */
 			export function title(title: string): void {
 				document.title = title;
 			}
 			/**
+			 * Logs the message(s) for debugging purpose. It is the same as
+			 * {@link zk.log}.
 			 * @see {@link zk.log}
 			 * @since 5.0.8
 			 */
@@ -1577,8 +1722,9 @@ export namespace au_global {
 			 * the server can return other commands.
 			 * It is used to give the end user a quick response before doing
 			 * a long operation.
+			 * It sends nothing if a `dummy` request of the desktop is already queued.
 			 * @param dtid - the desktop ID ({@link zk.Desktop}).
-			 * @see zk.AuCmd1#echo2
+			 * @see {@link zAu.cmd1.echo2}
 			 * @see {@link echoGx}
 			 */
 			export function echo(dtid?: string | zk.Desktop): void {
@@ -1597,10 +1743,11 @@ export namespace au_global {
 				}));
 			}
 			/**
-			 * Ask the client to echo back globally.
-			 * <p>Unlike {@link echo}, it will search all browser windows for
-			 * <p>Note: this feature requires ZK EE
+			 * Asks the client to echo back globally.
+			 * Unlike {@link echo}, it will search all browser windows for
 			 * the given desktop IDs.
+			 *
+			 * Note: this feature requires ZK EE. This implementation does nothing.
 			 * @param evtnm - the event name
 			 * @param data - any string-typed data
 			 * @param args - any number of desktop IDs.
@@ -1610,7 +1757,12 @@ export namespace au_global {
 
 			/**
 			 * Asks the client information.
-			 * The client will reply the information in the `onClientInfo` response.
+			 * The client will reply the information in the `onClientInfo` event: an array
+			 * of
+			 * the timezone offset, screen width and height, color depth, window inner
+			 * width and height, inner X and Y, device pixel ratio, orientation
+			 * and timezone ID.
+			 * Nothing is sent if the information is the same as the last one sent.
 			 * @param dtid - the desktop ID ({@link zk.Desktop}).
 			 */
 			export function clientInfo(dtid?: string): void {
@@ -1655,6 +1807,12 @@ export namespace au_global {
 					zAu._clientInfo,
 					{ implicit: true, rtags: { onClientInfo: 1 } }));
 			}
+			/**
+			 * Sends the `onVisibilityChange` event to tell the server whether the page is
+			 * hidden (`hidden`) and its visibility state (`visibilityState`).
+			 * The event is implicit and ignorable.
+			 * @param dtid - the desktop ID ({@link zk.Desktop}).
+			 */
 			export function visibilityChange(dtid?: string): void {
 				var hidden = !!(document.hidden || document[zk.vendor_ + 'Hidden']),
 					visibilityState = document.visibilityState || document[zk.vendor_ + 'VisibilityState'];
@@ -1672,7 +1830,7 @@ export namespace au_global {
 			/**
 			 * Asks the client to download the resource at the specified URL.
 			 * Multiple download requests are queued and processed sequentially to avoid
-			 * browser navigation cancellation issues.
+			 * browser navigation cancellation issues. It does nothing if `url` is empty.
 			 * @param url - the URL to download from
 			 */
 			export function download(url: string): void {
@@ -1738,8 +1896,10 @@ export namespace au_global {
 
 			/**
 			 * Sets the delay (in milliseconds) between sequential downloads.
-			 * Default is 500ms.
+			 * A negative value is ignored.
 			 * @param delay - delay in milliseconds
+			 * @defaultValue `500`
+			 * @see {@link getDownloadDelay}
 			 * @since 10.3.0
 			 */
 			export function setDownloadDelay(delay: number): void {
@@ -1751,6 +1911,7 @@ export namespace au_global {
 			/**
 			 * Gets the current download delay.
 			 * @returns the delay in milliseconds
+			 * @see {@link setDownloadDelay}
 			 * @since 10.3.0
 			 */
 			export function getDownloadDelay(): number {
@@ -1758,7 +1919,7 @@ export namespace au_global {
 			}
 
 			/**
-			 * Clears the download queue.
+			 * Clears the download queue, i.e., drops the downloads that have not started.
 			 * @since 10.3.0
 			 */
 			export function clearDownloadQueue(): void {
@@ -1812,7 +1973,7 @@ export namespace au_global {
 				return window.moveBy(x, y);
 			}
 			/**
-			 * Moves the browser window to the specified location
+			 * Moves the browser window to the specified location.
 			 * @param x - the left (pixels)
 			 * @param y - the top (pixels)
 			 */
@@ -1823,20 +1984,28 @@ export namespace au_global {
 			 * Sets the message used to confirm the user when he is closing
 			 * the browser window.
 			 * @param msg - the message to show in the confirm dialog
+			 * ({@link zk.confirmClose}). An empty message lets the user close the window
+			 * directly.
 			 */
 			export function cfmClose(msg: string): void {
 				zk.confirmClose = msg;
 			}
 			/**
 			 * Shows a notification popup.
+			 * If the `zul.wgt` package is not available, `msg` is shown with
+			 * {@link jq.alert} instead.
 			 * @param msg - message to show
 			 * @param type - the notification type (warning, info, error)
 			 * @param pid - uuid of the page to which it belongs
-			 * @param ref - a reference component
-			 * @param pos - the position of notification
+			 * @param ref - a reference component, or `undefined` to be based on the
+			 * browser window
+			 * @param pos - the position of notification, such as `before_start` or
+			 * `at_pointer`
 			 * @param off - the offset of x and y
-			 * @param dur - the duration of notification
-			 * @param closable - the close button of notification
+			 * @param dur - the duration of notification in milliseconds. If zero or
+			 * negative, it is not closed automatically; if it is not closable either,
+			 * it closes when the user clicks elsewhere.
+			 * @param closable - whether to show a close button on the notification
 			 */
 			export function showNotification(msg: string, type: zul.wgt.NotificationType, pid: string, ref: zk.Widget,
 				pos: string, off: zk.Offset, dur: number, closable: boolean): void {
@@ -1861,13 +2030,15 @@ export namespace au_global {
 			}
 			/**
 			 * Shows the busy message covering the specified widget.
+			 * Nothing is shown if the widget is not found.
 			 * @param uuid - the component's UUID
 			 * @param msg - the message.
 			 */
 			export function showBusy(uuid: string, msg: string): void
 			/**
 			 * Shows the busy message covering the whole browser window.
-			 * @param msg - the message.
+			 * @param msg - the message. A default message (`msgzk.PLEASE_WAIT`) is shown
+			 * if it is empty.
 			 */
 			export function showBusy(msg: string): void
 			export function showBusy(uuid: string, msg?: string): void {
@@ -1897,7 +2068,9 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Removes the busy message covering the specified widget.
+			 * Removes the busy message covering the specified widget, or, if `uuid` is
+			 * omitted, the one covering the whole browser window (the focus is then moved
+			 * back to the previously focused widget).
 			 * @param uuid - the component's UUID
 			 */
 			export function clearBusy(uuid?: string): void {
@@ -1927,10 +2100,10 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Closes the all error messages related to the specified widgets.
+			 * Closes all error messages related to the specified widgets.
 			 * It assumes {@link zk.Widget} has a method called `clearErrorMessage`
 			 * (such as {@link zul.inp.InputWidget.clearErrorMessage}).
-			 * If no such method, nothing happens.
+			 * If no such method, the error box shown by {@link wrongValue}, if any, is closed.
 			 * @param args - any number of UUID of widgets.
 			 * @see {@link wrongValue}
 			 */
@@ -1952,7 +2125,8 @@ export namespace au_global {
 			 * Shows the error messages for the specified widgets.
 			 * It assumes {@link zk.Widget} has a method called `setErrorMessage`
 			 * (such as {@link zul.inp.InputWidget#setErrorMessage}).
-			 * If no such method, {@link jq.alert} is used instead.
+			 * If no such method, an error box is shown for the widget ({@link jq.alert} is
+			 * used if the `zul` package is not loaded).
 			 * @param args - the widgets and messages. The first argument
 			 * is the widget's UUID, and the second is the error message.
 			 * The third is UUID, then the fourth the error message, and so on.
@@ -1980,12 +2154,12 @@ export namespace au_global {
 				// has been removed since 7.0.6
 			}
 			/**
-			 * Submit a form.
+			 * Submits a form, after a short delay (50 ms).
 			 * This method looks for the widget first. If found and the widget
 			 * has a method called `submit`, then the widget's `submit`
 			 * method is called. Otherwise, it looks for the DOM element
 			 * and invokes the `submit` method (i.e., assume it is
-			 * the FROM element).
+			 * the FORM element).
 			 * @param id - the UUID of the widget, or the ID of the FORM element.
 			 */
 			export function submit(id: string): void {
@@ -1998,7 +2172,7 @@ export namespace au_global {
 				}, 50);
 			}
 			/**
-			 * Scrolls the widget or an DOM element into the view
+			 * Scrolls the widget or a DOM element into the view.
 			 * @param id - the UUID of the widget, or the ID of the DOM element.
 			 */
 			export function scrollIntoView(id: string): void {
@@ -2018,9 +2192,10 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Loads a JavaScript file and execute it.
+			 * Loads a JavaScript file and executes it.
 			 * @param url - the JavaScript file path
 			 * @param callback - the function to execute after the JavaScript file loaded.
+			 * If it is a string, it is evaluated as JavaScript.
 			 * @param once - true means the JavaScript file will be cached.
 			 * @since 8.0.0
 			 */
@@ -2037,7 +2212,7 @@ export namespace au_global {
 				});
 			}
 			/**
-			 * @see {@link zk.loadCSS}
+			 * Loads a CSS file. It is the same as {@link zk.loadCSS}.
 			 * @param href - the URL of the CSS file.
 			 * @param id - the identifier. Ignored if not specified.
 			 * @param media - the media attribute. Ignored if not specified.
@@ -2059,7 +2234,8 @@ export namespace au_global {
 					window.history.pushState(state, title, url);
 			}
 			/**
-			 * Ask the client to sync all the errorboxes and its reference widget position on the desktop.
+			 * Asks the client to sync all the errorboxes and its reference widget
+			 * position on the desktop.
 			 * @since 8.5.2
 			 */
 			export function syncAllErrorbox(): void {
@@ -2071,13 +2247,17 @@ export namespace au_global {
 			}
 		}
 		/**
-		 * @class zk.AuCmd1
-		 * The AU command handler for processes commands related to widgets,
-		 * sent from the server.
+		 * The AU command handlers for the commands sent from the server that are
+		 * related to widgets. The first argument is the target widget, resolved from
+		 * the UUID that the server sends. Except for `invoke` and `addChd`, a command
+		 * is dropped if the widget is not found.
 		 */
 		export namespace cmd1 {
 			/**
 			 * Sets the attribute of a widget.
+			 * If `name` is `z$al`, `value` is a map of attribute names to functions that
+			 * return
+			 * the values, which are set after the required packages are loaded.
 			 * @param wgt - the widget
 			 * @param name - the name of the attribute
 			 * @param value - the value of the attribute.
@@ -2133,7 +2313,7 @@ export namespace au_global {
 			 * Adds the widget(s) generated by evaluating the specified JavaScript code snippet
 			 * after the specified widget (as sibling).
 			 * @param wgt - the existent widget that new widget(s) will be inserted after
-			 * @param the - JavaScript code snippet to generate new widget(s).
+			 * @param codes - the JavaScript code snippets to generate new widget(s).
 			 */
 			export function addAft(wgt: zk.Widget, ...codes: string[]): void {
 				const p = wgt.parent,
@@ -2174,7 +2354,7 @@ export namespace au_global {
 			 * Adds the widget(s) generated by evaluating the specified JavaScript code snippet
 			 * before the specified widget (as sibling).
 			 * @param wgt - the existent widget that new widget(s) will be inserted before
-			 * @param rargs - the JavaScript code snippet to generate new widget(s).
+			 * @param rargs - the JavaScript code snippets to generate new widget(s).
 			 */
 			export function addBfr(wgt: zk.Widget, ...rargs: string[]): void {
 				var p = wgt.parent!,
@@ -2204,8 +2384,11 @@ export namespace au_global {
 			/**
 			 * Adds the widget(s) generated by evaluating the specified JavaScript code snippet
 			 * as the last child of the specified widget.
+			 * If `wgt` is not found, the new widget(s) become children of the document
+			 * body
+			 * (possible if `<?page complete="true"?>`).
 			 * @param wgt - the existent widget that will become the parent of new widget(s)
-			 * @param rargs - the JavaScript code snippet to generate new widget(s).
+			 * @param rargs - the JavaScript code snippets to generate new widget(s).
 			 */
 			export function addChd(wgt: zk.Widget, ...rargs: string[]): void {
 				if (wgt) {
@@ -2242,6 +2425,8 @@ export namespace au_global {
 			}
 			/**
 			 * Removes the widget.
+			 * The removed widget is remembered until the AU response is processed,
+			 * so that it can still be resolved while mounting.
 			 * @param wgt - the widget to remove
 			 */
 			export function rm(wgt: zk.Widget): void {
@@ -2251,7 +2436,7 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Rename UUID.
+			 * Renames the UUID of a widget.
 			 * @param wgt - the widget to rename
 			 * @param newId - the new UUID
 			 * @since 5.0.3
@@ -2262,9 +2447,10 @@ export namespace au_global {
 			}
 
 			/**
-			 * Set the focus to the specified widget.
-			 * It invokes {@link zk.Widget#focus}. Not all widgets support
-			 * this method. In other words, it has no effect if the widget doesn't support it.
+			 * Sets the focus to the specified widget.
+			 * It invokes {@link zk.Widget.focus}, after the animation (if any) is done.
+			 * Not all widgets support this method. In other words, it has no effect if
+			 * the widget doesn't support it.
 			 * @param wgt - the widget.
 			 */
 			export function focus(wgt: zk.Widget): void {
@@ -2279,13 +2465,13 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Selects all text of the specified widget.
+			 * Selects the text of the specified widget.
 			 * It invokes the `select` method, if any, of the widget.
 			 * It does nothing if the method doesn't exist.
 			 * @param wgt - the widget.
 			 * @param start - the starting index of the selection range
 			 * @param end - the ending index of the selection range (excluding).
-			 * 		In other words, the text between start and (end-1) is selected.
+			 * In other words, the text between start and (end-1) is selected.
 			 */
 			export function select(wgt: zk.Widget & { select?(s, e) }, start: number, end: number): void {
 				if (wgt.select) wgt.select(start, end);
@@ -2296,6 +2482,8 @@ export namespace au_global {
 			 * ```ts
 			 * wgt[func].apply(wgt, vararg);
 			 * ```
+			 * If `wgt` is not found, `func` is taken as the name of a global function
+			 * (resolved by {@link zk.$import}) and called without a target.
 			 *
 			 * @param wgt - the widget to invoke
 			 * @param func - the function name
@@ -2315,20 +2503,23 @@ export namespace au_global {
 				}
 			}
 			/**
-			 * Ask the client to echo back an AU request with the specified
-			 * evant name and the target widget.
+			 * Asks the client to echo back an AU request with the specified
+			 * event name and the target widget.
+			 * The request is an ignorable `echo` event whose data is the event name
+			 * (followed by `data`, if any).
 			 * @param wgt - the target widget to which the AU request will be sent
 			 * @param evtnm - the name of the event, such as onUser
 			 * @param data - any data
-			 * @see zk.AuCmd0#echo
-			 * @see zk.AuCmd0#echoGx
+			 * @see {@link zAu.cmd0.echo}
+			 * @see {@link zAu.cmd0.echoGx}
 			 */
 			export function echo2(wgt: zk.Widget, evtnm: string, data: unknown): void {
 				zAu.send(new zk.Event(wgt, 'echo',
 					data != null ? [evtnm, data] : [evtnm], { ignorable: true }));
 			}
 			/**
-			 * Ask the client to re-cacluate the size of the given widget.
+			 * Asks the client to re-calculate the size of the given widget.
+			 * The cached size (such as of `hflex="min"`) is cleaned up first.
 			 * @param wgt - the widget to resize
 			 * @since 5.0.8
 			 */
@@ -2336,7 +2527,7 @@ export namespace au_global {
 				zUtl.fireSized(wgt, 1); //force cleanup
 			}
 			/**
-			 * Ask the client to sync a target widget and its errorbox position.
+			 * Asks the client to sync a target widget and its errorbox position.
 			 * @param wgt - the widget
 			 * @since 8.5.2
 			 */
@@ -2351,8 +2542,10 @@ export namespace au_global {
 }
 
 /**
- * Adds a function that will be executed after onResponse events are done.
- * That means, after au responses, the function added in the afterAuResponse() will be invoked
+ * Adds a function that will be executed when the client finishes processing the commands
+ * of an AU response, or earlier if the processing pauses to wait for a mounting (the
+ * remaining commands then run after it). It runs before the `onResponse` watch is fired.
+ * The function is invoked once only.
  * @param fn - the function to execute after au responses
  * @since 7.0.6
  */
@@ -2362,6 +2555,9 @@ export function afterAuResponse(fn: () => void): void {
 }
 zk.afterAuResponse = afterAuResponse;
 
+/**
+ * Invokes (and removes) the functions added by {@link afterAuResponse}.
+ */
 export function doAfterAuResponse(): void {
 	// Fix ZK-5017, not to use a live array for doAfterAuResponse();
 	let backup = _aftAuResp.splice(0, _aftAuResp.length);
@@ -2372,7 +2568,14 @@ export function doAfterAuResponse(): void {
 zk.doAfterAuResponse = doAfterAuResponse;
 
 export namespace au_global {
-	export function onIframeURLChange(uuid: string, url: string): void { //doc in jsdoc
+	/**
+	 * Called when the URL of an iframe changes; it fires the `onURIChange` event
+	 * with the URL at the widget of the given UUID (nothing happens while the
+	 * page is unloading or if the widget is not found).
+	 * @param uuid - the UUID of the widget that owns the iframe
+	 * @param url - the new URL
+	 */
+	export function onIframeURLChange(uuid: string, url: string): void {
 		if (!zk.unloading) {
 			var wgt = zk.Widget.$(uuid);
 			if (wgt) wgt.fire('onURIChange', url);

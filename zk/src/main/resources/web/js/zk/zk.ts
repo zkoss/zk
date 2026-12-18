@@ -25,16 +25,29 @@ function _zk(sel?: string | Node | JQuery | JQuery.Event | zk.Event | zk.Widget 
 	return jq(sel, _zk).zk;
 }
 
+/** The options of {@link zk.ajaxURI} and {@link zk.ajaxResourceURI}. */
 export interface AjaxURIOptions {
+	/**
+	 * The desktop (or its ID) whose URIs are used. If omitted, the default desktop
+	 * (normally the last one created) is used.
+	 */
 	desktop: zk.Desktop;
+	/** Whether to generate a URI for accessing the ZK update engine. */
 	au: boolean;
+	/** Whether to generate a URI for accessing the ZK resource engine. */
 	resource: boolean;
+	/** Whether to drop the session ID (and the other parameters) of the base URI. */
 	ignoreSession: boolean;
 }
 
 /** Copies a map of properties (or options) from one object to another
  * and optionally copies the original value to another map.
- * Example: extending Array
+ *
+ * Notice that {@link zk.copy} copies the properties directly regardless
+ * if the target object has a setter or not. It is fast but if you want
+ * to go through the setter, if any, use {@link zk.set} instead.
+ * @example
+ * Extending Array
  * ```ts
  * zk.copy(Array.prototype, {
  *   $addAll: function (o) {
@@ -42,7 +55,8 @@ export interface AjaxURIOptions {
  *   }
  * });
  * ```
- * Example: copy style and restore back
+ * @example
+ * Copying the style and restoring it back
  * ```ts
  * var backup = {};
  * zk.copy(n.style, {
@@ -56,13 +70,10 @@ export interface AjaxURIOptions {
  * 	 zk.copy(n.style, backup);
  * }
  * ```
- * <p>Notice that {@link zk.copy} copies the properties directly regardless
- * if the target object has a setter or not. It is fast but if you want
- * to go thru the setter, if any, use {@link set}
- * instead.
- * @param dst - the destination object to copy properties to
+ * @param dst - the destination object to copy properties to. A new object is created if
+ * it is falsy.
  * @param src - the source object to copy properties from
- * @param backup - the map to stor the original value
+ * @param backup - the map to store the original value
  * @returns the destination object
  * @since 5.0.3
  */
@@ -341,33 +352,31 @@ type UnknownValues = unknown | R<UnknownProps>;
 const _caches: UnknownProps = {};
 
 /**
- * @class zk
- * @import zk.Package
- * @import zk.Class
- * @import zk.Desktop
- * @import zk.Widget
  * A collection of ZK core utilities.
  * The utilities are mostly related to the language enhancement we added to JavaScript,
  * such as {@link zk.$extends} and {@link zk.$package}.
- * <p>Refer to {@link jq} for DOM related utilities.
+ *
+ * Refer to {@link jq} for DOM related utilities.
  */
 
 /**
- * A map of all classes, `Map<int oid, zk.Class cls>`.
+ * A map of all classes; the key is the `$oid` of the class.
  * @since 5.0.8
  */
 _zk.classes = {} as Record<number, unknown>;
 /**
- * @returns if the given JS object is a class ({@link zk.Class}).
- * @param cls - the object to test whether it is a class (aka., a  ZK class)
+ * Tests whether the given JS object is a class that extends {@link zk.Object}.
+ * @param cls - the object to test whether it is a class (aka., a ZK class)
+ * @returns `true` if it is a class
  * @since 5.0.9
  */
 _zk.isClass = function (cls: unknown): boolean {
 	return cls != null && ((cls as NewableFunction).prototype instanceof ZKObject);
 };
 /**
- * @returns whether the given JS object is a ZK object ({@link zk.Object}).
+ * Tests whether the given JS object is a ZK object ({@link zk.Object}).
  * @param o - the object to test whether it is a ZK object
+ * @returns `true` if it is a ZK object
  * @since 5.0.9
  */
 _zk.isObject = function (o: unknown): boolean {
@@ -389,25 +398,32 @@ _zk.tipDelay = 800;
  * @since 6.5.2
  */
 _zk.resendTimeout = 200;
-/** The last position that the mouse was clicked (including left and right clicks). */
+/**
+ * The last position that the mouse was clicked (including left and right clicks).
+ * @defaultValue `[0, 0]`
+ */
 _zk.clickPointer = [0, 0] as zk.Offset;
-/** The position of the mouse (including mouse move and click). */
+/**
+ * The position of the mouse (including mouse move and click).
+ * @defaultValue `[0, 0]`
+ */
 _zk.currentPointer = [0, 0] as zk.Offset;
-/** The widget that gains the focus now, or null if no one gains focus now. */
+/** The widget that gains the focus now, or `undefined` if no one gains focus now. */
 _zk.currentFocus = undefined as zk.Widget | undefined;
-/** The topmost modal window, or null if no modal window at all. */
+/** The topmost modal window, or `undefined` if no modal window at all. */
 _zk.currentModal = undefined as zul.wnd.Window | undefined;
 /**
  * The number of widget packages (i.e., JavaScript files) being loaded
  * (and not yet complete).
- * <p>When the JavaScript files of widgets are loading, you shall not create
+ *
+ * When the JavaScript files of widgets are loading, you shall not create
  * any widget. Rather, you can use {@link afterLoad} to execute the creation
  * and other tasks after all required JavaScript files are loaded.
+ * @defaultValue `0`
  * @see {@link load}
  * @see {@link afterLoad}
  * @see {@link processing}
  * @see {@link mounting}
- * @type int
  */
 _zk.loading = 0;
 /**
@@ -415,46 +431,48 @@ _zk.loading = 0;
  * By mounting we mean the creation of the peer widgets under the
  * control of the server. To run after the mounting of the peer widgets,
  * use {@link afterMount}
+ * @defaultValue `false`
  * @see {@link afterMount}
  * @see {@link processing}
  * @see {@link loading}
  * @see {@link booted}
- * @type boolean
  */
 _zk.mounting = false;
 /**
  * Whether Client Engine is processing something, such as processing
  * an AU response. This flag is set when {@link startProcessing}
  * is called, and cleaned when {@link endProcessing} is called.
+ * @defaultValue `false`
  * @see {@link startProcessing}
  * @see {@link loading}
  * @see {@link mounting}
- * @type boolean
  */
 _zk.processing = false;
 /**
  * Indicates whether ZK Client Engine has been booted and created the initial widgets.
- * It is useful to know if it is caused by an asynchronous update (i.e., zk.booted is true).
+ * It is useful to know if it is caused by an asynchronous update (i.e., `zk.booted`
+ * is true).
+ * @defaultValue `false`
  * @see {@link mounting}
  * @see {@link unloading}
- * @type boolean
  */
 _zk.booted = false;
 /**
  * Indicates whether the browser is unloading this document.
  * Note: when the function registered with {@link beforeUnload} is called, this flag is not set yet.
+ * @defaultValue `false`
  * @see {@link loading}
  * @see {@link booted}
- * @type boolean
  */
 _zk.unloading = false;
 /**
  * Indicates if the application is busy.
- * It is actually a number that is increased when {@link zk.AuCmd0.showBusy} is called,
- * and decreased when {@link zk.AuCmd0.clearBusy} is called.
+ * It is actually a number that is increased when the busy message covering
+ * the whole window is shown ({@link zAu.cmd0.showBusy}),
+ * and decreased when it is cleared ({@link zAu.cmd0.clearBusy}).
  * In other words, it is set by the application, and used to
  * indicate the application (rather than ZK) is busy.
- * @type int
+ * @defaultValue `0`
  * @since 5.0.1
  */
 _zk.busy = 0;
@@ -462,7 +480,7 @@ _zk.busy = 0;
  * The application's name, which will be initialized as server-side's
  * `WebApp.getAppName()`.
  * It will be used as title of {@link jq.alert}.
- * @type String
+ * @defaultValue `'ZK'`
  * @since 5.0.6
  */
 _zk.appName = 'ZK';
@@ -473,33 +491,34 @@ declare namespace _zk {
 	/** The build of ZK, such as '08113021' */
 	export let build: string;
 
-	/** The user agent of the browser. */
+	/** The user agent of the browser, in lower case. */
 	export let agent: string;
 	/**
 	 * The version as double (only the first two part of the version, such as 3.5)
 	 * if it is Gecko-based browsers,
-	 * such as Firefox.
+	 * such as Firefox. It is falsy if not.
 	 */
 	export let gecko: string | number | false | undefined;
 	/**
-	 * The version as double (only the first two part of the version, such as 3.6) if it is Firefox,
-	 * such as Firefox. Notice that it is Firefox's version, such as
+	 * The version as double (only the first two part of the version, such as 3.6) if
+	 * it is Firefox.
+	 * Notice that it is Firefox's version, such as
 	 * 3.5, 3.6 and 4.0.
-	 * If not a firefox, it is null.
-	 * @type Double
+	 * It is falsy if not a Firefox.
 	 * @since 5.0.6
 	 */
 	export let ff: string | number | false | undefined;
 	/**
-	 * The version as double (only the first two part of the version, such as 533.1) if it is Safari-based, or null if not.
+	 * Whether it is a Safari-based browser, i.e., a WebKit-based one that is not Chrome.
 	 */
 	// eslint-disable-next-line zk/preferStrictBooleanType
 	export let safari: boolean | undefined;
 	/**
-	 * The version as double (only the first two part of the version, such as 10.1) if it is Opera, or null if not.
+	 * The version as double (only the first two part of the version, such as 10.1) if it
+	 * is Opera. It is falsy if not.
 	 */
 	export let opera: string | number | false | undefined;
-	/** Whether it supports CSS3. */
+	/** Whether it supports CSS3. It is always `true`. */
 	export let css3: boolean;
 
 	/** The character used for decimal sign. */
@@ -519,12 +538,13 @@ declare namespace _zk {
 	 */
 	export let alerting: boolean;
 	/**
-	 * Indicates whether {@link Widget#id} is always the same
-	 * as {@link Widget#uuid}.
-	 * <p>By default, it is false.
-	 * <p>You could enable it if the pure-client approach is taken,
+	 * Indicates whether {@link zk.Widget.id} is always the
+	 * same as {@link zk.Widget.uuid}.
+	 *
+	 * You could enable it if the pure-client approach is taken,
 	 * since it is more convenient. However, it also means the concept of
 	 * ID space is no longer valid.
+	 * @defaultValue `false`
 	 */
 	export let spaceless: boolean;
 	/**
@@ -538,26 +558,28 @@ declare namespace _zk {
 	 */
 	export let touchEnabled: boolean;
 	/** The widget that captures the keystrokes.
-	 * Used to specify a widget that shall receive the following the onKeyPress and onKeyUp events, no matter what widget the event occurs on.
+	 * Used to specify a widget that shall receive the following `onKeyPress` and
+	 * `onKeyUp` events, no matter what widget the event occurs on.
 	 * ```ts
 	 * doKeyDown_: function () {
 	 *   zk.keyCapture = this;
 	 *   this.$supers('doKeyDown_', arguments);
 	 * }
 	 * ```
-	 * <p>Notice that the key capture is reset automatically after processing onKeyUp_.
+	 * Notice that the key capture is reset automatically after processing `onKeyUp_`.
 	 * @see {@link mouseCapture}
 	 */
 	export let keyCapture: zk.Widget | undefined;
 	/** The widget that captures the mouse events.
-	 * Used to specify a widget that shall receive the following the onMouseMove and onMouseUp events, no matter what widget the event occurs on.
+	 * Used to specify a widget that shall receive the following `onMouseMove` and
+	 * `onMouseUp` events, no matter what widget the event occurs on.
 	 * ```ts
 	 * doMouseDown_: function () {
 	 *   zk.mouseCapture = this;
 	 *   this.$supers('doMouseDown_', arguments);
 	 * }
 	 * ```
-	 * <p>Notice that the mouse capture is reset automatically after processing onMouseUp_.
+	 * Notice that the mouse capture is reset automatically after processing `onMouseUp_`.
 	 * @see {@link keyCapture}
 	 */
 	export let mouseCapture: zk.Widget | undefined;
@@ -567,7 +589,7 @@ declare namespace _zk {
  * Retrieves and removes the value of the specified name of the given map.
  * @param props - a map of properties
  * @param nm - the name to retrieve the value
- * @returns the value.
+ * @returns the value, or `undefined` if `props` is not specified or has no such property.
  * @since 5.0.2
  */
 _zk.cut = function <T> (props: Record<string, T>, nm: string): T | undefined {
@@ -584,18 +606,22 @@ _zk.cut = function <T> (props: Record<string, T>, nm: string): T | undefined {
  * If the package is already defined, it does nothing but returns the package.
  * It is similar to Java's package statement except it returns the package
  * object.
- * <p>Notice the package is usually defined automatically by use of
- * <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Widget_Package_Descriptor">WPD</a>,
- * so you're rarely need to use this method.
  *
- * <p>Example:
+ * Notice the package is usually defined automatically by use of
+ * a widget package descriptor (WPD), so you rarely need to use this method.
+ * @example
+ * Defining a package and a class in it.
  * ```ts
  * var foo = zk.$package('com.foo');
  * foo.Cool = zk.$extends(zk.Object);
  * ```
- *
  * @param name - the name of the package.
- * @returns Package
+ * @param end - whether to mark the package as loaded ({@link zk.setLoaded}) when it
+ * is created.
+ * Pass `false` to mark it manually. It is used only by the server-side `WpdExtendlet`.
+ * @param wv - whether the package has a companion `wv` (weave) package. It is used only
+ * by the server-side `WpdExtendlet`.
+ * @returns the package object
  * @see {@link zk.$import}
  * @see {@link zk.load}
  */
@@ -617,30 +643,31 @@ _zk.$package = function (name: string, end?: boolean, wv?: boolean): unknown { /
 	}
 };
 /**
- * Imports a class or a package. It returns null if the package or class is not defined yet.
- * It returns null if the package or class is not defined yet and
- * `fn` is null.
- * <p>If an additional function, `fn` is specified,
+ * Imports a class or a package. It returns `undefined` if the package or class is
+ * not defined yet
+ * and `fn` is not specified.
+ *
+ * If an additional function, `fn` is specified,
  * this method assumes `name`
- * is a class and it will load the package of the class first.
- * If not found. Then, invoke the function after the class is loaded.
+ * is a class. If the class is not found, it loads the package of the class first
+ * and then invokes the function after the class is loaded.
  * For example, the following creates a Listbox widget after loading
  * the package.
- * <p>Example:
+ * @example
+ * Importing packages and classes.
  * ```ts
  * var foo = zk.$import('com.foo');
  * var cool = new foo.Cool();
- * var Cool = zk.$import('com.foo.Cooler');
+ * var Cooler = zk.$import('com.foo.Cooler');
  * var cooler = new Cooler();
  *
  * zk.$import('zul.sel.Listbox', function (cls) {new cls();});
  * ```
  * @param name - The name of the package or the class.
- * @param fn - The function to call after the class is loaded.
- * @returns a package ({@link Package}) or a class ({@link Class})
+ * @param fn - The function to call with the class after the class is loaded.
+ * @returns the package or the class, or `undefined` if it is not defined yet
  * @see {@link zk.$package}
  * @see {@link zk.load}
- * @see {@link zk.$import}
  */
 _zk.$import = function (name: string, fn?: CallableFunction): unknown {
 	var last;
@@ -668,7 +695,8 @@ _zk.$import = function (name: string, fn?: CallableFunction): unknown {
 };
 
 /** Defines a class. It returns the class being defined.
- * <p>Example:
+ * @example
+ * Defining a widget class.
  * ```ts
  * zul.Label = zk.$extends(zk.Widget, {
  *   _value: '',
@@ -680,9 +708,9 @@ _zk.$import = function (name: string, fn?: CallableFunction): unknown {
  *   }
  * });
  * ```
- * <h3>$define</h3>
+ * ### $define
  * To simplify the declaration of the getters and setters, `$define`
- * is introduced. It is shortcut to invoke define. For example,
+ * is introduced. It is a shortcut to invoke {@link define}. For example,
  * ```ts
  * foo.Widget = zk.$extends(zk.Widget, {
  *    _value: '',
@@ -695,7 +723,7 @@ _zk.$import = function (name: string, fn?: CallableFunction): unknown {
  *    }
  * });
  * ```
- * <p>is equivalent to
+ * which is equivalent to
  * ```ts
  * foo.Widget = zk.$extends(zk.Widget, {
  *   _value: '',
@@ -708,7 +736,7 @@ _zk.$import = function (name: string, fn?: CallableFunction): unknown {
  *   value: null
  * });
  * ```
- * <p>is equivalent to
+ * which is equivalent to
  * ```ts
  * foo.Widget = zk.$extends(zk.Widget, {
  *   _value: '',
@@ -735,8 +763,8 @@ _zk.$import = function (name: string, fn?: CallableFunction): unknown {
  * @param members - a map of non-static members
  * @param staticMembers - a map of static members. Ignored if omitted.
  * @returns the class being defined
- * @see {@link define}
- * @see {@link override}
+ * @see {@link zk.define}
+ * @see {@link zk.override}
  */
 _zk.$extends = function<S extends typeof ZKObject, D, D2> (superclass: S,
 		members: D & ThisType<D>, staticMembers?: D2): S {
@@ -764,7 +792,9 @@ _zk.$extends = function<S extends typeof ZKObject, D, D2> (superclass: S,
 };
 
 /** Provides the default values for the specified options.
- * <p>Example:
+ * A default is assigned to `opts` only if the property of `opts` is `undefined`.
+ * @example
+ * Merging the options passed in with the defaults.
  * ```ts
  * process: function (opts, defaultOptions) {
  *   opts = zk.$default(opts, defaultOptions);
@@ -774,8 +804,8 @@ _zk.$extends = function<S extends typeof ZKObject, D, D2> (superclass: S,
  * opts = zk.$default(opts, {timeout: 100, max: true});
  *   //timeout and max are assigned to opts only if no such property found in opts
  * ```
- * @param opts - a map of options to which default options will be added
- * If null, an empty map is created automatically.
+ * @param opts - a map of options to which default options will be added.
+ * If it is falsy, an empty map is created automatically.
  * @param defaults - a map of default options
  * @returns the merged options
  * @see {@link zk.copy}
@@ -798,7 +828,10 @@ _zk.$default = function<T, U> (opts: T, defaults: U): T & U {
  * For example, the members of all deriving classes will be overriden too,
  * if necessary.</li>
  * </ol>
- * <p>Example,
+ * If `dst` is a prototype of a ZK class (it has `$init`), the data properties that `dst`
+ * did not have are applied again in `$init`, so the instances created later get them.
+ * @example
+ * Overriding the methods of a class and calling the original ones.
  * ```ts
  * var _xCombobox = {}
  * zk.override(zul.inp.Combobox.prototype, _xCombobox, {
@@ -819,18 +852,11 @@ _zk.$default = function<T, U> (opts: T, defaults: U): T & U {
  */
 function override<T, U>(dst: T, backup: Record<string, unknown>, src: U & Partial<T> & ThisType<T & U>): T & U;
 /**
- * Overrides a particular method.
- * The old method will be returned, and the caller could store it for
- * calling back. For example,
+ * Returns the old method, so the caller could store it for calling back.
  *
- * ```ts
- * var superopen = zk.override(zul.inp.Combobox.prototype.open,
- *  function () {
- *    superopen.apply(this, arguments);
- *    //do whatever you want
- *  });
- * ```
- *
+ * Notice that this form only returns `oldfunc`: it does not install `newfunc`
+ * on any object, because it receives functions rather than an object and a name.
+ * To replace a method of an object, use the other forms.
  * @param oldfunc - the old function that will be replaced
  * @param newfunc - the new function that will replace the old function
  * @returns the old function (i.e., oldfunc)
@@ -839,12 +865,12 @@ function override<T, U>(dst: T, backup: Record<string, unknown>, src: U & Partia
 function override<T extends () => void>(oldfunc: T, newfunc: () => void): T;
 /**
  * Overrides a particular method or data member.
- * The old method will be stored in method called $nm (assuming nm is
- * the method name to override. For example,
+ * The old method will be stored in a member called `$nm` (assuming `nm` is
+ * the method name to override). For example,
  *
  * ```ts
- * zk.override(zul.inp.Combobox.prototype, {},
- *  open() {
+ * zk.override(zul.inp.Combobox.prototype, 'open',
+ *  function () {
  *    this.$open.apply(this, arguments);
  *    //do whatever you want
  *  }
@@ -899,7 +925,7 @@ function override<T extends () => void, U> (dst: T, backup: Record<string, unkno
 }
 _zk.override = override;
 
-/** Replaces existing properties and add new properties.
+/** Replaces existing properties and adds new properties.
  * It is similar to {@link zk.override}, except
  * <ol>
  * <li>It preserves the overwritten members (methods or data) in the return
@@ -909,7 +935,8 @@ _zk.override = override;
  * if necessary.</li>
  * <li>Overlapping properties must have identical types.</li>
  * </ol>
- * <p>Example,
+ * @example
+ * Augmenting the methods of a class and calling the original ones.
  * ```ts
  * var _xCombobox = zk.augment(zul.inp.Combobox.prototype, {
  * redrawpp_: function (out) {
@@ -959,19 +986,23 @@ _zk.augment = function<D extends Pick<S, keyof D & keyof S>, S> (dst: D, src: S 
 };
 
 /** Defines the setter and getter methods.
- * <p>Notice that you rarely need to invoke this method directly. Rather, you can specify them in a property named $define, when calling #$extends.
- * <p>For example, the following code snippet
+ *
+ * Notice that you rarely need to invoke this method directly. Rather, you can specify
+ * them in a property named `$define`, when calling {@link zk.$extends}.
+ *
+ * For example, the following code snippet
  * ```ts
  * zk.define(zul.wgt.Button, {
  *   disabled: null
  * });
  * ```
  *
- * is equivalent to define three methods, isDisabled, getDisabled and setDisabled, as follows:
+ * is equivalent to define three methods, `isDisabled`, `getDisabled` and
+ * `setDisabled`, as follows:
  *
  * ```ts
  * zul.wgt.Button = zk.$extends(zk.Widget, {
- *   isDisabled: _zkf = function () {
+ *   getDisabled: _zkf = function () {
  *     return this._disabled;
  *   },
  *   isDisabled: _zkf,
@@ -996,14 +1027,18 @@ _zk.augment = function<D extends Pick<S, keyof D & keyof S>, S> (dst: D, src: S 
  *
  * ```ts
  * setDisabled: function (v, opts) {
+ *   var o = this._disabled;
  *   this._disabled = v;
- *   if (this._disabled !== v || opts?.force)
+ *   if (o !== v || opts?.force)
  *     if (this.desktop) this.rerender();
  *   return this;
  * }
  * ```
  *
- * If you want to pre-process the value, you can specify a two-element array. The first element is the function to pre-process the value, while the second is to post-process if the value is changed, as described above. For example,
+ * If you want to pre-process the value, you can specify a two-element array. The first
+ * element is the function to pre-process the value (its return value is stored), while
+ * the second is to post-process if the value is changed, as described above. If the array
+ * has only the first element, there is no post-processing. For example,
  *
  * ```ts
  * zk.define(zul.wgt.Button, {
@@ -1021,24 +1056,32 @@ _zk.augment = function<D extends Pick<S, keyof D & keyof S>, S> (dst: D, src: S 
  * will cause the setter to equivalent to
  *
  * ```ts
- * setDisabled: function (v) {
+ * setDisabled: function (v, opts) {
+ *   var o = this._disabled;
  *   v = v != null && v != false;
  *   this._disabled = v;
- *   if (this._disabled !== v || opts?.force)
+ *   if (o !== v || opts?.force)
  *     if (this.desktop) this.rerender();
  *   return this;
  * }
  * ```
  *
- * Notice that when the function (specified in props) is called, the arguments are the same as the arguments passed to the setter (including additional arguments. For example, if button.setDisabled(true, false) is called, then the specified function is called with two arguments, true and false. In additions, as shown above, you can enforce the invocation of the function by passing a map with force as true.
+ * Notice that when the function (specified in props) is called, the arguments are the
+ * same as the arguments passed to the setter (including additional arguments), not the
+ * pre-processed value. For example, if `button.setDisabled(true, false)` is called, then
+ * the specified function is called with two arguments, `true` and `false`. In addition,
+ * as shown above, you can enforce the invocation of the function by passing a map with
+ * `force` as true.
  *
  * ```ts
  * wgt.setSomething(somevalue, {force:true});
  * ```
  * @param klass - the class to define the members
- * @param props - the map of members (aka., properties)
- * @see {@link zk.$extends}
+ * @param props - the map of members (aka., properties). Each key is the property name,
+ * and each value is `null`, the function to post-process, or the array of the functions
+ * to pre-process and post-process.
  * @returns the class being defined
+ * @see {@link zk.$extends}
  */
 _zk.define = function (klass: NewableFunction, props: Record<string, CallableFunction[] | CallableFunction>) {
 	for (var nm in props) {
@@ -1059,14 +1102,14 @@ _zk.define = function (klass: NewableFunction, props: Record<string, CallableFun
 };
 
 /**
- * A does-nothing-but-returns-false function.
+ * A function that does nothing but returns `false`.
  */
 _zk.$void = function (): false {return false;};
 
 /**
  * Parses a string to an integer.
- * <p>It is the same as the built-in parseInt method except it never return
- * NaN (rather, it returns 0).
+ * It is the same as the built-in `parseInt` method except it never returns
+ * `NaN` (rather, it returns 0).
  * @param v - the text to parse
  * @param b - represent the base of the number in the string. 10 is assumed if omitted.
  * @returns the integer
@@ -1075,8 +1118,8 @@ _zk.parseInt = function (v: string | number | boolean | undefined, b?: number): 
 	return v && !isNaN(v = parseInt(v as string, b || 10)) ? v : 0;
 };
 /** Parses a string to a floating number.
- * <p>It is the same as the built-in parseFloat method except it never return
- * NaN (rather, it returns 0).
+ * It is the same as the built-in `parseFloat` method except it never returns
+ * `NaN` (rather, it returns 0).
  * @param v - the text to parse
  * @returns the floating number
  * @since 5.0.2
@@ -1087,10 +1130,11 @@ _zk.parseFloat = function (v: string | number | boolean | undefined): number {
 
 /**
  * Assigns a value to the specified property.
- * <p>For example, `zk.set(obj, "x", 123)`:<br/>
- * If setX is defined in obj, obj.setX(123) is called.
- * If not defined, obj.x = 123 is called.
- * <p>Anotehr example:
+ * For example, `zk.set(obj, "x", 123)`:<br/>
+ * If `setX` is defined in `obj`, `obj.setX(123)` is called.
+ * If not defined, `obj.x = 123` is called.
+ *
+ * Another example:
  * ```ts
  * zk.set(o, 'value', true); //set a single property
  * ```
@@ -1100,20 +1144,21 @@ _zk.parseFloat = function (v: string | number | boolean | undefined): number {
  * @param extra - an extra argument to pass to the setX method
  * as the extra argument (the second argument).
  * For example, `zk.set(obj, 'x', 123, true)` invokes `obj.setX(123, true)`.
- * @see {@link get}
  * @returns the destination object
+ * @see {@link get}
  */
 function set<T>(o: T, name: string, value: unknown, extra: Record<string, unknown>): T;
 /**
  * Sets the given properties from one object to another.
- * Example:
+ * @example
+ * Copying the properties `foo` and `mike`.
  * ```ts
  * zk.set(dst, src, ["foo", "mike"]);
  * ```
- * If dst has a method called setFoo and src has method called getMike,
+ * If `dst` has a method called `setFoo` and `src` has a method called `getMike`,
  * then it is equivalent to
  * ```ts
- * dst.setFoo("foo", src["foo"]);
+ * dst.setFoo(src["foo"]);
  * dst["mike"] = src.getMike();
  * ```
  *
@@ -1122,7 +1167,8 @@ function set<T>(o: T, name: string, value: unknown, extra: Record<string, unknow
  * @param props - an array of property names (String)
  * @param ignoreUndefined - whether to ignore undefined.
  * Optional (if not specified, false is assumed).
- * If true and src[name] is undefined, then dst[name] won't be assigned.
+ * If true and `src[name]` is undefined (and `src` has no getter of it), then `dst[name]`
+ * won't be assigned.
  * @returns the destination object
  * @since 5.0.3
  * @see {@link zk.copy}
@@ -1159,15 +1205,16 @@ _zk._set2 = function (o: zk.Object, mtd: CallableFunction | undefined, name: str
 		o[name!] = value as never;
 };
 /** Retrieves a value from the specified property.
- * <p>For example, `zk.get(obj, "x")`:<br/>
- * If getX or isX is defined in obj, obj.isX() or obj.getX() is returned.
- * If not defined, obj.x is returned.
- * <p>Another example:
+ * For example, `zk.get(obj, "x")`:<br/>
+ * If `getX` or `isX` is defined in `obj`, `obj.getX()` (or else `obj.isX()`) is returned.
+ * If not defined, `obj.x` is returned.
+ *
+ * Another example:
  * ```ts
  * zk.get(o, 'value');
  * ```
  * @param o - the object to retrieve value from
- * @param name - the name
+ * @param name - the property's name
  * @returns the value of the property
  */
 _zk.get = function (o: zk.Object, name: string): unknown {
@@ -1179,14 +1226,20 @@ _zk.get = function (o: zk.Object, name: string): unknown {
 	return o[name];
 };
 
-/** Set a flag, {@link processing}, to indicate that it starts a processing. It also shows a message to indicate "processing" after the specified timeout.
- * <p>Example:
+/**
+ * Sets a flag, {@link processing}, to indicate that it starts a processing.
+ * It also shows a message to indicate "processing" after the specified timeout.
+ * @example
+ * Wrapping a lengthy operation.
  * ```ts
  * zk.startProcessing(1000);
  * //do the lengthy operation
  * zk.endProcessing();
  * ```
- * @param timeout - the delay before showing a message to indicate "processing".
+ * @param timeout - the delay (milliseconds) before showing a message to indicate
+ * "processing". A negative value is treated as 0.
+ * @param pid - the ID that {@link endProcessing} can use to cancel this message. It is
+ * for ZK's internal use.
  * @see {@link zk.processing}
  * @see {@link zk.endProcessing}
  */
@@ -1197,13 +1250,18 @@ _zk.startProcessing = function (timeout: number, pid?: number /* internal use on
 		_procq[pid] = t;
 	}
 };
-/** Clears a flag, {@link processing}, to indicate that it the processing has done. It also removes a message, if any, that indicates "processing".
- * <p>Example:
+/**
+ * Clears a flag, {@link processing}, to indicate that the processing has been done.
+ * It also removes a message, if any, that indicates "processing".
+ * @example
+ * Wrapping a lengthy operation.
  * ```ts
  * zk.startProcessing(1000);
  * //do the lengthy operation
  * zk.endProcessing();
  * ```
+ * @param pid - the ID passed to {@link startProcessing}, whose pending message is
+ * cancelled. It is for ZK's internal use.
  * @see {@link zk.startProcessing}
  */
 _zk.endProcessing = function (pid?: number | string /* internal use only */): void {
@@ -1225,8 +1283,10 @@ _zk.endProcessing = function (pid?: number | string /* internal use only */): vo
 };
 
 /**
- * Disable the default behavior of ESC. In other words, after called, the user cannot abort the loading from the server.
- * <p>To enable ESC, you have to invoke {@link enableESC} and the number
+ * Disables the default behavior of ESC. In other words, after called, the user cannot
+ * abort the loading from the server.
+ *
+ * To enable ESC, you have to invoke {@link enableESC} and the number
  * of invocations shall be the same.
  * @see {@link zk.enableESC}
  */
@@ -1243,13 +1303,17 @@ _zk.enableESC = function (): void {
 _zk._noESC = 0; //# of disableESC being called (also used by mount.js)
 
 /**
- * Display an error message to indicate an error.
- * Example:
+ * Displays an error message to indicate an error.
+ * @example
+ * Showing an error message.
  * ```ts
  * zk.error('Oops! Something wrong:(');
  * ```
  * @param err - the error or error message
- * @param silent - only show error box
+ * @param silent - whether to show the error box only. If false or omitted, the stack of
+ * the error is also
+ * written to the debug log and, if the client is configured to send errors, sent to
+ * the server.
  * @param errMsg - the error message to show instead of err.message, ignored if err is a string
  * @see {@link errorPush}
  * @see {@link errorDismiss}
@@ -1268,20 +1332,22 @@ _zk.error = function (err: Error | string, silent?: boolean, errMsg?: string): v
 	_zk.errorPush(msg);
 };
 /**
- * If in debug-js, use console log to display an log message to indicate an debug log.
- * Example:
+ * Writes a message to the browser console, if in debug-js, to indicate a debug log.
+ * @example
+ * Writing a debug log.
  * ```ts
  * zk.debugLog('Oops! Something wrong:(');
  * ```
- * @param msg - the warning message
+ * @param msg - the message
  * @since 8.5.0
  */
 _zk.debugLog = function (msg: string): void {
 	if (_zk.debugJS) console.log(msg); // eslint-disable-line no-console
 };
 /**
- * Push an error message to the error box.
- * Example:
+ * Pushes an error message to the error box.
+ * @example
+ * Pushing an error message.
  * ```ts
  * zk.errorPush('Oops! Something wrong:(');
  * ```
@@ -1293,7 +1359,8 @@ _zk.errorPush = function (msg: string): void {
 	_zk._Erbx.push(msg);
 };
 /** Closes all error messages shown by {@link error}.
- * Example:
+ * @example
+ * Closing the error box.
  * ```ts
  * zk.errorDismiss();
  * ```
@@ -1302,13 +1369,18 @@ _zk.errorPush = function (msg: string): void {
 _zk.errorDismiss = function (): void {
 	_zk._Erbx.remove();
 };
-/** Logs an message for debugging purpose.
- * Example:
+/** Logs a message for debugging purpose.
+ * The message is appended to a text area (`zk_log`) that is shown in the page
+ * shortly afterwards.
+ * @example
+ * Logging messages.
  * ```ts
  * zk.log('reach here');
- * zk.log('value is", value);
+ * zk.log('value is', value);
  * ```
- * @param detailed - varient number of arguments to log
+ * @param detailed - a variable number of arguments to log. If the first one is
+ * `zk` itself, the others are logged in detail (the properties of an object are
+ * listed).
  * @see {@link zk.stamp}
  */
 _zk.log = function (detailed): void {
@@ -1320,19 +1392,19 @@ _zk.log = function (detailed): void {
 	_logmsg = (_logmsg ? _logmsg + msg : msg) + '\n';
 	setTimeout(function () {jq(doLog);}, 300);
 };
-/** Make a time stamp for this momemt; used for performance tuning.
+/** Makes a time stamp for this moment; used for performance tuning.
  * A time stamp is represented by a name. It is an easy way to measure
  * the performance. At the end of executions, the time spent between
  * any two stamps (including beginning and ending) will be logged
  * (with {@link zk.log}).
+ *
+ * If `name` is omitted, it logs the information of all stamps made so far.
+ * After the invocation, all stamps are reset.
  * @param name - the unique name to represent a time stamp
- * @param noAutoLog - whehter not to auto log the result.
+ * @param noAutoLog - whether not to auto log the result.
  * If omitted or false, {@link zk.stamp} will be invoked automatically
  * to log the info and clean up all stamps after mounting is completed.
  * Turn it off, if you prefer to invoke it manually.
- *
- * Logs the information of all stamps made by {@link zk.stamp}.
- * After the invocation, all stamps are reset.
  */
 _zk.stamp = function (name?: string, noAutoLog?: boolean): void {
 	if (name) {
@@ -1350,18 +1422,21 @@ _zk.stamp = function (name?: string, noAutoLog?: boolean): void {
 };
 
 /** Encodes and returns the URI to communicate with the server.
- * Example:
+ * @example
+ * Generating the URI of a script.
  * ```ts
  * document.createElement("script").src = zk.ajaxURI('/web/js/com/foo/mine.js',{au:true});
  * ```
- * @param uri - the URI related to the AU engine. If null, the base URI is returned.
- * @param opts - the options. Allowed values:<br/>
- * <ul>
- * <li>au - whether to generate an URI for accessing the ZK update engine. If not specified, it is used to generate an URL to access any servlet</li>
- * <li>resource - whether to generate an URI for accessing the ZK resource engine. If not specified, it is used to generate an URL to access any servlet</li>
- * <li>desktop - the desktop or its ID. If null, the first desktop is used.</li>
- * <li>ignoreSession - whether to handle the session ID in the base URI.</li>
- * </ul>
+ * @param uri - the URI related to the AU engine. If it is omitted and `au` is true, the
+ *   base URI of the update engine is returned.
+ * @param opts - the options ({@link AjaxURIOptions}). Allowed values:
+ * - `au`: whether to generate a URI for accessing the ZK update engine. If not specified,
+ *   it is used to generate a URL to access any servlet
+ * - `resource`: whether to generate a URI for accessing the ZK resource engine. If not
+ *   specified, it is used to generate a URL to access any servlet
+ * - `desktop`: the desktop or its ID. If omitted, the default desktop (normally the last
+ *   one created) is used.
+ * - `ignoreSession`: whether to drop the session ID in the base URI.
  * @returns the encoded URI
  */
 _zk.ajaxURI = function (uri: string | undefined, opts?: Partial<AjaxURIOptions>): string {
@@ -1409,19 +1484,17 @@ _zk.ajaxURI = function (uri: string | undefined, opts?: Partial<AjaxURIOptions>)
 };
 /**
  * Encodes and returns the resource URI from Class-Web Resources (CWR).
- * Example:
+ * @example
+ * Generating the URI of a CSS resource.
  * ```ts
  * var res = zk.ajaxResourceURI('/js/my/path/res.css');
  * ```
  *
  * @param uri - the resource URI.
- * @param version - the version string to build the cache-friendly URI. If none is set, use zk.build by default.
- * @param opts - the options. Allowed values:<br/>
- * <ul>
- * <li>au - whether to generate an URI for accessing the ZK update engine. If not specified, it is used to generate an URL to access any servlet</li>
- * <li>desktop - the desktop or its ID. If null, the first desktop is used.</li>
- * <li>ignoreSession - whether to handle the session ID in the base URI.</li>
- * </ul>
+ * @param version - the version string to build the cache-friendly URI. If none is set,
+ * `zk.build` is used by default.
+ * @param opts - the options, the same as those of {@link ajaxURI}. Notice that
+ * `resource` is always set to true (in `opts` itself, if it is specified).
  * @returns the encoded resource URI
  * @since 9.0.0
  */
@@ -1438,11 +1511,13 @@ _zk.ajaxResourceURI = function (uri: string, version?: string, opts?: Partial<Aj
 /**
  * Declares the desktop is used for the stateless context.
  * By stateless we mean the server doesn't maintain any widget at all.
- * @param dtid - the ID of the desktop to create
+ * @param dtid - the ID of the desktop to create. An ID is generated if omitted.
  * @param contextURI - the context URI, such as /zkdemo
  * @param updateURI - the update URI, such as /zkdemo/zkau
+ * @param resourceURI - the resource URI, such as /zkdemo/zkres
  * @param reqURI - the URI of the request path.
- * @returns the stateless desktop being created
+ * @returns the desktop being created, or the existing one of the same ID if it is marked
+ * as stateless. It throws if the existing one is not marked as stateless.
  */
 _zk.stateless = function (dtid?: string, contextURI?: string, updateURI?: string, resourceURI?: string, reqURI?: string) {
 	var Desktop = zk.Desktop, dt: undefined | zk.Desktop;
@@ -1458,9 +1533,10 @@ _zk.stateless = function (dtid?: string, contextURI?: string, updateURI?: string
 	return dt || new Desktop(dtid, contextURI, updateURI, reqURI, true as unknown as string);
 };
 /**
- * Adds data attribute handler
+ * Adds a data attribute handler.
  * @param name - the attribute name
- * @param script - the JS content
+ * @param script - the JS content, i.e., the source of a function `(wgt, value)`
+ * that handles the attribute
  * @since 8.0.0
  */
 _zk.addDataHandler = function (name: string, script: string): void {
@@ -1469,7 +1545,8 @@ _zk.addDataHandler = function (name: string, script: string): void {
 	_zk.dataHandlers[name] = script;
 };
 /**
- * Test whether the name of the data attribute exists.
+ * Tests whether the name of the data attribute exists.
+ * @param name - the attribute name
  * @returns true if existing.
  * @since 8.0.0
  */
@@ -1477,7 +1554,10 @@ _zk.hasDataHandler = function (name: string): boolean {
 	return !!(_zk.dataHandlers && _zk.dataHandlers[name]);
 };
 /**
- * @returns the dataHandler (with a `run` method) from the given name
+ * Returns the data handler of the given name.
+ * An error is shown (and `undefined` is returned) if there is no such handler.
+ * @param name - the attribute name
+ * @returns the data handler (with a `run(wgt, dataValue)` method)
  * @since 8.0.0
  */
 _zk.getDataHandler = function (name: string) {
@@ -1523,7 +1603,9 @@ _zk.getDataHandler = function (name: string) {
 };
 /**
  * Intercepts a widget, when specific method has been called, the interceptor would be called first.
- * <p>Example,
+ * A method of the interceptor map that the class does not have is ignored.
+ * @example
+ * Intercepting `open` of a combobox.
  * ```ts
  * zk.$intercepts(zul.inp.Combobox, {
  *   open: function () {
@@ -1533,14 +1615,17 @@ _zk.getDataHandler = function (name: string) {
  *   }
  * });
  * ```
- * <p>In the interceptor function, you could call this.$getInterceptorContext$() to get the context object.
- * The context object has several properties, it would help you the deal with the interceptor:
- * <ul>
- * <li>context.stop - whether to call the original method in the widget.</li>
- * <li>context.result - the return value of the widget function.</li>
- * <li>context.args - the original arguments in the function of widget, you could update it for calling the original method.</li>
- * </ul>
- * @param targetClass - the destination object to override
+ * In the interceptor function, you could call `this.$getInterceptorContext$()` to get
+ * the context object.
+ * The context object has several properties, it would help you to deal with
+ * the interceptor:
+ * - `context.stop`: whether to skip the original method in the widget. It is `false`
+ *   initially.
+ * - `context.result`: the return value of the widget function, if the original method is
+ *   skipped.
+ * - `context.args`: the original arguments in the function of widget, you could update it
+ *   for calling the original method.
+ * @param targetClass - the class whose methods to intercept
  * @param interceptor - the interceptor map corresponds to the widget methods
  * @since 8.0.3
  */
@@ -1690,12 +1775,13 @@ if (bodycls)
 _zk.vendor_ = _zk.vendor.toLowerCase();
 
 
-/** @class zk.Buffer
- * A string concatenation implementation to speed up the rendering performance
- * in the modern browsers, except IE or MS's Edge. The implementation is to
+/**
+ * A string concatenation implementation to speed up the rendering performance.
+ * The implementation is to
  * cheat the mold js of the ZK widgets' implementation that it assumed the
  * argument is an array type in the early ZK version.
- * <p>Note: if the default implementation breaks the backward compatibility,
+ *
+ * Note: if the default implementation breaks the backward compatibility,
  * please use the following script to overwrite the implementation as the same
  * as the early ZK version. For example,
  * ```ts
@@ -1709,6 +1795,12 @@ class Buffer extends Array<string> {
 		super();
 		this.out = '';
 	}
+	/**
+	 * Appends the non-null strings to the text buffer. The array itself stays empty,
+	 * so the return value is always 0 and is not the length of the text.
+	 * @param items - the strings to append
+	 * @returns always 0
+	 */
 	override push(...items: (string | null | undefined)[]): number {
 		for (const item of items) {
 			if (item != null) {
@@ -1717,6 +1809,12 @@ class Buffer extends Array<string> {
 		}
 		return this.length;
 	}
+	/**
+	 * Returns the concatenated text.
+	 * @param separator - omit it or pass an empty string; any other separator throws
+	 * an error.
+	 * @returns the text
+	 */
 	override join(separator?: string): string {
 		if (separator)
 			throw 'Wrong usage here! Please run the script `zk.Buffer = Array;` instead.';
@@ -1746,9 +1844,8 @@ _zk.Buffer = Buffer as never as typeof Array<string>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PickFunction<T, K extends keyof T> = T[K] extends ((...args: any) => any) ? T[K] : never;
 
-/** @class zk.Object
+/**
  * The root of the class hierarchy.
- * @see zk.Class
  */
 // Originally, making ZKObject abstract is to allow zk.regClass to accept abstract
 // classes as parameter, yet it also makes sense that ZKObject is defined abstract
@@ -1775,9 +1872,10 @@ export abstract class ZKObject {
 	}
 
 	/**
-	 * The constructor.
-	 * @defaultValue it does nothing so the subclass needs not to copy back
+	 * The constructor of a class defined with {@link zk.$extends}.
+	 * The default implementation does nothing, so the subclass needs not to call back
 	 * (also harmless to call back).
+	 * @param props - the arguments passed to the constructor
 	 * @see {@link afterInit}
 	 * @deprecated as of 10.0 released. Using ES6 `constructor` instead.
 	 */
@@ -1789,8 +1887,14 @@ export abstract class ZKObject {
 	/**
 	 * This function is called after the object is initialized and all its member
 	 * fields are ready to use.
+	 * It is called once for an object created by a class defined
+	 * with {@link zk.$extends} or decorated with `zk.WrapClass`,
+	 * after `$init` (and not for the base classes of the created class). The default
+	 * implementation does nothing; an override is not required to call `super`
+	 * unless a base class overrides it.
 	 * @param props - the properties passed by constructor.
 	 * @since 10.0.0
+	 * @protected
 	 */
 	afterCreated_(props?: Record<string, unknown> | typeof zkac): void {
 		// empty for subclass to override
@@ -1799,14 +1903,16 @@ export abstract class ZKObject {
 	/**
 	 * Specifies a function that shall be called after the object is initialized,
 	 * i.e., after {@link zk.Object.$init} is called. This method can be called only during the execution of {@link zk.Object.$init}.
-	 * <p>It is an advance feature that is used to allow a base class to do something that needs to wait for all deriving classes have been initialized.
 	 *
-	 * <p>Invocation Sequence:
-	<ul>
-	<li>The most derived class's $init (subclass)</li>
-	<li>The based class's $init (if the derived class's $init invokes this.$supers('$init', arguments))</li>
-	<li>The first function, if any, be added with afterInit, then the second (in the same order that afterInit was called)... </li>
-	</ul>
+	 * It is an advanced feature that is used to allow a base class to do something that
+	 * needs to wait for all deriving classes to be initialized.
+	 *
+	 * Invocation sequence:
+	 * 1. The most derived class's `$init` (subclass)
+	 * 2. The base class's `$init` (if the derived class's `$init` invokes
+	 *    `this.$supers('$init', arguments)`)
+	 * 3. The first function, if any, added with `afterInit`, then the second (in the same
+	 *    order that `afterInit` was called)...
 	 * @param func - the function to register for execution later
 	 * @see {@link zk.Object.$init}
 	 * @deprecated as of 10.0 released. Using {@link afterCreated_} instead.
@@ -1822,7 +1928,8 @@ export abstract class ZKObject {
 	}
 
 	/**
-	 * @returns the class of the subsclass which extends from zk.Class.
+	 * Returns the class of this object, typed as the given class type.
+	 * @returns the class that this object belongs to
 	 * @since 10.0.0
 	 */
 	get$Class<T extends typeof ZKObject>(): T {
@@ -1834,7 +1941,7 @@ export abstract class ZKObject {
 	 * It is mainly used for debugging purpose.
 	 * <p>Trick: you can test if a JavaScript object is a ZK object by examining this property, such as
 	 * `if (o.$oid) alert('o is a ZK object');`
-	 * <p>Notice: zk.Class extends from zk.Object (so a class also has $oid)
+	 * <p>Notice: a class registered with {@link zk.regClass} also has its own `$oid`.
 	 */
 	$oid = 0;
 	/**
@@ -1859,7 +1966,8 @@ export abstract class ZKObject {
 	}
 	/**
 	 * Invokes a method defined in the superclass with any number of arguments. It is like Function's call() that takes any number of arguments.
-	 * <p>Example:
+	 * @example
+	 * Calling the method of the superclass.
 	 * ```ts
 	 * multiply: function (n) {
 	 *   return this.$super('multiply', n + 2);
@@ -1874,19 +1982,23 @@ export abstract class ZKObject {
 	/**
 	 * Invokes a method defined in the superclass with any number of arguments.
 	 * It is like Function's call() that takes any number of arguments.
-	 * <p>It is similar to {@link ZKObject.$super}, but
+	 *
+	 * It is similar to {@link ZKObject.$super}, but
 	 * this method works even if the superclass calls back the same member method.
 	 * In short, it is tedious but safer.
-	 * <p>Example:
+	 *
+	 * Notice that the class specified in the first argument is *not*
+	 * the super class having the method. Rather,
+	 * it is the class that invokes this method.
+	 * @example
+	 * Calling the method of the superclass, passing the class.
 	 * ```ts
 	 * foo.MyClass = zk.$extends(foo.MySuper, {
 	 *   multiply: function (n) {
 	 *     return this.$super(foo.MyClass, 'multiply', n + 2);
 	 *   }
+	 * });
 	 * ```
-	 * <p>Notice that the class specified in the first argument is <i>not</i>
-	 * the super class having the method. Rather,
-	 * it is the class that invokes this method.
 	 * @param klass - the class that invokes this method.
 	 * @param mtd - the method name to invoke
 	 * @param args - any number of arguments
@@ -1904,7 +2016,8 @@ export abstract class ZKObject {
 	}
 	/**
 	 * Invokes a method defined in the superclass with an array of arguments. It is like Function's apply() that takes an array of arguments.
-	 * <p>Example:
+	 * @example
+	 * Calling the method of the superclass with the same arguments.
 	 * ```ts
 	 * multiply: function () {
 	 *   return this.$supers('multiply', arguments);
@@ -1919,19 +2032,23 @@ export abstract class ZKObject {
 	$supers<M extends keyof this & string, F extends PickFunction<this, M>>(name: M, args: Parameters<F>): ReturnType<F>
 	/**
 	 * Invokes a method defined in the superclass with an array of arguments. It is like Function's apply() that takes an array of arguments.
-	 * <p>It is similar to {@link zk.Object.$supers}, but
+	 *
+	 * It is similar to {@link zk.Object.$supers}, but
 	 * this method works even if the superclass calls back the same member method.
 	 * In short, it is tedious but safer.
-	 * <p>Example:
+	 *
+	 * Notice that the class specified in the first argument is *not*
+	 * the super class having the method. Rather,
+	 * it is the class that invokes this method.
+	 * @example
+	 * Calling the method of the superclass, passing the class.
 	 * ```ts
 	 * foo.MyClass = zk.$extends(foo.MySuper, {
 	 *   multiply: function () {
 	 *     return this.$supers(foo.MyClass, 'multiply', arguments);
 	 *   }
+	 * });
 	 * ```
-	 * <p>Notice that the class specified in the first argument is <i>not</i>
-	 * the super class having the method. Rather,
-	 * it is the class that invokes this method.
 	 * @param klass - the class that invokes this method.
 	 * @param name - the method name to invoke
 	 * @param args - an array of arguments. In most case, you just pass
@@ -1996,18 +2113,21 @@ export abstract class ZKObject {
 
 	/**
 	 * Proxies a member function such that it can be called with this object in a context that this object is not available.
-	 * It sounds a bit strange at beginning but useful when passing a member
+	 * It sounds a bit strange at the beginning but is useful when passing a member
 	 * of an object that will be executed as a global function.
 	 *
-	 * <p>Example: Let us say if you want a member function to be called periodically, you can do as follows.
+	 * Let us say if you want a member function to be called periodically, you can do
+	 * as follows.
 	 * ```ts
 	 * setInterval(wgt.proxy(wgt.doIt), 1000); //assume doIt is a member function of wgt
 	 * ```
-	 * <p>With proxy, when doIt is called, this references to wgt. On the other hand, the following won't work since this doesn't reference to wgt, when doIt is called.
+	 * With `proxy`, when `doIt` is called, `this` references `wgt`. On the other hand,
+	 * the following won't work since `this` doesn't reference `wgt`, when `doIt`
+	 * is called.
 	 * ```ts
 	 * setInterval(wgt.doIt, 1000); //WRONG! doIt will not be called with wgt
 	 * ```
-	 * <p>Notice that this method caches the result so that it will return the same
+	 * Notice that this method caches the result so that it will return the same
 	 * proxied function, if you pass the same function again.
 	 * @param func - a method member of this object
 	 * @returns a function that can be called as a global function
@@ -2028,8 +2148,10 @@ export abstract class ZKObject {
 		return fn;
 	}
 	/**
-	 * Determines if the specified Object is assignment-compatible with this Class. This method is equivalent to [[zk.Object#$instanceof].
-	 * Example:
+	 * Determines if the specified Object is assignment-compatible with this Class. This
+	 * method is equivalent to {@link zk.Object.$instanceof}.
+	 * @example
+	 * Testing an object against a class.
 	 * ```ts
 	 * if (klass.isInstance(obj)) {
 	 * }
@@ -2042,7 +2164,8 @@ export abstract class ZKObject {
 	}
 	/**
 	 * Determines if the class by this Class object is either the same as, or is a superclass of, the class represented by the specified Class parameter.
-	 * Example:
+	 * @example
+	 * Testing a class against another class.
 	 * ```ts
 	 * if (klass1.isAssignableFrom(klass2)) {
 	 * }
@@ -2058,6 +2181,10 @@ _zk.Object = ZKObject;
 namespace _zk {
 	export type Object = ZKObject;
 	// This namespace is not "declared". Thus, `Class` will be assigned to `_zk` automatically.
+	/**
+	 * A subclass of {@link zk.Object} that ZK itself does not use. The base type of the ZK
+	 * classes is {@link zk.Object}, not this class.
+	 */
 	export class Class extends ZKObject {
 		declare superclass;
 	} //regClass() requires zk.Class
@@ -2141,11 +2268,32 @@ declare namespace _zk {
 	// ./au
 	/** @internal */
 	export let _isReloadingInObsolete: boolean;
+	/**
+	 * Whether the server is configured so that the requests sent by a timer keep the
+	 * session alive, i.e., reset the session timeout. It is set when the client boots.
+	 */
 	export let timerAlive: boolean;
+	/**
+	 * The portlet 2.0 data of the desktops, a map of the desktop ID to the namespace and
+	 * the resource URL.
+	 */
 	export let portlet2Data: Record<string, { namespace: string; resourceURL: string }> | undefined;
+	/** Whether an AU request is being sent and its response is not processed yet. */
 	export let ausending: boolean;
+	/**
+	 * Whether to send the credentials (such as cookies) with the AU requests of
+	 * the cross-origin requests.
+	 */
 	export let xhrWithCredentials: boolean;
+	/**
+	 * Whether the session timeout is detected, i.e., the dummy request that tests the
+	 * timeout has been sent.
+	 */
 	export let isTimeout: boolean;
+	/**
+	 * Whether to send the `onVisibilityChange` event to the server when the visibility of
+	 * the page changes.
+	 */
 	export let visibilitychange: boolean;
 	/** @internal */
 	export let _focusByClearBusy: boolean;
@@ -2153,46 +2301,85 @@ declare namespace _zk {
 	// ./mount
 
 	/**
-	 * Adds a function that will be executed when the browser is about to unload the document. In other words, it is called when window.onbeforeunload is called.
+	 * Adds a function that will be executed when the browser is about to unload the
+	 * document. In other words, it is called when `window.onbeforeunload` is called.
 	 *
-	 * <p>To remove the function, invoke this method by specifying remove to the opts argument.
+	 * To remove the function, invoke this method by specifying remove to the
+	 * opts argument.
 	 * ```ts
 	 * zk.beforeUnload(fn, {remove: true});
 	 * ```
 	 *
 	 * @param fn - the function to execute.
-	 * The function shall return null if it is OK to close, or a message (String) if it wants to show it to the end user for confirmation.
-	 * @param opts - a map of options. Allowed vlaues:<br/>
-	 * <ul>
-	 * <li>remove: whether to remove instead of add.</li>
-	 * </ul>
+	 * The function shall return nothing (`undefined`) if it is OK to close, or a message
+	 * (String) if it wants to show it to the end user for confirmation.
+	 * @param opts - a map of options. Allowed values:
+	 * - `remove`: whether to remove instead of add.
 	 */
 	export function beforeUnload(fn: () => string | undefined, opts?: {remove: boolean}): void;
+	/**
+	 * The editions of ZK that the client engine supports: `standard` always, `pe` if the
+	 * server runs PE or EE, and `ee` if it runs EE.
+	 */
 	export let feature: {
 		standard?: boolean;
 		pe?: boolean;
 		ee?: boolean;
 	};
+	/**
+	 * Set to `true` by the page if the server asks for the client information
+	 * ({@link zAu.cmd0.clientInfo}); it does not hold the information. It is deleted
+	 * after the response to `onClientInfo` is processed, or at once if nothing is sent
+	 * because the information is unchanged.
+	 */
 	export let clientinfo: Record<string, unknown> | undefined;
+	/**
+	 * Whether the performance meter is on, i.e., the AU requests carry the
+	 * performance IDs.
+	 */
 	export let pfmeter: boolean;
 	/** @internal */
 	export let _crWgtUuids: string[];
 	// eslint-disable-next-line zk/preferStrictBooleanType
 	export let focusBackFix: boolean | undefined; // Must be optional (have undefined as type) do be deleted.
 	export let scriptErrorHandlerEnabled: boolean;
+	/**
+	 * Whether {@link scriptErrorHandler} has been registered as the handler of the
+	 * `error` event of the window.
+	 */
 	export let scriptErrorHandlerRegistered: boolean;
+	/**
+	 * The handler of the script errors, registered (once) when the server sends a
+	 * `script` command.
+	 */
 	export let scriptErrorHandler: ((evt) => void) | undefined;
+	/** Whether the desktop is being removed because the document is unloading. */
 	export let rmDesktoping: boolean;
+	/**
+	 * Whether to keep the desktop at the server, i.e., not to send the `rmDesktop`
+	 * request when the document is unloading.
+	 */
 	export let keepDesktop: boolean;
 	export let skipBfUnload: boolean;
+	/**
+	 * The message that confirms the user when closing the browser window, or `undefined`
+	 * if the user can close it directly ({@link zAu.cmd0.cfmClose}).
+	 */
 	export let confirmClose: string | undefined;
 
 	// ./drag
+	/** Whether a drag is in progress. */
 	export let dragging: boolean;
 
 	// ./widget
+	/**
+	 * The delay (seconds) after which the client sends a dummy request to test whether
+	 * the session has timed out. A non-positive value disables it.
+	 */
 	export let timeout: number;
+	/** Whether the grouping separator is not allowed as an input of the number inputs. */
 	export let groupingDenied: boolean;
+	/** The position of the progress box. */
 	export let progPos: string | undefined;
 	/** @internal */
 	export let _cfByMD: boolean;

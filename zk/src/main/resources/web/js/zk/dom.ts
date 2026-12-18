@@ -13,28 +13,82 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/**
+ * The options of the slide animations, such as {@link zjq.slideDown}
+ * (see {@link zk.eff.Effect} too).
+ */
 export interface SlideOptions {
+	/**
+	 * The anchor position: `t` (top), `b` (bottom), `l` (left) or `r` (right).
+	 * @defaultValue `t`
+	 */
 	anchor?: string;
+	/**
+	 * The name of the easing effect (a plugin might be required). jQuery has
+	 * two built-in ones: `linear` and `swing`.
+	 * @defaultValue jQuery's default easing
+	 */
 	easing?: string;
+	/**
+	 * The duration of the animation in milliseconds. The attribute
+	 * `data-animationspeed` of the main node of the widget that owns the element, or of
+	 * the closest ancestor that has it, overrides it.
+	 * @defaultValue 250 for the slide down and up, and 350 for the slide in and out
+	 */
 	duration?: number;
+	/**
+	 * The function to invoke before the animation starts. `this` is the widget
+	 * and the argument is the object returned by `zk(el)`.
+	 */
 	beforeAnima?(self: zk.JQZK): void;
+	/**
+	 * The function to invoke after the animation. `this` is the widget and the argument
+	 * is the animated element. It is called after the element is restored.
+	 */
 	afterAnima?(node: HTMLElement): void; // zul/inp/ComboWidget
 }
 
+/**
+ * The position and size of an element, in pixels.
+ */
 export interface Dimension {
+	/** The width. */
 	width: number;
+	/** The height. */
 	height: number;
+	/** The X coordinate of the left edge. */
 	left: number;
+	/** The Y coordinate of the top edge. */
 	top: number;
 }
 
+/**
+ * The options of {@link JQZK.position}.
+ */
 export interface PositionOptions {
+	/**
+	 * Whether to allow the element to go out of the visible area of the browser window.
+	 * If false or omitted, the position is adjusted to keep the element visible.
+	 * @defaultValue `false`
+	 */
 	overflow?: boolean;
+	/**
+	 * Whether to dodge the reference element, i.e., not to cover the anchor
+	 * (such as the input the popup belongs to) when the element would overlap it.
+	 * @defaultValue `false`
+	 */
 	dodgeRef?: boolean;
 }
 
+/**
+ * The options of {@link JQZK.redoCSS}.
+ */
 export interface RedoCSSOptions {
+	/**
+	 * If true, {@link JQZK.redoCSS} does nothing.
+	 */
 	fixFontIcon: boolean;
+	/** A selector. Not used by {@link JQZK.redoCSS}. */
 	selector: string;
 }
 
@@ -314,30 +368,30 @@ var DocRoot = (function () {
 
 /**
  * @import zk.Widget
- * Represents the object returned by the `zk` function, or by
- * {@link jq.zk}.
- * For example, `zk('#id');`
+ * Represents the object returned by the `zk` function, or by `jq(...).zk`.
+ * For example, `zk('#id')`. It adds ZK's DOM utilities to the jQuery object
+ * wrapped in {@link JQZK.jq}; most methods work on the first matched element.
  *
- * <p>Refer to {@link JQZK.jq} for more information.
- *
- * <h3>Other Extension</h3>
- * <ul>
- * <li>{@link JQZK.jq} - the object returned by `jq(...)`. The original jQuery API.</li>
- * <li>{@link JQZK.jq} - DOM utilities (such as, {@link jq.innerX}</li>
- * <li>{@link jq.Event} - the event object passed to the event listener</li>
- * </ul>
+ * Other extensions:
+ * - {@link JQZK.jq}: the object returned by `jq(...)`, the original jQuery API.
+ * - `jq` static utilities, such as `jq.innerX()`.
+ * - `jq.Event`: the event object passed to an event listener.
  */
 export class JQZK {
 	/**
-	 * The associated instance of {@link JQZK.jq}, the object returned by `jq(...)`.
+	 * The jQuery object wrapped by this object, i.e., the object returned by `jq(...)`.
 	 */
 	declare jq: JQuery;
+	/**
+	 * @param jq - the jQuery object to wrap
+	 */
 	constructor(jq: JQuery) { //ZK extension
 		this.jq = jq;
 	}
 	/**
-	 * Cleans, i.e., reset, the visibility (of the CSS style) for the matched elements.
-	 * Depending on the browser, the reset visibility is either visible or inherit.
+	 * Cleans, i.e., resets, the visibility (the CSS style) of the matched elements
+	 * by setting it to `inherit`.
+	 * @returns the jQuery object of the matched elements
 	 */
 	cleanVisibility(): JQuery {
 		return this.jq.each(function (this: HTMLElement) {
@@ -345,21 +399,26 @@ export class JQZK {
 		});
 	}
 	/**
-	 * @returns whether the first matched element is visible. `false` if not exist; `true` if no style attribute.
-	 * @param strict - whether the visibility property must not be hidden, too.
+	 * Tests whether the first matched element is visible.
+	 * @param strict - whether the visibility property must not be hidden (or collapse),
+	 * too.
 	 * If false, only the style.display property is tested.
 	 * If true, both the style.display and style.visibility properties are tested.
+	 * @returns whether the first matched element is visible. It is falsy if no element is
+	 * matched, and `true` if the element has no style object (such as a non-HTMLElement).
 	 */
 	isVisible(strict?: boolean): boolean {
 		var n = this.jq[0];
 		return n && (!n.style || (n.style.display != 'none' && (!strict || jq.inArray(n.style.visibility, ['hidden', 'collapse']) == -1)));
 	}
 	/**
-	 * @returns whether the first match element is really visible.
+	 * Tests whether the first matched element is really visible.
 	 * By real visible we mean the element and all its ancestors are visible.
 	 * @param strict - whether the visibility property must not be hidden, too.
 	 * If false, only the style.display property is tested.
 	 * If true, both the style.display and style.visibility properties are tested.
+	 * @returns whether the first matched element is really visible. It is falsy if no
+	 * element is matched.
 	 */
 	isRealVisible(strict?: boolean): boolean {
 		// eslint-disable-next-line zk/noNull
@@ -371,8 +430,13 @@ export class JQZK {
 	}
 
 	/**
-	 * Scrolls the browser window to make the first matched element visible.
-	 * <p>Notice that it scrolls only the browser window. If the element is obscured by another element, it is still not visible. To really make it visible, use el.scrollIntoView() instead.
+	 * Scrolls the browser window to make the first matched element appear at the
+	 * top-left corner of the window.
+	 *
+	 * Notice that it scrolls only the browser window. If the element is obscured by
+	 * another element, it is still not visible. To really make it visible, use
+	 * {@link scrollIntoView} instead.
+	 * @returns this object
 	 */
 	scrollTo(): this {
 		if (this.jq.length) {
@@ -382,9 +446,12 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Causes the first matched element to scroll into view.
+	 * Causes the first matched element to scroll into view. If an animation is taking
+	 * place, it is done after the animation (see {@link zk.afterAnimate}).
 	 * @param parent - scrolls the first matched element into the parent's view,
-	 * if any. Otherwise, document.body is assumed.
+	 * if any. Otherwise, `document.documentElement` is assumed. Nothing is scrolled if
+	 * the element is already in view.
+	 * @returns this object
 	 */
 	scrollIntoView(parent?: Element): this {
 		// ZK-3330: scroll into view after animation
@@ -443,9 +510,10 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Checks whether the element is shown in the current viewport (consider both native and fake scrollbar).
+	 * Checks whether the element is shown in the current viewport, considering both the
+	 * native and the fake scrollbars of the ancestor widgets.
 	 * @param opt - whether to check if the element is partially visible in the viewport.
-	 * @returns if false, it means the element is not shown.
+	 * @returns false if the element is not shown (or does not belong to a widget).
 	 * @since 7.0.6
 	 * @since 11.0.0 Support partial visibility check via the `opt` parameter.
 	 */
@@ -475,8 +543,10 @@ export class JQZK {
 	}
 	/**
 	 * Checks whether the element is shown in the current viewport.
+	 * @param recursive - whether to check the scrollable (`overflow: auto`) ancestors
+	 * one by one. If false or omitted, only the nearest one is checked.
 	 * @param partial - whether to check if the element is partially visible in the viewport.
-	 * @returns if false, it means the element is not shown.
+	 * @returns false if the element is not shown.
 	 * @since 6.5.2
 	 * @since 11.0.0 Added the `partial` parameter.
 	 */
@@ -518,6 +588,8 @@ export class JQZK {
 	}
 
 	/**
+	 * Tests whether the first matched element has a vertical scrollbar. If the
+	 * element belongs to a widget with a fake scrollbar, the fake one is checked.
 	 * @returns whether the first matched DOM element has the vertical scrollbar
 	 * @since 5.0.8
 	 */
@@ -535,6 +607,8 @@ export class JQZK {
 		return scrollbarWidth > 0;
 	}
 	/**
+	 * Tests whether the first matched element has a horizontal scrollbar. If the
+	 * element belongs to a widget with a fake scrollbar, the fake one is checked.
 	 * @returns whether the first matched DOM element has the horizontal scrollbar
 	 * @since 5.0.8
 	 */
@@ -553,11 +627,13 @@ export class JQZK {
 	}
 
 	/**
-	 * Tests if the first matched element is overlapped with the specified
-	 * element.
+	 * Tests if the first matched element is overlapped with the specified element.
 	 * @param el - the element to check with
-	 * @param tolerant - tolerant value for the calculation
-	 * @returns true if they are overlapped.
+	 * @param tolerant - the tolerance in pixels: if specified, elements that overlap by
+	 * no more than it at an edge are not taken as overlapped. An element inside the other
+	 * one can still be overlapped even if it is smaller than the tolerance.
+	 * @returns true if they are overlapped (false if no element is matched).
+	 * @see {@link jq.isOverlapped}
 	 */
 	isOverlapped(el: HTMLElement, tolerant?: number): boolean {
 		var n: undefined | HTMLElement;
@@ -570,15 +646,18 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the summation of the specified styles.
-	 * For example,
+	 * Sums up the specified styles of the first matched element, each rounded to an
+	 * integer.
+	 * @example
+	 * Sum the left and right paddings.
 	 * ```ts
-	 * jq(el).zk.sumStyles("lr", jq.paddings);
-	 * //sums the style values of jq.paddings['l'] and jq.paddings['r'].
+	 * zk(el).sumStyles('lr', jq.paddings);
 	 * ```
-	 *
-	 * @param areas - the areas is abbreviation for left "l", right "r", top "t", and bottom "b". So you can specify to be "lr" or "tb" or more.
-	 * @param styles - an array of styles, such as {@link jq.paddings}, {@link jq.margins} or {@link jq.borders}.
+	 * @param areas - the abbreviation of the areas: left `l`, right `r`, top `t` and
+	 * bottom `b`. For example, `lr` or `tb` or more.
+	 * @param styles - a map from an area to a style name, such as {@link jq.paddings},
+	 * {@link jq.margins} or {@link jq.borders}.
+	 * @returns the summation (a style that is not a number is ignored)
 	 */
 	sumStyles(areas: string, styles: Record<string, string>): number {
 		var val = 0;
@@ -590,15 +669,18 @@ export class JQZK {
 	}
 
 	/**
-	 * Converts the specified offset in the element's coordinate to
-	 * to the browser window's coordinateReturns the revised (calibrated) offset, i.e., the offset of the element
-	 * related to the screen.
-	 * <p>It is calculated by subtracting the offset of the scrollbar
-	 * ({@link scrollOffset} and {@link jq.innerX}), for the first matched element.
-	 * @param ofs - the offset to revise. If not specified, the first matched
-	 * element's bounding rectange is assumed.
-	 * @returns the revised (i.e., browser's coordinate) offset of the selected element.
-	 * In other words, it is the offset of the left-top corner related to the browser window.
+	 * Converts the specified offset to the revised (calibrated) offset, i.e., the
+	 * offset in the page coordinate (the coordinate of the document, which counts
+	 * the scroll position of the browser window).
+	 *
+	 * If `ofs` is omitted, it is the position of the first matched element's top-left
+	 * corner (its bounding rectangle plus {@link jq.innerX} and {@link jq.innerY},
+	 * rounded up). Otherwise, the scrolling offset of the element's parent
+	 * ({@link scrollOffset}) is subtracted from `ofs`, and the scroll position of the
+	 * window is added.
+	 * @param ofs - the offset to revise (such as that returned by {@link cmOffset}).
+	 * If not specified, the first matched element's bounding rectangle is assumed.
+	 * @returns the revised offset of the left-top corner
 	 * @see {@link cmOffset}
 	 */
 	revisedOffset(ofs?: zk.Offset): zk.Offset {
@@ -634,17 +716,19 @@ export class JQZK {
 		return [ofs[0] - scrolls[0], ofs[1] - scrolls[1]];
 	}
 	/**
-	 * @returns the revised (calibrated) width, which subtracted the width of
-	 * its CSS border or padding, for the first matched element if the box-sizing
-	 * is not in the border-box mode.
-	 * <p>It is usually used to assign the width to an element (since we have to subtract the padding).
+	 * Revises the width to assign to the first matched element: subtracts the width of
+	 * its CSS border and padding if the `box-sizing` is not `border-box`.
+	 * It is usually used to assign the width to an element (since we have to subtract
+	 * the padding).
+	 * @example
+	 * Assign the width to an element.
 	 * ```ts
-	 * el.style.width = zk(parentEL).revisedWidth(100);
+	 * el.style.width = zk(el).revisedWidth(100) + 'px';
 	 * ```
-	 *
 	 * @param size - the width to be assigned to the specified element.
 	 * @param excludeMargin - whether to subtract the margins, too.
 	 * You rarely need this unless the width is specified in term of the parent's perspective.
+	 * @returns the revised width, 0 if it would be negative
 	 * @see {@link contentWidth}
 	 */
 	revisedWidth(size: number, excludeMargin?: boolean): number {
@@ -655,18 +739,19 @@ export class JQZK {
 		return size < 0 ? 0 : size;
 	}
 	/**
-	 * @returns the revised (calibrated) height, which subtracted the height of
-	 * its CSS border or padding, for the first matched element if the box-sizing
-	 * is not in the border-box mode.
-	 * <p>It is usually used to assign the height to an element
-	 * (since we have to subtract the padding).
+	 * Revises the height to assign to the first matched element: subtracts the height of
+	 * its CSS border and padding if the `box-sizing` is not `border-box`.
+	 * It is usually used to assign the height to an element (since we have to subtract
+	 * the padding).
+	 * @example
+	 * Assign the height to an element.
 	 * ```ts
-	 * el.style.height = zk(parentEL).revisedHeight(100);
+	 * el.style.height = zk(el).revisedHeight(100) + 'px';
 	 * ```
-	 *
 	 * @param size - the height to be assigned to the first matched element.
 	 * @param excludeMargin - whether to subtract the margins, too.
 	 * You rarely need this unless the height is specified in term of the parent's perspective.
+	 * @returns the revised height, 0 if it would be negative
 	 * @see {@link contentHeight}
 	 */
 	revisedHeight(size: number, excludeMargin?: boolean): number {
@@ -677,10 +762,11 @@ export class JQZK {
 		return size < 0 ? 0 : size;
 	}
 	/**
-	 * @returns the content width of the element, which substracted the width of its
-	 * CSS border or padding, unlike {@link revisedWidth}, the contentWidth
-	 * will ignore the box-sizing with border-box.
+	 * Gets the content width of the first matched element: its offset width minus the
+	 * width of its CSS border and padding. Unlike {@link revisedWidth}, it ignores
+	 * `box-sizing`.
 	 * @param excludeMargin - whether to subtract the margins, too.
+	 * @returns the content width, 0 if it would be negative
 	 * @since 7.0.0
 	 */
 	contentWidth(excludeMargin?: boolean): number {
@@ -691,10 +777,11 @@ export class JQZK {
 		return size < 0 ? 0 : size;
 	}
 	/**
-	 * @returns the content height of the element, which substracted the height of its
-	 * CSS border or padding, unlike {@link revisedHeight},
-	 * the contentHeight will ignore the box-sizing with border-box.
+	 * Gets the content height of the first matched element: its offset height minus the
+	 * height of its CSS border and padding. Unlike {@link revisedHeight}, it ignores
+	 * `box-sizing`.
 	 * @param excludeMargin - whether to subtract the margins, too.
+	 * @returns the content height, 0 if it would be negative
 	 * @since 7.0.0
 	 */
 	contentHeight(excludeMargin?: boolean): number {
@@ -705,58 +792,67 @@ export class JQZK {
 		return size < 0 ? 0 : size;
 	}
 	/**
-	 * @returns the summation of the margin width of the first matched element.
+	 * Sums up the margin width of the first matched element.
+	 * @returns the summation of the margin width
 	 * @since 7.0.0
 	 */
 	marginWidth(): number {
 		return this.sumStyles('lr', jq.margins);
 	}
 	/**
-	 * @returns the summation of the margin height of the first matched element.
+	 * Sums up the margin height of the first matched element.
+	 * @returns the summation of the margin height
 	 * @since 7.0.0
 	 */
 	marginHeight(): number {
 		return this.sumStyles('tb', jq.margins);
 	}
 	/**
-	 * @returns the summation of the border width of the first matched element.
+	 * Sums up the border width of the first matched element.
+	 * @returns the summation of the border width
 	 */
 	borderWidth(): number {
 		return this.sumStyles('lr', jq.borders);
 	}
 	/**
-	 * @returns the summation of the border height of the first matched element.
+	 * Sums up the border height of the first matched element.
+	 * @returns the summation of the border height
 	 */
 	borderHeight(): number {
 		return this.sumStyles('tb', jq.borders);
 	}
 	/**
-	 * @returns the summation of the padding width of the first matched element.
+	 * Sums up the padding width of the first matched element.
+	 * @returns the summation of the padding width
 	 */
 	paddingWidth(): number {
 		return this.sumStyles('lr', jq.paddings);
 	}
 	/**
-	 * @returns the summation of the padding height of the first matched element.
+	 * Sums up the padding height of the first matched element.
+	 * @returns the summation of the padding height
 	 */
 	paddingHeight(): number {
 		return this.sumStyles('tb', jq.paddings);
 	}
 	/**
-	 * @returns the summation of the padding width and the border width of the first matched element.
+	 * Sums up the padding width and the border width of the first matched element.
+	 * @returns the summation of the padding width and the border width
 	 */
 	padBorderWidth(): number {
 		return this.borderWidth() + this.paddingWidth();
 	}
 	/**
-	 * @returns the summation of the padding height and the border height of the first matched element.
+	 * Sums up the padding height and the border height of the first matched element.
+	 * @returns the summation of the padding height and the border height
 	 */
 	padBorderHeight(): number {
 		return this.borderHeight() + this.paddingHeight();
 	}
 	/**
-	 * @returns the maximal allowed height of the first matched element.
-	 * In other words, it is the client height of the parent minus all sibling's.
+	 * Calculates the maximal allowed height of the first matched element: the client
+	 * height of its parent minus the heights of all its visible siblings.
+	 * @returns the maximal allowed height
 	 */
 	vflexHeight(): number {
 		var el = this.jq[0],
@@ -778,8 +874,9 @@ export class JQZK {
 		return hgh;
 	}
 	/**
-	 * @returns the index of the first selected (table) cell in the cells collection of a (table) row.
-	 * <p>Note: The function fixed the problem of IE that cell.cellIndex returns a wrong index if there is a hidden cell in the table.
+	 * Gets the index of the first matched (table) cell in the cells collection of a
+	 * (table) row.
+	 * @returns the index, or 0 if the element is not a table cell
 	 * @see {@link ncols}
 	 */
 	cellIndex(): number {
@@ -787,8 +884,10 @@ export class JQZK {
 		return cell instanceof HTMLTableCellElement ? cell.cellIndex : 0;
 	}
 	/**
-	 * @returns the number of columns of a row. Notice that it, unlike row.cells.length, calculate colSpan, too. In addition, it can filter out invisible cells.
-	 * @param visibleOnly - whether not count invisible cells
+	 * Counts the columns of a (table) row. Unlike `row.cells.length`, it takes `colSpan`
+	 * into account, and it can skip invisible cells.
+	 * @param visibleOnly - whether not to count invisible cells
+	 * @returns the number of columns, or 0 if the element is not a table row
 	 * @see {@link cellIndex}
 	 */
 	ncols(visibleOnly?: boolean): number {
@@ -808,10 +907,11 @@ export class JQZK {
 		return cnt;
 	}
 	/**
-	 * Converts an offset (x,y) from absolute coordination to the element's style coordination, such that you can assign them to the style (el.style).
+	 * Converts an offset (x, y) from the absolute coordinate to the element's style
+	 * coordinate, such that you can assign it to `el.style.left` and `el.style.top`.
 	 * @param x - the X coordinate
 	 * @param y - the Y coordinate
-	 * @returns the offset
+	 * @returns the offset (left, top) to assign to the style
 	 */
 	toStyleOffset(x: number, y: number): zk.Offset {
 		var el = this.jq[0],
@@ -837,21 +937,20 @@ export class JQZK {
 		return ofs1;
 	}
 	/**
+	 * Positions the first matched element at the particular location of the browser
+	 * window. The element is never moved out of the top-left of the visible area.
+	 * @example
+	 * Position the element.
 	 * ```ts
 	 * jq(el).zk.center('left top');
 	 * jq(el).zk.center('left center');
 	 * jq(el).zk.center('left'); //not to change the Y coordinate
 	 * jq(el).zk.center(); //same as 'center'
 	 * ```
-	 * Positions the first selected element at the particular location of the browser window.
-	 * ```ts
-	 * jq(el).zk.center('left top');
-	 * jq(el).zk.center('left center');
-	 * jq(el).zk.center('left'); //not to change the Y coordinate
-	 * jq(el).zk.center(); //same as 'center'
-	 * ```
-	 *
-	 * @param flags - A combination of center, left, right, top and bottom. If omitted, center is assumed.
+	 * @param flags - A combination of `center`, `left`, `right`, `top` and `bottom`.
+	 * The horizontal and vertical parts are decided independently; a coordinate for which
+	 * there is no matching word is not changed. If omitted, `center` is assumed.
+	 * @returns this object
 	 * @see {@link position}
 	 */
 	center(flags?: string): this {
@@ -898,51 +997,56 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Position the first matched element to the specified location.
+	 * Positions the first matched element at the specified location relative to an
+	 * anchor.
 	 *
-	 * @param dim - the dimension of the anchor location. If omitted, the visible viewport is used.
-	 * @param where - where to position. Default: `overlap`<br/>
-	 * Allowed values:</br>
-	 * <ul>
-	 * 	<li><b>before_start</b><br/> the element appears above the anchor, aligned to the left.</li>
-	 * 	<li><b>before_center</b><br/> the element appears above the anchor, aligned to the center.</li>
-	 *  <li><b>before_end</b><br/> the element appears above the anchor, aligned to the right.</li>
-	 *  <li><b>after_start</b><br/> the element appears below the anchor, aligned to the left.</li>
-	 *  <li><b>after_center</b><br/> the element appears below the anchor, aligned to the center.</li>
-	 *  <li><b>after_end</b><br/> the element appears below the anchor, aligned to the right.</li>
-	 *  <li><b>start_before</b><br/> the element appears to the left of the anchor, aligned to the top.</li>
-	 *  <li><b>start_center</b><br/> the element appears to the left of the anchor, aligned to the middle.</li>
-	 *  <li><b>start_after</b><br/> the element appears to the left of the anchor, aligned to the bottom.</li>
-	 *  <li><b>end_before</b><br/> the element appears to the right of the anchor, aligned to the top.</li>
-	 *  <li><b>end_center</b><br/> the element appears to the right of the anchor, aligned to the middle.</li>
-	 *  <li><b>end_after</b><br/> the element appears to the right of the anchor, aligned to the bottom.</li>
-	 *  <li><b>overlap/top_left</b><br/> the element overlaps the anchor, with anchor and element aligned at top-left.</li>
-	 *  <li><b>top_center</b><br/> the element overlaps the anchor, with anchor and element aligned at top-center.</li>
-	 *  <li><b>overlap_end/top_right</b><br/> the element overlaps the anchor, with anchor and element aligned at top-right.</li>
-	 *  <li><b>middle_left</b><br/> the element overlaps the anchor, with anchor and element aligned at middle-left.</li>
-	 *  <li><b>middle_center</b><br/> the element overlaps the anchor, with anchor and element aligned at middle-center.</li>
-	 *  <li><b>middle_right</b><br/> the element overlaps the anchor, with anchor and element aligned at middle-right.</li>
-	 *  <li><b>overlap_before/bottom_left</b><br/> the element overlaps the anchor, with anchor and element aligned at bottom-left.</li>
-	 *  <li><b>bottom_center</b><br/> the element overlaps the anchor, with anchor and element aligned at bottom-center.</li>
-	 *  <li><b>overlap_after/bottom_right</b><br/> the element overlaps the anchor, with anchor and element aligned at bottom-right.</li>
-	 *  <li><b>at_pointer</b><br/> the element appears with the upper-left aligned with the mouse cursor.</li>
-	 *  <li><b>after_pointer</b><br/> the element appears with the top aligned with
-	 *  	the bottom of the mouse cursor, with the left side of the element at the horizontal position of the mouse cursor.</li>
-	 * </ul>
-	 * @param opts - a map of addition options. Allowed values include
-	<ol><li> <b>overflow</b><br /> whether to allow the element being scrolled out of the visible area (Default: false, i.e., not allowed). If not specified (or false), the popup always remains visible even if the user scrolls the anchor widget out of the visible area</li></ol>
+	 * Unless `opts.overflow` is set, the element is kept inside the visible area of the
+	 * browser window.
+	 * @param dim - the dimension of the anchor location. If omitted, the visible viewport
+	 * is used.
+	 * @param where - where to position. Default: `overlap`. Allowed values:
+	 *
+	 * - `before_start`: above the anchor, aligned to the left.
+	 * - `before_center`: above the anchor, aligned to the center.
+	 * - `before_end`: above the anchor, aligned to the right.
+	 * - `after_start`: below the anchor, aligned to the left.
+	 * - `after_center`: below the anchor, aligned to the center.
+	 * - `after_end`: below the anchor, aligned to the right.
+	 * - `start_before`: to the left of the anchor, aligned to the top.
+	 * - `start_center`: to the left of the anchor, aligned to the middle.
+	 * - `start_after`: to the left of the anchor, aligned to the bottom.
+	 * - `end_before`: to the right of the anchor, aligned to the top.
+	 * - `end_center`: to the right of the anchor, aligned to the middle.
+	 * - `end_after`: to the right of the anchor, aligned to the bottom.
+	 * - `overlap`/`top_left`: overlapping the anchor, aligned at top-left.
+	 * - `top_center`: overlapping the anchor, aligned at top-center.
+	 * - `overlap_end`/`top_right`: overlapping the anchor, aligned at top-right.
+	 * - `middle_left`: overlapping the anchor, aligned at middle-left.
+	 * - `middle_center`: overlapping the anchor, aligned at middle-center.
+	 * - `middle_right`: overlapping the anchor, aligned at middle-right.
+	 * - `overlap_before`/`bottom_left`: overlapping the anchor, aligned at bottom-left.
+	 * - `bottom_center`: overlapping the anchor, aligned at bottom-center.
+	 * - `overlap_after`/`bottom_right`: overlapping the anchor, aligned at bottom-right.
+	 * - `at_pointer`: the upper-left corner is at the mouse cursor (`dim` is ignored).
+	 * - `after_pointer`: the left side is at the horizontal position of the mouse cursor
+	 * and the top is 20 pixels below the cursor (`dim` is ignored).
+	 *
+	 * Any other value is treated as `overlap`.
+	 * @param opts - the additional options, see {@link PositionOptions}.
+	 * @returns this object
 	 * @see {@link center}
 	 */
 	position(dim?: Dimension, where?: string, opts?: PositionOptions): this
 	/**
-	 * Position the first matched element to the specified location.
-	 *
-	 * @param dim - the element used to get the dimension of the achor location.
-	 * (by use of {@link dimension}). If omitted, the visible viewport is used.
-	 * @param where - where to position. Default: `overlap`<br/>
-	 * Allowed values: refer to {@link position}.
-	 * @param opts - a map of addition options.<br/>
-	 * Allowed values: refer to {@link position}.
+	 * Positions the first matched element at the specified location relative to an
+	 * anchor element.
+	 * @param dim - the element used to get the dimension of the anchor location
+	 * (by use of {@link dimension} with the revised offset). If omitted, the visible
+	 * viewport is used.
+	 * @param where - where to position, see the other overload of this method.
+	 * Default: `overlap`.
+	 * @param opts - the additional options, see {@link PositionOptions}.
+	 * @returns this object
 	 * @see {@link center}
 	 */
 	position(dim?: Element, where?: string, opts?: PositionOptions): this
@@ -1101,10 +1205,14 @@ export class JQZK {
 	}
 
 	/**
-	 * Calculates the cumulative scroll offset of the first matched element in nested scrolling containers. It adds the cumulative scrollLeft and scrollTop of an element and all its parents.
-	 * <p>It is used for calculating the scroll offset of an element that is in more than one scroll container (e.g., a draggable in a scrolling container which is itself part of a scrolling document).
-	 * <p>Note that all values are returned as numbers only although they are expressed in pixels.
-	 * @returns the cumulative scroll offset.
+	 * Calculates the cumulative scroll offset of the first matched element in nested
+	 * scrolling containers. It adds the cumulative `scrollLeft` and `scrollTop` of the
+	 * element and all its ancestors.
+	 *
+	 * It is used for calculating the scroll offset of an element that is in more than one
+	 * scroll container (e.g., a draggable in a scrolling container which is itself part
+	 * of a scrolling document). All values are numbers, though they are in pixels.
+	 * @returns the cumulative scroll offset `[left, top]`
 	 * @see {@link cmOffset}
 	 * @see {@link viewportOffset}
 	 * @see {@link revisedOffset}
@@ -1122,11 +1230,13 @@ export class JQZK {
 		return [l, t];
 	}
 	/**
-	 * @returns the cumulative offset of the first matched element from the top left corner of the document.
-	 * <p>It actually adds the cumulative offsetLeft and offsetTop of an element and all its parents.
-	 * <p>Note that it ignores the scroll offset. If you want the element's coordinate,
-	 * use {@link revisedOffset} instead.
-	 * <p>Note that all values are returned as numbers only although they are expressed in pixels.
+	 * Calculates the cumulative offset of the first matched element from the top-left
+	 * corner of the document: it adds the cumulative `offsetLeft` and `offsetTop` of the
+	 * element and its ancestors.
+	 *
+	 * It ignores the scroll offset. If you want the element's coordinate, use
+	 * {@link revisedOffset} instead. All values are numbers, though they are in pixels.
+	 * @returns the cumulative offset `[left, top]`
 	 * @see {@link scrollOffset}
 	 * @see {@link viewportOffset}
 	 * @see {@link revisedOffset}
@@ -1148,8 +1258,10 @@ export class JQZK {
 		return ofs;
 	}
 	/**
-	 * A short cut for looking up ZK Widget from jQuery object.
-	 * Now the code `zk.Widget.$(jq("@listbox"))` could be replaced with `zk("@listbox").$()`
+	 * A short cut for looking up the ZK widget of the first matched element.
+	 * For example, `zk.Widget.$(jq('@listbox'))` can be written as `zk('@listbox').$()`.
+	 * @param opts - the options passed to {@link zk.Widget.$}
+	 * @returns the widget; it is not defined if the element does not belong to any widget
 	 */
 	$<T extends zk.Widget>(opts?: Partial<{exact: boolean; strict: boolean; child: boolean}>): T {
 		const e = this.jq[0];
@@ -1166,13 +1278,15 @@ export class JQZK {
 		return zk.Widget.$(e, opts) as T;
 	}
 	/**
-	 * Makes the position of the first selected element as absolute.
-	 * In addition to changing the style's position to absolute, it
-	 * will store the location such that it can be restored later when
-	 * {@link relativize} is called.
+	 * Makes the position of the first matched element absolute.
+	 * In addition to changing the style's position to `absolute`, it stores the location
+	 * such that it can be restored later by {@link relativize}.
+	 * @example
+	 * Make the position absolute.
 	 * ```ts
-	 * zk('abc').absolutize()
+	 * zk('abc').absolutize();
 	 * ```
+	 * @returns this object
 	 * @see {@link relativize}
 	 */
 	absolutize(): this {
@@ -1191,7 +1305,10 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Makes the position of the element as relative. In addition to changing the style's position to relative, it tries to restore the location before calling {@link absolutize}.
+	 * Makes the position of the first matched element relative. In addition to changing
+	 * the style's position to `relative`, it tries to restore the location it had before
+	 * {@link absolutize} was called.
+	 * @returns this object
 	 * @see {@link absolutize}
 	 */
 	relativize(): this {
@@ -1210,7 +1327,9 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the offset width. It is similar to el.offsetWidth, except it solves some browser's bug or limitation.
+	 * Gets the offset width of the first matched element: the larger of `el.offsetWidth`
+	 * and the width of its bounding rectangle.
+	 * @returns the offset width
 	 */
 	offsetWidth(): number {
 		var n = this.jq[0],
@@ -1222,7 +1341,10 @@ export class JQZK {
 		return Math.max(width as number, n.offsetWidth);
 	}
 	/**
-	 * @returns the offset height. It is similar to el.offsetHeight, except it solves some browser's bug or limitation.
+	 * Gets the offset height of the first matched element. It is the same as
+	 * `el.offsetHeight`, except for a `SPAN` whose `display` is not `block` in an HTML5
+	 * document, whose height is calculated from the size of its content (see {@link textSize}).
+	 * @returns the offset height
 	 */
 	offsetHeight(): number {
 		var n = this.jq[0];
@@ -1241,19 +1363,26 @@ export class JQZK {
 		return n.offsetHeight;
 	}
 	/**
-	 * @returns the offset top. It is similar to el.offsetTop, except it solves some browser's bug or limitation.
+	 * Gets the offset top of the first matched element. It is the same as `el.offsetTop`.
+	 * @returns the offset top
 	 */
 	offsetTop(): number {
 		return this.jq[0].offsetTop;
 	}
 	/**
-	 * @returns the offset left. It is similar to el.offsetLeft, except it solves some browser's bug or limitation.
+	 * Gets the offset left of the first matched element. It is the same as
+	 * `el.offsetLeft`.
+	 * @returns the offset left
 	 */
 	offsetLeft(): number {
 		return this.jq[0].offsetLeft;
 	}
 	/**
-	 * @returns the offset width. The value will not be rounded.
+	 * Gets the offset width of the first matched element without rounding it to an
+	 * integer. The width of the bounding rectangle is returned if it differs from
+	 * `el.offsetWidth` by no more than one pixel; otherwise, `el.offsetWidth` is
+	 * returned.
+	 * @returns the offset width
 	 * @since 8.5.1
 	 */
 	offsetWidthDoubleValue(): number {
@@ -1266,7 +1395,11 @@ export class JQZK {
 		return n.offsetWidth; // return offsetWidth instead for ZK-5168
 	}
 	/**
-	 * @returns the offset height. The value will not be rounded.
+	 * Gets the offset height of the first matched element without rounding it to an
+	 * integer. The height of the bounding rectangle is returned if it differs from
+	 * `el.offsetHeight` by no more than one pixel; otherwise, `el.offsetHeight` is
+	 * returned.
+	 * @returns the offset height
 	 * @since 8.5.1
 	 */
 	offsetHeightDoubleValue(): number {
@@ -1279,28 +1412,38 @@ export class JQZK {
 		return n.offsetHeight; // return offsetHeight instead for ZK-5168
 	}
 	/**
-	 * @returns the client width. The value will not be rounded.
+	 * Gets the client width of the first matched element without rounding it to an
+	 * integer: {@link offsetWidthDoubleValue} minus the border width.
+	 * @returns the client width
 	 * @since 9.5.1
 	 */
 	clientWidthDoubleValue(): number {
 		return this.offsetWidthDoubleValue() - this.borderWidth();
 	}
 	/**
-	 * @returns the client height. The value will not be rounded.
+	 * Gets the client height of the first matched element without rounding it to an
+	 * integer: {@link offsetHeightDoubleValue} minus the border height.
+	 * @returns the client height
 	 * @since 9.5.1
 	 */
 	clientHeightDoubleValue(): number {
 		return this.offsetHeightDoubleValue() - this.borderHeight();
 	}
 	/**
-	 * @returns the offset top. The value will not be rounded.
+	 * Gets the top of the bounding rectangle of the first matched element, without
+	 * rounding it to an integer. Note that, unlike {@link offsetTop}, it is relative to
+	 * the viewport.
+	 * @returns the top of the bounding rectangle
 	 * @since 8.5.1
 	 */
 	offsetTopDoubleValue(): number {
 		return this.jq[0].getBoundingClientRect().top;
 	}
 	/**
-	 * @returns the offset left. The value will not be rounded.
+	 * Gets the left of the bounding rectangle of the first matched element, without
+	 * rounding it to an integer. Note that, unlike {@link offsetLeft}, it is relative to
+	 * the viewport.
+	 * @returns the left of the bounding rectangle
 	 * @since 8.5.1
 	 */
 	offsetLeftDoubleValue(): number {
@@ -1308,42 +1451,48 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the actual client width rounded "up" to the closest integer.
+	 * Rounds up {@link clientWidthDoubleValue} to the closest integer.
+	 * @returns the actual client width rounded up
 	 * @since 9.6.3
 	 */
 	clientWidthCeil(): number {
 		return Math.ceil(this.clientWidthDoubleValue());
 	}
 	/**
-	 * @returns the actual client height rounded "up" to the closest integer.
+	 * Rounds up {@link clientHeightDoubleValue} to the closest integer.
+	 * @returns the actual client height rounded up
 	 * @since 9.6.3
 	 */
 	clientHeightCeil(): number {
 		return Math.ceil(this.clientHeightDoubleValue());
 	}
 	/**
-	 * @returns the actual offset width rounded "up" to the closest integer.
+	 * Rounds up {@link offsetWidthDoubleValue} to the closest integer.
+	 * @returns the actual offset width rounded up
 	 * @since 9.6.3
 	 */
 	offsetWidthCeil(): number {
 		return Math.ceil(this.offsetWidthDoubleValue());
 	}
 	/**
-	 * @returns the actual offset height rounded "up" to the closest integer.
+	 * Rounds up {@link offsetHeightDoubleValue} to the closest integer.
+	 * @returns the actual offset height rounded up
 	 * @since 9.6.3
 	 */
 	offsetHeightCeil(): number {
 		return Math.ceil(this.offsetHeightDoubleValue());
 	}
 	/**
-	 * @returns the actual offset top rounded "up" to the closest integer.
+	 * Rounds up {@link offsetTopDoubleValue} to the closest integer.
+	 * @returns the actual offset top rounded up
 	 * @since 9.6.3
 	 */
 	offsetTopCeil(): number {
 		return Math.ceil(this.offsetTopDoubleValue());
 	}
 	/**
-	 * @returns the actual offset left rounded "up" to the closest integer.
+	 * Rounds up {@link offsetLeftDoubleValue} to the closest integer.
+	 * @returns the actual offset left rounded up
 	 * @since 9.6.3
 	 */
 	offsetLeftCeil(): number {
@@ -1351,7 +1500,9 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the X/Y coordinates of the first matched element relative to the viewport.
+	 * Gets the X/Y coordinates of the first matched element relative to the viewport:
+	 * the cumulative offset of the element minus the scroll offsets of its ancestors.
+	 * @returns the offset `[left, top]`
 	 * @see {@link cmOffset}
 	 * @see {@link scrollOffset}
 	 */
@@ -1379,8 +1530,12 @@ export class JQZK {
 		return [l, t];
 	}
 	/**
-	 * @returns the size of the text if it is placed inside the first matched element.
-	 * @param text - the content text
+	 * Gets the size of the text if it is placed inside the first matched element:
+	 * the text is rendered with the text-related styles of the element, and the result
+	 * is cached.
+	 * @param text - the content (HTML, which is sanitized). If omitted, the inner HTML of
+	 * the first matched element is used.
+	 * @returns the width and height `[width, height]`
 	 * @deprecated Use {@link textWidth} instead for better performance.
 	 */
 	textSize(text?: string): zk.Offset {
@@ -1416,10 +1571,12 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the width of the text if it is placed inside the first matched element.
+	 * Gets the width of the text if it is placed inside the first matched element,
+	 * measured with the font styles of the element on a canvas.
 	 * @param text - the content text. The text of the first matched element if omitted
+	 * @returns the width of the text
+	 * @see https://stackoverflow.com/a/21015393
 	 * @since 9.0.1
-	 * @see <a href="https://stackoverflow.com/a/21015393">Stack Overflow</a>
 	 */
 	textWidth(text?: string): number {
 		var $obj = this.jq;
@@ -1435,9 +1592,12 @@ export class JQZK {
 		return context.measureText(text).width;
 	}
 	/**
-	 * @returns the dimension of the specified element.
-	 * <p>If revised not specified (i.e., not to calibrate), the left and top are the offsetLeft and offsetTop of the element.
-	 * @param revised - if revised is true, {@link revisedOffset} will be used (i.e., the offset is calibrated).
+	 * Gets the dimension of the first matched element. If it is hidden (`display: none`),
+	 * it is shown temporarily to measure it.
+	 * @param revised - if true, {@link revisedOffset} is used to calculate the left and
+	 * top (i.e., the offset is calibrated). Otherwise, they are the `offsetLeft` and
+	 * `offsetTop` of the element.
+	 * @returns the dimension
 	 */
 	dimension(revised?: boolean): Dimension {
 		var display = this.jq.css('display');
@@ -1463,10 +1623,14 @@ export class JQZK {
 	}
 
 	/**
-	 * Forces the browser to redo (re-apply) CSS of all matched elements.
-	 * <p>Notice that calling this method might introduce some performance penality.
-	 * @param timeout - number of milliseconds to wait before really re-applying CSS.
-	 * 100 is assumed if not specified , -1 means re-applying css right now.
+	 * Forces the browser to redo (re-apply) the CSS of all matched elements.
+	 *
+	 * Notice that calling this method might introduce some performance penalty.
+	 * @param timeout - the number of milliseconds to wait before really re-applying CSS.
+	 * -1 means re-applying CSS right now; 100 is assumed if not specified or any other
+	 * negative value.
+	 * @param opts - the options. If `fixFontIcon` is true, nothing is done.
+	 * @returns this object
 	 */
 	redoCSS(timeout?: number, opts?: Partial<RedoCSSOptions>): this {
 		if (opts?.fixFontIcon) {
@@ -1483,8 +1647,9 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Forces the browser to re-load the resource specified in the `src`
-	 * attribute for all matched elements.
+	 * Forces the browser to reload the resource specified in the `src` attribute of all
+	 * matched elements.
+	 * @returns this object
 	 */
 	redoSrc(): this {
 		for (let j = this.jq.length; j--;) {
@@ -1498,11 +1663,12 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the virtual parent of the first matched element.
-	 * <p>Refer to {@link makeVParent} for more information.
-	 * @param real - whether to return DOM element's parentNode if
-	 * no virtual parent. In other words, `zk(n).vparentNode(true)`
-	 * is the same as `zk(n).vparentNode()||n.parentNode`.
+	 * Gets the virtual parent of the first matched element.
+	 * Refer to {@link makeVParent} for more information.
+	 * @param real - whether to return DOM element's parentNode if there is no virtual
+	 * parent. In other words, `zk(n).vparentNode(true)` is the same as
+	 * `zk(n).vparentNode()||n.parentNode`.
+	 * @returns the virtual parent, or `undefined` if none (and `real` is not true)
 	 */
 	vparentNode(real?: boolean): HTMLElement | undefined {
 		var el = this.jq[0];
@@ -1518,15 +1684,30 @@ export class JQZK {
 		}
 	}
 	/**
-	 * Creates a virtual parent for the specified element. Creating a virtual parent makes the specified element able to appear above any other element (such as a menu popup). By default, the Z order of an element is decided by its parent and ancestors (if any of them has the relative or absolute position). If you want to resolve this limitation, you can create a virtual parent for it with this method.
-	 * <p>To undo the creation of the virtual parent, use {@link undoVParent}.
-	 * <p>Notice that, due to browser's limitation, creating a virtual parent is still not enough to make an element appear on top of all others in all conditions. For example, it cannot in IE6 if there is a SELECT element underneath. To really solve this, you have to create a so-called stackup, which is actually an IFRAME element. By position the iframe right under the element, you can really want it appear on top.
-	 * Refer to {@link jq.newStackup} for more information.
-	 * <h3>What Really Happens</h3>
-	 * <p>This method actually moves the element to the topmost level in the DOM tree (i.e., as the child of document.body), and then the original parent (the parent before calling this method) becomes the virtual parent, which can be retrieved by {@link vparentNode}.
-	 * <h3>When to Use</h3>
-	 * <p>When you implement a widget that appears above others, such as an overlapped window, a menu popup and a dropdown list, you can invoke this method when {@link Widget#bind_} is called. And then, restore it
-	 * by calling {@link undoVParent} when {@link Widget#unbind_} is called.
+	 * Creates a virtual parent for the first matched element. Creating a virtual parent
+	 * makes the element able to appear above any other element (such as a menu popup).
+	 * By default, the Z order of an element is decided by its parent and ancestors (if
+	 * any of them has the relative or absolute position). If you want to resolve this
+	 * limitation, create a virtual parent for it with this method.
+	 *
+	 * To undo it, use {@link undoVParent}.
+	 *
+	 * Notice that, due to browser's limitation, creating a virtual parent is still not
+	 * enough to make an element appear on top of all others in all conditions. For
+	 * example, an `IFRAME` element (a stackup, see {@link jq.newStackup}) might be
+	 * required.
+	 *
+	 * What really happens: the element is moved to the topmost level in the DOM tree
+	 * (i.e., as the child of `document.body`) and a hidden placeholder is left behind.
+	 * The original parent becomes the virtual parent, which can be retrieved by
+	 * {@link vparentNode}. Nothing is done if the element has a virtual parent already,
+	 * has no parent, or is a child of `document.body`.
+	 *
+	 * When to use: when you implement a widget that appears above others, such as an
+	 * overlapped window, a menu popup and a dropdown list, call this method in
+	 * {@link zk.Widget.bind_} and restore it by calling {@link undoVParent} in
+	 * {@link zk.Widget.unbind_}.
+	 * @returns this object
 	 */
 	makeVParent(): this {
 		var el = this.jq[0],
@@ -1555,8 +1736,10 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Undoes the creation of a virtual parent of the first matched element.
-	 * <p>Refer to {@link makeVParent} for more information.
+	 * Undoes the creation of the virtual parent of the first matched element: the element
+	 * is moved back to the place of the virtual parent. Nothing is done if it has none.
+	 * Refer to {@link makeVParent} for more information.
+	 * @returns this object
 	 */
 	undoVParent(): this {
 		if (this.hasVParent()) {
@@ -1595,7 +1778,8 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Check if element has virtual parent
+	 * Tests whether the first matched element has a virtual parent.
+	 * @returns whether the element has a virtual parent
 	 * @since 7.0.3
 	 */
 	hasVParent(): boolean {
@@ -1605,24 +1789,30 @@ export class JQZK {
 	}
 
 	/**
-	 * Fixes DOM elements when a widget's unbind_ is called
-	 * and it will hide the DOM element (display="none" or visibility="hidden").
-	 * <p>For firefox, it has to reset the src attribute of iframe (Bug 3076384)
+	 * Fixes DOM elements when a widget's `unbind_` is called and it will hide the DOM
+	 * element (`display: none` or `visibility: hidden`). The default implementation does
+	 * nothing; in Firefox and Safari, it resets the `src` attribute of the iframes inside
+	 * the element (Bug 3076384).
+	 * @returns undefined by default; the jQuery object of the matched elements if
+	 * the iframes are reset
 	 */
 	beforeHideOnUnbind(): unknown { return; }
 
 	/**
 	 * Sets the focus to the first matched element.
-	 * It is the same as jq(n).focus() and n.focus, except
-	 * <ul>
-	 * <li>it doesn't throw any exception (rather, returns false).</li>
-	 * <li>it can set the focus later (by use of timeout). </li>
-	 * <li>it maintains {@link zk#currentFocus}.</li>
-	 * </ul>
-	 * <p>In general, it is suggested to use zk(n).focus(), unless
-	 * n does not belong to any widget.
-	 * @param timeout - the number of milliseconds to delay before setting the focus. If omitted or negative, the focus is set immediately.
-	 * @returns whether the focus is allowed to set to the element. Currently, only SELECT, BUTTON, INPUT and IFRAME is allowed.
+	 * It is the same as `jq(n).focus()` and `n.focus()`, except
+	 * - it doesn't throw any exception (rather, returns false).
+	 * - it can set the focus later (by use of timeout).
+	 * - it maintains {@link zk.currentFocus}.
+	 * - it sets the focus after the animation, if any.
+	 *
+	 * In general, it is suggested to use `zk(n).focus()`, unless `n` does not belong
+	 * to any widget.
+	 * @param timeout - the number of milliseconds to delay before setting the focus.
+	 * If omitted or negative, the focus is set immediately.
+	 * @returns whether the focus is allowed to set to the element. Only `BUTTON`,
+	 * `INPUT`, `TEXTAREA`, `A`, `SELECT`, `IFRAME` and an element with the `tabindex`
+	 * attribute are allowed.
 	 * @see {@link select}
 	 */
 	focus(timeout?: number): boolean {
@@ -1638,9 +1828,13 @@ export class JQZK {
 		return true;
 	}
 	/**
-	 * Selects the first matched element. It is the same as DOMElement.select, except it won't throws an exception (rather, returns false), and can delay the execution for the specified number of milliseconds.
-	 * @param timeout - the number of milliseconds to delay before setting the focus. If omitted or negative, the focus is set immediately.
-	 * @returns whether the element supports the select method. In other words, it returns false if the object doesn't have the select method.
+	 * Selects the first matched element. It is the same as `DOMElement.select`, except it
+	 * doesn't throw an exception (rather, returns false), and can delay the execution for
+	 * the specified number of milliseconds.
+	 * @param timeout - the number of milliseconds to delay before selecting.
+	 * If omitted or negative, it is selected immediately.
+	 * @returns whether the element supports the `select` method. In other words, it
+	 * returns false if the object doesn't have the `select` method.
 	 * @see {@link getSelectionRange}
 	 * @see {@link setSelectionRange}
 	 * @see {@link focus}
@@ -1655,8 +1849,10 @@ export class JQZK {
 	}
 
 	/**
-	 * @returns the selection range of the specified input-type element. The selection range is returned as a two-element array, where the first item is the starting index, and the second item is the ending index (excluding).
-	 * <p>If an exception occurs, [0, 0] is returned.
+	 * Gets the selection range of the first matched input-type element.
+	 * @returns the selection range as a two-element array `[start, end]`, where `start`
+	 * is the starting index and `end` is the ending index (excluding). `[0, 0]` is
+	 * returned if an exception occurs.
 	 * @see {@link setSelectionRange}
 	 * @see {@link select}
 	 */
@@ -1669,9 +1865,14 @@ export class JQZK {
 		}
 	}
 	/**
-	 * Sets the selection range of the specified input-type element.
-	 * @param start - the starting index of the selection range
-	 * @param end - the ending index of the selection rane (excluding). In other words, the text between start and (end-1) is selected.
+	 * Sets the selection range of the first matched input-type element.
+	 * The indexes are limited to the range of the value.
+	 * @param start - the starting index of the selection range. 0 if negative or omitted.
+	 * @param end - the ending index of the selection range (excluding). In other words,
+	 * the text between `start` and `end - 1` is selected. The length of the value if
+	 * omitted or larger than it.
+	 * @returns this object
+	 * @see {@link getSelectionRange}
 	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
 	setSelectionRange(start: number, end?: number): this {
@@ -1689,7 +1890,8 @@ export class JQZK {
 	}
 
 	/**
-	 * Submit the selected form.
+	 * Submits the matched form elements.
+	 * @returns this object
 	 * @since 5.0.4
 	 */
 	submit(): this {
@@ -1698,17 +1900,23 @@ export class JQZK {
 	}
 
 	/**
-	 * Disallows the user to select a portion of its content. You usually invoke this method to disable the selection for button-like widgets. By default, all elements can be selected (unless disabled with CSS -- which not all browsers support).
-	 * <p>If you disable the selection in {@link Widget#bind_}, you shall enable it back in {@link Widget#unbind_}
-	 * since this method will register a DOM-level listener for certain browsers.
+	 * Disallows the user to select a portion of the content of the matched elements
+	 * (`user-select: none`). You usually invoke this method to disable the selection for
+	 * button-like widgets. By default, all elements can be selected.
+	 *
+	 * If you disable the selection in {@link zk.Widget.bind_}, you shall enable it back
+	 * in {@link zk.Widget.unbind_}.
+	 * @returns this object
+	 * @see {@link enableSelection}
 	 */
 	disableSelection(): this {
 		this.jq.each(_dissel);
 		return this;
 	}
 	/**
-	 * Allows the user to select a portion of its content. You usually invoke this method to undo {@link disableSelection}.
-	 * By default, all elements can be selected (unless disabled with CSS -- which not all browsers support).
+	 * Allows the user to select a portion of the content of the matched elements. You
+	 * usually invoke this method to undo {@link disableSelection}.
+	 * @returns this object
 	 */
 	enableSelection(): this {
 		this.jq.each(_ensel);
@@ -1716,20 +1924,27 @@ export class JQZK {
 	}
 
 	/**
-	 * Sets the CSS style with a map of style names and values. For example,
+	 * Sets the CSS style with a map of style names and values.
+	 * @example
+	 * Set the styles.
 	 * ```ts
-	 * jq(el).css({width:'100px', paddingTop: "1px", "border-left": "2px"});
-	 * jq(el).css(jq.parseStyle(jq.filterTextStle('width:100px;font-size:10pt')));
+	 * jq(el).css({width:'100px', paddingTop: '1px', 'border-left': '2px'});
+	 * jq(el).css(jq.parseStyle(jq.filterTextStyle('width:100px;font-size:10pt')));
 	 * ```
-	 * <p>To parse a style (e.g., 'width:10px;padding:2px') to a map of style names and values, use {@link jq.parseStyle}.
-	 * @deprecated As of release 5.0.2, use jq.css(map) instead
+	 * To parse a style (e.g., `width:10px;padding:2px`) to a map of style names and
+	 * values, use {@link jq.parseStyle}.
+	 * @param styles - the map of style names and values
+	 * @returns this object
+	 * @deprecated As of release 5.0.2, use `jq.css(map)` instead
 	 */
 	setStyles(styles: JQuery.PlainObject<string | number | ((this: HTMLElement, index: number, value: string) => string | number | undefined)>): this {
 		this.jq.css(styles);
 		return this;
 	}
 	/**
-	 * Clears the CSS styles (excluding the inherited styles).
+	 * Clears the CSS styles of the first matched element (excluding the inherited
+	 * styles), by removing its `style` attribute.
+	 * @returns this object
 	 * @since 5.0.2
 	 */
 	clearStyles(): this {
@@ -1739,10 +1954,9 @@ export class JQZK {
 		return this;
 	}
 	/**
-	 * Detaches all child elements and return them as an array.
+	 * Detaches all child nodes of the first matched element and returns them as an array.
+	 * @returns an array of the detached nodes, or `undefined` if no element is matched
 	 * @since 5.0.10
-	 * @returns an array of {@link DOMElement} that are detached,
-	 * or null if no element is selected.
 	 */
 	detachChildren(): HTMLElement[] | undefined {
 		var embed = this.jq[0];
@@ -1758,7 +1972,9 @@ export class JQZK {
 	}
 
 	/**
-	 * Tests if all elements are input elements (including textarea).
+	 * Tests whether all matched elements are input elements: a `textarea` or an `input`
+	 * of the type `text`, `password`, `number`, `tel`, `url` or `email`.
+	 * @returns true if all matched elements are inputs (false if nothing is matched)
 	 * @since 5.0.8
 	 */
 	isInput(): boolean {
@@ -1772,11 +1988,20 @@ export class JQZK {
 		return len > 0; //false if nothing selected
 	}
 
-	//Returns the minimal width to hold the given cell called by getChildMinSize_
+	/**
+	 * Gets the minimal width to hold the given cell. It is called by
+	 * {@link zk.Widget.getChildMinSize_}.
+	 * @param el - the element, or the widget (its main node is used)
+	 * @returns the offset width of the element
+	 */
 	static minWidth(el: Element | zk.Widget): number {
 		return zk(el).offsetWidth();
 	}
-	//overriden in dom.js to fix the focus issue (losing caret...)
+	/**
+	 * Fixes the focus issue of an input (such as losing the caret): if the element is
+	 * an input, its selection range is set again.
+	 * @param el - the element to fix
+	 */
 	static fixInput(el: Element): void { //ZK-3237: including domie.js for IE 11 will have many side effects
 		try {
 			var $n = zk(el), pos: zk.Offset;
@@ -1813,8 +2038,17 @@ export class JQZK {
 		// empty for overriding
 	}
 
-	//The source URI used for iframe (to avoid HTTPS's displaying nonsecure issue)
+	/**
+	 * The source URI used for an iframe that shows nothing (to avoid HTTPS's displaying
+	 * nonsecure issue).
+	 * @defaultValue `''`
+	 */
 	static src0 = ''; //an empty src; overriden in domie.js
+	/**
+	 * The map from a ZK mouse event name to the DOM event name(s) it stands for. A name
+	 * in it can be used with `jq(el).on(...)`, such as `zmousedown`; the touch module
+	 * extends it with the touch events.
+	 */
 	static eventTypes: Record<string, string | undefined> = {
 		zmousedown: 'mousedown',
 		zmouseup: 'mouseup',
@@ -1839,146 +2073,131 @@ jq.fn.zoff = jq.fn.off;
  * @import zk.Skipper
  * @import zk.eff.Shadow
  * Represents the object returned by the `jq` function.
- * For example, `jq('#id');`
+ * For example, `jq('#id')`.
  *
- * <p>ZK 5 Client Engine is based on <a href="http://jquery.com/" target="jq">jQuery</a>.
- * It inherits all functionality provided by jQuery. Refer to <a href="http://docs.jquery.com/Main_Page" target="jq">jQuery documentation</a>
- * for complete reference. However, we use the global function called `jq`
- * to represent jQuery. Furthermore, for documentation purpose,
- * we use {@link JQZK.jq} to represent the object returned by the `jq` function.</p>
- * <p>Notice that there is no package called `_`.
- * Rather, it represents the global namespace of JavaScript.
- * In other words, it is the namespace of the `window` object
- * in a browser.
+ * ZK Client Engine is based on [jQuery](https://jquery.com/). It inherits all
+ * functionality provided by jQuery (refer to the jQuery documentation for the complete
+ * reference). However, we use the global function called `jq` to represent jQuery.
+ * Furthermore, for documentation purpose, we use {@link JQZK.jq} to represent the
+ * object returned by the `jq` function.
  *
- * <h2>Diffirence and Enhancement to jQuery</h2>
- * <p>`{@link JQZK.jq} jq(Object selector, Object context);`
+ * Notice that there is no package called `_`. Rather, it represents the global
+ * namespace of JavaScript. In other words, it is the namespace of the `window`
+ * object in a browser.
  *
- * <blockquote>
- * <h3>Refer jQuery as `jq`</h3>
- * <p>First of all, the jQuery class is referenced as {@link JQZK.jq}, and it is suggested to use jq instead of $ or jQuery when developing a widget, since it might be renamed later by an application (say, overridden by other client framework). Here is an example uses jq:
+ * ## Difference and Enhancement to jQuery
+ *
+ * ### Refer jQuery as `jq`
+ * The jQuery class is referenced as `jq`, and it is suggested to use `jq` instead of
+ * `$` or `jQuery` when developing a widget, since the latter might be taken over
+ * by an application (say, overridden by another client framework). Here is an
+ * example:
  * ```ts
- * jq(document.body).append("<div></div>");
+ * jq(document.body).append('<div></div>');
  * ```
  *
- * <h3>Dual Objects</h3>
- * <p>To extend jQuery's functionally,  each time `jq(...)`
- * or `zk(...)` is called, an instance of {@link JQZK.jq}
- * and an instance of {@link jqzk} are created. The former one provides the
- * standard jQuery API plus some minimal enhancement as described below.
- * The later is ZK's addions APIs.
+ * ### Dual Objects
+ * To extend jQuery's functionality, each time `jq(...)` or `zk(...)` is called, an
+ * instance of the jQuery object and an instance of {@link JQZK} are created. The former
+ * provides the standard jQuery API plus some minimal enhancement as described below.
+ * The latter is ZK's additional APIs.
  *
- * <p>You can retrieve one of the other with
- * {@link jq.zk} and {@link jqzk#jq}.
- *
+ * You can retrieve one from the other with `zk` (a property of the jQuery object) and
+ * {@link JQZK.jq}.
  * ```ts
  * jq('#abc').zk; //the same as zk('#abc')
  * zk('#abc').jq; //the same as jq('#abc');
  * ```
  *
- * <h3>Extra Selectors</h3>
- * <blockquote>
- *
- * <h4>\@tagName</h4>
- * <p>`jq` is extended to support the selection by use of ZK widget's
- * tagName. For example,
+ * ### Extra Selectors
+ * #### `@tagName`
+ * `jq` is extended to support the selection by use of a ZK widget's tagName. For
+ * example,
  * ```ts
  * jq('@window');
  * ```
  *
- *<p>Notice that it looks for the ZK widget tree to see if any widget whose className
+ * Notice that it looks for the ZK widget tree to see if any widget whose className
  * ends with `window`.
- * <p>If you want to search the widget in the nested tag, you can specify
- * the selector after \@. For example, the following searches the space owner named x,
- * then y, and finally z
+ *
+ * If you want to search the widget in the nested tag, you can specify the selector
+ * after `@`. For example, the following searches the space owner named x, then y, and
+ * finally z
  * ```ts
  * jq('@x @y @z');
  * ```
- * or search the element from the given attribute of the widget, you can specify
- * the selector as follows. For example,
+ * or search the element from the given attribute of the widget, you can specify the
+ * selector as follows. For example,
  * ```ts
  * jq('@window[border="normal"]')
  * ```
  *
- * <h4>$id</h4>
- * <p>`jq` is extended to support the selection by use of widget's
- * ID ({@link zk.Widget.id}), and then DOM element's ID. For example,
+ * #### `$id`
+ * `jq` is extended to support the selection by use of a widget's ID
+ * ({@link zk.Widget.id}), and then DOM element's ID. For example,
  * ```ts
  * jq('$xx');
  * ```
  *
- * <p>Notice that it looks for any bound widget whose ID is xx, and
- * select the associated DOM element if found.
+ * Notice that it looks for any bound widget whose ID is `xx`, and selects the
+ * associated DOM element if found.
  *
- * <p>If you want to search the widget in the inner ID space, you can specify
- * the selector after $. For example, the following searches the space owner
- * named x, then y, and finally z
+ * If you want to search the widget in the inner ID space, you can specify the selector
+ * after `$`. For example, the following searches the space owner named x, then y, and
+ * finally z
  * ```ts
  * jq('$x $y $z');
  * ```
- * or advanced search combine with CSS3 and \@, you can specify like this.
+ * or advanced search combined with CSS3 and `@`, you can specify like this.
  * ```ts
  * jq('@window[border="normal"] > $x + div$y > @button:first');
  * ```
  *
- * <h4>A widget</h4>
- * <p>`jq` is extended to support {@link Widget}.
- * If the selector is a widget, `jq` will select the associated DOM element
- * of the widget.
- *
+ * #### A widget
+ * `jq` is extended to support {@link zk.Widget}. If the selector is a widget, `jq`
+ * selects the associated DOM element of the widget.
  * ```ts
- * jq(widget).after('<div></div>'); //assume widget is an instance of {@link Widget}
+ * jq(widget).after('<div></div>'); //assume widget is an instance of zk.Widget
  * ```
  *
- * <p>In other words, it is the same as
- *
+ * In other words, it is the same as
  * ```ts
  * jq(widget.$n()).after('<div></div>');
  * ```
- * </blockquote>
  *
- * <h3>Extra Contexts</h3>
- * <blockquote>
- * <h4>The `zk` context</h4>
+ * ### Extra Contexts
+ * #### The `zk` context
  * ```ts
  * jq('foo', zk);
  * ```
- * <p>With the zk context, the selector without any prefix is assumed to be
- * the identifier of ID. In other words, you don't need to prefix it with '#'.
+ * With the `zk` context, the selector without any prefix is assumed to be the
+ * identifier of an ID. In other words, you don't need to prefix it with `#`.
  * Thus, the above example is the same as
  * ```ts
  * jq('#foo')
  * ```
  *
- * <p>Of course, if the selector is not a string or prefix with a non-alphnumeric letter, the zk context is ignored.
- * </blockquote>
+ * Of course, if the selector is not a string or is prefixed with a non-alphanumeric
+ * letter, the `zk` context is ignored.
  *
- * <h3>Extra Global Functions</h3>
- * <blockquote>
- * <h4>The `zk` function</h4>
+ * ### Extra Global Functions
+ * #### The `zk` function
  * ```ts
- * {@link JQZK.jq} zk(Object selector);
+ * zk(selector);
  * ```
+ * It is the same as `jq(selector, zk).zk`. In other words, it assumes the `zk`
+ * context and returns an instance of {@link JQZK} rather than the jQuery object.
  *
- * <p>It is the same as `jq(selector, zk).zk`. In other words,
- * it assumes the zk context and returns an instance of {@link jqzk}
- * rather than an instance of {@link JQZK.jq}.
- * </blockquote>
+ * ### Other Extension
+ * - {@link JQZK}: additional utilities to the jQuery object.
+ * - `jq.Event`: the event object passed to the event listener.
  *
- * <h3>Other Extension</h3>
- * <ul>
- * <li>{@link JQZK.jq} - DOM utilities (such as, {@link jq.innerX}</li>
- * <li>{@link jqzk} - additional utilities to {@link JQZK.jq}.</li>
- * <li>{@link Event} - the event object passed to the event listener</li>
- * </ul>
- * <h3>Not override previous copy if any</h3>
- * <p>Unlike the original jQuery behavior, ZK's jQuery doesn't override
- * the previous copy, if any, so ZK can be more compatible with other frameworks
- * that might use jQuery. For example, if you manually include a copy
- * of jQuery before loading ZK Client Engine, `jQuery`
- * will refer to the copy of jQuery you included explicitly. To refer
- * ZK's copy, always use `jq`.
- * </blockquote>
+ * ### Not override previous copy if any
+ * Unlike the original jQuery behavior, ZK's jQuery doesn't override the previous copy,
+ * if any, so ZK can be more compatible with other frameworks that might use jQuery.
+ * For example, if you manually include a copy of jQuery before loading ZK Client
+ * Engine, `jQuery` will refer to the copy of jQuery you included explicitly. To refer
+ * to ZK's copy, always use `jq`.
  *
  * @author tomyeh
  */
@@ -2007,13 +2226,13 @@ var _jq /** original jQuery */ = zk.augment(jq.fn, {
 		return ret1;
 	},
 	/**
-	 * Replaces the match elements with the specified HTML, DOM or {@link Widget}.
-	 * We extends <a href="http://docs.jquery.com/Manipulation/replaceWith">jQuery's replaceWith</a>
-	 * to allow replacing with an instance of {@link Widget}.
-	 * @param widget - a widget
+	 * Replaces the matched elements with the specified HTML, DOM or {@link zk.Widget}.
+	 * It extends jQuery's `replaceWith` to allow replacing with a widget; for
+	 * anything else, jQuery's version is called.
+	 * @param w - a widget (or the content that jQuery's `replaceWith` accepts)
 	 * @param desktop - the desktop. It is optional.
 	 * @param skipper - the skipper. It is optional.
-	 * @returns jq the jq object matching the DOM element after replaced
+	 * @returns the jq object of the matched elements
 	 */
 	// @ts-expect-error: incompatible with the signature in the original jQuery
 	replaceWith(w: zk.Widget | unknown, desktop: zk.Desktop, skipper: zk.Skipper): JQuery {
@@ -2071,6 +2290,13 @@ jq.each(['before', 'after', 'append', 'prepend'], function (i, nm) {
 });
 
 Object.assign(jq, {
+	/**
+	 * Gets the node name of an element, or tests it against tag names.
+	 * @param el - the element
+	 * @param tags - the tag names to compare with (case-insensitive)
+	 * @returns the node name in lower case if no tag is specified; otherwise, whether
+	 * the node name is one of the specified tags
+	 */
 	nodeName(el?: Element, ...tags: string[]): boolean | string {
 		var tag = el && el.nodeName ? el.nodeName.toLowerCase() : '',
 			j = arguments.length;
@@ -2083,21 +2309,23 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * Converting an integer to a string ending with "px".
-	 * <p>It is usually used for generating left or top.
-	 * @param v - the number of pixels
-	 * @returns the integer with string.
+	 * Converts an integer to a string ending with `px`.
+	 *
+	 * It is usually used for generating left or top.
+	 * @param v - the number of pixels. 0 is assumed if it is not defined.
+	 * @returns the string, such as `10px`
 	 * @see {@link px0}
 	 */
 	px(v: number): string {
 		return (v ?? 0) + 'px';
 	},
 	/**
-	 * Converting an integer a string ending with "px".
-	 * <p>Unlike {@link px}, this method assumes 0 if v is negative.
-	 * <p>It is usually used for generating width or height.
-	 * @param v - the number of pixels. 0 is assumed if negative.
-	 * @returns the integer with string.
+	 * Converts an integer to a string ending with `px`.
+	 *
+	 * Unlike {@link px}, this method assumes 0 if `v` is negative.
+	 * It is usually used for generating width or height.
+	 * @param v - the number of pixels. 0 is assumed if negative or not defined.
+	 * @returns the string, such as `10px`
 	 * @see {@link px}
 	 */
 	px0(v?: number): string {
@@ -2105,25 +2333,30 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * @returns an array of {@link DOMElement} that matches.
-	 * It invokes `document.getElementsByName` to retrieve
-	 * the DOM elements.
+	 * Gets the DOM elements by `name` attribute. It invokes `document.getElementsByName`.
+	 * @example
+	 * Retrieve the elements named `_u_12-cave`.
+	 * ```ts
+	 * jq.$$('_u_12', 'cave');
+	 * ```
 	 * @param id - the identifier
 	 * @param subId - [Optional] the identifier of the sub-element.
-	 * Example, `jq.$$('_u_12', 'cave');`.
+	 * @returns the elements that match
 	 */
 	$$(id: string, subId?: string): NodeListOf<HTMLElement> {
 		return document.getElementsByName(id + (subId ? '-' + subId : ''));
 	},
 
 	/**
-	 * Tests if one element (p) is an ancestor of another (c).
-	 * <p>Notice that, if you want to test widgets, please use
-	 * {@link zUtl#isAncestor} instead.
+	 * Tests if one element (`p`) is an ancestor of another (`c`). The virtual parent
+	 * (see {@link JQZK.makeVParent}) is considered the parent.
 	 *
-	 * @param p - the parent element to test
+	 * Notice that, if you want to test widgets, please use {@link zUtl.isAncestor}
+	 * instead.
+	 * @param p - the parent element to test. If omitted, true is returned.
 	 * @param c - the child element to test
-	 * @see zUtl#isAncestor
+	 * @returns true if `p` is `c` or an ancestor of `c`
+	 * @see {@link zUtl.isAncestor}
 	 */
 	isAncestor(p?: HTMLElement, c?: HTMLElement): boolean {
 		if (!p) return true;
@@ -2133,53 +2366,62 @@ Object.assign(jq, {
 		return false;
 	},
 	/**
-	 * @returns the X coordination of the visible part of the browser window.
+	 * Gets the X coordinate of the visible part of the browser window, i.e., the
+	 * horizontal scroll position.
+	 * @returns the X coordinate
 	 */
 	innerX(): number {
 		return Math.round(window.pageXOffset
 			|| DocRoot().scrollLeft || 0); //ZK-2633: browser might return decimal number
 	},
 	/**
-	 * @returns the Y coordination of the visible part of the browser window.
+	 * Gets the Y coordinate of the visible part of the browser window, i.e., the vertical
+	 * scroll position.
+	 * @returns the Y coordinate
 	 */
 	innerY(): number {
 		return Math.round(window.pageYOffset
 			|| DocRoot().scrollTop || 0); //ZK-2633: browser might return decimal number
 	},
 	/**
-	 * @returns the width of the viewport (visible part) of the browser window.
-	 * It is the same as jq(window).width().
+	 * Gets the width of the viewport (visible part) of the browser window.
+	 * It is the same as `jq(window).width()`.
+	 * @returns the width
 	 */
 	innerWidth(): number {
 		return jq(window).width()!;
 	},
 	/**
-	 * @returns the height of the viewport (visible part) of the browser window.
-	 * It is the same as jq(window).height().
+	 * Gets the height of the viewport (visible part) of the browser window.
+	 * It is the same as `jq(window).height()`.
+	 * @returns the height
 	 */
 	innerHeight(): number {
 		return jq(window).height()!;
 	},
 
 	/**
-	 * A map of the margin style names: `{l: 'margin-left', t: 'margin-top'...}`.
-	 * It is usually used with {@link jqzk#sumStyles} to calculate the numbers specified
+	 * A map from an area (`l`, `r`, `t` or `b`, for left, right, top and bottom) to the
+	 * name of the margin style, such as `margin-left` for `l`.
+	 * It is usually used with {@link JQZK.sumStyles} to calculate the numbers specified
 	 * in these styles.
-	 * @see {@link margins}
+	 * @see {@link borders}
 	 * @see {@link paddings}
 	 */
 	margins: {l: 'margin-left', r: 'margin-right', t: 'margin-top', b: 'margin-bottom'},
 	/**
-	 * A map of the border style names: `{l: 'border-left', t: 'border-top'...}`.
-	 * It is usually used with {@link jqzk#sumStyles} to calculate the numbers specified
+	 * A map from an area (`l`, `r`, `t` or `b`, for left, right, top and bottom) to the
+	 * name of the border width style, such as `border-left-width` for `l`.
+	 * It is usually used with {@link JQZK.sumStyles} to calculate the numbers specified
 	 * in these styles.
 	 * @see {@link margins}
 	 * @see {@link paddings}
 	 */
 	borders: {l: 'border-left-width', r: 'border-right-width', t: 'border-top-width', b: 'border-bottom-width'},
 	/**
-	 * A map of the padding style names: `{l: 'padding-left', t: 'padding-top'...}`.
-	 * It is usually used with {@link jqzk#sumStyles} to calculate the numbers specified
+	 * A map from an area (`l`, `r`, `t` or `b`, for left, right, top and bottom) to the
+	 * name of the padding style, such as `padding-left` for `l`.
+	 * It is usually used with {@link JQZK.sumStyles} to calculate the numbers specified
 	 * in these styles.
 	 * @see {@link margins}
 	 * @see {@link borders}
@@ -2187,7 +2429,10 @@ Object.assign(jq, {
 	paddings: {l: 'padding-left', r: 'padding-right', t: 'padding-top', b: 'padding-bottom'},
 
 	/**
-	 * @returns the width of the scrollbar
+	 * Gets the width of the (native) scrollbar. It is measured once and cached, and is
+	 * measured again when the device pixel ratio (the zoom) changes.
+	 * @returns the width in pixels; 16 if the measured width is less than 2 (such as a
+	 * floating scrollbar, which takes no space)
 	 */
 	scrollbarWidth(): number {
 		var devicePixelRatio = zUtl.getDevicePixelRatio(),
@@ -2246,6 +2491,17 @@ Object.assign(jq, {
 		}
 		return _sbwDiv._value;
 	},
+	/**
+	 * Tests if two rectangles are overlapped.
+	 * @param ofs1 - the offset `[left, top]` of the first rectangle
+	 * @param dim1 - the size `[width, height]` of the first rectangle
+	 * @param ofs2 - the offset `[left, top]` of the second rectangle
+	 * @param dim2 - the size `[width, height]` of the second rectangle
+	 * @param tolerant - the tolerance in pixels: if specified, rectangles that overlap by
+	 * no more than it at an edge are not taken as overlapped. A rectangle inside the other
+	 * one can still be overlapped even if it is smaller than the tolerance.
+	 * @returns true if they are overlapped
+	 */
 	isOverlapped(ofs1: zk.Offset, dim1: zk.Offset, ofs2: zk.Offset, dim2: zk.Offset, tolerant?: number): boolean {
 		var o1x1 = ofs1[0], o1x2 = dim1[0] + o1x1,
 			o1y1 = ofs1[1], o1y2 = dim1[1] + o1y1,
@@ -2261,12 +2517,13 @@ Object.assign(jq, {
 
 	/**
 	 * Clears the current selection in the browser window.
-	 * <p>Notice: {@link jqzk#setSelectionRange} is used for the input-type
-	 * elements, while this method is applied to the whole browser window.
-	 * @see jqzk#setSelectionRange
-	 * @see jqzk#enableSelection
-	 * @see jqzk#disableSelection
+	 *
+	 * Notice: {@link JQZK.setSelectionRange} is used for the input-type elements, while
+	 * this method is applied to the whole browser window.
 	 * @returns whether it is cleared successfully
+	 * @see {@link JQZK.setSelectionRange}
+	 * @see {@link JQZK.enableSelection}
+	 * @see {@link JQZK.disableSelection}
 	 */
 	clearSelection(): boolean {
 		try {
@@ -2280,6 +2537,18 @@ Object.assign(jq, {
 			return false;
 		}
 	},
+	/**
+	 * Filters out the styles that are not related to text. Only these styles, and those
+	 * specified in `plus`, are kept: `font-family`, `font-size`, `font-weight`,
+	 * `font-style`, `letter-spacing`, `word-spacing`, `line-height`, `white-space`,
+	 * `text-align`, `text-decoration`, `text-indent`, `text-shadow`, `text-transform`,
+	 * `text-overflow`, `direction`, `color`, `background-color` and `background`.
+	 * The names must be lowercase and hyphenated; the `font` shorthand is dropped.
+	 * @param style - the style, either a CSS string (such as `width:10px;color:red`) or a
+	 * map of style names and values
+	 * @param plus - the names of additional styles to keep
+	 * @returns the filtered style, in the same form as `style` (a string ends with `;`)
+	 */
 	filterTextStyle(style: Record<string, string> | string, plus?: string[]): Record<string, string> | string {
 		if (typeof style == 'string') {
 			let ts = '';
@@ -2307,7 +2576,7 @@ Object.assign(jq, {
 
 	/**
 	 * Parses a string-type CSS style into a map of names and values of styles.
-	 * It is usually used with jq.css(map) to update the CSS style of an element.
+	 * It is usually used with `jq.css(map)` to update the CSS style of an element.
 	 * @param style - the style to parse
 	 * @returns a map of styles (name, value)
 	 */
@@ -2326,10 +2595,13 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * Creates an IFRAME element with the specified ID, src and style.
+	 * Creates an `IFRAME` element with the specified ID, src and style, and appends it to
+	 * `document.body`. The ID is also used as its name.
 	 * @param id - ID (required)
-	 * @param src - the source URL. If omitted, an one-pixel gif is assumed.
-	 * @param style - the CSS style. Ingored if omitted.
+	 * @param src - the source URL. If omitted, {@link JQZK.src0} (an empty one) is
+	 * assumed.
+	 * @param style - the CSS style. `display:none` if omitted.
+	 * @returns the iframe element
 	 */
 	newFrame(id: string, src?: string, style?: string): HTMLIFrameElement {
 		if (!src) src = zjq.src0;
@@ -2344,21 +2616,27 @@ Object.assign(jq, {
 		return zk(id).jq[0] as HTMLIFrameElement;
 	},
 	/**
-	 * Creates a 'stackup' (actually, an iframe) that makes an element
-	 * (with position:absolute) shown above others.
-	 * It is used to solve the layer issues of the browser.
-	 * <ol>
-	 * <li>IE6: SELECT's dropdown above any other DOM element</li>
-	 * <li>All browser: PDF iframe above any other DOM element. However, this approach works only in FF and IE, and FF doesn't position IFRAME well if two or more of them are with the absolute position. </li>
-	 * </ol>
+	 * Creates a stackup (actually, an `IFRAME`) that makes an element (with
+	 * `position:absolute`) shown above others. It is used to solve the layer issues of
+	 * the browser, such as a PDF iframe above any other DOM element.
 	 *
-	 * <p>Notice that you usually have to call {@link jqzk#makeVParent} before calling this, since DIV with relative or absolute position will crop the child element. In other words, you have to make the element as the top-level element before creating a stackup for it.
-	 * <p>To remove the stackup, call {@link remove}.
-	 * <p>If you want to create a shadow, you don't need to access this method since {@link zk.eff.Shadow} has an option to create and maintain the stackup automatically.
-	 * @param el - the element to retrieve the dimensions. If omitted, the stackup is not appended to the DOM tree.
-	 * @param id - ID of the stackup (iframe). If omitted and el is specified, it is el.id + '$ifrstk'. If both el and id are omitted, 'z_ifrstk' is assumed.
-	 * @param anchor - where to insert the DOM element before
-	 * (i.e., anchor will become the next sibling of the stackup, so anchor will be on top of the stackup if z-index is the same). If omitted, el is assumed.
+	 * Notice that you usually have to call {@link JQZK.makeVParent} before calling this,
+	 * since a DIV with the relative or absolute position will crop the child element. In
+	 * other words, you have to make the element the top-level element before creating a
+	 * stackup for it.
+	 *
+	 * To remove the stackup, call `remove` of jQuery.
+	 * If you want to create a shadow, you don't need to access this method since
+	 * {@link zk.eff.Shadow} has an option to create and maintain the stackup
+	 * automatically.
+	 * @param el - the element to retrieve the dimensions. If omitted, the stackup is not
+	 * appended to the DOM tree.
+	 * @param id - ID of the stackup (iframe). If omitted and `el` is specified, it is
+	 * `el.id + '-ifrstk'`. If both `el` and `id` are omitted, `z_ifrstk` is assumed.
+	 * @param anchor - where to insert the DOM element before (i.e., `anchor` will become
+	 * the next sibling of the stackup, so `anchor` will be on top of the stackup if the
+	 * z-index is the same). If omitted, `el` is assumed.
+	 * @returns the stackup (the iframe)
 	 */
 	newStackup(el: HTMLElement | undefined, id: string, anchor?: Node): HTMLIFrameElement {
 		el = jq(el || [], zk)[0];
@@ -2379,10 +2657,11 @@ Object.assign(jq, {
 		return ifr;
 	},
 	/**
-	 * Creates a HIDDEN element
-	 * @param name - the name of the HIDDEN tag.
-	 * @param value - the value of the HIDDEN tag.
-	 * @param parent - the parent node. Ignored if not specified.
+	 * Creates a hidden input element.
+	 * @param nm - the name of the hidden input.
+	 * @param val - the value of the hidden input.
+	 * @param parent - the parent node to append to. Ignored if not specified.
+	 * @returns the input element
 	 */
 	newHidden(nm: string, val: string, parent?: Node): HTMLInputElement {
 		var inp = document.createElement('input');
@@ -2394,7 +2673,8 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * @returns the head element of this document.
+	 * Gets the head element of this document (the document element if there is none).
+	 * @returns the head element
 	 * @since 5.0.1
 	 */
 	head(): HTMLElement | undefined {
@@ -2402,9 +2682,11 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * It is the same as `window.confirm`, except it will set
-	 * {@link zk#alerting} so widgets know to ignore `onblur` (since the focus will be back later).
-	 * <p>It is strongly suggested to use this method instead of `window.confirm`.
+	 * It is the same as `window.confirm`, except it sets {@link zk.alerting} so widgets
+	 * know to ignore `onblur` (since the focus will be back later).
+	 *
+	 * It is strongly suggested to use this method instead of `window.confirm`.
+	 * @param msg - the message to show
 	 * @returns whether the Yes button is pressed
 	 */
 	confirm(msg: string): boolean {
@@ -2421,71 +2703,48 @@ Object.assign(jq, {
 	},
 	/**
 	 * Shows up a message.
-	 * If opts.mode is os, this method is the same as window.alert, except it will set
-	 * {@link zk#alerting}, so widgets (particularly input widgets) know to ignore onblur (since the focus will be back later).
-	 * <p>It is strongly suggested to use this method instead of window.alert.
-	 * <p>If opts is omitted or opts.mode is not os, it is similar to
-	 * `org.zkoss.zul.Messagebox.show()` at the server.
+	 *
+	 * If `opts.mode` is `os`, this method is the same as `window.alert`, except it sets
+	 * {@link zk.alerting}, so widgets (particularly input widgets) know to ignore
+	 * `onblur` (since the focus will be back later). It is strongly suggested to use this
+	 * method instead of `window.alert`.
+	 *
+	 * If `opts` is omitted or `opts.mode` is not `os`, it is similar to
+	 * `org.zkoss.zul.Messagebox.show()` at the server. This version of the method always
+	 * uses `window.alert` and ignores `opts`; the `zul` module replaces it with the one
+	 * that honors the options, which shows the message in a window. If a message window
+	 * is already shown, the message is appended to it.
+	 * @example
+	 * Show messages.
 	 * ```ts
 	 * jq.alert('Hi');
-	 * jq.alert('This is a popup message box', {mode:"popup", icon: "ERROR"});
+	 * jq.alert('This is a popup message box', {mode:'popup', icon: 'ERROR'});
 	 * jq.alert('With listener', {
-	 * 	button : {
-	 *   		YES: function () {jq.alert('Yes clicked')},
-	 *   		NO: function () {jq.alert('No clicked')}
-	 * 	}
+	 *   button : {
+	 *     YES: function () {jq.alert('Yes clicked')},
+	 *     NO: function () {jq.alert('No clicked')}
+	 *   }
 	 * });
 	 * ```
 	 * @param msg - the message to show
-	 * @param opts - the options.
-	 * <table border="1" cellspacing="0" width="100%">
-	 * <caption> Allowed Options
-	 * </caption>
-	 * <tr>
-	 * <th> Name
-	 * </th><th> Allowed Values
-	 * </th><th> Default Value
-	 * </th><th> Description
-	 * </th></tr>
-	 * <tr>
-	 * <td> icon
-	 * </td><td> 'QUESTION', 'EXCLAMATION', 'INFORMATION', 'ERROR', 'NONE'
-	 * </td><td> 'INFORMATION'
-	 * </td><td> Specifies the icon to display.
-	 * </td></tr>
-	 * <tr>
-	 * <td> mode
-	 * </td><td> 'overlapped', 'popup', 'modal'
-	 * </td><td> 'modal'
-	 * </td><td> Specifies which window mode to use.
-	 * </td></tr>
-	 * <tr>
-	 * <td> title
-	 * </td><td> any string
-	 * </td><td> 'ZK'
-	 * </td><td> Specifies the message box's title.
-	 * </td></tr>
-	 * <tr>
-	 * <td> desktop
-	 * </td><td> a desktop ({@link Desktop}) or null
-	 * </td><td> The current desktop
-	 * </td><td> Specifies which desktop this message box belongs to. You rarely need to specify it.
-	 * </td></tr>
-	 * <tr>
-	 * <td> button
-	 * </td><td> a map ({@link Map}) of buttons.
-	 * </td><td> If null or empty, OK is assumed
-	 * </td><td> Specifies what buttons to display. The key is the button name,
-	 * and the value is a function ({@link Function}) to execute when the button
-	 * is clicked.
-	 * The label is assumed to be `msgzul[name.toUpperCase()]||name`.
-	 * Localized labels include OK, Cancel, Yes, No, Retry, Abort, Ignore, Reload.
-	 * You can add your own labels by puttingit to `msgzul`.
-	 * A button whose name is one of these localized labels (case-insensitive) carries the CSS class
-	 * `z-messagebox-button-` plus the name in lower case, e.g. `z-messagebox-button-cancel`;
-	 * a button with any other name carries no such class.
-	 * </td></tr>
-	 * </table>
+	 * @param opts - the options, in the `zul` version:
+	 *
+	 * - `icon`: the icon to display: `QUESTION`, `EXCLAMATION`, `INFORMATION`, `ERROR`
+	 * or `NONE`. Default: `INFORMATION`.
+	 * - `mode`: the window mode to use: `os`, `overlapped`, `popup` or `modal`.
+	 * Default: `modal`.
+	 * - `title`: the title of the message box. Default: `zk.appName` (`ZK`).
+	 * - `desktop`: the {@link zk.Desktop} the message box belongs to. Default: the
+	 * current desktop. You rarely need to specify it.
+	 * - `button`: a map from a button name to the function to execute when the button
+	 * is clicked. Default: only `OK` if omitted or empty.
+	 *
+	 * The label of a button is `msgzul[name.toUpperCase()]||name`. Localized labels
+	 * include OK, Cancel, Yes, No, Retry, Abort, Ignore and Reload; you can add your
+	 * own labels by putting them to `msgzul`. A button whose name is one of these
+	 * (case-insensitive) carries the CSS class `z-messagebox-button-` plus the name in
+	 * lower case, e.g. `z-messagebox-button-cancel`; a button with any other name
+	 * carries no such class.
 	 */
 	alert(msg: string, opts?: zk.AlertOptions): void {
 		zk.alerting = true;
@@ -2500,8 +2759,9 @@ Object.assign(jq, {
 		}
 	},
 	/**
-	 * To register one object for the `zsync` invocation.
-	 * For example,
+	 * Registers an object for the `zsync` invocation.
+	 * @example
+	 * Register an object.
 	 * ```ts
 	 * jq.onzsync(obj1);
 	 * ```
@@ -2514,12 +2774,13 @@ Object.assign(jq, {
 		_zsyncs.unshift(obj);
 	},
 	/**
-	 * To unregister one object for the `zsync` invocation.
-	 * For example,
+	 * Unregisters an object for the `zsync` invocation.
+	 * @example
+	 * Unregister an object.
 	 * ```ts
 	 * jq.unzsync(obj1);
 	 * ```
-	 * @param obj - the object to register
+	 * @param obj - the object to unregister
 	 * @see {@link zsync}
 	 * @see {@link onzsync}
 	 * @since 5.0.1
@@ -2528,31 +2789,40 @@ Object.assign(jq, {
 		_zsyncs.$remove(obj);
 	},
 	/**
-	 * To invoke the `zsync` method of the registered objects.
-	 * <p>`zsync` is called automatically when {@link zWatch}
-	 * fires onSize, onShow or onHide.
-	 * It is useful if you have a DOM element whose position is absolute.
-	 * Then, if you register the widget, the widget's zsync method will be called when some widget becomes visible, is added and so on.
+	 * Invokes the `zsync` method of the registered objects, 50 milliseconds later (the
+	 * call is skipped if another `zsync` is requested in the meantime).
 	 *
-	 * <p>For example, {@link zul.wnd.Window} uses DIV to simulate the shadow in Firefox,
-	 * then it can register itself in {@link Widget#bind_} and then
-	 * synchronize the position and size of shadow (DIV) in zsync as follows.
+	 * `zsync` is called automatically when {@link zWatch} fires `onSize`, `onShow` or
+	 * `onHide`. It is useful if you have a DOM element whose position is absolute. Then,
+	 * if you register the widget, the widget's `zsync` method will be called when some
+	 * widget becomes visible, is added and so on.
+	 *
+	 * For example, {@link zul.wnd.Window} uses a DIV to simulate the shadow in Firefox,
+	 * then it can register itself in {@link zk.Widget.bind_} and then synchronize the
+	 * position and size of the shadow (DIV) in `zsync` as follows.
+	 * @example
+	 * Register in `bind_`, and unregister in `unbind_`.
 	 * ```ts
-	 * bind_: function () {
+	 * bind_() {
 	 *   if (zk.ff) jq.onzsync(this); //register
-	 * ...
+	 *   // ...
 	 * },
-	 * unbind_: function () {
+	 * unbind_() {
 	 *   if (zk.ff) jq.unzsync(this); //unregister
-	 * ...
+	 *   // ...
 	 * },
-	 * zsync: function () {
-	 * this._syncShadow(); //synchronize shadow
-	 * ...
+	 * zsync() {
+	 *   this._syncShadow(); //synchronize shadow
+	 *   // ...
 	 * }
 	 * ```
-	 * <p>Notice that it is better not to use the absolute position for any child element, so the browser will maintain the position for you.
-	 * After all, it runs faster and zsync won't be called if some 3rd-party library is used to create DOM element directly (without ZK).
+	 * Notice that it is better not to use the absolute position for any child element, so
+	 * the browser will maintain the position for you. After all, it runs faster and
+	 * `zsync` won't be called if some 3rd-party library is used to create DOM element
+	 * directly (without ZK).
+	 * @param org - the object that causes the synchronization, which is passed to `zsync`
+	 * @see {@link onzsync}
+	 * @see {@link unzsync}
 	 */
 	zsync(org: zk.Object): void {
 		++_pendzsync;
@@ -2560,10 +2830,10 @@ Object.assign(jq, {
 	},
 
 	/**
-	 * Move the focus out of any element.
-	 * <p>Notice that you cannot simply use `jq(window).focus()`
-	 * or `zk(window).focus()`,
-	 * because it has no effect for browsers other than IE.
+	 * Moves the focus out of any element.
+	 *
+	 * Notice that you cannot simply use `jq(window).focus()` or `zk(window).focus()`,
+	 * since it has no effect for browsers other than IE.
 	 * @since 5.0.1
 	 */
 	focusOut(): void {
@@ -2579,14 +2849,16 @@ Object.assign(jq, {
 		setTimeout(function () {jq(a).remove();}, 500);
 	},
 
+	/** @internal */
 	_syncScroll: <Record<string, zk.Widget>> {},
 	/**
-	 * To register one object for the `doSyncScroll` invocation.
-	 * For example,
+	 * Registers a widget for the `doSyncScroll` invocation (it is registered only once).
+	 * @example
+	 * Register a widget.
 	 * ```ts
-	 * onSyncScroll();
+	 * jq.onSyncScroll(wgt);
 	 * ```
-	 * @param wgt - the object to register
+	 * @param wgt - the widget to register
 	 * @see {@link doSyncScroll}
 	 * @see {@link unSyncScroll}
 	 * @since 6.5.0
@@ -2597,11 +2869,13 @@ Object.assign(jq, {
 			sync[wgt.uuid] = wgt;
 	},
 	/**
-	 * To invoke the `doSyncScroll` method of the registered objects.
-	 * <p>`doSyncScroll` is called automatically when {@link zWatch}
-	 * fires onResponse, onShow or onHide.
-	 * It is useful if you have a Widget that using zul.Scrollbar.
-	 * Then, if you register the widget, the widget's doSyncScroll method will be called when widget add/remove/hide/show its child widget.
+	 * Invokes the `doResizeScroll_` method of the registered widgets, and then clears the
+	 * registration.
+	 *
+	 * It is called automatically when {@link zWatch} fires `onResponse`. It is useful
+	 * if you have a widget that uses `zul.Scrollbar`. Then, if you register the widget,
+	 * its `doResizeScroll_` method will be called after a response that makes the widget
+	 * add/remove/hide/show its child widget.
 	 * @see {@link onSyncScroll}
 	 * @see {@link unSyncScroll}
 	 * @since 6.5.0
@@ -2614,12 +2888,13 @@ Object.assign(jq, {
 		this._syncScroll = {};
 	},
 	/**
-	 * To unregister one object for the `doSyncScroll` invocation.
-	 * For example,
+	 * Unregisters a widget for the `doSyncScroll` invocation.
+	 * @example
+	 * Unregister a widget.
 	 * ```ts
-	 * unSyncScroll(wgt);
+	 * jq.unSyncScroll(wgt);
 	 * ```
-	 * @param wgt - the object to register
+	 * @param wgt - the widget to unregister
 	 * @see {@link doSyncScroll}
 	 * @see {@link onSyncScroll}
 	 * @since 6.5.0
@@ -2632,33 +2907,54 @@ Object.assign(jq, {
 /** @class jq.Event
  * A DOM event.
  */
+/**
+ * The meta information of a DOM event.
+ */
 export interface EventMetaData {
+	/** Whether the Alt key is pressed. It is absent if not. */
 	altKey?: boolean;
+	/** Whether the Ctrl key is pressed. It is absent if not. */
 	ctrlKey?: boolean;
+	/** Whether the Shift key is pressed. It is absent if not. */
 	shiftKey?: boolean;
+	/** Whether the Meta key is pressed. It is absent if not. */
 	metaKey?: boolean;
+	/** The mouse button or the key code of the event (0 if unknown). */
 	which: number;
 }
+/**
+ * The mouse information of a DOM event, plus the meta information.
+ */
 export interface EventMouseData extends EventMetaData {
+	/** The X coordinate relative to the document. */
 	pageX: number | undefined;
+	/** The Y coordinate relative to the document. */
 	pageY: number | undefined;
 }
+/**
+ * The key information of a DOM event, plus the meta information.
+ */
 export interface EventKeyData extends EventMetaData {
+	/** The key code of the event. */
 	keyCode: string | number | undefined;
+	/** The character code of the event. */
 	charCode: number | undefined;
+	/** The value of `KeyboardEvent.key`, normalized to the standard key names. */
 	key: string | undefined;
 }
 /** @internal */
 export const _JQEvent = {
 	/**
-	 * Stops the event propagation.
+	 * Stops the event propagation and prevents the default action of the event.
 	 */
 	stop(this: JQuery.Event): void {
 		this.preventDefault();
 		this.stopPropagation();
 	},
 	/**
-	 * @returns the mouse information of a DOM event. The properties of the returned object include pageX, pageY and the meta information
+	 * Gets the mouse information of a DOM event.
+	 * @returns the mouse information. The properties of the returned object include
+	 * `pageX`, `pageY` and the meta information ({@link metaData}).
 	 * @see {@link zk.Event.data}
 	 */
 	mouseData(this: JQuery.MouseEventBase): EventMouseData {
@@ -2667,7 +2963,9 @@ export const _JQEvent = {
 		}, this.metaData());
 	},
 	/**
-	 * @returns the key information of a DOM event. The properties of the returned object include keyCode, charCode, key and the meta information ({@link metaData}).
+	 * Gets the key information of a DOM event.
+	 * @returns the key information. The properties of the returned object include
+	 * `keyCode`, `charCode`, `key` and the meta information ({@link metaData}).
 	 * @see {@link zk.Event.data}
 	 */
 	keyData(this: JQuery.KeyboardEventBase): EventKeyData {
@@ -2714,7 +3012,9 @@ export const _JQEvent = {
 		}
 	},
 	/**
-	 * @returns the meta-information of a DOM event. The properties of the returned object include altKey, ctrlKey, shiftKey, metaKey and which.
+	 * Gets the meta information of a DOM event.
+	 * @returns the meta information. The properties of the returned object include
+	 * `which` and, if pressed, `altKey`, `ctrlKey`, `shiftKey` and `metaKey`.
 	 * @see {@link zk.Event.data}
 	 */
 	metaData(this: JQuery.Event): EventMetaData {
@@ -2733,7 +3033,7 @@ zk.copy(jq.Event.prototype, _JQEvent);
 /** @internal */
 export const _JQEventStatic = {
 	/**
-	 * Fires a DOM element.
+	 * Fires a DOM event at an element. The event does not bubble and is not cancelable.
 	 * @param el - the target element
 	 * @param evtnm - the name of the event
 	 */
@@ -2745,6 +3045,8 @@ export const _JQEventStatic = {
 	/**
 	 * Stops the event propagation of the specified event.
 	 * It is usually used as the event listener, such as
+	 * @example
+	 * Stop the event of `mousemove`.
 	 * ```ts
 	 * jq(el).mousemove(jq.Event.stop)
 	 * ```
@@ -2754,13 +3056,16 @@ export const _JQEventStatic = {
 		evt.stop();
 	},
 	/**
-	 * @returns only the properties that are meta data, such as altKey, ctrlKey, shiftKey, metaKey and which.
-	 * <p>For example, the following returns `{ctrlKey:true}`.
+	 * Filters a map of data and keeps only the meta data: `which`, and `altKey`,
+	 * `ctrlKey`, `shiftKey` and `metaKey` if they are true.
+	 * @example
+	 * The following returns `{which: 0, ctrlKey: true}`.
 	 * ```ts
-	 * jq.event.filterMetaData({some:1,ctrlKey:true});
+	 * jq.Event.filterMetaData({which: 0, some: 1, ctrlKey: true});
 	 * ```
-	 * @param data - a map of data. It is usually the value returned
-	 * by {@link mouseData} or {@link metaData}.
+	 * @param data - a map of data. It is usually the value returned by {@link mouseData}
+	 * or {@link metaData}.
+	 * @returns the meta data
 	 */
 	filterMetaData(data: EventMetaData): EventMetaData {
 		var inf: EventMetaData = {
@@ -2773,10 +3078,14 @@ export const _JQEventStatic = {
 		return inf;
 	},
 	/**
-	 * Converts a DOM event ({@link jq.Event}) to a ZK event ({@link zk.Event}).
+	 * Converts a DOM event to a ZK event ({@link zk.Event}). The name of the ZK event
+	 * is `on` plus the capitalized name of the DOM event; for example, `mousedown`
+	 * becomes `onMouseDown` and `dblclick` becomes `onDoubleClick`. The data of a mouse
+	 * event (or a click) is {@link mouseData}, and that of a key event is
+	 * {@link keyData}.
 	 * @param evt - the DOM event
-	 * @param wgt - the target widget. It is used if the widget
-	 * can be resolved from the event (`zk.Widget.$(evt)`)
+	 * @param wgt - the target widget. It is used only if the widget cannot be resolved
+	 * from the event (`zk.Widget.$(evt)`)
 	 * @returns the ZK event
 	 */
 	zk(evt: JQuery.TriggeredEvent, wgt?: zk.Widget): zk.Event {
@@ -2804,20 +3113,25 @@ export const _JQEventStatic = {
 	}
 };
 Object.assign(jq.Event, _JQEventStatic);
+/**
+ * The pending functions of {@link delayFunction}. The key is the UUID of a widget and
+ * the value is the array of the functions waiting for it.
+ */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
 export var delayQue: Record<string, Function[]> = {};
 zk.delayQue = delayQue; //key is uuid, value is array of pending functions
 /**
- * Execute function related to specified widget after a while,
- * and will insure the execution order.
- * @param uuid - wgt's uuid
- * @param func - a function to be executed
+ * Executes a function related to the specified widget after a while, and
+ * ensures the execution order: the functions of a widget run one by one in the order
+ * they were added.
+ * @param uuid - the UUID of the widget
+ * @param func - the function to be executed
  * @param opts - the options. Allowed options:
- * <ul>
- * <li>int timeout: number of milliseconds to wait before executing the function. Default: 50</li>
- * <li>boolean urgent: whether to execute function as soon as possible</li>
- * </ul>
- * Note: timeout is only meaningful for the first function added to wgt
+ *
+ * - `timeout`: the number of milliseconds to wait before executing the function.
+ * Default: 50. It is ignored if other functions are already waiting for the widget.
+ * - `urgent`: whether to execute the function as soon as possible, i.e., before the
+ * functions that are already waiting.
  */
 export function delayFunction(uuid: string, func: () => void, opts?: Partial<{ timeout: number; urgent: boolean }>): void {
 	if (uuid && typeof func == 'function') {

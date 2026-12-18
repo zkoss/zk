@@ -21,8 +21,23 @@ Copyright (C)  Potix Corporation. All Rights Reserved.
 export default {};
 declare global {
 	interface Window {
+		/**
+		 * The id of the timer that shows the crash message if the page is still
+		 * "processing" when it fires. `zk.endProcessing()` clears it.
+		 */
 		zkInitCrashTimer: number | undefined;
+		/**
+		 * The function that shows the crash message; it is called with the error
+		 * code (1 to 5, see the file header) when the timer fires and the
+		 * "processing" mask (`#zk_proc`) still exists.
+		 * If an application does not define it (see `Configuration.setInitCrashScript`),
+		 * the default replaces the page with a message and a reload button.
+		 */
 		zkShowCrashMessage: undefined | CallableFunction;
+		/**
+		 * The crash timeout in seconds (see `Configuration.setInitCrashTimeout`).
+		 * @defaultValue 60 seconds, if it is not defined or negative.
+		 */
 		zkInitCrashTimeout: number;
 	}
 }
