@@ -47,13 +47,17 @@ public class ServletLabelLocator implements LabelLocator {
 	 * If not defined, /WEB-INF/zk-label.properties is assumed
 	 * <p>The library property accepts the same syntax as the path passed to
 	 * {@link #ServletLabelLocator(ServletContext, String)}.
+	 * @param ctx the servlet context to load the properties file from
+	 * @throws IllegalArgumentException if ctx is null
 	 */
 	public ServletLabelLocator(ServletContext ctx) {
 		this(ctx, null);
 	}
 
 	/** Constructs a locator for the given path.
-	 * @param path the path of the properties file<br/>
+	 * @param ctx the servlet context to load the properties file from
+	 * @param path the path of the properties file. If null, the same as
+	 * {@link #ServletLabelLocator(ServletContext)}<br/>
 	 * Notice that <code>file://path</code> is supported (but not http://).
 	 * <p>Since 11.0.0, <code>~./path</code> is also supported to load the
 	 * properties file from the class path under {@link ClassWebResource#PATH_PREFIX}
@@ -64,6 +68,7 @@ public class ServletLabelLocator implements LabelLocator {
 	 * public static content (<code>&lt;ctx&gt;/zkau/web/...</code>), so a label
 	 * file put there can be downloaded by anyone. Keep confidential labels
 	 * under <code>/WEB-INF</code> instead.
+	 * @throws IllegalArgumentException if ctx is null
 	 * @since 5.0.7
 	 */
 	public ServletLabelLocator(ServletContext ctx, String path) {

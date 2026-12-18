@@ -506,7 +506,6 @@
     "zweb/src/main/java/org/zkoss/web/servlet/Servlets.java": {"R1":3},
     "zweb/src/main/java/org/zkoss/web/servlet/http/Https.java": {"R1":3,"R6":3},
     "zweb/src/main/java/org/zkoss/web/util/resource/ClassWebResource.java": {"R1":3},
-    "zweb/src/main/java/org/zkoss/web/util/resource/ExtendletContext.java": {"R1":1},
     "zweb/src/main/java/org/zkoss/web/util/resource/ResourceCaches.java": {"R1":1}
   }
 }

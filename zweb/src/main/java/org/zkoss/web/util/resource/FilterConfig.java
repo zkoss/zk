@@ -17,13 +17,15 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 package org.zkoss.web.util.resource;
 
 /**
- * A filter configuration object used by a servlet container to pass
- * information to a filter during initialization.
+ * A filter configuration object used by {@link ClassWebResource} to pass
+ * information to a {@link Filter} during initialization.
  * @author tomyeh
  * @since 3.5.1
  */
 public interface FilterConfig {
 	/** Returns the Extendlet context.
+	 * @return the extendlet context of the {@link ClassWebResource} that
+	 * the filter is added to
 	 */
 	public ExtendletContext getExtendletContext();
 }

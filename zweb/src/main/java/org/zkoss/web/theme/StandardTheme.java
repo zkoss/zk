@@ -27,7 +27,17 @@ public final class StandardTheme extends Theme {
 	 * @since 6.5.2
 	 */
 	public static enum ThemeOrigin {
-		JAR, FOLDER
+		/** The theme resources are in a jar, and resolved with the prefix
+		 * <code>~./<i>themeName</i>/</code> (no prefix is added for the
+		 * default theme, {@link StandardTheme#DEFAULT_NAME}).
+		 */
+		JAR,
+		/** The theme resources are in a folder of the web application, and
+		 * resolved with the prefix <code>/<i>root</i>/<i>themeName</i>/</code>.
+		 * The root is the library property <code>org.zkoss.theme.folder.root</code>
+		 * ("theme" by default).
+		 */
+		FOLDER
 	}
 
 	/**
@@ -63,26 +73,30 @@ public final class StandardTheme extends Theme {
 	}
 
 	/**
-	 * Instantiate a standard theme
+	 * Instantiate a standard theme.
+	 * The display name is the theme name, and the priority and the origin are
+	 * {@link #DEFAULT_PRIORITY} and {@link #DEFAULT_ORIGIN}.
 	 * 
 	 * @param themeName name used to identify the theme
+	 * @throws IllegalArgumentException if themeName is an empty string
 	 */
 	public StandardTheme(String themeName) {
 		this(themeName, themeName, DEFAULT_PRIORITY, DEFAULT_ORIGIN);
 	}
 
 	/**
-	 * Instantiate a standard theme
+	 * Instantiate a standard theme.
 	 * 
 	 * @param themeName name used to identify the theme
 	 * @param origin where the theme resource is located, jar or folder
+	 * @throws IllegalArgumentException if themeName is an empty string
 	 */
 	public StandardTheme(String themeName, ThemeOrigin origin) {
 		this(themeName, themeName, DEFAULT_PRIORITY, origin);
 	}
 
 	/**
-	 * Instantiate a standard theme
+	 * Instantiate a standard theme.
 	 * 
 	 * @param themeName name used to identify the theme
 	 * @param displayName name used to display the theme
@@ -90,13 +104,14 @@ public final class StandardTheme extends Theme {
 	 * specified, and no preferred theme is set. Higher priority themes are 
 	 * chosen over the lower priority themes. Lower the priority value, higher
 	 * the priority.
+	 * @throws IllegalArgumentException if themeName is an empty string
 	 */
 	public StandardTheme(String themeName, String displayName, int priority) {
 		this(themeName, displayName, priority, DEFAULT_ORIGIN);
 	}
 
 	/**
-	 * Instantiate a standard theme
+	 * Instantiate a standard theme.
 	 * 
 	 * @param themeName name used to identify the theme
 	 * @param displayName name used to display the theme
@@ -105,6 +120,7 @@ public final class StandardTheme extends Theme {
 	 * chosen over the lower priority themes. Lower the priority value, higher
 	 * the priority. 
 	 * @param origin where the theme resources (i.e. CSS and images) are located
+	 * @throws IllegalArgumentException if themeName is an empty string
 	 */
 	public StandardTheme(String themeName, String displayName, int priority, ThemeOrigin origin) {
 		if (!"".equals(themeName)) {
@@ -117,6 +133,7 @@ public final class StandardTheme extends Theme {
 	}
 
 	/**
+	 * Returns the name used to display the theme.
 	 * @return the name used to display the theme 
 	 */
 	public String getDisplayName() {
@@ -132,6 +149,7 @@ public final class StandardTheme extends Theme {
 	}
 
 	/**
+	 * Returns the priority of the theme.
 	 * @return the priority of the theme
 	 */
 	public int getPriority() {
@@ -148,6 +166,7 @@ public final class StandardTheme extends Theme {
 	}
 
 	/**
+	 * Returns where the theme resources are located.
 	 * @return the origin of the theme resource
 	 */
 	public ThemeOrigin getOrigin() {

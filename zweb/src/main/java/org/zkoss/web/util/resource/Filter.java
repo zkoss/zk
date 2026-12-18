@@ -30,16 +30,25 @@ import javax.servlet.http.HttpServletResponse;
  * @since 3.5.1
  */
 public interface Filter {
-	/** Initializes the resource processor.
+	/** Initializes the filter.
+	 * It is called when the filter is added by {@link ClassWebResource#addFilter}.
+	 * @param config the configuration that provides the extendlet context
 	 */
 	public void init(FilterConfig config);
 
-	/** Causes the next filter in the chain to be invoked, or
-	 * if the calling filter is the last filter in the chain, causes the resource at the end of the chain to be invoked.
+	/** Filters the request. To go on with the next filter, or the resource (and
+	 * its {@link Extendlet}, if any) at the end of the chain, call
+	 * {@link FilterChain#doFilter} of <code>chain</code>.
+	 * If it is not called, neither of them is processed.
 	 *
 	 * @param request the request (never null).
 	 * @param response the response (never null).
-	 * @param pi the path info that the request is targeting.
+	 * @param pi the path of the resource, which is relative to
+	 * {@link ClassWebResource#PATH_PREFIX} (without the version prefix of the URL).
+	 * @param chain the chain to invoke the next filter, or to process the
+	 * resource at the end of the chain
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource or write the response
 	 */
 	public void doFilter(HttpServletRequest request, HttpServletResponse response, String pi, FilterChain chain)
 			throws ServletException, IOException;

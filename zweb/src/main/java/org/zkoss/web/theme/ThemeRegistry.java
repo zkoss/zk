@@ -22,7 +22,7 @@ package org.zkoss.web.theme;
  *
  * <pre>{@code
  * <desktop-config>
- *   <theme-registry-class>foo.CustomThemeRegistry</theme-registry>
+ *   <theme-registry-class>foo.CustomThemeRegistry</theme-registry-class>
  * </desktop-config>
  * }</pre>
  * @since 6.5.2

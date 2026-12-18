@@ -40,7 +40,8 @@ import org.zkoss.web.servlet.Servlets;
 import org.zkoss.web.util.resource.ExtendletContext;
 
 /**
- * Encoding utilities for servlets.
+ * Encoding utilities for servlets: encoding URIs and URLs, and
+ * manipulating the query string of a URI.
  *
  * @author tomyeh
  * @see Https
@@ -48,6 +49,7 @@ import org.zkoss.web.util.resource.ExtendletContext;
 public class Encodes {
 	private static final Logger log = LoggerFactory.getLogger(Encodes.class);
 
+	/** Utilities; no instantiation required. */
 	protected Encodes() {
 	}
 
@@ -104,12 +106,19 @@ public class Encodes {
 
 	/** Does the HTTP encoding for the URI location.
 	 * For example, '%' is translated to '%25'.
+	 * It encodes the characters that are not ASCII, the space and the control
+	 * characters below it, and the following ones: <code>`%^{}[]\"&lt;&gt;|</code>
+	 * The characters of a URI, such as '/', '?' and '&amp;', are kept.
+	 * The string is first converted to bytes with
+	 * {@link Charsets#getURICharset}.
 	 *
 	 * <p>Since {@link #encodeURL(ServletContext, ServletRequest, ServletResponse, String)}
 	 * will invoke this method automatically, you rarely need this method.
 	 *
 	 * @param s the string to encode; null is OK
 	 * @return the encoded string or null if s is null
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #encodeURIComponent
 	 */
 	public static final String encodeURI(String s) throws UnsupportedEncodingException {
@@ -117,7 +126,10 @@ public class Encodes {
 	}
 
 	/** Does the HTTP encoding for an URI query parameter.
-	 * For example, '/' is translated to '%2F'.
+	 * For example, '/' is translated to '%2f'.
+	 * It encodes what {@link #encodeURI} encodes, and also
+	 * <code>$&amp;,/:;=?#</code>. Notice that '+' is not encoded, though a server
+	 * usually decodes it as a space in a query string.
 	 * Both name and value must be encoded separately. Example,
 	 * <code>encodeURIComponent(name) + '=' + encodeURIComponent(value)</code>.
 	 *
@@ -128,6 +140,8 @@ public class Encodes {
 	 *
 	 * @param s the string to encode; null is OK
 	 * @return the encoded string or null if s is null
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString(StringBuffer,String,Object)
 	 * @see #encodeURI
 	 */
@@ -135,20 +149,26 @@ public class Encodes {
 		return encodeURI0(s, URI_COMP_UNSAFE);
 	}
 
-	/**
 	/** Appends a map of parameters (name=value) to a query string.
-	 * It returns the query string preceding with '?' if any parameter exists,
-	 * or an empty string if no parameter at all. Thus, you could do
+	 * Each parameter is appended with
+	 * {@link #addToQueryString(StringBuffer,String,Object)}
+	 * ('?' is used for the first one, if the string has no '?', and '&amp;'
+	 * for the others).
+	 * Nothing is appended if params is null or empty. Thus, you could do
 	 *
 	 * <p><code>request.getRequestDispatcher(<br>
-	 * addToQueryStirng(new StringBuffer(uri), params).toString());</code>
+	 * addToQueryString(new StringBuffer(uri), params).toString());</code>
 	 *
 	 * <p>Since RequestDispatcher.include and forward do not allow wrapping
 	 * the request and response -- see spec and the implementation of both
 	 * Jetty and Catalina, we have to use this method to pass the parameters.
 	 *
+	 * @param sb the query string to append to
 	 * @param params a map of parameters; format: (String, Object) or
 	 * (String, Object[]); null is OK
+	 * @return sb itself
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 */
 	public static final StringBuffer addToQueryString(StringBuffer sb, Map params) throws UnsupportedEncodingException {
 		if (params != null) {
@@ -169,9 +189,16 @@ public class Encodes {
 	 * If the query string doesn't contain '?', it is assumed to be a string
 	 * without query's name/value pairs.
 	 *
-	 * @param value the value. If it is null, only name is appended.
+	 * @param sb the query string to append to
+	 * @param name the parameter name
+	 * @param value the value. If it is null, <code>name=</code> is appended,
+	 * i.e., with an empty value.
 	 * If it is an array of objects, multiple pairs of name=value[j] will
-	 * be appended.
+	 * be appended; an empty array is the same as null.
+	 * Both name and value are encoded by {@link #encodeURIComponent}.
+	 * @return sb itself
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 */
 	public static final StringBuffer addToQueryString(StringBuffer sb, String name, Object value)
 			throws UnsupportedEncodingException {
@@ -221,6 +248,8 @@ public class Encodes {
 	 * @param name The get parameter name.
 	 * @param value The value associated with the get parameter name.
 	 * @return The new or result query string with your name/value.
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final String setToQueryString(String str, String name, Object value)
@@ -235,6 +264,13 @@ public class Encodes {
 	 * Sets the parameter (name=value) to a query string.
 	 * If the name already exists in the query string, it will be
 	 * removed first.
+	 * @param sb the query string to modify
+	 * @param name the parameter name
+	 * @param value the value; see
+	 * {@link #addToQueryString(StringBuffer,String,Object)}
+	 * @return sb itself
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final StringBuffer setToQueryString(StringBuffer sb, String name, Object value)
@@ -246,6 +282,13 @@ public class Encodes {
 	/**
 	 * Sets a map of parameters (name=value) to a query string.
 	 * If the name already exists in the query string, it will be removed first.
+	 * @param str the query string; it cannot be null (unlike
+	 * {@link #setToQueryString(String,String,Object)})
+	 * @param params a map of parameters; format: (String, Object) or
+	 * (String, Object[]); null is OK
+	 * @return the result query string
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final String setToQueryString(String str, Map params) throws UnsupportedEncodingException {
@@ -255,6 +298,12 @@ public class Encodes {
 	/**
 	 * Sets a map of parameters (name=value) to a query string.
 	 * If the name already exists in the query string, it will be removed first.
+	 * @param sb the query string to modify
+	 * @param params a map of parameters; format: (String, Object) or
+	 * (String, Object[]); null is OK
+	 * @return sb itself
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final StringBuffer setToQueryString(StringBuffer sb, Map params) throws UnsupportedEncodingException {
@@ -268,6 +317,12 @@ public class Encodes {
 	}
 
 	/** Tests whether a parameter exists in the query string.
+	 * It checks the first occurrence of name in str only, and name is not
+	 * encoded.
+	 * @param str the query string, such as <code>xxx?xxx=xxx&amp;xxx=xxx</code>
+	 * @param name the parameter name
+	 * @return whether the first occurrence of name in str is a parameter name,
+	 * i.e., it is preceded by '?' or '&amp;' and followed by '=', '&amp;' or the end
 	 */
 	public static final boolean containsQuery(String str, String name) {
 		int j = str.indexOf(name);
@@ -288,9 +343,15 @@ public class Encodes {
 	/** Remove all name/value pairs of the specified name from a string.
 	 *
 	 * <p>The query string might contain servlet path and other parts.
-	 * This method starts the searching from the last '?'.
+	 * This method starts the searching from the first '?'.
 	 * If the query string doesn't contain '?', it is assumed to be a string
 	 * without query's name/value pairs.
+	 * @param str the query string; null is OK
+	 * @param name the parameter name; it is encoded by
+	 * {@link #encodeURIComponent}
+	 * @return the query string without the pairs of the name; null if str is null
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final String removeFromQueryString(String str, String name) throws UnsupportedEncodingException {
@@ -307,6 +368,13 @@ public class Encodes {
 	}
 
 	/** Remove all name/value pairs of the specified name from a string.
+	 * It starts the searching from the first '?'.
+	 * @param sb the query string to modify
+	 * @param name the parameter name; it is encoded by
+	 * {@link #encodeURIComponent}
+	 * @return sb itself
+	 * @throws UnsupportedEncodingException if
+	 * {@link Charsets#getURICharset} is not supported
 	 * @see #addToQueryString
 	 */
 	public static final StringBuffer removeFromQueryString(StringBuffer sb, String name)
@@ -365,10 +433,21 @@ public class Encodes {
 	 * context path (say, "/zkdemo").
 	 *
 	 * <p>If uri starts with "~abc/", it means it is relevant to a foreign
-	 * Web context called /abc. And, it will be converted to "/abc/" first
-	 * (without prefix request.getContextPath()).
+	 * Web context called /abc. If abc is registered by
+	 * {@link Servlets#addExtendletContext}, the encoding is delegated to
+	 * {@link ExtendletContext#encodeURL}. Otherwise, it will be converted to
+	 * "/abc/" first (without prefix request.getContextPath()).
 	 *
-	 * <p>Finally, the uri is encoded by HttpServletResponse.encodeURL.
+	 * <p>If uri is null or empty, it is returned as is. So is a universal
+	 * URL (see {@link Servlets#isUniversalURL}) that doesn't start with "//".
+	 * If it starts with "//", the context path is not prefixed, but it is still
+	 * encoded. If it is relative (not starting with '/' or '~')
+	 * and the page is included or forwarded, it is converted to an absolute one
+	 * based on the servlet path of this page (unless that path has no '/').
+	 * Otherwise, a relative URI is kept relative.
+	 *
+	 * <p>Finally, the uri is encoded by HttpServletResponse.encodeURL
+	 * (if response is an HttpServletResponse).
 	 *
 	 * <p>This method invokes {@link #encodeURI} for any characters
 	 * before '?'. However, it does NOT encode any character after '?'. Thus,
@@ -390,10 +469,13 @@ public class Encodes {
 	 *
 	 * @param request the request; never null
 	 * @param response the response; never null
-	 * @param uri it must be null, empty or starts with "/". It might contain
-	 * "*" for current browser code and Locale.
-	 * @param ctx the servlet context; used only if "*" is contained in uri
-	 * @exception IndexOutOfBoundsException if uri is empty
+	 * @param uri the URI to encode; null and empty are returned as is.
+	 * It might start with "/", "~" or be relative, or a universal URL.
+	 * It might contain "*" for current browser code and Locale.
+	 * @param ctx the servlet context; used to resolve "~abc/" and "*" in uri
+	 * @return the encoded URL
+	 * @throws ServletException if failed to encode the URL, including
+	 * the case that the {@link URLEncoder} cannot be instantiated
 	 * @see org.zkoss.web.servlet.Servlets#locate
 	 * @see org.zkoss.web.servlet.Servlets#generateURI
 	 */
@@ -539,9 +621,14 @@ public class Encodes {
 		 * The implementation might invoke back the default encoding
 		 * by use of the defaultEcoder parameter.
 		 *
-		 * @param url the URL to encode. It shall not include
-		 * the servlet context path.
+		 * @param ctx the servlet context
+		 * @param request the request
+		 * @param response the response
+		 * @param url the URL to encode. It might be null or empty. It shall not
+		 * include the servlet context path.
 		 * @param defaultEncoder the default encoder (never null).
+		 * @return the encoded URL
+		 * @throws Exception if failed to encode the URL
 		 * @since 5.0.0
 		 */
 		public String encodeURL(ServletContext ctx, ServletRequest request, ServletResponse response, String url,

@@ -39,6 +39,12 @@ import javax.servlet.descriptor.JspConfigDescriptor;
 
 /**
  * A facade servlet context based on a given portlet context.
+ * The methods that have a portlet counterpart delegate to the portlet
+ * context. The others, such as {@link #getContext}, the servlet and filter
+ * registrations and the listeners, return null, false or do nothing.
+ * The returned dispatchers can neither forward nor include, unless the ones of
+ * the portlet context are also {@link RequestDispatcher}
+ * (see {@link PortletServletDispatcher#getInstance}).
  *
  * @author tomyeh
  */
@@ -48,6 +54,9 @@ public class PortletServletContext implements ServletContext {
 	/** Returns an instance of ServletContext that representing
 	 * the specified portlet context.
 	 * <p>Use this method instead of the constructor.
+	 * @param ctx the portlet context to wrap
+	 * @return a new facade of the portlet context
+	 * @throws IllegalArgumentException if ctx is null
 	 */
 	public static ServletContext getInstance(PortletContext ctx) {
 		return new PortletServletContext(ctx);

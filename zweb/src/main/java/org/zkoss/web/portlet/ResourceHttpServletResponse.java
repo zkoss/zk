@@ -27,6 +27,9 @@ import org.zkoss.web.servlet.ServletOutputStreamWrapper;
 
 /**
  * A facade of ResourceResponse that implements HttpServletResponse.
+ * The buffer, output, content type and URL encoding are of the portlet
+ * response. The methods that set a cookie, a header, the status, an error,
+ * a redirect, the character encoding, the locale or the content length do nothing.
  * 
  * @author Vincent
  * @since 6.5.2
@@ -34,6 +37,12 @@ import org.zkoss.web.servlet.ServletOutputStreamWrapper;
 public class ResourceHttpServletResponse implements HttpServletResponse {
 	private final ResourceResponse _res;
 
+	/** Returns an instance of HttpServletResponse that represents the specified
+	 * resource response, or the response itself if it is an HttpServletResponse.
+	 * @param res the resource response to wrap
+	 * @return the HTTP servlet response facade
+	 * @throws IllegalArgumentException if res is null
+	 */
 	public static HttpServletResponse getInstance(ResourceResponse res) {
 		if (res instanceof HttpServletResponse)
 			return (HttpServletResponse) res;

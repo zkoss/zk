@@ -34,7 +34,8 @@ import org.zkoss.util.Locales;
 import org.zkoss.web.Attributes;
 
 /**
- * Utilities to handle characters
+ * Utilities to handle characters: the charset of URIs, the charset and
+ * locale of a request and its response, and the preferred locale.
  *
  * @author tomyeh
  */
@@ -52,6 +53,9 @@ public class Charsets {
 	}
 
 	/** Returns the charset used to encode URI and query string.
+	 * It is the library property <code>org.zkoss.web.uri.charset</code>
+	 * (read once when this class is loaded), or "UTF-8" if not specified.
+	 * @return the charset name
 	 */
 	public static final String getURICharset() {
 		return _uriCharset;
@@ -69,7 +73,15 @@ public class Charsets {
 	 * }</code></pre>
 	 *
 	 * <p>It is OK to call this method multiple time, since it is smart
-	 * enough to ignore redundant calls.
+	 * enough to ignore redundant calls: if the request has been set up,
+	 * it does nothing and the returned object makes {@link #cleanup}
+	 * do nothing too.
+	 *
+	 * <p>It sets the locale of the response to the preferred locale, sets the
+	 * thread-local locale ({@link Locales#setThreadLocal}) to it, and
+	 * sets the character encoding of the request, if it has none, to
+	 * the one of the response. A failure to set a charset is logged
+	 * (if the charset is not the current one), not thrown.
 	 *
 	 * <p>{@link CharsetFilter} actually use this method to setup
 	 * the proper charset and locale. By mapping {@link CharsetFilter} to
@@ -78,6 +90,8 @@ public class Charsets {
 	 * web.xml as possible, you might choose to invoke this method directly.
 	 *
 	 * @param sess the session to look for the preferred locale. Ignored if null.
+	 * @param request the request to set up
+	 * @param response the response to set up
 	 * @param charset the response's charset. If null or empty,
 	 * response.setCharacterEncoding won't be called, i.e., the container's
 	 * default is used.
@@ -127,6 +141,12 @@ public class Charsets {
 	/** Sets up the charset for the request and response based on
 	 * {@link #getPreferredLocale(HttpSession,ServletRequest)}.
 	 * It is the same as setup(request.getSession(false), request, response, charset);
+	 * @param request the request to set up
+	 * @param response the response to set up
+	 * @param charset the response's charset. If null or empty,
+	 * response.setCharacterEncoding won't be called, i.e., the container's
+	 * default is used.
+	 * @return an object that must be passed to {@link #cleanup}
 	 */
 	public static final Object setup(ServletRequest request, ServletResponse response, String charset) {
 		return setup(getSession(request), request, response, charset);
@@ -138,10 +158,12 @@ public class Charsets {
 
 	/** Cleans up what has been set in {@link #setup}.
 	 * Some invocation are not undo-able, so this method only does the basic
-	 * cleanups.
+	 * cleanups: it restores the thread-local locale and clears the mark of
+	 * {@link #markSetup}. It does nothing if setup was ignored as redundant.
 	 *
-	 * @param old the value must be the one returned by the last call to
-	 * {@link #setup}.
+	 * @param request the request passed to {@link #setup}
+	 * @param old the value returned by the call to {@link #setup} that this
+	 * call undoes
 	 */
 	public static final void cleanup(ServletRequest request, Object old) {
 		if (old != Objects.UNKNOWN) {
@@ -155,6 +177,8 @@ public class Charsets {
 	 *
 	 * <p>It is rarely needed to call this method, because it is called
 	 * automatically by {@link #setup}.
+	 * @param request the request to check
+	 * @return whether the request has been marked as set up
 	 */
 	public static final boolean hasSetup(ServletRequest request) {
 		return request.getAttribute(ATTR_SETUP) != null;
@@ -165,6 +189,8 @@ public class Charsets {
 	 *
 	 * <p>It is rarely needed to call this method, because it is called
 	 * automatically by {@link #setup}.
+	 * @param request the request to mark
+	 * @param setup true to mark it as set up; false to clear the mark
 	 */
 	public static final void markSetup(ServletRequest request, boolean setup) {
 		if (setup)
@@ -183,11 +209,18 @@ public class Charsets {
 	 * <li>If not found, it checks if the servlet context has the
 	 * attribute called {@link Attributes#PREFERRED_LOCALE}. If so, return it.</li>
 	 * <li>If not found, it checks if the library property
-	 * called {@link Attributes#PREFERRED_LOCALE} is defined. If so, return it.</li>
-	 * <li>Otherwise, use ServletRequest.getLocale().</li>
+	 * called {@link Attributes#PREFERRED_LOCALE} is defined. If so, return it
+	 * (the value is converted to a Locale, such as "zh_TW").</li>
+	 * <li>Otherwise, use ServletRequest.getLocale(), or
+	 * {@link Locale#getDefault} if it returns null.</li>
 	 * </ol>
 	 *
+	 * <p>An attribute that is not a {@link Locale} is ignored with a warning.
+	 * If sess is null, the first two steps are skipped.
+	 *
 	 * @param sess the session to look for the preferred locale. Ignored if null.
+	 * @param request the request that provides the locale of the client
+	 * @return the preferred locale; never null
 	 */
 	public static final Locale getPreferredLocale(HttpSession sess, ServletRequest request) {
 		final String s = Library.getProperty(Attributes.PREFERRED_LOCALE);
@@ -220,6 +253,8 @@ public class Charsets {
 	
 	/** Returns the preferred locale of the specified request.
 	 * It is the same as getPreferredLocale(request.getSession(false), request).
+	 * @param request the request
+	 * @return the preferred locale; never null
 	 */
 	public static final Locale getPreferredLocale(ServletRequest request) {
 		return getPreferredLocale(getSession(request), request);
@@ -234,7 +269,9 @@ public class Charsets {
 
 	/** Sets the preferred locale for the specified session.
 	 * It is the default locale for the whole Web session.
-	 * <p>Default: null (no preferred locale -- depending on browser's setting).
+	 * <p>Default: null (no preferred locale; see
+	 * {@link #getPreferredLocale(HttpSession,ServletRequest)} for what is used then).
+	 * @param hsess the session to store the preferred locale to
 	 * @param locale the preferred Locale. If null, it means no preferred locale
 	 * @see #getPreferredLocale(HttpSession,ServletRequest)
 	 * @since 3.6.3
@@ -250,7 +287,9 @@ public class Charsets {
 
 	/** Sets the preferred locale for the specified servlet context.
 	 * It is the default locale for the whole Web application.
-	 * <p>Default: null (no preferred locale -- depending on browser's setting).
+	 * <p>Default: null (no preferred locale; see
+	 * {@link #getPreferredLocale(HttpSession,ServletRequest)} for what is used then).
+	 * @param ctx the servlet context to store the preferred locale to
 	 * @param locale the preferred Locale. If null, it means no preferred locale
 	 * @see #getPreferredLocale(HttpSession,ServletRequest)
 	 * @since 3.6.3
