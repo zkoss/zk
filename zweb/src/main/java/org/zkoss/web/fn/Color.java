@@ -31,6 +31,7 @@ public class Color {
 	 * @param r red
 	 * @param g green
 	 * @param b blue
+	 * @throws IllegalArgumentException if a channel is outside 0-255
 	 */
 	public Color(int r, int g, int b) {
 		this(r, g, b, 255);
@@ -42,6 +43,7 @@ public class Color {
 	 * @param g green
 	 * @param b blue
 	 * @param a alpha
+	 * @throws IllegalArgumentException if a channel is outside 0-255
 	 */
 	public Color(int r, int g, int b, int a) {
 		checkColorRange(r, g, b, a);
@@ -75,22 +77,39 @@ public class Color {
 		}
 	}
 
+	/** Returns the red channel.
+	 * @return the red value, from 0 to 255
+	 */
 	public int getRed() {
 		return red;
 	}
 
+	/** Returns the green channel.
+	 * @return the green value, from 0 to 255
+	 */
 	public int getGreen() {
 		return green;
 	}
 
+	/** Returns the blue channel.
+	 * @return the blue value, from 0 to 255
+	 */
 	public int getBlue() {
 		return blue;
 	}
 
+	/** Returns the alpha channel.
+	 * @return the alpha value, from 0 (transparent) to 255 (opaque)
+	 */
 	public int getAlpha() {
 		return alpha;
 	}
 
+	/** Returns the four channels packed into one int, in the ARGB order:
+	 * alpha in bits 24-31, red in 16-23, green in 8-15 and blue in 0-7.
+	 * The value is negative if alpha is 128 or more.
+	 * @return the packed ARGB value
+	 */
 	public int getRGB() {
 		return (alpha << 24) + (red << 16) + (green << 8) + blue;
 	}

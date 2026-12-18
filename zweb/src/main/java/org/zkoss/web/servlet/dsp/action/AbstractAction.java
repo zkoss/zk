@@ -41,12 +41,15 @@ public abstract class AbstractAction implements Action {
 	 * know the result.
 	 *
 	 * <p>Default: true.
+	 * @return the if condition
 	 */
 	public boolean getIf() {
 		return _if;
 	}
 
 	/** Sets the if condition.
+	 * @param ifcond the if condition; if false, this tag is ignored
+	 * @see #getIf
 	 */
 	public void setIf(boolean ifcond) {
 		_if = ifcond;
@@ -59,12 +62,15 @@ public abstract class AbstractAction implements Action {
 	 * know the result.
 	 *
 	 * <p>Default: false.
+	 * @return the unless condition
 	 */
 	public boolean getUnless() {
 		return _unless;
 	}
 
 	/** Sets the unless condition.
+	 * @param unless the unless condition; if true, this tag is ignored
+	 * @see #getUnless
 	 */
 	public void setUnless(boolean unless) {
 		_unless = unless;
@@ -72,6 +78,7 @@ public abstract class AbstractAction implements Action {
 
 	/** Returns whether this tag is effective. If false, this tag does nothing
 	 * (as if not specified at all).
+	 * @return true if the if condition is true and the unless condition is false
 	 */
 	public boolean isEffective() {
 		return _if && !_unless;
@@ -82,6 +89,8 @@ public abstract class AbstractAction implements Action {
 	 * of the specified scope name.
 	 *
 	 * @param scope one of "page", "request", "session" and "application".
+	 * Any other value, including null, is treated as "page".
+	 * @return the scope constant of {@link ActionContext}
 	 */
 	protected static final int toScope(String scope) {
 		return "request".equals(scope) ? ActionContext.REQUEST_SCOPE
@@ -91,6 +100,10 @@ public abstract class AbstractAction implements Action {
 
 	/** Appends an attribute to the string buffer,
 	 * if <code>attrValue</code> is not null.
+	 * The value is encoded for an HTML attribute.
+	 * @param sb the string buffer to append to
+	 * @param attrName the attribute name
+	 * @param attrValue the attribute value; nothing is appended if null
 	 */
 	protected static final void append(StringBuffer sb, String attrName, String attrValue) {
 		if (attrValue != null)
@@ -100,6 +113,10 @@ public abstract class AbstractAction implements Action {
 
 	/** Appends an attribute to the string buffer,
 	 * if <code>avail</code> is true.
+	 * Only the attribute name is appended, with no value.
+	 * @param sb the string buffer to append to
+	 * @param attrName the attribute name
+	 * @param avail whether to append the attribute
 	 */
 	protected static //not final, e.g., xul has different format
 	void append(StringBuffer sb, String attrName, boolean avail) {
@@ -107,7 +124,10 @@ public abstract class AbstractAction implements Action {
 			sb.append(' ').append(attrName);
 	}
 
-	/** Appends an attribute to the string buffer.
+	/** Appends an attribute with an integer value to the string buffer.
+	 * @param sb the string buffer to append to
+	 * @param attrName the attribute name
+	 * @param val the attribute value
 	 */
 	protected static final void append(StringBuffer sb, String attrName, int val) {
 		sb.append(' ').append(attrName).append("=\"").append(Integer.toString(val)).append('"');

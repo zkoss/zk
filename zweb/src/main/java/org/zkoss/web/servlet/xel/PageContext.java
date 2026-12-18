@@ -37,26 +37,32 @@ import org.zkoss.xel.VariableResolver;
  */
 public interface PageContext {
 	/** The current request.
+	 * @return the current request
 	 */
 	public ServletRequest getRequest();
 
 	/** The current response.
+	 * @return the current response
 	 */
 	public ServletResponse getResponse();
 
 	/** The Servlet configuration.
+	 * @return the servlet configuration, or null if not available
 	 */
 	public ServletConfig getServletConfig();
 
 	/** The Servlet context.
+	 * @return the servlet context
 	 */
 	public ServletContext getServletContext();
 
 	/** The current session.
+	 * @return the current session, or null if there is none
 	 */
 	public HttpSession getSession();
 
 	/** The current variable resolver.
+	 * @return the current variable resolver
 	 */
 	public VariableResolver getVariableResolver();
 }

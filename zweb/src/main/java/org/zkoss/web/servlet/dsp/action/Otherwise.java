@@ -22,6 +22,9 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * Represents the last alternative within a {@link Choose} action.
+ * If it is effective, its content is rendered only if no {@link When} of
+ * the parent matched, and a {@link DspException} is thrown if the parent is
+ * not a {@link Choose}.
  *
  * @author tomyeh
  */

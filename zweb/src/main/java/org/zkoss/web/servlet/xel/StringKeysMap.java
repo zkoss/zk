@@ -24,6 +24,7 @@ import java.util.Map;
 /**
  * A skeletal implementation for Map to wrap something with enumeration of
  * keys, which must be String.
+ * A key is considered contained only if its value is not null.
  *
  * @author tomyeh
  * @since 3.0.0
@@ -37,16 +38,26 @@ public abstract class StringKeysMap<V> extends AbstractMap<String, V> {
 		return key instanceof String ? getValue((String) key) : null;
 	}
 
-	/** Returns the value associated with the specified key. */
+	/** Returns the value associated with the specified key.
+	 * @param key the key
+	 * @return the value, or null if there is none
+	 */
 	protected abstract V getValue(String key);
 
-	/** Returns an enumeration of keys. */
+	/** Returns an enumeration of keys.
+	 * @return the enumeration of all keys
+	 */
 	protected abstract Enumeration<String> getKeys();
 
-	/** Sets the value associated with the specified key. */
+	/** Sets the value associated with the specified key.
+	 * @param key the key
+	 * @param value the new value
+	 */
 	protected abstract void setValue(String key, V value);
 
-	/** Removes the specified key. */
+	/** Removes the specified key.
+	 * @param key the key to remove
+	 */
 	protected abstract void removeValue(String key);
 
 	private static class Key {
