@@ -40,12 +40,19 @@ function _fixForEmpty(wgt: zul.sel.Listbox): void {
 	wgt._shallFixEmpty = false;
 }
 
+/**
+ * A list box, which holds {@link Listitem}s in a table with optional
+ * {@link Listhead}, {@link Listfoot} and paging. The `select` mold renders it as an
+ * HTML `select` instead (see {@link inSelectMold}).
+ * @defaultValue {@link getZclass}: z-listbox
+ */
 @zk.WrapClass('zul.sel.Listbox')
 export class Listbox extends zul.sel.SelectWidget {
 	/** @internal */
 	_nrows = 0;
 	/**
-	 * Whether to allow Listgroup to be selected
+	 * Whether to allow Listgroup to be selected. The server sends `true` when its
+	 * `org.zkoss.zul.listbox.groupSelect` attribute is enabled.
 	 * @defaultValue `false`
 	 * @since 5.0.7
 	 */
@@ -74,7 +81,9 @@ export class Listbox extends zul.sel.SelectWidget {
 	_listbox$noSelectAll?: boolean;
 	/** @internal */
 	_tmpScrollTop?: number;
+	/** The {@link Listhead} child, or `undefined` if there is none. */
 	listhead?: zul.sel.Listhead;
+	/** The {@link Listfoot} child, or `undefined` if there is none. */
 	listfoot?: zul.sel.Listfoot;
 	/** @internal */
 	_offset: number | undefined;
@@ -82,7 +91,9 @@ export class Listbox extends zul.sel.SelectWidget {
 	_listbox$rod?: boolean; // zkex/sel/Listgroup
 
 	/**
-	 * @returns the message to display when there are no items
+	 * Returns the message to display when there are no items.
+	 * @returns the message, or `undefined` if it is not set.
+	 * @defaultValue `undefined` (the server's default is `null`, no message).
 	 * @since 5.0.7
 	 */
 	getEmptyMessage(): string | undefined {
@@ -90,7 +101,12 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * Sets the message to display when there are no items
+	 * Sets the message to display when there are no items. If attached to a desktop,
+	 * the empty body is updated at once when the value changes or `opts.force` is set.
+	 * @param emptyMessage - the message, which is encoded as text; a blank string
+	 * removes the style class of the message
+	 * @param opts - `force` to update even if the value is unchanged
+	 * @see {@link getEmptyMessage}
 	 * @since 5.0.7
 	 */
 	setEmptyMessage(emptyMessage: string, opts?: Record<string, boolean>): this {
@@ -119,28 +135,31 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns the number of listgroup
+	 * @returns the number of listgroup; `0` if none (including when the extended
+	 * edition's `Listgroup` is not loaded).
 	 */
 	getGroupCount(): number {
 		return this._groupsInfo.length;
 	}
 
 	/**
-	 * @returns a list of all {@link Listgroup}.
+	 * @returns a copy of the list of all `Listgroup`; empty if none.
 	 */
 	getGroups(): zkex.sel.Listgroup[] {
 		return this._groupsInfo.$clone();
 	}
 
 	/**
-	 * @returns whether listgroup exists.
+	 * @returns whether any `Listgroup` exists.
 	 */
 	hasGroup(): boolean {
 		return !!this._groupsInfo.length;
 	}
 
 	/**
-	 * @returns the next item.
+	 * Returns the next sibling that is a {@link Listitem}, skipping the others.
+	 * @param p - the widget to start from, exclusive
+	 * @returns the next item, or `undefined` if there is none or `p` is not given.
 	 */
 	nextItem(p: zk.Widget | undefined): zul.sel.Listitem | undefined {
 		if (p)
@@ -149,7 +168,9 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns the previous item.
+	 * Returns the previous sibling that is a {@link Listitem}, skipping the others.
+	 * @param p - the widget to start from, exclusive
+	 * @returns the previous item, or `undefined` if there is none or `p` is not given.
 	 */
 	previousItem(p: zk.Widget | undefined): zul.sel.Listitem | undefined {
 		if (p)
@@ -166,10 +187,11 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * Sets the style class for the odd rows. If the style class doesn't exist,
-	 * the striping effect disappears. You can provide different effects by
-	 * providing the proper style classes.
-	 * @returns Listbox
+	 * Sets the style class for the odd rows. If the style class has no CSS
+	 * rule, the striping effect disappears. You can provide different effects by
+	 * providing the proper style classes. An empty value restores the default.
+	 * @param oddRowSclass - the style class
+	 * @see {@link getOddRowSclass}
 	 */
 	setOddRowSclass(oddRowSclass: string): this {
 		const scls = oddRowSclass || undefined;
@@ -186,12 +208,16 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns whether the HTML's select tag is used.
+	 * @returns whether the HTML's select tag is used, i.e. the mold is `select`.
 	 */
 	inSelectMold(): boolean {
 		return 'select' == this.getMold();
 	}
 
+	/**
+	 * Recalculates the size, creates the scrollbar if needed and, later, scrolls
+	 * the selected item into view.
+	 */
 	// bug ZK-56 for non-ROD to scroll after onSize ready
 	override onSize(): void {
 		super.onSize();
@@ -219,7 +245,10 @@ export class Listbox extends zul.sel.SelectWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget and, after the rendering, stripes the rows and fixes the
+	 * frozen columns and the empty body.
+	 */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after); //it might invoke replaceHTML and then call bind_ again
 		this._shallStripe = true;
@@ -235,7 +264,6 @@ export class Listbox extends zul.sel.SelectWidget {
 		zWatch.listen({ onCommandReady: this }); //ZK-3152
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onCommandReady: this }); //ZK-3152
 		this.destroyBar_();
@@ -292,6 +320,7 @@ export class Listbox extends zul.sel.SelectWidget {
 		super._doScroll();
 	}
 
+	/** Stripes the rows after the commands of a response, to avoid flickering. */
 	onCommandReady(): void {
 		//ZK-3152: stripe here will be after all commands and before onResponse to avoid flickering
 		if (this._shallStripe)
@@ -313,8 +342,10 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * Stripes the class for each item.
-	 * @returns Listbox
+	 * Stripes the class for each visible, stripeable item: the odd rows get
+	 * {@link getOddRowSclass}.
+	 * @returns this widget, or `undefined` if the odd-row style class is empty
+	 * (nothing is striped then).
 	 */
 	stripe(): this | undefined {
 		var scOdd = this.getOddRowSclass();
@@ -332,6 +363,10 @@ export class Listbox extends zul.sel.SelectWidget {
 		return this;
 	}
 
+	/**
+	 * Re-renders the widget and restripes its rows.
+	 * @param skipper - the skipper, or the delay in milliseconds
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		super.rerender(skipper);
 		this._syncStripe();
@@ -342,7 +377,6 @@ export class Listbox extends zul.sel.SelectWidget {
 		return this.$n('rows') ?? this.$n('cave');
 	}
 
-	/** @internal */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		const nodeOfBefore = before && (!(child instanceof zul.sel.Listitem) || before instanceof zul.sel.Listitem) ? before.getFirstNode_() : undefined;
 		if (nodeOfBefore)
@@ -461,10 +495,11 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * A redraw method for the empty message , if you want to customize the message ,
-	 * you could overwrite this.
-	 * @param out - A array that contains html structure, it usually come from `mold(redraw_)`.
-	 * @internal
+	 * Renders the body that displays the empty message. A subclass may override it
+	 * to customize the message.
+	 * @param out - the array that collects the HTML, which usually comes from
+	 * `mold(redraw_)`.
+	 * @protected
 	 */
 	redrawEmpty_(out: string[]): void {
 		out.push('<tbody class="', this.$s('emptybody'), '"><tr><td id="',
@@ -475,7 +510,6 @@ export class Listbox extends zul.sel.SelectWidget {
 		out.push('>', zUtl.encodeXML(this._emptyMessage!), '</div></td></tr></tbody>');
 	}
 
-	/** @internal */
 	override replaceChildHTML_(child: zk.Widget, n: HTMLElement | string, desktop?: zk.Desktop, skipper?: zk.Skipper, _trim_?: boolean): void {
 		if (child._renderdefer) {
 			var scOdd = this.getOddRowSclass(),
@@ -492,7 +526,6 @@ export class Listbox extends zul.sel.SelectWidget {
 		this._shallFixEmpty = true;
 	}
 
-	/** @internal */
 	override onChildReplaced_(oldc: zk.Widget | undefined, newc: zk.Widget | undefined): void {
 		super.onChildReplaced_(oldc, newc);
 
@@ -508,13 +541,14 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns the head widget class
+	 * @returns the class of the head widget, which is {@link Listhead}.
 	 */
 	getHeadWidgetClass(): typeof zul.sel.Listhead {
 		return zul.sel.Listhead;
 	}
 
 	/**
+	 * @param opts - the options, `skipHidden` to skip the invisible items
 	 * @returns the list item iterator.
 	 */
 	itemIterator(opts?: Record<string, unknown>): zul.sel.ItemIter {
@@ -522,8 +556,8 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
+	 * The same as {@link itemIterator}.
 	 * @returns the list item iterator.
-	 * @see {@link itemIterator}
 	 */
 	getBodyWidgetIterator = Listbox.prototype.itemIterator;
 
@@ -541,7 +575,11 @@ export class Listbox extends zul.sel.SelectWidget {
 		super._updHeaderCM();
 	} // @Override F70-ZK-2433
 
-	/** @internal */
+	/**
+	 * Returns `true` if {@link getSelectOnHighlightDisabled} is set and some text of
+	 * the page is highlighted.
+	 * @returns whether to ignore the selection.
+	 */
 	override checkOnHighlightDisabled_(): boolean {
 		if (this._selectOnHighlightDisabled) {
 			return window.getSelection()!.toString().length > 0;
@@ -550,7 +588,7 @@ export class Listbox extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * Scroll to the specified item by the given index.
+	 * Scroll to the specified item by the given index, once the widget is rendered.
 	 * @param index - the index of listitem
 	 * @param scrollRatio - the scroll ratio
 	 * @since 8.5.2
@@ -612,7 +650,8 @@ export class ItemIter extends zk.Object implements zul.mesh.ItemIterator {
 	p?: zul.sel.Listitem;
 
 	/**
-	 * @param listbox - the widget that the iterator belongs to
+	 * @param box - the widget that the iterator belongs to
+	 * @param opts - the options, `skipHidden` to skip the invisible items
 	 */
 	constructor(box: zul.sel.Listbox, opts?: Record<string, unknown>) {
 		super();
@@ -632,15 +671,15 @@ export class ItemIter extends zk.Object implements zul.mesh.ItemIterator {
 	}
 
 	/**
-	* @returns `true` if the iteration has more elements
-	*/
+	 * @returns `true` if the iteration has more elements
+	 */
 	hasNext(): boolean {
 		this._init();
 		return !!this.p;
 	}
 
 	/**
-	 * @returns the next element in the iteration.
+	 * @returns the next element in the iteration, or `undefined` if there is none.
 	 */
 	next(): zul.sel.ItemWidget | undefined {
 		this._init();

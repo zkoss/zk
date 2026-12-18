@@ -13,9 +13,9 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A treecell.
+ * A treecell, a cell of a {@link Treerow}.
  *
- * <p>In XUL, treecell cannot have any child, but ZUL allows it.
+ * In XUL, treecell cannot have any child, but ZUL allows it.
  * Thus, you could place any kind of children in it. They will be placed
  * right after the image and label.
  *
@@ -33,7 +33,9 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	_clearCache?: boolean;
 
 	/**
-	 * The width can't be specified in this component.
+	 * Ignores the width: it can't be specified in this component, which uses the
+	 * width of its {@link Treecol}.
+	 * @param width - ignored
 	 */
 	override setWidth(width?: string): this {
 		return this;
@@ -48,8 +50,11 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * Sets the number of columns to span this cell.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	 * Sets the number of columns to span this cell, and updates the DOM element if it
+	 * is rendered. It is the same as the colspan attribute of HTML TD tag.
+	 * @param colspan - the number of columns; a value less than `1` is taken as `1`
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getColspan}
 	 */
 	setColspan(colspan: number, opts?: Record<string, boolean>): this {
 		const o = this._colspan;
@@ -64,13 +69,13 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns the tree that owns this cell.
+	 * @returns the tree that owns this cell, or `undefined` if it has no parent.
 	 */
 	getTree(): zul.sel.Tree | undefined {
 		return this.parent ? this.parent.getTree() : undefined;
 	}
 
-	/** @internal */
+	/** Adds the text alignment of the corresponding {@link Treecol}. */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		no = zk.copy(no, {width: true}); //bug#3185657: not span content if given width
 		var style = '',
@@ -84,7 +89,8 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns the tree col associated with this cell, or null if not available.
+	 * @returns the tree col associated with this cell, or `undefined` if not
+	 * available.
 	 */
 	getTreecol(): zul.sel.Treecol | undefined {
 		var tree = this.getTree();
@@ -97,21 +103,22 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns the level this cell is. The root is level 0.
+	 * @returns the level of this cell, the same as its row's. The root is level 0.
 	 */
 	getLevel(): number {
 		return this.parent ? this.parent.getLevel() : 0;
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
+	 * @returns the maximal length of each item's label, the same as the
+	 * corresponding {@link getTreecol}'s {@link Treecol.getMaxlength}; `0` if there
+	 * is no such column.
 	 */
 	getMaxlength(): number {
 		var tc = this.getTreecol();
 		return tc ? tc.getMaxlength()! : 0;
 	}
 
-	/** @internal */
 	override domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel(), {maxlength: this.getMaxlength()});
 	}
@@ -120,14 +127,13 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		return this.getCaveNode();
 	}
 
-	/** @internal */
 	override domContent_(): string {
 		var /*safe*/ s1 = super.domContent_(),
 			s2 = this._colHtmlPre();
 		return s1 ? s2 ? s2 + '<span class="' + this.$s('text') + '">' + s1 + '</span>' : s1 : s2;
 	}
 
-	/** @internal */
+	/** Binds the widget and clears the cache of the row if the cell was re-rendered. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this._clearCache) { // B60-ZK-1348
@@ -139,7 +145,6 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		}
 	}
 
-	/** @internal */
 	override doMouseOver_(evt: zk.Event): void {
 		var n = this.$n();
 
@@ -151,7 +156,6 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		super.doMouseOver_(evt);
 	}
 
-	/** @internal */
 	override doMouseOut_(evt: zk.Event): void {
 		var n = this.$n();
 
@@ -163,7 +167,6 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		super.doMouseOut_(evt);
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 		var tree = this.getTree(),
@@ -280,28 +283,37 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		/*safe*/ sb.push('>', openCloseIcon, '</span>');
 	}
 
-	/** @internal */
+	/**
+	 * Returns the icon class of the open state. A subclass may override it to
+	 * customize the icon.
+	 * @returns the class names of the icon.
+	 * @protected
+	 */
 	getIconOpenClass_(): string {
 		return 'z-icon-caret-down';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the icon class of the closed state. A subclass may override it to
+	 * customize the icon.
+	 * @returns the class names of the icon.
+	 * @protected
+	 */
 	getIconCloseClass_(): string {
 		return 'z-icon-caret-right';
 	}
 
+	/** @returns the width of the corresponding {@link Treecol}, if any. */
 	override getWidth(): string | undefined {
 		var col = this.getTreecol();
 		return col ? col.getWidth() : undefined;
 	}
 
-	/** @internal */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		return super.domAttrs_(no)
 			+ (this._colspan > 1 ? ' colspan="' + this._colspan + '"' : '');
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no),
 			col = this.getTreecol();
@@ -311,14 +323,13 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 		return scls;
 	}
 
-	/** @internal */
+	/** Updates the content and clears the cache of the row. */
 	override updateDomContent_(): void {
 		super.updateDomContent_();
 		if (this.parent)
 			this.parent.clearCache();
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<td', this.domAttrs_({domClass: true}), ' class="z-renderdefer"></td>');
 	}

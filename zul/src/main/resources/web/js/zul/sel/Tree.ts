@@ -13,13 +13,11 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- *  A container which can be used to hold a tabular
+ * A container which can be used to hold a tabular
  * or hierarchical set of rows of elements.
  *
- * <p>Event:
- * <ol>
- * <li>onSelect event is sent when user changes the selection.</li>
- * </ol>
+ * The `onSelect` event is sent when user changes the selection. Its children are
+ * {@link Treecols}, {@link Treechildren}, {@link Treefoot}, paging and frozen.
  *
  * @defaultValue {@link getZclass}: z-tree.
  */
@@ -31,8 +29,11 @@ export class Tree extends zul.sel.SelectWidget {
 	override _scrollbar?: zul.Scrollbar = undefined;
 	/** @internal */
 	_barPos = undefined;
+	/** The {@link Treecols} child, or `undefined` if there is none. */
 	treecols?: zul.sel.Treecols;
+	/** The {@link Treefoot} child, or `undefined` if there is none. */
 	treefoot?: zul.sel.Treefoot;
+	/** The {@link Treechildren} child, which holds the top-level items. */
 	treechildren?: zul.sel.Treechildren;
 	/** @internal */
 	_shallSyncFrozen?: boolean;
@@ -45,12 +46,16 @@ export class Tree extends zul.sel.SelectWidget {
 	/** @internal */
 	_fixhdoldwd?: number; // zul.sel.Treeitem.prototype.setOpen
 
-	/** @internal */
+	/** Destroys the scrollbar and unbinds the widget. */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this.destroyBar_();
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Recalculates the size and, later, creates and refreshes the scrollbar if the
+	 * native one is not used.
+	 */
 	override onSize(): void {
 		super.onSize();
 		var self = this,
@@ -68,7 +73,11 @@ export class Tree extends zul.sel.SelectWidget {
 		}, 200);
 	}
 
-	/** @internal */
+	/**
+	 * Synchronizes the scrollbar with the content, keeping the scroll position.
+	 * @param showBar - whether to force showing the scrollbar
+	 * @param scrollToTop - not used by this class
+	 */
 	override refreshBar_(showBar?: boolean, scrollToTop?: boolean): void {
 		var bar = this._scrollbar;
 		if (bar) {
@@ -109,7 +118,7 @@ export class Tree extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * clears the tree children.
+	 * Detaches all the top-level items of the tree.
 	 */
 	override clear(): void {
 		if (!this.treechildren || !this.treechildren.nChildren)
@@ -155,12 +164,20 @@ export class Tree extends zul.sel.SelectWidget {
 			this._syncSize();
 	}
 
+	/**
+	 * Registers the new child before it replaces the old one.
+	 * @param oldc - the child to be replaced
+	 * @param newc - the child that replaces
+	 */
 	// ZK-5050
-	/** @internal */
 	override beforeChildReplaced_(oldc: zk.Widget, newc: zk.Widget): void {
 		this._fixOnAdd(newc, true, true);
 	}
-	/** @internal */
+	/**
+	 * Clears the reference to the removed child, and the selection if it is the
+	 * {@link Treechildren}.
+	 * @param child - the removed child
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 
@@ -184,7 +201,11 @@ export class Tree extends zul.sel.SelectWidget {
 			this._syncSize();
 	}
 
-	/** @internal */
+	/**
+	 * Registers a child that replaces another one; the others are registered by
+	 * `insertBefore` and `appendChild`.
+	 * @param child - the added child
+	 */
 	override onChildAdded_(child: zul.mesh.HeadWidget): void {
 		super.onChildAdded_(child);
 		if (this.childReplacing_)
@@ -329,22 +350,23 @@ export class Tree extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns the head widget class. i.e. {@link Treecols}
+	 * @returns the class of the head widget, which is {@link Treecols}.
 	 */
 	getHeadWidgetClass(): typeof zul.sel.Treecols {
 		return zul.sel.Treecols;
 	}
 
 	/**
-	 * @returns the tree item iterator.
+	 * @param opts - the options, `skipHidden` to skip the invisible items
+	 * @returns the tree item iterator, over all descending items.
 	 */
 	itemIterator(opts?: Record<string, unknown>): zul.sel.TreeItemIter {
 		return new zul.sel.TreeItemIter(this, opts);
 	}
 
 	/**
+	 * The same as {@link itemIterator}.
 	 * @returns the tree item iterator.
-	 * @see {@link itemIterator}
 	 */
 	getBodyWidgetIterator = Tree.prototype.itemIterator;
 
@@ -357,20 +379,21 @@ export class Tree extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns a readonly list of all descending {@link Treeitem}
-	 * (children's children and so on).
-	 *
-	 * <p>Note: the performance of the size method of returned collection
-	 * is no good.
+	 * Returns all descending {@link Treeitem} (children's children and so on).
+	 * The performance of this method is no good for a large tree.
+	 * @param opts - the options, such as `skipHidden`
+	 * @returns the list of all descending items; empty if there is no
+	 * {@link Treechildren}.
 	 */
 	getItems(opts?: Record<string, unknown>): zul.sel.Treeitem[] {
 		return this.treechildren ? this.treechildren.getItems(undefined, opts) : [];
 	}
 
 	/**
-	 * @returns the number of child {@link Treeitem}.
-	 * The same as {@link getItems}.size().
-	 * <p>Note: the performance of this method is no good.
+	 * Returns the number of descending {@link Treeitem}, the same as the length of
+	 * {@link getItems}. The performance of this method is no good for a large tree.
+	 * @param opts - `skipHidden` to skip the invisible items
+	 * @returns the number of items; `0` if there is no {@link Treechildren}.
 	 */
 	getItemCount(opts?: {skipHidden?: boolean}): number {
 		return this.treechildren != null ? this.treechildren.getItemCount(opts) : 0;
@@ -391,12 +414,13 @@ export class Tree extends zul.sel.SelectWidget {
 	}
 
 	/**
-	 * @returns whether to ignore the selection.
-	 * It is called when selecting an item ({@link ItemWidget#doSelect_}).
-	 * @defaultValue ignore the selection if it is clicked on the open icon or {@link rightSelect} is true and event is onRightClick.
+	 * Decides whether to ignore the selection. It is called when selecting an item
+	 * ({@link ItemWidget.doSelect_}). Unlike the super class, it ignores the
+	 * selection if the open icon or the item icon is clicked, or if the event is
+	 * `onRightClick` and {@link rightSelect} is `false`; it never returns `-1`.
 	 * @param evt - the event
 	 * @param row - the row about to be selected
-	 * @internal
+	 * @returns whether to ignore the selection.
 	 */
 	override shallIgnoreSelect_(evt: zk.Event, row: zul.sel.ItemWidget): boolean {
 		var n = evt.domTarget;
@@ -408,6 +432,7 @@ export class Tree extends zul.sel.SelectWidget {
 		return false;
 	} // Bug ZK-2295
 
+	/** Deselects all selected items and forgets the first selected one. */
 	override clearSelection(): void {
 		super.clearSelection();
 		this._sel = undefined;
@@ -425,7 +450,11 @@ export class Tree extends zul.sel.SelectWidget {
 		this._sel = this._selItems[0];
 	} // @Override F70-ZK-2433
 
-	/** @internal */
+	/**
+	 * Returns `true` if {@link getSelectOnHighlightDisabled} is set and some text of
+	 * the page is highlighted.
+	 * @returns whether to ignore the selection.
+	 */
 	override checkOnHighlightDisabled_(): boolean {
 		if (this._selectOnHighlightDisabled) {
 			// eslint-disable-next-line @typescript-eslint/dot-notation
@@ -453,6 +482,7 @@ export class TreeItemIter extends zk.Object implements zul.mesh.ItemIterator {
 
 	/**
 	 * @param tree - the widget that the iterator belongs to
+	 * @param opts - the options, `skipHidden` to skip the invisible items
 	 */
 	constructor(tree: zul.sel.Tree, opts?: Record<string, unknown>) {
 		super();
@@ -471,15 +501,15 @@ export class TreeItemIter extends zk.Object implements zul.mesh.ItemIterator {
 	}
 
 	/**
-	* @returns `true` if the iteration has more elements
-	*/
+	 * @returns `true` if the iteration has more elements
+	 */
 	hasNext(): boolean {
 		this._init();
 		return this.cur! < this.length!;
 	}
 
 	/**
-	 * @returns the next element in the iteration.
+	 * @returns the next element in the iteration, or `undefined` if there is none.
 	 */
 	next(): zul.sel.Treeitem | undefined {
 		this._init();
