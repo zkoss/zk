@@ -93,6 +93,19 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
     color: var(--zk-color-on-surface);
     font-family: var(--zk-typescale-font-family);
 }
+:is(.z-tabbox-top, .z-tabbox-bottom, .z-tabbox-left, .z-tabbox-right) {
+    overflow: hidden;
+    border-radius: var(--zk-shape-card);
+}
+:is(.z-tabbox-top, .z-tabbox-bottom, .z-tabbox-left, .z-tabbox-right)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid var(--zk-tab-border-color);
+    border-radius: inherit;
+    pointer-events: none;
+}
 
 /* Tab strip */
 .z-tabs {

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6430.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 18 15:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Expected: the tab bar and the panels of each tabbox share one closed outline; the box is not open at the tab bar's side and no edge is doubled; scrolled to the end, the long panels of the tabboxes with line after line keep room under the last line; the 600px panel stays 600px high in its 200px tabbox, which scrolls; the panel of the tabbox below it stays 100px high.
+	</label>
+	<tabbox id="top" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="bottom" orient="bottom" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="left" orient="left" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="right" orient="right" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="topToolbar" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+		<toolbar><toolbarbutton label="New"/><toolbarbutton label="Save"/></toolbar>
+	</tabbox>
+	<tabbox id="bottomToolbar" orient="bottom" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+		<toolbar><toolbarbutton label="New"/><toolbarbutton label="Save"/></toolbar>
+	</tabbox>
+	<tabbox id="topTabsOnly" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+	</tabbox>
+	<tabbox id="bottomTabsOnly" orient="bottom" width="400px">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+	</tabbox>
+	<tabbox id="layout" width="400px" height="200px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels>
+			<tabpanel style="padding:0">
+				<borderlayout id="borderlayout">
+					<north size="40px">North</north>
+					<center>Center</center>
+				</borderlayout>
+			</tabpanel>
+		</tabpanels>
+	</tabbox>
+	<tabbox id="topHeight" width="400px" height="300px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="bottomHeight" orient="bottom" width="400px" height="300px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="slide" width="400px" action="show: slideDown">
+		<tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+		<tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+	</tabbox>
+	<style>.zk6430-css-height { height: 200px; }</style>
+	<tabbox id="topCss" sclass="zk6430-css-height" width="400px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel><html><![CDATA[line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>last line]]></html></tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="bottomCss" orient="bottom" sclass="zk6430-css-height" width="400px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel><html><![CDATA[line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>last line]]></html></tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="topCssTallPanel" sclass="zk6430-css-height" width="400px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel height="600px"><div id="tallChild" vflex="1">Content A</div></tabpanel></tabpanels>
+	</tabbox>
+	<style>.zk6430-max-height { max-height: 100px; }</style>
+	<tabbox id="topHeightLowPanel" width="400px" height="300px">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel sclass="zk6430-max-height">Content A</tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="topCssMaximal" sclass="zk6430-css-height" width="400px" maximalHeight="true">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel><html><![CDATA[line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>last line]]></html></tabpanel></tabpanels>
+	</tabbox>
+	<tabbox id="bottomCssMaximal" orient="bottom" sclass="zk6430-css-height" width="400px" maximalHeight="true">
+		<tabs><tab label="Tab A"/></tabs>
+		<tabpanels><tabpanel><html><![CDATA[line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>line<br/>last line]]></html></tabpanel></tabpanels>
+	</tabbox>
+</zk>
