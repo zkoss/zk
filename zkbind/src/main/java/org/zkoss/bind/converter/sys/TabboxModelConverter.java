@@ -15,6 +15,8 @@ import org.zkoss.zul.ListModel;
 import org.zkoss.zul.Tabbox;
 
 /**
+ * The {@link org.zkoss.bind.Converter} implementation of the tabbox for converting
+ * collection to ListModel and vice versa.
  * @author dennis
  * @since 7.0.0
  */

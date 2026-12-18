@@ -29,6 +29,14 @@ public class ListboxModelConverter extends AbstractListModelConverter<Listbox> {
 		return comp.getListModel();
 	}
 
+	/**
+	 * Sets the multiple flag of the wrapped model to that of the listbox, if the model is
+	 * {@link Selectable} and the flags differ.
+	 * @param ctx the context
+	 * @param comp the listbox
+	 * @param model the wrapped model
+	 * @return {@code model}
+	 */
 	protected ListModel<?> handleWrappedModel(BindContext ctx, Listbox comp, ListModel<?> model) {
 		if (model instanceof Selectable) {
 			if (((Selectable<?>) model).isMultiple() != comp.isMultiple()) {

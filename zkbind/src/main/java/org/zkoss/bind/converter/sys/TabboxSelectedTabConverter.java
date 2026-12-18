@@ -31,6 +31,8 @@ import org.zkoss.zul.ext.Selectable;
 
 /**
  * Convert tabbox selected tab and vice versa.
+ * The bean value is the model element (with a model) or the label of the tab
+ * (without a model).
  *
  * @author Dennis
  * @since 6.0.0
@@ -38,6 +40,18 @@ import org.zkoss.zul.ext.Selectable;
 public class TabboxSelectedTabConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 200808190445L;
 
+	/**
+	 * Selects the tab of the bean value.
+	 * With a model, the selection of the model is changed and {@link #IGNORED_VALUE}
+	 * is returned: a non-null {@code val} is added to the selection, null clears it.
+	 * Without a model, the first {@link Tab} of the tabbox whose label equals
+	 * {@code val} is returned, and null if there is none or {@code val} is null.
+	 * @param val the bean value
+	 * @param comp the {@link Tabbox}
+	 * @param ctx the bind context
+	 * @return the tab to select, null, or {@link #IGNORED_VALUE} if a model is used
+	 * @throws UiException if the model is not {@link Selectable}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Tabbox tbx = (Tabbox) comp;
@@ -76,6 +90,17 @@ public class TabboxSelectedTabConverter implements Converter, java.io.Serializab
 		return null;
 	}
 
+	/**
+	 * Returns the bean value of the selected tab.
+	 * With a model, it is the first element of the selection of the model, or null
+	 * if the selection is empty. Without a model, it is the label of {@code val}.
+	 * @param val the selected {@link Tab}
+	 * @param comp the {@link Tabbox}
+	 * @param ctx the bind context
+	 * @return the bean value, or null if {@code val} is null
+	 * @throws UiException if {@code val} is not null and the model is not
+	 * {@link Selectable}
+	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		if (val != null) {
 			final Tabbox tbx = (Tabbox) comp;

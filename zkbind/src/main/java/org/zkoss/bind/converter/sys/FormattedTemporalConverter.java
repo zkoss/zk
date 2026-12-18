@@ -27,7 +27,10 @@ import org.zkoss.zk.ui.UiException;
 
 /**
  * Converter to convert String to Temporal object.
+ * The pattern is the converter argument {@code format}, and the current locale and
+ * time zone of the thread are used.
  *
+ * @param <T> the type of the temporal object, e.g. {@link java.time.LocalDate}
  * @author rudyhuang
  * @since 9.0.0
  */
@@ -38,7 +41,8 @@ public class FormattedTemporalConverter<T extends TemporalAccessor> implements C
 	/**
 	 * Construct with a parseTo method.
 	 *
-	 * @param parseTo Temporal method parsed to
+	 * @param parseTo the query that builds the temporal object from the parsed text,
+	 * e.g. {@code LocalDate::from}
 	 */
 	public FormattedTemporalConverter(TemporalQuery<T> parseTo) {
 		this.parseTo = parseTo;
@@ -50,7 +54,8 @@ public class FormattedTemporalConverter<T extends TemporalAccessor> implements C
 	 * @param beanProp temporal to be converted
 	 * @param component associated component
 	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. format)
-	 * @return the converted temporal as String
+	 * @return the converted temporal as String, or null if {@code beanProp} is null
+	 * @throws NullPointerException if the converter argument {@code format} is not found
 	 */
 	@Override
 	public String coerceToUi(T beanProp, Component component, BindContext ctx) {
@@ -68,7 +73,9 @@ public class FormattedTemporalConverter<T extends TemporalAccessor> implements C
 	 * @param compAttr temporal in string form
 	 * @param component associated component
 	 * @param ctx bind context for associate {@link Binding} and extra parameter (e.g. format)
-	 * @return the converted Temporal
+	 * @return the converted Temporal, or null if {@code compAttr} is null
+	 * @throws NullPointerException if the converter argument {@code format} is not found
+	 * @throws UiException if {@code compAttr} cannot be parsed with the format
 	 */
 	@Override
 	public T coerceToBean(String compAttr, Component component, BindContext ctx) {

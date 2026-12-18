@@ -35,8 +35,12 @@ import org.zkoss.bind.sys.SavePropertyBinding;
 import org.zkoss.util.Pair;
 
 /**
- * A proxy object to implement <code>Map</code>
- * 
+ * A proxy object to implement <code>Map</code> for the form binding. It works on a
+ * cache of the entries, and writes the cache back to the origin map only when
+ * submitted.
+ *
+ * @param <K> the type of the keys
+ * @param <V> the type of the values
  * @author jumperchen
  * @since 8.0.0
  */
@@ -51,6 +55,13 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 	//ZK-3185: Enable form validation with reference and collection binding
 	private ProxyNode _node;
 
+	/**
+	 * Creates a proxy of the given map. Changes are made to a cache, not to
+	 * the origin, until {@link #submitToOrigin}.
+	 * @param origin the origin map
+	 * @param callerAnnots the annotations of the caller (getter) method, or null.
+	 * {@link ImmutableElements} keeps the values from being wrapped by proxies.
+	 */
 	public MapProxy(Map<K, V> origin, Annotation[] callerAnnots) {
 		_origin = origin;
 		_cache = new MapForCache<K, V>(origin.size());
@@ -65,10 +76,19 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 		resetFromOrigin();
 	}
 
+	/**
+	 * Returns the origin map.
+	 * @return the origin map
+	 */
 	public Object getOriginObject() {
 		return _origin;
 	}
 
+	/**
+	 * Replaces the origin map. The cache is not changed.
+	 * @param origin the new origin map
+	 * @return the previous origin map
+	 */
 	@SuppressWarnings("unchecked")
 	protected Object replaceOrigin(Object origin) {
 		Object old = _origin;
@@ -109,14 +129,26 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 	}
 
 	//F80: formProxyObject support notifyChange with Form.isDirty
+	/**
+	 * Notifies the form that the dirty state of this proxy changed.
+	 */
 	public void onDirtyChange() {
 		ProxyHelper.callOnDirtyChange(_node);
 	}
 
+	/**
+	 * Notifies the form that the data of this proxy changed.
+	 * @param o the object that changed
+	 */
 	public void onDataChange(Object o) {
 		ProxyHelper.callOnDataChange(_node, new Object[]{o, "."});
 	}
 
+	/**
+	 * Sets the dirty flag of this proxy. The form is notified of a change of the
+	 * flag, and of a data change if {@code d} is true.
+	 * @param d the new dirty flag
+	 */
 	protected void setDirty(boolean d) {
 		if (_dirty != d) {
 			_dirty = d;
@@ -140,6 +172,11 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 		return false;
 	}
 
+	/**
+	 * Not supported.
+	 * @param mi not used
+	 * @throws UnsupportedOperationException always
+	 */
 	public void setHandler(MethodHandler mi) {
 		throw new UnsupportedOperationException("Not support!");
 	}
@@ -201,6 +238,12 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 		return _cache.values();
 	}
 
+	/**
+	 * Not supported.
+	 * @param owner not used
+	 * @param binding not used
+	 * @throws IllegalAccessError always
+	 */
 	public void setFormOwner(Object owner, FormBinding binding) {
 		throw new IllegalAccessError("Not supported");
 	}
@@ -218,6 +261,11 @@ public class MapProxy<K, V> implements Map<K, V>, Proxy, FormProxyObject, Serial
 		ProxyHelper.cacheSavePropertyBinding(_node, _node.getProperty() + "['" + property + "']" , s);
 	}
 
+	/**
+	 * Not supported.
+	 * @return never returns normally
+	 * @throws UnsupportedOperationException always
+	 */
 	public Set<Pair<String, SavePropertyBinding>> collectCachedSavePropertyBinding() {
 		throw new UnsupportedOperationException("Not support!");
 	}

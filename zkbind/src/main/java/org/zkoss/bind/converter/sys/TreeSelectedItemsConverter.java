@@ -27,13 +27,29 @@ import org.zkoss.zul.Treeitem;
 import org.zkoss.zul.ext.TreeSelectableModel;
 
 /**
- * Convert tree selected treeitem to bean and vice versa.
+ * Convert tree selected treeitems to bean and vice versa.
+ * The bean value is a Set of the model elements (with a model) or of the values of
+ * the treeitems (without a model).
  * @author dennis
  * @since 6.0.0
  */
 public class TreeSelectedItemsConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 201108171811L;
 
+	/**
+	 * Selects the treeitems of the bean values.
+	 * A tree model must be a {@link TreeSelectableModel}. Its selection is cleared
+	 * first, then the path of each value in {@code val} is added to it, and
+	 * {@link #IGNORED_VALUE} is returned. Without a model, a Set of the rendered
+	 * {@link Treeitem}s whose value is in {@code val} is returned.
+	 * A value that cannot be coerced to a Set, such as an array, throws a
+	 * ClassCastException.
+	 * @param val the bean value, a Collection of the selected values, or null
+	 * @param comp the {@link Tree}
+	 * @param ctx the bind context
+	 * @return the Set of treeitems to select, or {@link #IGNORED_VALUE} if a model is used
+	 * @throws UiException if the model is not a {@link TreeSelectableModel}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Tree tree = (Tree) comp;
@@ -79,6 +95,17 @@ public class TreeSelectedItemsConverter implements Converter, java.io.Serializab
 		return smodel == null ? items : IGNORED_VALUE;
 	}
 
+	/**
+	 * Returns the bean values of the selected treeitems.
+	 * With a model, it holds the elements at the selection paths of the model.
+	 * Without a model, it holds the value of each treeitem in {@code val}.
+	 * @param val the Set of the selected {@link Treeitem}s
+	 * @param comp the {@link Tree}
+	 * @param ctx the bind context
+	 * @return a new Set of the selected values, which is empty if {@code val} is null
+	 * @throws UiException if {@code val} is not null and the model is not a
+	 * {@link TreeSelectableModel}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		Set<Object> vals = new LinkedHashSet<Object>();

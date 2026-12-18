@@ -18,13 +18,23 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.util.Clients;
 
 /**
- * A internal converter that shows a error message on any component.<br/>
+ * An internal converter that shows an error message on a component.
+ * It loads nothing to the component's attribute: it only shows or clears the
+ * wrong-value message of the component.
  * @author dennis
  * @since 6.0.1
  */
 public class ErrorMessageConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Shows the message as the wrong-value message of the component, or clears the
+	 * message of the component if it is null or empty.
+	 * @param val the message, converted by {@code toString()}
+	 * @param component the component to show the message on
+	 * @param ctx the bind context
+	 * @return {@link #IGNORED_VALUE}
+	 */
 	public Object coerceToUi(Object val, Component component, BindContext ctx) {
 		final String msg = val == null ? null : val.toString();
 		if (Strings.isEmpty(msg)) {
@@ -35,6 +45,13 @@ public class ErrorMessageConverter implements Converter, java.io.Serializable {
 		return IGNORED_VALUE;
 	}
 
+	/**
+	 * Returns the value as is.
+	 * @param val the value of the component attribute
+	 * @param component the component
+	 * @param ctx the bind context
+	 * @return {@code val}
+	 */
 	public Object coerceToBean(Object val, Component component, BindContext ctx) {
 		return val;
 	}

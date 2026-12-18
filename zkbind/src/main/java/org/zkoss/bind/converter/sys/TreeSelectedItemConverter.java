@@ -25,6 +25,8 @@ import org.zkoss.zul.ext.TreeSelectableModel;
 
 /**
  * Convert tree selected treeitem to bean and vice versa.
+ * The bean value is the model element (with a model) or the value of the treeitem
+ * (without a model).
  * @author henrichen
  * @author dennis
  * @since 6.0.0
@@ -32,6 +34,20 @@ import org.zkoss.zul.ext.TreeSelectableModel;
 public class TreeSelectedItemConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 201109261823L;
 
+	/**
+	 * Selects the treeitem of the bean value.
+	 * A tree model must be a {@link TreeSelectableModel}, and its selection is
+	 * cleared first. A non-null {@code val} with a model is then selected by its path in
+	 * the model and {@link #IGNORED_VALUE} is returned. If there is no model, or the
+	 * model has no path for {@code val}, the first rendered {@link Treeitem} whose value
+	 * equals {@code val} is returned. If nothing is selected, the result is
+	 * {@link #IGNORED_VALUE} with a model, otherwise null.
+	 * @param val the bean value
+	 * @param comp the {@link Tree}
+	 * @param ctx the bind context
+	 * @return the treeitem to select, null, or {@link #IGNORED_VALUE}
+	 * @throws UiException if the model is not a {@link TreeSelectableModel}
+	 */
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Tree tree = (Tree) comp;
 		final TreeModel<Object> model = tree.getModel();
@@ -72,6 +88,17 @@ public class TreeSelectedItemConverter implements Converter, java.io.Serializabl
 		return null;
 	}
 
+	/**
+	 * Returns the bean value of the selected treeitem.
+	 * With a model, it is the element at the selection path of the model, or null if
+	 * there is none. Without a model, it is the value of {@code val}.
+	 * @param val the selected {@link Treeitem}
+	 * @param comp the {@link Tree}
+	 * @param ctx the bind context
+	 * @return the bean value, or null if {@code val} is null
+	 * @throws UiException if {@code val} is not null and the model is not a
+	 * {@link TreeSelectableModel}
+	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		if (val != null) {
 			final Tree tree = (Tree) comp;

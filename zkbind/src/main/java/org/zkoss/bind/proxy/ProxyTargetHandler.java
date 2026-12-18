@@ -29,6 +29,8 @@ public interface ProxyTargetHandler {
 	/**
 	 * Get the corresponding origin data object.
 	 * @param origin the origin data object
+	 * @param <T> the type of the data object
+	 * @return the corresponding origin data object
 	 */
 	public <T extends Object> T getOriginObject(T origin);
 
