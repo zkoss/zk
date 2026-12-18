@@ -41,11 +41,13 @@ import org.zkoss.zul.event.ChartDataListener;
 public interface ChartModel {
 	/** Adds a listener to the chart that's notified each time a change
 	 * to the data model occurs. 
+	 * @param l the listener to add
 	 */
 	public void addChartDataListener(ChartDataListener l);
 
 	/** Removes a listener from the chart that's notified each time
 	 * a change to the data model occurs. 
+	 * @param l the listener to remove
 	 */
 	public void removeChartDataListener(ChartDataListener l);
 }

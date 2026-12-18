@@ -17,7 +17,7 @@ Copyright (C) 2006 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * A Pie chart data model.
+ * A Pie chart data model: one series of (category, value) data objects.
  *
  * @author henrichen
  * @see Chart
