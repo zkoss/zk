@@ -55,7 +55,11 @@ import org.zkoss.zk.ui.sys.WebAppCtrl;
 
 /**
  * The ZUML resource processor used to parse the ZUML files
- * loaded from the classpath.
+ * loaded from the classpath. {@link WebManager} registers it for the main
+ * extension of each language definition (such as {@code zul}), and the parsed
+ * page definitions are cached.
+ * The library property {@code org.zkoss.zk.ZUML.cache} set to {@code false} makes
+ * it parse the files again for each request.
  *
  * @author tomyeh
  * @since 2.4.1 (public since 5.0.5)

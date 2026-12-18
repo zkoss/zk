@@ -28,12 +28,31 @@ import org.zkoss.zk.ui.WebApp;
 import org.zkoss.zk.ui.sys.Attributes;
 
 /**
- * The listener works with Servlet 2.3.
- * For servers that support Servlet 2.4 or later, please use
- * {@link HttpSessionListener} instead.
+ * The listener that connects the lifecycle of the Web application and of the
+ * HTTP sessions with ZK. It:
+ * <ul>
+ * <li>creates the {@link WebManager} (with the update URI {@code /zkau}) when the
+ * servlet context is initialized, if there is none yet, and destroys it when the
+ * context is destroyed, if it created it;</li>
+ * <li>drops the ZK session and all desktops of it when an HTTP session is destroyed,
+ * unless the HTTP session is being renewed (the session attribute
+ * {@link Attributes#RENEW_NATIVE_SESSION} is set);</li>
+ * <li>notifies the scope listeners of the session and of the Web application
+ * when an attribute of the HTTP session or of the servlet context is added, removed or
+ * replaced. The attributes whose names start with {@code javax.zkoss} or
+ * {@code org.zkoss} are ignored.</li>
+ * </ul>
  *
  * <p>With this listener, there is no way to detect the modification of
- * the request attributes.
+ * the request attributes. Use {@link HttpSessionListener}, which also notifies
+ * the scope listeners of the execution, if you need it.
+ *
+ * <p>It is declared in {@code web.xml}:
+ * <pre>{@code
+ * <listener>
+ *   <listener-class>org.zkoss.zk.ui.http.HttpSessionListener23</listener-class>
+ * </listener>
+ * }</pre>
  * @author tomyeh
  * @since 5.0.0
  */

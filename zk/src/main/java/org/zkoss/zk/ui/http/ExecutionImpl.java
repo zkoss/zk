@@ -72,6 +72,12 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
  * An {@link org.zkoss.zk.ui.Execution} implementation for HTTP request
  * and response.
  *
+ * <p>The execution attributes are the attributes of the HTTP request, and
+ * the parameters, headers and user information are those of the request.
+ * {@link #include} and {@link #forward} dispatch to the Web container, except that
+ * a resource under {@code ~./} that the class Web resource can serve directly is
+ * served without dispatching.
+ *
  * @author tomyeh
  */
 public class ExecutionImpl extends AbstractExecution {
@@ -86,6 +92,10 @@ public class ExecutionImpl extends AbstractExecution {
 	private boolean _voided;
 
 	/** Constructs an execution for the given HTTP request.
+	 * @param ctx the servlet context
+	 * @param request the HTTP request this execution is for
+	 * @param response the HTTP response of the request
+	 * @param desktop the desktop this execution belongs to
 	 * @param creating which page is being creating for this execution, or
 	 * null if none is being created.
 	 */

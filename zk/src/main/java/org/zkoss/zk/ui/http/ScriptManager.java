@@ -20,14 +20,21 @@ package org.zkoss.zk.ui.http;
 import javax.servlet.ServletRequest;
 
 /**
- * A manager to manage the script of WPD.
- * See {@link WpdExtendlet}
+ * A manager to manage the script of WPD: it decides whether a script of
+ * a WPD file is ignored (not loaded) for a request.
+ * The implementation is specified in the library property
+ * {@code org.zkoss.zk.ui.http.ScriptManager.class};
+ * see {@link WpdExtendlet#getScriptManager}.
+ * It has a no-argument constructor, and is called for each request, so it must be
+ * thread-safe. The default one, {@link ScriptManagerImpl}, ignores nothing.
  *
  * @author RaymondChao
  * @since 7.0.0
  */
 public interface ScriptManager {
 	/** Check whether the script should be loaded or ignored.
+	 * It is called only for a script with the {@code browser} attribute in the
+	 * WPD file, and only if the script is not excluded by the browser check.
 	 * @param request the client request information.
 	 * @param jspath the javascript's path
 	 * @return true if it should be ignored.

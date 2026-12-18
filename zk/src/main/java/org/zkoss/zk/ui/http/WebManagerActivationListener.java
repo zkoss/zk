@@ -27,6 +27,8 @@ package org.zkoss.zk.ui.http;
  */
 public interface WebManagerActivationListener {
 	/** Called after WebManager is created.
+	 *
+	 * @param webman the Web manager that is created
 	 */
 	public void didActivate(WebManager webman);
 }

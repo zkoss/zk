@@ -65,6 +65,10 @@ public class Utils {
 	/** Update the status of debug-js.
 	 * It is called by {@link org.zkoss.zk.ui.util.Configuration#setDebugJS}
 	 * to change the loading of JavaScript files dynamically.
+	 * It does nothing if the web application has no {@link WebManager} yet.
+	 *
+	 * @param wapp the web application
+	 * @param debug whether to load the readable JavaScript files
 	 * @since 5.0.3
 	 */
 	public static void updateDebugJS(WebApp wapp, boolean debug) {
@@ -78,23 +82,34 @@ public class Utils {
 		}
 	}
 
-	/** Returns the first day of the week, or -1 if no defined by the application.
-	 * It is the same as <code>getFirstDayOfWeek(Sessions.getCurrent())</code>.
+	/** Returns the first day of the week, or -1 if not defined by the application.
+	 * It is the same as {@code getFirstDayOfWeek(Sessions.getCurrent())}.
+	 *
+	 * @return the first day of the week ({@link Calendar#SUNDAY} to
+	 * {@link Calendar#SATURDAY}), or -1 if not defined
 	 * @since 5.0.3
 	 */
 	public static final int getFirstDayOfWeek() {
 		return getFirstDayOfWeek(Sessions.getCurrent());
 	}
 
-	/** Returns the first day of the week of the given session, or -1 if no defined by the application.
+	/** Returns the first day of the week of the given session, or -1 if not
+	 * defined by the application.
 	 * It searches the following attributes and properties until found.
 	 * Notice that it doesn't look for {@link java.util.Calendar#getFirstDayOfWeek}.
 	 * <ol>
 	 * <li>Session attribute: {@link Attributes#PREFERRED_FIRST_DAY_OF_WEEK}</li>
-	 * <li>Application attribute: {@link Attributes#PREFERRED_FIRST_DAY_OF_WEEK}</li>
+	 * <li>Application attribute: {@link Attributes#PREFERRED_FIRST_DAY_OF_WEEK}
+	 * (of the servlet context, if the native session is an HTTP session)</li>
 	 * <li>Library property: {@link Attributes#PREFERRED_FIRST_DAY_OF_WEEK}</li>
 	 * </ol>
+	 * The value can be an {@code Integer} or a string of an integer. If it is not,
+	 * or out of the range of {@link Calendar#SUNDAY} to {@link Calendar#SATURDAY},
+	 * -1 is returned.
+	 *
 	 * @param sess the session to look at. Ignored if null.
+	 * @return the first day of the week ({@link Calendar#SUNDAY} to
+	 * {@link Calendar#SATURDAY}), or -1 if not defined or invalid
 	 * @since 5.0.3
 	 */
 	public static final int getFirstDayOfWeek(Session sess) {
@@ -125,11 +140,15 @@ public class Utils {
 	}
 
 	/**
-	 * Returns the start year only for the format using "yy" pattern, change the parse result in the 100 years span after that year.
-	 * 2DigitYearStart should not be negative.
-	 * for example, start year 1950 will parse [0-49] : 2000-2049 and [50-99] : 1950-1999
+	 * Returns the start year of the 100-year span used to parse a two-digit year
+	 * (the {@code yy} pattern). For example, with the start year 1950, 00-49 is parsed
+	 * as 2000-2049 and 50-99 as 1950-1999.
 	 * <p>Default: 1929
 	 * <p>Library property: {@link Attributes#PREFERRED_2DIGITYEARSTART}</p>
+	 *
+	 * @return the start year, which is not negative
+	 * @throws NumberFormatException if the library property is not an integer
+	 * @throws IllegalArgumentException if the library property is negative
 	 * @since 8.6.2
 	 */
 	public static final int get2DigitYearStart() throws NumberFormatException {
@@ -194,10 +213,11 @@ public class Utils {
 		return null;
 	}
 
-	/** Checks the update URI.
+	/** Checks the update URI: it must start with {@code /}, and cannot contain
+	 * {@code ;} or {@code ?}. A trailing backslash is also removed.
 	 * @param updateURI the update URI to be checked.
 	 * @param info the info to show if updateURI is incorrect.
-	 * @return the update URI (by removing ending / if any)
+	 * @return the update URI, with the leading and trailing whitespaces removed
 	 * @exception ServletException if updateURI is incorrect.
 	 * @since 5.0.5
 	 */

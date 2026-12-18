@@ -53,6 +53,16 @@ import org.zkoss.zk.ui.util.ThemeProvider;
  * Each language (such as zul) must have exactly one of WCS file to
  * generate all CSS for all widgets of a language.
  *
+ * <p>A WCS file lists the stylesheets ({@code stylesheet} elements) and the static
+ * methods ({@code function} elements) that generate the CSS. The response
+ * concatenates, in order, their output, the CSS files of the language definition and the
+ * footer stylesheet of zul (if any), then encodes every {@code url(~./...)} in it.
+ * The {@link ThemeProvider} of the configuration, if any, can replace or skip
+ * each stylesheet and controls the cache-control of the response (the default is
+ * 8760 hours).
+ * The library property {@code org.zkoss.zk.WCS.cache} set to {@code false} makes it
+ * parse the WCS files again for each request.
+ *
  * @author tomyeh
  * @since 5.0.0
  */

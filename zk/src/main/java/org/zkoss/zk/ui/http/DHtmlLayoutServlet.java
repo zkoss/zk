@@ -56,20 +56,35 @@ import org.zkoss.zk.ui.util.Configuration;
 import org.zkoss.zk.ui.util.DesktopRecycle;
 
 /**
- * Used to process the request for a ZUML page. Though it is called
- * DHtmlLayoutServlet, it is used to serve all kind of HTTP-based clients,
- * including ajax (HTML+Ajax), mil (Mobile Interactive Language)
- * and others (see {@link Desktop#getDeviceType}.
+ * Used to process the request for a ZUML page or a richlet. It serves all kinds
+ * of HTTP-based clients (see {@link Desktop#getDeviceType}), though it is
+ * called DHtmlLayoutServlet.
+ *
+ * <p>A request is served as follows: if the request has a path info, the path info
+ * is the class name or the path of a richlet; otherwise, the servlet path is the
+ * path of the ZUML page. An exception or a page not found is handled by
+ * the Web container, unless the servlet is included by another one.
+ *
+ * <p>This servlet creates the {@link WebManager} of the Web application, if
+ * {@link HttpSessionListener} has not created it, and it should be loaded when the
+ * Web application starts ({@code load-on-startup}).
  *
  * <p>Init parameters:
  *
  * <dl>
  * <dt>update-uri</dt>
- * <dd>It specifies the URI which the ZK AU engine is mapped to.</dd>
+ * <dd>It specifies the URI which the ZK AU engine is mapped to. It is required,
+ * must start with {@code /}, and cannot contain {@code ;} or {@code ?}.</dd>
+ * <dt>resource-uri</dt>
+ * <dd>It specifies the URI which ZK resources are mapped to, under the same rules as
+ * <code>update-uri</code>. Default: the value of <code>update-uri</code>.</dd>
  * <dt>compress</dt>
  * <dd>It specifies whether to compress the output if the browser supports the compression (Accept-Encoding) and this Servlet is not included by other Servlets.</dd>
+ * <dd>Default: true (also if it is empty); any value other than {@code true}
+ * turns it off.</dd>
  * <dt>log-level</dt>
- * <dd>It specifies the default log level for org.zkoss. If not specified, the system default (usually INFO) is used.</dd>
+ * <dd>Deprecated and ignored: it only causes a warning. Configure the logging
+ * level in the configuration of your SLF4J implementation.</dd>
  * </dl>
  * @author tomyeh
  */
@@ -154,8 +169,21 @@ public class DHtmlLayoutServlet extends HttpServlet {
 
 
 	/**
-	 * Process the request.
-	 * @return false if the page is not found.
+	 * Process the request: renders the page or the richlet of the given path.
+	 * If the desktop recycle of the configuration provides a desktop,
+	 * it is reused instead of creating a new one.
+	 *
+	 * @param sess the ZK session
+	 * @param request the request
+	 * @param response the response to write the page to
+	 * @param originPath the path of the ZUML page or the richlet. It is sanitized
+	 * before it is used, and the request is regarded as not found if the result is null.
+	 * @param bRichlet whether {@code originPath} is a richlet. Whether it is treated as
+	 * a richlet is finally decided by {@link org.zkoss.zk.ui.sys.UiFactory#isRichlet}.
+	 * @return false if the page or the richlet is not found. true if the request
+	 * is processed, including the case that it is forwarded or redirected.
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to write the response
 	 * @since 3.0.0
 	 */
 	protected boolean process(Session sess, HttpServletRequest request, HttpServletResponse response, String originPath,

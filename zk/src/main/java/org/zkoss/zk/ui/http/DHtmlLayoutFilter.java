@@ -52,16 +52,38 @@ import org.zkoss.zk.ui.sys.UiFactory;
 import org.zkoss.zk.ui.sys.WebAppCtrl;
 
 /**
- * Used to post-process the response into a ZK page.
- * It is useful if you have a servlet using servlets, JSP or other
- * technology.
+ * A servlet filter that post-processes the response of another servlet,
+ * JSP or other technology as a ZK page.
+ * The response of the filtered resource is buffered, parsed as the content of a
+ * ZUL page (the language is chosen by the {@code extension} parameter), and
+ * the page is rendered into the real response. It is useful if the content
+ * embeds ZK components and attributes, such as {@code zk:onClick="..."}.
  *
  * <p>How to use:
  * <ul>
- * <li>Decorates the servlet to embed the ZK components and
- * attributes, such as zk:onClick="...".</li>
- * <li>Maps the servlet to the filter in web.xml</li>
+ * <li>Decorate the content of the servlet with the ZK components and
+ * attributes.</li>
+ * <li>Map the filter to the servlet in web.xml.</li>
  * </ul>
+ *
+ * <p>The filter accepts the following init parameters:
+ * <dl>
+ * <dt>extension</dt>
+ * <dd>The extension (language) used to parse the content. Default: {@code html}.</dd>
+ * <dt>charset</dt>
+ * <dd>The character set set to the response, and used to encode the output if the
+ * response has none. Default: {@code UTF-8}. If it is specified as an empty
+ * string, the response's character set is left to the container and the output
+ * falls back to {@code UTF-8}, if the response has none.</dd>
+ * <dt>compress</dt>
+ * <dd>Whether to compress the output with gzip, if the client accepts it, the
+ * output is larger than 200 bytes and the request is not an include. Default:
+ * {@code true}; any value other than {@code true} turns it off.</dd>
+ * </dl>
+ *
+ * <p>If the filtered resource sends a redirect, the content is not processed.
+ * A {@code DOCTYPE} declaration of HTML is removed from the content before it is
+ * parsed.
  *
  * @author tomyeh
  */
@@ -73,7 +95,20 @@ public class DHtmlLayoutFilter implements Filter {
 	private String _charset = "UTF-8";
 	private boolean _compress = true;
 
-	/** Processes the content
+	/**
+	 * Processes the content: parses it as a ZUL page, renders the page into
+	 * the response, and sets the content length of the response.
+	 * Nothing is written if the desktop cannot be created because of
+	 * a forward or redirect.
+	 * The output is compressed if the filter is configured to do so.
+	 *
+	 * @param request the request being filtered
+	 * @param response the response to write the rendered page to
+	 * @param content the buffered content of the filtered resource, parsed
+	 * with the language of the {@code extension} init parameter
+	 * @throws ServletException if the processing fails
+	 * @throws IOException if failed to write the response
+	 * @throws org.zkoss.zk.ui.UiException if the page cannot be parsed or rendered
 	 * @since 3.0.0
 	 */
 	protected void process(HttpServletRequest request, HttpServletResponse response, String content)

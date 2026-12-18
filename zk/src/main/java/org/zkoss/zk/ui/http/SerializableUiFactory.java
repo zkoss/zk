@@ -29,6 +29,8 @@ import org.zkoss.zk.ui.impl.AbstractUiFactory;
  * The serializable implementation of {@link org.zkoss.zk.ui.sys.UiFactory}.
  * The instances returned by {@link #newSession} is serializable, such that
  * session can be stored when the Web server stops and restore after it starts.
+ * It is used if it is specified in the {@code ui-factory-class} element
+ * of {@code system-config} in {@code zk.xml}.
  * 
  * @author tomyeh
  */
