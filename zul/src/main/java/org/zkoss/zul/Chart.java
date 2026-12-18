@@ -51,6 +51,12 @@ import org.zkoss.zul.impl.ChartEngine;
  * match to each other; or the result is unpredictable. The 3D chart is not supported
  * on all chart type.
  *
+ * <p>The chart is drawn by the engine in an event posted when the type, the model,
+ * or another attribute that affects the image is changed. The default size is
+ * 500px x 250px, and the default type is {@link #PIE}. If no model is set when
+ * the chart is drawn, a default model of the type is created, such as
+ * {@link SimplePieModel} for a pie chart.
+ *
  * <table>
  *   <caption>Chart types and their models</caption>
  *   <tr><th>type</th><th>model</th><th>3D</th></tr>
@@ -58,7 +64,7 @@ import org.zkoss.zul.impl.ChartEngine;
  *   <tr><td>bar</td><td>{@link CategoryModel}</td><td>Yes</td></tr>
  *   <tr><td>bubble</td><td>{@link XYZModel}</td><td>No</td></tr>
  *   <tr><td>candlestick</td><td>{@link HiLoModel}</td><td>No</td></tr>
- *   <tr><td>dial</td><td>@{link DialModel}</td><td>No</td></tr>
+ *   <tr><td>dial</td><td>{@link DialModel}</td><td>No</td></tr>
  *   <tr><td>gantt</td><td>{@link GanttModel}</td><td>No</td></tr>
  *   <tr><td>highlow</td><td>{@link HiLoModel}</td><td>No</td></tr>
  *   <tr><td>histogram</td><td>{@link XYModel}</td><td>No</td></tr>
@@ -84,28 +90,53 @@ import org.zkoss.zul.impl.ChartEngine;
 public class Chart extends Imagemap {
 	private static final long serialVersionUID = 20091008183601L;
 	//chart type
+	/** The pie chart type, see {@link #setType}. */
 	public static final String PIE = "pie";
+	/** The funnel chart type, see {@link #setType}.
+	 * The default engine does not draw it. */
 	public static final String FUNNEL = "funnel";
+	/** The ring chart type, see {@link #setType}. */
 	public static final String RING = "ring";
+	/** The bar chart type, see {@link #setType}. */
 	public static final String BAR = "bar";
+	/** The line chart type, see {@link #setType}. */
 	public static final String LINE = "line";
+	/** The area chart type, see {@link #setType}. */
 	public static final String AREA = "area";
+	/** The stacked bar chart type, see {@link #setType}. */
 	public static final String STACKED_BAR = "stacked_bar";
+	/** The combination chart type, see {@link #setType}.
+	 * The default engine does not draw it. */
 	public static final String COMBINATION = "combination";
+	/** The stacked area chart type, see {@link #setType}. */
 	public static final String STACKED_AREA = "stacked_area";
+	/** The waterfall chart type, see {@link #setType}. */
 	public static final String WATERFALL = "waterfall";
+	/** The polar chart type, see {@link #setType}. */
 	public static final String POLAR = "polar";
+	/** The scatter chart type, see {@link #setType}. */
 	public static final String SCATTER = "scatter";
+	/** The time series chart type, see {@link #setType}. */
 	public static final String TIME_SERIES = "time_series";
+	/** The step chart type, see {@link #setType}. */
 	public static final String STEP = "step";
+	/** The step area chart type, see {@link #setType}. */
 	public static final String STEP_AREA = "step_area";
+	/** The histogram chart type, see {@link #setType}. */
 	public static final String HISTOGRAM = "histogram";
+	/** The candlestick chart type, see {@link #setType}. */
 	public static final String CANDLESTICK = "candlestick";
+	/** The high-low chart type, see {@link #setType}. */
 	public static final String HIGHLOW = "highlow";
+	/** The bubble chart type, see {@link #setType}. */
 	public static final String BUBBLE = "bubble"; //@since 3.5.0
+	/** The wafer map chart type, see {@link #setType}. */
 	public static final String WAFERMAP = "wafermap"; //@since 3.5.0
+	/** The Gantt chart type, see {@link #setType}. */
 	public static final String GANTT = "gantt"; //@since 3.5.0
+	/** The wind chart type, see {@link #setType}. */
 	public static final String WIND = "wind"; //@since 3.5.0
+	/** The dial chart type, see {@link #setType}. */
 	public static final String DIAL = "dial"; //@since 3.6.3
 
 	private static final Map<String, String> DEFAULT_MODEL = new HashMap<String, String>();
@@ -135,14 +166,23 @@ public class Chart extends Imagemap {
 	}
 
 	//Time Series Chart Period
+	/** The year period of a time series chart, see {@link #setPeriod}. */
 	public static final String YEAR = "year";
+	/** The quarter period of a time series chart, see {@link #setPeriod}. */
 	public static final String QUARTER = "quarter";
+	/** The month period of a time series chart, see {@link #setPeriod}. */
 	public static final String MONTH = "month";
+	/** The week period of a time series chart, see {@link #setPeriod}. */
 	public static final String WEEK = "week";
+	/** The day period of a time series chart, see {@link #setPeriod}. */
 	public static final String DAY = "day";
+	/** The hour period of a time series chart, see {@link #setPeriod}. */
 	public static final String HOUR = "hour";
+	/** The minute period of a time series chart, see {@link #setPeriod}. */
 	public static final String MINUTE = "minute";
+	/** The second period of a time series chart, see {@link #setPeriod}. */
 	public static final String SECOND = "second";
+	/** The millisecond period of a time series chart, see {@link #setPeriod}. */
 	public static final String MILLISECOND = "millisecond";
 
 	//control variable
@@ -192,6 +232,7 @@ public class Chart extends Imagemap {
 	private Font _yAxisTickFont;
 	private Font _yAxisFont;
 
+	/** Constructs a chart of 500px x 250px, whose type is {@link #PIE}. */
 	public Chart() {
 		init();
 		setWidth("500px");
@@ -257,7 +298,9 @@ public class Chart extends Imagemap {
 	 * Set the chart's type (Chart.PIE, Chart.BAR, Chart.LINE, etc.).
 	 *
 	 * <p>Default: pie.
-	 *
+	 * @param type the chart type, one of the constants of this class
+	 * @throws UiException when drawing, if the type is not supported by the engine
+	 * @see #getType
 	 */
 	public void setType(String type) {
 		if (Objects.equals(_type, type)) {
@@ -269,6 +312,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the chart's type.
+	 * @return the chart type; default to {@link #PIE}
 	 */
 	public String getType() {
 		return _type;
@@ -276,6 +320,8 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Set true to show three dimensional graph (If a type of chart got no 3d peer, this is ignored).
+	 * @param b true to show a three dimensional graph; default to false
+	 * @see #isThreeD
 	 */
 	public void setThreeD(boolean b) {
 		if (_threeD == b) {
@@ -287,6 +333,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Whether a 3d chart.
+	 * @return true if a three dimensional graph is requested; default to false
 	 */
 	public boolean isThreeD() {
 		return _threeD;
@@ -295,7 +342,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the chart's title.
 	 * @param title the chart's title.
-	 *
+	 * @see #getTitle
 	 */
 	public void setTitle(String title) {
 		if (Objects.equals(_title, title)) {
@@ -307,6 +354,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the chart's title.
+	 * @return the title, or null if not set
 	 */
 	public String getTitle() {
 		return _title;
@@ -314,6 +362,9 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Override super class to prepare the int width.
+	 * @param w the width, an integer optionally followed by px, pt or em
+	 * @throws NumberFormatException if the width is in another format, such as a
+	 * percentage
 	 */
 	public void setWidth(String w) {
 		if (Objects.equals(w, getWidth())) {
@@ -325,6 +376,7 @@ public class Chart extends Imagemap {
 	}
 
 	/** Overrides the method in HtmlBasedComponent, not to check using hflex and width at the same time
+	 * @param flex the horizontal flex
 	 * @since 8.0.1
 	 */
 	@Override
@@ -334,6 +386,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the chart int width in pixel; to be used by the derived subclass.
+	 * @return the width in pixel
 	 */
 	public int getIntWidth() {
 		return _intWidth;
@@ -341,6 +394,9 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Override super class to prepare the int height.
+	 * @param h the height, an integer optionally followed by px, pt or em
+	 * @throws NumberFormatException if the height is in another format, such as a
+	 * percentage
 	 */
 	public void setHeight(String h) {
 		if (Objects.equals(h, getHeight())) {
@@ -352,6 +408,7 @@ public class Chart extends Imagemap {
 	}
 
 	/** Overrides the method in HtmlBasedComponent, not to check using vflex and height at the same time
+	 * @param flex the vertical flex
 	 * @since 8.0.1
 	 */
 	@Override
@@ -360,7 +417,8 @@ public class Chart extends Imagemap {
 	}
 
 	/**
-	 * Get the chart int width in pixel; to be used by the derived subclass.
+	 * Get the chart int height in pixel; to be used by the derived subclass.
+	 * @return the height in pixel
 	 */
 	public int getIntHeight() {
 		return _intHeight;
@@ -369,6 +427,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the label in xAxis.
 	 * @param label label in xAxis.
+	 * @see #getXAxis
 	 */
 	public void setXAxis(String label) {
 		if (Objects.equals(_xAxis, label)) {
@@ -380,6 +439,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the label in xAxis.
+	 * @return the label, or null if not set
 	 */
 	public String getXAxis() {
 		return _xAxis;
@@ -388,6 +448,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the label in yAxis.
 	 * @param label label in yAxis.
+	 * @see #getYAxis
 	 */
 	public void setYAxis(String label) {
 		if (Objects.equals(_yAxis, label)) {
@@ -399,6 +460,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the label in yAxis.
+	 * @return the label, or null if not set
 	 */
 	public String getYAxis() {
 		return _yAxis;
@@ -407,6 +469,7 @@ public class Chart extends Imagemap {
 	/**
 	 * whether show the chart's legend.
 	 * @param showLegend true if want to show the legend (default to true).
+	 * @see #isShowLegend
 	 */
 	public void setShowLegend(boolean showLegend) {
 		if (_showLegend == showLegend) {
@@ -418,6 +481,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Check whether show the legend of the chart.
+	 * @return true if the legend is shown; default to true
 	 */
 	public boolean isShowLegend() {
 		return _showLegend;
@@ -426,6 +490,7 @@ public class Chart extends Imagemap {
 	/**
 	 * whether show the chart's tooltip.
 	 * @param showTooltiptext true if want to pop the tooltiptext (default to true).
+	 * @see #isShowTooltiptext
 	 */
 	public void setShowTooltiptext(boolean showTooltiptext) {
 		if (_showTooltiptext == showTooltiptext) {
@@ -437,6 +502,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Check whether show the tooltiptext.
+	 * @return true if the tooltiptext is shown; default to true
 	 */
 	public boolean isShowTooltiptext() {
 		return _showTooltiptext;
@@ -445,6 +511,8 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the pane alpha (transparency, 0 ~ 255).
 	 * @param alpha the transparency of pane color (0 ~ 255, default to 255 opaque).
+	 * A value out of this range is treated as 255.
+	 * @see #getPaneAlpha
 	 */
 	public void setPaneAlpha(int alpha) {
 		if (alpha == _paneAlpha) {
@@ -459,6 +527,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the pane alpha (transparency, 0 ~ 255, opacue).
+	 * @return the alpha; default to 255
 	 */
 	public int getPaneAlpha() {
 		return _paneAlpha;
@@ -466,7 +535,10 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Set the pane color of the chart.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws UiException if the color is not of the form #RRGGBB (a value with
+	 * non-hexadecimal digits throws NumberFormatException)
+	 * @see #getPaneColor
 	 */
 	public void setPaneColor(String color) {
 		if (Objects.equals(color, _paneColor)) {
@@ -485,6 +557,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Get the pane color of the chart (in string as #RRGGBB).
 	 * null means default.
+	 * @return the pane color; null until it is set
 	 */
 	public String getPaneColor() {
 		return _paneColor;
@@ -493,6 +566,8 @@ public class Chart extends Imagemap {
 	/**
 	 * Get the pane color in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components; {238, 238, 238} until the color is set, and null
+	 * once it was set to a color and then to null
 	 */
 	public int[] getPaneRGB() {
 		return _paneRGB;
@@ -501,6 +576,8 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the foreground alpha (transparency, 0 ~ 255).
 	 * @param alpha the transparency of foreground color (0 ~ 255, default to 255 opaque).
+	 * A value out of this range is treated as 255.
+	 * @see #getFgAlpha
 	 */
 	public void setFgAlpha(int alpha) {
 		if (alpha == _fgAlpha) {
@@ -516,6 +593,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the foreground alpha (transparency, 0 ~ 255, opaque).
+	 * @return the alpha; default to 255
 	 */
 	public int getFgAlpha() {
 		return _fgAlpha;
@@ -524,6 +602,8 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the background alpha (transparency, 0 ~ 255).
 	 * @param alpha the transparency of background color (0 ~ 255, default to 255 opaque).
+	 * A value out of this range is treated as 255.
+	 * @see #getBgAlpha
 	 */
 	public void setBgAlpha(int alpha) {
 		if (alpha == _bgAlpha) {
@@ -538,6 +618,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the background alpha (transparency, 0 ~ 255, opaque).
+	 * @return the alpha; default to 255
 	 */
 	public int getBgAlpha() {
 		return _bgAlpha;
@@ -545,7 +626,10 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Set the background color of the chart.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws UiException if the color is not of the form #RRGGBB (a value with
+	 * non-hexadecimal digits throws NumberFormatException)
+	 * @see #getBgColor
 	 */
 	public void setBgColor(String color) {
 		if (Objects.equals(color, _bgColor)) {
@@ -564,6 +648,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Get the background color of the chart (in string as #RRGGBB).
 	 * null means default.
+	 * @return the background color; null until it is set
 	 */
 	public String getBgColor() {
 		return _bgColor;
@@ -572,6 +657,8 @@ public class Chart extends Imagemap {
 	/**
 	 * Get the background color in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components; {255, 255, 255} until the color is set, and null
+	 * once it was set to a color and then to null
 	 */
 	public int[] getBgRGB() {
 		return _bgRGB;
@@ -580,6 +667,7 @@ public class Chart extends Imagemap {
 	/**
 	 * Set the chart orientation.
 	 * @param orient vertical or horizontal (default to vertical)
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) {
 		if (Objects.equals(orient, _orient)) {
@@ -591,6 +679,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Get the chart orientation (vertical or horizontal)
+	 * @return the orientation; default to "vertical"
 	 */
 	public String getOrient() {
 		return _orient;
@@ -599,6 +688,7 @@ public class Chart extends Imagemap {
 	/** Returns the time zone that this Time Series Chart belongs to, or null if
 	 * the default time zone is used.
 	 * <p>The default time zone is determined by {@link org.zkoss.util.TimeZones#getCurrent}.
+	 * @return the time zone, or null if the default time zone is used
 	 */
 	public TimeZone getTimeZone() {
 		return _tzone;
@@ -607,6 +697,8 @@ public class Chart extends Imagemap {
 	/** Sets the time zone that this Time Series Chart belongs to, or null if
 	 * the default time zone is used.
 	 * <p>The default time zone is determined by {@link org.zkoss.util.TimeZones#getCurrent}.
+	 * @param tzone the time zone, or null to use the default time zone
+	 * @see #getTimeZone
 	 */
 	public void setTimeZone(TimeZone tzone) {
 		if (Objects.equals(tzone, _tzone)) {
@@ -619,6 +711,7 @@ public class Chart extends Imagemap {
 	/** Returns the period used in Time Series Chart. The value can be
 	 * "millisecond", "second", "minute", "hour", "day", "week", "month", "quarter", and "year".
 	 * default is "millisecond" if not specified.
+	 * @return the period, or null if not specified
 	 */
 	public String getPeriod() {
 		return _period;
@@ -626,6 +719,9 @@ public class Chart extends Imagemap {
 
 	/** Sets the period used in Time Series Chart. The value can be
 	 * "millisecond", "second", "minute", "hour", "day", "week", "month", "quarter", and "year".
+	 * @param period the period, or null for "millisecond"; any other value makes
+	 * the default engine throw a {@link UiException} when drawing a time series chart
+	 * @see #getPeriod
 	 */
 	public void setPeriod(String period) {
 		if (Objects.equals(period, _period)) {
@@ -637,7 +733,7 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Returns the date format used by date related Chart.
-	 * @return the date format used by date related Chart..
+	 * @return the date format used by date related Chart, or null if not set.
 	 */
 	public String getDateFormat() {
 		return _dateFormat;
@@ -645,7 +741,9 @@ public class Chart extends Imagemap {
 
 	/**
 	 * Sets the date format used by date related Chart.
-	 * @param format
+	 * @param format the date pattern, such as "yyyy/MM/dd", or null to use the
+	 * default format of the engine
+	 * @see #getDateFormat
 	 */
 	public void setDateFormat(String format) {
 		if (Objects.equals(format, _dateFormat)) {
@@ -656,7 +754,11 @@ public class Chart extends Imagemap {
 	}
 
 	/** Returns the chart model associated with this chart, or null
-	 * if this chart is not associated with any chart data model.
+	 * if none was set and the chart has not been drawn yet.
+	 * If none is set, a default model of the type is created and kept
+	 * when the chart is drawn.
+	 * @return the chart model, or null if none was set and the chart has not
+	 * been drawn yet
 	 */
 	public ChartModel getModel() {
 		return _model;
@@ -669,6 +771,7 @@ public class Chart extends Imagemap {
 	 * @param model the chart model to associate, or null to dissociate
 	 * any previous model.
 	 * @exception UiException if failed to initialize with the model
+	 * @see #getModel
 	 */
 	public void setModel(ChartModel model) {
 		if (_model != model) {
@@ -684,6 +787,15 @@ public class Chart extends Imagemap {
 	
 	/** Sets the model by use of a class name.
 	 * It creates an instance automatically.
+	 * @param clsnm the class name of the model, which must implement
+	 * {@link ChartModel}; nothing happens if null
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement {@link ChartModel}
+	 * @see #getModel
 	 */
 	public void setModel(String clsnm) throws ClassNotFoundException, NoSuchMethodException, IllegalAccessException,
 	InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -707,6 +819,7 @@ public class Chart extends Imagemap {
 	 * words in title, check whether the default title font supports your
 	 * characters (e.g. Chinese). You probably have to set this font accordingly.
 	 * @param font the title font of this chart 
+	 * @see #getTitleFont
 	 */
 	public void setTitleFont(Font font) {
 		if (Objects.equals(font, _titleFont)) {
@@ -720,7 +833,7 @@ public class Chart extends Imagemap {
 	 * Returns the legend font of this chart. If you saw squares rather than correct
 	 * words in legend, check whether the default legend font supports your
 	 * characters (e.g. Chinese). You probably have to set this font accordingly.
-	 * @return the title font
+	 * @return the legend font
 	 */
 	public Font getLegendFont() {
 		return _legendFont;
@@ -731,6 +844,7 @@ public class Chart extends Imagemap {
 	 * words in legend, check whether the default legend font supports your
 	 * characters (e.g. Chinese). You probably have to set this font accordingly.
 	 * @param font the legend font of this chart 
+	 * @see #getLegendFont
 	 */
 	public void setLegendFont(Font font) {
 		if (Objects.equals(_legendFont, font)) {
@@ -757,6 +871,7 @@ public class Chart extends Imagemap {
 	 * tick font supports your characters (e.g. Chinese). You probably 
 	 * have to set this font accordingly.
 	 * @param axisTickFont the tick number font of x axis of this chart 
+	 * @see #getXAxisTickFont
 	 */
 	public void setXAxisTickFont(Font axisTickFont) {
 		if (Objects.equals(_xAxisTickFont, axisTickFont)) {
@@ -783,6 +898,7 @@ public class Chart extends Imagemap {
 	 * label font supports your characters (e.g. Chinese). You probably 
 	 * have to set this font accordingly.
 	 * @param axisFont the label font of x axis of this chart 
+	 * @see #getXAxisFont
 	 */
 	public void setXAxisFont(Font axisFont) {
 		if (Objects.equals(_xAxisFont, axisFont)) {
@@ -809,6 +925,7 @@ public class Chart extends Imagemap {
 	 * tick font supports your characters (e.g. Chinese). You probably 
 	 * have to set this font accordingly.
 	 * @param axisTickFont the tick number font of y axis of this chart 
+	 * @see #getYAxisTickFont
 	 */
 	public void setYAxisTickFont(Font axisTickFont) {
 		if (Objects.equals(_yAxisTickFont, axisTickFont)) {
@@ -834,7 +951,8 @@ public class Chart extends Imagemap {
 	 * rather than correct words in y axis label, check whether the default y axis 
 	 * label font supports your characters (e.g. Chinese). You probably 
 	 * have to set this font accordingly.
-	 * @param axisFont the tick number font of y axis of this chart 
+	 * @param axisFont the label font of y axis of this chart 
+	 * @see #getYAxisFont
 	 */
 	public void setYAxisFont(Font axisFont) {
 		if (Objects.equals(_yAxisFont, axisFont)) {
@@ -845,6 +963,8 @@ public class Chart extends Imagemap {
 	}
 
 	/** Returns the implementation chart engine.
+	 * @return the engine set by {@link #setEngine}, or the default one
+	 * instantiated by {@link #newChartEngine} on first use
 	 * @exception UiException if failed to load the engine.
 	 */
 	public ChartEngine getEngine() throws UiException {
@@ -867,6 +987,7 @@ public class Chart extends Imagemap {
 	 * <p>Derived class might override this method to provide your
 	 * own default class.
 	 *
+	 * @return the new engine
 	 * @exception UiException if failed to instantiate the engine
 	 * @since 3.0.0
 	 */
@@ -887,7 +1008,10 @@ public class Chart extends Imagemap {
 		return (ChartEngine) v;
 	}
 
-	/** Sets the chart engine.
+	/** Sets the chart engine and redraws the chart.
+	 * @param engine the engine, or null to use the default engine
+	 * ({@link #newChartEngine})
+	 * @see #getEngine
 	 */
 	public void setEngine(ChartEngine engine) {
 		if (_engine != engine) {
@@ -899,6 +1023,15 @@ public class Chart extends Imagemap {
 
 	/** Sets the chart engine by use of a class name.
 	 * It creates an instance automatically.
+	 * @param clsnm the class name of the engine, which must implement
+	 * {@link ChartEngine}; nothing happens if null
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement {@link ChartEngine}
+	 * @see #getEngine
 	 */
 	public void setEngine(String clsnm) throws ClassNotFoundException, NoSuchMethodException, IllegalAccessException,
 			InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -924,6 +1057,7 @@ public class Chart extends Imagemap {
 
 	/** Returns the renderer to render each area, or null if the default
 	 * renderer is used.
+	 * @return the area listener, or null if the default renderer is used
 	 */
 	public ChartAreaListener getAreaListener() {
 		return _areaListener;
@@ -936,6 +1070,7 @@ public class Chart extends Imagemap {
 	 *
 	 * @param listener the area listener, or null to ignore it.
 	 * @exception UiException if failed to initialize.
+	 * @see #getAreaListener
 	 */
 	public void setAreaListener(ChartAreaListener listener) {
 		if (_areaListener != listener) {
@@ -945,6 +1080,16 @@ public class Chart extends Imagemap {
 
 	/** Sets the renderer by use of a class name.
 	 * It creates an instance automatically.
+	 * @param clsnm the class name of the renderer, which must implement
+	 * {@link ChartAreaListener}; nothing happens if null
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement
+	 * {@link ChartAreaListener}
+	 * @see #getAreaListener
 	 */
 	public void setAreaListener(String clsnm) throws ClassNotFoundException, NoSuchMethodException,
 			IllegalAccessException, InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -955,6 +1100,8 @@ public class Chart extends Imagemap {
 
 	/**
 	 * mark a draw flag to inform that this Chart needs update.
+	 * The chart is drawn once by the engine in the "onSmartDrawChart" event posted
+	 * by this method, however many times it is called before.
 	 */
 	protected void smartDrawChart() {
 		if (_smartDrawChart) {

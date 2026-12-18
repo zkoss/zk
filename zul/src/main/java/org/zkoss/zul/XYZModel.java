@@ -30,6 +30,10 @@ public interface XYZModel extends XYModel {
 	 * Get Z value of a specified series and data index.
 	 * @param series the series.
 	 * @param index the data index.
+	 * @return the Z value, or null if there is no such series (what
+	 * {@link SimpleXYZModel} returns)
+	 * @throws IndexOutOfBoundsException if the index is out of range (what
+	 * {@link SimpleXYZModel} throws)
 	 */
 	public Number getZ(Comparable<?> series, int index);
 

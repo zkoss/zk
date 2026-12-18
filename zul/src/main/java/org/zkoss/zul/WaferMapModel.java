@@ -40,12 +40,14 @@ public class WaferMapModel extends AbstractChartModel {
 
 	/**
 	 * data model to be used with wafermap chart.
+	 * The matrix is 100 x 100 and the space between chips is 1.
 	 */
 	public WaferMapModel() {
 	}
 
 	/**
 	 * data model to be used with wafermap chart.
+	 * The space between chips is 1.
 	 * @param xsize the x size of the wafer matrix.
 	 * @param ysize the y size of the wafer matrix.
 	 */
@@ -67,6 +69,7 @@ public class WaferMapModel extends AbstractChartModel {
 
 	/**
 	 * Returns the x size of the wafer matrix.
+	 * @return the x size; default to 100
 	 */
 	public int getXsize() {
 		return _xsize;
@@ -74,13 +77,17 @@ public class WaferMapModel extends AbstractChartModel {
 
 	/**
 	 * Returns the y size of the wafer matrix.
+	 * @return the y size; default to 100
 	 */
 	public int getYsize() {
 		return _ysize;
 	}
 
 	/**
-	 * Returns the x size of the wafer matrix.
+	 * Sets the x size of the wafer matrix. The values already added are kept,
+	 * even those out of the new size.
+	 * @param xsize the x size of the wafer matrix.
+	 * @see #getXsize
 	 */
 	public void setXsize(int xsize) {
 		if (xsize != _xsize) {
@@ -90,7 +97,10 @@ public class WaferMapModel extends AbstractChartModel {
 	}
 
 	/**
-	 * Returns the y size of the wafer matrix.
+	 * Sets the y size of the wafer matrix. The values already added are kept,
+	 * even those out of the new size.
+	 * @param ysize the y size of the wafer matrix.
+	 * @see #getYsize
 	 */
 	public void setYsize(int ysize) {
 		if (ysize != _ysize) {
@@ -101,6 +111,7 @@ public class WaferMapModel extends AbstractChartModel {
 
 	/**
 	 * Returns the space between chips, default to 1.
+	 * @return the space between chips
 	 */
 	public double getSpace() {
 		return _space;
@@ -109,7 +120,7 @@ public class WaferMapModel extends AbstractChartModel {
 	/** Returns the value of the given chip at (x,y) of the wafer matrix.
 	 * @param x the x index of the wafer matrix.
 	 * @param y the y index of the wafer matrix.
-	 * @return the value of the given chip at (x,y) of the wafer matrix.
+	 * @return the value of the given chip at (x,y) of the wafer matrix, or null if none.
 	 */
 	public Number getValue(int x, int y) {
 		if (_values != null) {
@@ -119,11 +130,13 @@ public class WaferMapModel extends AbstractChartModel {
 	}
 
 	/** Add a value to the given chip at (x,y) (0-based) of the wafer chip matrix. If 
-	 * the given x or y is bigger than the specified matrix size, the
+	 * the given x or y is not smaller than the specified matrix size, the
 	 * IndexOutOfBoundsException will be thrown.
 	 * @param value the chip value on the wafer matrix.
 	 * @param x the x index to specify the chip on the wafer.
 	 * @param y the y index to specify the chip on the wafer.
+	 * @throws IndexOutOfBoundsException if x is not smaller than the x size, or
+	 * y is not smaller than the y size
 	 */
 	public void addValue(int value, int x, int y) {
 		if (x >= _xsize)
@@ -138,6 +151,7 @@ public class WaferMapModel extends AbstractChartModel {
 	}
 
 	/** Internal Use Only. The entrySet of the added values.
+	 * @return the entries of the values, empty if none; it is a live view
 	 */
 	public Collection<Map.Entry<IntPair, Number>> getEntrySet() {
 		if (_values != null)
@@ -169,6 +183,7 @@ public class WaferMapModel extends AbstractChartModel {
 		}
 	}
 
+	/** A chip position (x,y) on the wafer matrix. */
 	public static class IntPair implements java.io.Serializable {
 		private static final long serialVersionUID = 20091008182635L;
 		private int _x;
@@ -179,10 +194,16 @@ public class WaferMapModel extends AbstractChartModel {
 			_y = y;
 		}
 
+		/** Returns the x index of the chip.
+		 * @return the x index
+		 */
 		public int getX() {
 			return _x;
 		}
 
+		/** Returns the y index of the chip.
+		 * @return the y index
+		 */
 		public int getY() {
 			return _y;
 		}
