@@ -29,6 +29,7 @@ import org.zkoss.xel.XelException;
  * @since 5.0.7
  */
 public class ServletRequestResolver implements VariableResolver, java.io.Serializable {
+	/** Constructs a resolver. */
 	public ServletRequestResolver() {
 	}
 

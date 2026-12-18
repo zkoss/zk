@@ -40,6 +40,8 @@ public interface FilterChain {
 	 *
 	 * @param request the request (never null).
 	 * @param response the response (never null).
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource or write the response
 	 */
 	public void doFilter(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException;
 }

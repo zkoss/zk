@@ -47,17 +47,26 @@ public interface Extendlet {
 	public static final int ALLOW_DIRECT_INCLUDE = 0x0001;
 
 	/** Initializes the resource processor.
+	 * It is called when the extendlet is added by
+	 * {@link ClassWebResource#addExtendlet}.
+	 * @param config the configuration that provides the extendlet context
 	 */
 	public void init(ExtendletConfig config);
 
 	/** Returns if the specified feature is supported.
+	 * @param feature the feature to check, such as {@link #ALLOW_DIRECT_INCLUDE}
+	 * @return whether the feature is supported
 	 * @since 3.5.2
 	 */
 	public boolean getFeature(int feature);
 
 	/** Process the specified request.
 	 *
+	 * @param request the request
+	 * @param response the response
 	 * @param path the path mapped to this resource processor.
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource or write the response
 	 * @since 5.0.0
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response, String path)

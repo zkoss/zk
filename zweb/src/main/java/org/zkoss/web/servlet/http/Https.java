@@ -58,6 +58,9 @@ import org.zkoss.web.util.resource.ExtendletContext;
 
 /**
  * The Servlet-related utilities.
+ * It extends {@link Servlets} with the HTTP-specific ones, such as the
+ * request paths that are aware of inclusion and forwarding, redirection,
+ * HTTP date conversion and writing a {@link Media} to a response.
  *
  * @author tomyeh
  */
@@ -66,13 +69,20 @@ public class Https extends Servlets {
 
 	/** Compresses the content into an byte array, or null
 	 * if the browser doesn't support the compression (accept-encoding).
+	 * If it compresses, it adds the header <code>Content-Encoding: gzip</code>
+	 * to the response. It doesn't compress if the response already has the
+	 * <code>Content-Encoding</code> header or the request's
+	 * <code>accept-encoding</code> header doesn't contain gzip.
 	 *
+	 * @param request the request to check the accept-encoding header
+	 * @param response the response to add the Content-Encoding header to
 	 * @param content1 the first part of the content to compress; null to ignore.
 	 * If you have multiple input streams, use java.io.SequenceInputStream
 	 * to concatenate them
 	 * @param content2 the second part of the content to compress; null to ignore.
 	 * @return the compressed result in an byte array,
 	 * null if the browser doesn't support the compression.
+	 * @throws IOException if failed to read the content or compress it
 	 * @since 2.4.1
 	 */
 	public static final byte[] gzip(HttpServletRequest request, HttpServletResponse response, InputStream content1,
@@ -101,6 +111,8 @@ public class Https extends Servlets {
 	/**
 	 * Gets the complete server name, including protocol, server, and ports.
 	 * Example, http://mysite.com:8080
+	 * @param hreq the request
+	 * @return the request URL without its URI part
 	 */
 	public static final String getCompleteServerName(HttpServletRequest hreq) {
 		final StringBuffer sb = hreq.getRequestURL();
@@ -112,6 +124,8 @@ public class Https extends Servlets {
 	 * Gets the complete context path, including protocol, server, ports, and
 	 * context.
 	 * Example, http://mysite.com:8080/we
+	 * @param hreq the request
+	 * @return the request URL up to and including the context path
 	 */
 	public static final String getCompleteContext(HttpServletRequest hreq) {
 		final StringBuffer sb = hreq.getRequestURL();
@@ -121,7 +135,10 @@ public class Https extends Servlets {
 	}
 
 	/** Gets the value of the specified cookie, or null if not found.
+	 * If there are several cookies of the same name, the last one is used.
+	 * @param request the request that carries the cookies
 	 * @param name the cookie's name
+	 * @return the cookie's value, or null if not found
 	 */
 	public static final String getCookieValue(HttpServletRequest request, String name) {
 		final Cookie[] cookies = request.getCookies();
@@ -140,6 +157,9 @@ public class Https extends Servlets {
 	 * In other words, a servlet uri is a request uri without the context path.
 	 * <p>However, HttpServletRequest.getRequestURI returns in encoded format,
 	 * while this method returns in decode format (i.e., %nn is converted).
+	 * @param request the request
+	 * @return the servlet path if the path info is null or empty;
+	 * the path info if the servlet path is empty; otherwise, the two joined
 	 */
 	public static final String getServletURI(HttpServletRequest request) {
 		final String sp = request.getServletPath();
@@ -154,8 +174,14 @@ public class Https extends Servlets {
 	/**
 	 * Gets the context path of this page.
 	 * Unlike getContextPath, it detects whether the current page is included.
+	 * The context path of an asynchronous dispatch
+	 * ({@link Attributes#ASYNC_CONTEXT_PATH}) or of an inclusion
+	 * ({@link Attributes#INCLUDE_CONTEXT_PATH}) takes precedence.
 	 *
-	 * @return "" if request is not a http request
+	 * @param request the request
+	 * @return the context path of this page;
+	 * "" if request is not a http request, and is neither asynchronous
+	 * nor included
 	 */
 	public static final String getThisContextPath(ServletRequest request) {
 		String asyncPath = (String) request.getAttribute(Attributes.ASYNC_CONTEXT_PATH);
@@ -170,7 +196,9 @@ public class Https extends Servlets {
 	 * Gets the servlet path of this page.
 	 * Unlike getServletPath, it detects whether the current page is included.
 	 *
-	 * @return "/" if request is not a http request
+	 * @param request the request
+	 * @return the servlet path of this page;
+	 * "/" if request is not a http request and not included
 	 */
 	public static final String getThisServletPath(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.INCLUDE_SERVLET_PATH);
@@ -182,7 +210,9 @@ public class Https extends Servlets {
 	 * Gets the request URI of this page.
 	 * Unlike getRequestURI, it detects whether the current page is included.
 	 *
-	 * @return "/" if request is not a http request
+	 * @param request the request
+	 * @return the request URI of this page;
+	 * "/" if request is not a http request and not included
 	 */
 	public static final String getThisRequestURI(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.INCLUDE_REQUEST_URI);
@@ -194,7 +224,10 @@ public class Https extends Servlets {
 	 * Gets the query string of this page.
 	 * Unlike getQueryString, it detects whether the current page is included.
 	 *
-	 * @return null if request is not a http request
+	 * @param request the request
+	 * @return the query string of this page; null if there is none,
+	 * or if request is not a http request, or if the page is included
+	 * without a query string
 	 */
 	public static final String getThisQueryString(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.INCLUDE_QUERY_STRING);
@@ -207,7 +240,10 @@ public class Https extends Servlets {
 	 * Gets the path info of this page.
 	 * Unlike getPathInfo, it detects whether the current page is included.
 	 *
-	 * @return null if request is not a http request
+	 * @param request the request
+	 * @return the path info of this page; null if there is none,
+	 * or if request is not a http request, or if the page is included
+	 * without a path info
 	 */
 	public static final String getThisPathInfo(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.INCLUDE_PATH_INFO);
@@ -219,6 +255,10 @@ public class Https extends Servlets {
 	/**
 	 * Gets the original context path regardless of being forwarded or not.
 	 * Unlike getContextPath, it won't be affected by forwarding.
+	 *
+	 * @param request the request
+	 * @return the context path that the request was originally sent to;
+	 * "" if request is not a http request and not forwarded
 	 */
 	public static final String getOriginContextPath(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.FORWARD_CONTEXT_PATH);
@@ -229,6 +269,10 @@ public class Https extends Servlets {
 	/**
 	 * Gets the original servlet path regardless of being forwarded or not.
 	 * Unlike getServletPath, it won't be affected by forwarding.
+	 *
+	 * @param request the request
+	 * @return the servlet path that the request was originally sent to;
+	 * "/" if request is not a http request and not forwarded
 	 */
 	public static final String getOriginServletPath(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.FORWARD_SERVLET_PATH);
@@ -240,6 +284,10 @@ public class Https extends Servlets {
 	 * Gets the request URI regardless of being forwarded or not.
 	 * Unlike HttpServletRequest.getRequestURI,
 	 * it won't be affected by forwarding.
+	 *
+	 * @param request the request
+	 * @return the request URI that the request was originally sent to;
+	 * "/" if request is not a http request and not forwarded
 	 */
 	public static final String getOriginRequestURI(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.FORWARD_REQUEST_URI);
@@ -250,6 +298,10 @@ public class Https extends Servlets {
 	/**
 	 * Gets the path info regardless of being forwarded or not.
 	 * Unlike getPathInfo, it won't be affected by forwarding.
+	 *
+	 * @param request the request
+	 * @return the original path info; null if there is none, or if request
+	 * is forwarded without a path info, or is not a http request
 	 */
 	public static final String getOriginPathInfo(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.FORWARD_PATH_INFO);
@@ -261,6 +313,10 @@ public class Https extends Servlets {
 	/**
 	 * Gets the query string regardless of being forwarded or not.
 	 * Unlike getQueryString, it won't be affected by forwarding.
+	 *
+	 * @param request the request
+	 * @return the original query string; null if there is none, or if request
+	 * is forwarded without a query string, or is not a http request
 	 */
 	public static final String getOriginQueryString(ServletRequest request) {
 		String path = (String) request.getAttribute(Attributes.FORWARD_QUERY_STRING);
@@ -273,6 +329,9 @@ public class Https extends Servlets {
 	 * Because the path info is decoded, the return string can be considered
 	 * as decoded. On the other hand {@link #getOriginFullRequest} is in
 	 * the encoded form.
+	 * The path info and the query string are appended only if not null.
+	 * @param request the request
+	 * @return the original servlet path, path info and query string
 	 * @see #getOriginFullRequest
 	 */
 	public static final String getOriginFullServlet(ServletRequest request) {
@@ -293,6 +352,9 @@ public class Https extends Servlets {
 	 * Unlike {@link #getOriginFullServlet}, this is in the encoded form
 	 * (e.g., %nn still exists, if any).
 	 * Note: request uri = context path + servlet path + path info.
+	 * The query string is appended only if not null.
+	 * @param request the request
+	 * @return the original request URI and query string
 	 */
 	public static final String getOriginFullRequest(ServletRequest request) {
 		final String qstr = getOriginQueryString(request);
@@ -304,8 +366,9 @@ public class Https extends Servlets {
 	 * encoding with encodeRedirectURL.
 	 *
 	 * <p>It encodes the URI automatically (encodeRedirectURL).
-	 * Parameters are encoded by
-	 * {@link Encodes#setToQueryString(StringBuffer,Map)}.
+	 * Parameters are appended to the query string of the URI, and encoded by
+	 * {@link Encodes#setToQueryString(StringBuffer,Map)}
+	 * or {@link Encodes#addToQueryString(StringBuffer,Map)}.
 	 *
 	 * <p>Like {@link Encodes#encodeURL}, the servlet context is
 	 * prefixed if uri starts with "/". In other words, to redirect other
@@ -313,7 +376,9 @@ public class Https extends Servlets {
 	 *
 	 * <p>Also, HttpServletResponse.encodeRedirectURL is called automatically.
 	 *
-	 * @param request the request; used only if params is not null
+	 * @param ctx the servlet context; used to resolve "~ctx/" URIs
+	 * @param request the request; used to get the context path and,
+	 * if uri is null, the original servlet path
 	 * @param response the response
 	 * @param uri the redirect uri (not encoded; not including context-path),
 	 * or null to denote {@link #getOriginFullServlet}
@@ -323,11 +388,14 @@ public class Https extends Servlets {
 	 * context path of the foreign context (without leading '/').
 	 * <br/>Notice that, since 3.6.3, <code>uri</code> could contain
 	 * '*' (to denote locale and browser). Refer to {@link #locate}.
-	 * @param params the attributes that will be set when the redirection
-	 * is back; null to ignore; format: (String, Object)
+	 * @param params the parameters to append to the query string of
+	 * the redirect URL; null to ignore; format: (String, Object)
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
 	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
 	 * and params contains the same parameter.
+	 * @throws IOException if failed to send the redirect
+	 * @throws ServletException declared by {@link #locate}; this
+	 * implementation doesn't throw it
 	 */
 	public static final void sendRedirect(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
 			String uri, Map params, int mode) throws IOException, ServletException {
@@ -337,6 +405,26 @@ public class Https extends Servlets {
 	}
 
 	/** Encodes an URL such that it can be used with HttpServletResponse.sendRedirect.
+	 * It is the encoding that {@link #sendRedirect} applies.
+	 * If uri starts with "~ctx/" and ctx is registered by
+	 * {@link #addExtendletContext}, the encoding is delegated to
+	 * {@link ExtendletContext#encodeRedirectURL}. Otherwise, "~ctx/" is
+	 * replaced with "/ctx/" and the context path of request is not prefixed.
+	 *
+	 * @param ctx the servlet context
+	 * @param request the request; used to get the context path and,
+	 * if uri is null, the original servlet path
+	 * @param response the response used to encode the redirect URL
+	 * @param uri the redirect uri (not encoded; not including context-path),
+	 * or null to denote {@link #getOriginFullServlet}.
+	 * The context path of request is prefixed if it is empty or
+	 * starts with "/".
+	 * @param params the parameters to append to the query string;
+	 * null to ignore
+	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
+	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
+	 * and params contains the same parameter.
+	 * @return the encoded URL
 	 */
 	public static final String encodeRedirectURL(ServletContext ctx, HttpServletRequest request,
 			HttpServletResponse response, String uri, Map params, int mode) {
@@ -366,7 +454,11 @@ public class Https extends Servlets {
 	 * Converts a date string to a Date instance.
 	 * The format of the giving date string must be complaint
 	 * to HTTP protocol.
+	 * It accepts the three formats allowed by HTTP/1.1 (RFC 1123, RFC 850
+	 * and asctime), parsed with {@link Locale#US}.
 	 *
+	 * @param sdate the date string
+	 * @return the date
 	 * @exception ParseException if the string is not valid
 	 */
 	public static final Date toDate(String sdate) throws ParseException {
@@ -387,8 +479,17 @@ public class Https extends Servlets {
 
 	/**
 	 * Returns the normalized path, or null if it is invalid.
-	 * It is invalid if it is null, or starts with "/" and contains "..".
+	 * It is invalid if it is null, or a ".." segment goes above the first
+	 * segment (e.g., "/../a").
+	 * A "." segment, an empty segment (e.g., "//") and the segment that
+	 * a ".." segment cancels are removed. The leading and trailing slash,
+	 * if any, are kept.
+	 * It doesn't check the characters of the path (see {@link #isValidPath}).
+	 * A leading slash and a trailing slash of the input are re-added to the
+	 * result, so "/a/../" becomes "//".
 	 *
+	 * @param path the path to normalize
+	 * @return the normalized path, or null if invalid
 	 * @since 10.0.0
 	 */
 	public static String normalizePath(String path) {
@@ -427,8 +528,14 @@ public class Https extends Servlets {
 
 	/**
 	 * Returns whether the specified path is valid.
-	 * It is valid if it is null, or starts with "/" and doesn't contain "..".
+	 * It is invalid if it is null, or {@link #normalizePath} returns null for it.
+	 * Otherwise, the normalized path must be empty or start with "/",
+	 * contain only letters, digits and the characters
+	 * <code>-:@&amp;?=+,.!/~*'%$_;()</code> and space, and must not contain
+	 * "//".
 	 *
+	 * @param path the path to check
+	 * @return whether the path is valid
 	 * @since 10.0.0
 	 */
 	public static boolean isValidPath(String path) {
@@ -447,10 +554,18 @@ public class Https extends Servlets {
 	}
 
 	/**
-	 * Returns the path of the specified URI, or null if not found.
-	 * It is the same as new URI(uri).getPath(), except that it returns null
-	 * if the path is invalid.
+	 * Returns the normalized path of the specified path or URI,
+	 * or null if it is invalid.
+	 * If path starts with "/", it is normalized by {@link #normalizePath}.
+	 * Otherwise, it is parsed as a {@link URI} and normalized
+	 * first (null if it is not a valid URI). The result is null if it is not
+	 * valid according to {@link #isValidPath}, so a path that doesn't start
+	 * with "/" (a relative path, or a URL such as <code>file:///a</code>)
+	 * is always null, unless it is empty or normalizes to an empty string
+	 * (e.g., "a/..").
 	 *
+	 * @param path the path to sanitize
+	 * @return the normalized path, or null if path is null or invalid
 	 * @since 10.0.0
 	 * @see #isValidPath(String)
 	 */
@@ -484,7 +599,12 @@ public class Https extends Servlets {
 	}
 
 	/**
-	 * Converts a data to a string complaint to HTTP protocol.
+	 * Converts a date to a string complaint to HTTP protocol.
+	 * The format is <code>EEE, dd MMM yyyy HH:mm:ss zzz</code> in
+	 * {@link Locale#US}, using the default time zone.
+	 *
+	 * @param date the date to convert
+	 * @return the date string
 	 */
 	public static final String toString(Date date) {
 		return new SimpleDateFormat(_dfs[0], Locale.US).format(date);
@@ -497,14 +617,22 @@ public class Https extends Servlets {
 	private static final Map<Media, Object> LOCKS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	/** Write the specified media to HTTP response.
+	 * It sets the Content-Type header if the content type of the media is
+	 * not null, and supports the <code>Range</code> request header
+	 * (partial content) and the HEAD method (no body is written, and the
+	 * Content-Length is set from the content; the other headers are still set).
 	 *
+	 * @param request the HTTP request
 	 * @param response the HTTP response to write to
 	 * @param media the content to be written
 	 * @param download whether to cause the download to show at the client.
-	 * If true, it sets the Content-Disposition header.
+	 * If true, the disposition is attachment; otherwise inline. The
+	 * Content-Disposition header is set only if the media has a content
+	 * disposition.
 	 * @param repeatable whether to use {@link RepeatableInputStream}
 	 * or {@link RepeatableReader} to read the media.
 	 * It is better to specify true if the media might be read repeatedly.
+	 * @throws IOException if failed to read the media or write the response
 	 * @since 3.5.0
 	 */
 	public static void write(HttpServletRequest request, HttpServletResponse response, Media media, boolean download,

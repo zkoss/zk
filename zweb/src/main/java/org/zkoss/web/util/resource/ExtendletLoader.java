@@ -45,6 +45,9 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 
 	private int _checkPeriod;
 
+	/** Constructs a loader.
+	 * The check period is initialized as described in {@link #getCheckPeriod}.
+	 */
 	protected ExtendletLoader() {
 		_checkPeriod = getInitCheckPeriod();
 	}
@@ -60,6 +63,7 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 	 * @param path the path specified in URL.
 	 * Notice that it does NOT start with "~./". Rather it starts with
 	 * "/". For example, "/zul/css/zk.wcs".
+	 * @return the real path
 	 * @since 5.0.0
 	 */
 	protected String getRealPath(String path) {
@@ -70,7 +74,11 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 		return expiredMillis > 0;
 	}
 
-	/** Returns the last modified time.
+	/** Returns the last modified time of the resource.
+	 * @param src the path of the resource
+	 * @return the last modified time of the resource; 1 if the check period
+	 * is negative (never changed); 0 if the time is unknown (not to reload);
+	 * -1 if the resource cannot be found (to reload)
 	 */
 	public long getLastModified(String src) {
 		if (getCheckPeriod() < 0)
@@ -150,11 +158,15 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 	 * It is the path passed to the <code>path</code> argument
 	 * of {@link #getRealPath}. It is useful if you want to retrieve
 	 * the additional information encoded into the URI.
+	 * @return the parsed result. It is stored into the cache
+	 * @throws Exception if failed to parse the resource. {@link #load}
+	 * logs it and treats the resource as non-existent
 	 * @since 5.0.0
 	 */
 	protected abstract V parse(InputStream is, String path, String orgpath) throws Exception;
 
 	/** Returns the extendlet context.
+	 * @return the extendlet context used to load the resource
 	 */
 	protected abstract ExtendletContext getExtendletContext();
 
@@ -166,6 +178,8 @@ public abstract class ExtendletLoader<V> implements Loader<String, V> {
 	 * If no such system property, -1 is assumed (never change).
 	 * For the runtime environment the content is never changed,
 	 * since all extendlet resources are packed in JAR files.
+	 * @return the check period in milliseconds; a negative value (-1 by
+	 * default) means the content never changes
 	 */
 	public int getCheckPeriod() {
 		return _checkPeriod;

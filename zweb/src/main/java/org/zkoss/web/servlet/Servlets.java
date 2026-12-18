@@ -64,7 +64,9 @@ import org.zkoss.web.util.resource.ExtendletContext;
 import org.zkoss.web.util.resource.ServletContextLocator;
 
 /**
- * The servlet relevant utilities.
+ * The servlet relevant utilities: locating localized pages, identifying the
+ * browser, including and forwarding to a URI (including a foreign context),
+ * loading resources and normalizing paths.
  *
  * @author tomyeh
  * @see org.zkoss.web.servlet.http.Https
@@ -122,6 +124,11 @@ public class Servlets {
 
 	/** Returns whether a URL starts with xxx://, mailto:, about:,
 	 * javascript:, data:, //
+	 * The first character must be a lower-case letter for all of them but
+	 * "//", and "://" can be anywhere after the first character. For example,
+	 * <code>HTTP://host</code> is not a universal URL.
+	 * @param uri the URL to test; null and empty return false
+	 * @return whether it is a universal URL
 	 */
 	public static final boolean isUniversalURL(String uri) {
 		if (uri == null || uri.length() == 0)
@@ -133,7 +140,10 @@ public class Servlets {
 	}
 
 	/** Returns whether the current Web server supports Servlet 3.0 or above.
+	 * It is detected by whether <code>javax.servlet.annotation.WebServlet</code>
+	 * is available.
 	 *
+	 * @return whether Servlet 3.0 or above is supported
 	 * @since 6.0.0
 	 */
 	public static final boolean isServlet3() {
@@ -142,6 +152,7 @@ public class Servlets {
 
 	/** Returns whether the current Web server supports Servlet 2.4 or above.
 	 *
+	 * @return whether Servlet 2.4 or above is supported
 	 * @since 3.0.0
 	 */
 	public static final boolean isServlet24() {
@@ -152,13 +163,15 @@ public class Servlets {
 	 * Thus, if {@link #isServlet24} returns true, {@link #isServlet23}
 	 * must return true, too.
 	 *
+	 * @return whether Servlet 2.3 or above is supported
 	 * @since 3.0.0
 	 */
 	public static final boolean isServlet23() {
 		return _svl23;
 	}
 
-	/** Locates a page based on the current Locale. It never returns null.
+	/** Locates a page based on the current Locale.
+	 * It returns null only if <code>pgpath</code> is null.
 	 *
 	 * <p>Notice that it cannot resolve a path starting with '~', and containing
 	 * '*', because it cannot access the content of the other servlet context.
@@ -176,8 +189,8 @@ public class Servlets {
 	 * a browser code and the second with a proper locale.
 	 * The browser code depends on what browser
 	 * the user are used to visit the web site.
-	 * Currently, the code for Internet Explorer is "ie", Safari is "saf",
-	 * Opera is "opr" and all others are "moz".
+	 * Currently, the code for Safari is "saf", Opera is "opr"
+	 * and all others are "moz".
 	 * Thus, in the above example, if the resource is named "ab**.cd"
 	 * and Firefox is used, then it searches "abmoz_zh_TW.cd", "abmoz_zh.cd"
 	 * and then "abmoz.cd", until any of them is found.
@@ -186,12 +199,18 @@ public class Servlets {
 	 * ".ext" is optional. Example, my_zh_tw.html.jsp.
 	 *
 	 * @param ctx the servlet context to locate pages
+	 * @param request the request. It must be an {@link HttpServletRequest}
+	 * when "*" is resolved to a Locale. If the default locator is used, the
+	 * directory of its servlet path is the base of a relative path.
 	 * @param pgpath the page path excluding servlet name. It is OK to have
 	 * the query string. It might contain "*" for current browser code and Locale.
 	 * @param locator the locator used to locate resource. If null, ctx
 	 * is assumed.
-	 * @return the path that matches the wildcard; <code>pgpath</code>, otherwise
-	 * never null
+	 * @return the path that matches the wildcard; <code>pgpath</code>, otherwise.
+	 * When "*" is resolved by Locale, the result is cached in the servlet
+	 * context for 10 minutes.
+	 * @throws ServletException declared only; this implementation doesn't
+	 * throw it
 	 * @see Locales#getCurrent
 	 */
 	@SuppressWarnings("unchecked")
@@ -309,6 +328,7 @@ public class Servlets {
 	}
 
 	/** Returns the client identifier, or null if no such plugin.
+	 * @return the client identifier set by {@link #setClientIdentifier}
 	 * @see ClientIdentifier
 	 * @since 6.0.0
 	 */
@@ -326,9 +346,13 @@ public class Servlets {
 	 *
 	 * @param request the request.
 	 * @param name the browser's name. It includes "ff", "gecko",
-	 * "webkit", "safari", "opera", "android", "mobile", "ios", "iphone", "ipad"
-	 * and "ipod".
-	 * And, "ff" is the same as "gecko", and "webkit" is the same as "safari".
+	 * "webkit", "safari", "chrome", "edge", "opera", "android", "mobile", "ios",
+	 * "iphone", "ipad" and "ipod", and the name of the browser returned by the
+	 * {@link ClientIdentifier} if any.
+	 * And, "ff" is the same as "gecko".
+	 * Notice that "webkit" is not the same as "safari": it is the version of
+	 * the WebKit engine, which Chrome and Edge also have.
+	 * @return the version, or null if the client is not the given browser
 	 * @since 6.0.0
 	 */
 	public static Double getBrowser(ServletRequest request, String name) {
@@ -336,6 +360,10 @@ public class Servlets {
 	}
 
 	/** Returns the name of the browser, or null if not identifiable.
+	 * The name is "webkit", "opera" or "gecko", or the name of the browser
+	 * returned by the {@link ClientIdentifier} if any.
+	 * @param request the request
+	 * @return the name of the browser, or null if not identifiable
 	 * @since 6.0.0
 	 */
 	public static String getBrowser(ServletRequest request) {
@@ -345,16 +373,15 @@ public class Servlets {
 	/** Returns the version of the given browser name, or null if the client
 	 * is not the given browsers.
 	 *
-	 * <p>Notice that, after this method is called, an attribute named zk
-	 * will be stored to the request, such that you can retrieve
-	 * the browser information by use of EL, such as
-	 * <code>${zk.ff &gt; 5}</code>.
-	 *
 	 * @param userAgent the user agent (i.e., the user-agent header in HTTP).
 	 * @param name the browser's name. It includes "ff", "gecko",
-	 * "webkit", "safari", "opera", "android", "mobile", "ios", "iphone", "ipad"
-	 * and "ipod".
-	 * And, "ff" is the same as "gecko", and "webit" is the same as "safari".
+	 * "webkit", "safari", "chrome", "edge", "opera", "android", "mobile", "ios",
+	 * "iphone", "ipad" and "ipod", and the name of the browser returned by the
+	 * {@link ClientIdentifier} if any.
+	 * And, "ff" is the same as "gecko".
+	 * Notice that "webkit" is not the same as "safari": it is the version of
+	 * the WebKit engine, which Chrome and Edge also have.
+	 * @return the version, or null if the client is not the given browser
 	 * @since 6.0.0
 	 */
 	public static Double getBrowser(String userAgent, String name) {
@@ -364,7 +391,10 @@ public class Servlets {
 	}
 
 	/** Returns the name of the browser, or null if not identifiable.
+	 * The name is "webkit", "opera" or "gecko", or the name of the browser
+	 * returned by the {@link ClientIdentifier} if any.
 	 * @param userAgent the user agent (i.e., the user-agent header in HTTP).
+	 * @return the name of the browser, or null if not identifiable
 	 * @since 6.0.0
 	 */
 	public static String getBrowser(String userAgent) {
@@ -508,11 +538,17 @@ public class Servlets {
 	/**
 	 * Returns whether the client is a browser of the specified type.
 	 * To more accurately specify the browser, please use {@link  #getUserAgent(ServletRequest)} instead.
+	 * @param req the request. If it is not an {@link HttpServletRequest},
+	 * false is returned.
 	 * @param type the type of the browser.
 	 * The syntax: {@code <browser-name>[<version-number>][-]}.<br/>
-	 * For example, ie9, ios and ie6-.
-	 * And, <code>ie9</code> means Internet Explorer 9 and later, while
-	 * <code>ie6-</code> means Internet Explorer 6 (not prior, nor later).
+	 * For example, ff5, ios and safari13-.
+	 * And, <code>ff5</code> means Firefox 5 and later, while
+	 * <code>ff5-</code> means Firefox 5 (not prior, nor later).
+	 * The browser name is normally one of the names of
+	 * {@link #getBrowser(ServletRequest, String)}. Any other name matches if
+	 * the user-agent header contains it (case-sensitive).
+	 * @return whether the client is the browser of the specified type
 	 * @since 3.5.1
 	 */
 	public static boolean isBrowser(ServletRequest req, String type) {
@@ -522,14 +558,15 @@ public class Servlets {
 	/** Returns whether the user agent is a browser of the specified type.
 	 * To more accurately specify the browser, please use {@link  #getUserAgent(ServletRequest)} instead.
 	 * @param userAgent represents a client.
-	 * For HTTP clients, It is the user-agent header.
+	 * For HTTP clients, It is the user-agent header. If null, false is returned.
 	 * @param type the type of the browser, or a list of types separated by comma.<br/>
 	 * The syntax: {@code <browser-name>[<version-number>][-]}.<br/>
-	 * For example, ie9, ios and ie6-.
-	 * And, <code>ie9</code> means Internet Explorer 9 and later, while
-	 * <code>ie6-</code> means Internet Explorer 6 (not prior, nor later).<br/>
-	 * If a list of types are specified (such as <code>ie6-,ie7-</code>),
+	 * For example, ff5, ios and safari13-.
+	 * And, <code>ff5</code> means Firefox 5 and later, while
+	 * <code>ff5-</code> means Firefox 5 (not prior, nor later).<br/>
+	 * If a list of types are specified (such as <code>ff5-,ff6-</code>),
 	 * this method returns true if any of them matches (i.e., OR condition).
+	 * @return whether the client is a browser of one of the specified types
 	 * @since 3.5.1
 	 */
 	public static boolean isBrowser(String userAgent, String type) {
@@ -586,7 +623,11 @@ public class Servlets {
 	 * or an empty string if not available.
 	 *
 	 * <p>Note: it doesn't return null.
+	 * The header is cached in the request attribute <code>$$zkagent$$</code>.
 	 *
+	 * @param req the request. If it is not an {@link HttpServletRequest},
+	 * an empty string is returned.
+	 * @return the user-agent header, or an empty string if not available
 	 * @since 3.0.2
 	 */
 	public static final String getUserAgent(ServletRequest req) {
@@ -605,6 +646,12 @@ public class Servlets {
 
 	/**
 	 * Tests whether this page is included by another page.
+	 * It is included if the request has the attribute
+	 * {@link Attributes#INCLUDE_CONTEXT_PATH}, or the attribute
+	 * <code>org.zkoss.web.servlet.include</code> (used by ZK to simulate
+	 * an inclusion).
+	 * @param request the request
+	 * @return whether this page is included
 	 */
 	public static final boolean isIncluded(ServletRequest request) {
 		return request.getAttribute(Attributes.INCLUDE_CONTEXT_PATH) != null
@@ -615,6 +662,12 @@ public class Servlets {
 
 	/**
 	 * Tests whether this page is forwarded by another page.
+	 * It is forwarded if the request has the attribute
+	 * {@link Attributes#FORWARD_CONTEXT_PATH}, or the attribute
+	 * <code>org.zkoss.web.servlet.forward</code> (used by ZK to simulate
+	 * a forward).
+	 * @param request the request
+	 * @return whether this page is forwarded
 	 */
 	public static final boolean isForwarded(ServletRequest request) {
 		return request.getAttribute(Attributes.FORWARD_CONTEXT_PATH) != null
@@ -626,7 +679,7 @@ public class Servlets {
 	 * It enhances RequestDispatcher in the following ways.
 	 *
 	 * <ul>
-	 *  <li>It handles "~ctx"" where ctx is the context path of the
+	 *  <li>It handles "~ctx" where ctx is the context path of the
 	 *  foreign context. It is called foreign URI.</li>
 	 *  <li>It detects whether the page calling this method
 	 * is included by another servlet/page. If so, it uses
@@ -642,7 +695,9 @@ public class Servlets {
 	 *
 	 * @param ctx the servlet context. If null, uri cannot be foreign URI.
 	 * It is ignored if URI is relevant (neither starts with '/' nor '~').
-	 * @param uri the URI to include. It is OK to relevant (without leading
+	 * @param request the request to forward
+	 * @param response the response
+	 * @param uri the URI to forward to. It is OK to relevant (without leading
 	 * '/'). If starts with "/", the context path of request is assumed.
 	 * To reference to foreign context, use "~ctx" where ctx is the
 	 * context path of the foreign context (without leading '/').
@@ -652,8 +707,14 @@ public class Servlets {
 	 * '*' (to denote locale and browser). Refer to {@link #locate}.
 	 * @param params the parameter map; null to ignore
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
-	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
-	 * and params contains the same parameter.
+	 * {@link #APPEND_PARAM} and {@link #PASS_THRU_ATTR}.
+	 * It defines how to handle if both uri and params contains the same
+	 * parameter. If it is {@link #PASS_THRU_ATTR}, params is passed to
+	 * the target as the request attribute <code>arg</code>
+	 * ({@link Attributes#ARG}) instead of the query string.
+	 * @throws IOException if the dispatcher fails to forward
+	 * @throws ServletException if no dispatcher is available for the uri,
+	 * or the dispatcher fails to forward
 	 */
 	public static final void forward(ServletContext ctx, ServletRequest request, ServletResponse response, String uri,
 			Map params, int mode) throws IOException, ServletException {
@@ -695,6 +756,14 @@ public class Servlets {
 	}
 
 	/** A shortcut of forward(request, response, uri, null, 0).
+	 * @param ctx the servlet context. If null, uri cannot be foreign URI.
+	 * @param request the request to forward
+	 * @param response the response
+	 * @param uri the URI to forward to; see
+	 * {@link #forward(ServletContext, ServletRequest, ServletResponse, String, Map, int)}
+	 * @throws IOException if the dispatcher fails to forward
+	 * @throws ServletException if no dispatcher is available for the uri,
+	 * or the dispatcher fails to forward
 	 */
 	public static final void forward(ServletContext ctx, ServletRequest request, ServletResponse response, String uri)
 			throws IOException, ServletException {
@@ -711,6 +780,8 @@ public class Servlets {
 	 *
 	 * @param ctx the servlet context. If null, uri cannot be foreign URI.
 	 * It is ignored if URI is relevant (neither starts with '/' nor '~').
+	 * @param request the request
+	 * @param response the response
 	 * @param uri the URI to include. It is OK to relevant (without leading
 	 * '/'). If starts with "/", the context path of request is assumed.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
@@ -719,8 +790,14 @@ public class Servlets {
 	 * '*' (to denote locale and browser). Refer to {@link #locate}.
 	 * @param params the parameter map; null to ignore
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
-	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
-	 * and params contains the same parameter.
+	 * {@link #APPEND_PARAM} and {@link #PASS_THRU_ATTR}.
+	 * It defines how to handle if both uri and params contains the same
+	 * parameter. If it is {@link #PASS_THRU_ATTR}, params is passed to
+	 * the target as the request attribute <code>arg</code>
+	 * ({@link Attributes#ARG}) instead of the query string.
+	 * @throws IOException if the dispatcher fails to include
+	 * @throws ServletException if no dispatcher is available for the uri,
+	 * or the dispatcher fails to include
 	 */
 	public static final void include(ServletContext ctx, ServletRequest request, ServletResponse response, String uri,
 			Map params, int mode) throws IOException, ServletException {
@@ -753,6 +830,14 @@ public class Servlets {
 	}
 
 	/** A shortcut of include(request, response, uri, null, 0).
+	 * @param ctx the servlet context. If null, uri cannot be foreign URI.
+	 * @param request the request
+	 * @param response the response
+	 * @param uri the URI to include; see
+	 * {@link #include(ServletContext, ServletRequest, ServletResponse, String, Map, int)}
+	 * @throws IOException if the dispatcher fails to include
+	 * @throws ServletException if no dispatcher is available for the uri,
+	 * or the dispatcher fails to include
 	 */
 	public static final void include(ServletContext ctx, ServletRequest request, ServletResponse response, String uri)
 			throws IOException, ServletException {
@@ -784,8 +869,16 @@ public class Servlets {
 	 * context path of the foreign context (without leading '/').
 	 * @param params the parameter map; null to ignore
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
-	 * and {@link #APPEND_PARAM}. It defines how to handle if both uri
-	 * and params contains the same parameter.
+	 * {@link #APPEND_PARAM} and {@link #PASS_THRU_ATTR}.
+	 * It defines how to handle if both uri and params contains the same
+	 * parameter. params is not appended if it is {@link #PASS_THRU_ATTR}
+	 * and uri has no query string.
+	 * @return the request dispatcher; null if the servlet container returns null
+	 * @throws ServletException declared only; this implementation doesn't
+	 * throw it
+	 * @throws IllegalArgumentException if ctx and request are both null,
+	 * or request is null and uri is relevant, or ctx is null and uri starts
+	 * with '~'
 	 */
 	public static final RequestDispatcher getRequestDispatcher(ServletContext ctx, ServletRequest request, String uri,
 			Map params, int mode) throws ServletException {
@@ -808,6 +901,13 @@ public class Servlets {
 	 * Unlike ServletContext.getResource, it handles "~" like
 	 * {@link #getRequestDispatcher} did.
 	 * <p>Since 5.0.7, file://, http://, https:// and ftp:// are supported.
+	 * <p>A failure is logged and null is returned, rather than thrown. It
+	 * doesn't check whether an http://, https:// or ftp:// resource exists.
+	 * @param ctx the servlet context
+	 * @param uri the URI of the resource
+	 * @return the resource, or null if not found or failed to load
+	 * @throws UnsupportedEncodingException declared only; this implementation
+	 * doesn't throw it
 	 */
 	public static final URL getResource(ServletContext ctx, String uri) throws UnsupportedEncodingException {
 		try {
@@ -831,6 +931,12 @@ public class Servlets {
 	 * Unlike ServletContext.getResource, it handles "~" like
 	 * {@link #getRequestDispatcher} did.
 	 * <p>Since 5.0.7, file://, http://, https:// and ftp:// are supported.
+	 * <p>A failure is logged and null is returned, rather than thrown.
+	 * @param ctx the servlet context
+	 * @param uri the URI of the resource
+	 * @return the stream of the resource, or null if not found or failed to
+	 * load. The caller shall close it.
+	 * @throws IOException declared only; this implementation doesn't throw it
 	 */
 	public static final InputStream getResourceAsStream(ServletContext ctx, String uri) throws IOException {
 		try {
@@ -911,12 +1017,15 @@ public class Servlets {
 	}
 
 	/** Whether to overwrite uri if both uri and params contain the same
-	 * parameter.
+	 * parameter. In other words, the parameter in params replaces the one
+	 * in the query string of uri.
 	 * Used by {@link #generateURI}
 	 */
 	public static final int OVERWRITE_URI = 0;
 	/** Whether to ignore params if both uri and params contain the same
-	 * parameter.
+	 * parameter. In other words, the parameter in the query string of uri
+	 * is kept and the one in params is dropped (and removed from the
+	 * params map).
 	 * Used by {@link #generateURI}
 	 */
 	public static final int IGNORE_PARAM = 1;
@@ -926,20 +1035,34 @@ public class Servlets {
 	 */
 	public static final int APPEND_PARAM = 2;
 	/** Whether the specified parameters shall be passed thru the request
-	 * attribute called arg.
+	 * attribute called arg ({@link Attributes#ARG}), rather than the query
+	 * string. The attribute is restored after the inclusion or forward.
+	 * It is accepted by {@link #include} and {@link #forward}.
+	 * {@link #generateURI} appends nothing for it if uri has no query string;
+	 * otherwise it appends the parameters as {@link #APPEND_PARAM} does.
 	 */
 	public static final int PASS_THRU_ATTR = 3;
 
 	/** Generates URI by appending the parameters.
 	 * Note: it doesn't support the ~xxx/ format.
 	 *
-	 * @param params the parameters to apend to the query string
+	 * The path of the URI is encoded by {@link Encodes#encodeURI}.
+	 *
+	 * @param uri the URI, which might contain a query string. It cannot
+	 * start with "~".
+	 * @param params the parameters to apend to the query string;
+	 * format: (String, Object) or (String, Object[]); null is OK.
+	 * If mode is {@link #IGNORE_PARAM}, the entries that the query string
+	 * of uri already has are removed from it.
 	 * @param mode one of {@link #OVERWRITE_URI}, {@link #IGNORE_PARAM},
 	 * {@link #APPEND_PARAM} and {@link #PASS_THRU_ATTR}.
 	 * It defines how to handle if both uri and params contains the same
 	 * parameter.
 	 * mode is used only if both uri contains query string and params is
-	 * not empty.
+	 * not empty. If only one of them exists, the parameters are appended.
+	 * @return the encoded URI with the parameters
+	 * @throws IllegalArgumentException if uri starts with "~", or mode is
+	 * unknown and both uri contains query string and params is not empty
 	 * @see Encodes#encodeURL(ServletContext, ServletRequest, ServletResponse, String)
 	 */
 	public static final String generateURI(String uri, Map params, int mode) {
@@ -1020,9 +1143,12 @@ public class Servlets {
 	}
 
 	/** Returns a list of context paths (e.g., "/abc") that this application
-	 * has. This implementation parse application.xml. For war that doesn't
-	 * contain application.xml might have to override this method and
-	 * parse another file to know what context being loaded.
+	 * has. This implementation parses /META-INF/application.xml, and
+	 * returns the context roots of its modules.
+	 * The list is unmodifiable and loaded once.
+	 * It fails if the file cannot be found or parsed (a war that doesn't
+	 * contain application.xml).
+	 * @return the context paths
 	 */
 	public static final List<String> getContextPaths() {
 		return ContextRootsHolder.INSTANCE;
@@ -1032,6 +1158,8 @@ public class Servlets {
 	/** Returns a token to represent a limit-time offer.
 	 * It is mainly used as an parameter value (mostlycalled zk_lto), and then
 	 * you could verify whether it is expired by {@link #isOfferExpired}.
+	 * @return the token, i.e., the current time in hexadecimal with a one-character
+	 * checksum
 	 */
 	public static final String getLimitTimeOffer() {
 		final String lto = Long.toHexString(System.currentTimeMillis());
@@ -1039,7 +1167,10 @@ public class Servlets {
 	}
 
 	/** Returns whether a token returned by getLimitTimeOffer expired.
+	 * @param lto the token returned by {@link #getLimitTimeOffer}
 	 * @param timeout how long the office shall expire, unit: seconds.
+	 * @return whether the token has expired, or is null or invalid (i.e.,
+	 * the checksum doesn't match)
 	 */
 	public static final boolean isOfferExpired(String lto, int timeout) {
 		int len;
@@ -1059,8 +1190,13 @@ public class Servlets {
 	}
 
 	/** Adds an extended context.
+	 * @param ctx the servlet context that the extended context is registered to
+	 * @param name the name, which is the context path without the leading
+	 * '/' that can be referenced with "~name/"
+	 * @param extctx the extended context
 	 * @return the previous extended context, if any, associated with
 	 * the specified name.
+	 * @throws IllegalArgumentException if name or extctx is null
 	 */
 	public static final ExtendletContext addExtendletContext(ServletContext ctx, String name, ExtendletContext extctx) {
 		if (name == null || extctx == null)
@@ -1069,12 +1205,18 @@ public class Servlets {
 	}
 
 	/** Removes an extended context of the specified name.
+	 * @param ctx the servlet context that the extended context is registered to
+	 * @param name the name
+	 * @return the removed extended context, or null if not found
 	 */
 	public static final ExtendletContext removeExtendletContext(ServletContext ctx, String name) {
 		return getExtWebCtxs(ctx).remove(name);
 	}
 
 	/** Returns the extended context of the specified name.
+	 * @param ctx the servlet context that the extended context is registered to
+	 * @param name the name
+	 * @return the extended context, or null if not found
 	 */
 	public static final ExtendletContext getExtendletContext(ServletContext ctx, String name) {
 		return getExtWebCtxs(ctx).get(name);
@@ -1098,6 +1240,7 @@ public class Servlets {
 	 * <p>Note: the extension is converted to the lower case.
 	 *
 	 * @param path the path. If path is null, null is returned.
+	 * @return the extension in lower case, or null if no extension
 	 * @since 2.4.1
 	 * @see #getExtension(String, boolean)
 	 */
@@ -1129,6 +1272,9 @@ public class Servlets {
 	 * if there are two or more dots.
 	 * In other wors, getExtension(path) is the same as
 	 * getExtension(path, true).
+	 * @return the extension in lower case. null if path is null
+	 * (or, if lastOnly is true, has no extension); an empty string if
+	 * lastOnly is false and there is no extension.
 	 * @since 3.5.1
 	 */
 	public static final String getExtension(String path, boolean lastOnly) {
@@ -1150,6 +1296,11 @@ public class Servlets {
 
 	/** Returns the request detail information.
 	 * It is used to log the debug info.
+	 * It contains the <code>ZK-SID</code> header, the user-agent,
+	 * content-length and content-type headers (if the request is an
+	 * {@link HttpServletRequest}) and the remote address.
+	 * @param request the request
+	 * @return the detail information
 	 * @since 3.0.5
 	 */
 	public static String getDetail(ServletRequest request) {
@@ -1177,17 +1328,21 @@ public class Servlets {
 	public static interface ClientIdentifier {
 		/** Returns the information of the client if userAgent matches
 		 * this client, or null if not matched.
-		 * @param userAgent represents a client.
+		 * @param userAgent represents a client. It is converted to lower case.
+		 * @return the instance that holds the name and version of the client,
+		 * or null if not matched
 		 */
 		public ClientIdentifier matches(String userAgent);
 
 		/** Returns the name of the browser.
 		 * It is called only against the instance returned by {@link #matches}.
+		 * @return the name of the browser
 		 */
 		public String getName();
 
 		/** Returns the version of the browser.
 		 * It is called only against the instance returned by {@link #matches}.
+		 * @return the version of the browser
 		 */
 		public double getVersion();
 	}
@@ -1196,9 +1351,15 @@ public class Servlets {
 	 * ".."(parent) and single dot "."(current) in the path as possible. e.g.
 	 * /abc/../def would be normalized to /def; /abc/./def would be
 	 * normalized to /abc/def; /abc//def would be normalized to /abc/def.
+	 * A "." or ".." segment is eliminated only if it is followed by '/'
+	 * (e.g., /abc/.. is unchanged), and "//" after a colon (e.g., http://abc)
+	 * is kept.
 	 * <p>Note that if found no way to navigate the path, it is deemed as an illegal path. e.g.
 	 * /../abc or /../../abc is deemed as illegal path since we don't
 	 * know how to continue doing the normalize.
+	 * @param path the path to normalize
+	 * @return the normalized path
+	 * @throws IllegalArgumentException if the path is illegal
 	 * @since 3.6.2
 	 */
 	public static String getNormalPath(String path) {

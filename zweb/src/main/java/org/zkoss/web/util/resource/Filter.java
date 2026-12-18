@@ -30,7 +30,9 @@ import javax.servlet.http.HttpServletResponse;
  * @since 3.5.1
  */
 public interface Filter {
-	/** Initializes the resource processor.
+	/** Initializes the filter.
+	 * It is called when the filter is added by {@link ClassWebResource#addFilter}.
+	 * @param config the configuration that provides the extendlet context
 	 */
 	public void init(FilterConfig config);
 
@@ -40,6 +42,10 @@ public interface Filter {
 	 * @param request the request (never null).
 	 * @param response the response (never null).
 	 * @param pi the path info that the request is targeting.
+	 * @param chain the chain to invoke the next filter, or the extendlet
+	 * at the end of the chain
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource or write the response
 	 */
 	public void doFilter(HttpServletRequest request, HttpServletResponse response, String pi, FilterChain chain)
 			throws ServletException, IOException;

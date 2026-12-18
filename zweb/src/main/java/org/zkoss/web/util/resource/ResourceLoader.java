@@ -36,6 +36,8 @@ import org.zkoss.util.resource.Loader;
 public abstract class ResourceLoader<V> implements Loader<ResourceInfo, V> {
 	private static final Logger log = LoggerFactory.getLogger(ResourceLoader.class);
 
+	/** Constructs a loader.
+	 */
 	protected ResourceLoader() {
 	}
 
@@ -44,7 +46,14 @@ public abstract class ResourceLoader<V> implements Loader<ResourceInfo, V> {
 	 *
 	 * <p>Deriving must override this method.
 	 *
-	 * @param extra the extra parameter passed from {@link ResourceCaches#get}.
+	 * @param path the URI path of the resource
+	 * @param file the file of the resource. It might not exist, and
+	 * the loader decides how to handle it
+	 * @param extra the extra parameter passed through from
+	 * {@link ResourceCaches#get}.
+	 * @return the parsed result to be stored into the cache
+	 * @throws Exception if failed to parse the file.
+	 * A {@link java.io.FileNotFoundException} is treated as non-existent
 	 */
 	protected abstract V parse(String path, File file, Object extra) throws Exception;
 
@@ -53,7 +62,11 @@ public abstract class ResourceLoader<V> implements Loader<ResourceInfo, V> {
 	 *
 	 * <p>Deriving must override this method.
 	 *
+	 * @param path the URI path of the resource
+	 * @param url the URL of the resource
 	 * @param extra the extra parameter passed from {@link ResourceCaches#get}.
+	 * @return the parsed result to be stored into the cache
+	 * @throws Exception if failed to parse the URL
 	 */
 	protected abstract V parse(String path, URL url, Object extra) throws Exception;
 

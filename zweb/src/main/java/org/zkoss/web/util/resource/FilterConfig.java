@@ -24,6 +24,8 @@ package org.zkoss.web.util.resource;
  */
 public interface FilterConfig {
 	/** Returns the Extendlet context.
+	 * @return the extendlet context of the {@link ClassWebResource} that
+	 * the filter is added to
 	 */
 	public ExtendletContext getExtendletContext();
 }
