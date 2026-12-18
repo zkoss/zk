@@ -46,7 +46,17 @@ public class Serializables {
 	private Serializables() {}
 
 	/** Writes only serializable entries of the specified map.
-	 * Non-serializable attributes are ignored.
+	 * Non-serializable attributes are ignored. An entry is written only if its
+	 * key is serializable and its value is null or serializable.
+	 * A null object is written at the end to denote the end of the map.
+	 *
+	 * @param <K> the type of the keys
+	 * @param <V> the type of the values
+	 * @param s the stream to write to
+	 * @param map the map to write. Nothing but the end mark is written if null.
+	 * @throws IOException if an I/O error occurs, including
+	 * {@link java.io.NotSerializableException} when a serializable-looking key
+	 * or value fails to be serialized
 	 */
 	public static <K, V> void smartWrite(ObjectOutputStream s, Map<K, V> map)
 	throws IOException {
@@ -77,9 +87,15 @@ public class Serializables {
 	}
 	/** Reads serializable entries back (serialized by {@link #smartWrite(ObjectOutputStream,Map)}).
 	 *
+	 * @param <K> the type of the keys
+	 * @param <V> the type of the values
+	 * @param s the stream to read from
 	 * @param map the map to hold the data being read. If null and any data
 	 * is read, a new map (HashMap) is created and returned.
-	 * @return the map being read
+	 * @return the map being read, or null if map is null and nothing is read
+	 * @throws IOException if an I/O error occurs
+	 * @throws ClassNotFoundException if the class of a serialized object is not
+	 * found
 	 */
 	@SuppressWarnings("unchecked")
 	public static <K, V> Map<K, V> smartRead(ObjectInputStream s, Map<K, V> map)
@@ -94,6 +110,13 @@ public class Serializables {
 		return map;
 	}
 	/** Writes only serializable elements of the specified collection.
+	 * A null object is written at the end to denote the end of the collection.
+	 *
+	 * @param <T> the type of the elements
+	 * @param s the stream to write to
+	 * @param col the collection to write. Nothing but the end mark is written
+	 * if null.
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static <T> void smartWrite(ObjectOutputStream s, Collection<T> col)
 	throws IOException {
@@ -119,9 +142,15 @@ public class Serializables {
 	}
 	/** Reads serializable elements back (serialized by {@link #smartWrite(ObjectOutputStream,Collection)})
 	 *
+	 * @param <T> the type of the elements
+	 * @param s the stream to read from
 	 * @param col the collection to hold the data being read. If null and
 	 * and data is read, a new collection (LinkedList) is created and returned.
-	 * @return the collection being read
+	 * @return the collection being read, or null if col is null and nothing is
+	 * read
+	 * @throws IOException if an I/O error occurs
+	 * @throws ClassNotFoundException if the class of a serialized object is not
+	 * found
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> Collection<T> smartRead(ObjectInputStream s, Collection<T> col)
@@ -137,9 +166,15 @@ public class Serializables {
 	}
 	/** Reads serializable elements back (serialized by {@link #smartWrite(ObjectOutputStream,Collection)})
 	 *
+	 * @param <T> the type of the elements
+	 * @param s the stream to read from
 	 * @param col the collection to hold the data being read. If null and
 	 * and data is read, a new collection (LinkedList) is created and returned.
-	 * @return the collection being read
+	 * @return the collection being read, or null if col is null and nothing is
+	 * read
+	 * @throws IOException if an I/O error occurs
+	 * @throws ClassNotFoundException if the class of a serialized object is not
+	 * found
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -157,6 +192,11 @@ public class Serializables {
 
 	/** Writes only serializable elements of the specified array.
 	 * <p>To read back, use {@link #smartRead(ObjectInputStream, Collection)}.
+	 * A null object is written at the end to denote the end of the array.
+	 * @param <T> the type of the elements
+	 * @param s the stream to write to
+	 * @param ary the array to write. Nothing but the end mark is written if null.
+	 * @throws IOException if an I/O error occurs
 	 * @since 3.0.0
 	 */
 	public static <T> void smartWrite(ObjectOutputStream s, T[] ary)
@@ -184,6 +224,9 @@ public class Serializables {
 	}
 	/** Writes the given value only if it is serializable.
 	 * If not, null is written.
+	 * @param s the stream to write to
+	 * @param val the value to write
+	 * @throws IOException if an I/O error occurs
 	 * @since 5.0.7
 	 */
 	public static void smartWrite(ObjectOutputStream s, Object val)

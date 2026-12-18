@@ -69,12 +69,18 @@ import org.zkoss.lang.Classes;
 public class FusionInvoker implements InvocationHandler, java.io.Serializable {
 	private Object[] _targets;
 
-	/** Use {@link #newInstance(Object[])} instead. */
+	/** Use {@link #newInstance(Object[])} instead.
+	 * @param targets the objects to wrap
+	 */
 	protected FusionInvoker(Object[] targets) {
 		_targets = targets;
 	}
 
-	/** Use for only two object, see {@link #newInstance(Object[])}. */
+	/** Use for only two object, see {@link #newInstance(Object[])}.
+	 * @param target1 the first object to wrap
+	 * @param target2 the second object to wrap
+	 * @return the proxy object that implements the interfaces of both objects
+	 */
 	public static Object newInstance(Object target1, Object target2) {
 		return newInstance(new Object[] { target1, target2 });
 	}
@@ -82,12 +88,15 @@ public class FusionInvoker implements InvocationHandler, java.io.Serializable {
 	/**
 	 * Creates an object that contains the all interfaces by wrapping giving
 	 * object, targets.
+	 * Only the interfaces implemented directly by the class of each target
+	 * are included, i.e., those of its superclasses are not.
 	 * <p>
 	 * Usage shortcut: FusionInvoker.newInstance(new Object[] { Object a, Object
 	 * b });
 	 * 
 	 * @param targets
 	 *            the objects need to wrapped
+	 * @return the proxy object that implements the interfaces of all targets
 	 */
 	public static Object newInstance(Object[] targets) {
 		Set<Class> targetClasses = new HashSet<Class>();

@@ -35,7 +35,7 @@ public class FileWriter extends OutputStreamWriter {
 	 * Constructs a FileWriter object given a file name.
 	 *
 	 * @param filename  String The system-dependent filename.
-	 * @param charset the charset to decode the file, such as UTF-8.
+	 * @param charset the charset to encode the file, such as UTF-8.
 	 * If null, UTF-8 is assumed.
 	 * @throws IOException  if the named file exists but is a directory
 	 * rather than a regular file, does not exist but cannot be created,
@@ -50,7 +50,7 @@ public class FileWriter extends OutputStreamWriter {
 	 * indicating whether or not to append the data written.
 	 *
 	 * @param filename  String The system-dependent filename.
-	 * @param charset the charset to decode the file, such as UTF-8.
+	 * @param charset the charset to encode the file, such as UTF-8.
 	 * If null, UTF-8 is assumed.
 	 * @param append boolean if true, then data will be written
 	 * to the end of the file rather than the beginning.
@@ -66,7 +66,7 @@ public class FileWriter extends OutputStreamWriter {
 	 * Constructs a FileWriter object given a File object.
 	 *
 	 * @param file  a File object to write to.
-	 * @param charset the charset to decode the file, such as UTF-8.
+	 * @param charset the charset to encode the file, such as UTF-8.
 	 * If null, UTF-8 is assumed.
 	 * @throws IOException  if the named file exists but is a directory
 	 * rather than a regular file, does not exist but cannot be created,
@@ -82,7 +82,7 @@ public class FileWriter extends OutputStreamWriter {
 	 * of the file rather than the beginning.
 	 *
 	 * @param file  a File object to write to
-	 * @param charset the charset to decode the file, such as UTF-8.
+	 * @param charset the charset to encode the file, such as UTF-8.
 	 * If null, UTF-8 is assumed.
 	 * @param append if true, then bytes will be written
 	 * to the end of the file rather than the beginning
@@ -98,8 +98,9 @@ public class FileWriter extends OutputStreamWriter {
 	 * Constructs a FileWriter object associated with a file descriptor.
 	 *
 	 * @param fd  FileDescriptor object to write to.
-	 * @param charset the charset to decode the file, such as UTF-8.
+	 * @param charset the charset to encode the file, such as UTF-8.
 	 * If null, UTF-8 is assumed.
+	 * @throws IOException if the charset is not supported
 	 */
 	public FileWriter(FileDescriptor fd, String charset) throws IOException {
 		super(new FileOutputStream(fd), charset != null ? charset: "UTF-8");

@@ -40,21 +40,28 @@ public class JVMs {
 	 *
 	 * <p>Note: if {@link #isJava5} returns true, then {@link #isJava6}
 	 * must return true.
+	 * @return whether JVM is 5.0 or above
 	 */
 	public static final boolean isJava5() {
 		return _j5;
 	}
 	/** Returns whether JVM is 6.0 or above.
+	 * @return whether JVM is 6.0 or above
 	 */
 	public static final boolean isJava6() {
 		return _j6;
 	}
-	/** Returns the major version.
+	/** Returns the major version, i.e., the first number of the
+	 * java.version system property (e.g., 1 for 1.8.0 and 17 for 17.0.2).
+	 * @return the major version
 	 */
 	public static final int getMajorVersion() {
 		return _major;
 	}
-	/** Returns the minor version.
+	/** Returns the minor version, i.e., the second number of the
+	 * java.version system property (e.g., 8 for 1.8.0 and 0 for 17.0.2).
+	 * It is 0 if the version has no such portion.
+	 * @return the minor version
 	 */
 	public static final int getMinorVersion() {
 		return _minor;

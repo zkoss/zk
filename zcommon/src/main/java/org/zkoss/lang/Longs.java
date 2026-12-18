@@ -25,11 +25,16 @@ public class Longs {
 	/** The zero. */
 	public static final Long ZERO = Objects.ZERO_LONG;
 
-	/** urns a String object representing the specified integer, with
+	/** Returns a String object representing the specified integer, with
 	 * the (at-least) specified digits.
 	 *
 	 * <p>Example: toStringByScale(123, 5) returns "00123",
 	 * toStringByScale(123, 2) returns "123".
+	 * The zeros are put in front of the string of the value.
+	 *
+	 * @param val the value
+	 * @param digits the minimal number of characters of the result
+	 * @return the string padded with leading zeros
 	 */
 	public static final String toStringByScale(long val, int digits) {
 		String sval = Long.toString(val);
