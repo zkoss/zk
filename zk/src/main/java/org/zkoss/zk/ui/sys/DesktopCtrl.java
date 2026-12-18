@@ -46,10 +46,12 @@ import org.zkoss.zk.ui.util.EventInterceptor;
  */
 public interface DesktopCtrl {
 	/** Returns the request queue.
+	 * @return the queue of the AU requests of this desktop
 	 */
 	public RequestQueue getRequestQueue();
 
 	/** Returns the next available key which is unique in the whole desktop.
+	 * @return the next key
 	 */
 	public int getNextKey();
 
@@ -61,6 +63,8 @@ public interface DesktopCtrl {
 	 * integer overflow (too many UUID in one session, which
 	 * can be considered as impossible), or a custom ID generator
 	 * ({@link org.zkoss.zk.ui.sys.IdGenerator}) is used.
+	 * @param page the page that the UUID is generated for
+	 * @return the next UUID
 	 * @since 5.0.3
 	 */
 	public String getNextUuid(Page page);
@@ -73,13 +77,16 @@ public interface DesktopCtrl {
 	 * integer overflow (too many UUID in one session, which
 	 * can be considered as impossible), or a custom ID generator
 	 * ({@link org.zkoss.zk.ui.sys.IdGenerator}) is used.
+	 * @param comp the component that the UUID is generated for
+	 * @return the next UUID
 	 * @since 5.0.3
 	 */
 	public String getNextUuid(Component comp);
 
 	/** Adds a component to this page.
 	 * <p>It is used internally and developers shall not invoke it
-	 * explicityly.
+	 * explicitly.
+	 * @param comp the component to add
 	 * @exception InternalError if there is a component associated with
 	 * the same UUID
 	 */
@@ -93,16 +100,20 @@ public interface DesktopCtrl {
 	 * the mapping if the given UUID is already mapped to the other component.
 	 * <p>It is used internally and developers shall not invoke it
 	 * explicitly.
+	 * @param uuid the UUID (never null)
 	 * @param comp the component to associate with the given UUID.
-	 * If not, the association (i.e., mapping) is removed.
-	 * @return the previous component that was associated with the given UUID.
+	 * If null, the association (i.e., mapping) is removed.
+	 * @return the previous component that was associated with the given UUID,
+	 * or null if none.
+	 * @exception IllegalArgumentException if uuid is null
 	 * @since 6.0.0
 	 */
 	public Component mapComponent(String uuid, Component comp);
 
-	/** Removes a component to this page.
+	/** Removes a component from this desktop.
 	 * <p>It is used internally and developers shall not invoke it
 	 * explicitly.
+	 * @param comp the component to remove
 	 * @return false always since 10.0.0 (Deprecated: <s>whether UUID is recycled. If true, the caller shall
 	 * reset UUID of the give component.</s>)
 	 * @since 5.0.4
@@ -114,12 +125,14 @@ public interface DesktopCtrl {
 	 *
 	 * <p>This is one of the only few method you could access
 	 * before activating an execution.
+	 * @param page the page to add
 	 */
 	public void addPage(Page page);
 
 	/** Removes a page from this desktop.
 	 * <p>NOTE: once a page is removed, you can NOT add it back.
 	 * You shall just GC it.
+	 * @param page the page to remove
 	 */
 	public void removePage(Page page);
 
@@ -130,21 +143,26 @@ public interface DesktopCtrl {
 	 * In other words, callable only in the invocation of
 	 * {@link FailoverManager#recover}.
 	 *
+	 * @param id the desktop ID to recover to (at least two characters)
 	 * @exception IllegalStateException if it is NOT in recovering.
+	 * @exception IllegalArgumentException if id is null or too short
 	 */
 	public void setId(String id);
 
 	/** Called when the recovering failed.
+	 * @param ex the exception that caused the failure
 	 */
 	public void recoverDidFail(Throwable ex);
 
 	/** Notification that the session, which owns this desktop,
 	 * is about to be passivated (a.k.a., serialized) by the Web container.
+	 * @param sess the session being passivated
 	 */
 	public void sessionWillPassivate(Session sess);
 
 	/** Notification that the session, which owns this desktop,
 	 * has just been activated (a.k.a., deserialized) by the Web container.
+	 * @param sess the session that was activated
 	 */
 	public void sessionDidActivate(Session sess);
 
@@ -183,11 +201,13 @@ public interface DesktopCtrl {
 	}
 	}
 	}</code></pre>
+	 * @return the suspended event processing threads (never null)
 	 */
 	public Collection<EventProcessingThread> getSuspendedThreads();
 
 	/** Ceases the specified event thread.
 	 *
+	 * @param evtthd the event processing thread to cease
 	 * @param cause an arbitrary text to describe the cause.
 	 * It will be the message of the thrown InterruptedException.
 	 * @return true if the event processing thread is ceased successfully;
@@ -202,6 +222,7 @@ public interface DesktopCtrl {
 	 * <p>This method is used internally. Developers rarely need to
 	 * access this method.
 	 *
+	 * @param medId the ID of the media
 	 * @param reserved reserved for future use.
 	 * @return the media or null if not found.
 	 */
@@ -235,6 +256,7 @@ public interface DesktopCtrl {
 
 	/** Returns the server-push controller, or null if it is not enabled
 	 * yet.
+	 * @return the server-push controller, or null
 	 */
 	public ServerPush getServerPush();
 
@@ -253,6 +275,7 @@ public interface DesktopCtrl {
 	 * the server-push feature is disabled (for this desktop).
 	 * Note: this method will invoke {@link ServerPush#start}, so the
 	 * caller doesn't need to do it.
+	 * @return whether a server push was already enabled before this call
 	 * @since 3.0.0
 	 * @see Desktop#enableServerPush
 	 */
@@ -263,8 +286,11 @@ public interface DesktopCtrl {
 	 * use the same serverpush and deregister whenever they want.
 	 * @param enable true/false enable/disable serverpush
 	 * @param enabler the same reference must be used to disable again
-	 * @return Currently only used by {@link DesktopEventQueue} to enable several
-	 * eventqueues to use the same {@link ServerPush} 
+	 * @return false if nothing was done (e.g., the enabler is already
+	 * registered or unregistered, or other enablers remain); otherwise
+	 * whether a server push existed before this call.
+	 * Currently only used by {@link DesktopEventQueue} to enable several
+	 * eventqueues to use the same {@link ServerPush}
 	 * @since 6.5.4
 	 */
 	public boolean enableServerPush(boolean enable, Serializable enabler);
@@ -275,6 +301,8 @@ public interface DesktopCtrl {
 	 * <p>Note: it invokes
 	 * {@link org.zkoss.zk.ui.util.Configuration#beforeSendEvent}
 	 * automatically.
+	 * @param event the event to be sent
+	 * @return the event to send, or null to ignore it
 	 * @since 3.0.0
 	 */
 	public Event beforeSendEvent(Event event);
@@ -285,6 +313,8 @@ public interface DesktopCtrl {
 	 * <p>Note: it invokes
 	 * {@link org.zkoss.zk.ui.util.Configuration#beforePostEvent}
 	 * automatically.
+	 * @param event the event to be posted
+	 * @return the event to post, or null to ignore it
 	 * @since 3.0.0
 	 */
 	public Event beforePostEvent(Event event);
@@ -295,6 +325,9 @@ public interface DesktopCtrl {
 	 * <p>Note: it invokes
 	 * {@link org.zkoss.zk.ui.util.Configuration#beforeProcessEvent}
 	 * automatically.
+	 * @param event the event to be processed
+	 * @return the event to process, or null to ignore it
+	 * @exception Exception if an interceptor throws one
 	 * @since 3.0.0
 	 */
 	public Event beforeProcessEvent(Event event) throws Exception;
@@ -305,6 +338,8 @@ public interface DesktopCtrl {
 	 * <p>Note: it invokes
 	 * {@link org.zkoss.zk.ui.util.Configuration#afterProcessEvent}
 	 * automatically.
+	 * @param event the event that was processed
+	 * @exception Exception if an interceptor throws one
 	 * @since 3.0.0
 	 */
 	public void afterProcessEvent(Event event) throws Exception;
@@ -352,19 +387,25 @@ public interface DesktopCtrl {
 	public void invokeExecutionCleanups(Execution exec, Execution parent, List<Throwable> errs);
 
 	/** Invokes {@link org.zkoss.zk.ui.util.UiLifeCycle#afterComponentAttached}.
+	 * @param comp the component that was attached
+	 * @param page the page it is attached to
 	 * @since 3.0.6
 	 */
 	public void afterComponentAttached(Component comp, Page page);
 
 	/** Invokes {@link org.zkoss.zk.ui.util.UiLifeCycle#afterComponentDetached}.
+	 * @param comp the component that was detached
+	 * @param prevpage the page it was detached from
 	 * @since 3.0.6
 	 */
 	public void afterComponentDetached(Component comp, Page prevpage);
 
 	/** Invokes {@link org.zkoss.zk.ui.util.UiLifeCycle#afterComponentMoved}.
 	 *
+	 * @param parent the new parent
+	 * @param child the component that was moved
 	 * @param prevparent the previous parent. If it is the same as
-	 * comp's {@link Component#getParent}, comp is moved in the same parent.
+	 * child's {@link Component#getParent}, child is moved in the same parent.
 	 * @since 3.0.6
 	 */
 	public void afterComponentMoved(Component parent, Component child, Component prevparent);
@@ -383,6 +424,8 @@ public interface DesktopCtrl {
 	 * the last one (passed to {@link #responseSent}).
 	 * <p>The return value is the value passed to resInfo when calling
 	 * {@link #responseSent}.
+	 * @param reqId the request ID
+	 * @return the last response, or null
 	 * @since 5.0.0
 	 */
 	public Object getLastResponse(String reqId);
@@ -396,6 +439,7 @@ public interface DesktopCtrl {
 	 * @param advance whether to advance the number before returning.
 	 * If true, the ID is increased and then returned.
 	 * If false, the previous value is returned
+	 * @return the sequence ID
 	 * @since 3.5.0
 	 */
 	public int getResponseId(boolean advance);
@@ -407,6 +451,7 @@ public interface DesktopCtrl {
 	 *
 	 * @param resId a value between 1 and 999.
 	 * You can reset the ID by passing a non-positive value.
+	 * @exception IllegalArgumentException if resId is larger than 999
 	 * @since 3.5.0
 	 */
 	public void setResponseId(int resId);
@@ -434,7 +479,8 @@ public interface DesktopCtrl {
 	 * be called in any thread, so the implementation of this method has to be safe for concurrent access.
 	 * @param task the task to execute
 	 * @param event the event to be passed to the task (i.e., the event listener).
-	 * It could null or any instance as long as the task recognizes it.
+	 * It could be null or any instance as long as the task recognizes it.
+	 * @param <T> the type of the event
 	 * @exception IllegalStateException if the server push is not enabled.
 	 * @exception DesktopUnavailableException if the desktop is removed
 	 * (when activating).
@@ -443,6 +489,7 @@ public interface DesktopCtrl {
 	public <T extends Event> void scheduleServerPush(EventListener<T> task, T event);
 
 	/** Returns if there is any scheduled task for server push.
+	 * @return true if there is any scheduled task
 	 * @since 5.0.6
 	 */
 	public boolean scheduledServerPush();
@@ -458,7 +505,11 @@ public interface DesktopCtrl {
 	 *
 	 * @param timeout the maximum time to wait in milliseconds.
 	 * Ignored (i.e., never timeout) if non-positive.
-	 * @exception IllegalStateException if the server push is not enabled.
+	 * @return whether the activation succeeded (false if it timed out)
+	 * @exception InterruptedException if the thread is interrupted
+	 * @exception IllegalStateException if the server push is not enabled,
+	 * or it is called in an event listener of this desktop.
+	 * @exception DesktopUnavailableException if the desktop is removed
 	 * @since 3.5.2
 	 */
 	public boolean activateServerPush(long timeout) throws InterruptedException;
@@ -510,6 +561,7 @@ public interface DesktopCtrl {
 	 * <p>If you want to intercept events, you can register a listener implementing
 	 * {@link EventInterceptor}, or overriding {@link #afterProcessEvent}.
 	 *
+	 * @param request the AU request to process
 	 * @param everError if any error ever occurred before
 	 * processing this request. In other words, indicates if the previous
 	 * request causes any exception.
@@ -519,17 +571,20 @@ public interface DesktopCtrl {
 
 	/** Sets the execution (used to represent a lock).
 	 * <p>Used only to implement {@link UiEngine}.
+	 * @param exec the execution
 	 */
 	public void setExecution(Execution exec);
 
 	/** Returns the visualizer associated with this desktop.
 	 * <p>Used only to implement {@link UiEngine}.
+	 * @return the visualizer
 	 * @since 3.6.2
 	 */
 	public Visualizer getVisualizer();
 
-	/** Sets the visualizer associated with is desktop.
+	/** Sets the visualizer associated with this desktop.
 	 * <p>Used only to implement {@link UiEngine}.
+	 * @param uv the visualizer
 	 * @since 3.6.2
 	 */
 	public void setVisualizer(Visualizer uv);
@@ -538,6 +593,7 @@ public interface DesktopCtrl {
 	 * Before calling {@link #setVisualizer}, this object returned
 	 * by this method must be locked first.
 	 * <p>Used only to implement {@link UiEngine}.
+	 * @return the activation lock
 	 * @since 3.6.2
 	 */
 	public Object getActivationLock();

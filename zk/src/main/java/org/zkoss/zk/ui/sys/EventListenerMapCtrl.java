@@ -21,8 +21,9 @@ import java.util.Set;
  */
 public interface EventListenerMapCtrl {
 	/**
-	 * Returns all event names of this map.
-	 * @return
+	 * Returns all event names of this map, i.e., the names of the events
+	 * that have event listeners or event handlers.
+	 * @return a set of the event names (a copy; empty if none)
 	 */
 	public Set<String> getEventNames();
 }

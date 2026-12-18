@@ -28,10 +28,18 @@ import java.util.Map;
  * @since 5.0.0
  */
 public interface ContentRenderer {
-	/** Renders a string property. */
+	/** Renders a string property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, String value) throws IOException;
 
-	/** Renders a Date property. */
+	/** Renders a Date property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, Date value) throws IOException;
 
 	/** Renders an arbitrary object property.
@@ -49,37 +57,77 @@ public interface ContentRenderer {
 	 * <p>If the value is not recognized, it will be converted to a string
 	 * by use of Object.toString().
 	 * It the client's job to convert the string back to the correct object.
+	 *
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
 	 */
 	public void render(String name, Object value) throws IOException;
 
-	/** Renders an integer property. */
+	/** Renders an integer property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, int value) throws IOException;
 
-	/** Renders a short property. */
+	/** Renders a short property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, short value) throws IOException;
 
-	/** Renders a long property. */
+	/** Renders a long property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, long value) throws IOException;
 
-	/** Renders a byte property. */
+	/** Renders a byte property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, byte value) throws IOException;
 
-	/** Renders a boolean property. */
+	/** Renders a boolean property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, boolean value) throws IOException;
 
-	/** Renders a double property. */
+	/** Renders a double property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, double value) throws IOException;
 
-	/** Renders a float property. */
+	/** Renders a float property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, float value) throws IOException;
 
-	/** Renders a char property. */
+	/** Renders a char property.
+	 * @param name the property name
+	 * @param value the value
+	 * @throws IOException if an I/O error occurs
+	 */
 	public void render(String name, char value) throws IOException;
 
 	/** Renders the value directly without encapsulation or conversion.
 	 * It depends on the implementation.
 	 * For {@link JsContentRenderer}, value must be a valid JavaScript
 	 * snippet.
+	 *
+	 * @param name the property name
+	 * @param value the value to render as is; what is accepted depends on the
+	 * implementation ({@link JsContentRenderer} accepts a String or null only)
 	 */
 	public void renderDirectly(String name, Object value);
 

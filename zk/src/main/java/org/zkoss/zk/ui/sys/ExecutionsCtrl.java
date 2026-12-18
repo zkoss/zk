@@ -25,6 +25,7 @@ import org.zkoss.zk.ui.Executions;
  * @author tomyeh
  */
 public class ExecutionsCtrl extends Executions {
+	/** Constructs the utilities; only subclasses can instantiate it. */
 	protected ExecutionsCtrl() {
 	}
 
@@ -40,12 +41,16 @@ public class ExecutionsCtrl extends Executions {
 	 * finally {
 	 *   setCurrent(null);
 	 * }</code></pre>
+	 *
+	 * @param exec the execution to be the current one of this thread, or null
+	 * to clear it
 	 */
 	public static final void setCurrent(Execution exec) {
 		_exec.set(exec);
 	}
 
 	/** Returns the current {@link ExecutionCtrl}.
+	 * @return the current execution as {@link ExecutionCtrl}, or null if none
 	 */
 	public static final ExecutionCtrl getCurrentCtrl() {
 		return (ExecutionCtrl) getCurrent();
@@ -54,8 +59,10 @@ public class ExecutionsCtrl extends Executions {
 	/** Returns the page redraw control.
 	 * It first check if a request attribute called
 	 * {@link Attributes#PAGE_REDRAW_CONTROL} is defined.
-	 * If not, it checks a request parameter called <code>zk.redrawCtrl</code>
+	 * If not, it checks if a request parameter called <code>zk.redrawCtrl</code>
 	 * is defined. If none of them is defined, null is returned.
+	 * @param exec the execution
+	 * @return the page redraw control, or null if none is defined
 	 * @since 5.0.0
 	 */
 	public static final String getPageRedrawControl(Execution exec) {

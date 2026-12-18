@@ -12,7 +12,9 @@ Copyright (C) 2015 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.sys;
 
 /**
- * An Object proeprty type
+ * A {@link PropertyAccess} for a property of any object type.
+ * {@link #getType} returns <code>Object.class</code>.
+ *
  * @author jumperchen
  * @since 8.0.0
  */

@@ -47,19 +47,21 @@ import org.zkoss.zk.ui.WebApp;
  *<li>{@link #isRecoverable}: It tests whether the desktop is recoverable.</li>
  *<li>{@link #recover}: If recoverable,
  * ZK will create the desktop accordingly, prepare the execution
- * and then invoke this method to do real recovery.<li>
+ * and then invoke this method to do real recovery.</li>
  *</ol>
  *
  * @author tomyeh
  */
 public interface FailoverManager {
 	/** Starts the failover manager.
+	 * @param wapp the Web application
 	 * @since 5.0.0
 	 */
 	public void start(WebApp wapp);
 
 	/** Stops the failover manager.
 	 * Called only if the server is about to stop.
+	 * @param wapp the Web application
 	 * @since 5.0.0
 	 */
 	public void stop(WebApp wapp);
@@ -74,13 +76,14 @@ public interface FailoverManager {
 	 *
 	 * @param sess the session
 	 * @param desktopId the desktop ID to recover
+	 * @return true if the desktop is recoverable
 	 */
 	public boolean isRecoverable(Session sess, String desktopId);
 
 	/** Recovers the specified desktop.
 	 * It is called only when {@link #isRecoverable} returns true.
 	 * Before calling this method, the desktop and execution
-	 * {@link Execution}) are all prepared.
+	 * ({@link Execution}) are all prepared.
 	 *
 	 * <p>Note: ZK assumes the failover manager can recover the desktop
 	 * completely, so it won't update the browser whatever have been done
@@ -110,6 +113,9 @@ public interface FailoverManager {
 	 * <li>[Optional] Recover page's attributes.</li>
 	 * </ul>
 	 *
+	 * @param sess the session
+	 * @param exec the execution prepared for the recovery
+	 * @param desktop the desktop to recover
 	 * @exception UiException if failed to recover
 	 */
 	public void recover(Session sess, Execution exec, Desktop desktop) throws UiException;

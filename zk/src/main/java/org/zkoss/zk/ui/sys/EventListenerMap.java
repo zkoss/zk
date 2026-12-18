@@ -23,11 +23,15 @@ import org.zkoss.zk.ui.ext.Scope;
  * @since 6.0.0
  */
 public interface EventListenerMap {
-	/** Services the event under the given page and scope.
+	/** Services the event by invoking the event listeners and handlers of
+	 * this map registered for the given event name.
+	 * The listeners registered at the page are not invoked.
+	 * @param event the event to service
 	 * @param scope the scope used to evaluate ZSCRIPT if any
 	 * @param comp the component used to serve the event.
 	 * @param cmd the real name of the event,
 	 * used to retrieve event listener/handler
+	 * @exception Exception if a listener or handler throws one
 	 */
 	public void service(Event event, Scope scope, Component comp, String cmd) throws Exception;
 }

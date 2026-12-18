@@ -31,7 +31,9 @@ import org.zkoss.zk.ui.Page;
 public interface PageRenderer {
 	/** Renders the page.
 	 *
+	 * @param page the page to render
 	 * @param out the output writer to put the content to (never null).
+	 * @throws IOException if failed to write to the output
 	 */
 	public void render(Page page, Writer out) throws IOException;
 }

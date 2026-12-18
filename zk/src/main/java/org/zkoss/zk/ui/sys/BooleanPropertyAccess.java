@@ -12,7 +12,9 @@ Copyright (C) 2015 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.sys;
 
 /**
- * A Boolean property access class.
+ * A {@link PropertyAccess} for a <code>boolean</code> property.
+ * {@link #getType} returns the primitive type <code>boolean</code>.
+ *
  * @author jumperchen
  * @since 8.0.0
  */

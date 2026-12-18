@@ -12,7 +12,9 @@ Copyright (C) 2015 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.sys;
 
 /**
- * An Integer property class.
+ * A {@link PropertyAccess} for an {@link Integer} property.
+ * {@link #getType} returns <code>Integer.class</code>, not the primitive type.
+ *
  * @author jumperchen
  * @since 8.0.0
  */

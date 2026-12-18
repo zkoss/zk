@@ -113,7 +113,11 @@ public class HtmlPageRenders {
 	private static volatile int msgCode = -1;
 
 	/** Sets the content type to the specified execution for the given page.
+	 * The content type is the page's one, or the device's if the page has none;
+	 * the configured response charset is appended unless it already has a
+	 * parameter.
 	 * @param exec the execution (never null)
+	 * @param page the page (never null)
 	 */
 	public static final void setContentType(Execution exec, Page page) {
 		String contentType = ((PageCtrl) page).getContentType();
@@ -161,6 +165,11 @@ public class HtmlPageRenders {
 
 	/** Returns the doc type, or null if not available.
 	 * It is null or &lt;!DOCTYPE ...&gt;.
+	 * An empty string is returned if it was generated before in the
+	 * execution, or for an asynchronous update.
+	 * @param exec the execution (never null)
+	 * @param page the page (never null)
+	 * @return the doc type, an empty string if not to generate, or null
 	 */
 	public static final String outDocType(Execution exec, Page page) {
 		if (exec.getAttribute(DOCTYPE_GENED) == null && !exec.isAsyncUpdate(null)) {
@@ -182,7 +191,10 @@ public class HtmlPageRenders {
 	}
 
 	/** Generates the unavailable message in HTML tags, if any.
+	 * An empty string is returned if it was generated before in the
+	 * execution, or for an asynchronous update.
 	 * @param exec the execution (never null)
+	 * @return the <code>noscript</code> tag holding the message, or an empty string
 	 */
 	public static String outUnavailable(Execution exec) {
 		if (exec.getAttribute(ATTR_UNAVAILABLE_GENED) == null && !exec.isAsyncUpdate(null)) {
@@ -197,6 +209,11 @@ public class HtmlPageRenders {
 
 	/** Returns the first line to be generated to the output,
 	 * or null if no special first line.
+	 * An empty string is returned if it was generated before in the
+	 * execution, or for an asynchronous update.
+	 * @param exec the execution (never null)
+	 * @param page the page (never null)
+	 * @return the first line, an empty string if not to generate, or null
 	 */
 	public static final String outFirstLine(Execution exec, Page page) {
 		if (exec.getAttribute(FIRST_LINE_GENED) == null && !exec.isAsyncUpdate(null)) {
@@ -209,6 +226,8 @@ public class HtmlPageRenders {
 	/** Generates the AU responses that are part of a page rendering.
 	 * Notice that {@link #outPageContent} will invoke this method automatically.
 	 * <p>It is the same as <code>outResponseJavaScripts(exec, false)</code>.
+	 * @param exec the execution (never null)
+	 * @return the script, or an empty string if there is no response
 	 */
 	public static final String outResponseJavaScripts(Execution exec) {
 		return outResponseJavaScripts(exec, false);
@@ -219,6 +238,9 @@ public class HtmlPageRenders {
 	 * @param directJS whether to generate JS directly.
 	 * If true, it generates <code>"x,y"</code> where x and y are assumed to the responses.
 	 * If false, it generates <code>&lt;script&gt;zkac(x,y);&lt;/script&gt;</code>
+	 * @param exec the execution (never null)
+	 * @return the generated JavaScript, or an empty string if there is no
+	 * response. The responses are removed from the execution.
 	 * @since 5.0.2
 	 */
 	public static final String outResponseJavaScripts(Execution exec, boolean directJS) {
@@ -266,6 +288,7 @@ public class HtmlPageRenders {
 	 * If null, exec.getDesktop().getDeviceType() is used.
 	 * So you have to specify it if the execution is not associated
 	 * with desktop (a fake execution).
+	 * @return the HTML tags (never null)
 	 */
 	public static final String outLangJavaScripts(Execution exec, WebApp wapp, String deviceType) {
 		if (exec.isAsyncUpdate(null) || exec.getAttribute(ATTR_LANG_JS_GENED) != null)
@@ -412,6 +435,7 @@ public class HtmlPageRenders {
 	 * If null, exec.getDesktop().getDeviceType() is used.
 	 * So you have to specify it if the execution is not associated
 	 * with desktop (a fake execution).
+	 * @return the HTML tags (never null)
 	 */
 	public static final String outLangStyleSheets(Execution exec, WebApp wapp, String deviceType) {
 		if (exec.isAsyncUpdate(null) || exec.getAttribute(ATTR_LANG_CSS_GENED) != null)
@@ -458,6 +482,7 @@ public class HtmlPageRenders {
 	 * If null, exec.getDesktop().getDeviceType() is used.
 	 * So you have to specify it if the execution is not associated
 	 * with desktop (a fake execution).
+	 * @return the style sheets to generate
 	 */
 	public static final List<StyleSheet> getStyleSheets(Execution exec, WebApp wapp, String deviceType) {
 		if (wapp == null)
@@ -568,6 +593,7 @@ public class HtmlPageRenders {
 	 *
 	 * @param exec the execution. If null, {@link Executions#getCurrent}
 	 * is assumed.
+	 * @return the render context, or null if not available
 	 */
 	public static final RenderContext getRenderContext(Execution exec) {
 		if (exec == null)
@@ -582,6 +608,9 @@ public class HtmlPageRenders {
 	/** Returns the HTML content representing a page.
 	 * @param au whether it is caused by asynchronous update
 	 * @param exec the execution (never null)
+	 * @param page the page to render (never null)
+	 * @param out the writer to output to
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final void outPageContent(Execution exec, Page page, Writer out, boolean au) throws IOException {
 		final Desktop desktop = page.getDesktop();
@@ -905,6 +934,11 @@ public class HtmlPageRenders {
 	 * <p>The SEO content shall be placed inside <code>&lt;div class="z-temp"&gt;</code>.
 	 * <p>If a page renderer generates <code>&lt;div class="z-temp"&gt;</code> by itself,
 	 * it must invoke this method.
+	 * Only the topmost page (one without an owner) generates the content, by
+	 * the configured SEO renderers.
+	 * @param page the page; nothing is done if null
+	 * @param out the writer to output to
+	 * @throws IOException if an I/O error occurs
 	 * @since 5.0.9
 	 */
 	public static void outSEOContent(Page page, Writer out) throws IOException {
@@ -973,6 +1007,9 @@ public class HtmlPageRenders {
 
 	/** Generates the special JavaScript code, such as the application's name.
 	 * It shall be called, before generating "zkmx(" and "zkx(".
+	 * @param desktop the desktop
+	 * @return the JavaScript snippet. It always sets zk.themeName, and adds
+	 * zk.appName and zk.pi only when needed
 	 * @since 5.0.6
 	 */
 	public static final String outSpecialJS(Desktop desktop) {
@@ -1072,8 +1109,11 @@ public class HtmlPageRenders {
 
 	/** Generates the content of a standalone component that
 	 * the peer widget is not a child of the page widget at the client.
+	 * @param exec the execution (never null)
 	 * @param comp the component to render. It is null if no child component
 	 * at all.
+	 * @param out the writer to output to
+	 * @throws IOException if an I/O error occurs
 	 */
 	public static final void outStandalone(Execution exec, Component comp, Writer out) throws IOException {
 		if (ComponentRedraws.beforeRedraw(false) >= 0)
@@ -1138,12 +1178,15 @@ public class HtmlPageRenders {
 	 * against the same page in the same execution. In other words,
 	 * it is safe to invoke this method multiple times.
 	 *
+	 * @param exec the execution (never null)
+	 * @param page the page; an empty string is returned if null
 	 * @param before whether to return the headers that shall be shown
 	 * before ZK's CSS/JS headers.
 	 * If true, only the headers that shall be shown before (such as meta)
 	 * are returned.
-	 * If true, only the headers that shall be shown after (such as link)
+	 * If false, only the headers that shall be shown after (such as link)
 	 * are returned.
+	 * @return the header content, or null if it was generated before
 	 */
 	public static final String outHeaders(Execution exec, Page page, boolean before) {
 		if (page == null)
@@ -1169,6 +1212,9 @@ public class HtmlPageRenders {
 	 * <p>Unlike {@link #outZkTags}, this method cannot be called
 	 * in JSP/DSP (since desktop is not available).
 	 *
+	 * @param exec the execution (never null)
+	 * @param page the page
+	 * @return the HTML tags, or null if all of them were generated before
 	 * @see #outZkTags
 	 */
 	public static String outHeaderZkTags(Execution exec, Page page) {
@@ -1189,7 +1235,6 @@ public class HtmlPageRenders {
 	 * the result HTML page is legal.
 	 *
 	 * @param exec the execution (never null)
-	 * @return the string holding the HTML tags, or null if already generated.
 	 * @param wapp the Web application.
 	 * If null, exec.getDesktop().getWebApp() is used.
 	 * So you have to specify it if the execution is not associated
@@ -1198,6 +1243,7 @@ public class HtmlPageRenders {
 	 * If null, exec.getDesktop().getDeviceType() is used.
 	 * So you have to specify it if the execution is not associated
 	 * with desktop (a fake execution).
+	 * @return the string holding the HTML tags, or null if already generated.
 	 * @see #outHeaderZkTags
 	 */
 	public static String outZkTags(Execution exec, WebApp wapp, String deviceType) {
@@ -1245,6 +1291,8 @@ public class HtmlPageRenders {
 	}
 
 	/** Returns if the ZK specific HTML tags are generated.
+	 * @param exec the execution (never null)
+	 * @return true if {@link #outZkTags} generated them in the execution
 	 * @since 5.0.3
 	 */
 	public static boolean isZkTagsGenerated(Execution exec) {
@@ -1264,6 +1312,9 @@ public class HtmlPageRenders {
 
 	/** Sets whether a component can directly generate HTML tags
 	 * to the output.
+	 * @param exec the execution (never null)
+	 * @param direct whether a component can generate the content directly
+	 * @return whether the flag was set before
 	 * @see #isDirectContent
 	 */
 	public static boolean setDirectContent(Execution exec, boolean direct) {
@@ -1275,6 +1326,8 @@ public class HtmlPageRenders {
 	 * to the output.
 	 * This flag is used by components that can generate the content
 	 * directly, such as {@link org.zkoss.zk.ui.HtmlNativeComponent}
+	 * @param exec the execution. If null, {@link Executions#getCurrent} is assumed.
+	 * @return true if it can
 	 * @see #setDirectContent
 	 */
 	public static boolean isDirectContent(Execution exec) {
@@ -1284,7 +1337,7 @@ public class HtmlPageRenders {
 	}
 
 	/** The render context which consists of two writers ({@link #temp} and
-	* {@link #perm}.
+	 * {@link #perm}).
 	 * @see HtmlPageRenders#getRenderContext
 	 */
 	public static class RenderContext {
@@ -1328,6 +1381,8 @@ public class HtmlPageRenders {
 	 * @param exec the execution (never null)
 	 * @param wapp the Web application.
 	 * If null, exec.getDesktop().getWebApp() is used.
+	 * @return the script tag, or an empty string if none is configured or
+	 * it is an asynchronous update
 	 *
 	 * @since 7.0.4
 	 */

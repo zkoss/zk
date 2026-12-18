@@ -53,8 +53,10 @@ public interface IdGenerator {
 	 * @param desktop the current desktop (never null)
 	 * @param comp the component (never null)
 	 * @param compInfo the information about the properties specified in the ZUML
-	 * document, null if the component is instantiated manually. 
+	 * document, null if the component is instantiated manually.
 	 * @return the next component UUID, or null to generate the
+	 * default UUID. ZK throws a {@link org.zkoss.zk.ui.UiException} if the
+	 * returned UUID is not valid.
 	 * @since 6.0.1
 	 */
 	default String nextComponentUuid(Desktop desktop, Component comp, ComponentInfo compInfo) {
@@ -76,6 +78,7 @@ public interface IdGenerator {
 	 * @param compInfo the information about the properties specified in the ZUML
 	 * document, null if the component is instantiated manually.
 	 * @return the next component UUID, or null to generate the
+	 * default UUID.
 	 * @since 10.0.0
 	 */
 	default String nextAnonymousComponentUuid(Component comp, ComponentInfo compInfo) {
@@ -95,8 +98,10 @@ public interface IdGenerator {
 	 * <p>Also notice that the execution can be retrieved by use of
 	 * {@link org.zkoss.zk.ui.Executions#getCurrent}.
 	 *
+	 * @param page the page (never null)
 	 * @return the next page UUID, or null to generate the
-	 * default UUID.
+	 * default UUID. ZK throws a {@link org.zkoss.zk.ui.UiException} if the
+	 * returned UUID is not valid.
 	 */
 	default String nextPageUuid(Page page) {
 		return null;
@@ -115,7 +120,10 @@ public interface IdGenerator {
 	 * <p>Also notice that we can retrieve the execution by use of
 	 * {@link Desktop#getExecution}, or {@link org.zkoss.zk.ui.Executions#getCurrent}.
 	 *
+	 * @param desktop the desktop (never null)
 	 * @return the next desktop ID, or null to generate the default ID.
+	 * ZK throws a {@link org.zkoss.zk.ui.UiException} if the returned ID is
+	 * not valid.
 	 */
 	default String nextDesktopId(Desktop desktop) {
 		return null;

@@ -25,6 +25,10 @@ import org.zkoss.zk.au.AuResponse;
  */
 public interface AbortingReason {
 	/** Returns whether to abort the execution.
+	 * If true, the engine stops processing the remaining events and
+	 * creating components, but still generates and sends the responses.
+	 *
+	 * @return true if the execution is to be aborted
 	 */
 	public boolean isAborting();
 
