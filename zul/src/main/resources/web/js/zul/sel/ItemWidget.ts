@@ -19,7 +19,8 @@ function _isListgroupfoot(w: ItemWidget): boolean {
 	return zk.isLoaded('zkex.sel') && w instanceof zkex.sel.Listgroupfoot;
 }
 /**
- * The item widget for {@link Treeitem} and {@link Listitem}
+ * The item widget for {@link Treeitem} and {@link Listitem}: a table row that a
+ * {@link SelectWidget} can select, focus and drag.
  */
 @zk.WrapClass('zul.sel.ItemWidget')
 export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Item {
@@ -52,14 +53,19 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 
 	/**
 	 * @deprecated As of release 8.0.0, please use {@link isSelectable}
-	 * @returns boolean
+	 * @returns whether the checkable flag, which {@link setCheckable} stores, is set.
+	 * It does not follow {@link isSelectable}.
 	 */
 	isCheckable(): boolean {
 		return !!this._checkable;
 	}
 
 	/**
+	 * Sets the checkable flag and, when it changes or `opts.force` is set, forwards
+	 * it to {@link setSelectable}.
 	 * @deprecated As of release 8.0.0, please use {@link setSelectable}
+	 * @param checkable - whether it is checkable
+	 * @param opts - `force` to apply the value even if it is unchanged
 	 */
 	setCheckable(checkable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checkable;
@@ -73,6 +79,8 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
+	 * Returns whether it is selectable. If the list box or tree is in the checkmark
+	 * mode, it also decides whether the check icon is shown.
 	 * @returns whether it is selectable.
 	 * @defaultValue `true`.
 	 * @since 8.0.0
@@ -82,8 +90,11 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * Sets whether it is selectable.
-	 * @defaultValue `true`.
+	 * Sets whether it is selectable. The item is re-rendered if it is attached to
+	 * a desktop and the value changes or `opts.force` is set.
+	 * @param selectable - whether it is selectable
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link isSelectable}
 	 * @since 8.0.0
 	 */
 	setSelectable(selectable: boolean, opts?: Record<string, boolean>): this {
@@ -99,6 +110,8 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
+	 * Returns whether it is disabled. A disabled item cannot be selected by the
+	 * user.
 	 * @returns whether it is disabled.
 	 * @defaultValue `false`.
 	 */
@@ -107,7 +120,11 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether it is disabled. The item is re-rendered if it is attached to a
+	 * desktop and the value changes or `opts.force` is set.
+	 * @param disabled - whether it is disabled
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -122,20 +139,21 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * @returns the value.
-	 * @defaultValue `null`.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem/treeitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	 * Returns the value.
+	 *
+	 * The value is application dependent, you can place whatever value you want.
+	 * If you are using listitem/treeitem with HTML Form (and with the name
+	 * attribute), it is better to specify a String-typed value.
+	 * @returns the value, or `undefined` if it was never set.
+	 * @defaultValue `undefined` (the server's default is `null`).
 	 */
 	getValue(): string | undefined {
 		return this._value;
 	}
 
 	/**
-	 * @returns the index of this item (a.k.a., the order in the SelectWidget).
+	 * @returns the index of this item (a.k.a., the order in the SelectWidget), as
+	 * the server sent it; `undefined` if the server did not send it.
 	 * @since 10.0.0
 	 */
 	getIndex(): number | undefined {
@@ -143,13 +161,9 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * Sets the value.
-	 * @param value - the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem/treeitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	 * Sets the value. It only stores the value; nothing is re-rendered.
+	 * @param value - the value, which is application dependent.
+	 * @see {@link getValue}
 	 */
 	setValue(value: string): this {
 		this._value = value;
@@ -157,7 +171,11 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * Sets whether it is selected.
+	 * Sets whether it is selected. If the state changes, the owner mesh widget
+	 * updates its selection model first, then the row's style and the header's
+	 * check mark are synchronized.
+	 * @param selected - whether it is selected
+	 * @see {@link isSelected}
 	 */
 	setSelected(selected: boolean): this {
 		if (this._selected != selected) {
@@ -181,8 +199,9 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * @returns the label of the {@link Listcell} or {@link Treecell} it contains, or null
-	 * if no such cell.
+	 * Returns the label of the first {@link Listcell} it contains. {@link Treeitem}
+	 * overrides it to return the label of its {@link Treecell}.
+	 * @returns the label, or `undefined` if there is no such cell.
 	 */
 	getLabel(): string | undefined {
 		// Note: Only Listitem uses this method. Treeitem overrides this method.
@@ -198,16 +217,19 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	/**
-	 * @returns whether is stripeable or not.
+	 * Returns whether this item takes part in the striping of the owner. A subclass
+	 * that is not striped (a tree item) overrides it without calling `super`.
+	 * @returns whether it is stripeable.
 	 * @defaultValue `true`.
-	 * @internal
+	 * @protected
 	 */
 	isStripeable_(): boolean {
 		return true;
 	}
 
 	/**
-	 * @returns the mesh widget.
+	 * @returns the {@link SelectWidget} that owns this item (its parent), or
+	 * `undefined` if it has no parent.
 	 */
 	getMeshWidget(): zul.sel.SelectWidget | undefined {
 		return this.parent as zul.sel.SelectWidget | undefined;
@@ -220,6 +242,11 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		return row;
 	}
 
+	/**
+	 * Shows or hides the item. If the visibility changes and the item is
+	 * stripeable, the owner list box restripes its rows.
+	 * @param visible - whether to show the item
+	 */
 	override setVisible(visible: boolean): this {
 		if (this._visible != visible) { // not to use isVisible()
 			super.setVisible(visible);
@@ -231,7 +258,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		return this;
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let /*safe*/ scls = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -249,7 +275,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		return scls;
 	}
 
-	/** @internal */
 	override focus_(timeout?: number): boolean {
 		const mesh = this.getMeshWidget()!;
 		this._doFocusIn();
@@ -308,7 +333,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		}
 	}
 
-	/** @internal */
 	override getDragMessage_(): string | undefined {
 		const iterator = this.getMeshWidget()!.itemIterator();
 		let cnt = 2,
@@ -333,7 +357,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 
 	// override it because msg cut in getDragMessage_,
 	// do not want cut again here, and change _dragImg to array
-	/** @internal */
 	override cloneDrag_(drag: zk.Draggable, ofs: zk.Offset): HTMLElement {
 		//See also bug 1783363 and 1766244
 		const msg = this.getDragMessage_(),
@@ -347,7 +370,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		return dgelm;
 	}
 
-	/** @internal */
 	override beforeParentChanged_(newp?: zk.Widget): void {
 		if (!newp) {
 			const mesh = this.getMeshWidget();
@@ -356,7 +378,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		super.beforeParentChanged_(newp);
 	}
 
-	/** @internal */
 	override afterParentChanged_(oldparent?: zk.Widget): void {
 		if (this.parent) {
 			const mesh = this.getMeshWidget();
@@ -366,7 +387,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 	}
 
 	// event
-	/** @internal */
 	override doSelect_(evt: zk.Event<zk.EventMouseData>): void {
 		if (this.isDisabled() || !this.isSelectable()) return;
 		try {
@@ -381,7 +401,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		}
 	}
 
-	/** @internal */
 	override doKeyDown_(evt: zk.Event<zk.EventKeyData>): void {
 		const mesh = this.getMeshWidget()!;
 
@@ -393,7 +412,6 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
 	override doKeyUp_(evt: zk.Event<zk.EventKeyData>): void {
 		const mesh = this.getMeshWidget()!;
 		if (this._disableSelection_) {
@@ -404,54 +422,51 @@ export class ItemWidget extends zul.Widget<HTMLTableRowElement> implements zul.m
 		super.doKeyUp_(evt);
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push(`<tr ${this.domAttrs_({ domClass: true })} class="z-renderdefer"></tr>`);
 	}
 
 	/**
-	 * This method should be overridden by its subwidget.
+	 * Compares the position of the given item with this item. A subclass must
+	 * override it without calling `super`; this base version always returns `0`.
+	 * @param item - the item to compare with
 	 * @returns -1 if item is before this object,
 	 * 0 if item is the same as this object,
 	 * 1 if item is after this object.
 	 * @since 8.5.0
-	 * @internal
+	 * @protected
 	 */
 	compareItemPos_(item: zul.sel.ItemWidget): number {
 		return 0;
 	}
 
-	/** @internal */
 	override getFlexContainer_(): HTMLElement | undefined { //use old flex inside tr/td
 		return undefined;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({ onSize: this });
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onSize: this });
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		// ZK-5038
 		this._shallCheckClearCache = true;
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		// ZK-5038
 		this._shallCheckClearCache = true;
 	}
 
+	/** Clears the cache once after a child was added or removed, in checkmark mode. */
 	override onSize(): void {
 		if (this._shallCheckClearCache) {
 			this._shallCheckClearCache = false;

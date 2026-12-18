@@ -13,7 +13,8 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A HTML select tag.
+ * A HTML select tag: the widget of a `Listbox` in the `select` mold, whose
+ * children are {@link Option} and {@link Optgroup}.
  */
 @zk.WrapClass('zul.sel.Select')
 export class Select extends zul.Widget<HTMLSelectElement> {
@@ -51,7 +52,11 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Sets whether multiple selections are allowed.
+	 * Sets whether multiple selections are allowed, and updates the DOM element if
+	 * it is rendered.
+	 * @param multiple - whether multiple selections are allowed
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link isMultiple}
 	 */
 	setMultiple(multiple: boolean, opts?: Record<string, boolean>): this {
 		const o = this._multiple;
@@ -74,7 +79,10 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether it is disabled, and updates the DOM element if it is rendered.
+	 * @param disabled - whether it is disabled
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -89,7 +97,10 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns the index of the selected item (-1 if no one is selected).
+	 * @returns the index of the selected item (-1 if no one is selected), as
+	 * of when the items were selected. If several are selected, it is the smallest
+	 * index at that time; it is not recomputed when one is deselected.
+	 * @defaultValue `-1`.
 	 */
 	getSelectedIndex(): number {
 		return this._selectedIndex;
@@ -97,7 +108,11 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 
 	/**
 	 * Deselects all of the currently selected items and selects the item with
-	 * the given index.
+	 * the given index. It does not notify the server.
+	 * @param selectedIndex - the index of the item to select, among the children
+	 * ({@link Optgroup} included); `-1` only deselects
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getSelectedIndex}
 	 */
 	setSelectedIndex(selectedIndex: number, opts?: Record<string, boolean>): this {
 		const o = this._selectedIndex;
@@ -134,31 +149,25 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>
+	 * Returns the name of this component.
+	 *
 	 * The name is used only to work with "legacy" Web application that handles
 	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
 	 * It doesn't work with other kind of clients.
-	 * <p>
 	 * Don't use this method if your application is purely based on ZK's
 	 * event-driven model.
+	 * @returns the name, or `undefined` if it is not set.
+	 * @defaultValue `undefined` (the server's default is `null`).
 	 */
 	getName(): string | undefined {
 		return this._name;
 	}
 
 	/**
-	 * Sets the name of this component.
-	 * <p>
-	 * The name is used only to work with "legacy" Web application that handles
-	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
-	 * It doesn't work with other kind of clients.
-	 * <p>
-	 * Don't use this method if your application is purely based on ZK's
-	 * event-driven model.
-	 *
+	 * Sets the name of this component, and updates the DOM element if it is rendered.
 	 * @param name - the name of this component.
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -173,7 +182,8 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns the rows. Zero means no limitation.
+	 * @returns the number of visible rows, which the HTML `size` attribute
+	 * shows. Zero means no limitation.
 	 * @defaultValue `0`.
 	 */
 	getRows(): number {
@@ -181,10 +191,11 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Sets the rows.
-	 * <p>
-	 * Note: if both {@link setHeight} is specified with non-empty,
-	 * {@link setRows} is ignored
+	 * Sets the number of visible rows, and updates the DOM element if it is
+	 * rendered.
+	 * @param rows - the number of rows; zero means no limitation
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getRows}
 	 */
 	setRows(rows: number, opts?: Record<string, boolean>): this {
 		const o = this._rows;
@@ -199,14 +210,21 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
+	 * @returns the maximal length of each item's label; `0` or `undefined` means no
+	 * limit.
 	 */
 	getMaxlength(): number | undefined {
 		return this._maxlength;
 	}
 
 	/**
-	 * Sets the maximal length of each item's label.
+	 * Sets the maximal length of each item's label. The widget is re-rendered if it
+	 * is attached to a desktop and the value changes or `opts.force` is set.
+	 * @param maxlength - the maximal length
+	 * @param fromServer - whether the change comes from the server; if so the
+	 * re-render waits until the server's commands are done
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link getMaxlength}
 	 */
 	setMaxlength(maxlength: number, fromServer: boolean, opts?: Record<string, boolean>): this {
 		const o = this._maxlength;
@@ -220,6 +238,12 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 		return this;
 	}
 
+	/**
+	 * Synchronizes the selection with the server's: the options whose uuid is in the
+	 * list become selected and all others deselected. It is called by the server
+	 * only and does not fire `onSelect`.
+	 * @param chgSel - the comma-separated uuids of the selected options
+	 */
 	// ZK-2133: should sync all items
 	setChgSel(chgSel: string): this { //called from the server
 		const sels = {};
@@ -253,7 +277,9 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	/**
 	 * If the specified item is selected, it is deselected. If it is not
 	 * selected, it is selected. Other items in the list box that are selected
-	 * are not affected, and retain their selected state.
+	 * are not affected, and retain their selected state (a single-selection widget
+	 * deselects the others).
+	 * @param item - the option to toggle
 	 */
 	toggleItemSelection(item: zul.sel.Option): void {
 		if (item.isSelected()) this._removeItemFromSelection(item);
@@ -262,8 +288,9 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 
 	/**
 	 * Deselects all of the currently selected items and selects the given item.
-	 *
-	 * @param item - the item to select. If null, all items are deselected.
+	 * If the widget is not multiple and the item is already selected, nothing
+	 * changes.
+	 * @param item - the item to select. If omitted, all items are deselected.
 	 */
 	selectItem(item?: zul.sel.Option): void {
 		if (!item)
@@ -283,8 +310,9 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 		}
 	}
 	/**
-	 * Internal used only
-	 * @hidden for jsdoc
+	 * Marks the option as selected, clearing the others first if not multiple, without
+	 * touching the DOM of the widget. It is meant to be called by {@link Option}.
+	 * @param item - the option to select
 	 */
 	updateSelectionDirectly(item: zul.sel.Option): void {
 		const multiple = this._multiple;
@@ -310,7 +338,8 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	}
 
 	/**
-	 * Clears the selection.
+	 * If any option is selected, deselects all and resets the selected index to `-1`;
+	 * otherwise does nothing. It does not notify the server.
 	 */
 	clearSelection(): void {
 		if (this._selItems.length) {
@@ -320,7 +349,7 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 		}
 	}
 
-	/** @internal */
+	/** Adds the `disabled`, `multiple`, `selectedIndex`, `size` and `name` attributes. */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		let v;
 		return super.domAttrs_(no)
@@ -331,7 +360,7 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 			+ ((v = this.getName()) ? ' name="' + v + '"' : '');
 	}
 
-	/** @internal */
+	/** Binds the widget and registers the `change`, focus and blur handlers. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -349,7 +378,7 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 		this._fixSelIndex();
 	}
 
-	/** @internal */
+	/** Unregisters the handlers that {@link bind_} registered. */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onCommandReady: this });
 		const n = this.$n_();
@@ -405,18 +434,28 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 		this.fire('onSelect', { items: data, reference });
 	}
 
-	/** @internal */
+	/**
+	 * Does nothing, unlike the super class; the blur of the browser's select is
+	 * ignored.
+	 * @param evt - the blur event
+	 */
 	override doBlur_(evt: zk.Event): void {
 		// Empty for override
 	}
 
+	/**
+	 * Sends the pending selection change before a control key is handled.
+	 * @param evt - the key event
+	 */
 	//Bug 1756559: ctrl key shall fore it to be sent first
-	/** @internal */
 	override beforeCtrlKeys_(evt: zk.Event): void {
 		this._doChange(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Tracks the {@link Optgroup} and re-renders after the server's commands.
+	 * @param child - the added child
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		if (child instanceof zul.sel.Optgroup)
 			this._groupsInfo.push(child);
@@ -424,7 +463,11 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 			this.requestRerender_(true);
 	}
 
-	/** @internal */
+	/**
+	 * Stops tracking the {@link Optgroup} and re-renders after the server's commands,
+	 * unless the child is being replaced.
+	 * @param child - the removed child
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		if (child instanceof zul.sel.Optgroup)
 			this._groupsInfo.$remove(child);
@@ -432,7 +475,13 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 			this.requestRerender_(true);
 	}
 
-	/** @internal */
+	/**
+	 * Re-renders the widget: after the server's commands are done if the change comes
+	 * from the server, otherwise at once. Called by {@link Option} and {@link Optgroup}
+	 * when they change.
+	 * @param fromServer - whether the change comes from the server
+	 * @internal
+	 */
 	requestRerender_(fromServer?: boolean): void {
 		if (fromServer)
 			this._shouldRerenderFlag = true;
@@ -440,6 +489,7 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 			this.rerender();
 	}
 
+	/** Re-renders, once, if a re-render was requested by the server. */
 	onCommandReady(): void {
 		if (this._shouldRerenderFlag) {
 			this._shouldRerenderFlag = false;

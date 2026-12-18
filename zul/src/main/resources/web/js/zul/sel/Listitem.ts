@@ -30,7 +30,8 @@ function updateImg(drag: zk.Draggable): void {
 	}
 }
 /**
- * A listitem.
+ * A listitem: a selectable row of a {@link Listbox}, whose children are
+ * {@link Listcell}.
  *
  * @defaultValue {@link getZclass}: z-listitem
  */
@@ -44,14 +45,15 @@ export class Listitem extends zul.sel.ItemWidget {
 	override lastChild?: zul.sel.Listcell;
 
 	/**
-	 * @returns the list box that it belongs to.
+	 * @returns the list box that it belongs to, or `undefined` if it has no parent.
 	 */
 	getListbox(): zul.sel.Listbox | undefined {
 		return this.parent;
 	}
 
 	/**
-	 * @returns the listgroup that this item belongs to, or null.
+	 * @returns the listgroup that this item belongs to, or `undefined` if there is
+	 * none or the extended edition's `Listgroup` is not loaded.
 	 */
 	getListgroup(): zkex.sel.Listgroup | undefined {
 		// TODO: this performance is not good.
@@ -66,15 +68,20 @@ export class Listitem extends zul.sel.ItemWidget {
 
 	/**
 	 * Sets the label of the {@link Listcell} it contains.
-	 * <p>If it is not created, we automatically create it.
+	 * If it is not created, we automatically create it.
+	 * @param label - the label
 	 */
 	setLabel(label: string): this {
 		this._autoFirstCell().setLabel(label);
 		return this;
 	}
 
+	/**
+	 * Returns the drag options, whose `change` callback also updates the allow or
+	 * deny icons of the drag image.
+	 * @param map - the options of the draggable
+	 */
 	// replace the origional DD_dragging
-	/** @internal */
 	override getDragOptions_(map: zk.DraggableOptions): zk.DraggableOptions {
 		const old = map.change!;
 		map.change = function (drag, pt, evt) {
@@ -86,7 +93,8 @@ export class Listitem extends zul.sel.ItemWidget {
 
 	/**
 	 * Sets the image of the {@link Listcell} it contains.
-	 * <p>If it is not created, we automatically create it.
+	 * If it is not created, we automatically create it.
+	 * @param image - the URI of the image
 	 */
 	setImage(image: string): this {
 		this._autoFirstCell().setImage(image);
@@ -100,7 +108,7 @@ export class Listitem extends zul.sel.ItemWidget {
 		return this.firstChild!; // guaranteed to exist because appended in the previous line
 	}
 	
-	/** @internal */
+	/** Adds `display:none` if the item belongs to a closed listgroup. */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		if (_isPE() && (this instanceof zkex.sel.Listgroup || this instanceof zkex.sel.Listgroupfoot)
 			|| no?.visible)
@@ -111,7 +119,7 @@ export class Listitem extends zul.sel.ItemWidget {
 		return group && !group.isOpen() ? style + 'display:none;' : style;
 	}
 
-	/** @internal */
+	/** Keeps the odd-row style class that the list box striping gave the item. */
 	override domClass_(no?: zk.DomClassOptions): string {
 		const /*safe*/ cls = super.domClass_(no),
 			list = this.getListbox();
@@ -124,11 +132,17 @@ export class Listitem extends zul.sel.ItemWidget {
 		return cls;
 	}
 
+	/**
+	 * Moves the first/last item and the selection of the list box to the new item.
+	 * @param newwgt - the item that replaces this one
+	 * @param skipper - the skipper
+	 */
 	override replaceWidget(newwgt: zul.sel.Listitem, skipper?: zk.Skipper): void {
 		this._syncListitems(newwgt);
 		super.replaceWidget(newwgt, skipper);
 	}
 
+	/** Scrolls the list box so that this item is visible. */
 	override scrollIntoView(): this {
 		const bar = this.getListbox()!._scrollbar;
 		if (bar) {
@@ -161,13 +175,20 @@ export class Listitem extends zul.sel.ItemWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Compares the index of the given item with this item's.
+	 * @param item - the item to compare with
+	 * @returns -1 if item is before this object, 0 if the same index, 1 if after.
+	 */
 	override compareItemPos_(item: zul.sel.Listitem): number {
 		const thisIndex = this._index!, itemIndex = item._index!;
 		return thisIndex == itemIndex ? 0 : thisIndex > itemIndex ? -1 : 1;
 	}
 
-	/** @internal */
+	/**
+	 * Returns `true` (and waits for `onCommandReady`) only if the list box is in the
+	 * `group` model; otherwise `false`.
+	 */
 	override shallFireSizedLaterWhenAddChd_(): boolean {
 		if (this.getListbox()!._model == 'group') {
 			zWatch.listen({
@@ -180,6 +201,7 @@ export class Listitem extends zul.sel.ItemWidget {
 	}
 
 	// ZK-3733
+	/** Fires `onSize` after the commands of a response, then stops listening. */
 	onCommandReady(ctl: zk.ZWatchController): void {
 		zUtl.fireSized(this);
 		zWatch.unlisten({
