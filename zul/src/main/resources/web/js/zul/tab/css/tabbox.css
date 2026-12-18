@@ -52,6 +52,21 @@
 .z-tabbox-left,
 .z-tabbox-right {
     overflow: hidden;
+    border-radius: var(--zk-shape-card);
+}
+
+/* ZK-6430: the outline is a pseudo-element, since a border on the root would make zk's slide effects wrap the content. */
+.z-tabbox-top::after,
+.z-tabbox-bottom::after,
+.z-tabbox-left::after,
+.z-tabbox-right::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;   /* last in tree order, so it is above the scroll buttons and the toolbar (z-index 1) */
+    border: 1px solid var(--zk-tab-border-color);
+    border-radius: inherit;
+    pointer-events: none;
 }
 
 /* ─── Tab bar (.z-tabs) ─────────────────────────────────────────────────── */
@@ -431,11 +446,14 @@
     right: 0;
     z-index: 1;
     background-color: var(--zk-color-surface);
+    /* ZK-6430: the strip stops short of the toolbar, so the toolbar draws its own divider; inset keeps its height. */
+    box-shadow: inset 0 -1px 0 var(--zk-tab-border-color);
 }
 
 .z-tabbox-bottom > .z-toolbar.z-toolbar-tabs {
     top: auto;
     bottom: 0;
+    box-shadow: inset 0 1px 0 var(--zk-tab-border-color);
 }
 
 /* ─── Tab panels container ───────────────────────────────────────────────── */
@@ -444,9 +462,6 @@
     overflow: auto;
     background-color: var(--zk-color-surface);
     position: relative;
-    border: 1px solid var(--zk-tab-border-color);
-    border-top: none;
-    border-radius: 0 0 var(--zk-shape-card) var(--zk-shape-card);
 }
 
 .z-tabpanel {
@@ -466,13 +481,6 @@
 .z-tabbox-bottom > .z-tabs {
     border-top: 1px solid var(--zk-tab-border-color);
     border-bottom: none;
-}
-
-/* Tabpanels border adjustment for bottom: border is on top/sides/none at bottom */
-.z-tabbox-bottom > .z-tabpanels {
-    border-top: 1px solid var(--zk-tab-border-color);
-    border-bottom: none;
-    border-radius: var(--zk-shape-card) var(--zk-shape-card) 0 0;
 }
 
 .z-tabbox-bottom > .z-tabs .z-tab {
@@ -564,6 +572,31 @@
     color: var(--zk-color-primary);
 }
 
+/* ZK-6430: a transparent edge keeps a panel's own layers, such as a borderlayout's regions, off the outline. */
+.z-tabbox-top > .z-tabpanels {
+    border: solid transparent;
+    border-width: 0 1px 1px;
+    border-radius: 0 0 var(--zk-shape-card) var(--zk-shape-card);
+}
+
+.z-tabbox-bottom > .z-tabpanels {
+    border: solid transparent;
+    border-width: 1px 1px 0;
+    border-radius: var(--zk-shape-card) var(--zk-shape-card) 0 0;
+}
+
+.z-tabbox-left > .z-tabpanels {
+    border: solid transparent;
+    border-width: 1px 1px 1px 0;
+    border-radius: 0 var(--zk-shape-card) var(--zk-shape-card) 0;
+}
+
+.z-tabbox-right > .z-tabpanels {
+    border: solid transparent;
+    border-width: 1px 0 1px 1px;
+    border-radius: var(--zk-shape-card) 0 0 var(--zk-shape-card);
+}
+
 /* ─── Accordion mold ─────────────────────────────────────────────────────── */
 /*
  * In accordion mode:
@@ -591,6 +624,9 @@
 
 .z-tabbox-accordion > .z-tabpanels {
     display: block;
+    border: 1px solid var(--zk-tab-border-color);
+    border-top: none;
+    border-radius: 0 0 var(--zk-shape-card) var(--zk-shape-card);
     overflow: visible;
     background: var(--zk-color-surface);
     padding: 0;

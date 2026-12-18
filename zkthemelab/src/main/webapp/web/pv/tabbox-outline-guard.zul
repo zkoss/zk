@@ -1,0 +1,41 @@
+<?page title="Tabbox outline guard" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for screenshot.spec.ts: a tabbox of each strip orient, a top and a bottom tabbox whose tabs overflow into
+     scroll mode, a top tabbox with a toolbar, and an accordion. Lives under pv/ so gallery-scan, forced-colors-gallery
+     and font-size-equivalence do not pick it up as a page. -->
+<zk>
+<vlayout spacing="16px">
+    <tabbox sclass="to-top" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-bottom" orient="bottom" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-left" orient="left" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-right" orient="right" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-top-scroll" width="300px">
+        <tabs><tab forEach="1,2,3,4,5,6,7,8" label="Tab ${each}"/></tabs>
+        <tabpanels><tabpanel>Content</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-bottom-scroll" orient="bottom" width="300px">
+        <tabs><tab forEach="1,2,3,4,5,6,7,8" label="Tab ${each}"/></tabs>
+        <tabpanels><tabpanel>Content</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-toolbar" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <toolbar><toolbarbutton label="Action"/></toolbar>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox sclass="to-accordion" mold="accordion" width="400px">
+        <tabs><tab label="Tab A"/><tab label="Tab B"/></tabs>
+        <tabpanels><tabpanel>Content A</tabpanel><tabpanel>Content B</tabpanel></tabpanels>
+    </tabbox>
+</vlayout>
+</zk>
