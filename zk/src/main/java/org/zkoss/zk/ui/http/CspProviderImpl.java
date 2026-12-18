@@ -22,8 +22,28 @@ import org.zkoss.zk.ui.util.Configuration;
 import org.zkoss.zk.ui.util.CspProvider;
 
 /**
- * An {@link org.zkoss.zk.ui.util.CspProvider} implementation for Csp functions
- * and applies.
+ * The default {@link org.zkoss.zk.ui.util.CspProvider}, which sends a
+ * Content Security Policy (CSP) header built from the {@link Configuration}.
+ *
+ * <p>The header starts from a built-in policy:
+ * <pre>{@code
+ * script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';
+ * img-src 'self' data: https:; font-src 'self'; connect-src 'self';
+ * frame-ancestors 'none';
+ * }</pre>
+ * The policy of {@link Configuration#getCspPolicy} is merged into it: the values
+ * of a directive are added to the values of the same built-in directive, and a
+ * directive that the built-in policy lacks is appended. A value of the built-in
+ * policy is therefore never removed, except {@code 'unsafe-inline'} of
+ * {@code script-src} in strict-dynamic mode. Only the directives it knows are
+ * recognized, and the tokens {@code 'nonce-{nonce}'} and {@code 'strict-dynamic'}
+ * in the custom policy are dropped, because this class adds them.
+ *
+ * <p>In strict-dynamic mode ({@link Configuration#isCspStrictDynamicEnabled}),
+ * {@code script-src} also gets {@code 'unsafe-hashes'} with the hashes of
+ * {@code javascript:;} and {@code javascript:void(0);}, {@code 'strict-dynamic'} and
+ * {@code 'nonce-<nonce>'} (see {@link #getCspNonce}). {@code 'unsafe-inline'} is
+ * kept only if the custom policy lists it.
  *
  * @author peakerlee
  */
@@ -88,6 +108,15 @@ public class CspProviderImpl implements CspProvider {
             "'unsafe-inline'"
     );
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Nothing is set if {@link Configuration#isCspEnabled} is false. In
+     * report-only mode, the header is {@code Content-Security-Policy-Report-Only}
+     * and {@link Configuration#getCspReportURI}, if not empty, is appended as
+     * {@code report-uri}; otherwise it is {@code Content-Security-Policy}, without
+     * the report URI.
+     */
     public void setCspHeader(Execution exec, Configuration config) {
         boolean cspEnable = config.isCspEnabled(),
                 cspStrictDynamicEnabled = config.isCspStrictDynamicEnabled();
@@ -107,6 +136,15 @@ public class CspProviderImpl implements CspProvider {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The nonce is 32 random bytes in Base64, kept as the execution attribute
+     * {@code cspNonce} (so {@code ${cspNonce}} in a page gets it), and the same
+     * for the whole execution.
+     *
+     * @throws NullPointerException if there is no current execution
+     */
     public String getCspNonce() {
         Execution exec = Executions.getCurrent();
         String nonce = (String) exec.getAttribute(ATTR_ZK_CSP_NONCE);

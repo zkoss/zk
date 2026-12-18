@@ -39,6 +39,11 @@ import org.zkoss.zk.ui.util.Configuration;
 
 /**
  * A servlet-based Web application.
+ * The attributes, init parameters and resources of it are those of the
+ * {@link ServletContext}. A resource path starting with {@code ~./} is looked up
+ * as a class-path resource of ZK (see {@link WebManager#getClassWebResource});
+ * any other path is sanitized first, and null (not found) is returned if it
+ * is rejected.
  *
  * @author tomyeh
  */
@@ -46,9 +51,19 @@ public class SimpleWebApp extends AbstractWebApp {
 	private ServletContext _ctx;
 	private final ScopeListeners _scopeListeners = new ScopeListeners(this);
 
+	/** Constructs a Web application. It is created by {@link WebManager}, and
+	 * has to be initialized by {@link #init} before it is used.
+	 */
 	public SimpleWebApp() {
 	}
 
+	/** Initializes this Web application.
+	 *
+	 * @param context the servlet context. It cannot be null.
+	 * @param config the configuration
+	 * @throws IllegalArgumentException if {@code context} is null
+	 * @throws ClassCastException if {@code context} is not a {@link ServletContext}
+	 */
 	public void init(Object context, Configuration config) {
 		if (context == null)
 			throw new IllegalArgumentException("context");

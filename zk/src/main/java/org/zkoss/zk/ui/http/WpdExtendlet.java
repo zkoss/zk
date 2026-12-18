@@ -72,6 +72,11 @@ import org.zkoss.zk.ui.util.URIInfo;
  *
  * <p>Note: it assumes all JavaScript files are encoded in UTF-8.
  *
+ * <p>The library property {@code org.zkoss.zk.WPD.cache} set to {@code false} makes
+ * it parse the WPD files again for each request. The {@link ScriptManager} to
+ * use is specified by the library property
+ * {@code org.zkoss.zk.ui.http.ScriptManager.class} (see {@link #getScriptManager}).
+ *
  * <h2>Bootstrapping</h2>
  *
  * <p>In additions to loading, WPD allows to bootstrap a JavaScript codes
@@ -80,18 +85,26 @@ import org.zkoss.zk.ui.util.URIInfo;
  *<pre><code>&lt;script type="text/javascript" src="/zkdemo/zkau/web/js/zk.wpd?main=foo.Go&amp;what=12&amp;more=xy" charset="UTF-8"&gt;
 &lt;/script&gt;</code></pre>
  *
- * will cause the following to be executed
+ * will cause the following to be executed (the other request parameters are
+ * passed to {@code main} as an object)
  *
- *<pre><code>zk.load('foo', function() {foo.Go.main({what: '123', more: 'xy'})});</code></pre>
+ *<pre><code>zkamn('foo', function() {
+ *    foo.Go.main({what: '12', more: 'xy'})
+ *});</code></pre>
  *
- * In other words, it loads the package called <code>foo</code>, and then
- * invoke the <code>main</code> method of the <code>foo.Go</code> class.
+ * In other words, it loads the package called <code>foo</code>, and then,
+ * after the page is mounted, invokes the <code>main</code> method of the
+ * <code>foo.Go</code> class.
  *
  * @author tomyeh
  * @since 5.0.0
  */
 public class WpdExtendlet extends AbstractExtendlet<Object> {
 	//source map
+	/** The name of the Web application attribute that {@link WebManager} stores the
+	 * JavaScript files of the Ajax languages in, if the source map is enabled.
+	 * Internal use only.
+	 */
 	public static final String SOURCE_MAP_JAVASCRIPT_PATH = "$zk$sourcemapJsPath"; // for HtmlPageRenders
 	private static final String SOURCE_MAP_DIVIDED_WPDS = "$zk$dividedWPDs";
 	private static final String SOURCE_MAP_DIVIDED_WPDS_NUMBER = "$zk$dividedWPDsNum";
@@ -124,6 +137,20 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 	}
 
 	/** Retrieves the content of the given path.
+	 * If it is a path of a source map ({@code .map}), the file is returned
+	 * only when the source map is enabled; otherwise, 404 is sent.
+	 * The content of a package listed in
+	 * {@link LanguageDefinition#getMergedJavaScriptPackages} is merged into it,
+	 * unless the source map is enabled.
+	 *
+	 * @param request the request
+	 * @param response the response, to which an error or a cache-control header may
+	 * be written
+	 * @param path the path of the WPD file or of the source map
+	 * @return the content, or null if the response has been handled (the
+	 * resource is not found, or not modified since the client's cached copy)
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource
 	 * @since 5.0.4
 	 */
 	protected byte[] retrieve(HttpServletRequest request, HttpServletResponse response, String path)
@@ -232,6 +259,8 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 	 * <p>Default: ajax.
 	 * The derived class might override it to implement a Wpd extendlet
 	 * for other devices.
+	 *
+	 * @return the device type
 	 * @since 5.0.4
 	 */
 	protected String getDeviceType() {
@@ -240,6 +269,15 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 
 	/** Merges the JavaScript code of the mergeable packages defined in
 	 * {@link LanguageDefinition#getMergedJavaScriptPackages}.
+	 *
+	 * @param request the request
+	 * @param response the response
+	 * @param pkgTo the name of the package that the merged ones are merged to
+	 * @param data the content of the package {@code pkgTo}
+	 * @return {@code data} followed by the content of the packages merged to
+	 * {@code pkgTo}, or {@code data} itself if there is none
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to retrieve the content
 	 * @since 5.0.4.
 	 */
 	protected byte[] mergeJavaScript(HttpServletRequest request, HttpServletResponse response, String pkgTo,
@@ -574,6 +612,15 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 		}
 	}
 
+	/** Returns the script manager that decides whether a script of a WPD file
+	 * is ignored.
+	 * It is the singleton of the class specified in the library property
+	 * {@code org.zkoss.zk.ui.http.ScriptManager.class}, or
+	 * {@link ScriptManagerImpl} if the property is not specified or the class
+	 * cannot be instantiated.
+	 *
+	 * @return the script manager
+	 */
 	public ScriptManager getScriptManager() {
 		return ScriptManagerHolder.INSTANCE;
 	}
@@ -972,6 +1019,11 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 
 	/**
 	 * Internal use only (since 10.0.0)
+	 *
+	 * @param path the path of a WPD file
+	 * @return the paths of the parts that the WPD file and the packages merged
+	 * into it are divided into for the source map
+	 * @throws Exception if the WPD file is not found or is invalid
 	 */
 	public List<String> splitSourceMapJsPathIfAny(String path) throws Exception {
 		String originalPath = path;

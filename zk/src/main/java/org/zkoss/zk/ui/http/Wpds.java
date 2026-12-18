@@ -61,7 +61,8 @@ import org.zkoss.zk.ui.sys.Attributes;
 import org.zkoss.zk.xel.Evaluator;
 
 /**
- * Utilities to used with WPD files.
+ * Utilities to generate the JavaScript that is used with WPD files, such as
+ * the widget list and the locale-dependent data.
  *
  * @author tomyeh
  * @since 5.0.0
@@ -70,7 +71,15 @@ public class Wpds {
 	private static final Logger log = LoggerFactory.getLogger(Wpds.class);
 
 	/** Generates all widgets in the specified language.
+	 * The widget class of every mold of every component definition in the
+	 * language is listed once per mold, so a class used by several molds is
+	 * listed more than once.
+	 *
 	 * @param lang the language to look at
+	 * @return the JavaScript that registers the widget classes, in the form
+	 * {@code zk.wgt.WidgetInfo.register(['zul.wgt.Div',...]);}
+	 * @throws org.zkoss.zk.ui.metainfo.DefinitionNotFoundException if the language
+	 * is not found
 	 */
 	public static String outWidgetListJavaScript(String lang) {
 		final StringBuffer sb = new StringBuffer(4096).append("zk.wgt.WidgetInfo.register([");
@@ -94,7 +103,14 @@ public class Wpds {
 		return sb.append("]);").toString();
 	}
 
-	/** Generates Locale-dependent strings in JavaScript syntax.
+	/** Generates Locale-dependent strings in JavaScript syntax,
+	 * such as the number symbols, the names of the days, the months and AM/PM,
+	 * and the first day of the week of the current locale
+	 * ({@link Locales#getCurrent}).
+	 * The date part is cached for a day for each locale and first day of the week.
+	 *
+	 * @return the JavaScript that assigns the locale-dependent values to
+	 * {@code zk.*} variables
 	 */
 	public static final String outLocaleJavaScript() {
 		final Locale locale = Locales.getCurrent();
@@ -102,7 +118,16 @@ public class Wpds {
 	}
 
 	/**
-	 * Generates Locale-dependent strings in JavaScript syntax.
+	 * Generates Locale-dependent strings in JavaScript syntax, including the
+	 * localized messages of ZK and of the message loaders of the Ajax languages,
+	 * in addition to what {@link #outLocaleJavaScript()} generates.
+	 * It must be called when the current Web application is available
+	 * ({@link WebApps#getCurrent}).
+	 *
+	 * @param request the request
+	 * @param response the response
+	 * @return the JavaScript that assigns the locale-dependent values
+	 * @throws IOException if failed to load a message file
 	 * @since 6.5.1
 	 */
 	public static final String outLocaleJavaScript(ServletRequest request, ServletResponse response)
@@ -124,6 +149,13 @@ public class Wpds {
 
 	/**
 	 * Load moment.js timezone data.
+	 * The data is read from the file whose path is specified in the library property
+	 * {@code org.zkoss.zk.moment.timezone.path}.
+	 *
+	 * @return the JavaScript that loads the data, or an empty string if
+	 * the library property is not specified or the file is empty
+	 * @throws IOException if failed to read the file
+	 * @throws UiException if the file is not found
 	 * @since 8.5.1
 	 */
 	public static final String outMomentTimezoneJavascript()
@@ -152,6 +184,10 @@ public class Wpds {
 	/**
 	 * Internal use only.
 	 * Generates some Library-properties strings in JavaScript syntax
+	 *
+	 * @return the JavaScript that assigns the {@code zk.*} variables for the
+	 * touch, tablet UI and script-error-handler settings that are changed from
+	 * their defaults, or an empty string if none is
 	 * @since 9.5.1
 	 */
 	public static final String outLibraryPropertyJavaScript() {

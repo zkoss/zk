@@ -78,7 +78,9 @@ import org.zkoss.zk.ui.util.Configuration;
  * A bridge between Web server and ZK.
  *
  * <p>Each Web application that uses ZK will have an independent instance
- * of {@link WebManager}.
+ * of {@link WebManager}. It is stored as an attribute of the servlet context,
+ * and owns the {@link WebApp} and the {@link ClassWebResource} of the Web
+ * application. Use {@link #getWebManager(ServletContext)} to retrieve it.
  *
  * @author tomyeh
  */
@@ -104,6 +106,15 @@ public class WebManager {
 	 * Creates the Web manager. It is singleton in a Web application
 	 * and it is created automatically by {@link DHtmlLayoutServlet},
 	 * so you rarely need to create it manually.
+	 * It is the same as {@link #WebManager(ServletContext, String, String)}
+	 * with the same URI for the update and the resource.
+	 *
+	 * @param ctx the servlet context
+	 * @param updateURI the URI for asynchronous update
+	 * @throws IllegalArgumentException if {@code ctx} or {@code updateURI} is null
+	 * @throws UiException if the servlet context has a Web manager already, or
+	 * the Web application cannot be created or initialized (for example, a WPD
+	 * file of the source map cannot be split)
 	 * @since 3.6.0
 	 */
 	public WebManager(ServletContext ctx, String updateURI) {
@@ -113,9 +124,19 @@ public class WebManager {
 	 * Creates the Web manager. It is singleton in a Web application
 	 * and it is created automatically by {@link DHtmlLayoutServlet},
 	 * so you rarely need to create it manually.
+	 * <p>The constructor loads the configuration (the built-in {@code zk.xml}
+	 * files of the libraries, {@code /WEB-INF/zk.xml} and the file of the library
+	 * property {@code org.zkoss.zk.config.path}), creates and initializes the
+	 * {@link WebApp}, and notifies the listeners registered with
+	 * {@link #addActivationListener}.
+	 *
 	 * @param ctx the servlet context
 	 * @param updateURI the URI for asynchronous update
 	 * @param resourceURI the URI for ZK resource.
+	 * @throws IllegalArgumentException if {@code ctx} or {@code updateURI} is null
+	 * @throws UiException if the servlet context has a Web manager already, or
+	 * the Web application cannot be created or initialized (for example, a WPD
+	 * file of the source map cannot be split)
 	 * @since 9.5.0
 	 */
 	@SuppressWarnings("deprecation")
@@ -332,6 +353,8 @@ public class WebManager {
 		//FF 8-char boundary: http://code.google.com/intl/de/speed/page-speed/docs/caching.html
 	}
 
+	/** Destroys the {@link WebApp} and detaches this manager from the servlet context.
+	 */
 	public void destroy() {
 		try {
 			((WebAppCtrl) _wapp).destroy();
@@ -343,6 +366,8 @@ public class WebManager {
 
 	/** Returns the handler to retrieve resource from class path,
 	 * under /web.
+	 *
+	 * @return the handler of class-path resources
 	 */
 	public final ClassWebResource getClassWebResource() {
 		return _cwr;
@@ -351,6 +376,8 @@ public class WebManager {
 	/** Returns the URI for asynchronous update.
 	 * <p>Notice that the returned URI is not encoded, i.e., it doesn't
 	 * proceed with the servlet context prefix.
+	 *
+	 * @return the URI for asynchronous update
 	 * @see Desktop#getUpdateURI
 	 * @see WebApp#getUpdateURI
 	 * @since 3.6.2
@@ -362,6 +389,8 @@ public class WebManager {
 	/** Returns the URI for ZK resource
 	 * <p>Notice that the returned URI is not encoded, i.e., it doesn't
 	 * proceed with the servlet context prefix.
+	 *
+	 * @return the URI for ZK resource
 	 * @see Desktop#getResourceURI
 	 * @see WebApp#getResourceURI
 	 * @since 9.5.0
@@ -371,13 +400,19 @@ public class WebManager {
 	}
 
 	/** Returns the Web application.
-	 * Notice: a Web application is allocated for each servlet.
+	 * Notice: a Web application is allocated for each Web manager, i.e., for
+	 * each servlet context.
+	 *
+	 * @return the Web application
 	 */
 	public final WebApp getWebApp() {
 		return _wapp;
 	}
 
 	/** Returns the Web application of the specified context.
+	 *
+	 * @param ctx the servlet context
+	 * @return the Web application
 	 * @exception UiException if not found (i.e., not initialized
 	 * properly)
 	 * @since 5.0.0
@@ -416,6 +451,10 @@ public class WebManager {
 	 * <p>Note: if the Web manager is created already, {@link WebManagerActivationListener#didActivate}
 	 * will be invoked immediately before this method returns.
 	 *
+	 * @param ctx the servlet context
+	 * @param listener the listener to invoke when the Web manager of the
+	 * context is created
+	 * @throws IllegalArgumentException if {@code ctx} or {@code listener} is null
 	 * @since 2.4.0
 	 */
 	public static final void addActivationListener(ServletContext ctx, WebManagerActivationListener listener) {
@@ -436,6 +475,9 @@ public class WebManager {
 	}
 
 	/** Returns the Web manager of the specified context.
+	 *
+	 * @param ctx the servlet context
+	 * @return the Web manager
 	 * @exception UiException if not found (i.e., not initialized
 	 * properly)
 	 */
@@ -448,13 +490,21 @@ public class WebManager {
 	}
 
 	/** Returns the Web manager of the specified {@link WebApp}.
+	 *
+	 * @param wapp the Web application
+	 * @return the Web manager
+	 * @exception UiException if not found (i.e., not initialized
+	 * properly)
 	 * @since 3.0.4
 	 */
 	public static final WebManager getWebManager(WebApp wapp) {
 		return getWebManager(wapp.getServletContext());
 	}
 
-	/** Returns the Web manager of the give context, or null if not found.
+	/** Returns the Web manager of the given context, or null if not found.
+	 *
+	 * @param ctx the servlet context
+	 * @return the Web manager, or null if not found
 	 * @since 5.0.5
 	 */
 	public static final WebManager getWebManagerIfAny(ServletContext ctx) {
@@ -463,6 +513,9 @@ public class WebManager {
 
 	/** Returns the Web manager of the specified {@link WebApp},
 	 * or null if not found.
+	 *
+	 * @param wapp the Web application
+	 * @return the Web manager, or null if not found
 	 * @since 5.0.5
 	 */
 	public static final WebManager getWebManagerIfAny(WebApp wapp) {
@@ -471,6 +524,9 @@ public class WebManager {
 
 	/** Returns the Web application of the specified context, or null
 	 * if not available.
+	 *
+	 * @param ctx the servlet context
+	 * @return the Web application, or null if not available
 	 * @since 5.0.3
 	 */
 	public static final WebApp getWebAppIfAny(ServletContext ctx) {
@@ -478,18 +534,27 @@ public class WebManager {
 		return webman != null ? webman.getWebApp() : null;
 	}
 
-	/**  Returns the session associated with the specified request request.
+	/**  Returns the session associated with the specified request.
 	 * If the request does not have a session, creates one.
+	 *
+	 * @param ctx the servlet context
+	 * @param request the request
+	 * @return the ZK session of the request
+	 * @exception UiException if the Web manager is not found
 	 */
 	public static final Session getSession(ServletContext ctx, HttpServletRequest request) {
 		return getSession(ctx, request.getSession(), request);
 	}
 
-	/**Returns the current HttpSession  associated with this request or,
+	/** Returns the ZK session associated with this request or,
 	 * if there is no current session and create is true, returns a new session.
 	 *
+	 * @param ctx the servlet context
+	 * @param request the request
 	 * @param create true to create a new session for this request if necessary;
 	 * false to return null  if there's no current session
+	 * @return the ZK session, or null if there is none and {@code create} is false
+	 * @exception UiException if the Web manager is not found
 	 * @since 3.0.1
 	 */
 	public static final Session getSession(ServletContext ctx, HttpServletRequest request, boolean create) {
@@ -520,8 +585,14 @@ public class WebManager {
 	/** Returns the desktop of the specified request, or null
 	 * if not found and autocreate is false, or it has been redirect
 	 * or forward to other page.
+	 * The desktop is kept as a request attribute, so a request has at most one.
+	 *
+	 * @param sess the session
+	 * @param request the request
+	 * @param response the response
 	 * @param path the path of the ZUML page.
 	 * @param autocreate whether to create one if not found
+	 * @return the desktop, or null
 	 * @since 3.0.0
 	 */
 	public Desktop getDesktop(Session sess, ServletRequest request, ServletResponse response, String path,
@@ -556,6 +627,9 @@ public class WebManager {
 
 	/** Sets the desktop to the specified request.
 	 * Used internally for implementation only.
+	 *
+	 * @param request the request
+	 * @param desktop the desktop of the request
 	 */
 	public static void setDesktop(HttpServletRequest request, Desktop desktop) {
 		request.setAttribute(ATTR_DESKTOP, desktop);
@@ -567,6 +641,13 @@ public class WebManager {
 	 *
 	 * <p>Note: Use this method to create a page, rather than invoking
 	 * {@link UiFactory#newPage} directly.
+	 *
+	 * @param uf the UI factory
+	 * @param ri the request information
+	 * @param pagedef the page definition
+	 * @param response the response
+	 * @param path the path of the page
+	 * @return the new page
 	 * @since 3.6.0
 	 */
 	public static Page newPage(UiFactory uf, RequestInfo ri, PageDefinition pagedef, ServletResponse response,
@@ -592,6 +673,13 @@ public class WebManager {
 	 *
 	 * <p>Note: Use this method to create a page, rather than invoking
 	 * {@link UiFactory#newPage} directly.
+	 *
+	 * @param uf the UI factory
+	 * @param ri the request information
+	 * @param richlet the richlet
+	 * @param response the response
+	 * @param path the path of the page
+	 * @return the new page
 	 * @since 3.6.0
 	 */
 	public static Page newPage(UiFactory uf, RequestInfo ri, Richlet richlet, ServletResponse response, String path) {

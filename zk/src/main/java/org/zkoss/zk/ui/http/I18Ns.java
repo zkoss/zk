@@ -37,17 +37,18 @@ import org.zkoss.zk.ui.Session;
 import org.zkoss.zk.ui.sys.SessionsCtrl;
 
 /**
- * Internationalization utilities.
+ * Internationalization utilities: sets up the locale, time zone, date format
+ * info and character set of a request, and restores them afterwards.
  *
  * <p>Typical use:
- * <pre><code>
- Object old = I18Ns.setup(session, request, response);
- try {
-   ...
- } finally {
-   I18Ns.cleanup(old);
- }
- *</code></pre>
+ * <pre>{@code
+ * Object old = I18Ns.setup(session, request, response, "UTF-8");
+ * try {
+ *   ...
+ * } finally {
+ *   I18Ns.cleanup(request, old);
+ * }
+ * }</pre>
  * @author tomyeh
  */
 public class I18Ns {
@@ -57,10 +58,20 @@ public class I18Ns {
 	/** Sets up the internationalization attributes, including locale
 	 * and time zone.
 	 *
+	 * <p>It also makes the session the current one
+	 * ({@link org.zkoss.zk.ui.Sessions#getCurrent}), and, unless the request has
+	 * been set up already, invokes the request interceptors of the configuration.
+	 * For the other settings, see
+	 * {@link #setup(HttpSession, ServletRequest, ServletResponse, String)}.
+	 *
 	 * @param sess the session. It cannot be null.
+	 * @param request the current request
+	 * @param response the current response, whose locale and charset are set
 	 * @param charset the response's charset. If null or empty,
 	 * response.setCharacterEncoding won't be called, i.e., the container's
 	 * default is used.
+	 * @return an object that must be passed to {@link #cleanup} to restore the
+	 * previous settings, or null if the request has been set up already
 	 */
 	public static final Object setup(Session sess, ServletRequest request, ServletResponse response, String charset) {
 		return setup((Object) sess, request, response, charset);
@@ -90,9 +101,13 @@ public class I18Ns {
 	 * </ol>
 	 *
 	 * @param sess the HTTP session. It cannot be null.
+	 * @param request the current request
+	 * @param response the current response, whose locale and charset are set
 	 * @param charset the response's charset. If null or empty,
 	 * response.setCharacterEncoding won't be called, i.e., the container's
 	 * default is used.
+	 * @return an object that must be passed to {@link #cleanup} to restore the
+	 * previous settings, or null if the request has been set up already
 	 * @since 3.6.2
 	 */
 	public static final Object setup(HttpSession sess, ServletRequest request, ServletResponse response,
@@ -205,8 +220,11 @@ public class I18Ns {
 		return null;
 	}
 
-	/* Cleans up the internationalization attributes.
+	/** Cleans up what {@link #setup(Session, ServletRequest, ServletResponse, String)}
+	 * has set up, including the current session.
+	 * It does nothing if {@code old} is null.
 	 *
+	 * @param request the request passed to the setup
 	 * @param old which must be the value returned by setup.
 	 */
 	public static final void cleanup(ServletRequest request, Object old) {
@@ -225,6 +243,7 @@ public class I18Ns {
 	/** Sets the preferred timezone for the specified session.
 	 * It is the default timezone for the whole Web session.
 	 * <p>Default: null (no preferred timezone -- depending on browser's location).
+	 * @param hsess the HTTP session to store the preferred time zone in
 	 * @param timezone the preferred time zone. If null, it means no preferred timezone
 	 * @see #setup
 	 * @since 3.6.3
@@ -241,6 +260,7 @@ public class I18Ns {
 	/** Sets the preferred timezone for the specified servlet context.
 	 * It is the default timezone for the whole Web application.
 	 * <p>Default: null (no preferred timezone -- depending on browser's location).
+	 * @param ctx the servlet context to store the preferred time zone in
 	 * @param timezone the preferred time zone. If null, it means no preferred timezone
 	 * @see #setup
 	 * @since 3.6.3

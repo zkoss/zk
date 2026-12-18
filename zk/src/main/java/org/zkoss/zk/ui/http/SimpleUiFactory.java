@@ -25,6 +25,8 @@ import org.zkoss.zk.ui.impl.AbstractUiFactory;
 
 /**
  * The default implementation of {@link org.zkoss.zk.ui.sys.UiFactory}.
+ * The sessions it creates ({@link #newSession}) are {@link SimpleSession}, which are
+ * not serializable. Use {@link SerializableUiFactory} for a clustering environment.
  *
  * @author tomyeh
  */
