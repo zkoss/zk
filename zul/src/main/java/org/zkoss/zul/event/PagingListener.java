@@ -22,7 +22,9 @@ import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.SerializableEventListener;
 
 /**
- * Provide a shortcut for PagingEventListener
+ * A serializable and cloneable listener of {@link PagingEvent}, added to a
+ * paging component with addEventListener or to a
+ * {@link org.zkoss.zul.PageableModel} with addPagingEventListener.
  *
  * @author Christopher
  * @see PagingEvent
@@ -31,7 +33,16 @@ import org.zkoss.zk.ui.event.SerializableEventListener;
  * @since 8.0.0
  */
 public interface PagingListener extends SerializableEventListener<Event>, CloneableEventListener<Event> {
+	/** Called when a paging event happens.
+	 * @param event the event, which is a {@link PagingEvent} when the model fires it
+	 * @throws Exception any exception the implementation raises
+	 */
 	public abstract void onEvent(Event event) throws Exception;
 
+	/** Called when the component holding this listener is going to be cloned.
+	 * @param comp the cloned component (not the original one)
+	 * @return the listener to be used by the cloned component: this listener to
+	 * share it, another listener for an independent one, or null to drop it
+	 */
 	public abstract Object willClone(Component comp);
 }

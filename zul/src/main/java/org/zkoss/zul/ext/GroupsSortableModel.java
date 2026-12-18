@@ -61,7 +61,7 @@ public interface GroupsSortableModel<D> extends Sortable<D> {
 	 * the descending order, if false). Notice that it is used only to
 	 * provide additional information. To sort the data correctly, you could
 	 * count on the cmpr parameter only.
-	 * @param colIndex the index of the column
+	 * @param colIndex the index of the column, or -1 if it is unknown
 	 */
 	public void sort(Comparator<D> cmpr, boolean ascending, int colIndex);
 

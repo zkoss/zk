@@ -28,7 +28,7 @@ public interface Sortable<T> {
 	/** It called when the associated component
 	 * (such as {@link org.zkoss.zul.Listbox}) has to sort the content.
 	 *
-	 * <p>After sorting, this model shall notify the component abort the result.
+	 * <p>After sorting, this model shall notify the component about the result.
 	 * For example, if this interface is used with {@link org.zkoss.zul.ListModel},
 	 * then it might do the following to notify all registered listeners
 	 * {@link org.zkoss.zul.event.ListDataListener} (registered by {@link org.zkoss.zul.ListModel#addListDataListener})
@@ -67,7 +67,9 @@ public interface Sortable<T> {
 
 	/** Returns the sort direction of this model for the given comparator.
 	 * It must be one of "ascending", "descending" and "natural".
-	 * <p>Default: "natural".
+	 * <p>"natural" means the model is not sorted by the comparator.
+	 * @param cmpr the comparator to look up
+	 * @return the sort direction
 	 * @since 6.0.0
 	 */
 	public String getSortDirection(Comparator<T> cmpr);

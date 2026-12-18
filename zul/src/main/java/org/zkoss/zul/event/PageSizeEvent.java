@@ -23,9 +23,10 @@ import org.zkoss.zul.ext.Pageable;
 import org.zkoss.zul.ext.Paginal;
 
 /**
- * Used to notify the paging size has been changed 
- * when the autopaging ({@link Grid#setAutopaging}) is enabled 
- * and user changed the size of the content. 
+ * Used to notify that the page size has been changed by the client, which
+ * happens when the autopaging ({@link Grid#setAutopaging}) is enabled
+ * and the size of the content is changed. The component has applied the new
+ * page size before it posts this event.
  * 
  * @author tomyeh
  * @since 2.4.1
@@ -36,9 +37,11 @@ public class PageSizeEvent extends Event {
 
 	/** Construct a page size event.
 	 *
+	 * @param name the event name
 	 * @param target the target must be a paginal component, i.e.,
 	 * implements {@link Pageable}.
 	 * @param pgsz the new page size
+	 * @throws ClassCastException if the target does not implement {@link Pageable}
 	 */
 	public PageSizeEvent(String name, Component target, int pgsz) {
 		super(name, target);
@@ -49,9 +52,11 @@ public class PageSizeEvent extends Event {
 	/** Construct a page size event that the target is different
 	 * from the page controller.
 	 *
+	 * @param name the event name
 	 * @param target the event target
 	 * @param pageable the paging controller. In other words,
 	 * it is usually {@link Paginal}.
+	 * @param pgsz the new page size
 	 */
 	public PageSizeEvent(String name, Component target, Pageable pageable, int pgsz) {
 		super(name, target);
@@ -60,6 +65,7 @@ public class PageSizeEvent extends Event {
 	}
 
 	/** Returns the pageable controller.
+	 * @return the pageable controller
 	 */
 	public Pageable getPageable() {
 		return _pgi;
@@ -67,6 +73,7 @@ public class PageSizeEvent extends Event {
 
 	/** Returns the page size.
 	 * <p>It is the same as {@link #getPageable}'s {@link Pageable#getPageSize}.
+	 * @return the page size
 	 */
 	public int getPageSize() {
 		return _pgsz;

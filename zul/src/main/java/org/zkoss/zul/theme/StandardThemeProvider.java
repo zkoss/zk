@@ -39,7 +39,7 @@ import org.zkoss.zk.ui.util.ThemeProvider;
 public class StandardThemeProvider implements ThemeProvider {
 
 	/**
-	 * Default theme css file
+	 * The URI of the widget CSS descriptor (WCS) file of the theme
 	 */
 	public static final String DEFAULT_WCS = "~./zul/css/zk.wcs";
 
@@ -47,6 +47,10 @@ public class StandardThemeProvider implements ThemeProvider {
 	private static final String RESET_GLOBAL = "~./zul/css/reset.css";
 	private static final String RESET_EMBED = "~./zul/css/reset-embed.css";
 
+	/**
+	 * Returns the current theme name used as the suffix of the theme files.
+	 * @return the current theme name, or null if it is the default theme (Marble)
+	 */
 	protected static String getThemeFileSuffix() {
 		String suffix = Themes.getCurrentTheme();
 		return StandardTheme.DEFAULT_NAME.equals(suffix) ? null : suffix;
@@ -54,7 +58,8 @@ public class StandardThemeProvider implements ThemeProvider {
 
 	/**
 	 * Returns whether the current theme is the default theme (Marble), which ships
-	 * its own reset stylesheet and no Font Awesome.
+	 * its own reset stylesheet.
+	 * @return whether the current theme is the default theme
 	 * @since 11.0.0
 	 */
 	protected static boolean isDefaultTheme() {
@@ -108,6 +113,10 @@ public class StandardThemeProvider implements ThemeProvider {
 	 *
 	 * <p>Since ZK 11.0.0 this method inserts the reset stylesheet for the default theme;
 	 * earlier versions only applied the non-default-theme suffix to the widget-CSS bundle.
+	 *
+	 * @param exec the current execution
+	 * @param uris the default theme URIs, which this method modifies in place
+	 * @return the same list as <code>uris</code>
 	 */
 	public Collection<Object> getThemeURIs(Execution exec, List<Object> uris) {
 		// the default theme inserts its reset; a legacy theme (iceblue and the like) ships no reset.css

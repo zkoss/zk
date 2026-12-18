@@ -21,7 +21,7 @@ import java.util.Collection;
 import java.util.Set;
 
 /**
- * Indicate an openable collection.
+ * Indicates an openable collection.
  *
  * <p>Since 6.0.0, {@link TreeOpenableModel} was introduced to handle
  * the open state of {@link org.zkoss.zul.TreeModel} for better performance.
@@ -36,31 +36,35 @@ public interface Openable<E> {
 	/**
 	 * Returns the objects that are opened.
 	 * It is readonly. Don't modify it directly
+	 * @return the set of opened objects
 	 * @since 6.0.0
 	 */
 	public Set<E> getOpenObjects();
 
 	/**
-	 * Replace the current set of opened objects with the given set.
+	 * Replaces the current set of opened objects with the given set.
+	 * @param opens the objects to be opened
 	 * @since 6.0.0
 	 */
 	public void setOpenObjects(Collection<? extends E> opens);
 
 	/**
-	 * Returns whether the specified object be opened.
-	 * @param obj
+	 * Returns whether the specified object is opened.
+	 * @param obj the object to test
+	 * @return whether the object is opened
 	 */
 	public boolean isObjectOpened(Object obj);
 
 	/**
 	 * Returns true if the open is currently empty.
+	 * @return whether no object is opened
 	 * @since 6.0.0
 	 */
 	public boolean isOpenEmpty();
 
 	/**
-	 * Add the specified object into the collection of opened objects.
-	 * @param obj the object to be as selection.
+	 * Adds the specified object into the collection of opened objects.
+	 * @param obj the object to be opened.
 	 * @return true if it is added successfully; false if <code>obj</code>
 	 * is not part of the data, or was already opened.
 	 * @since 6.0.0
@@ -68,8 +72,8 @@ public interface Openable<E> {
 	public boolean addOpenObject(E obj);
 
 	/**
-	 * Remove the specified object from selection.
-	 * @param obj the object to be remove from selection.
+	 * Removes the specified object from the collection of opened objects.
+	 * @param obj the object to be removed from the opened objects.
 	 * @return whether it is removed successfully
 	 * @since 6.0.0
 	 */
