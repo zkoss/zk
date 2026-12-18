@@ -73,6 +73,8 @@ public class WaitLock {
 
 	/** Waits this lock to unlock.
 	 *
+	 * @param timeout the maximal time to wait, in milliseconds.
+	 * Zero means to wait until {@link #unlock} is called.
 	 * @return whether it is unlocked successfully
 	 * @exception SystemException if this thread is interrupted
 	 * @exception PotentialDeadLockException if the thread itself creates

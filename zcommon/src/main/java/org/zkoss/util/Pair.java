@@ -30,20 +30,31 @@ public class Pair<X, Y> implements java.io.Serializable {
 	/** The second key. */
 	public final Y y;
 
+	/** Constructs a pair of the given keys.
+	 *
+	 * @param x the first key
+	 * @param y the second key
+	 */
 	public Pair(X x, Y y) {
 		this.x = x;
 		this.y = y;
 	}
+	/** Constructs a pair whose keys are both null.
+	 */
 	protected Pair() {
 		this(null, null);
 	}
 
 	/** Returns the first value of the pair.
+	 *
+	 * @return the first value
 	 */
 	public X getX() {
 		return this.x;
 	}
 	/** Returns the second value of the pair.
+	 *
+	 * @return the second value
 	 */
 	public Y getY() {
 		return this.y;

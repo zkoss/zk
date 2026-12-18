@@ -35,6 +35,7 @@ public interface Media {
 	 * If false, use {@link #getStringData} or {@link #getReaderData}
 	 * to retrieve its content.
 	 *
+	 * @return true if the content is binary
 	 * @see #getStringData
 	 * @see #getByteData
 	 * @see #getReaderData
@@ -44,6 +45,7 @@ public interface Media {
 	/** Returns whether the data is cached in memory (in form of
 	 * byte[] or String).
 	 *
+	 * @return true if the data is cached in memory
 	 * @see #getStringData
 	 * @see #getByteData
 	 * @see #getReaderData
@@ -60,6 +62,7 @@ public interface Media {
 	 * the data will be read from {@link #getStreamData}. Furthermore, it
 	 * also implies you can not invoke this method again.
 	 *
+	 * @return the raw data in a byte array
 	 * @exception IllegalStateException if {@link #isBinary} returns false
 	 * @see #getStringData
 	 */
@@ -70,6 +73,7 @@ public interface Media {
 	 * the data will be read from {@link #getReaderData}. Furthermore, it
 	 * also implies you can not invoke this method again.
 	 *
+	 * @return the raw data in a string
 	 * @exception IllegalStateException if {@link #isBinary} returns false
 	 * @see #getByteData
 	 */
@@ -79,6 +83,7 @@ public interface Media {
 	 * <p>Note: it wraps {@link #getByteData} with ByteArrayInputStream
 	 * if it is in memory ({@link #inMemory} returns true).
 	 *
+	 * @return the raw data as an input stream
 	 * @exception IllegalStateException if {@link #isBinary} returns false.
 	 * @see #getReaderData
 	 */
@@ -88,6 +93,7 @@ public interface Media {
 	 * <p>Note: it wraps {@link #getStringData} with StringReader,
 	 * if it is in memory ({@link #inMemory} returns true).
 	 *
+	 * @return the raw data as a reader
 	 * @exception IllegalStateException if {@link #isBinary} returns true.
 	 * @see #getStreamData
 	 */
@@ -95,14 +101,18 @@ public interface Media {
 
 	/** Returns the name (usually filename) of this media, or null
 	 * if not available.
+	 *
+	 * @return the name, or null if not available
 	 */
 	public String getName();
 
 	/** Returns the format name, e.g., "jpeg", or null if not available.
+	 * @return the format name, or null if not available
 	 * @see #getContentType
 	 */
 	public String getFormat();
 	/** Returns the content type, e.g., "image/jpeg", or null if not available.
+	 * @return the content type, or null if not available
 	 * @see #getFormat
 	 */
 	public String getContentType();
@@ -110,6 +120,7 @@ public interface Media {
 	/** Whether to allow Content-Disposition or not when writing the media to response header.
 	 * <p>
 	 * Default: true
+	 * @return true if Content-Disposition is allowed
 	 * @since 7.0.0
 	 */
 	public boolean isContentDisposition();

@@ -31,7 +31,9 @@ public class TimeZones {
 	 * unless they have special consideration.
 	 *
 	 * <p>Default: If {@link #setThreadLocal} was called with non-null,
-	 * the value is returned. Otherwise, TimeZone.getDefault() is returned,
+	 * the value is returned. Otherwise, TimeZone.getDefault() is returned.
+	 *
+	 * @return the current time zone
 	 */
 	public static final TimeZone getCurrent() {
 		final TimeZone l = _thdTZone.get();
@@ -65,6 +67,7 @@ public class TimeZones {
 	/**
 	 * Returns the time zone defined by {@link #setThreadLocal}.
 	 *
+	 * @return the time zone of the current thread, or null if not set
 	 * @since 3.0.0
 	 * @see #getCurrent
 	 */
@@ -72,7 +75,7 @@ public class TimeZones {
 		return _thdTZone.get();
 	}
 
-	/** Returns the time by specifying the offset in minutes.
+	/** Returns the time zone by specifying the offset in minutes.
 	 *
 	 * <p>For example, the following are equivalent.
 	 *<pre><code>
@@ -81,6 +84,7 @@ public class TimeZones {
 	 *</code></pre>
 	 *
 	 * @param ofsmins the offset in minutes.
+	 * @return the time zone of the offset from GMT
 	 */
 	public static final TimeZone getTimeZone(int ofsmins) {
 		final StringBuffer sb = new StringBuffer(8).append("GMT");

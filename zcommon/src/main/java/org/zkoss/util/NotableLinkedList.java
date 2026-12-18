@@ -28,6 +28,8 @@ public class NotableLinkedList<E> extends AbstractSequentialList<E>
 implements List<E>, Cloneable, java.io.Serializable {
 	private final LinkedList<E> _list = new LinkedList<E>();
 
+	/** Constructs an empty list.
+	 */
 	public NotableLinkedList() {
 	}
 	
@@ -65,6 +67,8 @@ implements List<E>, Cloneable, java.io.Serializable {
 	/** Called each time an element is about being removed from the array.
 	 * Deriving classes usually put checking codes here.
 	 * And, throws exception if failure.
+	 *
+	 * @param element the element to be removed
 	 */
 	protected void onRemove(E element) {
 	}

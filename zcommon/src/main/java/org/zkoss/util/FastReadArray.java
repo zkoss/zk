@@ -40,6 +40,8 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 	private Object[] _ary;
 
 	/** Constructs an array of the specified class.
+	 *
+	 * @param klass the class of the elements. It cannot be a primitive type.
 	 */
 	public FastReadArray(Class<?> klass) {
 		_ary = (Object[])Array.newInstance(klass, 0);
@@ -49,18 +51,25 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 	 * and then iterate thru it.
 	 *
 	 * <p>Note: the return array is readonly. Don't modify the value
-	 * of any element.
+	 * of any element. It is not affected by later {@link #add} or {@link #remove}
+	 * (they replace the array rather than modify it).
+	 *
+	 * @return the internal array of the elements, not a copy
 	 */
 	@SuppressWarnings("unchecked")
 	public T[] toArray() {
 		return (T[])_ary;
 	}
 	/** Returns if it is empty.
+	 *
+	 * @return true if it has no element
 	 */
 	public boolean isEmpty() {
 		return _ary.length == 0;
 	}
 	/** Returns the size.
+	 *
+	 * @return the number of elements
 	 */
 	public int size() {
 		return _ary.length;
@@ -72,14 +81,18 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 		_ary = (Object[])Array.newInstance(_ary.getClass().getComponentType(), 0);
 	}
 
-	/** Adds an object.
+	/** Adds an object to the end.
+	 *
+	 * @param val the object to add
 	 */
 	synchronized public void add(T val) {
 		Object[] ary = (Object[])ArraysX.resize(_ary, _ary.length + 1);
 		ary[_ary.length] = val;
 		_ary = ary;
 	}
-	/** Removes an object.
+	/** Removes the first object that equals the given one.
+	 *
+	 * @param val the object to remove
 	 * @return whether the object is removed successfully (i.e., found).
 	 */
 	@SuppressWarnings("unchecked")
@@ -102,9 +115,11 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 	 * In other words, this method invokes val.compareTo() against
 	 * each element in this array.
 	 *
+	 * @param val the object to compare with each element
 	 * @param atMostOne whether to remove the first matched object only.
 	 * If true, only the first matched object, if any, is removed.
 	 * If false, all matched object are removed.
+	 * @return whether any object is removed
 	 */
 	@SuppressWarnings("unchecked")
 	synchronized public boolean removeBy(Comparable val, boolean atMostOne) {

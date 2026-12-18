@@ -25,7 +25,7 @@ import java.util.Iterator;
 import org.zkoss.lang.Objects;
 
 /**
- * Like java.util.InternalHashMap, it uses == and System.identityHashCode
+ * Like java.util.IdentityHashMap, it uses == and System.identityHashCode
  * for doing HashSet.
  *
  * @author tomyeh

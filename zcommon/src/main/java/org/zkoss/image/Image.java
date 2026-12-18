@@ -31,12 +31,18 @@ import org.zkoss.util.media.Media;
  */
 public interface Image extends Media {
 	/** Returns the width.
+	 *
+	 * @return the width in pixels
 	 */
 	public int getWidth();
 	/** Returns the height.
+	 *
+	 * @return the height in pixels
 	 */
 	public int getHeight();
 	/** Converts to an image icon.
+	 *
+	 * @return the image icon
 	 */
 	public ImageIcon toImageIcon();
 }

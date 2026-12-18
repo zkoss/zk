@@ -97,10 +97,13 @@ public class PropertyBundle {
 	 * Gets a resource bundle using the specified
 	 * base name, locale, and locator.
 	 *
+	 * @param baseName the base name of the property file, without ".properties"
+	 * @param locale the locale; null means the current locale
 	 * @param locator the locator (never null). See {@link Locators#getDefault}.
 	 * @param caseInsensitive whether the key used to access the map
 	 * is case-insensitive. If true, all keys are converted to lower cases.
 	 * @return the bundle; null if not found
+	 * @exception IllegalArgumentException if baseName or locator is null
 	 */
 	public static final PropertyBundle getBundle(
 	String baseName, Locale locale, Locator locator, boolean caseInsensitive) {
@@ -134,6 +137,11 @@ public class PropertyBundle {
 	/**
 	 * Gets a resource bundle using the specified
 	 * base name, locale, and locator.
+	 *
+	 * @param baseName the base name of the property file, without ".properties"
+	 * @param locale the locale; null means the current locale
+	 * @param locator the locator (never null). See {@link Locators#getDefault}.
+	 * @return the bundle; null if not found
 	 */
 	public static final PropertyBundle
 	getBundle(String baseName, Locale locale, Locator locator) {
@@ -143,6 +151,8 @@ public class PropertyBundle {
 	 * Gets a resource bundle using the specified
 	 * base name, locale, and the default locator, {@link Locators#getDefault}.
 	 *
+	 * @param baseName the base name of the property file, without ".properties"
+	 * @param locale the locale; null means the current locale
 	 * @param caseInsensitive whether the key used to access the map
 	 * is case-insensitive. If true, all keys are converted to lower cases.
 	 * @return the bundle; null if not found
@@ -154,6 +164,10 @@ public class PropertyBundle {
 	/**
 	 * Gets a resource bundle using the specified
 	 * base name, locale, and the default locator, {@link Locators#getDefault}.
+	 *
+	 * @param baseName the base name of the property file, without ".properties"
+	 * @param locale the locale; null means the current locale
+	 * @return the bundle; null if not found
 	 */
 	public static final PropertyBundle
 	getBundle(String baseName, Locale locale) {
@@ -163,6 +177,9 @@ public class PropertyBundle {
 	/**
 	 * Constructor.
 	 *
+	 * @param baseName the base name of the property file, without ".properties"
+	 * @param locale the locale; null means the current locale
+	 * @param locator the locator
 	 * @param caseInsensitive whether the key used to access the map
 	 * is case-insensitive. If true, all keys are converted to lower cases.
 	 */
@@ -186,14 +203,20 @@ public class PropertyBundle {
 		}
 	}
 
-	/** Returns the property for the given key from this resource bundle
-	 * or one of its parents.
+	/** Returns the property for the given key from this resource bundle.
+	 * Note: if the bundle was loaded as case-insensitive, the key must
+	 * be in lower case.
+	 *
+	 * @param key the key of the property
+	 * @return the property, or null if not found
 	 */
 	public final String getProperty(String key) {
 		//It is OK not to sync because _map is immutable
 		return _map.get(key);
 	}
 	/** Returns a map of all properties, (String key , String value).
+	 *
+	 * @return the map of the properties, not a copy and shall not be modified
 	 */
 	public final Map<String, String> getProperties() {
 		return _map;
@@ -201,6 +224,8 @@ public class PropertyBundle {
 	/** Returns the locale of the bundle, or null if it is the default.
 	 * Note: it is value might not be the same as the locale being passed
 	 * to the constructor, because the constructor will do some fallback.
+	 *
+	 * @return the locale of the bundle, or null if it is the default
 	 */
 	public final Locale getLocale() {
 		return _locale;

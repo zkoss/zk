@@ -65,6 +65,15 @@ public class AVideo implements Video, java.io.Serializable {
 	 */
 	private final String _name;
 	
+	/**
+	 * Constructs a video with a byte array.
+	 *
+	 * @param name the name (usually filename) of the video.
+	 * It is also used to derive the format.
+	 * @param data the raw video data. It is kept, not copied.
+	 * @exception IllegalArgumentException if data is null
+	 * @exception IOException not thrown by this implementation
+	 */
 	public AVideo(String name, byte[] data) throws IOException {
 		if (data == null)
 			throw new IllegalArgumentException("null data");
@@ -82,6 +91,11 @@ public class AVideo implements Video, java.io.Serializable {
 	 * override {@link #getStreamData}.
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
+	 *
+	 * @param name the name (usually filename) of the video, or null
+	 * @param isdata the input stream, or {@link #DYNAMIC_STREAM}
+	 * @exception IllegalArgumentException if isdata is null
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AVideo(String name, InputStream isdata) throws IOException {
 		if (isdata == null)
@@ -95,6 +109,11 @@ public class AVideo implements Video, java.io.Serializable {
 	
 	/**
 	 * Constructs a video with an URL.
+	 * The URL is opened each time {@link #getStreamData} is called.
+	 *
+	 * @param url the URL to read the video from. The name is derived from
+	 * the path of the URL, the part after the last '/'.
+	 * @exception IllegalArgumentException if url is null
 	 */
 	public AVideo(URL url) {
 		if (url == null)
@@ -108,6 +127,11 @@ public class AVideo implements Video, java.io.Serializable {
 	
 	/**
 	 * Constructs a video with a file.
+	 * The file is opened each time {@link #getStreamData} is called.
+	 *
+	 * @param file the file to read the video from. Its file name is used
+	 * as the name.
+	 * @exception IllegalArgumentException if file is null
 	 */
 	public AVideo(File file) {
 		if (file == null)
@@ -121,6 +145,9 @@ public class AVideo implements Video, java.io.Serializable {
 	
 	/**
 	 * Constructs a video with a file name.
+	 *
+	 * @param filename the name of the file to read the video from
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AVideo(String filename) throws IOException {
 		this(new File(filename));
@@ -133,6 +160,10 @@ public class AVideo implements Video, java.io.Serializable {
 	 * override {@link #getStreamData}.
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
+	 *
+	 * @param is the input stream, or {@link #DYNAMIC_STREAM}
+	 * @exception IllegalArgumentException if is is null
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AVideo(InputStream is) throws IOException {
 		this(null, is);
@@ -173,6 +204,8 @@ public class AVideo implements Video, java.io.Serializable {
 	 * Returns the data in the input stream.
 	 * <p>Note: the caller has to invoke {@link InputStream#close}
 	 * after using the input stream returned by {@link #getStreamData}.
+	 *
+	 * @exception SystemException if failed to open the URL or the file
 	 */
 	public InputStream getStreamData() {
 		try {
@@ -209,6 +242,10 @@ public class AVideo implements Video, java.io.Serializable {
 						"Use getByteData() instead");
 	}
 	
+	/**
+	 * Returns the format name, which is the extension of the name,
+	 * or null if the name has no extension.
+	 */
 	public String getFormat() {
 		if (_format == null) {
 			_format = getFormatByName(_name);
@@ -238,6 +275,12 @@ public class AVideo implements Video, java.io.Serializable {
 		return _data != null;
 	}
 	
+	/**
+	 * Returns the raw data in a byte array.
+	 *
+	 * @exception IllegalStateException if the data is not in memory
+	 * ({@link #inMemory} returns false)
+	 */
 	public byte[] getByteData() {
 		if (_data == null)
 			throw new IllegalStateException("Use getStreamData() instead");

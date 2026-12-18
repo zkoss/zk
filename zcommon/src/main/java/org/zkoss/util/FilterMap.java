@@ -34,8 +34,11 @@ import java.util.AbstractSet;
      });
 </code></pre>
  *
- * <p>Notice that this map is readonly, and it is thread-safe if
- * the give map and the filter are both thread safe.
+ * <p>Notice that this map is readonly (put and setValue throw
+ * UnsupportedOperationException, and so does removing an existing entry),
+ * except that {@link #clear} clears
+ * the original map. It is thread-safe if
+ * the given map and the filter are both thread safe.
  *
  * @author tomyeh
  * @since 5.0.7
@@ -44,6 +47,12 @@ public class FilterMap<K, V> extends AbstractMap<K, V> {
 	private final Map<K, V> _map;
 	private final Filter<V> _filter;
 
+	/** Constructs a map that filters the values of the given map.
+	 *
+	 * @param map the original map
+	 * @param filter the filter to filter each value when it is retrieved
+	 * @exception IllegalArgumentException if map or filter is null
+	 */
 	public FilterMap(Map<K, V> map, Filter<V> filter) {
 		if (map == null || filter == null)
 			throw new IllegalArgumentException("null");
@@ -53,6 +62,8 @@ public class FilterMap<K, V> extends AbstractMap<K, V> {
 
 	/** Returns the original map being filtered.
 	 * That is, the map passed to the constructor.
+	 *
+	 * @return the original map
 	 */
 	public Map<K, V> getOrigin() {
 		return _map;
@@ -156,13 +167,17 @@ public class FilterMap<K, V> extends AbstractMap<K, V> {
 	}
 
 	/** Filters the given value (to evaluate when the value is retrieved).
+	 *
+	 * @param <V> the type of the values
 	 */
 	public static interface Filter<V> {
 		/** Called to filter a value.
 		 * @param key the key associated.
 		 * Notice that this method is called each time Map.get() is called,
 		 * even if the given key is not an instance of K.
-		 * @param value the value to filter (i.e., to evaluate)
+		 * @param value the value to filter (i.e., to evaluate).
+		 * It is null if the map has no mapping for the key.
+		 * @return the filtered value
 		 */
 		public V filter(Object key, V value);
 	}
