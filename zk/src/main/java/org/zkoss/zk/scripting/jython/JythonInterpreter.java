@@ -21,19 +21,21 @@ import org.zkoss.zk.scripting.util.GenericInterpreter;
 import org.zkoss.zk.ui.Page;
 
 /**
- * The Python interpreter based on <a href="www.jython.org">jython</a>.
- * 
- * <p>Ludovic Drolez implemented the first Jython interpreter for ZK on May 2007:
- * http://zkforge.svn.sourceforge.net/viewvc/zkforge/trunk/scripting/jython/src/org/zkforge/scripting/jython/
+ * The Python interpreter based on <a href="https://www.jython.org/">Jython</a>.
  *
- * <p>Inspired by Drolez's job, Grace Lin wrote this class on March 2008
- * 
+ * <p>When initialized, it sets the system property {@code python.home} to
+ * {@code java.io.tmpdir} if it is not set, and adds the jar files under
+ * {@code /WEB-INF/lib} and the directory {@code /WEB-INF/classes} of the
+ * Web application to the Jython class path.
+ *
  * @author gracelin
  * @since 3.0.4
  */
 public class JythonInterpreter extends GenericInterpreter {
 	private PythonInterpreter _ip;
 
+	/** Constructs the interpreter. It is initialized by {@link #init}.
+	 */
 	public JythonInterpreter() {
 	}
 

@@ -18,6 +18,9 @@ package org.zkoss.zk.ui.ext.render;
  * Implemented by the object returned by {@link org.zkoss.zk.ui.sys.ComponentCtrl#getExtraCtrl}
  * if the component is able to generate the content directly.
  * In other words, it recognizes {@link org.zkoss.zk.ui.sys.HtmlPageRenders#isDirectContent}.
+ * A native component ({@link org.zkoss.zk.ui.HtmlNativeComponent}) that
+ * renders directly redraws such a child into the same output; any other child
+ * is rendered separately as a standalone component.
  * 
  * @author tomyeh
  * @since 5.0.0

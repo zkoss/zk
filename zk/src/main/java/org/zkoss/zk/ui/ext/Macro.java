@@ -30,15 +30,20 @@ public interface Macro extends AfterCompose, IdSpace, DynamicPropertied {
 	 * It affects only this component.
 	 *
 	 * <p>Note: this method calls {@link #recreate} automatically
-	 * if uri is changed.
+	 * if uri is changed and this component has a parent.
 	 *
-	 * @param uri the URI of this macro. If null, the default is used.
+	 * @param uri the URI of this macro. If null, the default is used, i.e.,
+	 * the one defined in the macro definition.
+	 * @throws IllegalArgumentException if uri is an empty string
+	 * (the standard implementation, {@code HtmlMacroComponent})
+	 * @see #getMacroURI
 	 */
 	public void setMacroURI(String uri);
 
 	/** Returns the macro URI.
 	 * <p>If {@link #setMacroURI} wasn't called, it returns the URI
 	 * defined in the macro definition.
+	 * @return the macro URI
 	 * @since 3.6.0
 	 */
 	public String getMacroURI();
@@ -49,14 +54,15 @@ public interface Macro extends AfterCompose, IdSpace, DynamicPropertied {
 	 * and want to re-create child components to reflect the new values.
 	 * Note: it is convenient but the performance is better if you can manipulate
 	 * only the child components that need to be changed.
-	 * Refer to <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/UI_Composing/Macro_Component">ZK Developer's Reference</a> for details.
 	 */
 	public void recreate();
 
 	/** Returns whether this is an inline macro.
-	 * The only way to create an inline macro is by use of
-	 * {@link org.zkoss.zk.ui.metainfo.ComponentDefinition#newInstance}.
+	 * The standard implementation returns whether its component definition
+	 * ({@link org.zkoss.zk.ui.metainfo.ComponentDefinition#isInlineMacro})
+	 * is an inline macro.
 	 *
+	 * @return true if this is an inline macro
 	 * @since 2.4.0
 	 */
 	public boolean isInline();
@@ -74,8 +80,9 @@ public interface Macro extends AfterCompose, IdSpace, DynamicPropertied {
 	 * @param parent the parent
 	 * @param beforeSibling a child of the parent that the macro component
 	 * will be inserted before
-	 * @exception IllegalStateException if {@link #isInline} is false.
-	 * @return if it has been added successfully
+	 * @return true if at least one child has been inserted
+	 * @exception InternalError if {@link #isInline} is false
+	 * (thrown by the standard implementation, {@code HtmlMacroComponent})
 	 * @since 5.0.4
 	 */
 	public boolean setInlineParent(Component parent, Component beforeSibling);

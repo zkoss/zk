@@ -33,9 +33,16 @@ public class Uploads {
 
 	/**
 	 * Parse the setting and update the upload-related attributes with the component.
+	 * If the setting contains <code>maxsize</code>, its value (in kilobytes) is
+	 * stored as the component attribute {@link Attributes#UPLOAD_MAX_SIZE}; and
+	 * {@link Attributes#UPLOAD_NATIVE} is set to true if it contains
+	 * <code>native</code>, or removed otherwise.
+	 * Nothing is changed if the setting is null or empty, and a stored
+	 * maxsize is not removed when the setting no longer contains one.
 	 *
 	 * @param comp this component
-	 * @param upload upload setting
+	 * @param upload upload setting, such as <code>"true,maxsize=1024,native"</code>
+	 * @throws org.zkoss.zk.ui.UiException if maxsize is not an integer
 	 */
 	public static void parseUpload(Component comp, String upload) {
 		if (!Strings.isEmpty(upload)) {
@@ -63,6 +70,8 @@ public class Uploads {
 	/**
 	 * Gets the real upload setting for client.
 	 * It would append the default maxsize in webapp configuration if none was given.
+	 * The setting is returned unchanged if it is null or empty, already
+	 * contains <code>maxsize=</code>, or the component is not attached to a desktop.
 	 *
 	 * @param comp this component
 	 * @param upload upload setting

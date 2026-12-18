@@ -19,15 +19,24 @@ package org.zkoss.zk.ui.ext;
 import org.zkoss.zk.au.AuRequest;
 
 /**
- * An interface that allows a {@link org.zkoss.zk.ui.Component} to specify when 
- * to block an AuRequest from client, for security control.
+ * Implemented by the object returned by
+ * {@link org.zkoss.zk.ui.sys.ComponentCtrl#getExtraCtrl} to specify when
+ * to block an {@link org.zkoss.zk.au.AuRequest} from the client, for
+ * security control.
+ * It is consulted by an AU service that blocks requests to inaccessible
+ * components (such as the one in ZK EE); ZK CE itself never calls it.
  * @author simonpai
- * since 5.0.8
+ * @since 5.0.8
  */
 public interface Blockable {
 
 	/**
-	 * Return true if the request shall be blocked.
+	 * Returns whether the request shall be blocked, i.e., not be processed
+	 * further.
+	 * @param request the request from the client, whose
+	 * {@link org.zkoss.zk.au.AuRequest#getComponent} is the component that
+	 * owns this object
+	 * @return true if the request shall be blocked
 	 */
 	public boolean shallBlock(AuRequest request);
 

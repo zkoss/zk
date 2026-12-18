@@ -74,12 +74,17 @@ public abstract class GenericInterpreter implements Interpreter {
 	private Page _owner;
 	private String _zslang;
 
+	/** Constructs the interpreter. It is initialized by {@link #init}.
+	 */
 	protected GenericInterpreter() {
 	}
 
 	/** Executes the specified script.
 	 * Deriving class shall provide an implementation of this method, rather
 	 * than overriding {@link #interpret}.
+	 *
+	 * @param script the script to execute, with the each-time script of the
+	 * language, if any, already prepended
 	 */
 	protected abstract void exec(String script);
 
@@ -88,6 +93,9 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * between null and undefined.
 	 *
 	 * <p>By default, it tests whether {@link #get(String)} returns non-null.
+	 *
+	 * @param name the variable name
+	 * @return whether the variable is defined
 	 * @since 2.4.0
 	 */
 	protected boolean contains(String name) {
@@ -101,6 +109,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 *
 	 * <p>By default, it tests whether {@link #get(Scope, String)}
 	 * returns non-null.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @return whether the variable is defined
 	 * @since 5.0.0
 	 */
 	protected boolean contains(Scope scope, String name) {
@@ -113,7 +126,12 @@ public abstract class GenericInterpreter implements Interpreter {
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
 	 *
-	 * <p>An empty (and fake) scope is pushed so {@link #getFromNamespace}
+	 * <p>An empty (and fake) scope is pushed, so {@link #getCurrent}
+	 * returns null and {@link #getFromNamespace} searches only the
+	 * implicit variables.
+	 *
+	 * @param name the variable name
+	 * @return the value, or null if not defined. The default implementation
 	 * always returns null.
 	 */
 	protected Object get(String name) {
@@ -132,8 +150,14 @@ public abstract class GenericInterpreter implements Interpreter {
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
 	 *
-	 * <p>An empty (and fake) scope is pushed so {@link #getFromNamespace}
-	 * always returns null.
+	 * <p>An empty (and fake) scope is pushed, so {@link #getCurrent}
+	 * returns null and {@link #getFromNamespace} searches only the
+	 * implicit variables.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @return the value, or null if not defined
 	 * @since 5.0.0
 	 */
 	protected Object get(Scope scope, String name) {
@@ -145,6 +169,9 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * a variable in the interpreter.
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
+	 *
+	 * @param name the variable name
+	 * @param value the value
 	 */
 	protected void set(String name, Object value) {
 	}
@@ -160,6 +187,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * <p>Default: the same as {@link #set(String, Object)}.
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @param value the value
 	 * @since 5.0.0
 	 */
 	protected void set(Scope scope, String name, Object value) {
@@ -171,6 +203,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * a variable from the interpreter.
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
+	 *
+	 * @param name the variable name
 	 */
 	protected void unset(String name) {
 	}
@@ -185,6 +219,10 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * <p>Default: the same as {@link #unset(String)}.
 	 *
 	 * <p>{@link #beforeExec} is called first, before this method is invoked.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
 	 * @since 5.0.0
 	 */
 	protected void unset(Scope scope, String name) {
@@ -194,6 +232,9 @@ public abstract class GenericInterpreter implements Interpreter {
 	/** Called before {@link #exec}.
 	 * <p>Default: call {@link #beforeExec} and push the scope
 	 * as the active one.
+	 *
+	 * @param scope the scope given to {@link #interpret}. Null means
+	 * {@link Scopes#getCurrent}.
 	 * @since 5.0.0
 	 */
 	protected void beforeInterpret(Scope scope) {
@@ -202,7 +243,10 @@ public abstract class GenericInterpreter implements Interpreter {
 	}
 
 	/** Called after {@link #exec}.
-	 * <p>Default: call {@link #afterExec}.
+	 * <p>Default: pop the scope pushed by {@link #beforeInterpret} and call
+	 * {@link #afterExec}.
+	 *
+	 * @param scope the scope given to {@link #interpret}
 	 * @since 5.0.0
 	 */
 	protected void afterInterpret(Scope scope) {
@@ -228,8 +272,16 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * <p>It is usually called to search scopes and variable resolvers,
 	 * when the real interpreter failed to find a variable in its own scope.
 	 *
+	 * <p>It searches, in this order, the attributes of the current execution,
+	 * the attributes and fellows of the current scope (and its ancestors),
+	 * the XEL variables of the page, and then the implicit variables.
+	 * If {@link #getCurrent} returns null, it searches only the implicit variables.
+	 *
 	 * <p>Note: We use {@link #UNDEFINED} to denote undefined since 2.4.0,
 	 * while null is a valid value.
+	 *
+	 * @param name the variable name
+	 * @return the value, or {@link #UNDEFINED} if not defined
 	 */
 	protected Object getFromNamespace(String name) {
 		final Scope scope = getCurrent();
@@ -282,9 +334,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * hierarchical scopes ({@link HierarchicalAware}).
 	 *
 	 * @param scope the scope to search from (never null).
-	 * Note: if {@link #getCurrent} returns null, this method simply returns
-	 * null (i.e., ignoring scope).
+	 * Note: if {@link #getCurrent} returns null, scope is ignored and
+	 * only the implicit variables are searched.
+	 * @param name the variable name
 	 * @param recurse whether to look for the parent scope, if any.
+	 * @return the value, or {@link #UNDEFINED} if not defined
 	 * @since 5.0.0
 	 */
 	protected Object getFromNamespace(Scope scope, String name, boolean recurse) {
@@ -301,6 +355,9 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * invoke this method if you invoke {@link #getFromNamespace}.
 	 * However, you have to invoke this method as the last step, if you
 	 * implement your own getFromNamespace from scratch.
+	 *
+	 * @param name the variable name
+	 * @return the value, or {@link #UNDEFINED} if not defined
 	 * @since 3.6.0
 	 */
 	protected static Object getImplicit(String name) {
@@ -327,6 +384,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	}
 
 	/** Handles the scope and then invoke {@link #exec}.
+	 * If the language definition has an each-time script, it is prepended to
+	 * the script.
 	 * <p>Don't override this method, rather, override {@link #exec}.
 	 * @since 5.0.0
 	 */
@@ -350,6 +409,10 @@ public abstract class GenericInterpreter implements Interpreter {
 	}
 
 	/** Returns null since retrieving methods is not supported.
+	 *
+	 * @param name the method name
+	 * @param argTypes the list of argument types
+	 * @return always null
 	 * @since 3.0.0
 	 */
 	public Function getFunction(String name, Class[] argTypes) {
@@ -357,6 +420,12 @@ public abstract class GenericInterpreter implements Interpreter {
 	}
 
 	/** Returns null since retrieving methods is not supported.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the method name
+	 * @param argTypes the list of argument types
+	 * @return always null
 	 * @since 5.0.0
 	 */
 	public Function getFunction(Scope scope, String name, Class[] argTypes) {
@@ -366,6 +435,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	/** Tests whether the variable exists.
 	 *
 	 * <p>Deriving class shall override {@link #contains(String)}, instead of this method.
+	 * @param name the variable name
+	 * @return whether the variable is defined in this interpreter
 	 * @since 2.4.0
 	 */
 	public boolean containsVariable(String name) {
@@ -384,6 +455,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * as a reference to identify the interpreter's scope.
 	 *
 	 * <p>Deriving class shall override {@link #contains(Scope,String)}, instead of this method.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @return whether the variable exists
 	 * @since 5.0.0
 	 */
 	public boolean containsVariable(Scope scope, String name) {
@@ -401,6 +477,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	/** Retrieve the variable.
 	 *
 	 * <p>Deriving class shall override {@link #get(String)}, instead of this method.
+	 * @param name the variable name
+	 * @return the value, or null if not defined
 	 */
 	public Object getVariable(String name) {
 		beforeExec();
@@ -424,6 +502,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * <p>This method is part of {@link HierarchicalAware}.
 	 * It is defined here to simplify the implementation of the
 	 * deriving classes, if they support the hierarchical scopes.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @return the value, or null if not defined
 	 * @since 5.0.0
 	 */
 	public Object getVariable(Scope scope, String name) {
@@ -441,6 +524,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	/** Sets the variable to this interpreter.
 	 *
 	 * <p>Deriving class shall override {@link #set(String,Object)}, instead of this method.
+	 * @param name the variable name
+	 * @param value the value
 	 */
 	public final void setVariable(String name, Object value) {
 		beforeExec();
@@ -456,6 +541,11 @@ public abstract class GenericInterpreter implements Interpreter {
 	 *
 	 * <p>Deriving class shall override {@link #set(Scope,String,Object)},
 	 * instead of this method.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
+	 * @param value the value
 	 * @since 5.0.0
 	 */
 	public final void setVariable(Scope scope, String name, Object value) {
@@ -470,6 +560,7 @@ public abstract class GenericInterpreter implements Interpreter {
 	/** Removes the variable from this interpreter.
 	 *
 	 * <p>Deriving class shall override {@link #unset(String)}, instead of this method.
+	 * @param name the variable name
 	 */
 	public final void unsetVariable(String name) {
 		beforeExec();
@@ -484,6 +575,10 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * scope identified by the specified scope.
 	 *
 	 * <p>Deriving class shall override {@link #unset(Scope,String)}, instead of this method.
+	 *
+	 * @param scope the scope used as a reference to identify the
+	 * interpreter's scope
+	 * @param name the variable name
 	 * @since 5.0.0
 	 */
 	public final void unsetVariable(Scope scope, String name) {
@@ -508,6 +603,8 @@ public abstract class GenericInterpreter implements Interpreter {
 	 * not search variables defined in ZK scope.
 	 *
 	 * <p>This method will handle {@link Scopes#getCurrent} automatically.
+	 *
+	 * @return the current scope, or null if no scope is allowed
 	 * @since 5.0.0
 	 */
 	protected Scope getCurrent() {

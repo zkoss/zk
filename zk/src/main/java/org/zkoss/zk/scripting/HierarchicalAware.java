@@ -47,6 +47,8 @@ public interface HierarchicalAware {
 	 * @param scope the scope used as a reference to identify the
 	 * correct scope for searching the variable.
 	 * Note: this method doesn't look for any variable stored in scope.
+	 * @param name the variable name
+	 * @return whether the variable is defined in the identified scope
 	 * @since 5.0.0
 	 */
 	public boolean containsVariable(Scope scope, String name);
@@ -62,6 +64,8 @@ public interface HierarchicalAware {
 	 * @param scope the scope used as a reference to identify the
 	 * correct scope for searching the variable.
 	 * Note: this method doesn't look for any variable stored in scope.
+	 * @param name the variable name
+	 * @return the value, or null if not defined
 	 * @since 5.0.0
 	 */
 	public Object getVariable(Scope scope, String name);
@@ -74,8 +78,10 @@ public interface HierarchicalAware {
 	 * correct scope for storing the variable.
 	 *
 	 * @param scope the scope used as a reference to identify the
-	 * correct scope for searching the variable.
-	 * Note: this method doesn't look for any variable stored in scope.
+	 * correct scope for storing the variable.
+	 * Note: this method doesn't store any variable in scope.
+	 * @param name the variable name
+	 * @param value the value
 	 * @since 5.0.0
 	 */
 	public void setVariable(Scope scope, String name, Object value);
@@ -88,8 +94,9 @@ public interface HierarchicalAware {
 	 * correct scope for removing the variable.
 	 *
 	 * @param scope the scope used as a reference to identify the
-	 * correct scope for searching the variable.
-	 * Note: this method doesn't look for any variable stored in scope.
+	 * correct scope for removing the variable.
+	 * Note: this method doesn't remove any variable stored in scope.
+	 * @param name the variable name
 	 * @since 5.0.0
 	 */
 	public void unsetVariable(Scope scope, String name);
@@ -105,8 +112,10 @@ public interface HierarchicalAware {
 	 * @param scope the scope used as a reference to identify the
 	 * correct scope for searching the method.
 	 * Note: this method doesn't look for any variable stored in scope.
+	 * @param name the method name
 	 * @param argTypes the list of argument (a.k.a., parameter) types.
 	 * If null, Class[0] is assumed.
+	 * @return the method, or null if not defined
 	 * @since 5.0.0
 	 */
 	public Function getFunction(Scope scope, String name, Class[] argTypes);
