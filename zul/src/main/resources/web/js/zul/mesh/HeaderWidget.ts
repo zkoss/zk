@@ -12,9 +12,11 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+/** The sort direction of a header: whether, and how, its column is sorted. */
 export type SortDirection = 'ascending' | 'descending' | 'natural';
 /**
- * A skeletal implementation for a header.
+ * A skeletal implementation for a header, i.e. the header cell of a column of a
+ * mesh widget, such as a grid, a listbox or a tree.
  */
 @zk.WrapClass('zul.mesh.HeaderWidget')
 export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellElement> {
@@ -46,12 +48,25 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	_checked?: boolean; // zul.sel.SelectWidget.prototype._isAllSelected
 	/** @internal */
 	_sortDirection!: SortDirection;
+	/**
+	 * Returns the sort direction.
+	 * @returns the sort direction, see {@link SortWidget.getSortDirection}.
+	 */
 	abstract getSortDirection(): SortDirection;
+	/**
+	 * Sets the sort direction, see {@link SortWidget.setSortDirection}.
+	 *
+	 * @param sortDirection - the sort direction
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	abstract setSortDirection(sortDirection: SortDirection, opts?: Record<string, boolean>): this;
 
 	/**
 	 * @returns the horizontal alignment of this column.
-	 * @defaultValue `null` (system default: left unless CSS specified).
+	 * @defaultValue `undefined`. No inline `text-align` is set then, so the
+	 * alignment is left unless CSS specifies otherwise.
 	 */
 	getAlign(): string | undefined {
 		return this._align;
@@ -59,6 +74,13 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * Sets the horizontal alignment of this column.
+	 * It sets `text-align` of the header cell at once if the header is bound.
+	 *
+	 * @param align - the alignment, such as `left`, `center` or `right`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getAlign}
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -72,15 +94,23 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	}
 
 	/**
-	 * @returns the vertical alignment of this grid.
-	 * @defaultValue `null` (system default: top).
+	 * @returns the vertical alignment of this column.
+	 * @defaultValue `undefined`. No inline `vertical-align` is set then, so the
+	 * alignment is decided by CSS.
 	 */
 	getValign(): string | undefined {
 		return this._valign;
 	}
 
 	/**
-	 * Sets the vertical alignment of this grid.
+	 * Sets the vertical alignment of this column.
+	 * It sets `vertical-align` of the header cell at once if the header is bound.
+	 *
+	 * @param valign - the alignment, such as `top`, `middle` or `bottom`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getValign}
 	 */
 	setValign(valign: string, opts?: Record<string, boolean>): this {
 		const o = this._valign;
@@ -93,10 +123,22 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return this;
 	}
 
+	/**
+	 * Returns the height of this header.
+	 * @returns the height of this header, or `undefined` if not set.
+	 */
 	override getHeight(): string | undefined {
 		return this._height;
 	}
 
+	/**
+	 * Sets the height of this header and rerenders the whole mesh widget.
+	 *
+	 * @param height - the height
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	override setHeight(height: string, opts?: Record<string, boolean>): this {
 		const o = this._height;
 		this._height = height;
@@ -108,6 +150,11 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return this;
 	}
 
+	/**
+	 * Returns the width of this header.
+	 * @returns the width of this header, or `undefined` if not set. Note that it
+	 * returns `0` instead of the width if the header is not visible.
+	 */
 	override getWidth(): string | undefined {
 		// NOTE: Returning 0 is currently the intended behavior. A return value of 0 from getWidth is acceptable
 		// in two current use cases.
@@ -123,6 +170,12 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return this.isVisible() ? this._width : 0 as never;
 	}
 
+	/**
+	 * Sets the width of this header and rerenders the whole mesh widget.
+	 *
+	 * @param width - the width
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		this._width = width;
 		this.updateMesh_();
@@ -130,7 +183,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	}
 
 	// Bug ZK-2401
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 
@@ -183,7 +235,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		}
 	}
 
-	/** @internal */
 	override setFlexSize_(flexSize: zk.FlexSize, isFlexMin?: boolean): void {
 		if (this._cssflex && this.parent!.getFlexContainer_() != null && !isFlexMin)
 			return;
@@ -199,17 +250,14 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 			super.setFlexSize_(flexSize, isFlexMin);
 	}
 
-	/** @internal */
 	override getContentEdgeHeight_(): number {
 		return zk(this).sumStyles('tb', jq.margins);
 	}
 
-	/** @internal */
 	override getContentEdgeWidth_(): number {
 		return zk(this).sumStyles('lr', jq.margins);
 	}
 
-	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '';
 		if (this._hflexWidth) {
@@ -227,21 +275,31 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	}
 
 	/**
-	 * @returns the mesh widget that this belongs to.
+	 * @returns the mesh widget that this belongs to, or `undefined` if it has no
+	 * parent.
 	 */
 	getMeshWidget(): zul.mesh.MeshWidget | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
 	/**
-	 * @returns whether the widget is sortable or not.
+	 * @returns whether the widget is sortable or not. A subclass overrides it to
+	 * return `true` if it has a sorter.
 	 * @defaultValue `false`.
-	 * @internal
+	 * @protected
 	 */
 	isSortable_(): boolean {
 		return false;
 	}
 
+	/**
+	 * Shows or hides this header and rerenders the whole mesh widget. If the
+	 * header becomes visible, has a width and no flex width, the width is also
+	 * sent to the server as the `onColSize` event of the parent.
+	 *
+	 * @param visible - whether the header is visible
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this.isVisible() != visible) {
 			super.setVisible(visible);
@@ -258,11 +316,15 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return this;
 	}
 
+	/**
+	 * Returns the element that holds the label.
+	 * @returns the element that holds the label, i.e. the first `div` of the header
+	 * cell.
+	 */
 	override getTextNode(): HTMLElement | undefined {
 		return jq(this.$n_()).find('>div:first')[0];
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this.parent!.isSizable())
@@ -301,7 +363,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		this.fixFaker_();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._dragsz) {
 			this._dragsz.destroy();
@@ -408,7 +469,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		}
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var tg = evt.domTarget,
 			wgt = zk.Widget.$(tg)!,
@@ -428,7 +488,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		}
 	}
 
-	/** @internal */
 	override doDoubleClick_(evt: zk.Event): void {
 		if (this._dragsz) {
 			var n = this.$n(),
@@ -449,7 +508,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 			super.doDoubleClick_(evt);
 	}
 
-	/** @internal */
 	override doMouseMove_(evt: zk.Event): void {
 		if (zk.dragging || !this.parent!.isSizable())
 			return;
@@ -462,7 +520,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		}
 	}
 
-	/** @internal */
 	override doMouseOut_(evt: zk.Event): void {
 		if (this.parent!.isSizable()) {
 			var n = this.$n_();
@@ -471,7 +528,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		super.doMouseOut_(evt);
 	}
 
-	/** @internal */
 	override ignoreDrag_(pt: zk.Offset): boolean {
 		if (this.parent!.isSizable()) {
 			var n = this.$n(),
@@ -482,18 +538,14 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	}
 
 	//@Override to avoid add child offset
-	/** @internal */
 	override ignoreChildNodeOffset_(attr: string): boolean {
 		return true;
 	}
 
-	/** @internal */
 	override listenOnFitSize_(): void { return; } // skip flex
-	/** @internal */
 	override unlistenOnFitSize_(): void { return; }
 
 	//@Override to find the minimum width of listheader
-	/** @internal */
 	override beforeMinFlex_(o: zk.FlexOrient): number | undefined {
 		if (o == 'w') {
 			var wgt = this.getMeshWidget();
@@ -509,14 +561,12 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return undefined;
 	}
 
-	/** @internal */
 	override clearCachedSize_(): void {
 		super.clearCachedSize_();
 		this.getMeshWidget()?._clearCachedSize();
 	}
 
 	//@Override to get width/height of MeshWidget
-	/** @internal */
 	override getParentSize_(): { height: number; width: number } {
 		var mw = this.getMeshWidget()!,
 			p = mw.$n(),
@@ -531,7 +581,6 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return { height: 0, width: 0 };
 	}
 
-	/** @internal */
 	override isWatchable_(name: string, p: zk.Widget, cache?: Record<string, unknown>): boolean {
 		//Bug 3164504: Hflex will not recalculate when the colum without label
 		//Cause: DIV (parent of HeadWidget) is invisible if all columns have no label
@@ -545,17 +594,21 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return x >= this.$n_().offsetWidth - 8;
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<th', this.domAttrs_({ domClass: true }), ' class="z-renderdefer"></th>');
 	}
 
-	/** @internal */
 	override afterClearFlex_(): void {
 		this.parent!.afterClearFlex_();
 	}
 
-	/** @internal */
+	/**
+	 * Returns the width of the content of this header.
+	 * @returns the width of the content (the label and the children) of this
+	 * header, plus its padding and border, in pixels. It is used to calculate the
+	 * minimum width of a column.
+	 * @protected
+	 */
 	getContentWidth_(): number {
 		var $cv = zk(this.$n('cave')),
 			isTextOnly = !this.nChildren && !this._iconSclass,
@@ -731,6 +784,13 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		zUtl.fireSized(mesh, -1); //no beforeSize
 	}
 
+	/**
+	 * Draws the header as a `th` cell with the sort icon, the label, the button of
+	 * the column menu (if the parent has a menupopup other than `none`) and the
+	 * children.
+	 *
+	 * @param out - the array to push the HTML fragments to
+	 */
 	static redraw(this: HeaderWidget, out: string[]): void {
 		const uuidHTML = this.uuid,
 			/*safe*/ label = this.domContent_();

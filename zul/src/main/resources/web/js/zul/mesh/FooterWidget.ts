@@ -13,7 +13,9 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A skeletal implementation for a footer.
+ * A skeletal implementation for a footer, i.e. a cell of the footer row of a mesh
+ * widget, such as a grid, a listbox or a tree.
+ * @since 5.0.4
  */
 @zk.WrapClass('zul.mesh.FooterWidget')
 export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellElement> {
@@ -35,7 +37,14 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * Sets the number of columns to span this footer.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	 * It is the same as the colspan attribute of HTML TD tag.
+	 * The DOM is updated at once if the footer is bound.
+	 *
+	 * @param span - the number of columns to span
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getSpan}
 	 */
 	setSpan(span: number, opts?: Record<string, boolean>): this {
 		const o = this._span;
@@ -51,7 +60,9 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * @returns the horizontal alignment of this footer.
-	 * @defaultValue `null` (system default: left unless CSS specified).
+	 * @defaultValue `undefined`. No alignment is set then, so the footer takes
+	 * the alignment of the header in the same column if it has one, or else the
+	 * alignment is left unless CSS specifies otherwise.
 	 */
 	getAlign(): string | undefined {
 		return this._align;
@@ -59,6 +70,14 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * Sets the horizontal alignment of this footer.
+	 * It sets the `align` attribute of the footer cell at once if the footer is
+	 * bound.
+	 *
+	 * @param align - the alignment, such as `left`, `center` or `right`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getAlign}
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -74,7 +93,9 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * @returns the vertical alignment of this footer.
-	 * @defaultValue `null` (system default: top).
+	 * @defaultValue `undefined`. No alignment is set then, so the footer takes
+	 * the alignment of the header in the same column if it has one, or else the
+	 * alignment is decided by CSS.
 	 */
 	getValign(): string | undefined {
 		return this._valign;
@@ -82,6 +103,14 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 
 	/**
 	 * Sets the vertical alignment of this footer.
+	 * It sets the `vAlign` property of the footer cell at once if the footer is
+	 * bound.
+	 *
+	 * @param valign - the alignment, such as `top`, `middle` or `bottom`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getValign}
 	 */
 	setValign(valign: string, opts?: Record<string, boolean>): this {
 		const o = this._valign;
@@ -96,15 +125,16 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	}
 
 	/**
-	 * @returns the mesh widget that this belongs to.
+	 * @returns the mesh widget that this belongs to, or `undefined` if it has no
+	 * parent.
 	 */
 	getMeshWidget(): zul.mesh.MeshWidget | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
 	/**
-	 * @returns the column that is in the same column as
-	 * this footer, or null if not available.
+	 * @returns the header widget (such as a column) that is in the same column as
+	 * this footer, or `undefined` if not available.
 	 */
 	getHeaderWidget(): zul.mesh.HeaderWidget | undefined {
 		var meshWidget = this.getMeshWidget();
@@ -116,7 +146,13 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the alignment styles: if this footer has no alignment, the alignment of
+	 * the header widget in the same column is used.
+	 *
+	 * @param no - the options to exclude some styles
+	 * @returns the CSS style
+	 */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '',
 			header = this.getHeaderWidget();
@@ -132,13 +168,11 @@ export abstract class FooterWidget extends zul.LabelImageWidget<HTMLTableCellEle
 		return super.domStyle_(no) + style;
 	}
 
-	/** @internal */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		return super.domAttrs_(no)
 			+ (this._span > 1 ? ' colspan="' + this._span + '"' : '');
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<td', this.domAttrs_({domClass: true}), ' class="z-renderdefer"></td>');
 	}

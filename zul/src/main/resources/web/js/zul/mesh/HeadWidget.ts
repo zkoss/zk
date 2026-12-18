@@ -34,6 +34,10 @@ function _syncFrozen(wgt: HeadWidget): void {
 	}
 }
 
+/**
+ * A skeletal implementation for the head of a mesh widget, i.e. the header row
+ * that holds the headers ({@link HeaderWidget}) of a grid, a listbox or a tree.
+ */
 @zk.WrapClass('zul.mesh.HeadWidget')
 export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	// NOTE: Parent could be null because it is checked in `afterChildrenFlex_`.
@@ -45,14 +49,21 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	/** @internal */
 	_sizable?: boolean;
 	// FIXME: The following three properties are never assigned.
+	/** Declared for the header faker `col` element; this class never assigns it. */
 	hdfaker!: HTMLTableColElement;
+	/** Declared for the body faker `col` element; this class never assigns it. */
 	bdfaker!: HTMLTableColElement;
+	/** Declared for the footer faker `col` element; this class never assigns it. */
 	ftfaker!: HTMLTableColElement;
 	/** @internal */
 	_menupopup?: string;
 	/** @internal */
 	_mpop?: zul.menu.Menupopup;
 
+	/**
+	 * Creates a head and registers {@link onColSize} as its `onColSize` listener
+	 * (priority -1000).
+	 */
 	constructor() {
 		super(); // FIXME: reconsider constructor params
 		this.listen({ onColSize: this }, -1000);
@@ -60,6 +71,7 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 
 	/**
 	 * @returns whether the width of the child column is sizable.
+	 * @defaultValue `false`.
 	 */
 	isSizable(): boolean {
 		return !!this._sizable;
@@ -70,7 +82,13 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	 * If true, an user can drag the border between two columns (e.g.,
 	 * {@link HeaderWidget})
 	 * to change the widths of adjacent columns.
-	 * @defaultValue `false`.
+	 * This widget is rerendered if the value changes.
+	 *
+	 * @param sizable - `true` to make the columns sizable
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isSizable}
 	 */
 	setSizable(sizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._sizable;
@@ -83,10 +101,24 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		return this;
 	}
 
+	/**
+	 * Returns whether this head is visible.
+	 * @returns whether this head is visible. It only checks this widget, not its
+	 * ancestors.
+	 */
 	override isVisible(): boolean {
 		return this._visible;
 	}
 
+	/**
+	 * Shows or hides this head: it is rerendered, and the height of the body of the
+	 * mesh widget is adjusted afterwards.
+	 *
+	 * @param visible - whether the head is visible
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._visible;
 		this._visible = visible;
@@ -112,7 +144,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		return this;
 	}
 
-	/** @internal */
 	override removeChildHTML_(child: zul.mesh.HeaderWidget, ignoreDom?: boolean): void {
 		super.removeChildHTML_(child, ignoreDom);
 		if (!(this instanceof zul.mesh.Auxhead))
@@ -121,23 +152,46 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 	}
 
 	//bug #3014664
+	/**
+	 * Ignores the argument: a head is never flexible, so it always applies `false`.
+	 *
+	 * @param vflex - ignored
+	 * @returns this widget
+	 */
 	override setVflex(vflex: string): this {
 		return super.setVflex(false);
 	}
 
 	//bug #3014664
+	/**
+	 * Ignores the argument: a head is never flexible, so it always applies `false`.
+	 *
+	 * @param hflex - ignored
+	 * @returns this widget
+	 */
 	override setHflex(hflex: string): this {
 		return super.setHflex(false);
 	}
 
 	/**
-	 * @returns the mesh widget that this belongs to.
+	 * @returns the mesh widget that this belongs to, or `undefined` if it has no
+	 * parent.
 	 * @since 5.0.5
 	 */
 	getMeshWidget(): zul.mesh.MeshWidget | undefined {
 		return this.parent;
 	}
 
+	/**
+	 * Handles the `onColSize` event, which is fired when a column is resized
+	 * or shown. It stores the inner width of the mesh widget (the sum of the widths
+	 * in `evt.widths`, if given), sends it to the server as `onInnerWidth`,
+	 * schedules an `onRender`, and clears `span` and `sizedByContent` of the mesh
+	 * widget without rerendering it.
+	 *
+	 * @param evt - the `onColSize` event, with the widths (`widths`) of all
+	 * columns after resizing
+	 */
 	onColSize(evt: zk.Event & { widths?: string[] }): void {
 		var owner = this.parent!,
 			widths = evt.widths,
@@ -153,7 +207,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		owner.disableAutoSizing_(); // clear span and sizedByContent without rerender
 	}
 
-	/** @internal */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		after.push(() => {
@@ -161,7 +214,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		jq(this.hdfaker).remove();
 		jq(this.bdfaker).remove();
@@ -169,7 +221,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zul.mesh.HeaderWidget): void {
 		super.onChildAdded_(child);
 		if (this.desktop) {
@@ -255,7 +306,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		}
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zul.mesh.HeaderWidget): void {
 		super.onChildRemoved_(child);
 		if (this.desktop) {
@@ -269,7 +319,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		}
 	}
 
-	/** @internal */
 	override beforeChildrenFlex_(hwgt: zul.mesh.HeaderWidget): boolean {
 		if (hwgt && !hwgt._flexFixed) {
 			//bug #3033010
@@ -292,7 +341,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		return true;
 	}
 
-	/** @internal */
 	override afterChildrenFlex_(hwgt?: zul.mesh.HeaderWidget): void {
 		var wgt = this.parent!,
 			ebody = wgt.ebody!,
@@ -406,23 +454,26 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 		}
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<tr', this.domAttrs_({ domClass: true }), ' class="z-renderdefer"></tr>');
 	}
 
-	/** @internal */
 	override getFlexDirection_(): string {
 		return 'row';
 	}
 
-	/** @internal */
 	override afterClearFlex_(): void {
 		var mesh = this.parent!;
 		if (mesh._cssflex)
 			mesh.ehdfaker!.style.display = '';
 	}
 
+	/**
+	 * Draws the head as a `tr` with its headers, followed by a `th` for the
+	 * scrollbar if the mesh widget uses the native scrollbar.
+	 *
+	 * @param out - the array to push the HTML fragments to
+	 */
 	static redraw(this: HeadWidget, out: string[]): void {
 		out.push('<tr', this.domAttrs_(), ' style="text-align: left;">');
 		for (var w = this.firstChild; w; w = w.nextSibling)

@@ -13,7 +13,9 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A skeletal implementation for a column menu widget.
+ * A skeletal implementation for a column menu widget, i.e. the head widget (such as
+ * the columns of a grid) that can show a menu on each column header to sort,
+ * group, show or hide columns.
  * @since 6.5.0
  */
 @zk.WrapClass('zul.mesh.ColumnMenuWidget')
@@ -32,7 +34,10 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	_mref?: zul.mesh.HeaderWidget;
 
 	/**
-	 * @returns whether to enable hiding of the widget with the header context menu.
+	 * Returns whether hiding of columns is enabled in the header context menu.
+	 * @returns whether to enable hiding of columns with the header context menu.
+	 * Note that it is only applied when {@link getMenupopup} is `auto` or
+	 * `auto-keep`.
 	 * @defaultValue `true`.
 	 */
 	isColumnshide(): boolean {
@@ -40,8 +45,13 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	}
 
 	/**
-	 * Sets whether to enable hiding of the widget with the header context menu.
-	 * <p>Note that it is only applied when {@link getMenupopup} is auto.
+	 * Sets whether to enable hiding of columns with the header context menu.
+	 * If this widget is bound, a new column menu is created at once.
+	 *
+	 * @param columnshide - `true` to enable hiding of columns
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link isColumnshide}
 	 */
 	setColumnshide(columnshide: boolean, opts?: Record<string, boolean>): this {
 		const o = this._columnshide;
@@ -56,7 +66,10 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	}
 
 	/**
-	 * @returns whether to enable grouping of the widget with the header context menu.
+	 * Returns whether grouping of columns is enabled in the header context menu.
+	 * @returns whether to enable grouping of columns with the header context menu.
+	 * Note that it is only applied when {@link getMenupopup} is `auto` or
+	 * `auto-keep`.
 	 * @defaultValue `true`.
 	 */
 	isColumnsgroup(): boolean {
@@ -64,8 +77,13 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	}
 
 	/**
-	 * Sets whether to enable grouping of the widget with the header context menu.
-	 * <p>Note that it is only applied when {@link getMenupopup} is auto.
+	 * Sets whether to enable grouping of columns with the header context menu.
+	 * If this widget is bound, a new column menu is created at once.
+	 *
+	 * @param columnsgroup - `true` to enable grouping of columns
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link isColumnsgroup}
 	 */
 	setColumnsgroup(columnsgroup: boolean, opts?: Record<string, boolean>): this {
 		const o = this._columnsgroup;
@@ -80,9 +98,10 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	}
 
 	/**
+	 * Returns the ID of the menupopup that appears when a column header is clicked.
 	 * @returns the ID of the Menupopup ({@link zul.menu.Menupopup}) that should appear
-	 * when the user clicks on the element.
-	 * @defaultValue none (a default menupoppup).
+	 * when the user clicks on the element, `auto`, `auto-keep` or `none`.
+	 * @defaultValue `"none"`, that is, no column menu.
 	 */
 	getMenupopup(): string {
 		return this._menupopup;
@@ -91,27 +110,31 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	/**
 	 * Sets the ID of the menupopup ({@link zul.menu.Menupopup}) that should appear
 	 * when the user clicks on the element of each column.
+	 * This widget is rerendered if the value changes.
 	 *
-	 * <p>An onOpen event is sent to the popup menu if it is going to
+	 * An onOpen event is sent to the popup menu if it is going to
 	 * appear. Therefore, developers can manipulate it dynamically
 	 * (perhaps based on OpenEvent.getReference) by listening to the onOpen
 	 * event.
 	 *
-	 * <p>Note: To simplify the use, it ignores the ID space when locating
+	 * Note: To simplify the use, it ignores the ID space when locating
 	 * the component at the client. In other words, it searches for the
 	 * first component with the specified ID, no matter it is in
 	 * the same ID space or not.
 	 *
-	 * <p>If there are two components with the same ID (of course, in
+	 * If there are two components with the same ID (of course, in
 	 * different ID spaces), you can specify the UUID with the following
 	 * format:<br/>
 	 * `uuid(comp_uuid)`
 	 *
-	 * @param mpop - an ID of the menupopup component, "none", "auto" or "auto-keep".
-	 * 	"none" is assumed by default, "auto" means the menupopup component is
-	 *  created automatically, "auto-keep" means the menupopup component is
-	 *  created automatically and keep the menupopup open after setting column visibility.
-	 * @see {@link setMenupopup}
+	 * @param menupopup - an ID of the menupopup component, `none`, `auto` or
+	 * `auto-keep`. `none` is assumed by default, `auto` means the menupopup
+	 * component is created automatically, `auto-keep` means the menupopup component
+	 * is created automatically and kept open after setting column visibility.
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getMenupopup}
 	 */
 	setMenupopup(menupopup: string, opts?: Record<string, boolean>): this {
 		const o = this._menupopup;
@@ -126,7 +149,6 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({ onResponse: this });
@@ -138,7 +160,6 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onResponse: this });
 		if (this._mpop) {
@@ -149,6 +170,10 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Synchronizes the column menu after an AU response, if a synchronization is
+	 * pending, see {@link syncColMenu}.
+	 */
 	onResponse(): void {
 		if (this._shallColMenu)
 			this.syncColMenu();
@@ -174,6 +199,7 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 	 * at the server (i.e., {@link inServer} is true).
 	 * You have to invoke this method only if you create this widget
 	 * at client and change the content of the column's menu.
+	 * It does nothing if the menu is not created.
 	 */
 	syncColMenu(): void {
 		this._shallColMenu = false;
@@ -236,7 +262,6 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 		this._mref = (evt.data as { reference: zul.mesh.HeaderWidget }).reference;
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zul.mesh.HeaderWidget): void {
 		super.onChildAdded_(child);
 		this._syncColMenu();
@@ -245,7 +270,6 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 			mesh._syncEmpty();
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zul.mesh.HeaderWidget): void {
 		super.onChildRemoved_(child);
 		if (!this.childReplacing_)
@@ -255,12 +279,18 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 			mesh._syncEmpty();
 	}
 
-	/** @internal */
+	/**
+	 * Returns the name of the package that provides grouping.
+	 * @returns the name of the package that provides grouping, which is loaded when
+	 * the menu is created, or an empty string if it has none. A subclass overrides
+	 * it, such as `zkex.grid` for grid columns.
+	 * @defaultValue `""`.
+	 * @protected
+	 */
 	getGroupPackage_(): string { // FIXME: orignally, `zk.$void`
 		return '';
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var cls = '';
 		if (this._menupopup != 'none')
@@ -270,7 +300,8 @@ export abstract class ColumnMenuWidget extends zul.mesh.HeadWidget {
 }
 
 /**
- * The Columns' Menu popup
+ * The menu popup of the columns (a {@link ColumnMenuWidget}). It has the items to
+ * sort and group the column, and to show or hide each column.
  * @since 6.5.0
  */
 @zk.WrapClass('zul.mesh.ColumnMenupopup')
@@ -286,47 +317,78 @@ export class ColumnMenupopup extends zul.menu.Menupopup {
 	/** @internal */
 	_ungroup?: zul.menu.Menuitem;
 
+	/**
+	 * Returns the column menu widget that owns this popup.
+	 * @returns the column menu widget that owns this popup.
+	 */
 	getColumns(): zul.mesh.ColumnMenuWidget | undefined {
 		return this._columns;
 	}
 
+	/**
+	 * Sets the column menu widget that owns this popup.
+	 *
+	 * @param columns - the column menu widget
+	 * @returns this widget
+	 * @see {@link getColumns}
+	 */
 	setColumns(columns: zul.mesh.ColumnMenuWidget): this {
 		this._columns = columns;
 		return this;
 	}
 
+	/**
+	 * Creates the popup of a column menu widget.
+	 * @param opts - the properties to set; `columns` is required, it is the column
+	 * menu widget that owns this popup
+	 */
 	// eslint-disable-next-line @typescript-eslint/no-useless-constructor
 	constructor(opts: { columns: zul.mesh.ColumnMenuWidget }) {
 		super(opts);
 	}
 
-	/** @internal */
+	/**
+	 * Creates the menu items and appends this popup to the page of the column menu
+	 * widget.
+	 *
+	 * @param opts - the properties passed to the constructor
+	 */
 	override afterCreated_(opts: { columns: zul.mesh.ColumnMenuWidget }): void {
 		super.afterCreated_(opts);
 		this._init();
 	}
 
 	/**
-	 * @returns the menuitem with ascending label
+	 * Returns the menuitem that sorts ascending.
+	 * @returns the menuitem with ascending label, or `undefined` if not created.
 	 */
 	getAscitem(): zul.menu.Menuitem | undefined {
 		return this._asc;
 	}
 
 	/**
-	 * @returns the menuitem with descending label
+	 * Returns the menuitem that sorts descending.
+	 * @returns the menuitem with descending label, or `undefined` if not created.
 	 */
 	getDescitem(): zul.menu.Menuitem | undefined {
 		return this._desc;
 	}
 
 	/**
-	 * @returns the menuitem with group label
+	 * Returns the menuitem that groups.
+	 * @returns the menuitem with group label, or `undefined` if there is none. It
+	 * exists only if the grouping feature (ZK PE/EE) is available and
+	 * {@link ColumnMenuWidget.isColumnsgroup} is `true`.
 	 */
 	getGroupitem(): zul.menu.Menuitem | undefined {
 		return this._group;
 	}
 
+	/**
+	 * Returns the menuitem that ungroups.
+	 * @returns the menuitem with ungroup label. It is always `undefined` in ZK CE;
+	 * ZK EE augments it.
+	 */
 	getUngroupitem(): zul.menu.Menuitem | undefined {
 		return undefined;
 	}
@@ -373,7 +435,9 @@ export class ColumnMenupopup extends zul.menu.Menupopup {
 	}
 
 	/**
-	 * Synchronizes the menu
+	 * Synchronizes the menu: removes the menu items after the descending one and
+	 * creates a separator and one checkable item for each column if
+	 * {@link ColumnMenuWidget.isColumnshide} is `true`.
 	 */
 	syncColMenu(): void {
 		var w = this._columns;
