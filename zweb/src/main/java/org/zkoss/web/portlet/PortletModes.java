@@ -32,6 +32,12 @@ public class PortletModes {
 	}
 
 	/** Returns the portlet mode of the specified name.
+	 * "EDIT", "HELP" and "VIEW" (upper case) return the constants
+	 * {@link PortletMode#EDIT}, {@link PortletMode#HELP} and
+	 * {@link PortletMode#VIEW}. Any other name returns a {@link PortletMode}
+	 * that is created once and then cached.
+	 * @param modeName the name of the portlet mode
+	 * @return the portlet mode
 	 */
 	public static final PortletMode toPortletMode(String modeName) {
 		PortletMode mode = _modes.get(modeName);

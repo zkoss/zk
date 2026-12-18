@@ -53,12 +53,27 @@ public class ResourceCaches {
 	 * or null if not found. The parser is defined by the loader defined
 	 * in {@link ResourceCache}.
 	 *
+	 * <p>An empty path is "/", and a path without the leading '/' is
+	 * prefixed with '/', unless it contains "://" (then it is a URL).
+	 * "/~ctx/..." refers to the extended context registered as ctx, or
+	 * the servlet context of ctx.
+	 * If loading fails with an exception that is, or is caused by, an
+	 * {@link java.io.IOException}, it is logged and null is returned. Any other
+	 * checked exception, and a malformed URL, is thrown as a
+	 * {@link SystemException}.
+	 *
+	 * @param <V> the type of the resource that the cache holds
 	 * @param cache the resource cache.
 	 * Note: its loader must extend from {@link ResourceLoader}.
+	 * @param ctx the servlet context to look for the resource
 	 * @param path the URI path
 	 * @param extra the extra parameter that will be passed to
 	 * {@link ResourceLoader#parse(String,File,Object)} and
-	 * {@link ResourceLoader#parse(String,URL,Object)}
+	 * {@link ResourceLoader#parse(String,URL,Object)}.
+	 * If the file doesn't exist, a non-null extra must be a
+	 * {@link ServletContextLocator}, which the loader uses to decide whether
+	 * the resource exists (null if not).
+	 * @return the resource, or null if not found or failed to load
 	 */
 	public static final <V> V get(ResourceCache<V> cache, ServletContext ctx, String path, Object extra) {
 		//20050905: Tom Yeh

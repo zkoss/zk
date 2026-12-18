@@ -24,13 +24,22 @@ import javax.servlet.http.HttpServletResponse;
 import org.zkoss.web.servlet.ServletOutputStreamWrapper;
 
 /**
- * A facade of RenderResponse that implements HttpServletRespose.
+ * A facade of RenderResponse that implements HttpServletResponse.
+ * The buffer, output, content type and URL encoding are of the portlet
+ * response. The methods that set a cookie, a header, the status, an error,
+ * a redirect, the character encoding, the locale or the content length do nothing.
  *
  * @author tomyeh
  */
 public class RenderHttpServletResponse implements HttpServletResponse {
 	private final RenderResponse _res;
 
+	/** Returns an instance of HttpServletResponse that represents the specified
+	 * render response, or the response itself if it is an HttpServletResponse.
+	 * @param res the render response to wrap
+	 * @return the HTTP servlet response facade
+	 * @throws IllegalArgumentException if res is null
+	 */
 	public static HttpServletResponse getInstance(RenderResponse res) {
 		if (res instanceof HttpServletResponse)
 			return (HttpServletResponse) res;

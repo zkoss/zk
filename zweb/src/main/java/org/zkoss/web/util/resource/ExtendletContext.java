@@ -55,32 +55,58 @@ public interface ExtendletContext {
 	 * Refer to {@link org.zkoss.web.servlet.Servlets#locate(javax.servlet.ServletContext, ServletRequest, String, org.zkoss.util.resource.Locator)}
 	 * for details. 
 	 *
+	 * @param request the request
+	 * @param response the response, which is used to encode the URL if it is
+	 * an {@link HttpServletResponse}
 	 * @param uri it must be empty or starts with "/". It might contain
 	 * "*" for current browser code and Locale.
 	 * @return the complete URL (excluding the machine name).
 	 * It includes the context path and the servlet to interpret
 	 * this extended resource.
+	 * @throws ServletException if failed to encode the URL
+	 * @throws IOException if failed to encode the URL
 	 */
 	public String encodeURL(ServletRequest request, ServletResponse response, String uri)
 			throws ServletException, IOException;
 
 	/** Returns  the encoded URL for send redirect.
 	 * The URL is also encoded with HttpServletResposne.encodeRedirectURL.
+	 * @param request the request
+	 * @param response the response used to encode the URL
+	 * @param uri the URI of the resource; it starts with "/"
+	 * @param params the parameters to append to the query string;
+	 * null to ignore
+	 * @param mode one of {@link org.zkoss.web.servlet.Servlets#OVERWRITE_URI},
+	 * {@link org.zkoss.web.servlet.Servlets#IGNORE_PARAM}
+	 * and {@link org.zkoss.web.servlet.Servlets#APPEND_PARAM}. It defines
+	 * how to handle if both uri and params contains the same parameter.
+	 * @return the encoded URL
 	 */
 	public String encodeRedirectURL(HttpServletRequest request, HttpServletResponse response, String uri, Map params,
 			int mode);
 
-	/* Returns the request dispatcher that acts as a wrapper for
-	 * the resource located at the given path, or null if not found.
+	/** Returns the request dispatcher that acts as a wrapper for
+	 * the resource located at the given path. The existence of the resource
+	 * is not checked.
+	 * @param uri the path of the resource, which starts with "/"
+	 * @return the request dispatcher; null if the servlet container returns null
 	 */
 	public RequestDispatcher getRequestDispatcher(String uri);
 
 	/** Includes the specified page.
 	 *
 	 * <p>Note: if you want to include the content into a different
-	 * writer, you have to use {@link org.zkoss.web.servlet.BufferedResponse}
+	 * writer, you have to use {@link org.zkoss.web.servlet.http.HttpBufferedResponse}
 	 * to 'wrap' the writer in the response.
 	 *
+	 * @param request the request
+	 * @param response the response
+	 * @param uri the URI to include. To include a resource of this context, it
+	 * must start with "~" and the name of the context (e.g., "~./zul/a.dsp")
+	 * @param params the parameters passed to the included page, or null to
+	 * keep those of the including page
+	 * @throws ServletException if failed to include the page
+	 * @throws IOException if failed to include the page
 	 * @since 3.5.2 
 	 */
 	public void include(HttpServletRequest request, HttpServletResponse response, String uri, Map params)
@@ -88,31 +114,30 @@ public interface ExtendletContext {
 
 	/** Returns the URL of the specified URI, or null if not found.
 	 *
-	 * <p>Unlike {@link #getLocator}, {@link #getResourceAsStream}
-	 * handles the JavaScript debugging. In other words,
-	 * if the JavaScript debugging is turned on, it will try to load
-	 * the non-compressed version.
+	 * <p>The implementation used by {@link ClassWebResource} doesn't handle
+	 * the JavaScript debugging, the same as {@link #getLocator}.
+	 * @param uri the URI of the resource
+	 * @return the URL of the resource, or null if not found
 	 */
 	public URL getResource(String uri);
 
 	/** Returns the resource of the specified URI as input stream,
 	 * or null if not found.
 	 *
-	 * <p>Unlike {@link #getLocator}, {@link #getResourceAsStream}
-	 * handles the JavaScript debugging. In other words,
-	 * if the JavaScript debugging is turned on, it will try to load
-	 * the non-compressed version.
+	 * <p>The implementation used by {@link ClassWebResource} doesn't handle
+	 * the JavaScript debugging, the same as {@link #getLocator}.
+	 * @param uri the URI of the resource
+	 * @return the stream of the resource, or null if not found
 	 */
 	public InputStream getResourceAsStream(String uri);
 
 	/** Returns the servlet context.
+	 * @return the servlet context
 	 */
 	public ServletContext getServletContext();
 
 	/** Returns the locator of this context used to locate resources.
-	 *
-	 * <p>Unlike {@link #getResource} and {@link #getResourceAsStream},
-	 * {@link #getLocator} doesn't handle the JavaScript debugging.
+	 * @return the locator
 	 */
 	public Locator getLocator();
 
@@ -120,6 +145,12 @@ public interface ExtendletContext {
 	 * "css".
 	 *
 	 * <p>It returns false if the request is included by other Servlets.
+	 * The implementation used by {@link ClassWebResource} also returns false
+	 * unless the extension is registered for compression, see
+	 * {@link ClassWebResource#setCompress}.
+	 * @param request the request
+	 * @param ext the extension, e.g, "js" and "css"
+	 * @return whether to compress the resource of the extension
 	 */
 	public boolean shallCompress(ServletRequest request, String ext);
 }

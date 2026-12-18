@@ -26,12 +26,14 @@ package org.zkoss.web.util.resource;
  */
 public interface ExtendletConfig {
 	/** Returns the Extendlet context.
+	 * @return the extendlet context of the {@link ClassWebResource} that
+	 * the extendlet is added to
 	 */
 	public ExtendletContext getExtendletContext();
 
 	/** Adds an extension that shall be compressed (unless being disabled
 	 * by the client).
-	 * @param ext
+	 * @param ext the extension, such as "js" and "css"
 	 * @since 5.0.0
 	 */
 	public void addCompressExtension(String ext);

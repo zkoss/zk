@@ -24,13 +24,20 @@ import javax.servlet.ServletResponse;
 
 /**
  * A facade of a PortletRequestDispatch for implementing RequestDispatcher.
- * 
+ * It is only a holder: {@link #forward} and {@link #include} throw
+ * {@link UnsupportedOperationException}.
+ *
  * @author tomyeh
  */
 public class PortletServletDispatcher implements RequestDispatcher {
 	private final PortletRequestDispatcher _rd;
 
-	/** Returns a facade instance for the specified dispatcher. */
+	/** Returns a facade instance for the specified dispatcher.
+	 * @param rd the portlet request dispatcher to wrap. If it is a
+	 * {@link RequestDispatcher}, it is returned directly.
+	 * @return the request dispatcher facade
+	 * @throws IllegalArgumentException if rd is null
+	 */
 	public static final RequestDispatcher getInstance(PortletRequestDispatcher rd) {
 		if (rd instanceof RequestDispatcher)
 			return (RequestDispatcher) rd;

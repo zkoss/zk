@@ -28,7 +28,7 @@ import javax.servlet.http.HttpServletResponse;
  * Filters use {@link FilterChain} to invoke the next filter
  * ({@link Filter}) in the chain,
  * or if the calling filter is the last filter in the chain,
- * to invoke {@link Extendlet} at the end of the chain. 
+ * to process the resource (with its {@link Extendlet}, if any).
  *
  * @author tomyeh
  * @since 3.5.1
@@ -36,10 +36,12 @@ import javax.servlet.http.HttpServletResponse;
 public interface FilterChain {
 	/**  Causes the next filter {@link Filter} in the chain to be invoked,
 	 * or if the calling filter is the last filter in the chain,
-	 * causes {@link Extendlet} at the end of the chain to be invoked.
+	 * causes the resource to be processed (with its {@link Extendlet}, if any).
 	 *
 	 * @param request the request (never null).
 	 * @param response the response (never null).
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to read the resource or write the response
 	 */
 	public void doFilter(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException;
 }

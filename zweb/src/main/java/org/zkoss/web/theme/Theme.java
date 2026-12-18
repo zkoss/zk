@@ -35,13 +35,15 @@ public abstract class Theme {
 
 	/**
 	 * Instantiate a theme with the given name
-	 * @param themeName name used to identify the theme
+	 * @param themeName name used to identify the theme;
+	 * null is treated as an empty string
 	 */
 	public Theme(String themeName) {
 		setName(themeName);
 	}
 
 	/**
+	 * Returns the name used to identify the theme.
 	 * @return name used to identify the theme
 	 */
 	public String getName() {
@@ -50,7 +52,8 @@ public abstract class Theme {
 
 	/**
 	 * Rename the theme
-	 * @param themeName new name used by the theme
+	 * @param themeName new name used by the theme;
+	 * null is treated as an empty string
 	 */
 	public void setName(String themeName) {
 		if (themeName == null)
@@ -59,6 +62,7 @@ public abstract class Theme {
 	}
 
 	/**
+	 * Returns the name of the theme.
 	 * @return name of the theme
 	 */
 	public String toString() {

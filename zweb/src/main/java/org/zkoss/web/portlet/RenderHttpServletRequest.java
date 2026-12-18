@@ -44,7 +44,17 @@ import org.zkoss.web.Attributes;
 
 /**
  * A facade of RenderRequest that implements HttpServletRequest.
- * 
+ * It looks up the HTTP servlet request behind the portlet request (see
+ * {@link #getHttpServletRequest}), and takes the headers, cookies, path and
+ * the like from it. If not found, it answers with the defaults, such as an
+ * empty string, -1, null or "GET". The content type is the one of the response,
+ * {@link #getContentLength} is -1, and {@link #getInputStream} and
+ * {@link #getReader} are always empty. It simulates an inclusion:
+ * the attributes {@link Attributes#INCLUDE_CONTEXT_PATH} and the like are
+ * provided, so {@link org.zkoss.web.servlet.Servlets#isIncluded} is true.
+ * The attributes, parameters, context path, session, locale, scheme and server
+ * are of the portlet request.
+ *
  * @author tomyeh
  */
 public class RenderHttpServletRequest implements HttpServletRequest {
@@ -53,6 +63,12 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 	private String _enc = "UTF-8";
 	private final Map<String, String> _attrs = new HashMap<String, String>(8);
 
+	/** Returns an instance of HttpServletRequest that represents the specified
+	 * render request, or the request itself if it is an HttpServletRequest.
+	 * @param req the render request to wrap
+	 * @return the HTTP servlet request facade
+	 * @throws IllegalArgumentException if req is null
+	 */
 	public static HttpServletRequest getInstance(RenderRequest req) {
 		if (req instanceof HttpServletRequest)
 			return (HttpServletRequest) req;
@@ -77,6 +93,10 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 
 	/** Returns the HTTP servlet request associated with the render request,
 	 * or null if not found.
+	 * It is looked up with the method <code>getHttpServletRequest</code> or
+	 * <code>getRequest</code> of the render request, if any.
+	 * @param req the render request
+	 * @return the HTTP servlet request, or null if not found
 	 * @since 5.0.6
 	 */
 	protected HttpServletRequest getHttpServletRequest(RenderRequest req) {
@@ -133,6 +153,9 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 		};
 	}
 
+	/** Returns the render request being wrapped by this object.
+	 * @return the wrapped render request
+	 */
 	public RenderRequest getRenderRequest() {
 		return _req;
 	}

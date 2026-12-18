@@ -34,13 +34,21 @@ import javax.servlet.http.HttpServletResponseWrapper;
 
 /**
  * A facade of a RequestDispatch for implementing PortletRequestDispatcher.
+ * Only {@link #include(RenderRequest, RenderResponse)} is implemented; the
+ * methods that accept a {@link PortletRequest} and a {@link PortletResponse}
+ * do nothing.
  *
  * @author tomyeh
  */
 public class ServletPortletDispatcher implements PortletRequestDispatcher {
 	private final RequestDispatcher _rd;
 
-	/** Returns a facade instance for the specified dispatcher. */
+	/** Returns a facade instance for the specified dispatcher.
+	 * @param rd the request dispatcher to wrap. If it is a
+	 * {@link PortletRequestDispatcher}, it is returned directly.
+	 * @return the portlet request dispatcher facade
+	 * @throws IllegalArgumentException if rd is null
+	 */
 	public static final PortletRequestDispatcher getInstance(RequestDispatcher rd) {
 		if (rd instanceof PortletRequestDispatcher)
 			return (PortletRequestDispatcher) rd;
