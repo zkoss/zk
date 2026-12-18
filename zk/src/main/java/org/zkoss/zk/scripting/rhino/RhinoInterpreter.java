@@ -36,6 +36,8 @@ import org.zkoss.zk.ui.Page;
 public class RhinoInterpreter extends GenericInterpreter {
 	private Scriptable _global;
 
+	/** Constructs the interpreter. It is initialized by {@link #init}.
+	 */
 	public RhinoInterpreter() {
 	}
 
@@ -43,10 +45,10 @@ public class RhinoInterpreter extends GenericInterpreter {
 		return _global;
 	}
 
-	/** Returns the native interpreter, or null if it is not initialized
-	 * or destroyed.
-	 * From application's standpoint, it never returns null, and the returned
-	 * object must be an instance of {@link org.mozilla.javascript.Scriptable}
+	/** Returns the native interpreter, the global scope, an instance of
+	 * {@code org.mozilla.javascript.Scriptable}, or null if it is not
+	 * initialized or destroyed.
+	 *
 	 * @since 3.0.2
 	 */
 	public Object getNativeInterpreter() {
@@ -119,7 +121,8 @@ public class RhinoInterpreter extends GenericInterpreter {
 	}
 	*/
 	/** Returns the method.
-	 * <p>Note: JavaScript identifies a function with the name only.
+	 * <p>Note: JavaScript identifies a function with the name only,
+	 * so argTypes is ignored.
 	 */
 	public org.zkoss.xel.Function getFunction(String name, Class[] argTypes) {
 		enterContext();

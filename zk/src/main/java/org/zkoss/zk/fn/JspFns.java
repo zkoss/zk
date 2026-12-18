@@ -59,9 +59,14 @@ public class JspFns {
 	 * If you want to generate HTML HEAD and BODY tags by yourself in
 	 * a non-ZUML page (e.g., JSP or DSP), you can invoke this method at
 	 * the location you want (such as inside the HTML HEAD tag).
+	 * It generates the tags in a temporary execution created from the
+	 * arguments, which is the current one only during the call.
 	 *
-	 * @return the string holding the HTML tags, or null if already generated.
+	 * @param ctx the servlet context
+	 * @param request the servlet request
+	 * @param response the servlet response
 	 * @param deviceType the device type. If null, ajax is assumed.
+	 * @return the string holding the HTML tags
 	 */
 	public static String outZkHtmlTags(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
 			String deviceType) {
@@ -83,6 +88,13 @@ public class JspFns {
 	 * <p>Notice that it generates the content, while
 	 * {@link #outDeviceStyleSheets} generates the HTML tag that
 	 * will include the content.
+	 * A CSS file that fails to load is logged and skipped.
+	 *
+	 * @param ctx the servlet context
+	 * @param request the servlet request
+	 * @param response the servlet response, used to include the CSS files
+	 * @param deviceType the device type, such as ajax
+	 * @return the CSS content, or an empty string if there is none
 	 * @since 5.0.0
 	 */
 	public static String outDeviceCSSContent(ServletContext ctx, HttpServletRequest request,
@@ -106,7 +118,12 @@ public class JspFns {
 	 * for the current application (never null).
 	 *
 	 * <p>This method is used for JSP pages.
+	 *
+	 * @param ctx the servlet context
+	 * @param request the servlet request
+	 * @param response the servlet response
 	 * @param deviceType the device type. If null, ajax is assumed.
+	 * @return the HTML tags
 	 */
 	public static final String outDeviceStyleSheets(ServletContext ctx, HttpServletRequest request,
 			HttpServletResponse response, String deviceType) {
@@ -125,6 +142,12 @@ public class JspFns {
 
 	/** Returns HTML tags to include JavaScript files of the specified
 	 * device for the current application (never null).
+	 *
+	 * @param ctx the servlet context
+	 * @param request the servlet request
+	 * @param response the servlet response
+	 * @param deviceType the device type. If null, ajax is assumed.
+	 * @return the HTML tags
 	 * @since 5.0.0
 	 */
 	public static final String outDeviceJavaScripts(ServletContext ctx, HttpServletRequest request,
@@ -149,11 +172,11 @@ public class JspFns {
 	 * instead.
 	 * 
 	 * @param response the servlet response (never null)
-	 * @param prop the name of the property to check if the headers
+	 * @param prop the name of the library property to check if the headers
 	 * shall be generated. If null, it is always generated.
 	 * If "false" is specified with this property, this method won't
 	 * generate anything. In other words, "false" means to disable the cache.
-	 * If It is used for debugging/developing purpose.
+	 * This is for debugging/developing purposes.
 	 * @param hours the number of hours the client is allowed to cache the
 	 * resource
 	 * @since 3.6.3
@@ -170,16 +193,21 @@ public class JspFns {
 		}
 	}
 
-	/** Sets the Cache-Control, Expires, and Etag headers for the response.
-	 * 
+	/** Sets the Cache-Control, Expires and Last-Modified headers for the response.
+	 * If the library property {@code org.zkoss.web.classWebResource.cache.etag}
+	 * is {@code true}, it also sets the ETag header (an identifier of the class
+	 * Web resources). If the request's If-None-Match header equals the ETag,
+	 * it sets the status to SC_NOT_MODIFIED and the request attribute
+	 * {@code ETagMatched} to true.
+	 *
 	 * @param context the servlet context (never null)
 	 * @param request the servlet request (never null)
 	 * @param response the servlet response (never null)
-	 * @param prop the name of the propery to check if the headers
+	 * @param prop the name of the library property to check if the headers
 	 * shall be generated. If null, it is always generated.
 	 * If "false" is specified with this property, this method won't
 	 * generate anything. In other words, "false" means to disable the cache.
-	 * If It is used for debugging/developing purpose.
+	 * This is for debugging/developing purposes.
 	 * @param hours the number of hours the client is allowed to cache the
 	 * resource
 	 * @return whether HttpServletResponse.SC_NOT_MODIFIED is set.
@@ -229,9 +257,11 @@ public class JspFns {
 	 * <p>It first check if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off, and then check how many hours specified in
 	 * <code>org.zkoss.web.classWebResource.cache.CSS.hours</code>.
-	 * If it is turned off or the value of hours is non-positive, nothing is generated
-	 * Otherwise, it generates the header with the specified hours
-	 * (default: 8760).
+	 * If it is turned off or the value of hours is non-positive, nothing is generated.
+	 * Otherwise, it generates the headers with the specified hours
+	 * (default: 8760, also used if the value is not an integer).
+	 *
+	 * @param response the servlet response (never null)
 	 * @see #setCWRCacheControl
 	 * @see #setCSSCacheControl(ServletContext, HttpServletRequest, HttpServletResponse)
 	 * @since 3.6.3
@@ -240,15 +270,21 @@ public class JspFns {
 		setCSSCacheControl(null, null, response);
 	}
 
-	/** Sets the Cache-Control, Expires, and Etag headers for the CSS files
-	 * of class Web resources.
+	/** Sets the Cache-Control, Expires, Last-Modified and (if enabled) ETag
+	 * headers for the CSS files of class Web resources.
+	 * See {@link #setCacheControl(ServletContext, HttpServletRequest,
+	 * HttpServletResponse, String, int)} for the ETag.
 	 *
 	 * <p>It first check if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off, and then check how many hours specified in
 	 * <code>org.zkoss.web.classWebResource.cache.CSS.hours</code>.
-	 * If it is turned off or the value of hours is non-positive, nothing is generated
-	 * Otherwise, it generates the header with the specified hours
-	 * (default: 8760).
+	 * If it is turned off or the value of hours is non-positive, nothing is generated.
+	 * Otherwise, it generates the headers with the specified hours
+	 * (default: 8760, also used if the value is not an integer).
+	 *
+	 * @param context the servlet context. If null, no ETag is handled.
+	 * @param request the servlet request
+	 * @param response the servlet response (never null)
 	 * @return whether HttpServletResponse.SC_NOT_MODIFIED is set.
 	 * @see #setCWRCacheControl(ServletContext, HttpServletRequest, HttpServletResponse)
 	 * @since 5.0.1
@@ -282,17 +318,26 @@ public class JspFns {
 	 * is turned off. If not, it generates the headers.
 	 * <p>Notice that, for the CSS files, please use {@link #setCSSCacheControl}
 	 * instead.
+	 *
+	 * @param response the servlet response (never null)
 	 * @since 3.6.3
 	 */
 	public static void setCWRCacheControl(HttpServletResponse response) {
 		setCacheControl(response, "org.zkoss.web.classWebResource.cache", 8760);
 	}
 
-	/** Sets the Cache-Control, Expires, and Etag headers for class Web resources.
+	/** Sets the Cache-Control, Expires, Last-Modified and (if enabled) ETag
+	 * headers for class Web resources, for 8760 hours.
+	 * See {@link #setCacheControl(ServletContext, HttpServletRequest,
+	 * HttpServletResponse, String, int)} for the ETag.
 	 * It checks if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off. If not, it generates the headers.
 	 * <p>Notice that, for the CSS files, please use {@link #setCSSCacheControl}
 	 * instead.
+	 *
+	 * @param context the servlet context (never null)
+	 * @param request the servlet request (never null)
+	 * @param response the servlet response (never null)
 	 * @return whether HttpServletResponse.SC_NOT_MODIFIED is set.
 	 * @since 5.0.1
 	 */

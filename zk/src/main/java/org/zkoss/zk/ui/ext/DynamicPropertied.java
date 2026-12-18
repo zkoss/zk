@@ -30,10 +30,15 @@ import org.zkoss.zk.ui.WrongValueException;
  */
 public interface DynamicPropertied {
 	/** Returns whether a dynamic property is defined.
+	 * What qualifies a name as defined is up to the implementation.
+	 * @param name the property name
+	 * @return true if the property is defined
 	 */
 	public boolean hasDynamicProperty(String name);
 
 	/** Returns the property value of the specified name.
+	 * @param name the property name
+	 * @return the property value, or null if not found
 	 */
 	public Object getDynamicProperty(String name);
 
@@ -42,11 +47,19 @@ public interface DynamicPropertied {
 	 * <p>If a component supports only String-type values, it could
 	 * use org.zkoss.lang.Objects.toString() to convert the value
 	 * to a String instance.
+	 *
+	 * @param name the property name
+	 * @param value the property value
+	 * @throws WrongValueException if the name or value is not acceptable
+	 * (the implementation decides which are)
 	 */
 	public void setDynamicProperty(String name, Object value) throws WrongValueException;
 
 	/**
 	 * Returns all available dynamic properties.
+	 * <p>Default: returns null, i.e., the implementation does not expose them.
+	 * @return the dynamic properties (a map of name and value pairs), or null
+	 * if none is available
 	 * @since 10.0.0
 	 */
 	public default Map<String, Object> getDynamicProperties() {

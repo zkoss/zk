@@ -53,10 +53,19 @@ public class Interpreters {
 	private Interpreters() { //disable it
 	}
 
-	/** Returns the interpreter for the specified language name.
+	/** Returns a new interpreter for the specified language name.
+	 * The interpreter class is instantiated and initialized
+	 * ({@link Interpreter#init}) each time this method is called.
 	 *
 	 * @param zslang the name of the scripting language, say, Java.
-	 * @exception InterpreterNotFoundException if not found.
+	 * It is case insensitive.
+	 * @param owner the page that owns the interpreter
+	 * @return the new interpreter
+	 * @throws InterpreterNotFoundException if no interpreter is registered
+	 * for the language
+	 * @throws IllegalArgumentException if zslang is null or empty, owner is null,
+	 * or the registered class is not an {@link Interpreter}
+	 * @throws UiException if it fails to load or create the interpreter class
 	 */
 	public static final Interpreter newInterpreter(String zslang, Page owner) {
 		if (zslang == null || zslang.length() == 0 || owner == null)
@@ -104,6 +113,10 @@ public class Interpreters {
 	 * exists.
 	 *
 	 * @param zslang the name of the scripting language, say, Java.
+	 * It is case insensitive.
+	 * @return true if an interpreter class is registered for the language,
+	 * whether or not it has been loaded; false if zslang is null or not
+	 * registered
 	 */
 	public static final boolean exists(String zslang) {
 		if (zslang == null)
@@ -117,6 +130,9 @@ public class Interpreters {
 
 	/** Returns a set of names of the scripting languages supported by this
 	 * installation.
+	 *
+	 * @return a live synchronized set of the language names as they were added,
+	 * i.e., not lower-cased
 	 */
 	public static final Set<String> getZScriptLanguages() {
 		return _zslangs;
@@ -128,6 +144,8 @@ public class Interpreters {
 	 * It is case insensitive.
 	 * @param ipcls the class name of interpreter ({@link Interpreter}).
 	 * @return the previous class name, or null if not defined yet
+	 * @throws IllegalArgumentException if zslang or ipcls is null or empty, or
+	 * zslang contains a character that {@link #isLegalName} rejects
 	 */
 	public static final String add(String zslang, String ipcls) {
 		if (zslang == null || zslang.length() == 0 || ipcls == null || ipcls.length() == 0)
@@ -174,6 +192,9 @@ public class Interpreters {
 
 	/** Tests whether a character is legal to be used as part of the scripting
 	 * language name.
+	 *
+	 * @param cc the character to test
+	 * @return true if it is a letter (a-z, A-Z), a digit or an underscore
 	 */
 	public static boolean isLegalName(char cc) {
 		return (cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_';

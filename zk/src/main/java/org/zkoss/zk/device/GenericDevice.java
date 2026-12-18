@@ -39,6 +39,7 @@ public abstract class GenericDevice implements Device {
 	}
 
 	/** Return true to indicate it is cacheable.
+	 * @return true
 	 */
 	public boolean isCacheable() {
 		return true;
@@ -46,6 +47,9 @@ public abstract class GenericDevice implements Device {
 
 	/** Returns null to indicate unknown.
 	 * Deriving should override it to provide more precise information.
+	 * @param userAgent represents a client.
+	 * For HTTP clients, it is the user-agent header.
+	 * @return null always (unknown)
 	 */
 	public Boolean isCompatible(String userAgent) {
 		return null;
@@ -55,12 +59,24 @@ public abstract class GenericDevice implements Device {
 		return _uamsg;
 	}
 
+	/** Sets the unavailable message.
+	 * An empty string is treated as null.
+	 * @param msg the unavailable message.
+	 * @return the previous unavailable message, or null if no such message
+	 */
 	public String setUnavailableMessage(String msg) {
 		final String old = _uamsg;
 		_uamsg = msg != null && msg.length() > 0 ? msg : null;
 		return old;
 	}
 
+	/** Sets the class that implements the server-push feature.
+	 *
+	 * @param cls the class, which must implement {@link ServerPush},
+	 * or null if none
+	 * @return the previous class, or null if not available.
+	 * @throws IllegalArgumentException if cls does not implement {@link ServerPush}
+	 */
 	public Class setServerPushClass(Class cls) {
 		if (cls != null && !ServerPush.class.isAssignableFrom(cls))
 			throw new IllegalArgumentException("ServerPush not implemented: " + cls);
@@ -74,11 +90,17 @@ public abstract class GenericDevice implements Device {
 	}
 
 	/** Returns null to indicate not to generate &lt;!DOCTYPE&gt; at all.
+	 * @return null always
 	 */
 	public String getDocType() {
 		return null;
 	}
 
+	/** Adds the content to be embedded.
+	 * A non-empty content is appended after the existing one, separated by
+	 * a new line. Null and empty content is ignored.
+	 * @param content the content to add. Ignored if null or empty.
+	 */
 	public void addEmbedded(String content) {
 		if (content != null && content.length() > 0)
 			_embed = _embed != null ? _embed + '\n' + content : content;
@@ -105,6 +127,9 @@ public abstract class GenericDevice implements Device {
 
 	/** Reloads the client-side messages in the specified locale.
 	 * <p>Default: throw UnsupportedOperationException.
+	 * @param locale the locale. If null, {@link org.zkoss.util.Locales#getCurrent}
+	 * is assumed.
+	 * @throws java.io.IOException if it fails to load the messages
 	 * @since 5.0.4
 	 */
 	public void reloadMessages(java.util.Locale locale) throws java.io.IOException {
@@ -114,6 +139,8 @@ public abstract class GenericDevice implements Device {
 	/** Converts a package to an absolute path that can be accessible by
 	 * the class loader (classpath).
 	 * <p>Default: throw UnsupportedOperationException.
+	 * @param pkg the package name
+	 * @return the absolute path of the package
 	 * @since 5.0.4
 	 */
 	public String packageToPath(String pkg) {
@@ -123,6 +150,9 @@ public abstract class GenericDevice implements Device {
 	/** Converts a relative path to an absolute path that can be accessible by
 	 * the class loader (classpath).
 	 * <p>Default: throw UnsupportedOperationException.
+	 * @param path the path (never null).
+	 * It is assumed to be a relative path if not starting with '/' or '~'.
+	 * @return the absolute path
 	 * @since 5.0.4
 	 */
 	public String toAbsolutePath(String path) {

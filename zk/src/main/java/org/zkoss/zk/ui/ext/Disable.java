@@ -19,15 +19,17 @@ package org.zkoss.zk.ui.ext;
  * that a component can be disabled.
  *
  * @author tomyeh
- * since 5.0.0
+ * @since 5.0.0
  */
 public interface Disable {
 	/** Returns whether it is disabled.
 	 * <p>Default: false.
+	 * @return true if it is disabled
 	 */
 	public boolean isDisabled();
 
 	/** Sets whether it is disabled.
+	 * @param disabled true to disable it
 	 */
 	public void setDisabled(boolean disabled);
 }

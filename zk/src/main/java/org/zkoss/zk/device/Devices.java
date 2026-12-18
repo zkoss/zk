@@ -37,6 +37,8 @@ import org.zkoss.zk.ui.sys.ServerPush;
 
 /**
  * A manager of devices ({@link Device}).
+ * It keeps the devices registered, by device type, in this JVM.
+ * A device is instantiated the first time {@link #getDevice} requests its type.
  *
  * @author tomyeh
  * @since 2.4.0
@@ -53,9 +55,13 @@ public class Devices {
 	private static Device[] _devs = new Device[0];
 
 	/** Returns the device for the specified desktop type.
+	 * The device is instantiated and initialized ({@link Device#init}) the
+	 * first time it is requested, and then shared.
 	 *
-	 * @param deviceType the device type, such as ajax, xml and mil.
-	 * @exception DeviceNotFoundException if not found.
+	 * @param deviceType the device type, such as ajax and xml.
+	 * @return the device of the specified type
+	 * @throws DeviceNotFoundException if no device class is registered for the type
+	 * @throws org.zkoss.zk.ui.UiException if it fails to create the device
 	 * @since 3.0.0
 	 */
 	public static final Device getDevice(String deviceType) throws DeviceNotFoundException {
@@ -86,15 +92,21 @@ public class Devices {
 	}
 
 	/** Returns the device for the specified client.
-	 * It invokes {@link Device#isCompatible} to return the correct device.
-	 *If all devices returns null (means unknown), one of the devices returning
-	 *null is returned. If all devices returns Boolean.FALSE,
-	 *DeviceNotFoundException is thrown.
+	 * It invokes {@link Device#isCompatible} of every registered device.
+	 * The first device returning Boolean.TRUE is returned.
+	 * If none returns TRUE, a device returning null (unknown) is returned:
+	 * the ajax device if it is one of them, otherwise the first one,
+	 * except that a device other than the xml one is preferred over xml.
+	 * A device that cannot be created is skipped, and one whose
+	 * {@code isCompatible} throws an exception is treated as unknown.
 	 *
 	 * @param userAgent represents a client.
 	 * It is the user-agent header for HTTP-base client.
+	 * @return the device that supports the client
+	 * @throws DeviceNotFoundException if no device is compatible with the client
+	 * (all return Boolean.FALSE or cannot be created, or none is registered).
+	 * {@link DeviceNotFoundException#getDeviceType} returns the user agent.
 	 * @see org.zkoss.zk.ui.Execution#getUserAgent
-	 * @exception DeviceNotFoundException if not found.
 	 * @since 3.0.0
 	 */
 	public static final Device getDeviceByClient(String userAgent) throws DeviceNotFoundException {
@@ -136,6 +148,9 @@ public class Devices {
 	/** Tests whether the device for the specified type exists.
 	 *
 	 * @param deviceType the device type, say, ajax.
+	 * @return true if a device class is registered (or the device is created)
+	 * for the type. False if the type is null or unknown, or only its
+	 * unavailable message, server-push class or embedded content is declared.
 	 * @since 2.4.0
 	 */
 	public static final boolean exists(String deviceType) {
@@ -151,16 +166,19 @@ public class Devices {
 
 	/** Adds a device based on the XML declaration.
 	 *
-	 * <pre><code>
-	&lt;device-config&gt;
-	&lt;device-type&gt;superajax&lt;/device-type&gt;
-	&lt;device-class&gt;my.MyDevice&lt;/device-class&gt;
-	&lt;unavailable-message&gt;error message&lt;/unavailable-message&gt;
-	&lt;server-push-class&gt;my.MyServerPush&lt;/server-push-class&gt;
-	&lt;/device-config&gt;
-	 * </code></pre>
+	 * <pre>{@code
+	<device-config>
+	<device-type>superajax</device-type>
+	<device-class>my.MyDevice</device-class>
+	<unavailable-message>error message</unavailable-message>
+	<server-push-class>my.MyServerPush</server-push-class>
+	<embed>content to embed</embed>
+	</device-config>
+	 * }</pre>
 	 *
-	 * @param config the XML element called zscript-config
+	 * @param config the XML element called device-config.
+	 * The device-type element is required. The others are optional:
+	 * each is applied only if present, and {@code embed} can repeat.
 	 */
 	public static final void add(Element config) {
 		//Spec: it is OK to declare an nonexistent device
@@ -184,22 +202,30 @@ public class Devices {
 	}
 
 	/** Adds a device type.
+	 * If the device of the type was already created, it is replaced by one of
+	 * the new class when it is requested next ({@link #getDevice}).
 	 *
 	 * @param deviceType the device type (a.k.a., the device name).
 	 * @param clsnm the device class name
-	 * @return the previous class of the device with the same type, if any,
+	 * @return the class name of the previous device with the same type, if any,
 	 * or null if no such device.
+	 * @throws IllegalArgumentException if deviceType is null or empty,
+	 * or clsnm is null
 	 */
 	public static final String add(String deviceType, String clsnm) {
 		return add0(deviceType, clsnm);
 	}
 
 	/** Adds a device type.
+	 * If the device of the type was already created, it is replaced by one of
+	 * the new class when it is requested next ({@link #getDevice}).
 	 *
 	 * @param deviceType the device type (a.k.a., the device name).
 	 * @param cls the device class
-	 * @return the previous class of the device with the same type, if any,
+	 * @return the class name of the previous device with the same type, if any,
 	 * or null if no such device.
+	 * @throws IllegalArgumentException if deviceType is null or empty,
+	 * or cls is null
 	 * @since 3.0.0
 	 */
 	public static final String add(String deviceType, Class cls) {
@@ -232,6 +258,9 @@ public class Devices {
 	 * against {@link #getDevice}, but this method will not load the device
 	 * if it is not loaded yet.
 	 *
+	 * @param deviceType the device type, say, ajax.
+	 * @return the unavailable message, or null if the type is unknown or
+	 * has no such message
 	 * @see Device
 	 * @see Device#getUnavailableMessage
 	 */
@@ -245,8 +274,12 @@ public class Devices {
 	}
 
 	/** Sets the unavailable message for the specified device type.
+	 * It can be called before the device class of the type is added.
 	 *
-	 * @return the previous unavailable message if any.
+	 * @param deviceType the device type, say, ajax.
+	 * @param msg the unavailable message. An empty string is treated as null.
+	 * @return the previous unavailable message, or null if none.
+	 * @throws IllegalArgumentException if deviceType is null or empty
 	 * @see Device
 	 * @see Device#setUnavailableMessage
 	 */
@@ -274,7 +307,12 @@ public class Devices {
 
 	/** Returns the content that shall be embedded to the output being
 	 * generated to the client, or null if no embedded content.
+	 * Notice that this method is an instance method, though this class
+	 * cannot be instantiated.
 	 *
+	 * @param deviceType the device type, say, ajax.
+	 * @return the embedded content, or null if the type is unknown or has
+	 * no embedded content
 	 * @since 3.0.6
 	 */
 	public String getEmbedded(String deviceType) {
@@ -294,6 +332,10 @@ public class Devices {
 	 *
 	 * <p>As the method name suggests, the embedded contents are accumulated
 	 * and all generated to the output.
+	 *
+	 * @param deviceType the device type, say, ajax.
+	 * @param content the content to add. Ignored if null or empty.
+	 * @throws IllegalArgumentException if deviceType is null or empty
 	 * @since 3.0.6
 	 */
 	public static void addEmbedded(String deviceType, String content) {
@@ -318,11 +360,12 @@ public class Devices {
 
 	/** Returns the class name that implements the server push feature.
 	 *
-	 * <p>Default: null (the server-push feature is not available).
-	 *
 	 * <p>The result is the same as the invocation of {@link Device#getServerPushClass}
 	 * against {@link #getDevice}, but this method will not load the device
 	 * if it is not loaded yet.
+	 *
+	 * @param deviceType the device type, say, ajax.
+	 * @return the class name, or null if the type is unknown or none is specified
 	 * @since 3.0.0
 	 */
 	public static final String getServerPushClass(String deviceType) {
@@ -339,9 +382,15 @@ public class Devices {
 
 	/** Sets the name of the class that implements the server-push feature.
 	 *
+	 * @param deviceType the device type, say, ajax.
 	 * @param clsnm the class name that implements the server push.
 	 * If null, it means no server push is available.
 	 * @return the previous class name, or null if not available.
+	 * @throws IllegalArgumentException if deviceType is null or empty, or the
+	 * device of the type is already created and the class is not a
+	 * {@link org.zkoss.zk.ui.sys.ServerPush}
+	 * @throws org.zkoss.zk.ui.UiException if the device of the type is already
+	 * created and the class is not found
 	 * @since 3.0.0
 	 */
 	public static final String setServerPushClass(String deviceType, String clsnm) {
@@ -350,9 +399,13 @@ public class Devices {
 
 	/** Sets the class that implements the server-push feature.
 	 *
+	 * @param deviceType the device type, say, ajax.
 	 * @param cls the class that implements the server push.
 	 * If null, it means no server push is available.
 	 * @return the previous class name, or null if not available.
+	 * @throws IllegalArgumentException if deviceType is null or empty, or
+	 * the device of the type is already created and cls is not a
+	 * {@link org.zkoss.zk.ui.sys.ServerPush}
 	 * @since 3.0.0
 	 */
 	public static final String setServerPushClass(String deviceType, Class cls) {
@@ -387,8 +440,8 @@ public class Devices {
 	/** Returns the name and version of the client if the given user agent
 	 * matches any of the devices, or null if not matched or it is a standard
 	 * browser request.
-	 * <p>It iterates all devices and invokes {@link Device#matches} one-by-one,
-	 * then returns the first non-null return, if any.
+	 * <p>It iterates all devices created so far and invokes
+	 * {@link Device#matches} one-by-one, then returns the first non-null return, if any.
 	 * @param userAgent represents a client (i.e., HTTP's user-agent).
 	 * @return a pair of objects or null.
 	 * The first element of the pair is the name of the client (String),
@@ -405,6 +458,13 @@ public class Devices {
 	}
 
 	/** Loads the content of a javascript file as a String.
+	 *
+	 * @param exec the current execution, used to locate the path
+	 * @param path the path of the file in the Web application. It is resolved
+	 * by {@link Execution#locate}.
+	 * @return the content of the file, decoded in UTF-8
+	 * @throws IOException if it fails to read the file
+	 * @throws org.zkoss.zk.ui.UiException if the file is not found
 	 * @since 5.0.11
 	 */
 	public static String loadJavaScript(Execution exec, String path) throws IOException {
@@ -414,6 +474,12 @@ public class Devices {
 	/**
 	 * Loads the content of a file as a String.
 	 *
+	 * @param exec the current execution, used to locate the path
+	 * @param path the path of the file in the Web application. It is resolved
+	 * by {@link Execution#locate}.
+	 * @return the content of the file, decoded in UTF-8
+	 * @throws IOException if it fails to read the file
+	 * @throws org.zkoss.zk.ui.UiException if the file is not found
 	 * @since 8.5.1
 	 */
 	public static String loadFileContentAsString(Execution exec, String path) throws IOException {

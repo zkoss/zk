@@ -26,6 +26,8 @@ public interface Uploadable {
 	/**
 	 * Returns non-null if this component is used for file upload, or null otherwise.
 	 * Refer to {@link #setUpload} for more details.
+	 * @return the upload setting passed to {@link #setUpload}, or null if
+	 * the component is not used for file upload
 	 * @since 5.0.0
 	 */
 	String getUpload();
@@ -47,18 +49,22 @@ public interface Uploadable {
 	 * this method:
 	 * <code>&lt;button upload="foo.Upload"/&gt;</code>
 	 *
-	 * <p> Another options for the upload can be specified as follows:
-	 *  <pre><code>&lt;button label="Upload" upload="true,maxsize=-1,multiple=true,accept=audio/*|video/*|image/*,native"</code></pre>
+	 * <p> Other options for the upload can be specified as follows:
+	 * <pre>{@code <button label="Upload"
+	 * upload="true,maxsize=-1,multiple=true,accept=audio/*|video/*|image/*,native"/>
+	 * }</pre>
 	 *  <ul>
 	 *  <li>maxsize: the maximal allowed upload size of the component, in kilobytes, or
-	 * a negative value if no limit, if the maxsize is not specified, it will use {@link Configuration#getMaxUploadSize()}</li>
+	 * a negative value if no limit, if the maxsize is not specified, it will use
+	 * {@link Configuration#getMaxUploadSize()}</li>
 	 *  <li>native: treating the uploaded file(s) as binary, i.e., not to convert it to
 	 * image, audio or text files.</li>
 	 *  <li>multiple: treating the file chooser allows multiple files to upload,
 	 *  the setting only works with HTML5 supported browsers (since ZK 6.0.0).</li>
 	 *  <li>accept: specifies the types of files that the server accepts,
 	 *  the setting only works with HTML5 supported browsers (since ZK 7.0.0).</li>
-	 *  <li>suppressedErrors: specifies the suppressed uploading errors, separated by <code>|</code> (e.g. missing-required-component|illegal-upload) (since ZK 9.5.1).
+	 *  <li>suppressedErrors: specifies the suppressed uploading errors, separated by
+	 *  <code>|</code> (e.g. missing-required-component|illegal-upload) (since ZK 9.5.1).</li>
 	 *  </ul>
 	 *
 	 * <p> Note: if the options of the <code>false</code> or the customized handler
@@ -67,10 +73,14 @@ public interface Uploadable {
 	 *
 	 * @param upload a JavaScript class to handle the file upload
 	 * at the client, or "true" if the default class is used,
-	 * or null or "false" to disable the file download (and then
-	 * this button behaves like a normal button).
-	 * @since 5.0.0
+	 * or null or "false" to disable the file upload (and then
+	 * this component behaves like a normal one).
+	 * @throws org.zkoss.zk.ui.UiException if the maxsize option is not an
+	 * integer (thrown by {@link Uploads#parseUpload} when an implementation
+	 * such as <code>Button</code> calls it)
+	 * @see #getUpload
 	 * @see Error
+	 * @since 5.0.0
 	 */
 	void setUpload(String upload);
 
@@ -100,6 +110,11 @@ public interface Uploadable {
 		 */
 		SERVER_EXCEPTION;
 
+		/**
+		 * Returns the error type as the client uses it, i.e., the lower-case
+		 * name with '-' in place of '_'.
+		 * @return the error type, such as <code>size-limit-exceeded</code>
+		 */
 		@Override
 		@SuppressForbidden
 		public String toString() {

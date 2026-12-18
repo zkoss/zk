@@ -29,7 +29,7 @@ import org.zkoss.zk.ui.Page;
 /**
  * Groovy interpreter.
  *
- * <p><a href="http://groovy.codehaus.org/">More about Groovy</a>.
+ * <p><a href="https://groovy-lang.org/">More about Groovy</a>.
  * 
  * @author tomyeh
  */
@@ -37,6 +37,8 @@ public class GroovyInterpreter extends GenericInterpreter {
 	private Binding _global;
 	private GroovyShell _ip;
 
+	/** Constructs the interpreter. It is initialized by {@link #init}.
+	 */
 	public GroovyInterpreter() {
 	}
 
@@ -44,10 +46,10 @@ public class GroovyInterpreter extends GenericInterpreter {
 		return _global;
 	}
 
-	/** Returns the native interpreter, or null if it is not initialized
+	/** Returns the native interpreter, an instance of
+	 * {@code groovy.lang.GroovyShell}, or null if it is not initialized
 	 * or destroyed.
-	 * From application's standpoint, it never returns null, and the returned
-	 * object must be an instance of {@link groovy.lang.GroovyShell}
+	 *
 	 * @since 3.0.2
 	 */
 	public Object getNativeInterpreter() {
@@ -97,6 +99,8 @@ public class GroovyInterpreter extends GenericInterpreter {
 	*/
 	/** Returns the method.
 	 * <p>Currently it only looks for closures, and argTypes are ignored.
+	 * The returned function reports no parameter types and {@code Object} as
+	 * the return type.
 	 */
 	public Function getFunction(String name, Class[] argTypes) {
 		final Object val = get(name);

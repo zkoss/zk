@@ -28,9 +28,10 @@ package org.zkoss.zk.ui.ext;
  * <p>It is similar to listen the onCreate event since it is called after
  * all children are created. However, unlike onCreate, it is called in
  * the Component Creation phase (rather than in an event listener).
- * In other words, it is called before processing an event including onCreate
- * events. Since no event processing thread is forked, the performance is
- * a bit better.
+ * In other words, it is called before any event, including onCreate
+ * events, is processed.
+ * It is also called before {@link org.zkoss.zk.ui.util.Composer#doAfterCompose}
+ * of the composer of the component, if any.
  *
  * <p>A typical example is that macro components use this callback to
  * create its children based on the macro URI.

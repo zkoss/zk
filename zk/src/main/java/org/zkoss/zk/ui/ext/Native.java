@@ -33,8 +33,10 @@ import org.zkoss.zk.ui.Component;
  * @since 3.0.0
  */
 public interface Native extends NonFellow {
-	/** Returns a readonly list of the declared namespaces
-	 * ({@link Namespace}), or empty if no declared namespace.
+	/** Returns the declared namespaces ({@link Namespace}),
+	 * or an empty list if no declared namespace.
+	 * The caller shall not modify the list; use {@link #addDeclaredNamespace}.
+	 * @return the list of declared namespaces (never null)
 	 */
 	public List<Namespace> getDeclaredNamespaces();
 
@@ -42,42 +44,57 @@ public interface Native extends NonFellow {
 	 * The added declared namespace will be generated to the output.
 	 *
 	 * @param ns the namespace (never null).
+	 * @throws IllegalArgumentException if ns is null
+	 * (the standard implementation, {@code HtmlNativeComponent})
 	 */
 	public void addDeclaredNamespace(Namespace ns);
 
 	/** Returns the prolog content. It is the content generated
 	 * before the child components, if any.
 	 * <p>Default: empty ("").
+	 * @return the prolog content
 	 */
 	public String getPrologContent();
 
 	/** Sets the prolog content. It is the content generated
 	 * before the child components, if any.
+	 * @param prolog the prolog content. The standard implementation
+	 * ({@code HtmlNativeComponent}) treats null as empty.
+	 * @see #getPrologContent
 	 */
 	public void setPrologContent(String prolog);
 
 	/** Returns the epilog content. It is the content generated
-	 * before the child components, if any.
+	 * after the child components, if any.
 	 * <p>Default: empty ("").
+	 * @return the epilog content
 	 */
 	public String getEpilogContent();
 
 	/** Sets the epilog content. It is the content generated
-	 * before the child components, if any.
+	 * after the child components, if any.
+	 * @param epilog the epilog content. The standard implementation
+	 * ({@code HtmlNativeComponent}) treats null as empty.
+	 * @see #getEpilogContent
 	 */
 	public void setEpilogContent(String epilog);
 
 	/** Returns the helper to generate the output of the native components.
+	 * @return the helper (never null)
 	 */
 	public Helper getHelper();
 
 	/** The helper to generate the output for the native component.
-	 * The implementation usually depends on the client (i.e., {@link org.zkoss.zk.ui.Desktop#getDevice}.
+	 * The implementation usually depends on the client (i.e.,
+	 * {@link org.zkoss.zk.ui.Desktop#getDevice}).
 	 * <p>Application developers shall not count on this interface. It is
 	 * used only for implementing a native component.
 	 */
 	public interface Helper {
 		/** Creates a native component with the specified content.
+		 * @param text the content, which the standard implementation
+		 * ({@code HtmlNativeComponent.HtmlHelper}) uses as the prolog content
+		 * @return the new native component
 		 */
 		public Component newNative(String text);
 
@@ -85,8 +102,9 @@ public interface Native extends NonFellow {
 		 * for the specified tag and properties, and appends it to
 		 * the specified string buffer.
 		 *
-		 * <p>For example, getFirstHalf(sb, "tr", null) appends "&lt;tr&gt;" to sb,
-		 * and getFirstHalf(sb, "br", ) appends "&lt;br/&gt;".
+		 * <p>For example, getFirstHalf(sb, "tr", null, null) appends
+		 * "&lt;tr&gt;" to sb, and getFirstHalf(sb, "br", null, null) appends
+		 * "&lt;br/&gt;" (in HTML).
 		 *
 		 * @param sb the string buffer to append the result (never null)
 		 * @param tag the tag name (never null)
@@ -100,12 +118,11 @@ public interface Native extends NonFellow {
 		public void getFirstHalf(StringBuffer sb, String tag, Map<String, Object> props,
 				Collection<Namespace> namespaces);
 
-		/** Appends the first half of the device-dependent content
-		 * for the specified tag and properties, and appends it to
-		 * the specified string buffer.
+		/** Generates the second half of the device-dependent content
+		 * for the specified tag, and appends it to the specified string buffer.
 		 *
-		 * <p>For example, appendSecpmdHalf(sb, "tr") appends "&lt;/tr&gt;" to sb,
-		 * and getSecondHalf(sb, "br") appends "".
+		 * <p>For example, getSecondHalf(sb, "tr") appends "&lt;/tr&gt;" to sb,
+		 * and getSecondHalf(sb, "br") appends "" (in HTML).
 		 *
 		 * @param sb the string buffer to append the result (never null)
 		 * @param tag the tag name (never null)
@@ -114,6 +131,7 @@ public interface Native extends NonFellow {
 
 		/** Appends the text.
 		 *
+		 * @param sb the string buffer to append the result (never null)
 		 * @param text the text content to append
 		 */
 		public void appendText(StringBuffer sb, String text);

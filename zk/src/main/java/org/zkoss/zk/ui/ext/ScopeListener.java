@@ -26,22 +26,29 @@ import org.zkoss.zk.ui.IdSpace;
  * @since 5.0.0
  */
 public interface ScopeListener {
-	/** Called when an attribute is going to be added to {@link Scope}.
+	/** Called when an attribute is added to {@link Scope}.
+	 * In the standard implementation, replacing a null value is also reported
+	 * as added, not replaced.
 	 *
 	 * @param scope the scope where a new attribute is added
+	 * @param name the attribute name
 	 * @param value the new value.
 	 */
 	public void attributeAdded(Scope scope, String name, Object value);
 
-	/** Called when an attribute is going to be replaced in {@link Scope}.
+	/** Called when an attribute is replaced in {@link Scope}.
 	 *
 	 * @param scope the scope where a new attribute is replaced
+	 * @param name the attribute name
 	 * @param value the new value.
 	 */
 	public void attributeReplaced(Scope scope, String name, Object value);
 
-	/** Called when an attribute is going to be removed from {@link Scope}.
-	 * @param scope the scope where a new attribute is removed
+	/** Called when an attribute is removed from {@link Scope}.
+	 * In the standard implementation, removing an attribute whose value is
+	 * null is not reported.
+	 * @param scope the scope where an attribute is removed
+	 * @param name the attribute name
 	 */
 	public void attributeRemoved(Scope scope, String name);
 
@@ -56,7 +63,8 @@ public interface ScopeListener {
 	 * This method is called only if one of its parent implements
 	 * {@link IdSpace}, such as components and pages.
 	 * @param scope the scope whose ID space is changed
-	 * @param newIdSpace the new ID space.
+	 * @param newIdSpace the new ID space, or null if it no longer belongs
+	 * to one.
 	 * @since 5.0.1
 	 */
 	public void idSpaceChanged(Scope scope, IdSpace newIdSpace);
