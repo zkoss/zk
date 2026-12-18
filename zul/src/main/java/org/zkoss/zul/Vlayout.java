@@ -17,8 +17,11 @@ Copyright (C) 2010 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * A vertical layout
- *<p>Default {@link #getZclass}: z-vlayout.
+ * A layout that stacks its children vertically, one below another, with
+ * {@link #getSpacing} between adjacent children. Each child is wrapped in its
+ * own block.
+ *
+ * <p>Default {@link #getZclass}: "z-vlayout".
  * @author jumperchen
  * @since 5.0.4
  */

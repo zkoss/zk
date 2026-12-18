@@ -21,17 +21,22 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A collection of tab panels.
+ * The container of the tab panels ({@link Tabpanel}) of a {@link Tabbox}.
+ * Its parent must be a {@link Tabbox}, and its children must be {@link Tabpanel}.
  *
- * <p>Default {@link #getZclass}: z-tabpanels. (since 3.5.0)
+ * <p>Default {@link #getZclass}: "z-tabpanels" (since 3.5.0).
  * @author tomyeh
  */
 public class Tabpanels extends XulElement {
+	/**
+	 * Constructs a tabpanels.
+	 */
 	public Tabpanels() {
 	}
 
-	/** Returns the tabbox owns this component.
+	/** Returns the tabbox that owns this component, or null if it has no parent.
 	 * <p>It is the same as {@link #getParent}.
+	 * @return the tabbox, or null if there is no parent
 	 */
 	public Tabbox getTabbox() {
 		return (Tabbox) getParent();
@@ -50,8 +55,8 @@ public class Tabpanels extends XulElement {
 	}
 
 	/** Returns the style class.
+	 * <p>Default: "z-tabpanels".
 	 * @since 3.5.0
-	 * <p>Note: the default style class is always "z-tabpanels".
 	 */
 	public String getZclass() {
 		return _zclass == null ? "z-tabpanels" : _zclass;

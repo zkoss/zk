@@ -27,52 +27,39 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A border layout is a layout container for arranging and resizing
- * child components to fit in five regions: north, south, east, west, and center.
- * Each region may
- * contain no more than one component, and is identified by a corresponding
- * constant: <code>NORTH</code>, <code>SOUTH</code>, <code>EAST</code>,
- * <code>WEST</code>, and <code>CENTER</code>. When adding a component to
- * a container with a border layout, use one of these five constants, for
- * example:
- * 
- * <pre>
- *  &lt;borderlayout&gt;
- *  &lt;north margins=&quot;1,5,1,1&quot; size=&quot;20%&quot; splittable=&quot;true&quot; collapsible=&quot;true&quot; minsize=&quot;100&quot; maxsize=&quot;400&quot;&gt;
- *  &lt;div&gt;
- *  North
- *  &lt;/div&gt;
- *  &lt;/north&gt;
- *  &lt;west size=&quot;25%&quot; splittable=&quot;true&quot; autoscroll=&quot;true&quot;&gt;
- *  &lt;div&gt;
- *  West
- *  &lt;/div&gt;
- *  &lt;/west&gt;
- *  &lt;center flex=&quot;true&quot;&gt;
- *  &lt;div&gt;
- *  Center
- *  &lt;/div&gt;
- *  &lt;/center&gt;
- *  &lt;east size=&quot;25%&quot; collapsible=&quot;true&quot; onOpen='alert(self.id + &quot; is open :&quot; +event.open)'&gt;
- *  &lt;div&gt;
- *  East
- *  &lt;/div&gt;
- *  &lt;/east&gt;
- *  &lt;south size=&quot;50%&quot; splittable=&quot;true&quot;&gt;
- *  &lt;div&gt;
- *  south
- *  &lt;/div&gt;
- *  &lt;/south&gt;
- *  &lt;/borderlayout&gt;
- * 
- * </pre>
- * 
- * <p>Default {@link #getZclass}: z-borderlayout. (since 3.5.0)
- * 
- * <p> Configuration:
- * you can disable the animation effects by specifying a library
- * property named <code>org.zkoss.zul.borderlayout.animation.disabled</code> to
- * disable all borderlayouts. (since 5.0.8) 
+ * A layout container that divides its area into five regions: {@link North},
+ * {@link South}, {@link East}, {@link West} and {@link Center}. Each region is
+ * optional, at most one of each kind is allowed, and each region holds at most one
+ * child component (plus a {@link Caption}). The north and south regions span the
+ * full width; the west and east regions take the height between them, and the
+ * center region takes the space left.
+ *
+ * <p>The regions are absolutely positioned inside the layout, so the layout does not
+ * grow with their content: give it a height, such as {@code height="100%"} or
+ * {@code vflex="1"}.
+ *
+ * <pre>{@code
+ * <borderlayout height="400px">
+ *     <north size="60px" border="none">
+ *         <label value="Header"/>
+ *     </north>
+ *     <west title="Menu" size="25%" splittable="true" collapsible="true">
+ *         <div>Navigation</div>
+ *     </west>
+ *     <center autoscroll="true">
+ *         <div>Content</div>
+ *     </center>
+ *     <south size="40px">
+ *         <label value="Footer"/>
+ *     </south>
+ * </borderlayout>
+ * }</pre>
+ *
+ * <p>Default {@link #getZclass}: "z-borderlayout" (since 3.5.0).
+ *
+ * <p>Configuration: to disable the animation effects of all border layouts, set
+ * the library property {@code org.zkoss.zul.borderlayout.animation.disabled} to
+ * true (since 5.0.8); see {@link #setAnimationDisabled}.
  * @author jumperchen
  * @since 5.0.0
  */
@@ -116,6 +103,9 @@ public class Borderlayout extends XulElement {
 
 	private boolean _animationDisabled = isDefaultAnimationDisabled();
 
+	/**
+	 * Constructs a border layout without any region.
+	 */
 	public Borderlayout() {
 	}
 
@@ -136,8 +126,12 @@ public class Borderlayout extends XulElement {
 	private static Boolean _defAnimation;
 
 	/**
-	 * Returns whether disable animation effects
-	 * <p>Default: false.
+	 * Returns whether the animation effects when a region is collapsed or opened
+	 * are disabled.
+	 * <p>Default: the library property
+	 * {@code org.zkoss.zul.borderlayout.animation.disabled}, or false if it is not set.
+	 * @return true if the animation effects are disabled
+	 * @see #setAnimationDisabled
 	 * @since 5.0.8
 	 */
 	public boolean isAnimationDisabled() {
@@ -145,7 +139,9 @@ public class Borderlayout extends XulElement {
 	}
 
 	/**
-	 * Sets to disable animation effects.
+	 * Sets whether to disable the animation effects.
+	 * @param animationDisabled true to disable the animation effects
+	 * @see #isAnimationDisabled
 	 * @since 5.0.8
 	 */
 	public void setAnimationDisabled(boolean animationDisabled) {
@@ -155,33 +151,59 @@ public class Borderlayout extends XulElement {
 		}
 	}
 
+	/**
+	 * Returns the north region, or null if there is none.
+	 * @return the north region, or null if there is none
+	 */
 	public North getNorth() {
 		return _north;
 	}
 
+	/**
+	 * Returns the south region, or null if there is none.
+	 * @return the south region, or null if there is none
+	 */
 	public South getSouth() {
 		return _south;
 	}
 
+	/**
+	 * Returns the west region, or null if there is none.
+	 * @return the west region, or null if there is none
+	 */
 	public West getWest() {
 		return _west;
 	}
 
+	/**
+	 * Returns the east region, or null if there is none.
+	 * @return the east region, or null if there is none
+	 */
 	public East getEast() {
 		return _east;
 	}
 
+	/**
+	 * Returns the center region, or null if there is none.
+	 * @return the center region, or null if there is none
+	 */
 	public Center getCenter() {
 		return _center;
 	}
 
 	/**
-	 * Re-size this layout component.
+	 * Asks the browser to recalculate the size and position of the regions,
+	 * such as after the content of a region changed its size.
 	 */
 	public void resize() {
 		smartUpdate("resize", true);
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is not a {@link LayoutRegion}, or the layout already
+	 * has another region of the same kind
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (!(child instanceof LayoutRegion))
 			throw new UiException("Unsupported child for Borderlayout: " + child);

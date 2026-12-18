@@ -25,11 +25,22 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Groups a set of child elements to have a visual effect.
- * <p>Default {@link #getZclass}: "z-groupbox". If {@link #getMold()} is 3d,
- * "z-groupbox-3d" is assumed.(since 3.5.0)
+ * Groups its children in a box with an optional header, given by {@link #setTitle}
+ * or a {@link Caption} child. If {@link #isClosable}, the user can open and close
+ * the content by clicking the header.
  *
- * <p>Events: onOpen.
+ * <pre>{@code
+ * <groupbox title="Shipping" closable="false">
+ *     <textbox placeholder="Address"/>
+ * </groupbox>
+ * }</pre>
+ *
+ * <p>Molds: "default" and "3d".
+ *
+ * <p>Events: onOpen ({@link OpenEvent}).
+ *
+ * <p>Default {@link #getZclass}: "z-groupbox". In the "3d" mold, the class
+ * "z-groupbox-3d" is added as well (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -44,21 +55,29 @@ public class Groupbox extends XulElement {
 		addClientEvent(Groupbox.class, Events.ON_OPEN, CE_IMPORTANT);
 	}
 
-	/** Returns the caption of this groupbox.
+	/** Returns the caption of this groupbox, or null if it has none.
+	 * @return the caption, or null if there is none
 	 */
 	public Caption getCaption() {
 		return _caption;
 	}
 
-	/** Returns whether this groupbox is open.
+	/** Returns whether this groupbox is open, that is, its content is shown.
+	 * It is updated when the user opens or closes it.
 	 *
 	 * <p>Default: true.
+	 * @return true if the groupbox is open
+	 * @see #setOpen
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Opens or closes this groupbox.
+	/** Opens or closes this groupbox. It does not send onOpen.
+	 * If {@link #isClosable} is false, the change is not shown in a groupbox that
+	 * is already rendered.
+	 * @param open true to open the groupbox, false to close it
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -67,17 +86,20 @@ public class Groupbox extends XulElement {
 		}
 	}
 
-	/** Returns whether user can open or close the group box.
-	 * In other words, if false, users are no longer allowed to
-	 * change the open status (by clicking on the title).
+	/** Returns whether the user can open or close the groupbox by clicking its
+	 * header. If false, the user can no longer change the open status.
 	 *
 	 * <p>Default: true.
+	 * @return true if the user can open or close the groupbox
+	 * @see #setClosable
 	 */
 	public boolean isClosable() {
 		return _closable;
 	}
 
-	/** Sets whether user can open or close the group box.
+	/** Sets whether the user can open or close the groupbox.
+	 * @param closable true to let the user open or close the groupbox
+	 * @see #isClosable
 	 */
 	public void setClosable(boolean closable) {
 		if (_closable != closable) {
@@ -110,17 +132,18 @@ public class Groupbox extends XulElement {
 		return _zclass == null ? "z-groupbox" : _zclass;
 	}
 
-	/** Returns the CSS style for the content block of the groupbox.
-	 * Used only if {@link #getMold} is not default.
+	/** Returns the CSS style of the content block of the groupbox.
+	 * <p>Default: null.
+	 * @return the CSS style, or null if none is set
+	 * @see #setContentStyle
 	 */
 	public String getContentStyle() {
 		return _cntStyle;
 	}
 
-	/** Sets the CSS style for the content block of the groupbox.
-	 * Used only if {@link #getMold} is not default.
-	 *
-	 * <p>Default: null.
+	/** Sets the CSS style of the content block of the groupbox.
+	 * @param style the CSS style, or null for none
+	 * @see #getContentStyle
 	 */
 	public void setContentStyle(String style) {
 		if (!Objects.equals(_cntStyle, style)) {
@@ -129,15 +152,18 @@ public class Groupbox extends XulElement {
 		}
 	}
 
-	/** Returns the style class used for the content block of the groupbox.
-	 * Used only if {@link #getMold} is not default.
+	/** Returns the style class of the content block of the groupbox.
+	 * <p>Default: null.
+	 * @return the style class, or null if none is set
+	 * @see #setContentSclass
 	 */
 	public String getContentSclass() {
 		return _cntSclass;
 	}
 
-	/** Sets the style class used for the content block.
+	/** Sets the style class of the content block.
 	 *
+	 * @param scls the style class, or null for none
 	 * @see #getContentSclass
 	 * @since 3.0.0
 	 */
@@ -148,11 +174,13 @@ public class Groupbox extends XulElement {
 		}
 	}
 
-	/** Returns the title.
+	/** Returns the title shown in the header.
 	 * Besides this attribute, you could use {@link Caption} to define
-	 * a more sophisticated caption (a.k.a., title).
-	 * <p> It will be displayed before caption.
-	 * <p>Default: empty.
+	 * a more sophisticated header; with a caption, the caption shows
+	 * "title - label".
+	 * <p>Default: "" (no title).
+	 * @return the title; never null
+	 * @see #setTitle
 	 * @since 6.0.0
 	 */
 	public String getTitle() {
@@ -160,6 +188,8 @@ public class Groupbox extends XulElement {
 	}
 
 	/** Sets the title.
+	 * @param title the title; null is stored as ""
+	 * @see #getTitle
 	 * @since 6.0.0
 	 */
 	public void setTitle(String title) {
@@ -171,6 +201,11 @@ public class Groupbox extends XulElement {
 		}
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is a {@link Caption} and the groupbox already has
+	 * another caption, or if refChild is the caption
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -203,7 +238,7 @@ public class Groupbox extends XulElement {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * it also handles onOpen: it updates {@link #isOpen} and posts the {@link OpenEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

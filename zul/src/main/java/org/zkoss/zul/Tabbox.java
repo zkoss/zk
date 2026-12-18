@@ -40,54 +40,54 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A tabbox.
+ * A container of tabs: it holds a {@link Tabs} with the {@link Tab}s, a
+ * {@link Tabpanels} with one {@link Tabpanel} per tab (in the same order), and
+ * optionally a {@link Toolbar}. Only the tab panel of the selected tab is shown.
  *
- * <p>
- * Event:
- * <ol>
- * <li>org.zkoss.zk.ui.event.SelectEvent is sent when user changes the tab.</li>
- * </ol>
+ * <pre>{@code
+ * <tabbox>
+ *     <tabs>
+ *         <tab label="General"/>
+ *         <tab label="Advanced" closable="true"/>
+ *     </tabs>
+ *     <tabpanels>
+ *         <tabpanel>General settings</tabpanel>
+ *         <tabpanel>Advanced settings</tabpanel>
+ *     </tabpanels>
+ * </tabbox>
+ * }</pre>
  *
- * <p>
- * Mold:
+ * <p>Events: onSelect ({@link org.zkoss.zk.ui.event.SelectEvent}) is sent when the user
+ * selects a tab; the tabbox receives the onSelect events of its tabs.
+ *
+ * <p>Molds:
  * <dl>
  * <dt>default</dt>
- * <dd>The default tabbox.</dd>
- * <dt>accordion</dt>
- * <dd>The accordion tabbox.</dd>
+ * <dd>The tabs are placed on one side of the panels ({@link #setOrient}).</dd>
+ * <dt>accordion and accordion-lite</dt>
+ * <dd>Each tab is placed above its panel, like an accordion. Only the horizontal
+ * orient is supported.</dd>
  * </dl>
  *
- * <p>{@link Toolbar} only works in the horizontal default mold and
- * the {@link #isTabscroll()} to be true. (since 3.6.3)
- *  
- * <p>Default {@link #getZclass}: z-tabbox. (since 3.5.0)
+ * <p>A {@link Toolbar} is allowed only in a horizontal tabbox, and it is rendered
+ * only in the default mold when {@link #isTabscroll()} is true (since 3.6.3).
  *
- * <p>
- * Besides creating {@link Tab}  and {@link Tabpanel} programmatically, you could
- * assign a data model (a {@link ListModel} to a Tabbox via {@link #setModel(ListModel)}
- * and then the tabbox will retrieve data via {@link ListModel#getElementAt} when
- * necessary. (since 7.0.0) [ZK EE]
+ * <p>Default {@link #getZclass}: "z-tabbox" (since 3.5.0).
  *
- * <p>
- * Besides assign a list model, you could assign a renderer (a
- * {@link TabboxRenderer} instance) to a Tabbox, such that the Tabbox will
- * use this renderer to render the data returned by
- * {@link ListModel#getElementAt}. If not assigned, the default renderer, which
- * assumes a label per Tab and Tabpanel, is used. In other words, the default renderer
- * adds a label to a Tab and Tabpanel by calling toString against the object returned by
- * {@link ListModel#getElementAt}  (since 7.0.0) [ZK EE]
+ * <p>[ZK EE] Besides creating {@link Tab} and {@link Tabpanel} components, you
+ * could assign a data model ({@link ListModel}, which must implement {@link Selectable})
+ * with {@link #setModel(ListModel)} (since 7.0.0). The tabbox then creates a tab and a
+ * tab panel for each element and renders them with a {@link TabboxRenderer}
+ * ({@link #setTabboxRenderer(TabboxRenderer)}). The default renderer sets the label of
+ * the tab to the element's {@code toString()} and adds a {@link Label} with the same
+ * text to the tab panel.
  *
- * <p>To retrieve what are selected in Tabbox with a {@link Selectable}
- * {@link ListModel}, you shall use {@link Selectable#getSelection} to get what
- * is currently selected object in {@link ListModel} rather than using
- * {@link Tabbox#getSelectedTab()}. That is, you shall operate on the data of
- * the {@link ListModel} rather than on the {@link Tab} of the {@link Tabbox}
- * if you use the {@link Selectable} {@link ListModel}.  (since 7.0.0) [ZK EE]
+ * <p>With a model, use {@link Selectable#getSelection} to get the selected data,
+ * rather than {@link Tabbox#getSelectedTab()}:
+ * <pre>{@code
+ * Set<Object> selection = tabbox.getSelectableModel().getSelection();
+ * }</pre>
  *
- * <pre><code>
- * Set selection = ((Selectable)getModel()).getSelection();
- * </code></pre>
- * 
  * @author tomyeh
  */
 public class Tabbox extends XulElement {
@@ -107,6 +107,9 @@ public class Tabbox extends XulElement {
 	private transient TabboxRenderer<?> _renderer;
 	private transient TabboxEngine _engine;
 
+	/**
+	 * Constructs a tabbox.
+	 */
 	public Tabbox() {
 		init();
 	}
@@ -115,8 +118,10 @@ public class Tabbox extends XulElement {
 		_listener = new Listener();
 	}
 
-	/** Returns the implementation tabbox engine.
-	 * @exception UiException if failed to load the engine.
+	/** Returns the tabbox engine that renders the model, creating the default one
+	 * ({@link #newTabboxEngine}) on first use.
+	 * @return the tabbox engine
+	 * @exception UiException if failed to load the engine
 	 * @since 7.0.0
 	 */
 	public TabboxEngine getEngine() throws UiException {
@@ -125,7 +130,9 @@ public class Tabbox extends XulElement {
 		return _engine;
 	}
 
-	/** Sets the tabbox engine for {@link ListModel}
+	/** Sets the tabbox engine that renders the model ({@link ListModel}), and posts
+	 * an onInitRender event to render it again.
+	 * @param engine the engine, or null to use the default one
 	 * @since 7.0.0
 	 */
 	public void setEngine(TabboxEngine engine) {
@@ -141,7 +148,7 @@ public class Tabbox extends XulElement {
 	 * engine.
 	 *
 	 * <p>By default, it looks up the library property called
-	 * org.zkoss.zul.tabbox.engine.class.
+	 * {@code org.zkoss.zul.tabbox.engine.class}, which ZK EE sets.
 	 * If found, the value is assumed to be
 	 * the class name of the tabbox engine (it must implement
 	 * {@link TabboxEngine}).
@@ -150,6 +157,7 @@ public class Tabbox extends XulElement {
 	 * <p>Derived class might override this method to provide your
 	 * own default class.
 	 *
+	 * @return a new instance of the default tabbox engine
 	 * @exception UiException if failed to instantiate the engine
 	 * @since 7.0.0
 	 */
@@ -170,11 +178,12 @@ public class Tabbox extends XulElement {
 		return (TabboxEngine) v;
 	}
 
-	@SuppressWarnings("unchecked")
 	/**
-	 * Returns the selectable model, if any.
+	 * Returns the model as a {@link Selectable}, or null if there is no model.
+	 * @return the model as a {@link Selectable}, or null if there is no model
 	 * @since 7.0.0
 	 */
+	@SuppressWarnings("unchecked")
 	public Selectable<Object> getSelectableModel() {
 		return (Selectable<Object>) _model;
 	}
@@ -184,15 +193,19 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Sets the list model associated with this t. If a non-null model
-	 * is assigned, no matter whether it is the same as the previous, it will
-	 * always cause re-render. [ZK EE]
-	 * 
+	 * Sets the list model associated with this tabbox. [ZK EE]
+	 *
+	 * <p>A different non-null model clears the selected tab and posts an onInitRender
+	 * event to render the tabs; assigning the same model again does nothing. A null
+	 * model dissociates the previous model and invalidates the tabbox.
+	 *
 	 * @param model
 	 *            the list model to associate, or null to dissociate any
-	 *            previous model.
+	 *            previous model. It must implement {@link Selectable}.
 	 * @exception UiException
-	 *                if failed to initialize with the model
+	 *                if the model does not implement {@link Selectable}
+	 * @throws IllegalAccessError if it is not ZK EE
+	 * @see #getModel
 	 * @since 7.0.0
 	 */
 	public void setModel(ListModel<?> model) {
@@ -231,6 +244,9 @@ public class Tabbox extends XulElement {
 	/**
 	 * Returns the renderer to render each tab and tabpanel, or null if the default renderer
 	 * is used.
+	 * @param <T> the type of the data that the renderer renders
+	 * @return the renderer, or null if the default renderer is used
+	 * @see #setTabboxRenderer(TabboxRenderer)
 	 * @since 7.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -243,14 +259,12 @@ public class Tabbox extends XulElement {
 	 * is not null. [ZK EE]
 	 * 
 	 * <p>
-	 * Note: changing a render will not cause the tabbox to re-render. If you
-	 * want it to re-render, you could assign the same model again (i.e.,
-	 * setModel(null) and than setModel(oldModel)), or fire an {@link ListDataEvent} event.
-	 * 
+	 * A different renderer posts an onInitRender event, which renders the tabs again.
+	 *
 	 * @param renderer
 	 *            the renderer, or null to use the default.
-	 * @exception UiException
-	 *                if failed to initialize with the model
+	 * @throws IllegalAccessError if it is not ZK EE
+	 * @see #getTabboxRenderer
 	 * @since 7.0.0
 	 */
 	public void setTabboxRenderer(TabboxRenderer<?> renderer) {
@@ -265,7 +279,14 @@ public class Tabbox extends XulElement {
 	/**
 	 * Sets the renderer by use of a class name. It creates an instance
 	 * automatically. [ZK EE]
-	 * 
+	 *
+	 * @param clsnm the class name of a {@link TabboxRenderer}; null does nothing
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * an exception
 	 * @since 7.0.0
 	 * @see #setTabboxRenderer(TabboxRenderer)
 	 */
@@ -275,6 +296,12 @@ public class Tabbox extends XulElement {
 			setTabboxRenderer((TabboxRenderer<?>) Classes.newInstanceByThread(clsnm));
 	}
 
+	/**
+	 * Processes the onInitRender event, posted by {@link #postOnInitRender}: renders the
+	 * tabs from the model with the engine, posts onAfterRender and invalidates the
+	 * tabbox.
+	 * @throws IllegalAccessError if it is not ZK EE
+	 */
 	public void onInitRender() {
 		if (disableFeature())
 			throw new IllegalAccessError("ZK EE version only!");
@@ -292,7 +319,8 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Component internal use only.
+	 * Component internal use only. Posts an onInitRender event, unless one is already
+	 * pending.
 	 * @since 7.0.0
 	 */
 	public void postOnInitRender() {
@@ -303,8 +331,11 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the model associated with this selectbox, or null if this
-	 * selectbox is not associated with any list data model.
+	 * Returns the model associated with this tabbox, or null if this
+	 * tabbox is not associated with any list data model.
+	 * @param <T> the type of the elements of the model
+	 * @return the model, or null if there is none
+	 * @see #setModel
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> ListModel<T> getModel() {
@@ -316,15 +347,17 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the tabs that this tabbox owns.
+	 * Returns the tabs that this tabbox owns, or null if it has none.
+	 * @return the tabs, or null if there is none
 	 */
 	public Tabs getTabs() {
 		return _tabs;
 	}
 
 	/**
-	 * Returns the auxiliary toolbar that this tabbox owns.
-	 * 
+	 * Returns the auxiliary toolbar that this tabbox owns, or null if it has none.
+	 *
+	 * @return the toolbar, or null if there is none
 	 * @since 3.6.3
 	 */
 	public Toolbar getToolbar() {
@@ -332,15 +365,19 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the tabpanels that this tabbox owns.
+	 * Returns the tabpanels that this tabbox owns, or null if it has none.
+	 * @return the tabpanels, or null if there is none
 	 */
 	public Tabpanels getTabpanels() {
 		return _tabpanels;
 	}
 
 	/**
-	 * Returns whether the tab scrolling is enabled.
-	 * Default: true.
+	 * Returns whether the tab scrolling is enabled: when the tabs do not fit in the
+	 * tab bar, scroll buttons are shown.
+	 * <p>Default: true.
+	 * @return whether the tab scrolling is enabled
+	 * @see #setTabscroll
 	 * @since 3.5.0
 	 */
 	public boolean isTabscroll() {
@@ -349,7 +386,8 @@ public class Tabbox extends XulElement {
 
 	/**
 	 * Sets whether to enable the tab scrolling.
-	 * When enabled, if tab list is wider than tab bar, left, right arrow will appear.
+	 * @param tabscroll whether to enable the tab scrolling
+	 * @see #isTabscroll
 	 * @since 3.5.0
 	 */
 	public void setTabscroll(boolean tabscroll) {
@@ -360,9 +398,12 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns whether to use maximum height of all tabpanel in initial phase.
-	 * <p> 
+	 * Returns whether every tab panel gets the height of the tallest one when the
+	 * tabbox is first shown, so the tabbox keeps its height when the selection changes.
+	 * <p>
 	 * Default: false.
+	 * @return whether every tab panel gets the height of the tallest one
+	 * @see #setMaximalHeight
 	 * @since 7.0.0
 	 */
 	public boolean isMaximalHeight() {
@@ -370,9 +411,12 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Sets whether to use maximum height of all tabpanel in initial phase.
+	 * Sets whether every tab panel gets the height of the tallest one.
 	 * <p>
-	 * The Client ROD feature will be disabled if it is set to true.
+	 * If true, client render-on-demand is disabled for this tabbox, so all tab panels
+	 * are rendered.
+	 * @param maximalHeight whether every tab panel gets the height of the tallest one
+	 * @see #isMaximalHeight
 	 * @since 7.0.0
 	 */
 	public void setMaximalHeight(boolean maximalHeight) {
@@ -383,18 +427,21 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the spacing between {@link Tabpanel}. This is used by certain
-	 * molds, such as accordion.
+	 * Returns the spacing between {@link Tabpanel}s. The molds of this release do
+	 * not render it.
 	 * <p>
 	 * Default: null (no spacing).
+	 * @return the spacing, or null if there is none
+	 * @see #setPanelSpacing
 	 */
 	public String getPanelSpacing() {
 		return _panelSpacing;
 	}
 
 	/**
-	 * Sets the spacing between {@link Tabpanel}. This is used by certain molds,
-	 * such as accordion.
+	 * Sets the spacing between {@link Tabpanel}s. Changing it re-renders the tabbox.
+	 * @param panelSpacing the spacing; empty ("") is stored as null
+	 * @see #getPanelSpacing
 	 */
 	public void setPanelSpacing(String panelSpacing) {
 		if (panelSpacing != null && panelSpacing.length() == 0)
@@ -407,14 +454,21 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the selected index.
+	 * Returns the index of the selected tab, or -1 if no tab is selected.
+	 * @return the index of the selected tab, or -1 if none
+	 * @see #setSelectedIndex
 	 */
 	public int getSelectedIndex() {
 		return _seltab != null ? _seltab.getIndex() : -1;
 	}
 
 	/**
-	 * Sets the selected index.
+	 * Selects the tab at the given index, as {@link #setSelectedTab} does.
+	 * @param j the index of the tab; a negative index selects the first tab
+	 * @throws IllegalStateException if the tabbox has no {@link Tabs}
+	 * @throws IndexOutOfBoundsException if j is not less than the number of tabs
+	 * @throws IllegalArgumentException if j is negative and there is no tab
+	 * @see #getSelectedIndex
 	 */
 	public void setSelectedIndex(int j) {
 		final Tabs tabs = getTabs();
@@ -427,14 +481,20 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the selected tab panel.
+	 * Returns the tab panel of the selected tab, or null if no tab is selected or
+	 * the selected tab has no tab panel.
+	 * @return the tab panel of the selected tab, or null
 	 */
 	public Tabpanel getSelectedPanel() {
 		return _seltab != null ? _seltab.getLinkedPanel() : null;
 	}
 
 	/**
-	 * Sets the selected tab panel.
+	 * Selects the tab linked to the given tab panel, as {@link #setSelectedTab} does.
+	 * It does nothing if the panel has no linked tab.
+	 * @param panel the tab panel
+	 * @throws IllegalArgumentException if panel is null
+	 * @throws UiException if panel does not belong to this tabbox
 	 */
 	public void setSelectedPanel(Tabpanel panel) {
 		if (panel == null)
@@ -447,14 +507,21 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the selected tab.
+	 * Returns the selected tab, or null if no tab is selected.
+	 * @return the selected tab, or null
+	 * @see #setSelectedTab
 	 */
 	public Tab getSelectedTab() {
 		return _seltab;
 	}
 
 	/**
-	 * Sets the selected tab.
+	 * Selects the given tab and deselects the previously selected one. It does not
+	 * send onSelect, and it does not change the selection of the model.
+	 * @param tab the tab
+	 * @throws IllegalArgumentException if tab is null
+	 * @throws UiException if tab does not belong to this tabbox
+	 * @see #getSelectedTab
 	 */
 	public void setSelectedTab(Tab tab) {
 		selectTabDirectly(tab, false);
@@ -492,13 +559,16 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns the orient.
+	 * Returns the side of the panels where the tabs are placed: "top", "bottom",
+	 * "left" or "right".
 	 *
 	 * <p>
 	 * Default: "top".
 	 *
 	 * <p>
 	 * Note: only the default mold supports it (not supported if accordion).
+	 * @return "top", "bottom", "left" or "right"
+	 * @see #setOrient
 	 */
 	public String getOrient() {
 		return this._orient;
@@ -507,8 +577,9 @@ public class Tabbox extends XulElement {
 	/**
 	 * Sets the mold.
 	 *
-	 * @param mold default , accordion and accordion-lite
-	 *
+	 * @param mold "default", "accordion" or "accordion-lite"
+	 * @throws WrongValueException if the tabbox is vertical and mold starts with
+	 * "accordion"
 	 */
 	public void setMold(String mold) {
 		if (isVertical()) {
@@ -523,10 +594,16 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Sets the orient.
+	 * Sets the side of the panels where the tabs are placed.
 	 *
-	 * @param orient either "top", "left", "bottom or "right".
-	 * @since 7.0.0 "horizontal" is renamed to "top" and "vertical" is renamed to "left".
+	 * <p>Since 7.0.0, "horizontal" is stored as "top" and "vertical" as "left".
+	 *
+	 * @param orient "top", "left", "bottom" or "right" ("horizontal" and "vertical"
+	 * are also accepted)
+	 * @throws WrongValueException if orient is another value or null; if the mold is an
+	 * accordion mold, whatever the value; or if the tabbox has a toolbar and orient is
+	 * vertical
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"top".equals(orient) && !"bottom".equals(orient)
@@ -548,8 +625,9 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is a horizontal tabbox.
+	 * Returns whether it is a horizontal tabbox: the orient is "top" or "bottom".
 	 *
+	 * @return true if the orient is "top" or "bottom"
 	 * @since 3.0.3
 	 */
 	public boolean isHorizontal() {
@@ -559,6 +637,7 @@ public class Tabbox extends XulElement {
 
 	/**
 	 * Returns whether it is the top orientation.
+	 * @return true if the orient is "top"
 	 * @since 7.0.0
 	 */
 	public boolean isTop() {
@@ -568,6 +647,7 @@ public class Tabbox extends XulElement {
 
 	/**
 	 * Returns whether it is the bottom orientation.
+	 * @return true if the orient is "bottom"
 	 * @since 7.0.0
 	 */
 	public boolean isBottom() {
@@ -575,8 +655,9 @@ public class Tabbox extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is a vertical tabbox.
+	 * Returns whether it is a vertical tabbox: the orient is "left" or "right".
 	 *
+	 * @return true if the orient is "left" or "right"
 	 * @since 3.0.3
 	 */
 	public boolean isVertical() {
@@ -587,6 +668,7 @@ public class Tabbox extends XulElement {
 	/**
 	 * Returns whether it is the left orientation.
 	 *
+	 * @return true if the orient is "left"
 	 * @since 7.0.0
 	 */
 	public boolean isLeft() {
@@ -597,6 +679,7 @@ public class Tabbox extends XulElement {
 	/**
 	 * Returns whether it is the right orientation.
 	 *
+	 * @return true if the orient is "right"
 	 * @since 7.0.0
 	 */
 	public boolean isRight() {
@@ -611,6 +694,12 @@ public class Tabbox extends XulElement {
 	boolean isNativeScrollbar() {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is not a {@link Tabs}, {@link Tabpanels} or
+	 * {@link Toolbar}, if the tabbox already has another child of that kind, or if child
+	 * is a toolbar and the tabbox is vertical
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Toolbar) {
 			if (_toolbar != null && _toolbar != child)
@@ -692,6 +781,9 @@ public class Tabbox extends XulElement {
 		}
 	}
 
+	/**
+	 * Clears the selected tab at the server only, without updating the client.
+	 */
 	protected void clearSelectedTab() {
 		_seltab = null;
 	}
