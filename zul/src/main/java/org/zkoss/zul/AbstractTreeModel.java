@@ -44,22 +44,36 @@ import org.zkoss.zul.ext.TreeOpenableModel;
 import org.zkoss.zul.ext.TreeSelectableModel;
 
 /**
- * A skeletal implementation for {@link TreeModel}.
- * 
- * <p>{@link AbstractTreeModel} implements both {@link TreeSelectableModel}
- * and {@link TreeOpenableModel}. In other words, it stores the selection
- * and open states, such that {@link Tree} and other UI can interact with.
+ * A skeletal implementation of {@link TreeModel} that also keeps the
+ * selection, the open state and the paging state of the tree.
  *
- * <p>In additions, {@link AbstractTreeModel} also implements
- * {@link Selectable} and {@link Openable} to simplify the access
- * (and provides backward compatibility to ZK 5 and earlier).
- * However, these two interfaces are optional and designed for application.
- * {@link Tree} and all ZK core don't access it at all.
+ * <p>A subclass implements {@link #isLeaf}, {@link #getChild(Object, int)}
+ * and {@link #getChildCount}, and calls {@link #fireEvent} after it changes
+ * its data, so the {@link Tree} that uses the model updates itself. For a
+ * tree whose nodes are all in memory, {@link DefaultTreeModel} is ready to
+ * use; extend this class to load the nodes of a huge tree on demand.
  *
- * <p>For introduction, please refer to <a href=
- * "http://books.zkoss.org/wiki/ZK_Developer's_Reference/MVC/Model/Tree_Model"
- * >ZK Developer's Reference: Tree Model</a>.
- * 
+ * <p>The selection and the open state are kept as paths of indexes from the
+ * root ({@link TreeSelectableModel} and {@link TreeOpenableModel}), so they
+ * do not depend on the node objects. When an event that carries the
+ * affected path adds or removes a node, the stored paths are shifted by one
+ * position for the first affected path of the event; an event that adds or
+ * removes several nodes at once leaves the stored paths after the first one
+ * misaligned. {@link Selectable} and {@link Openable} give the same
+ * state by node objects; the methods that take a node look it up with
+ * {@link #getPath}, which searches the whole tree unless a subclass
+ * overrides it. The selection starts empty, in single selection mode, and
+ * no node is open.
+ *
+ * <p>The paging state ({@link PageableModel}) starts with a page size and an
+ * active page of -1, which means the model does not page the nodes until
+ * the tree or the application sets them.
+ *
+ * <p>When the model is serialized, only the listeners that are serializable
+ * are kept. The model's own path-shifting listener is not one of them, so a
+ * deserialized model no longer shifts the stored paths or resets the cached
+ * page count.
+ *
  * @author jumperchen
  * @author tomyeh
  * @since 3.0.0
@@ -72,27 +86,49 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	private E _root;
 	private transient List<TreeDataListener> _listeners = new LinkedList<TreeDataListener>();
 	private transient List<PagingListener> _pagingListeners = new ArrayList<PagingListener>();
-	/** The selection. */
+	/** The paths of the selected nodes, in selection order. */
 	protected Set<Path> _selection = new LinkedHashSet<Path>();
-	/** The open information. */
+	/** The paths of the open nodes, in the order they were opened. */
 	protected Set<Path> _opens = new LinkedHashSet<Path>();
 	private boolean _multiple;
 
 	private SelectionControl<E> _ctrl;
 
+	/** {@inheritDoc}
+	 * @see #getSelectionControl
+	 */
 	public void setSelectionControl(SelectionControl ctrl) {
 		_ctrl = ctrl;
 	}
 
+	/** {@inheritDoc}
+	 * <p>Default: an instance of the class named by the library property
+	 * {@code org.zkoss.zul.AbstractTreeModel.DefaultSelectionControl.class},
+	 * created with this model as the only constructor argument, or a
+	 * {@link DefaultSelectionControl} if the property is not set. If the class
+	 * cannot be instantiated, a {@link DefaultSelectionControl} is used
+	 * without any error.
+	 * <pre>{@code
+	 * <library-property>
+	 *     <name>org.zkoss.zul.AbstractTreeModel.DefaultSelectionControl.class</name>
+	 *     <value>com.foo.MySelectionControl</value>
+	 * </library-property>
+	 * }</pre>
+	 */
 	public SelectionControl getSelectionControl() {
 		return _ctrl;
 	}
 
 	/**
-	 * Creates a {@link AbstractTreeModel}.
-	 * 
-	 * @param root
-	 *            root of tree
+	 * Creates a model with the given root. The root is not shown as an item:
+	 * its children are the top-level items of the tree.
+	 *
+	 * <p>It adds a {@link TreeDataListener} of its own that shifts the stored
+	 * selection and open paths when nodes are added or removed, and resets
+	 * the cached page count on every event. It also creates the selection
+	 * control; see {@link #getSelectionControl}.
+	 *
+	 * @param root the root of the tree
 	 */
 	public AbstractTreeModel(E root) {
 		_root = root;
@@ -106,6 +142,9 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		_ctrl = createDefaultSelectionControl();
 	}
 
+	/** Returns the live list of listeners, including the one this model adds
+	 * for itself in the constructor. Changing the list changes the listeners.
+	 */
 	public List<TreeDataListener> getTreeDataListeners() {
 		return _listeners;
 	}
@@ -155,7 +194,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Return the root of the tree model.
+	 * Returns the root of the tree model, given to the constructor.
 	 */
 	public E getRoot() {
 		return _root;
@@ -166,10 +205,22 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Fires a {@link TreeDataEvent} for all registered listener
-	 * 
-	 * <p>
-	 * Note: you can invoke this method only in an event listener.
+	 * Fires a {@link TreeDataEvent} to all listeners.
+	 *
+	 * <p>The listeners of a tree update the tree, so call this method only
+	 * where the desktop of the tree can be accessed, such as in an event
+	 * listener.
+	 *
+	 * @param evtType the event type, one of the constants of
+	 * {@link TreeDataEvent}, such as {@link TreeDataEvent#CONTENTS_CHANGED}
+	 * @param path the path of the parent node for
+	 * {@link TreeDataEvent#CONTENTS_CHANGED}, {@link TreeDataEvent#INTERVAL_ADDED}
+	 * and {@link TreeDataEvent#INTERVAL_REMOVED}; of the node itself for
+	 * {@link TreeDataEvent#SELECTION_CHANGED} and {@link TreeDataEvent#OPEN_CHANGED};
+	 * null for {@link TreeDataEvent#STRUCTURE_CHANGED} and
+	 * {@link TreeDataEvent#MULTIPLE_CHANGED}
+	 * @param indexFrom the index of the first changed child
+	 * @param indexTo the index of the last changed child
 	 * @since 6.0.0
 	 */
 	public void fireEvent(int evtType, int[] path, int indexFrom, int indexTo) {
@@ -179,9 +230,17 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Has the same functionality with {@link #fireEvent(int, int[], int, int)},
-	 * while this is used for node removal only
+	 * Fires a {@link TreeDataEvent} like {@link #fireEvent(int, int[], int, int)},
+	 * with the path of the added or removed node. Use it for
+	 * {@link TreeDataEvent#INTERVAL_ADDED} and
+	 * {@link TreeDataEvent#INTERVAL_REMOVED}, so this model can shift the
+	 * stored selection and open paths.
 	 *
+	 * @param evtType the event type
+	 * @param path the path of the parent node
+	 * @param indexFrom the index of the first changed child
+	 * @param indexTo the index of the last changed child
+	 * @param affectedPath the path of the added or removed node
 	 * @since 7.0.5
 	 */
 	public void fireEvent(int evtType, int[] path, int indexFrom, int indexTo, int[] affectedPath) {
@@ -191,9 +250,14 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Has the same functionality with {@link #fireEvent(int, int[], int, int)},
-	 * while this is used for node removal only
+	 * Fires a {@link TreeDataEvent} like {@link #fireEvent(int, int[], int, int)},
+	 * with the paths of several removed nodes.
 	 *
+	 * @param evtType the event type
+	 * @param path the path of the parent node
+	 * @param indexFrom the index of the first changed child
+	 * @param indexTo the index of the last changed child
+	 * @param affectedPaths the paths of the removed nodes
 	 * @since 10.0.0
 	 */
 	public void fireEvent(int evtType, int[] path, int indexFrom, int indexTo, int[][] affectedPaths) {
@@ -203,9 +267,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Fires a {@link TreeDataEvent} for all registered listener when selection
-	 * status has changed.
-	 * 
+	 * Fires a {@link TreeDataEvent#SELECTION_CHANGED} event to all listeners
+	 * after the selection of the node at the given path changed.
+	 *
+	 * @param path the path of the node whose selection changed
 	 * @since 6.0.0
 	 */
 	protected void fireSelectionChanged(int[] path) {
@@ -215,9 +280,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Fires a {@link TreeDataEvent} for all registered listener when open
-	 * status has changed.
-	 * 
+	 * Fires a {@link TreeDataEvent#OPEN_CHANGED} event to all listeners after
+	 * the open state of the node at the given path changed.
+	 *
+	 * @param path the path of the node whose open state changed
 	 * @since 6.0.0
 	 */
 	protected void fireOpenChanged(int[] path) {
@@ -227,21 +293,19 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Returns the index of child in parent. If either parent or child is null,
-	 * returns -1. If either parent or child don't belong to this tree model,
-	 * returns -1.
+	 * Returns the index of the child in the parent, or -1 if it is not a
+	 * child of the parent.
 	 * <p>
-	 * The default implementation iterates through all children of
-	 * <code>parent</code> by invoking, and check if <code>child</code> is part
-	 * of them. You could override it if you have a better algorithm.
-	 * {@link #getChild}
+	 * The default implementation compares {@code child} with each child of
+	 * {@code parent}, read with {@link #getChild(Object, int)}, by
+	 * {@link Object#equals}. Override it if you have a faster way.
 	 * 
 	 * @param parent
 	 *            a node in the tree, obtained from this data source
 	 * @param child
 	 *            the node we are interested in
-	 * @return the index of the child in the parent, or -1 if either child or
-	 *         parent are null or don't belong to this tree model
+	 * @return the index of the child in the parent, or -1 if child is not a
+	 *         child of parent
 	 * @since 5.0.6
 	 */
 	public int getIndexOfChild(E parent, E child) {
@@ -252,6 +316,12 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return -1;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It walks from the root with {@link #getChild(Object, int)}. An empty
+	 * path returns the root. It returns null if an index of the path is
+	 * negative or greater than the number of children of its parent; an index
+	 * equal to that number is passed to {@link #getChild(Object, int)}.
+	 */
 	public E getChild(int[] path) {
 		E node = getRoot();
 		for (int childCount = 0, i = 0; i < path.length && node != null; i++) {
@@ -267,12 +337,13 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * Returns the path from the specified child.
-	 * This implementation looks for the child by traversing every possible
-	 * child (deep-first).
-	 * It is suggested to override this method for better performance,
-	 * if there is a better algorithm.
-	 * @since 6.0.0 
+	 * Returns the path from the root to the specified child.
+	 * This implementation searches the whole tree depth-first, comparing the
+	 * nodes by {@link Object#equals}; override it if you have a faster way.
+	 * @param child the node to look for
+	 * @return the path, or an empty array if {@code child} is the root or is
+	 * not found
+	 * @since 6.0.0
 	 */
 	public int[] getPath(E child) {
 		final List<Integer> path = new ArrayList<Integer>();
@@ -304,6 +375,12 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		_listeners.remove(l);
 	}
 
+	/** {@inheritDoc}
+	 * <p>On a change, it fires a {@link TreeDataEvent#MULTIPLE_CHANGED} event.
+	 * When it switches to single selection mode with more than one node
+	 * selected, it keeps only the first one (in selection order) and fires a
+	 * {@link TreeDataEvent#SELECTION_CHANGED} event for each node it deselects.
+	 */
 	public void setMultiple(boolean multiple) {
 		if (_multiple != multiple) {
 			_multiple = multiple;
@@ -337,6 +414,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#SELECTION_CHANGED} event for each
+	 * added path. In single selection mode, only the first non-null path is
+	 * used, and it replaces the current selection.
+	 */
 	public boolean addSelectionPaths(int[][] paths) {
 		boolean added = false;
 		final int len = paths != null ? paths.length : 0;
@@ -371,6 +453,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#SELECTION_CHANGED} event for each
+	 * removed path. In single selection mode, only the first path is used.
+	 */
 	public boolean removeSelectionPaths(int[][] paths) {
 		boolean found = false;
 		final int len = paths != null ? paths.length : 0;
@@ -413,6 +499,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return _selection.isEmpty();
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#SELECTION_CHANGED} event for each
+	 * deselected path.
+	 */
 	public void clearSelection() {
 		if (!_selection.isEmpty()) {
 			final int[][] paths = getSelectionPaths();
@@ -433,6 +523,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#OPEN_CHANGED} event for each added
+	 * path.
+	 */
 	public boolean addOpenPaths(int[][] paths) {
 		boolean added = false;
 		final int len = paths != null ? paths.length : 0;
@@ -457,6 +551,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#OPEN_CHANGED} event for each removed
+	 * path.
+	 */
 	public boolean removeOpenPaths(int[][] paths) {
 		boolean found = false;
 		final int len = paths != null ? paths.length : 0;
@@ -497,6 +595,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return _opens.isEmpty();
 	}
 
+	/** {@inheritDoc}
+	 * <p>It fires a {@link TreeDataEvent#OPEN_CHANGED} event for each closed
+	 * path.
+	 */
 	public void clearOpen() {
 		if (!_opens.isEmpty()) {
 			final int[][] paths = getOpenPaths();
@@ -508,11 +610,13 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		}
 	}
 
-	/** A utility that the deriving class can call to save the states
-	 * before sorting the model.
-	 * <p>Default: saves the selection and open states.
-	 * <p>For example, {@link DefaultTreeModel#sort} invokes it to preserve
-	 * the selection to the same objects (rather than the same paths).
+	/** Saves the selection and open states before the model is sorted, so
+	 * {@link #afterSort} can restore them to the same nodes rather than to
+	 * the same paths. {@link DefaultTreeModel#sort} calls both.
+	 * <p>Default: returns the selected and open nodes, read with
+	 * {@link #getChild(int[])}.
+	 * @return the saved states, passed to {@link #afterSort}; a subclass may
+	 * return null to keep the paths unchanged
 	 * @since 6.0.0
 	 */
 	protected Object beforeSort() {
@@ -524,8 +628,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return states;
 	}
 
-	/** A utility that the deriving class can call to restore the states
-	 * saved by {@link #beforeSort}
+	/** Restores the selection and open states saved by {@link #beforeSort},
+	 * by looking up the new path of each saved node with {@link #getPath}.
+	 * It fires no event; it does nothing if {@code ctx} was not returned by
+	 * the default {@link #beforeSort}.
+	 * @param ctx the value returned by {@link #beforeSort}
 	 * @since 6.0.0
 	 */
 	protected void afterSort(Object ctx) {
@@ -541,6 +648,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		}
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns a new set of the selected nodes, read with
+	 * {@link #getChild(int[])}; later changes are not reflected.
+	 */
 	public Set<E> getSelection() {
 		final Set<E> selected = new LinkedHashSet<E>();
 		int[][] paths = getSelectionPaths();
@@ -550,6 +661,12 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return selected;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It clears the selection and adds each node with
+	 * {@link #addToSelection}, firing the events of both, even if the nodes
+	 * are already the selected ones. In single selection mode, the last node
+	 * that is found stays selected.
+	 */
 	public void setSelection(Collection<? extends E> selection) {
 		if (isSelectionChanged(selection)) {
 			clearSelection();
@@ -568,8 +685,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath}; the root is never
+	 * selected.
+	 */
 	@SuppressWarnings("unchecked")
-
 	public boolean isSelected(Object child) {
 		final int[] path = getPath((E) child);
 		if (path != null && path.length > 0)
@@ -577,6 +697,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath} and selected with
+	 * {@link #addSelectionPath}. It returns false for the root or a node that
+	 * is not found.
+	 */
 	public boolean addToSelection(E child) {
 		final int[] path = getPath(child);
 		if (path != null && path.length > 0)
@@ -584,8 +709,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath} and deselected with
+	 * {@link #removeSelectionPath}.
+	 */
 	@SuppressWarnings("unchecked")
-
 	public boolean removeFromSelection(Object child) {
 		final int[] path = getPath((E) child);
 		if (path != null && path.length > 0)
@@ -593,6 +721,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns a new set of the open nodes, read with
+	 * {@link #getChild(int[])}; later changes are not reflected.
+	 */
 	public Set<E> getOpenObjects() {
 		final Set<E> opened = new LinkedHashSet<E>();
 		int[][] paths = getOpenPaths();
@@ -602,14 +734,21 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return opened;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It closes every node with {@link #clearOpen} and opens each given
+	 * node with {@link #addOpenObject}, firing the events of both.
+	 */
 	public void setOpenObjects(Collection<? extends E> opened) {
 		clearOpen();
 		for (final E node : opened)
 			addOpenObject(node);
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath}; the root is never
+	 * reported open.
+	 */
 	@SuppressWarnings("unchecked")
-
 	public boolean isObjectOpened(Object child) {
 		final int[] path = getPath((E) child);
 		if (path != null && path.length > 0)
@@ -617,6 +756,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath} and opened with
+	 * {@link #addOpenPath}. It returns false for the root or a node that is
+	 * not found.
+	 */
 	public boolean addOpenObject(E child) {
 		final int[] path = getPath(child);
 		if (path != null && path.length > 0)
@@ -624,8 +768,11 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return false;
 	}
 
+	/** {@inheritDoc}
+	 * <p>The node is looked up with {@link #getPath} and closed with
+	 * {@link #removeOpenPath}.
+	 */
 	@SuppressWarnings("unchecked")
-
 	public boolean removeOpenObject(Object child) {
 		final int[] path = getPath((E) child);
 		if (path != null && path.length > 0)
@@ -649,8 +796,15 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		Serializables.smartRead(s, _pagingListeners);
 	}
 
+	/** Returns a copy of this model with new sets holding the same
+	 * {@link Path} objects as the selection and open paths of this model; this
+	 * model still shifts those shared paths in place when nodes are added or
+	 * removed. The copy has no listeners at all, including the one that shifts
+	 * the stored paths. Other fields are copied shallowly.
+	 * <p>It works only if the subclass implements {@link Cloneable};
+	 * otherwise it throws {@link InternalError}.
+	 */
 	@SuppressWarnings("unchecked")
-
 	public Object clone() {
 		final AbstractTreeModel clone;
 		try {
@@ -666,16 +820,28 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		return clone;
 	}
 
-	/** Represents a tree path.
+	/** A path of a node: the index of each node from the top-level node down
+	 * to the node itself, as stored in {@link #_selection} and
+	 * {@link #_opens}. Two paths are equal if their indexes are equal; they
+	 * are ordered index by index, a shorter prefix first.
+	 * <p>The array is not copied, and the model changes its items when nodes
+	 * are added or removed before the node.
 	 * @since 6.0.0
 	 */
 	protected static class Path implements java.io.Serializable, Comparable {
+		/** The indexes of the path. */
 		public final int[] path;
 
+		/** Creates a path that uses the given array directly.
+		 * @param path the indexes of the path
+		 */
 		protected Path(int[] path) {
 			this.path = path;
 		}
 
+		/** Creates a path with a copy of the indexes of the given path.
+		 * @param p the path to copy
+		 */
 		protected Path(Path p) {
 			int length = p.path.length;
 			this.path = new int[length];
@@ -692,6 +858,10 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 			return o instanceof Path && Objects.equals(path, ((Path) o).path);
 		}
 
+		/** Compares the indexes one by one; if one path is a prefix of the
+		 * other, the shorter one comes first.
+		 * @throws WrongValueException if {@code o} is not a {@code Path}
+		 */
 		public int compareTo(Object o) {
 			if (!(o instanceof Path))
 				throw new WrongValueException(o + " is not Path object");
@@ -772,10 +942,24 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	private int _activePage = -1;
 	private int _pageCount = -1; // pending calculation
 
+	/** {@inheritDoc}
+	 * <p>Default: -1, meaning the model is not paged.
+	 */
 	public int getPageSize() {
 		return _pageSize;
 	}
 
+	/** {@inheritDoc}
+	 * <p>When the page size grows, the active page is moved back to the last
+	 * page if it is now beyond it. On a change, the paging listeners are
+	 * notified with a {@link PagingEvent} named
+	 * {@link PageableModel#INTERNAL_EVENT}. An exception thrown by a listener
+	 * is logged, not thrown.
+	 * @param size the number of nodes per page; use a positive number (0 is
+	 * accepted, but {@link #getPageCount} then throws
+	 * {@link ArithmeticException} for a non-empty tree)
+	 * @throws WrongValueException if {@code size} is negative
+	 */
 	public void setPageSize(int size) throws WrongValueException {
 		if (size < 0) {
 			throw new WrongValueException("expecting positive non zero value, got: " + size);
@@ -809,13 +993,13 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 
 	/**
 	 * {@inheritDoc}
-	 * <br><br>
-	 * Note: the entire tree will be traversed once to count the number of tree nodes,
-	 * although the result will be cached until the model has changed (open/add/remove/etc.),
-	 * it is still a VERY EXPENSIVE operation, please @Override to provide your
-	 * own implementation for better performance
+	 * <p>It counts the nodes the tree can show: the children of the root,
+	 * plus the children of every open node, recursively. It walks the tree
+	 * each time it is called and looks up the path of each node with
+	 * {@link #getPath}, which is slow for a large tree; override it if you
+	 * have a faster way.
 	 *
-	 * @return number of total size, or 0 if the model is empty
+	 * @return the number of nodes, or 0 if the root has no children
 	 * @since 10.0.0
 	 */
 	public int getTotalSize() {
@@ -824,14 +1008,13 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 
 	/**
 	 * {@inheritDoc}
-	 * <br><br>
-	 * Note: the entire tree will be traversed once to count the number of tree nodes, 
-	 * although the result will be cached until the model has changed (open/add/remove/etc.), 
-	 * it is still a VERY EXPENSIVE operation, please @Override to provide your 
-	 * own implementation for better performance
-	 * 
-	 * @return number of pages, or 1 if the model is empty
-	 * @since 8.0.0 
+	 * <p>It is computed from {@link #getTotalSize}, which walks the tree, and
+	 * cached until the page size changes or this model fires any
+	 * {@link TreeDataEvent}. Override it if you have a faster way.
+	 *
+	 * @return the number of pages, or 1 if the tree is empty or the page size
+	 * is negative
+	 * @since 8.0.0
 	 */
 	public int getPageCount() {
 		if (_pageCount < 1) { // dirty/invalid value, re-calculation required
@@ -874,10 +1057,21 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		_pageCount = -1;
 	}
 
+	/** {@inheritDoc}
+	 * <p>Default: -1, meaning no page has been activated yet.
+	 */
 	public int getActivePage() {
 		return _activePage;
 	}
 
+	/** {@inheritDoc}
+	 * <p>A positive value beyond the last page is changed to the last page.
+	 * On a change, the paging listeners are notified with a
+	 * {@link PagingEvent} named {@link PageableModel#INTERNAL_EVENT}. An
+	 * exception thrown by a listener is logged, not thrown.
+	 * @param pg the index of the page, starting from 0
+	 * @throws WrongValueException if {@code pg} is negative
+	 */
 	public void setActivePage(int pg) throws WrongValueException {
 		if (pg < 0) {
 			throw new WrongValueException("expecting positive non zero value, got: " + pg);
@@ -920,23 +1114,37 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	}
 
 	/**
-	 * A default selection control implementation for {@link AbstractTreeModel},
-	 * by default it assumes all elements are selectable.
-	 * <p>Note: the implementation is not used for a huge data model, if in this case,
-	 * please implement your own one to speed up.</p>
+	 * The default {@link SelectionControl} of {@link AbstractTreeModel}:
+	 * every node is selectable. "All" means every node of the tree except the
+	 * root, open or not.
+	 *
+	 * <p>{@link #setSelectAll} and {@link #isSelectAll} read every node of the
+	 * tree and look up the path of each one, which is slow for a large tree;
+	 * set your own selection control with
+	 * {@link AbstractTreeModel#setSelectionControl} in that case.
 	 * @since 8.0.0
 	 */
 	public static class DefaultSelectionControl<E> implements SelectionControl<E> {
 		private AbstractTreeModel<E> model;
 
+		/** Creates the selection control of the given model.
+		 * @param model the model whose selection is controlled
+		 */
 		public DefaultSelectionControl(AbstractTreeModel<E> model) {
 			this.model = model;
 		}
 
+		/** Returns true: every node is selectable. */
 		public boolean isSelectable(E e) {
 			return true;
 		}
 
+		/** Selects every selectable node (only the last one stays selected in
+		 * single selection mode), or clears the selection if {@code selectAll}
+		 * is false. While selecting, it fires
+		 * {@link TreeDataEvent#DISABLE_CLIENT_UPDATE} before and
+		 * {@link TreeDataEvent#ENABLE_CLIENT_UPDATE} after setting the selection.
+		 */
 		public void setSelectAll(boolean selectAll) {
 			if (selectAll) {
 				List<E> all = new LinkedList<>();
@@ -957,6 +1165,9 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 			}
 		}
 
+		/** Returns whether every node of the tree, except the root, is
+		 * selected. It returns true for a tree without nodes.
+		 */
 		public boolean isSelectAll() {
 			List<E> allNodes = model.getAllNodes();
 			for (E o : allNodes) {
@@ -967,6 +1178,9 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 		}
 	}
 
+	/** {@inheritDoc}
+	 * @throws NullPointerException if {@code listener} is null
+	 */
 	public void addPagingEventListener(PagingListener listener) {
 		if (listener == null)
 			throw new NullPointerException();

@@ -24,20 +24,23 @@ import org.zkoss.zul.event.TreeDataEvent;
 import org.zkoss.zul.ext.Sortable;
 
 /**
- * A simple tree data model that uses {@link TreeNode} to represent a tree.
- * Thus the whole tree of data must be loaded into memory, and each node
- * must be represented by {@link TreeNode}.
+ * A tree model whose nodes are {@link TreeNode}s, usually
+ * {@link DefaultTreeNode}s, all kept in memory. Changing a node (adding,
+ * removing or setting its data) notifies this model and so the {@link Tree}
+ * that uses it. To load the nodes of a huge tree on demand, extend
+ * {@link AbstractTreeModel} instead.
  *
- * <p>If you want to implement a huge tree that only a visible part shall
- * be loaded, it is better to implement it by extending from
- * {@link AbstractTreeModel}.
+ * <pre>{@code
+ * DefaultTreeNode<String> fruit = new DefaultTreeNode<>("Fruit", new ArrayList<>());
+ * DefaultTreeModel<String> model = new DefaultTreeModel<>(
+ *     new DefaultTreeNode<>(null, List.of(fruit)));
+ * tree.setModel(model);
+ * // the tree shows Apple once Fruit is opened (immediately if Fruit is already open)
+ * fruit.add(new DefaultTreeNode<>("Apple"));
+ * }</pre>
  *
- * <p>{@link DefaultTreeModel} depends on {@link TreeNode} only.
- * It does not depend on {@link DefaultTreeNode}. However, {@link DefaultTreeNode}
- * depends on {@link DefaultTreeModel}.
- *
- * <p>For introduction, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer's_Reference/MVC/Model/Tree_Model">ZK Developer's Reference: Tree Model</a>.
+ * <p>It implements {@link Sortable}: sorting reorders the children of every
+ * node, recursively.
  *
  * @author tomyeh
  * @author jumperchen
@@ -53,16 +56,23 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 	/** Whether to treat the zero size of children node as a leaf node. */
 	private boolean _emptyleaf;
 
-	/** Creates a tree with the specified note as the root.
-	 * @param root the root (cannot be null).
+	/** Creates a model with the given node as the root, treating only the
+	 * nodes for which {@link TreeNode#isLeaf} is true as leaves.
+	 * It is the same as {@code DefaultTreeModel(root, false)}.
+	 * @param root the root; it is removed from its parent, if any
+	 * @throws NullPointerException if {@code root} is null
 	 */
 	public DefaultTreeModel(TreeNode<E> root) {
 		this(root, false);
 	}
 
-	/** Creates a tree with the specified note as the root.
-	 * @param root the root (cannot be null).
-	 * @param emptyChildAsLeaf whether to treat the zero size of children node as a leaf node.
+	/** Creates a model with the given node as the root.
+	 * The root is removed from its parent, if any, and given this model with
+	 * {@link TreeNode#setModel}.
+	 * @param root the root
+	 * @param emptyChildAsLeaf whether a node without children is also treated
+	 * as a leaf by {@link #isLeaf}, so the tree shows no open/close icon for it
+	 * @throws NullPointerException if {@code root} is null
 	 * @since 6.0.3
 	 */
 	public DefaultTreeModel(TreeNode<E> root, boolean emptyChildAsLeaf) {
@@ -74,6 +84,10 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		_emptyleaf = emptyChildAsLeaf;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns {@link TreeNode#isLeaf}, or also true for a node without
+	 * children if this model was created with {@code emptyChildAsLeaf} true.
+	 */
 	public boolean isLeaf(TreeNode<E> node) {
 		boolean isLeaf = node.isLeaf();
 		if (!isLeaf && _emptyleaf)
@@ -94,9 +108,11 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 	}
 
 	/**
-	 * Returns the path from the child, where the path indicates the child is
-	 * placed in the whole tree.
-	 * @param child the node we are interested in
+	 * Returns the path of the given node, found by following its parents up
+	 * to the root; it does not search the tree.
+	 * @param child the node to look for
+	 * @return the path of the node; empty for the root. For a node that does
+	 * not belong to this model, the path from the top of its own tree.
 	 * @since 6.0.0
 	 */
 	public int[] getPath(TreeNode<E> child) {
@@ -122,34 +138,45 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		return path;
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns false if {@code child} is not a {@link TreeNode}.
+	 */
 	public boolean isSelected(Object child) {
 		return child instanceof TreeNode && super.isSelected(child);
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns false if {@code child} is not a {@link TreeNode}.
+	 */
 	public boolean removeFromSelection(Object child) {
 		return child instanceof TreeNode && super.removeFromSelection(child);
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns false if {@code child} is not a {@link TreeNode}.
+	 */
 	public boolean isObjectOpened(Object child) {
 		return child instanceof TreeNode && super.isObjectOpened(child);
 	}
 
+	/** {@inheritDoc}
+	 * <p>It returns false if {@code child} is not a {@link TreeNode}.
+	 */
 	public boolean removeOpenObject(Object child) {
 		return child instanceof TreeNode && super.removeOpenObject(child);
 	}
 
-	/** Sorts the data.
+	/** Sorts the children of every node, recursively, and fires a
+	 * {@link TreeDataEvent#STRUCTURE_CHANGED} event.
 	 *
-	 * <p>Notice: it invokes {@link #beforeSort} and {@link #afterSort}
-	 * to save and restore the selection and open states.
-	 * If you prefer not to preserve objects and prefer to save the paths,
-	 * you can override {@link #beforeSort} to do nothing but returning null.
-	 * If you prefer to clear the selection, you can override {@link #beforeSort}
-	 * to clear {@link #_selection} and return null.
+	 * <p>It calls {@link #beforeSort} and {@link #afterSort} so the selected
+	 * and open nodes stay selected and open at their new paths. To keep the
+	 * old paths instead, override {@link #beforeSort} to return null; to clear
+	 * the selection, override it to clear {@link #_selection} and return null.
 	 *
-	 * @param cmpr the comparator.
-	 * @param ascending whether to sort in the ascending order.
-	 * It is ignored since this implementation uses cmprt to compare.
+	 * @param cmpr the comparator that decides the order; it receives the nodes
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
 	 */
 	public void sort(Comparator<TreeNode<E>> cmpr, final boolean ascending) {
 		_sorting = cmpr;
@@ -163,6 +190,12 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 		}
 	}
 
+	/** Sorts again with the comparator and direction of the last
+	 * {@link #sort(Comparator, boolean)}.
+	 * @throws UiException if no comparator is set, that is,
+	 * {@link #sort(Comparator, boolean)} was never called or was last called
+	 * with null
+	 */
 	public void sort() {
 		if (_sorting == null)
 			throw new UiException("The sorting comparator is not assigned, please use sort(Comparator cmpr, final boolean ascending)");
@@ -181,12 +214,23 @@ public class DefaultTreeModel<E> extends AbstractTreeModel<TreeNode<E>>
 			sort0(child, cmpr);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort(Comparator, boolean)}, according to
+	 * its {@code ascending} argument; otherwise "natural".
+	 */
 	public String getSortDirection(Comparator<TreeNode<E>> cmpr) {
 		if (Objects.equals(_sorting, cmpr))
 			return _sortDir ? "ascending" : "descending";
 		return "natural";
 	}
 
+	/** Returns a copy of this model, as {@link AbstractTreeModel#clone} does,
+	 * with a deep copy of the tree as its root. The copied root is given this
+	 * model, not the copy, with {@link TreeNode#setModel}, so changes to the
+	 * copied nodes notify this model.
+	 * <p>This class does not implement {@link Cloneable}, so it throws
+	 * {@link InternalError} unless a subclass implements it.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		final DefaultTreeModel clone = (DefaultTreeModel) super.clone();

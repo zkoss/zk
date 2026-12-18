@@ -34,12 +34,31 @@ import org.zkoss.util.CollectionsX;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * <p>Based on the the given field names to compare the field value of the object 
- * that is passed in {@link #compare} method.</p> 
- * <p>The field names accept compound "a.b.c" expression. It also
- * accept multiple field names that you can give expression in the form 
- * of e.g. "name, age, salary" and this comparator will compare in that sequence.</p>
- * 
+ * Compares two objects by the values of their fields, listed in an
+ * "ORDER BY" clause. The {@code sort="auto(field)"} setting of a
+ * {@link Listheader}, {@link Column} or {@link Treecol} creates one.
+ *
+ * <p>The clause is a comma-separated list of fields, compared in that order
+ * until one differs, for example {@code "lastName, firstName DESC"}.
+ * Each item is one of:
+ * <ul>
+ * <li>{@code field}: a property name, or a compound one such as
+ * {@code "address.city"}, read with {@link Fields#getByCompound} (a public
+ * getter or field). If the object is a {@link Map}, the item is used as a
+ * key of the map instead; if it is a {@link TreeNode}, its data is read.</li>
+ * <li>{@code field ASC} or {@code field DESC} (case-insensitive, one space
+ * before the keyword): ASC, the default, sorts in the order given by the
+ * {@code ascending} argument of the constructor; DESC sorts in the
+ * opposite order.</li>
+ * <li>{@code UPPER(field)} or {@code LOWER(field)}: compares a
+ * {@link String} or {@link Character} value in upper or lower case. A
+ * direction keyword can follow the closing parenthesis only with no space
+ * in between, such as {@code UPPER(name)DESC}.</li>
+ * </ul>
+ *
+ * <p>The values must be {@link Comparable}. By default, null is smaller than
+ * any other value; see {@link #FieldComparator(String, boolean, boolean)}.
+ *
  * @author henrichen
  * @since 3.6.0
  */
@@ -53,24 +72,39 @@ public class FieldComparator implements Comparator, Serializable {
 	private boolean _maxnull;
 	private boolean _ascending;
 
-	/** Compares with the fields per the given "ORDER BY" clause.
-	 * <p>Note: It assumes null as minimum value.
-	 *  If not, use {@link #FieldComparator(String, boolean, boolean)}
-	 * instead.</p>
-	 * 
-	 * @param orderBy the "ORDER BY" clause to be compared upon for the given object in {@link #compare}.
-	 * @param ascending whether to sort as ascending (or descending).
+	/** Creates a comparator of the fields in the given "ORDER BY" clause, with
+	 * null as the smallest value. It is the same as
+	 * {@code FieldComparator(orderBy, ascending, false)}.
+	 * An {@code UPPER(} or {@code LOWER(} without a closing parenthesis is not
+	 * rejected with a {@link org.zkoss.zk.ui.UiException}; it fails with a
+	 * {@link StringIndexOutOfBoundsException}.
+	 *
+	 * @param orderBy the "ORDER BY" clause, as described in the class
+	 * documentation
+	 * @param ascending true to sort the ASC fields in ascending order (and the
+	 * DESC fields in descending order), false for the opposite
+	 * @throws UiException if {@code orderBy} is null or blank, or has an
+	 * unknown direction keyword, or an {@code UPPER()} or {@code LOWER()}
+	 * with no field name
 	 */
 	public FieldComparator(String orderBy, boolean ascending) {
 		this(orderBy, ascending, false);
 	}
 
-	/** Compares with the fields per the given "ORDER BY" clause.
+	/** Creates a comparator of the fields in the given "ORDER BY" clause.
+	 * An {@code UPPER(} or {@code LOWER(} without a closing parenthesis is not
+	 * rejected with a {@link org.zkoss.zk.ui.UiException}; it fails with a
+	 * {@link StringIndexOutOfBoundsException}.
 	 *
-	 * @param orderBy the "ORDER BY" clause to be compared upon for the given object in {@link #compare}.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param orderBy the "ORDER BY" clause, as described in the class
+	 * documentation
+	 * @param ascending true to sort the ASC fields in ascending order (and the
+	 * DESC fields in descending order), false for the opposite
+	 * @param nullAsMax true to treat null as larger than any other value;
+	 * false to treat it as smaller
+	 * @throws UiException if {@code orderBy} is null or blank, or has an
+	 * unknown direction keyword, or an {@code UPPER()} or {@code LOWER()}
+	 * with no field name
 	 */
 	public FieldComparator(String orderBy, boolean ascending, boolean nullAsMax) {
 		if (Strings.isBlank(orderBy)) {
@@ -82,6 +116,11 @@ public class FieldComparator implements Comparator, Serializable {
 		_ascending = ascending;
 	}
 
+	/** Compares the fields of the two objects in the order of the clause and
+	 * returns the first non-zero result, or 0 if all fields are equal.
+	 * @throws UiException if a field cannot be found in an object
+	 * @throws ClassCastException if a non-null value is not {@link Comparable}
+	 */
 	public int compare(Object o1, Object o2) {
 		try {
 			for (FieldInfo fi : _fieldnames) {
@@ -96,9 +135,11 @@ public class FieldComparator implements Comparator, Serializable {
 		}
 	}
 
-	/** Returns the order-by clause.
-	 * Notice that is the parsed result, such as <code>name=category ASC</code>.
-	 * For the original format, please use {@link #getRawOrderBy}.
+	/** Returns the parsed "ORDER BY" clause, with the effective direction of
+	 * each field, such as {@code "category ASC,UPPER(name) DESC"} for the clause
+	 * {@code "category, upper(name)DESC"} with {@code ascending} true.
+	 * For the clause passed to the constructor, use {@link #getRawOrderBy}.
+	 * @return the parsed "ORDER BY" clause
 	 */
 	public String getOrderBy() {
 		if (_orderBy == null) {
@@ -116,18 +157,19 @@ public class FieldComparator implements Comparator, Serializable {
 		return _orderBy;
 	}
 
-	/** Returns the original order-by clause passed to the constructor.
-	 * It is usually the field's name, such as <code>category</code>,
-	 * or a concatenation of field names, such as <code>category.name</code>.
-	 * <p>Notice that, with the field's name, you could retrieve the value
-	 * by use of {@link Fields#getByCompound}.
+	/** Returns the "ORDER BY" clause passed to the constructor, such as
+	 * {@code category} or {@code category.name}.
+	 * <p>For a single field, you can read its value with
+	 * {@link Fields#getByCompound}.
+	 * @return the "ORDER BY" clause passed to the constructor
 	 * @since 5.0.6
 	 */
 	public String getRawOrderBy() {
 		return _rawOrderBy;
 	}
 
-	/** Returns whether the sorting is ascending.
+	/** Returns the {@code ascending} argument passed to the constructor.
+	 * @return true if {@code ascending} was true
 	 * @since 5.0.6
 	 */
 	public boolean isAscending() {

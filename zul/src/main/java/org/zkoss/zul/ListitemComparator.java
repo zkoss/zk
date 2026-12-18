@@ -22,8 +22,25 @@ import java.util.List;
 import de.thetaphi.forbiddenapis.SuppressForbidden;
 
 /**
- * A comparator used to compare {@link Listitem}, if not live data,
- * or the data themselves, if live data.
+ * Compares the items of a {@link Listbox} by a column, for sorting.
+ * The {@code sort="auto"} setting of a {@link Listheader} creates one.
+ *
+ * <p>What it compares depends on the objects passed to {@link #compare}:
+ * <ul>
+ * <li>{@link Listitem}s (a listbox without model): the label of the cells in
+ * the column, or their value if it compares by value
+ * ({@link Listcell#getValue}); with column index -1, the value of the item
+ * ({@link Listitem#getValue}). An item with no cell at the index counts as
+ * null.</li>
+ * <li>Anything else (the data of a model): the objects themselves; the
+ * column index and the by-value flag are ignored.</li>
+ * </ul>
+ * The compared values, other than null, must be {@link Comparable}. When
+ * ignoring case, {@link String} and {@link Character} values are compared in
+ * upper case.
+ *
+ * <p>A null value is placed first (or last, if null is treated as the
+ * maximum) in both ascending and descending order.
  *
  * @author tomyeh
  */
@@ -37,104 +54,60 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
 
-	/** Compares with {@link Listitem#getValue}.
-	 *
-	 * <p>It assumes the value returned by {@link Listitem#getValue}
-	 * implements Comparable.
-	 *
-	 * <p>Note: It assumes the ascending order and case-insensitive.
-	 * If not, use {@link #ListitemComparator(int, boolean, boolean)}
-	 * instead.
+	/** Creates a comparator of the item values ({@link Listitem#getValue}),
+	 * in ascending order and ignoring case.
 	 */
 	public ListitemComparator() {
 		this(-1, true, true, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the cell labels of the column at the given
+	 * index, in ascending order and ignoring case, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Listitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>Note: It assumes the ascending order, case-insensitive and
-	 * comparing the returned values of {@link Listcell#getLabel}.
-	 * If not, use {@link #ListitemComparator(int, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Listitem#getValue}
-	 * is used.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Listitem#getValue})
 	 */
 	public ListitemComparator(int index) {
 		this(index, true, true, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the cell labels of the column at the given
+	 * index, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Listitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>Note: it compares the returned value of {@link Listcell#getLabel}.
-	 * If you want to compare {@link Listcell#getValue}.,
-	 * use {@link #ListitemComparator(int, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Listitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Listitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
 	 */
 	public ListitemComparator(int index, boolean ascending, boolean ignoreCase) {
 		this(index, ascending, ignoreCase, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index, with null
+	 * first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Listitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Listitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Listcell#getValue}.
-	 * If false, it compares {@link Listcell#getLabel}.
-	 * If true, it assumes the value returned by {@link Listcell#getValue}
-	 * implements Comparable.
-	 * It is ignored if the index is -1.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Listitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the cell values ({@link Listcell#getValue}),
+	 * false to compare the cell labels ({@link Listcell#getLabel}).
+	 * Ignored if {@code index} is -1.
 	 */
 	public ListitemComparator(int index, boolean ascending, boolean ignoreCase, boolean byValue) {
 		this(index, ascending, ignoreCase, byValue, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Listitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * @param index which column to compare. If -1, {@link Listitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Listcell#getValue}.
-	 * If false, it compares {@link Listcell#getLabel}.
-	 * If true, it assumes the value returned by {@link Listcell#getValue}
-	 * implements Comparable.
-	 * It is ignored if the index is -1.
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Listitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the cell values ({@link Listcell#getValue}),
+	 * false to compare the cell labels ({@link Listcell#getLabel}).
+	 * Ignored if {@code index} is -1.
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public ListitemComparator(int index, boolean ascending, boolean ignoreCase, boolean byValue, boolean nullAsMax) {
 		_header = null;
@@ -145,43 +118,40 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Compares with the column which the list header is at.
+	/** Creates a comparator of the cell labels of the column of the given
+	 * header, with null first.
 	 *
-	 * <p>Note: it compares the returned value of {@link Listcell#getLabel}.
-	 * If you want to compare {@link Listcell#getValue}.,
-	 * use {@link #ListitemComparator(Listheader, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
+	 * @param header the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
 	 */
 	public ListitemComparator(Listheader header, boolean ascending, boolean ignoreCase) {
 		this(header, ascending, ignoreCase, false, false);
 	}
 
-	/** Compares with the column which the list header is at.
+	/** Creates a comparator of the column of the given header, with null first.
 	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Listcell#getValue}.
-	 * If false, it compares {@link Listcell#getLabel}.
+	 * @param header the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the cell values ({@link Listcell#getValue}),
+	 * false to compare the cell labels ({@link Listcell#getLabel})
 	 */
 	public ListitemComparator(Listheader header, boolean ascending, boolean ignoreCase, boolean byValue) {
 		this(header, ascending, ignoreCase, byValue, false);
 	}
 
-	/** Compares with the column which the list header is at.
+	/** Creates a comparator of the column of the given header.
 	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Listcell#getValue}.
-	 * If false, it compares {@link Listcell#getLabel}.
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param header the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the cell values ({@link Listcell#getValue}),
+	 * false to compare the cell labels ({@link Listcell#getLabel})
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public ListitemComparator(Listheader header, boolean ascending, boolean ignoreCase, boolean byValue,
 			boolean nullAsMax) {
@@ -193,31 +163,42 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Returns the listheader that this comparator is associated with, or null
-	 * if not available.
+	/** Returns the list header this comparator is associated with, or null
+	 * if it was created with a column index.
+	 * @return the header, or null if this comparator was created with a column index
 	 */
 	public Listheader getListheader() {
 		return _header;
 	}
 
 	/** Returns whether the order is ascending.
+	 * @return true if the order is ascending
 	 */
 	public boolean isAscending() {
 		return _asc;
 	}
 
-	/** Returns whether to ignore case.
+	/** Returns whether case is ignored.
+	 * @return true if case is ignored
 	 */
 	public boolean shallIgnoreCase() {
 		return _igcase;
 	}
 
-	/** Returns whether to compare the returned value of {@link Listcell#getValue}
+	/** Returns whether it compares the cell values ({@link Listcell#getValue})
+	 * instead of the cell labels.
+	 * @return true if it compares values rather than labels
 	 */
 	public boolean byValue() {
 		return _byval;
 	}
 
+	/** Compares two list items, or two elements of a model, as described in
+	 * the class documentation.
+	 * @throws ClassCastException if a non-null value is not {@link Comparable},
+	 * or if {@code o1} is a {@link Listitem} and {@code o2} is a non-null object of
+	 * another type, or if the two values cannot be compared with each other
+	 */
 	public int compare(Object o1, Object o2) {
 		final int index = _index < 0 && _header != null ? _header.getColumnIndex() : _index;
 
@@ -272,6 +253,12 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 		return c;
 	}
 
+	/** Returns whether the given object is a {@code ListitemComparator} with
+	 * the same column index, order and case handling. The header, the
+	 * by-value flag and the null handling are not compared, so two
+	 * comparators created for different headers with the same order and case
+	 * handling are equal.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

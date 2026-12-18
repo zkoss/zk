@@ -17,44 +17,50 @@ Copyright (C) 2004 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * This interface defines the methods components like {@link Listbox}
- * use to notify the renderer for several circumstance.
+ * An optional interface a renderer implements to be notified before and
+ * after the owner component renders a batch of items.
  *
- * <p>Though {@link ListitemRenderer#render} is called one item a timer,
- * a request might have several items to render. And, if the renderer
- * implements this interface, {@link #doTry} will be called before
- * any rendering, and {@link #doFinally} will be called after all rendering.
- * If any exception occurs, {@link #doCatch} will be called.
+ * <p>Components that render a model with a renderer, such as
+ * {@link Listbox}, {@link Grid}, {@link Tree}, {@link Combobox} and
+ * {@link Radiogroup}, call the renderer (for example
+ * {@link ListitemRenderer#render}) once per item, but one request usually
+ * renders several items. If the renderer also
+ * implements this interface, the owner calls {@link #doTry} once before the
+ * first item of the batch is rendered, {@link #doCatch} if rendering throws,
+ * and {@link #doFinally} after the batch. If no item of the batch needs
+ * rendering, none of these methods is called.
  *
- * <p>A typical use is to start a transaction and use it for rendering
- * all items from the same request.
- * 
+ * <p>A typical use is to start a transaction in {@link #doTry}, roll it back
+ * in {@link #doCatch} and close it in {@link #doFinally}, so the items of a
+ * batch are rendered in one transaction.
+ *
  * @author tomyeh
  */
 public interface RendererCtrl {
-	/** Called before rendering any item.
+	/** Called once before the first item of a batch is rendered.
 	 *
-	 * <p>Example, you could start an transaction here.
+	 * <p>If this method throws, no item is rendered, neither
+	 * {@link #doCatch} nor {@link #doFinally} is called, and the exception is
+	 * thrown to the caller wrapped in a {@link org.zkoss.zk.ui.UiException}.
 	 */
 	public void doTry();
 
-	/** Called if any exception occurs when rendering items.
-	 * Note: this method won't be called if exception occurs in {@link #doTry}.
+	/** Called if rendering an item throws. The remaining items of the batch
+	 * are not rendered.
 	 *
-	 * <p>If this method doesn't throw exception, ex is 'eaten' though
-	 * rendering is terminating.
-	 * Thus, if you want to bubble up the exception, you could throw it
-	 * again.
+	 * <p>If this method returns normally, the exception is swallowed. To
+	 * propagate it, throw it again (or another one); the owner component
+	 * wraps it in a {@link org.zkoss.zk.ui.UiException}.
+	 * It is not called if {@link #doTry} throws.
 	 *
-	 * <p>Example, you could roll back the transaction.
+	 * @param ex the exception thrown while rendering
+	 * @throws Throwable to propagate the exception
 	 */
 	public void doCatch(Throwable ex) throws Throwable;
 
-	/** Invoked after all rendering are done successfully or an exception
-	 * occurs.
-	 *
-	 * <p>If an exception occurs, {@link #doCatch} will be invoked first and
-	 * then {@link #doFinally}.
+	/** Called after the batch is rendered, whether or not an exception
+	 * occurred. If an exception occurred, {@link #doCatch} is called first.
+	 * It is not called if {@link #doTry} throws.
 	 */
 	public void doFinally();
 }

@@ -19,86 +19,86 @@ package org.zkoss.zul;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Provides additional control to {@link RowRenderer}.
- * 
+ * An optional interface a {@link RowRenderer} implements to control how a
+ * {@link Grid} with a model creates its rows before they are rendered.
+ *
+ * <p>When the grid creates the rows for its model, it creates each row
+ * unloaded: it calls {@link #newRow}, adds the placeholder cell returned by
+ * {@link #newCell} and attaches the row. Later, when the row is about to be
+ * shown, it calls {@link RowRenderer#render}, which fills it with the data.
+ * {@link #getControls} decides whether the placeholder cell is removed
+ * before that call.
+ *
+ * <p>Assigning a renderer that implements this interface to a grid that
+ * has a model makes the grid remove all its rows and create them again.
+ *
  * @author tomyeh
  */
 public interface RowRendererExt {
-	/** Creates an instance of {@link Row} that will be attached to grid.
-	 * The created component will be passed to {@link RowRenderer#render}
-	 * to append the required information to show a row of the data.
+	/** Creates the {@link Row} for a model element. The grid marks it
+	 * unloaded, adds the placeholder cell from {@link #newCell} and attaches
+	 * it; it is passed to {@link RowRenderer#render} later.
+	 * When the model is a {@link GroupsModel}, this method is called for the
+	 * elements that are not a group head or foot; see
+	 * {@link GroupRendererExt} for those.
 	 *
-	 * <p>Note: remember to invoke {@link Row#applyProperties} to initialize
-	 * the properties, defined in the component definition, properly.
+	 * <p>Call {@link Row#applyProperties} on the row you create, so it gets
+	 * the properties defined in its component definition.
+	 * Do not call {@link Row#setParent}: the grid attaches the row.
 	 *
-	 * <p>If null is returned, the default row is created as follow.
-	<pre><code>
-	final Row row = new Row();
-	row.applyProperties();
-	return row;
-	</code></pre>
+	 * <p>If null is returned, the grid creates the row as follows.
+	 * <pre>{@code
+	 * final Row row = new Row();
+	 * row.applyProperties();
+	 * return row;
+	 * }</pre>
 	 *
-	 * <p>Note: DO NOT call {@link Row#setParent}.
-	 *
-	 * @return the row if you'd like to create it differently, or null
-	 * if you want {@link Grid} to create it for you
+	 * @param grid the grid the row is created for
+	 * @return the row, or null to let the grid create it
 	 */
 	public Row newRow(Grid grid);
 
-	/** Create a component that will be attached to the <b>unloaded</b> row.
-	 * By unloaded row we mean the row that is not loaded with the data
-	 * retreived from the model. That is, {@link RowRenderer#render}
-	 * is not called yet.
+	/** Creates the placeholder cell of an <b>unloaded</b> row, that is, a row
+	 * that {@link RowRenderer#render} has not filled with data yet. It is
+	 * called for every row the grid creates for its model, group heads and
+	 * feet included.
 	 *
-	 * <p>Notice that this callback shall generate an empty cell,
-	 * rather than showing the data retrieved from the model.
-	 * The showing of the data from model shall be done
-	 * in {@link RowRenderer#render}.
+	 * <p>The cell is only a placeholder: return an empty component and show
+	 * the data in {@link RowRenderer#render}. Create one cell only, not one
+	 * per column.
 	 *
-	 * <p>If null is returned, the default cell is created as follows.
-	<pre><code>
-	final Label cell = new Label();
-	cell.applyProperties();
-	return cell;
-	</code></pre>
+	 * <p>Call {@link Component#applyProperties} on the component you create,
+	 * so it gets the properties defined in its component definition.
+	 * Do not call {@link Component#setParent} or {@link Row#setParent}:
+	 * the grid attaches them.
 	 *
-	 * <p>Note: remember to invoke {@link Component#applyProperties} to
-	 * initialize the properties, defined in the component definition, properly,
-	 * if you create an instance instead of returning null.
+	 * <p>If null is returned, the grid creates a {@link Label} whose value is
+	 * a single space and whose {@link Label#isPre} is true, so the empty row
+	 * keeps its height, and calls {@link Label#applyProperties} on it.
 	 *
-	 * <p>Note: DO NOT call {@link Row#setParent}.
-	 *
-	 * <p>Note: DO NOT call {@link Component#setParent}.
-	 * Don't create cells for other columns.
-	 *
-	 * @param row the row. It is the same as that is returned
-	 * by {@link #newRow}
-	 * @return the cell if you'd like to create it differently, or null
-	 * if you want {@link Grid} to create it for you
+	 * @param row the unloaded row: the one returned by {@link #newRow}, or
+	 * the group head or foot created for a {@link GroupsModel}
+	 * @return the cell, or null to let the grid create it
 	 */
 	public Component newCell(Row row);
 
-	/** Returned by {@link #getControls} to indicate
-	 * that the list cells added by {@link #newCell} must be
-	 * detached before calling {@link RowRenderer#render}.
+	/** A flag of {@link #getControls}: the placeholder cell added by
+	 * {@link #newCell} is detached before {@link RowRenderer#render} is
+	 * called.
 	 *
-	 * <p>Default: true.<br/>
-	 * If this interface is not specified, this flag is assumed
-	 * to be specified.
-	 *
-	 * <p>If you don't specify this flag, the implementation of 
-	 * {@link RowRenderer#render} must be aware of the existence of
-	 * the first cell (of the passed row).
+	 * <p>A renderer that does not implement this interface behaves as if
+	 * this flag is set. Without this flag, {@link RowRenderer#render}
+	 * receives the row with its placeholder cell and must take that cell into
+	 * account. In both cases, if the row has no child after rendering, the
+	 * placeholder cell is attached back.
 	 */
 	public static final int DETACH_ON_RENDER = 0x0001;
 
-	/** Returns how a grid shall render the live data.
+	/** Returns how the grid renders the rows of its model.
+	 * It is called each time a row is rendered.
 	 *
-	 * <p>Note: if this interface is not implemented, {@link #DETACH_ON_RENDER}
-	 * is assumed.
-	 *
-	 * @return a combination of {@link #DETACH_ON_RENDER} or 0
-	 * to indicate how to render the live data.
+	 * @return {@link #DETACH_ON_RENDER}, or 0 to keep the placeholder cell
+	 * when {@link RowRenderer#render} is called
 	 */
 	public int getControls();
 }
