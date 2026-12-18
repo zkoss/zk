@@ -27,32 +27,42 @@ import org.zkoss.zk.ui.Session;
  * It is usually used to accumulate the statistic data about the number
  * of sessions, desktops and updates.
  *
+ * <p>There is at most one monitor in a Web application. It is specified as a
+ * listener in WEB-INF/zk.xml. An exception thrown by any method of it is
+ * logged and otherwise ignored.
+ *
  * @author tomyeh
  */
 public interface Monitor {
-	/** Called when a new session is created.
+	/** Called when a new session is created, after {@link SessionInit}
+	 * listeners have been called.
 	 * @param sess the session being created
 	 */
 	public void sessionCreated(Session sess);
 
-	/** Called when a session is being destroyed.
+	/** Called when a session is being destroyed, after {@link SessionCleanup}
+	 * listeners have been called.
 	 * @param sess the session being destroyed
 	 */
 	public void sessionDestroyed(Session sess);
 
-	/** Called when a desktop is created.
+	/** Called when a desktop is created, after {@link DesktopInit}
+	 * listeners have been called.
+	 * It is not called if the request that creates the desktop is voided,
+	 * such as by a redirect or a forward.
 	 *
 	 * @param desktop the desktop being created
 	 */
 	public void desktopCreated(Desktop desktop);
 
-	/** Called when a desktop is being destroyed.
+	/** Called when a desktop is being destroyed, after {@link DesktopCleanup}
+	 * listeners have been called.
 	 *
 	 * @param desktop the desktop being destroyed
 	 */
 	public void desktopDestroyed(Desktop desktop);
 
-	/** Called when an asynchronous updated is called (and not yet processed).
+	/** Called when an asynchronous update is received (and not yet processed).
 	 *
 	 * @param desktop the desktop that the update is sent to
 	 * @param requests a list of {@link AuRequest} that
@@ -60,7 +70,8 @@ public interface Monitor {
 	 */
 	public void beforeUpdate(Desktop desktop, List<AuRequest> requests);
 
-	/** Called when an asynchronous updated has been processed.
+	/** Called when an asynchronous update has been processed, no matter
+	 * whether it succeeded.
 	 *
 	 * @param desktop the desktop that the update is sent to
 	 */

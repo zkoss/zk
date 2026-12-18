@@ -48,13 +48,14 @@ import org.zkoss.zk.ui.event.SerializableEventListener;
  * name. Since 3.0.7, this composer has wired all implicit objects
  * such as self, spaceOwner, page, desktop, session, application,
  * componentScope, spaceScope, pageScope, desktopScope, sessionScope,
- * applicationScope, and requestScope, so you can use them directly. Besides
+ * applicationScope, requestScope, execution, arg and param (the protected
+ * fields of this class), so you can use them directly. Besides
  * that, it also provides alert(String message) method, so you can call alert()
  * without problems. Since 3.5.2, the composer itself would be assigned as an
  * attribute of the supervised component per the naming convention of
  * the component id and composer class name or of component id and "composer".
  * e.g. If the component id is "mywin" and the composer class is org.zkoss.MyComposer,
- * then the composer can be referenced by the variable name of "mywin$MyController" or
+ * then the composer can be referenced by the variable name of "mywin$MyComposer" or
  * "mywin$composer". Notice that the '$' separator can be changed to other character
  * such as '_' for Groovy or other environment that '$' is not applicable. Simply
  * extends this class and calling {@link #GenericAutowireComposer(char separator)}
@@ -69,7 +70,7 @@ import org.zkoss.zk.ui.event.SerializableEventListener;
  * <dt>{@link GenericForwardComposer}</dt>
  * <dd>It supports the autowiring based on naming convention.
  * You don't need to specify annotations explicitly, but it is error-prone if
- * it is used properly.</dd>
+ * it is used improperly.</dd>
  * </dl>
  *
  * <p>Notice that since this composer kept references to the components, single
@@ -193,6 +194,7 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	 * is not applicable, you can specify '_'.
 	 */
 	protected /*final*/ char _separator;
+	/** Indicates whether to ignore variables defined in zscript when wiring a member. */
 	private /*final*/ boolean _ignoreZScript; //don't make it final ZK Grails depends on it
 	/** Indicates whether to ignore variables defined in variable resolver
 	 * ({@link Page#addVariableResolver}) when wiring a member.
@@ -225,7 +227,7 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	 * The separator is used to separate the component ID and event name.
 	 * By default, it is '$'. For Groovy and other environment that '$'
 	 * is not applicable, you can specify '_'.
-	 * <p>It is a shortcut of <code>GenericAutowireComposer('$',
+	 * <p>It is a shortcut of <code>GenericAutowireComposer(separator,
 	 * !"true".equals(Library.getProperty("org.zkoss.zk.ui.composer.autowire.zscript")),
 	 * !"true".equals(Library.getProperty("org.zkoss.zk.ui.composer.autowire.xel")))</code>.
 	 * <p>In other words, whether to ignore variables defined in ZSCRIPT and XEL depends
@@ -239,7 +241,7 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	 *
 	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, this constructor is the same as
-	 * <code>GenericAutowireComposer('$', false, false)</code><br/>
+	 * <code>GenericAutowireComposer(separator, false, false)</code><br/>
 	 * In other words, it is default to wire (i.e., shall <i>not</i> ignore).
 	 * @param separator the separator used to separate the component ID and event name.
 	 * Refer to {@link #_separator} for details.
@@ -279,6 +281,8 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	private static boolean _sIgnoreChecked, _sIgnoreZScript, _sIgnoreXel;
 
 	/** Returns the current page.
+	 * @return the page of the applied component, or, if there is none, the page of
+	 * the current execution; null if neither exists
 	 * @since 5.0.10
 	 */
 	protected Page getPage() {
@@ -295,6 +299,10 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 	 * controller Java object; a subclass that
 	 * override this method should remember to call super.doAfterCompose(comp)
 	 * or it will not work.
+	 * <p>The variables are wired again just before the onCreate event of
+	 * the component is handled.
+	 * @param comp the supervised component
+	 * @throws Exception if the wiring fails
 	 */
 	public void doAfterCompose(T comp) throws Exception {
 		super.doAfterCompose(comp);
@@ -316,11 +324,16 @@ public abstract class GenericAutowireComposer<T extends Component> extends Gener
 		}
 	}
 
-	/** Shortcut to call Messagebox.show(String).
-	 * @since 3.0.7
-	 */
 	private static Method _alert;
 
+	/** Shows a message to the user. It is a shortcut to call
+	 * {@code org.zkoss.zul.Messagebox.show(String)} if the device of the current
+	 * desktop is ajax and zul is available. Otherwise,
+	 * {@link Clients#alert(String)} is used.
+	 * <p>It must be called when there is a current execution.
+	 * @param m the message to show
+	 * @since 3.0.7
+	 */
 	protected void alert(String m) {
 		if ("ajax".equals(Executions.getCurrent().getDesktop().getDeviceType())) {
 			//zk.jar cannot depends on zul.jar; thus we call Messagebox.show() via

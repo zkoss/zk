@@ -24,9 +24,9 @@ import org.zkoss.zk.ui.Page;
  *
  * <p>When a page is going to be serialized, it checks every
  * attribute ({@link Page#setAttribute}),
- * listener ({@link Page#addEventListener}), and
- * variable resolver ({@link Page#addVariableResolver})
- * to see whether this interface is implemented.
+ * listener ({@link Page#addEventListener}),
+ * variable resolver ({@link Page#addVariableResolver}), and
+ * function mapper to see whether this interface is implemented.
  * If implemented, {@link #willSerialize} will be called.
  * Similarly, {@link #didDeserialize} is called if the page has
  * been deserialized.
@@ -36,10 +36,12 @@ import org.zkoss.zk.ui.Page;
  */
 public interface PageSerializationListener {
 	/** Called when a page is going to serialize this object.
+	 * @param page the page that is serializing this object
 	 */
 	public void willSerialize(Page page);
 
 	/** Called when a page has de-serialized this object back.
+	 * @param page the page that has de-serialized this object
 	 */
 	public void didDeserialize(Page page);
 }

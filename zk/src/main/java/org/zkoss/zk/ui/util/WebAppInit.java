@@ -32,7 +32,7 @@ import org.zkoss.zk.ui.WebApp;
  * <li>First, you specify a class that implements this interface
  * in WEB-INF/zk.xml as a listener.
  * </li>
- * <li>Then, even time a ZK application is created, an instance of
+ * <li>Then, every time a ZK application is created, an instance of
  * the specified class is instantiated and {@link #init} is called.</li>
  * </ol>
  * 
@@ -43,6 +43,11 @@ public interface WebAppInit {
 	 *
 	 * <p>You could
 	 * retrieve the servlet context by {@link WebApp#getServletContext}</p>
+	 *
+	 * @param wapp the ZK application that has been created
+	 * @throws Exception if the initialization fails. It is wrapped in a
+	 * {@link org.zkoss.zk.ui.UiException} and propagated, so the application fails
+	 * to start.
 	 */
 	public void init(WebApp wapp) throws Exception;
 }

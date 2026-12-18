@@ -34,9 +34,11 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
  * components will attach itself on to the "insert" component with the same annotated
  * joinId. That is, the "insert" component is the parent component of the "define" components
  * with the same annotated joinId. Note that "insert" components can NOT have duplicate 
- * joinId in a page while "define" components can because you can have multiple child components 
- * but you cannot have multiple parent components. Also note that a "define" components must be
- * a root component of the page.</p>
+ * joinId in a page (a {@code UiException} is thrown if they do) while "define"
+ * components
+ * can because you can have multiple child components but you cannot have multiple parent
+ * components. A "define" component is usually a root component of the page; "define"
+ * components nested in other components are also resolved.</p>
  * 
  * <p>This Composition manager is useful when you need to do layout injection or you want to 
  * design a common page template across multiple pages.</p>
@@ -69,6 +71,11 @@ import org.zkoss.zk.ui.sys.ComponentCtrl;
  */
 public class Composition implements Initiator, InitiatorExt {
 	private static final String RESOLVE_COMPOSITION = "zk.ui.util.RESOLVE_COMPOSITION";
+	/** The name of the execution attribute that holds the parent component
+	 * under which the composed components are attached.
+	 * If the attribute is not set, the roots of the current page are composed.
+	 * @see Execution#setAttribute
+	 */
 	public static final String PARENT = "zk.ui.util.PARENT";
 
 	public boolean doCatch(Throwable ex) throws Exception {

@@ -199,12 +199,17 @@ public class Configuration {
 
 	/** Returns the Web application that this configuration belongs to,
 	 * or null if it is not associated yet.
+	 *
+	 * @return the Web application, or null if it is not associated yet
 	 */
 	public WebApp getWebApp() {
 		return _wapp;
 	}
 
 	/** Associates it with a web application.
+	 *
+	 * @param wapp the Web application that this configuration belongs to
+	 * @see #getWebApp
 	 */
 	public void setWebApp(WebApp wapp) {
 		_wapp = wapp;
@@ -213,7 +218,8 @@ public class Configuration {
 	/** Adds a listener class.
 	 *
 	 * <p>Notice that there is only one listener allowed for the following classes:
-	 * {@link Monitor}, {@link PerformanceMeter}, and {@link DesktopRecycle}.
+	 * {@link Monitor}, {@link PerformanceMeter}, {@link ExecutionMonitor}
+	 * and {@link DesktopRecycle}.
 	 * On the other hand, any number listeners are allowed for other classes.
 	 *
 	 * <p>Notice that if the listener implements {@link Composer}, it can also
@@ -224,16 +230,23 @@ public class Configuration {
 	 *
 	 * <p>By default, a listener is instantiated when required, and dropped
 	 * after invoked. In other words, a new instance will be instantiated in
-	 * the next invocation. It means you don't have to worry the threading,
+	 * the next invocation. It means you don't have to worry the threading.
 	 * <p>However, for better performance, the following listeners will be instantiated
 	 * in {@link #addListener}, and then used repeatedly. It means it has
 	 * to be thread safe. These listeners include
+	 * {@link Monitor}, {@link PerformanceMeter}, {@link ExecutionMonitor},
+	 * {@link DesktopRecycle}, {@link AggregationListener},
 	 * {@link URIInterceptor}, {@link RequestInterceptor},
 	 * {@link EventInterceptor}, {@link UiLifeCycle},
 	 * and {@link PropertiesRenderer}.
 	 *
+	 * <p>If the class implements none of the interfaces listed below,
+	 * each registered {@link AggregationListener} is asked whether it handles
+	 * the class.
+	 *
 	 * @param klass the listener class must implement at least one of
-	 * {@link Monitor}, {@link PerformanceMeter}, {@link EventThreadInit},
+	 * {@link Monitor}, {@link PerformanceMeter}, {@link ExecutionMonitor},
+	 * {@link EventThreadInit},
 	 * {@link EventThreadCleanup}, {@link EventThreadSuspend},
 	 * {@link EventThreadResume}, {@link WebAppInit}, {@link WebAppCleanup},
 	 * {@link SessionInit}, {@link SessionCleanup}, {@link DesktopInit},
@@ -243,7 +256,15 @@ public class Configuration {
 	 * {@link VariableResolver},
 	 * {@link URIInterceptor}, {@link RequestInterceptor},
 	 * {@link UiLifeCycle}, {@link DesktopRecycle},
-	 * and/or {@link EventInterceptor} interfaces.
+	 * {@link EventInterceptor}, {@link AggregationListener},
+	 * and/or {@link NamespaceParser} interfaces, or be handled by a
+	 * registered {@link AggregationListener}.
+	 * @throws UiException if the class is not handled by any of the above,
+	 * or a second listener is added for a class that allows only one
+	 * @throws Exception if failed to instantiate {@link Monitor},
+	 * {@link PerformanceMeter}, {@link ExecutionMonitor} or
+	 * {@link DesktopRecycle}. For the other listeners that are instantiated
+	 * here, the failure is only logged.
 	 * @see Desktop#addListener
 	 */
 	public void addListener(Class<?> klass) throws Exception {
@@ -423,6 +444,9 @@ public class Configuration {
 	}
 
 	/** Removes a listener class.
+	 *
+	 * @param klass the listener class to remove, which was added by
+	 * {@link #addListener}
 	 * @see Desktop#removeListener
 	 */
 	public void removeListener(final Class<?> klass) {
@@ -476,6 +500,8 @@ public class Configuration {
 	 * <p>Used only internally (by {@link UiEngine} before starting an event
 	 * processing thread).
 	 *
+	 * @param comp the component that the event is sent to
+	 * @param evt the event to process
 	 * @exception UiException to prevent a thread from being processed
 	 * if {@link EventThreadInit#prepare} throws an exception
 	 * @return a list of {@link EventThreadInit} instances that are
@@ -590,6 +616,8 @@ public class Configuration {
 	 * @param errs used to hold the exceptions that are thrown by
 	 * {@link EventThreadCleanup#complete}.
 	 * If null, all exceptions are ignored (but logged).
+	 * @param comp the component that the event is sent to
+	 * @param evt the event being processed
 	 * @param silent whether not to log the exception
 	 * @since 3.6.3
 	 */
@@ -976,6 +1004,7 @@ public class Configuration {
 	 * <p>If any of them throws an exception, the exception is propagated to
 	 * the caller.
 	 *
+	 * @param uri the URI being requested
 	 * @exception UiException if it is rejected by the interceptor.
 	 * Use {@link UiException#getCause} to retrieve the cause.
 	 */
@@ -998,6 +1027,11 @@ public class Configuration {
 	 * <p>If any of them throws an exception, the exception is propagated to
 	 * the caller.
 	 *
+	 * @param sess the session of the request
+	 * @param request the request. If HTTP, it is
+	 * javax.servlet.http.HttpServletRequest.
+	 * @param response the response. If HTTP, it is
+	 * javax.servlet.http.HttpServletResponse.
 	 * @exception UiException if it is rejected by the interceptor.
 	 * Use {@link UiException#getCause} to retrieve the cause.
 	 */
@@ -1016,6 +1050,8 @@ public class Configuration {
 	 * <p>Default: none (/WEB-INF/zk-label.properties is assumed).
 	 * <p>Notice that this method has no effect after the web server has been
 	 * started. Thus, it is suggested to use the label-location element in zk.xml instead.
+	 * @param location the location of a properties file
+	 * @throws IllegalArgumentException if location is null or empty
 	 * @since 5.0.7
 	 */
 	public void addLabelLocation(String location) {
@@ -1026,6 +1062,7 @@ public class Configuration {
 
 	/** Returns an array of the locations of properties files registered
 	 * by {@link #addLabelLocation}.
+	 * @return the locations, or an empty array if none is registered
 	 * @since 5.0.7
 	 */
 	public String[] getLabelLocations() {
@@ -1036,6 +1073,10 @@ public class Configuration {
 	 * To register a system-level composer, use {@link #addListener}.
 	 * <p>Notice that any number of composers can be registered,
 	 * and a single composer is returned to represent them all.
+	 * @param page the page that the composer is for
+	 * @return the composer representing all registered system-level composers,
+	 * or null if none is registered
+	 * @throws Exception if failed to instantiate a composer
 	 * @since 5.0.1
 	 */
 	public Composer<?> getComposer(Page page) throws Exception {
@@ -1045,6 +1086,8 @@ public class Configuration {
 	/** Returns a readonly list of the system-level initiators.
 	 * It is empty if none is registered.
 	 * To register a system-level initiator, use {@link #addListener}.
+	 * @return a new array of new instances, one per registered class (a class
+	 * that fails to instantiate is skipped and logged)
 	 * @since 5.0.7
 	 */
 	public Initiator[] getInitiators() {
@@ -1066,6 +1109,8 @@ public class Configuration {
 	/** Returns a readonly list of the system-level NamespaceParsers.
 	 * It is empty if none is registered.
 	 * To register a system-level NamespaceParsers, use {@link #addListener}.
+	 * @return a list of new instances, one per registered class (a class
+	 * that fails to instantiate is skipped and logged)
 	 * @since 7.0.3
 	 */
 	@SuppressWarnings("unchecked")
@@ -1090,6 +1135,8 @@ public class Configuration {
 	 * To register a system-level SEO renderers, use {@link #addListener}.
 	 * <p>Notice that, once registered, an instance is instantiated before
 	 * invoking {@link SEORenderer#render}.
+	 * @return a new array of new instances, one per registered class (a class
+	 * that fails to instantiate is skipped and logged)
 	 * @since 5.0.7
 	 */
 	public SEORenderer[] getSEORenderers() {
@@ -1111,6 +1158,7 @@ public class Configuration {
 	/** Initializes the given page with the variable resolvers registered
 	 * by {@link #addListener}.
 	 * It must be called before accessing a page (actually in {@link org.zkoss.zk.ui.sys.PageCtrl#preInit}).
+	 * @param page the page to initialize
 	 * @since 5.0.4
 	 */
 	public void init(Page page) {
@@ -1129,6 +1177,7 @@ public class Configuration {
 	 * To register a system-level properties renders, use {@link #addListener}.
 	 * <p>Notice that, once registered, it is instantiated immediately,
 	 * and the same instance is shared for rendering the properties of every component.
+	 * @return the renderers (never null)
 	 * @since 5.0.7
 	 */
 	public PropertiesRenderer[] getPropertiesRenderers() {
@@ -1137,6 +1186,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterComponentAttached}
 	 * when a component is attached to a page.
+	 * @param comp the component that is attached
+	 * @param page the page that the component is attached to
 	 * @since 3.0.6
 	 */
 	public void afterComponentAttached(Component comp, Page page) {
@@ -1152,6 +1203,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterComponentDetached}
 	 * when a component is detached from a page.
+	 * @param comp the component that is detached
+	 * @param prevpage the page that the component was attached to
 	 * @since 3.0.6
 	 */
 	public void afterComponentDetached(Component comp, Page prevpage) {
@@ -1204,6 +1257,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterShadowAttached(ShadowElement, Component)}
 	 * when a shadow is attached to a host.
+	 * @param shadow the shadow element that is attached
+	 * @param host the host component
 	 * @since 8.0.0
 	 */
 	public void afterShadowAttached(ShadowElement shadow, Component host) {
@@ -1219,6 +1274,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterShadowDetached(ShadowElement, Component)}
 	 * when a shadow is detached from a host.
+	 * @param shadow the shadow element that is detached
+	 * @param prevhost the host component that the shadow was attached to
 	 * @since 8.0.0
 	 */
 	public void afterShadowDetached(ShadowElement shadow, Component prevhost) {
@@ -1234,6 +1291,9 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterComponentMoved}
 	 * when a component is moved (a.k.a., page changed).
+	 * @param parent the new parent component
+	 * @param child the component that is moved
+	 * @param prevparent the previous parent component
 	 * @since 3.0.6
 	 */
 	public void afterComponentMoved(Component parent, Component child, Component prevparent) {
@@ -1249,6 +1309,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterPageAttached}
 	 * when a compnent's parent is changed.
+	 * @param page the page that is attached
+	 * @param desktop the desktop that the page is attached to
 	 * @since 3.0.6
 	 */
 	public void afterPageAttached(Page page, Desktop desktop) {
@@ -1264,6 +1326,8 @@ public class Configuration {
 
 	/** Invokes {@link UiLifeCycle#afterPageDetached}
 	 * when a compnent's parent is changed.
+	 * @param page the page that is detached
+	 * @param prevdesktop the desktop that the page was attached to
 	 * @since 3.0.6
 	 */
 	public void afterPageDetached(Page page, Desktop prevdesktop) {
@@ -1281,6 +1345,8 @@ public class Configuration {
 	 *
 	 * <p>Note: if {@link ThemeProvider} is specified ({@link #setThemeProvider}),
 	 * the final theme URIs generated depend on {@link ThemeProvider#getThemeURIs}.
+	 *
+	 * @param uri the URI of the CSS resource
 	 */
 	public void addThemeURI(String uri) {
 		if (uri == null || uri.length() == 0)
@@ -1292,6 +1358,8 @@ public class Configuration {
 	 * generated for each ZUML desktop (never null).
 	 *
 	 * <p>Default: an array with zero length.
+	 *
+	 * @return the theme URIs, in the order they were added
 	 */
 	public String[] getThemeURIs() {
 		return _themeURIs.toArray();
@@ -1318,6 +1386,7 @@ public class Configuration {
 
 	/** Returns a set of the theme URIs that are disabled (never null).
 	 *
+	 * @return the disabled theme URIs, or an empty set if none
 	 * @since 3.0.0
 	 * @see #addDisabledThemeURI
 	 */
@@ -1333,6 +1402,8 @@ public class Configuration {
 	 * <p>Note: if {@link ThemeProvider} is specified ({@link #setThemeProvider}),
 	 * the final generated theme URIs depend on {@link ThemeProvider#getThemeURIs}.
 	 *
+	 * @param themeURIHandler the handler to add
+	 * @throws IllegalArgumentException if themeURIHandler is null
 	 * @since 9.6.0
 	 */
 	public void addThemeURIHandler(ThemeURIHandler themeURIHandler) {
@@ -1344,6 +1415,7 @@ public class Configuration {
 	/**
 	 * Returns a list of {@link ThemeURIHandler}.
 	 *
+	 * @return the handlers added by {@link #addThemeURIHandler}
 	 * @since 9.6.0
 	 */
 	public List<ThemeURIHandler> getThemeURIHandlers() {
@@ -1359,6 +1431,7 @@ public class Configuration {
 	 * the provider. The URIs specified in {@link #getThemeURIs} are
 	 * passed to provider, and it has no effect if the provider decides
 	 * to ignore them.
+	 * @return the theme provider, or null if not available
 	 * @since 3.0.0
 	 * @see #getThemeURIs
 	 * @see #getDisabledThemeURIs
@@ -1382,6 +1455,9 @@ public class Configuration {
 	/** Sets the class used to handle UI loading and updates, or null to
 	 * use the default.
 	 * It must implement {@link UiEngine}.
+	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getUiEngineClass
 	 */
 	public void setUiEngineClass(Class<?> cls) {
 		if (cls != null && !UiEngine.class.isAssignableFrom(cls))
@@ -1392,6 +1468,8 @@ public class Configuration {
 	/** Returns the class used to handle UI loading and updates,
 	 * or null if default is used.
 	 * It must implement {@link UiEngine}.
+	 *
+	 * @return the class, or null if the default is used
 	 */
 	public Class<?> getUiEngineClass() {
 		return _uiengcls;
@@ -1403,6 +1481,9 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getWebAppClass
 	 */
 	public void setWebAppClass(Class<?> cls) {
 		if (cls != null && (!WebApp.class.isAssignableFrom(cls) || !WebAppCtrl.class.isAssignableFrom(cls)))
@@ -1413,6 +1494,8 @@ public class Configuration {
 	/** Returns the class used to represent this Web application,
 	 * or null if default is used.
 	 * It must implement {@link WebApp} and {@link WebAppCtrl}
+	 *
+	 * @return the class, or null if the default is used
 	 */
 	public Class<?> getWebAppClass() {
 		return _wappcls;
@@ -1425,6 +1508,7 @@ public class Configuration {
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
 	 * @param cls the class that implements {@link WebAppFactory}.
+	 * @see #getWebAppFactoryClass
 	 * @since 6.0.0
 	 */
 	public void setWebAppFactoryClass(Class<?> cls) {
@@ -1437,6 +1521,7 @@ public class Configuration {
 	 * or null if default is used.
 	 * It must implement {@link WebAppFactory}.
 	 * <p>Note: {@link #getWebAppClass} has the higher priority if not null.
+	 * @return the class, or null if the default is used
 	 * @since 6.0.0
 	 */
 	public Class<?> getWebAppFactoryClass() {
@@ -1449,6 +1534,9 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getDesktopCacheProviderClass
 	 */
 	public void setDesktopCacheProviderClass(Class<?> cls) {
 		if (cls != null && !DesktopCacheProvider.class.isAssignableFrom(cls))
@@ -1459,6 +1547,8 @@ public class Configuration {
 	/** Returns the class used to provide the desktop cache, or null
 	 * if default is used.
 	 * It must implement {@link DesktopCacheProvider}.
+	 *
+	 * @return the class, or null if the default is used
 	 */
 	public Class<?> getDesktopCacheProviderClass() {
 		return _dcpcls;
@@ -1470,6 +1560,9 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getUiFactoryClass
 	 */
 	public void setUiFactoryClass(Class<?> cls) {
 		if (cls != null && !UiFactory.class.isAssignableFrom(cls))
@@ -1480,6 +1573,8 @@ public class Configuration {
 	/** Returns the class used to instantiate desktops, pages and components,
 	 * or null if default is used.
 	 * It must implement {@link UiFactory},
+	 *
+	 * @return the class, or null if the default is used
 	 */
 	public Class<?> getUiFactoryClass() {
 		return _uiftycls;
@@ -1491,6 +1586,9 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getFailoverManagerClass
 	 */
 	public void setFailoverManagerClass(Class<?> cls) {
 		if (cls != null && !FailoverManager.class.isAssignableFrom(cls))
@@ -1501,6 +1599,8 @@ public class Configuration {
 	/** Returns the class used to handle the failover mechanism,
 	 * or null if no custom failover mechanism.
 	 * It must implement {@link FailoverManager}.
+	 *
+	 * @return the class, or null if there is no custom failover mechanism
 	 */
 	public Class<?> getFailoverManagerClass() {
 		return _failmancls;
@@ -1512,6 +1612,8 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 * @param cls the class, or null to use the default
+	 * @see #getIdGeneratorClass
 	 * @since 2.4.1
 	 */
 	public void setIdGeneratorClass(Class<?> cls) {
@@ -1523,6 +1625,7 @@ public class Configuration {
 	/** Returns the class used to generate UUID/ID for desktop,
 	 * page and components, or null if the default shall be used.
 	 * It must implement {@link IdGenerator}
+	 * @return the class, or null if the default is used
 	 * @since 2.4.1
 	 */
 	public Class<?> getIdGeneratorClass() {
@@ -1535,6 +1638,8 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 * @param cls the class, or null to use the default
+	 * @see #getSessionCacheClass
 	 * @since 3.0.5
 	 */
 	public void setSessionCacheClass(Class<?> cls) {
@@ -1546,6 +1651,7 @@ public class Configuration {
 	/** Returns the class used to store ZK sessions, or null
 	 * if the default shall be used.
 	 * It must implement {@link SessionCache}.
+	 * @return the class, or null if the default is used
 	 * @since 3.0.5
 	 */
 	public Class<?> getSessionCacheClass() {
@@ -1556,6 +1662,8 @@ public class Configuration {
 	 * or null to use the default.
 	 * It must implement {@link DiskFileItemFactory}.
 	 *
+	 * @param cls the class, or null to use the default
+	 * @see #getFileItemFactoryClass
 	 * @since 8.0.2
 	 */
 	public void setFileItemFactoryClass(Class<?> cls) {
@@ -1567,6 +1675,7 @@ public class Configuration {
 	/** Returns the class used to create a file item for fileupload, or null
 	 * if the default shall be used.
 	 * It must implement {@link DiskFileItemFactory}.
+	 * @return the class, or null if the default is used
 	 * @since 8.0.2
 	 */
 	public Class<?> getFileItemFactoryClass() {
@@ -1579,6 +1688,8 @@ public class Configuration {
 	 *
 	 * <p>Note: you have to set the class before {@link WebApp} is created.
 	 * Otherwise, it won't have any effect.
+	 * @param cls the class, or null to use the default
+	 * @see #getAuDecoderClass
 	 * @since 5.0.4
 	 */
 	public void setAuDecoderClass(Class<?> cls) {
@@ -1590,6 +1701,7 @@ public class Configuration {
 	/** Returns the class used to decode AU requests, or null
 	 * if the default shall be used.
 	 * It must implement {@link AuDecoder}.
+	 * @return the class, or null if the default is used
 	 * @since 5.0.4
 	 */
 	public Class<?> getAuDecoderClass() {
@@ -1607,6 +1719,7 @@ public class Configuration {
 	 *
 	 * @param time the maximal allowed time to process events.
 	 * It must be positive.
+	 * @see #getMaxProcessTime
 	 */
 	public void setMaxProcessTime(int time) {
 		_maxProcTime = time;
@@ -1614,6 +1727,8 @@ public class Configuration {
 
 	/** Returns the maximal allowed time to process events, in milliseconds.
 	 * It is always positive.
+	 *
+	 * @return the maximal allowed time, in milliseconds
 	 */
 	public int getMaxProcessTime() {
 		return _maxProcTime;
@@ -1625,6 +1740,7 @@ public class Configuration {
 	 *
 	 * @param sz the maximal allowed upload size.
 	 * A negative value indicates there is no limit.
+	 * @see #getMaxUploadSize
 	 */
 	public void setMaxUploadSize(int sz) {
 		_maxUploadSize = sz;
@@ -1632,6 +1748,9 @@ public class Configuration {
 
 	/** Returns the maximal allowed upload size, in kilobytes, or 
 	 * a negative value if no limit.
+	 *
+	 * @return the maximal allowed upload size in kilobytes, or a negative value if no
+	 * limit
 	 */
 	public int getMaxUploadSize() {
 		return _maxUploadSize;
@@ -1642,8 +1761,9 @@ public class Configuration {
 	 *
 	 * <p>Default: 128.
 	 *
-	 * @param sz the file size threshold
-	 *  A negative value implies default setting.
+	 * @param sz the file size threshold;
+	 * zero or a negative value implies the default (128 KB).
+	 * @see #getFileSizeThreshold
 	 * @since 5.0.8
 	 */
 	public void setFileSizeThreshold(int sz) {
@@ -1651,7 +1771,9 @@ public class Configuration {
 	}
 
 	/** Returns the threshold at which a temporary file is created as a 
-	 * buffer, in kilobytes, or a negative value which implies default setting.
+	 * buffer, in kilobytes, or zero or a negative value, which implies the default (128 KB).
+	 * @return the threshold in kilobytes, or zero or a negative value, which implies
+	 * the default (128 KB)
 	 * @since 5.0.8
 	 */
 	public int getFileSizeThreshold() {
@@ -1660,7 +1782,9 @@ public class Configuration {
 
 	/**
 	 * Sets the directory in which uploaded files will be stored, if stored on disk.
-	 * @param directory
+	 * @param directory the directory in which uploaded files are stored, or null
+	 * if not specified
+	 * @see #getFileRepository
 	 * @since 8.0.2
 	 */
 	public void setFileRepository(String directory) {
@@ -1670,6 +1794,7 @@ public class Configuration {
 	/**
 	 * Returns the directory in which uploaded files will be stored, if stored on disk.
 	 * <p>Default: null</p>
+	 * @return the directory, or null if not specified
 	 * @since 8.0.2
 	 */
 	public String getFileRepository() {
@@ -1680,6 +1805,7 @@ public class Configuration {
 	 * (never null).
 	 *
 	 * <p>Default: UTF-8.
+	 * @return the charset (never null)
 	 * @see #getUploadCharsetFinder
 	 */
 	public String getUploadCharset() {
@@ -1702,6 +1828,7 @@ public class Configuration {
 	 * for the uploaded text file(s), or null if not available.
 	 *
 	 * <p>Default: null
+	 * @return the finder, or null if not available
 	 * @since 3.0.0
 	 * @see #getUploadCharset
 	 */
@@ -1717,6 +1844,7 @@ public class Configuration {
 	 * this method returns null or {@link CharsetFinder#getCharset}
 	 * returns null.
 	 *
+	 * @param finder the finder, or null if not available
 	 * @since 3.0.0
 	 * @see #setUploadCharset
 	 */
@@ -1730,6 +1858,9 @@ public class Configuration {
 	 * <p>Default: 3600 (1 hour).
 	 *
 	 * <p>A negative value indicates the desktop should never timeout.
+	 *
+	 * @param secs the time in seconds; a negative value means never timeout
+	 * @see #getDesktopMaxInactiveInterval
 	 */
 	public void setDesktopMaxInactiveInterval(int secs) {
 		_dtTimeout = secs;
@@ -1742,6 +1873,8 @@ public class Configuration {
 	 * GC when the memory is running low.
 	 *
 	 * <p>A negative value indicates the desktop should never timeout.
+	 *
+	 * @return the time in seconds, or a negative value if the desktop never times out
 	 */
 	public int getDesktopMaxInactiveInterval() {
 		return _dtTimeout;
@@ -1751,6 +1884,9 @@ public class Configuration {
 	 * a dialog to prompt users that the request is in processing.
 	 *
 	 * <p>Default: 900
+	 *
+	 * @param minisecs the delay in milliseconds
+	 * @see #getProcessingPromptDelay
 	 */
 	public void setProcessingPromptDelay(int minisecs) {
 		_promptDelay = minisecs;
@@ -1758,6 +1894,8 @@ public class Configuration {
 
 	/** Returns the time, in milliseconds, before ZK Client Engine shows
 	 * a dialog to prompt users that the request is in processing.
+	 *
+	 * @return the delay in milliseconds
 	 */
 	public int getProcessingPromptDelay() {
 		return _promptDelay;
@@ -1767,6 +1905,9 @@ public class Configuration {
 	 * the tooltip when a user moves the mouse over particular UI components.
 	 *
 	 * <p>Default: 800
+	 *
+	 * @param minisecs the delay in milliseconds
+	 * @see #getTooltipDelay
 	 */
 	public void setTooltipDelay(int minisecs) {
 		_tooltipDelay = minisecs;
@@ -1774,6 +1915,8 @@ public class Configuration {
 
 	/** Returns the time, in milliseconds, before ZK Client Engine shows
 	 * the tooltip when a user moves the mouse over particular UI components.
+	 *
+	 * @return the delay in milliseconds
 	 */
 	public int getTooltipDelay() {
 		return _tooltipDelay;
@@ -1782,6 +1925,8 @@ public class Configuration {
 	/** Specifies the timeout, in milliseconds, to re-send the AU request when
 	 * the server's service unavailable or timeout.
 	 * <p>Default: 200
+	 * @param minisecs the timeout in milliseconds
+	 * @see #getAutoResendTimeout
 	 * @since 6.5.2
 	 */
 	public void setAutoResendTimeout(int minisecs) {
@@ -1790,6 +1935,7 @@ public class Configuration {
 
 	/** Returns the timeout, in milliseconds, for re-sending the AU request when
 	 * the server's service unavailable or timeout.
+	 * @return the timeout in milliseconds
 	 * @since 6.5.2
 	 * <p>Default: 200
 	 */
@@ -1800,6 +1946,7 @@ public class Configuration {
 	/** Returns whether this Web application can be crawled by search engines.
 	 * Notice that there is some performance loss for huge web pages.
 	 * <p>Default: false.
+	 * @return whether this Web application is crawlable
 	 * @since 5.0.0
 	 */
 	public boolean isCrawlable() {
@@ -1809,6 +1956,8 @@ public class Configuration {
 	/** Sets whether this Web application is crawlable.
 	 * Make a Web application that allows search engines to crawl the application.
 	 * Notice that there is some performance loss for huge web pages. (EE only)
+	 * @param crawlable true to allow search engines to crawl the application
+	 * @see #isCrawlable
 	 * @since 5.0.0
 	 */
 	public void setCrawlable(boolean crawlable) {
@@ -1823,6 +1972,7 @@ public class Configuration {
 	 * Returns whether this Web application enables Content Security Policy (CSP).
 	 * It is required for other CSP settings and applies a default policy when enabled.
 	 * <p>Default: false.
+	 * @return whether CSP is enabled
 	 * @since 10.3.0
 	 */
 	public boolean isCspEnabled() {
@@ -1831,6 +1981,8 @@ public class Configuration {
 
 	/**
 	 * Sets whether CSP is enabled.
+	 * @param cspEnabled true to enable CSP
+	 * @see #isCspEnabled
 	 * @since 10.3.0
 	 */
 	public void setCspEnabled(boolean cspEnabled) {
@@ -1840,6 +1992,7 @@ public class Configuration {
 	/**
 	 * Returns whether this Web application enables nonce-based strict CSP mode.
 	 * <p>Default: false.
+	 * @return whether nonce-based strict CSP mode is enabled
 	 * @since 10.3.0
 	 */
 	public boolean isCspStrictDynamicEnabled() {
@@ -1848,6 +2001,8 @@ public class Configuration {
 
 	/**
 	 * Sets whether nonce-based strict CSP mode is enabled.
+	 * @param cspStrictDynamicEnabled true to enable nonce-based strict CSP mode
+	 * @see #isCspStrictDynamicEnabled
 	 * @since 10.3.0
 	 */
 	public void setCspStrictDynamicEnabled(boolean cspStrictDynamicEnabled) {
@@ -1869,6 +2024,7 @@ public class Configuration {
 	 * Sets the developer-defined policy used to override the default CSP rules.
 	 *
 	 * @param policy the CSP policy to use, or null to use the default
+	 * @see #getCspPolicy
 	 * @since 10.3.0
 	 */
 	public void setCspPolicy(String policy) {
@@ -1878,6 +2034,7 @@ public class Configuration {
 	/**
 	 * Returns whether CSP is enforced in report-only mode.
 	 * <p>Default: false.
+	 * @return whether CSP is enforced in report-only mode
 	 * @since 10.3.0
 	 */
 	public boolean isCspReportOnly() {
@@ -1886,6 +2043,8 @@ public class Configuration {
 
 	/**
 	 * Sets whether to enforce CSP in report-only mode.
+	 * @param cspReportOnly true to enforce CSP in report-only mode
+	 * @see #isCspReportOnly
 	 * @since 10.3.0
 	 */
 	public void setCspReportOnly(boolean cspReportOnly) {
@@ -1896,6 +2055,7 @@ public class Configuration {
 	 * Returns the URI destination for CSP violation reports,
 	 * or null if not specified.
 	 * <p>Default: null.
+	 * @return the report URI, or null if not specified
 	 * @since 10.3.0
 	 */
 	public String getCspReportURI() {
@@ -1904,7 +2064,9 @@ public class Configuration {
 
 	/**
 	 * Sets the URI destination for CSP violation reports.
-	 * @param cspReportURI the URI to send CSP reports to, or null to disable reporting
+	 * @param cspReportURI the URI that violation reports are sent to in
+	 * report-only mode, or null if not specified
+	 * @see #getCspReportURI
 	 * @since 10.3.0
 	 */
 	public void setCspReportURI(String cspReportURI) {
@@ -1915,6 +2077,7 @@ public class Configuration {
 	 * Returns the CSP provider responsible for generating the CSP header and managing nonce,
 	 * or null if not available.
 	 * <p>Default: an instance of {@link CspProviderImpl}.
+	 * @return the CSP provider
 	 * @since 10.3.0
 	 */
 	public CspProvider getCspProvider() {
@@ -1923,7 +2086,8 @@ public class Configuration {
 
 	/**
 	 * Sets the CSP provider.
-	 * @param cspProvider the CSP provider to use, or null to use the default
+	 * @param cspProvider the CSP provider to use. It must not be null.
+	 * @see #getCspProvider
 	 * @since 10.3.0
 	 */
 	public void setCspProvider(CspProvider cspProvider) {
@@ -1938,6 +2102,7 @@ public class Configuration {
 	 *
 	 * @param deviceType the device type: ajax or mil.
 	 * If null, ajax is assumed.
+	 * @return the timeout URI, or null if not specified
 	 * @since 3.6.3
 	 */
 	public URIInfo getTimeoutURI(String deviceType) {
@@ -1977,6 +2142,8 @@ public class Configuration {
 	/** Returns the timeout message for this device, or null if the default
 	 * message is preferred.
 	 * It is used only if {@link #getTimeoutURI} returns null.
+	 * @param deviceType the device type: ajax or mil. If null, ajax is assumed.
+	 * @return the timeout message, or null if the default message is preferred
 	 * @since 5.0.5
 	 * @see #setTimeoutMessage
 	 */
@@ -1995,6 +2162,8 @@ public class Configuration {
 	 * To specify the JavaScript code, prefix the code with <code>script:</code>.
 	 * Refer to <a href="http://books.zkoss.org/wiki/ZK_Configuration_Reference/zk.xml/The_session-config_Element#The_timeout-message_Element">ZK Configuration Reference</a>
 	 * for more information.
+	 * @param deviceType the device type: ajax or mil. If null, ajax is assumed.
+	 * @param message the message, or null if the default message is preferred
 	 * @return the previous message, if any
 	 * @since 5.0.5
 	 */
@@ -2020,6 +2189,7 @@ public class Configuration {
 	 *
 	 * @param deviceType the device type: ajax or mil.
 	 * If null, ajax is assumed.
+	 * @return whether the timeout is triggered automatically at the client
 	 * @see #setAutomaticTimeout
 	 * @see #getTimeoutURI
 	 * @since 3.6.3
@@ -2042,6 +2212,9 @@ public class Configuration {
 	 *
 	 * @param deviceType the device type: ajax or mil.
 	 * If null, ajax is assumed.
+	 * @param auto true to redirect to the timeout URI as soon as the timeout, no matter
+	 * the user takes any action
+	 * @return the previous value
 	 * @see #setTimeoutURI
 	 * @since 3.6.3
 	 */
@@ -2116,6 +2289,7 @@ public class Configuration {
 	 * @param errCode the error code.
 	 * @param connType the connection type: au or server-push.
 	 * If null, "au" is assumed.
+	 * @return the URI, or null if no URI is associated
 	 * @since 3.6.3
 	 */
 	public String getClientErrorReload(String deviceType, int errCode, String connType) {
@@ -2170,6 +2344,8 @@ public class Configuration {
 	 *
 	 * <p>Default: 0 (means the system default).
 	 *
+	 * @param secs the time in seconds; a negative value means no limit and zero the
+	 * system default
 	 * @see #setTimerKeepAlive
 	 * @see Session#setMaxInactiveInterval
 	 */
@@ -2185,6 +2361,7 @@ public class Configuration {
 	 * <p>A negative value indicates that there is no limit.
 	 * Zero means to use the system default (usually defined in web.xml).
 	 *
+	 * @return the time in seconds
 	 * @see #isTimerKeepAlive
 	 * @see Session#getMaxInactiveInterval
 	 */
@@ -2198,6 +2375,8 @@ public class Configuration {
 	 * <p>Default: 15.
 	 *
 	 * <p>A negative value indicates there is no limit.
+	 * @param max the maximal number of desktops; a negative value means no limit
+	 * @see #getSessionMaxDesktops
 	 * @since 3.0.1
 	 */
 	public void setSessionMaxDesktops(int max) {
@@ -2207,6 +2386,7 @@ public class Configuration {
 	/** Returns the maximal allowed number of desktop per session.
 	 *
 	 * <p>A negative value indicates there is no limit.
+	 * @return the maximal number of desktops, or a negative value if no limit
 	 * @since 3.0.1
 	 */
 	public int getSessionMaxDesktops() {
@@ -2220,6 +2400,9 @@ public class Configuration {
 	 *
 	 * <p>A negative value indicates there is no limit, but it is
 	 * not recommended due to the possibility of the DoS attacks.
+	 * @param max the maximal number of concurrent requests; a negative value means no
+	 * limit
+	 * @see #getSessionMaxRequests
 	 * @since 3.0.1
 	 */
 	public void setSessionMaxRequests(int max) {
@@ -2231,6 +2414,7 @@ public class Configuration {
 	 *
 	 * <p>A negative value indicates there is no limit, but it is
 	 * not recommended due to the possibility of the DoS attacks.
+	 * @return the maximal number of concurrent requests, or a negative value if no limit
 	 * @since 3.0.1
 	 */
 	public int getSessionMaxRequests() {
@@ -2244,6 +2428,7 @@ public class Configuration {
 	 *
 	 * @param max the maximal allowed number.
 	 * A negative value indicates there is no limit.
+	 * @see #getSessionMaxPushes
 	 * @since 5.0.0
 	 */
 	public void setSessionMaxPushes(int max) {
@@ -2252,6 +2437,9 @@ public class Configuration {
 
 	/** Returns the maximal allowed number of concurrent server-pushes
 	 * per session.
+	 *
+	 * @return the maximal number of concurrent server-pushes, or a negative value if no
+	 * limit
 	 */
 	public int getSessionMaxPushes() {
 		return _sessPushMax;
@@ -2268,6 +2456,7 @@ public class Configuration {
 	 * It speeds up the service of an event by reusing the thread queued
 	 * in this pool.
 	 *
+	 * @param max the maximal number of spare threads; a negative value means no limit
 	 * @see #setMaxSuspendedThreads
 	 * @see #isEventThreadEnabled
 	 */
@@ -2277,6 +2466,7 @@ public class Configuration {
 
 	/** Returns the maximal allowed number of the spare pool for
 	 * queuing event processing threads (per Web application).
+	 * @return the maximal number of spare threads, or a negative value if no limit
 	 * @see #isEventThreadEnabled
 	 */
 	public int getMaxSpareThreads() {
@@ -2292,6 +2482,9 @@ public class Configuration {
 	 *
 	 * <p>It is ignored if the use of the event processing thread
 	 * is disable ({@link #isEventThreadEnabled}.
+	 *
+	 * @param max the maximal number of suspended threads; a negative value means no limit
+	 * @see #getMaxSuspendedThreads
 	 */
 	public void setMaxSuspendedThreads(int max) {
 		_suspThdMax = max;
@@ -2302,6 +2495,7 @@ public class Configuration {
 	 *
 	 * <p>It is ignored if the use of the event processing thread
 	 * is disable ({@link #isEventThreadEnabled}.
+	 * @return the maximal number of suspended threads, or a negative value if no limit
 	 * @see #isEventThreadEnabled
 	 */
 	public int getMaxSuspendedThreads() {
@@ -2312,6 +2506,7 @@ public class Configuration {
 	 *
 	 * <p>Default: false (disabled).
 	 *
+	 * @param enable true to use the event processing thread
 	 * @exception IllegalStateException if there is suspended thread
 	 * and use is false.
 	 * @deprecated as of release 10.0.0. (not recommended to use in production)
@@ -2331,6 +2526,7 @@ public class Configuration {
 
 	/** Returns whether to use the event processing thread.
 	 * <p>Default: false (disabled).
+	 * @return whether the event processing thread is used
 	 * @deprecated as of release 10.0.0. (not recommended to use in production)
 	 */
 	public boolean isEventThreadEnabled() {
@@ -2339,6 +2535,7 @@ public class Configuration {
 
 	/** Sets whether zscript is allowed.
 	 * <p>Default: true (enabled).
+	 * @param enable true to allow zscript
 	 * @since 6.0.0
 	 */
 	public void enableZScript(boolean enable) {
@@ -2347,6 +2544,7 @@ public class Configuration {
 
 	/** Returns whether zscript is allowed.
 	 * <p>Default: true (enabled).
+	 * @return whether zscript is allowed
 	 * @since 6.0.0
 	 */
 	public boolean isZScriptEnabled() {
@@ -2354,6 +2552,8 @@ public class Configuration {
 	}
 
 	/** Returns the monitor for this application, or null if not set.
+	 *
+	 * @return the monitor, or null if not set
 	 */
 	public Monitor getMonitor() {
 		return _monitor;
@@ -2380,6 +2580,7 @@ public class Configuration {
 	}
 
 	/** Returns the performance meter for this application, or null if not set.
+	 * @return the performance meter, or null if not set
 	 * @since 3.0.0
 	 */
 	public PerformanceMeter getPerformanceMeter() {
@@ -2408,6 +2609,7 @@ public class Configuration {
 	}
 
 	/** Returns the execution monitor for this application, or null if not set.
+	 * @return the execution monitor, or null if not set
 	 * @since 6.0.0
 	 */
 	public ExecutionMonitor getExecutionMonitor() {
@@ -2436,6 +2638,7 @@ public class Configuration {
 	}
 
 	/** Returns the desktop recycle for this application, or null if not set.
+	 * @return the desktop recycle, or null if not set
 	 * @since 5.0.0
 	 */
 	public DesktopRecycle getDesktopRecycle() {
@@ -2468,6 +2671,8 @@ public class Configuration {
 	 * It is currently used by {@link org.zkoss.zk.ui.http.DHtmlLayoutServlet},
 	 *
 	 * <p>Default: UTF-8.
+	 *
+	 * @return the charset, or null to use the container's default
 	 */
 	public String getResponseCharset() {
 		return _charsetResp;
@@ -2478,6 +2683,7 @@ public class Configuration {
 	 *
 	 * @param charset the charset to use. If null or empty, the container's default
 	 * is used.
+	 * @see #getResponseCharset
 	 */
 	public void setResponseCharset(String charset) {
 		_charsetResp = charset != null && charset.length() > 0 ? charset : null;
@@ -2489,8 +2695,10 @@ public class Configuration {
 	 * <p>Preference is application specific. You can specify whatever you want
 	 * as you specifying context-param for a Web application.
 	 *
+	 * @param name the name of the preference
 	 * @param defaultValue the default value that is used if the specified
 	 * preference is not found.
+	 * @return the value of the preference, or defaultValue if not found
 	 */
 	public String getPreference(String name, String defaultValue) {
 		final String value = _prefs.get(name);
@@ -2498,6 +2706,10 @@ public class Configuration {
 	}
 
 	/** Sets the value of the preference.
+	 *
+	 * @param name the name of the preference
+	 * @param value the value of the preference
+	 * @see #getPreference(String, String)
 	 */
 	public void setPreference(String name, String value) {
 		if (name == null || value == null)
@@ -2506,6 +2718,8 @@ public class Configuration {
 	}
 
 	/** Returns a readonly set of all preference names.
+	 *
+	 * @return the names of all preferences
 	 */
 	public Set<String> getPreferenceNames() {
 		return _prefs.keySet();
@@ -2519,6 +2733,7 @@ public class Configuration {
 	 * @param name the richlet name
 	 * @param params the initial parameters, or null if no initial parameter at all.
 	 * Once called, the caller cannot access <code>params</code> any more.
+	 * @param richletClass the richlet class
 	 * @return the previous richlet class or class-name with the specified name,
 	 * or null if no previous richlet.
 	 */
@@ -2706,6 +2921,9 @@ public class Configuration {
 
 	/** Returns an instance of richlet of the specified name, or null
 	 * if not found.
+	 *
+	 * @param name the richlet name
+	 * @return the richlet, or null if not found
 	 */
 	@SuppressWarnings("unchecked")
 	public Richlet getRichlet(String name) {
@@ -2771,6 +2989,10 @@ public class Configuration {
 
 	/** Returns an instance of richlet for the specified path, or
 	 * null if not found.
+	 *
+	 * @param path the path that the richlet is mapped to. A leading "/" is added
+	 * if missing.
+	 * @return the richlet, or null if not found
 	 */
 	public Richlet getRichletByPath(String path) {
 		if (path == null || path.length() == 0 || "/".equals(path))
@@ -2814,6 +3036,9 @@ public class Configuration {
 	 * or browses to another URL.
 	 *
 	 * <p>Default: false.
+	 *
+	 * @param keep true to keep the desktops across visits
+	 * @see #isKeepDesktopAcrossVisits
 	 */
 	public void setKeepDesktopAcrossVisits(boolean keep) {
 		_keepDesktop = keep;
@@ -2822,6 +3047,8 @@ public class Configuration {
 	/** Returns whether to keep the desktops across visits.
 	 * If false, the desktops are removed when an user reloads an URL
 	 * or browses to another URL.
+	 *
+	 * @return whether to keep the desktops across visits
 	 */
 	public boolean isKeepDesktopAcrossVisits() {
 		return _keepDesktop;
@@ -2844,6 +3071,7 @@ public class Configuration {
 	 *
 	 * @param alive whether to keep the session alive when receiving
 	 * onTimer
+	 * @see #isTimerKeepAlive
 	 * @since 3.0.0
 	 */
 	public void setTimerKeepAlive(boolean alive) {
@@ -2855,6 +3083,7 @@ public class Configuration {
 	 * In other words, it returns whether to reset the session timeout
 	 * counter when receiving onTimer, just like any other events.
 	 *
+	 * @return whether the onTimer event keeps the session alive
 	 * @since 3.0.0
 	 */
 	public boolean isTimerKeepAlive() {
@@ -2865,6 +3094,7 @@ public class Configuration {
 	 * If true, it means the original (i.e., uncompressed) JavaScript files
 	 * shall be loaded instead of the compressed JavaScript files.
 	 *
+	 * @return whether the original JavaScript files are loaded
 	 * @since 3.0.4
 	 * @see #setDebugJS
 	 */
@@ -2891,6 +3121,7 @@ public class Configuration {
 	 * @param debug whether to debug JavaScript files.
 	 * If true, the original JavaScript files shall be
 	 * loaded instead of the compressed files.
+	 * @see #isDebugJS
 	 * @since 3.0.4
 	 */
 	public void setDebugJS(boolean debug) {
@@ -2913,6 +3144,7 @@ public class Configuration {
 	 *
 	 * @param expfcls the implemtation class, or null to use the default.
 	 * Note: expfcls must implement {@link ExpressionFactory}.
+	 * @see #getExpressionFactoryClass
 	 * @since 3.0.0
 	 */
 	public void setExpressionFactoryClass(Class<? extends ExpressionFactory> expfcls) {
@@ -2922,6 +3154,7 @@ public class Configuration {
 	/** Returns the implementation of the expression factory that
 	 * is used by the whole system, or null if the system default is used.
 	 *
+	 * @return the class, or null if the system default is used
 	 * @see #setExpressionFactoryClass
 	 * @since 3.0.0
 	 */
@@ -2933,6 +3166,9 @@ public class Configuration {
 	 * registered by {@link #addListener} with a class implementing
 	 * {@link EventInterceptor}.
 	 * <p>Used only internally.
+	 * @param event the event being sent
+	 * @return the event returned by the last interceptor, or null if an interceptor drops
+	 * the event
 	 * @since 3.0.0
 	 */
 	public Event beforeSendEvent(Event event) {
@@ -2943,6 +3179,9 @@ public class Configuration {
 	 * registered by {@link #addListener} with a class implementing
 	 * {@link EventInterceptor}.
 	 * <p>Used only internally.
+	 * @param event the event being posted
+	 * @return the event returned by the last interceptor, or null if an interceptor drops
+	 * the event
 	 * @since 3.0.0
 	 */
 	public Event beforePostEvent(Event event) {
@@ -2953,6 +3192,9 @@ public class Configuration {
 	 * registered by {@link #addListener} with a class implementing
 	 * {@link EventInterceptor}.
 	 * <p>Used only internally.
+	 * @param event the event being processed
+	 * @return the event returned by the last interceptor, or null if an interceptor drops
+	 * the event
 	 * @since 3.0.0
 	 */
 	public Event beforeProcessEvent(Event event) {
@@ -2963,6 +3205,7 @@ public class Configuration {
 	 * registered by {@link #addListener} with a class implementing
 	 * {@link EventInterceptor}.
 	 * <p>Used only internally.
+	 * @param event the event that has been processed
 	 * @since 3.0.0
 	 */
 	public void afterProcessEvent(Event event) {
@@ -2970,6 +3213,7 @@ public class Configuration {
 	}
 
 	/** Returns a map of application-specific attributes.
+	 * @return the attributes (a live map)
 	 * @since 5.0.0
 	 */
 	public Map<String, Object> getAttributes() {
@@ -2978,6 +3222,8 @@ public class Configuration {
 
 	/** Returns the value of an application-specific attribute, or
 	 * null if not found.
+	 * @param name the name of the attribute
+	 * @return the value, or null if not found
 	 * @since 5.0.0
 	 */
 	public Object getAttribute(String name) {
@@ -2987,6 +3233,7 @@ public class Configuration {
 	/** Returns the value of an application-specific attribute.
 	 * @param value the value of the attribute. If null, it means removal,
 	 * i.e., {@link #removeAttribute}.
+	 * @param name the name of the attribute
 	 * @return the previous value, or null if no such value.
 	 * @since 5.0.0
 	 */
@@ -2995,6 +3242,7 @@ public class Configuration {
 	}
 
 	/** Removes the value of an application-specific attribute.
+	 * @param name the name of the attribute
 	 * @return the previous value, or null if no such value.
 	 * @since 5.0.0
 	 */
@@ -3011,6 +3259,7 @@ public class Configuration {
 	 * codes from different server (such as Ajax-asService).
 	 * Therefore, you have to invoke this method to add the client packages
 	 * if this server is going to provide JavaScript codes for other servers.
+	 * @param pkg the name of the client package
 	 * @since 5.0.0
 	 */
 	public void addClientPackage(String pkg) {
@@ -3022,6 +3271,7 @@ public class Configuration {
 	/** Returns a readonly list of the names of the client pages
 	 * that are provided by this server
 	 *
+	 * @return the names of the client packages
 	 * @since 5.0.0
 	 */
 	public String[] getClientPackages() {
@@ -3031,6 +3281,7 @@ public class Configuration {
 	/** Returns the time, in seconds, to show a warning message
 	 * if an event has been processinged longer than it.
 	 * <p>Default: 600
+	 * @return the time in seconds, or a non-positive value if no warning
 	 * @since 3.6.3
 	 */
 	public int getEventTimeWarning() {
@@ -3041,6 +3292,7 @@ public class Configuration {
 	 * if an event has been processinged longer than it.
 	 * @param secs the number of seconds.
 	 * If a non-positive number is specified, no warning message at all.
+	 * @see #getEventTimeWarning
 	 * @since 3.6.3
 	 */
 	public void setEventTimeWarning(int secs) {
@@ -3088,6 +3340,7 @@ public class Configuration {
 	 *
 	 * @param deviceType the device type: ajax or mil
 	 * @param error the exception being thrown
+	 * @return the location of the error page, or null if not found
 	 * @since 2.4.1
 	 */
 	public String getErrorPage(String deviceType, Throwable error) {
@@ -3167,6 +3420,7 @@ public class Configuration {
 	 * custom ThemeProvider in zk.xml
 	 * <p>
 	 * Default: false
+	 * @return whether a custom {@link ThemeProvider} is used
 	 * @since 7.0.0
 	 */
 	public boolean isCustomThemeProvider() {
@@ -3179,6 +3433,7 @@ public class Configuration {
 	 * <p>It is set to true if declare custom ThemeProvider in zk.xml
 	 * <p>Note: internal use only
 	 * @param customThemeProvider whether to use custom {@link ThemeProvider}.
+	 * @see #isCustomThemeProvider
 	 * @since 7.0.0
 	 */
 	public void setCustomThemeProvider(boolean customThemeProvider) {
@@ -3190,6 +3445,7 @@ public class Configuration {
 	 * the default ThemeRegistry shall be ignored. It is set to true if declare
 	 * custom ThemeRegistry in zk.xml
 	 * <p>Default: false
+	 * @return whether a custom {@link ThemeRegistry} is used
 	 * @since 7.0.0
 	 */
 	public boolean isCustomThemeRegistry() {
@@ -3202,6 +3458,7 @@ public class Configuration {
 	 * <p>It is set to true if declare custom ThemeRegistry in zk.xml.
 	 * <p>Note: internal use only
 	 * @param customThemeRegistry whether to use custom {@link ThemeRegistry}.
+	 * @see #isCustomThemeRegistry
 	 * @since 7.0.0
 	 */
 	public void setCustomThemeRegistry(boolean customThemeRegistry) {
@@ -3213,6 +3470,7 @@ public class Configuration {
 	 * the default ThemeResolver shall be ignored. It is set to true if declare
 	 * custom ThemeResolver in zk.xml
 	 * <p>Default: false
+	 * @return whether a custom {@link ThemeResolver} is used
 	 * @since 7.0.0
 	 */
 	public boolean isCustomThemeResolver() {
@@ -3225,6 +3483,7 @@ public class Configuration {
 	 * <p>It is set to true if declare custom ThemeResolver in zk.xml.
 	 * <p>Note: internal use only
 	 * @param customThemeResolver whether to use custom {@link ThemeResolver}.
+	 * @see #isCustomThemeResolver
 	 * @since 7.0.0
 	 */
 	public void setCustomThemeResolver(boolean customThemeResolver) {
@@ -3234,7 +3493,8 @@ public class Configuration {
 	/**
 	 * Sets user customized init crash script
 	 * <p>User can customize init crash page layout by defining a javascript function which is assigned to <code>window.zkShowCrashMessage</code>
-	 * @param script
+	 * @param script the JavaScript, or null to use the default
+	 * @see #getInitCrashScript
 	 * @since 7.0.4
 	 */
 	public void setInitCrashScript(String script) {
@@ -3244,7 +3504,8 @@ public class Configuration {
 	/**
 	 * Sets user customized init crash timeout
 	 * <p>User can customize init crash timeout by simply giving a number(sec).
-	 * @param timeout
+	 * @param timeout the timeout in seconds, or -1 to use the default
+	 * @see #getInitCrashTimeout
 	 * @since 7.0.4
 	 */
 	public void setInitCrashTimeout(int timeout) {
@@ -3253,7 +3514,7 @@ public class Configuration {
 
 	/**
 	 * Returns init crash script, if null, use default, see crashmsg.js
-	 * @return String 
+	 * @return the script, or null to use the default (crashmsg.js)
 	 * @since 7.0.4
 	 */
 	public String getInitCrashScript() {
@@ -3262,7 +3523,7 @@ public class Configuration {
 
 	/**
 	 * Returns init crash timeout, if -1, use default, which is 60 sec
-	 * @return int
+	 * @return the timeout in seconds, or -1 to use the default (60)
 	 * @since 7.0.4
 	 */
 	public int getInitCrashTimeout() {
@@ -3271,7 +3532,7 @@ public class Configuration {
 
 	/**
 	 * Returns binder init attribute name
-	 * @return String
+	 * @return the attribute name
 	 * @since 8.0.0
 	 */
 	public String getBinderInitAttribute() {
@@ -3280,6 +3541,8 @@ public class Configuration {
 
 	/**
 	 * Set binder init attribute name
+	 * @param binderInitAttribute the attribute name
+	 * @see #getBinderInitAttribute
 	 * @since 8.0.0
 	 */
 	public void setBinderInitAttribute(String binderInitAttribute) {
@@ -3288,7 +3551,7 @@ public class Configuration {
 
 	/**
 	 * Returns binder annotations
-	 * @return Set
+	 * @return the names of the binder annotations
 	 * @since 8.0.0
 	 */
 	public Set<String> getBinderAnnotations() {
@@ -3297,6 +3560,8 @@ public class Configuration {
 
 	/**
 	 * Set binder annotations 
+	 * @param binderAnnotations the names of the binder annotations
+	 * @see #getBinderAnnotations
 	 * @since 8.0.0
 	 */
 	public void setBinderAnnotations(Set<String> binderAnnotations) {
@@ -3304,7 +3569,9 @@ public class Configuration {
 	}
 
 	/**
-	 * Adds client data attribute handler
+	 * Adds client data attribute handler.
+	 * It replaces the handler of the same name, if any.
+	 * @param info the data handler info to add
 	 * @since 8.0.0
 	 */
 	public void addDataHandler(DataHandlerInfo info) {
@@ -3322,7 +3589,7 @@ public class Configuration {
 
 	/**
 	 * Returns all of the client data attribute handlers
-	 * @since
+	 * @return the data handlers (name to info)
 	 */
 	public Map<String, DataHandlerInfo> getDataHandlers() {
 		return _dataHandlers;
@@ -3330,6 +3597,7 @@ public class Configuration {
 
 	/** Sets whether source map is enabled.
 	 * <p>Default: false (disabled).
+	 * @param enable true to enable source map
 	 * @since 8.5.0
 	 */
 	public void enableSourceMap(boolean enable) {
@@ -3338,6 +3606,7 @@ public class Configuration {
 
 	/** Returns whether source map is enabled.
 	 * <p>Default: false (disabled).
+	 * @return whether source map is enabled
 	 * @since 8.5.0
 	 */
 	public boolean isSourceMapEnabled() {
@@ -3348,6 +3617,7 @@ public class Configuration {
 	 * If disabled, ZK won't generate any onHistoryPopState event even if history state is popped.
 	 * It is desirable to avoid unnecessary events back to server if history state is handled by front-end.
 	 * <p>Default: true (enabled).
+	 * @param enable true to enable history state handling
 	 * @since 8.6.1
 	 */
 	public void enableHistoryState(boolean enable) {
@@ -3356,6 +3626,7 @@ public class Configuration {
 
 	/** Returns whether history state handle is enabled.
 	 * <p>Default: true (enabled).
+	 * @return whether history state handling is enabled
 	 * @since 8.6.1
 	 */
 	public boolean isHistoryStateEnabled() {
@@ -3366,6 +3637,8 @@ public class Configuration {
 	 * Sets whether to send client errors to the server for logging
 	 * the page url where the error occurred and its stack trace.
 	 * <p>Default: false.</p>
+	 * @param send true to send client errors to the server
+	 * @see #isSendClientErrors
 	 * @since 10.0.0
 	 */
 	public void setSendClientErrors(boolean send) {
@@ -3376,6 +3649,7 @@ public class Configuration {
 	 * Returns whether to send client errors to the server for logging
 	 * the page url where the error occurred and its stack trace.
 	 * <p>Default: false.</p>
+	 * @return whether client errors are sent to the server
 	 * @since 10.0.0
 	 */
 	public boolean isSendClientErrors() {

@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.Session;
  * <li>First, you specify a class that implements this interface
  * in WEB-INF/zk.xml as a listener.
  * </li>
- * <li>Then, even time ZK loader is destroying a session, an instance of
+ * <li>Then, every time ZK loader is destroying a session, an instance of
  * the specified class is instantiated and {@link #cleanup} is called.</li>
  * </ol>
  *
@@ -37,6 +37,8 @@ public interface SessionCleanup {
 	 *
 	 * <p>If this method throws an exception, the error message is
 	 * only logged (user won't see it).
+	 * @param sess the session that is about to be destroyed
+	 * @throws Exception if the cleanup fails; it is logged and ignored
 	 */
 	public void cleanup(Session sess) throws Exception;
 }

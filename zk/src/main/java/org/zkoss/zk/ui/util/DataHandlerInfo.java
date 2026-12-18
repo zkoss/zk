@@ -32,6 +32,10 @@ public class DataHandlerInfo {
 	 * @param name the data attribute name
 	 * @param scripts a list of Javascript files or the scripts of the data attribute handler (one or many)
 	 * @param override true if the data handler is to override to another one. (Optional)
+	 * @param links a list of the link elements of the data attribute handler,
+	 * each as a map of attribute name to value (as read from zk.xml, the
+	 * list is null if no link element is specified, or empty if the link
+	 * elements have no attributes)
 	 */
 	public DataHandlerInfo(String name, List<Pair<String, String>> scripts, boolean override,
 			List<Map<String, String>> links) {
@@ -43,6 +47,8 @@ public class DataHandlerInfo {
 
 	/**
 	 * Returns the attribute name.
+	 *
+	 * @return the data attribute name
 	 */
 	public String getName() {
 		return name;
@@ -50,6 +56,9 @@ public class DataHandlerInfo {
 
 	/**
 	 * Returns a list of Javascript files or the scripts of the data attribute handler.
+	 *
+	 * @return the list passed to the constructor (each pair is the src
+	 * and the inline script text, as read from zk.xml)
 	 */
 	public List<Pair<String, String>> getScripts() {
 		return scripts;
@@ -57,6 +66,8 @@ public class DataHandlerInfo {
 
 	/**
 	 * Returns whether the handler is to override another one.
+	 *
+	 * @return true if the handler overrides another one
 	 */
 	public boolean isOverride() {
 		return override;
@@ -64,6 +75,9 @@ public class DataHandlerInfo {
 
 	/**
 	 * Returns a list of link
+	 *
+	 * @return the list passed to the constructor, or null if no link element is
+	 * specified (it may be empty if the link elements have no attributes)
 	 */
 	public List<Map<String, String>> getLinks() {
 		return links;

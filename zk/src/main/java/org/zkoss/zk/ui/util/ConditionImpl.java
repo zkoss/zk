@@ -36,6 +36,12 @@ public class ConditionImpl implements java.io.Serializable {
 	/** Returns an instance of Condition, or null if both ifc and unless
 	 * are empty.
 	 * In other words, it is useful if you use null or empty to denote true.
+	 *
+	 * @param ifc the if condition (an EL expression), or null or empty if
+	 * not specified
+	 * @param unless the unless condition (an EL expression), or null or empty
+	 * if not specified
+	 * @return the instance, or null if both ifc and unless are null or empty
 	 */
 	public static ConditionImpl getInstance(String ifc, String unless) {
 		if ((ifc == null || ifc.length() == 0) && (unless == null || unless.length() == 0))
@@ -45,6 +51,11 @@ public class ConditionImpl implements java.io.Serializable {
 
 	/** Construct.
 	 * In most cases, use {@link #getInstance} instead of this constructor.
+	 *
+	 * @param ifc the if condition (an EL expression), or null or empty if
+	 * not specified
+	 * @param unless the unless condition (an EL expression), or null or empty
+	 * if not specified
 	 */
 	public ConditionImpl(String ifc, String unless) {
 		setIf(ifc);
@@ -73,6 +84,9 @@ public class ConditionImpl implements java.io.Serializable {
 	 *
 	 * @param eval the evaluator to evaluate this condition
 	 * @param comp used as the self variable. Ignored if null.
+	 * @return whether it is effective, i.e., the if condition is not
+	 * specified or evaluated to true, and the unless condition is not
+	 * specified or evaluated to false
 	 * @since 3.0.0
 	 */
 	public boolean isEffective(Evaluator eval, Component comp) {
@@ -84,6 +98,9 @@ public class ConditionImpl implements java.io.Serializable {
 	 *
 	 * @param eval the evaluator to evaluate this condition
 	 * @param page used as the self variable. Ignored if null.
+	 * @return whether it is effective, i.e., the if condition is not
+	 * specified or evaluated to true, and the unless condition is not
+	 * specified or evaluated to false
 	 * @since 3.0.0
 	 */
 	public boolean isEffective(Evaluator eval, Page page) {
@@ -93,6 +110,8 @@ public class ConditionImpl implements java.io.Serializable {
 
 	/**
 	 * Returns whether it's If condition.
+	 *
+	 * @return true if the if condition is specified
 	 * @since 10.0.0
 	 */
 	public boolean isIf() {
@@ -101,6 +120,8 @@ public class ConditionImpl implements java.io.Serializable {
 
 	/**
 	 * Returns If expression.
+	 *
+	 * @return the if expression, or null if not specified
 	 * @since 10.0.0
 	 */
 	public ExValue getIf() {
@@ -109,6 +130,8 @@ public class ConditionImpl implements java.io.Serializable {
 
 	/**
 	 * Returns Unless expression.
+	 *
+	 * @return the unless expression, or null if not specified
 	 * @since 10.0.0
 	 */
 	public ExValue getUnless() {
@@ -117,6 +140,8 @@ public class ConditionImpl implements java.io.Serializable {
 
 	/**
 	 * Returns whether it's Unless condition.
+	 *
+	 * @return true if the unless condition is specified
 	 * @since 10.0.0
 	 */
 	public boolean isUnless() {

@@ -18,12 +18,17 @@ import java.io.Serializable;
 
 /**
  * A callback interface to execute in some circumstance.
+ *
+ * @param <T> the type of the data passed to {@link #call}
  * @author jumperchen
  * @since 7.0.5
  */
 public interface Callback<T> extends Serializable {
 	/**
 	 * Executes the callback method.
+	 *
+	 * @param data the data to pass to the callback, whose meaning depends on
+	 * the caller
 	 */
 	public void call(T data);
 }

@@ -40,6 +40,9 @@ public interface InitiatorExt {
 	 * might be zero).
 	 * Note: It is not necessary the same as {@link Page#getRoots}, since
 	 * this method might be called thru {@link org.zkoss.zk.ui.Executions#createComponents}.
+	 * @throws Exception if it fails. The exception is handled by
+	 * {@link #doCatch} of the initiators (see {@link #doCatch} for when it is
+	 * re-thrown).
 	 * @since 3.0.0
 	 */
 	public void doAfterCompose(Page page, Component[] comps) throws Exception;
@@ -56,21 +59,29 @@ public interface InitiatorExt {
 	 * <p>Notice: this method won't be called if the exception occurs
 	 * in {@link Initiator#doInit}.
 	 *
+	 * <p>If the components are created by
+	 * {@link org.zkoss.zk.ui.Executions#createComponents}, the exception is
+	 * always re-thrown, even if true is returned.
+	 *
 	 * @param ex the exception being thrown
 	 * @return whether to ignore the exception. If false is returned,
 	 * the exception will be re-thrown.
 	 * Note: once an initiator's doCatch returns true, the exception will be
 	 * ignored and it means doCatch of the following initiators won't be called.
 	 * Prior to ZK 3.0.0, void is returned and it means always re-thrown
+	 * @throws Exception if it fails; the exception is only logged and
+	 * the {@code doCatch} of the next initiator is called.
 	 */
 	public boolean doCatch(Throwable ex) throws Exception;
 
 	/** Do the cleanup after the page has been evaluated.
 	 * It won't be called if {@link Initiator#doInit} throws an exception.
-	 * However,it is always called no matter whether {@link #doCatch} is called.
+	 * However, it is always called no matter whether {@link #doCatch} is called.
 	 *
-	 * <p>An exception thrown in this method is simply logged. It has no
-	 * effect on the execution.
+	 * <p>An exception thrown in this method is logged, and the other initiators
+	 * are still called. Then the first exception thrown is re-thrown wrapped
+	 * in a {@link org.zkoss.zk.ui.UiException}.
+	 * @throws Exception if the cleanup fails
 	 */
 	public void doFinally() throws Exception;
 }
