@@ -31,6 +31,8 @@ import org.zkoss.lang.SystemException;
  */
 public class Fields {
 	/** Changes the accessibility without throwing any exception.
+	 * @param f the field, method or constructor to change
+	 * @param accessible whether it is accessible
 	 * @since 3.0.3
 	 */
 	public static final void setAccessible(AccessibleObject f, boolean accessible) {
@@ -45,10 +47,14 @@ public class Fields {
 	 * <p>If getByCompound(obj, "a.b.c") is called and obj.getA() or
 	 * obj.getA().getB() returns null, the result is null.
 	 * However, NullPointerException is thrown if obj is null.
+	 * If obj is a Map and has no such field or method, the value of the key,
+	 * name, is returned.
 	 *
+	 * @param obj the object to retrieve the value from
 	 * @param name the field name. It can be in form of "a.b.c", but cannot
 	 * be an expression.
-	 * It must be a public field or public method (prefixed with set).
+	 * It must be a public field or public method (prefixed with get).
+	 * @return the value, or null if any intermediate value is null
 	 * @exception NoSuchMethodException if no corresponding field.
 	 */
 	public static final Object getByCompound(Object obj, String name)
@@ -66,9 +72,17 @@ public class Fields {
 	}
 	/** Sets the value of the specified public field or public
 	 * method in the object.
+	 * Unlike {@link #getByCompound}, NullPointerException is thrown if any
+	 * intermediate value of a compound name is null.
 	 *
+	 * @param obj the object to set the value to
+	 * @param name the field name. It can be in form of "a.b.c", but cannot
+	 * be an expression.
+	 * It must be a public field or public method (prefixed with set).
+	 * @param val the value to set
 	 * @param autoCoerce whether to automatically convert val to the proper
 	 * class that matches the argument of method or field.
+	 * @exception NoSuchMethodException if no corresponding field.
 	 */
 	public static final
 	void setByCompound(Object obj, String name, Object val,
@@ -90,9 +104,12 @@ public class Fields {
 	 *
 	 * <p>It is a shortcut of setByCompound(obj, name, val, false).
 	 *
+	 * @param obj the object to set the value to
 	 * @param name the field name. It can be in form of "a.b.c", but cannot
 	 * be an expression.
 	 * It must be a public field or public method (prefixed with set).
+	 * @param val the value to set
+	 * @exception NoSuchMethodException if no corresponding field.
 	 */
 	public static final
 	void setByCompound(Object obj, String name, Object val)
@@ -105,6 +122,17 @@ public class Fields {
 	 * Unlike {@link #getByCompound}, name cannot contain '.'.
 	 * In other words, it must be the name of a public field
 	 * or method (prefixed with get).
+	 * If obj is a Map and has no such field or method, the value of the key,
+	 * name, is returned.
+	 *
+	 * @param obj the object to retrieve the value from
+	 * @param name the field name
+	 * @return the value
+	 * @exception NoSuchMethodException if no corresponding field or method
+	 * @exception SystemException if the field or method is not accessible, or
+	 * the method throws a checked exception. A RuntimeException or Error
+	 * thrown by the method is rethrown as is, and so is the NullPointerException
+	 * if obj is null.
 	 */
 	public static final Object get(Object obj, String name)
 	throws NoSuchMethodException {
@@ -128,6 +156,19 @@ public class Fields {
 	 * Unlike {@link #setByCompound}, name cannot contain '.'.
 	 * In other words, it must be the name of a public field
 	 * or method (prefixed with set).
+	 * If obj is a Map and has no such field or method, the value is put
+	 * into the map with name as the key.
+	 *
+	 * @param obj the object to set the value to
+	 * @param name the field name
+	 * @param val the value to set
+	 * @param autoCoerce whether to automatically convert val to the proper
+	 * class that matches the argument of method or field.
+	 * @exception NoSuchMethodException if no corresponding field or method
+	 * @exception SystemException if the field or method is not accessible, or
+	 * the method throws a checked exception. A RuntimeException or Error
+	 * thrown by the method is rethrown as is, and so is the NullPointerException
+	 * if obj is null.
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public static final void set(Object obj, String name, Object val,

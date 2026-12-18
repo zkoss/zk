@@ -40,6 +40,8 @@ public class Exceptions {
 	 * Finds the causes of an exception, ex, to see whether
 	 * any of them is the given type.
 	 *
+	 * @param ex the exception to examine, which is also checked itself
+	 * @param cause the type of the cause to look for
 	 * @return the cause if found; null if not found
 	 */
 	public static final Throwable findCause(Throwable ex, Class<?> cause) {
@@ -52,8 +54,11 @@ public class Exceptions {
 		return null;
 	}
 	/** Returns the cause of the given throwable. It is the same as
-	 * t.getCause, but it solves the compatibility of J2EE that might not
-	 * support JDK 1.4.
+	 * ex.getCause, but if that is null, it also checks the exceptions that
+	 * keep their cause elsewhere: RemoteException, SAXException,
+	 * ServletException and the BeanShell TargetError and UtilTargetError.
+	 * @param ex the throwable
+	 * @return the cause, or null if there is none
 	 */
 	public static final Throwable getCause(Throwable ex) {
 		Throwable t = ex.getCause();
@@ -148,9 +153,12 @@ public class Exceptions {
 	 *
 	 * <p>Note: It assumes the exception has the constructor:
 	 * <code>MyException(Throwable cause);</code>
+	 * Otherwise, a {@link SystemException} is thrown.
 	 *
 	 * @param targetExceptCls the class of exception to be converted to
 	 * @param ex the exception being caught (and to be converted)
+	 * @return the exception of targetExceptCls, either found in the causes of
+	 * ex or newly created to wrap ex
 	 * @see #getRealCause
 	 * @see SystemException.Aide#wrap
 	 */
@@ -195,6 +203,12 @@ public class Exceptions {
 	 * It is similar to {@link #wrap(Throwable, Class)} but with
 	 * an additional message. Thus, the target exception class must has
 	 * the constructor: <code>MyException(String msg, Throwable cause);</code>
+	 *
+	 * @param ex the exception being caught (and to be converted)
+	 * @param targetExceptCls the class of exception to be converted to
+	 * @param msg the message of the new exception, if one is created
+	 * @return the exception of targetExceptCls, either found in the causes of
+	 * ex or newly created to wrap ex
 	 */
 	public static final
 	Throwable wrap(Throwable ex, Class<? extends Throwable> targetExceptCls, String msg) {
@@ -218,6 +232,13 @@ public class Exceptions {
 	 * an additional message code. Thus, the target exception class must has
 	 * the constructor:
 	 * <code>MyException(int code, Object[] fmtArgs, Throwable cause);</code>
+	 *
+	 * @param ex the exception being caught (and to be converted)
+	 * @param targetExceptCls the class of exception to be converted to
+	 * @param code the message code of the new exception, if one is created
+	 * @param fmtArgs the format arguments of the message
+	 * @return the exception of targetExceptCls, either found in the causes of
+	 * ex or newly created to wrap ex
 	 */
 	public static final Throwable
 	wrap(Throwable ex, Class<? extends Throwable> targetExceptCls, int code, Object[] fmtArgs) {
@@ -241,6 +262,13 @@ public class Exceptions {
 	 * an additional message code. Thus, the target exception class must has
 	 * the constructor:
 	 * <code>MyException(int code, Object fmtArgs, Throwable cause);</code>
+	 *
+	 * @param ex the exception being caught (and to be converted)
+	 * @param targetExceptCls the class of exception to be converted to
+	 * @param code the message code of the new exception, if one is created
+	 * @param fmtArg the format argument of the message
+	 * @return the exception of targetExceptCls, either found in the causes of
+	 * ex or newly created to wrap ex
 	 */
 	public static final Throwable
 	wrap(Throwable ex, Class<? extends Throwable> targetExceptCls, int code, Object fmtArg) {
@@ -264,6 +292,12 @@ public class Exceptions {
 	 * an additional message code. Thus, the target exception class must has
 	 * the constructor:
 	 * <code>MyException(int code, Throwable cause);</code>
+	 *
+	 * @param ex the exception being caught (and to be converted)
+	 * @param targetExceptCls the class of exception to be converted to
+	 * @param code the message code of the new exception, if one is created
+	 * @return the exception of targetExceptCls, either found in the causes of
+	 * ex or newly created to wrap ex
 	 */
 	public static final Throwable
 	wrap(Throwable ex, Class<? extends Throwable> targetExceptCls, int code) {
@@ -285,6 +319,9 @@ public class Exceptions {
 	/** Unwraps an exception if the enclosing one is InvocationTargetException
 	 * or UndeclaredThrowableException.
 	 * <p>Use it if you are catching exceptions thrown by Method.invoke().
+	 * It also unwraps the BeanShell TargetError and UtilTargetError.
+	 * @param ex the exception to unwrap
+	 * @return the unwrapped exception, or ex itself if it is not wrapped
 	 */
 	public static final Throwable unwrap(Throwable ex) {
 		for (;;) {
@@ -325,6 +362,9 @@ public class Exceptions {
 	 * Returns the extra message, or null if no extra.
 	 *
 	 * <p>Currently, it handles only SQLException
+	 * @param ex the exception, whose causes are examined too
+	 * @return the SQL error code and state, e.g., [SQL: 1, 23000], or null if
+	 * no SQLException is found
 	 */
 	public static final String getExtraMessage(Throwable ex) {
 		ex = findCause(ex, SQLException.class);
@@ -335,6 +375,11 @@ public class Exceptions {
 		return null;
 	}
 	/** Returns a message of the exception.
+	 * It is the message of the first exception in the chain of causes that has a
+	 * non-empty one, followed by {@link #getExtraMessage}. If none has a message,
+	 * a generic message naming the class of ex is returned.
+	 * @param ex the exception
+	 * @return the message
 	 */
 	public static final String getMessage(Throwable ex) {
 		String s;
@@ -356,20 +401,27 @@ public class Exceptions {
 	/**
 	 * Gets the message for an exception's getMessage method.
 	 *
-	 * <p>It actually delegates to Messages, and then
-	 * appends an error code.
+	 * <p>It actually delegates to {@link Messages#get(int, Object[])}.
+	 * @param code the message code
+	 * @param fmtArgs the format arguments; null if none
+	 * @return the message
 	 */
 	public static final String getMessage(int code, Object[] fmtArgs) {
 		return Messages.get(code, fmtArgs);
 	}
 	/**
 	 * Gets the message for an exception with one format-argument.
+	 * @param code the message code
+	 * @param fmtArg the format argument
+	 * @return the message
 	 */
 	public static final String getMessage(int code, Object fmtArg) {
 		return getMessage(code, new Object[] {fmtArg});
 	}
 	/**
 	 * Gets the message for an exception without format-argument.
+	 * @param code the message code
+	 * @return the message
 	 */
 	public static final String getMessage(int code) {
 		return getMessage(code, (Object[])null);
@@ -378,6 +430,8 @@ public class Exceptions {
 	/** Returns the first few lines of the stack trace.
 	 * It is useful to make the cause exception's stack trace to be
 	 * part of the message of the exception thrown to the user.
+	 * @param t the throwable
+	 * @return the first few lines of the stack trace, each prefixed with "&gt;&gt;"
 	 */
 	public static final String getBriefStackTrace(Throwable t) {
 		return formatStackTrace(null, t, ">>", 6).toString();
@@ -385,8 +439,10 @@ public class Exceptions {
 	/** Formats the stack trace and returns the result.
 	 * Currently, it only adds the prefix to each line.
 	 *
+	 * @param t the throwable
 	 * @param prefix the prefix shown in front of each line of the stack trace;
 	 * null to denote empty
+	 * @return the formatted stack trace
 	 */
 	public static final String formatStackTrace(Throwable t, String prefix) {
 		return formatStackTrace(null, t, prefix).toString();
@@ -394,8 +450,10 @@ public class Exceptions {
 	/** Formats the stack trace and appends it to the specified string buffer.
 	 * @param sb the string buffer to append the stack trace. A string buffer
 	 * will be created if null.
+	 * @param t the throwable
 	 * @param prefix the prefix shown in front of each line of the stack trace;
 	 * null to denote empty
+	 * @return sb, or the created string buffer if sb is null
 	 */
 	public static final StringBuffer
 	formatStackTrace(StringBuffer sb, Throwable t, String prefix) {
@@ -406,13 +464,15 @@ public class Exceptions {
 	 *
 	 * <p>The maximal allowed number of lines is controlled by
 	 * maxcnt. Note: a stack frame is not counted, if it belongs
-	 * to java.*, javax.* or sun.*.
+	 * to java.*, javax.*, sun.* or bsh.*.
 	 *
 	 * @param sb the string buffer to append the stack trace. A string buffer
 	 * will be created if null.
+	 * @param t the throwable
 	 * @param prefix the prefix shown in front of each line of the stack trace;
 	 * null to denote empty
 	 * @param maxcnt the maximal allowed number of lines to dump ({@code <=0}: no limit)
+	 * @return sb, or the created string buffer if sb is null
 	 */
 	public static final StringBuffer
 	formatStackTrace(StringBuffer sb, Throwable t, String prefix, int maxcnt) {

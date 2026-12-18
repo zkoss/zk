@@ -33,11 +33,15 @@ public class SerializableMethod implements Serializable, Cloneable {
     private static final long serialVersionUID = 20060622L;
 	private transient Method _m;
 
+	/** Constructs a serializable wrapper of the given method.
+	 * @param method the method to wrap; null is allowed
+	 */
 	public SerializableMethod(Method method) {
 		_m = method;
 	}
 
 	/** Returns the method being encapsulated.
+	 * @return the method being encapsulated
 	 */
 	public final Method getMethod() {
 		return _m;

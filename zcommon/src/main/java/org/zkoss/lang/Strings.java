@@ -30,15 +30,20 @@ import org.zkoss.util.IllegalSyntaxException;
  * @author tomyeh
  */
 public class Strings {
+	/** The empty string. */
 	public static final String EMPTY = "";
 	/**
 	 * Returns true if the string is null or empty.
+	 * @param s the string to test
+	 * @return true if s is null or empty
 	 */
 	public static final boolean isEmpty(String s) {
 		return s == null || s.length() == 0;
 	}
 	/**
 	 * Returns true if the string is null or empty or pure blank.
+	 * @param s the string to test
+	 * @return true if s is null, empty or has nothing but whitespaces
 	 */
 	public static final boolean isBlank(String s) {
 		return s == null || s.trim().length() == 0;
@@ -90,6 +95,13 @@ public class Strings {
 	 * <p>It works even in system that is case-insensitive, such as IE.
 	 *
 	 * <p>It is useful to generate a string to represent a number.
+	 *
+	 * <p>The number is in base 32 (0-9 and a-v), with the least significant
+	 * digit first. A negative number is prefixed with 'z'.
+	 *
+	 * @param sb the string buffer to append the encoded number to
+	 * @param val the number to encode
+	 * @return sb
 	 */
 	public static final StringBuffer encode(StringBuffer sb, int val) {
 		if (val < 0) {
@@ -115,6 +127,13 @@ public class Strings {
 	 * <p>It works even in system that is case-insensitive, such as IE.
 	 *
 	 * <p>It is useful to generate a string to represent a number.
+	 *
+	 * <p>The number is in base 32 (0-9 and a-v), with the least significant
+	 * digit first. A negative number is prefixed with 'z'.
+	 *
+	 * @param sb the string buffer to append the encoded number to
+	 * @param val the number to encode
+	 * @return sb
 	 */
 	public static final StringBuffer encode(StringBuffer sb, long val) {
 		if (val < 0) {
@@ -133,13 +152,19 @@ public class Strings {
 		return sb;
 	}
 	/** Returns an encoded string, faster and shorter than
-	 * Long.toHexString.
+	 * Long.toHexString. Refer to {@link #encode(StringBuffer, int)}
+	 * for the format.
+	 * @param val the number to encode
+	 * @return the encoded string
 	 */
 	public static final String encode(int val) {
 		return encode(new StringBuffer(12), val).toString();
 	}
 	/** Returns an encoded string, faster and shorter than
-	 * Long.toHexString.
+	 * Long.toHexString. Refer to {@link #encode(StringBuffer, long)}
+	 * for the format.
+	 * @param val the number to encode
+	 * @return the encoded string
 	 */
 	public static final String encode(long val) {
 		return encode(new StringBuffer(20), val).toString();
@@ -148,6 +173,10 @@ public class Strings {
 	/** Returns the index of the give character in the given string buffer,
 	 * or -1 if not found.
 	 * It is equivalent to <code>sb.indexOf(""+cc, j);</code>, but faster.
+	 * @param sb the string buffer to search
+	 * @param cc the character to search for
+	 * @param j the index to start the search from
+	 * @return the index of the first occurrence, or -1 if not found
 	 * @since 5.0.3
 	 */
 	public static final int indexOf(StringBuffer sb, char cc, int j) {
@@ -159,6 +188,10 @@ public class Strings {
 	/** Returns the last index of the give character in the given string buffer,
 	 * or -1 if not found.
 	 * It is equivalent to <code>sb.lastIndexOf(""+cc, j);</code>, but faster.
+	 * @param sb the string buffer to search
+	 * @param cc the character to search for
+	 * @param j the index to start the backward search from
+	 * @return the index of the last occurrence, or -1 if not found
 	 * @since 5.0.3
 	 */
 	public static final int lastIndexOf(StringBuffer sb, char cc, int j) {
@@ -208,6 +241,9 @@ public class Strings {
 	 * <p>This method is optimized to use String.indexOf(char, int)
 	 * if it found the length of delimiter is 1.
 	 *
+	 * @param src the source string to search
+	 * @param delimiters the set of characters to search for
+	 * @param from the index to start the backward search from
 	 * @return the previous index that is one of delimiter.
 	 * If it is negative, it means no delimiter in front of
 	 * <code>from</code>
@@ -230,6 +266,10 @@ public class Strings {
 	}
 	/**
 	 * Returns the next index after skipping whitespaces.
+	 * @param src the character sequence
+	 * @param from the index to start skipping from
+	 * @return the index of the first non-whitespace character, or the length of
+	 * src if there is none
 	 */
 	public static final int skipWhitespaces(CharSequence src, int from) {
 		for (final int len = src.length();
@@ -240,6 +280,8 @@ public class Strings {
 	/**
 	 * The backward version of {@link #skipWhitespaces}.
 	 *
+	 * @param src the character sequence
+	 * @param from the index to start skipping backward from
 	 * @return the next index that is not a whitespace.
 	 * If it is negative, it means no whitespace in front of it.
 	 */
@@ -252,6 +294,10 @@ public class Strings {
 		return from;
 	}
 	/** Returns the next whitespace.
+	 * @param src the character sequence
+	 * @param from the index to start searching from
+	 * @return the index of the first whitespace, or the length of src if there
+	 * is none
 	 */
 	public static final int nextWhitespace(CharSequence src, int from) {
 		for (final int len = src.length();
@@ -273,6 +319,7 @@ public class Strings {
 	 * @param src the string to process. If null, null is returned.
 	 * @param specials a string of characters that shall be escaped/quoted
 	 * To escape a string in JavaScript code snippet, you can use {@link Encode#forJavaScript(String)}.
+	 * @return the escaped string
 	 * @see #unescape
 	 */
 	public static final String escape(String src, String specials) {
@@ -310,6 +357,12 @@ public class Strings {
 	}
 
 	/** Un-escape the quoted string.
+	 * It removes each backslash and keeps the character after it, except that
+	 * \n, \t, \r and \f are converted to the corresponding control character.
+	 * A trailing backslash is not allowed and currently causes
+	 * StringIndexOutOfBoundsException.
+	 * @param s the string to un-escape. If null, null is returned.
+	 * @return the un-escaped string
 	 * @see #escape
 	 */
 	public static final String unescape(String s) {
@@ -342,9 +395,12 @@ public class Strings {
 	 * Unlike String.subsring, it converts \f, \n, \t and \r. It doesn't
 	 * handle u and x yet.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param until the character to stop at
 	 * @return the result (never null). Result.next is the position of
 	 * the <code>until</code> character if found, or
-	 * a number larger than length() if no such character.
+	 * the length of src if no such character.
 	 */
 	public static final Result substring(String src, int from, char until) {
 		return substring(src, from, until, true);
@@ -353,11 +409,14 @@ public class Strings {
 	 * Returns the substring from the <code>from</code> index up to the
 	 * <code>until</code> character or end-of-string.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param until the character to stop at
 	 * @param escBackslash whether to treat '\\' specially (as escape char)
 	 * It doesn't handle u and x yet.
 	 * @return the result (never null). Result.next is the position of
 	 * the <code>until</code> character if found, or
-	 * a number larger than length() if no such character.
+	 * the length of src if no such character.
 	 * You can tell which case it is by examining {@link Result#separator}.
 	 */
 	public static final
@@ -394,8 +453,14 @@ public class Strings {
 	 * </ul>
 	 *
 	 * If a separator is found, it is returned in
-	 * {@link Strings.Result#separator}.
+	 * {@link Strings.Result#separator}. For a quoted token, it is the quotation
+	 * character instead.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param separators the characters that separate tokens; a space matches
+	 * any whitespace
+	 * @return the token, or null if nothing is found before end-of-string
 	 * @exception IllegalSyntaxException if the quoted string is unclosed.
 	 */
 	public static final
@@ -408,6 +473,13 @@ public class Strings {
 	 * Refer to {@link #nextToken(String, int, char[], boolean, boolean, boolean)}
 	 * for more information.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param separators the characters that separate tokens
+	 * @param escBackslash whether to treat '\\' specially (as escape char)
+	 * @param quotAsToken whether to treat characters inside '\'' or '"'
+	 * as a token
+	 * @return the token, or null if nothing is found before end-of-string
 	 * @exception IllegalSyntaxException if the quoted string is unclosed.
 	 * @see #nextToken(String, int, char[], boolean, boolean, boolean)
 	 */
@@ -430,8 +502,13 @@ public class Strings {
 	 * </ul>
 	 *
 	 * If a separator is found, it is returned in
-	 * {@link Strings.Result#separator}.
+	 * {@link Strings.Result#separator}. For a quoted token, it is the quotation
+	 * character instead.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param separators the characters that separate tokens; a space matches
+	 * any whitespace
 	 * @param escBackslash whether to treat '\\' specially (as escape char)
 	 * It doesn't handle u and x yet.
 	 * @param quotAsToken whether to treat characters inside '\'' or '"'
@@ -439,6 +516,7 @@ public class Strings {
 	 * @param parenthesis whether to ignore separators and quotes inside
 	 * a pair of parentheses. Recognized parentheses include
 	 * {}, [] or ().
+	 * @return the token, or null if nothing is found before end-of-string
 	 * @exception IllegalSyntaxException if the quoted string is unclosed.
 	 * @since 3.0.6
 	 */
@@ -491,10 +569,16 @@ public class Strings {
 
 	/** Returns the next separator index in the src string.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param separators the characters that separate tokens; a space matches
+	 * any whitespace
+	 * @param escBackslash whether to treat '\\' specially (as escape char)
 	 * @param escQuot whether to escape characters inside quotations
 	 * ('\'' or '"'). In other words, ignore separators inside quotations
 	 * @param quotAsSeparator whether to consider quotations as one of
 	 * the separators
+	 * @return the index of the separator, or the length of src if not found
 	 * @since 2.4.0
 	 */
 	public static int nextSeparator(String src, int from, char[] separators,
@@ -504,6 +588,11 @@ public class Strings {
 	}
 	/** Returns the next separator index in the src string.
 	 *
+	 * @param src the source string
+	 * @param from the index to start from
+	 * @param separators the characters that separate tokens; a space matches
+	 * any whitespace
+	 * @param escBackslash whether to treat '\\' specially (as escape char)
 	 * @param escQuot whether to escape characters inside quotations
 	 * ('\'' or '"'). In other words, it specifies whether to ignore
 	 * separators inside quotations
@@ -513,6 +602,7 @@ public class Strings {
 	 * @param parenthesis whether to ignore separators and quotes in side
 	 * a pair of parentheses. Recognized parentheses include
 	 * {}, [] or ().
+	 * @return the index of the separator, or the length of src if not found
 	 * @since 3.0.6
 	 */
 	public static int nextSeparator(String src, int from, char[] separators,
@@ -548,7 +638,9 @@ public class Strings {
 
 	/**
 	 * Joins the elements of the array into a single String separated by a comma.
-	 * @param array
+	 * @param <T> the type of the elements
+	 * @param array the array to join
+	 * @return the joined string, or null if array is null
 	 * @since 8.0.0
 	 */
 	public static final <T> String join(T[] array) {
@@ -556,8 +648,10 @@ public class Strings {
 	}
 	/**
 	 * Joins the elements of the array into a single String separated by the given separator.
-	 * @param array
-	 * @param separator
+	 * @param <T> the type of the elements
+	 * @param array the array to join
+	 * @param separator the separator between elements
+	 * @return the joined string, or null if array is null
 	 * @since 8.0.0
 	 */
 	public static final <T> String join(T[] array, char separator) {
@@ -567,10 +661,13 @@ public class Strings {
 	/**
 	 * Joins the elements of the array into a single String separated by the given separator
 	 * from the startIndex to the endIndex.
-	 * @param array
-	 * @param separator
-	 * @param startIndex
-	 * @param endIndex
+	 * @param <T> the type of the elements
+	 * @param array the array to join
+	 * @param separator the separator between elements
+	 * @param startIndex the index of the first element to join
+	 * @param endIndex the index after the last element to join
+	 * @return the joined string, an empty string if endIndex is not greater than
+	 * startIndex, or null if array is null
 	 * @since 8.0.0
 	 */
 	public static final <T> String join(T[] array, char separator,
@@ -593,6 +690,8 @@ public class Strings {
 	/**
 	 * Converts the given byte[] to UTF-8 string, if possible. Or return with the default charset.
 	 * <p>This is a method helper for JDK 5</p>
+	 * @param data the bytes to convert
+	 * @return the string
 	 * @since 8.0.2
 	 */
 	@SuppressForbidden
@@ -656,11 +755,20 @@ public class Strings {
 		 */
 		public char separator;
 
+		/** Constructs a result.
+		 * @param next the next index
+		 * @param token the converted string
+		 * @param separator the separator found, or (char)0 if none
+		 */
 		protected Result(int next, String token, char separator) {
 			this.next = next;
 			this.token = token;
 			this.separator = separator;
 		}
+		/** Constructs a result without a token, i.e., token is null.
+		 * @param next the next index
+		 * @param separator the separator found, or (char)0 if none
+		 */
 		protected Result(int next, char separator) {
 			this.next = next;
 			this.separator = separator;

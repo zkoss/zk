@@ -33,8 +33,11 @@ public class HTMLs {
 	/** Appends an attribute to the string buffer for HTML/XML (name="val").
 	 * If val is null or empty (if String), nothing is generated.
 	 *
-	 * <p>Note: {@link XMLs#encodeAttribute} is called automatically
-	 * to encode val.
+	 * <p>Note: val is encoded for an HTML attribute value with the OWASP Java
+	 * Encoder, rather than by {@link XMLs#encodeAttribute}.
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, String val) {
@@ -46,9 +49,12 @@ public class HTMLs {
 	 * If emptyIgnored is true and val is null or empty (if String),
 	 * nothing is generated.
 	 *
-	 * <p>Note: {@link XMLs#encodeAttribute} is called automatically
-	 * to encode val.
+	 * <p>Note: val is encoded for an HTML attribute value with the OWASP Java
+	 * Encoder, rather than by {@link XMLs#encodeAttribute}.
 	 *
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 * @param emptyIgnored whether to ignore a null or empty string.
 	 * If false, it is always generated (null is generated as "null").
 	 */
@@ -61,30 +67,47 @@ public class HTMLs {
 				.append('"');
 	}
 	/** Appends an attribute with a int value to the string buffer for HTML/XML (name="val").
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, int val) {
 		sb.append(' ').append(name).append("=\"").append(val).append('"');
 	}
 	/** Appends an attribute with a long value to the string buffer for HTML/XML (name="val").
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, long val) {
 		sb.append(' ').append(name).append("=\"").append(val).append('"');
 	}
-	/** Appends an attribute with a long value to the string buffer for HTML/XML (name="val").
+	/** Appends an attribute with a double value to the string buffer
+	 * for HTML/XML (name="val").
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, double val) {
 		sb.append(' ').append(name).append("=\"").append(val).append('"');
 	}
 	/** Appends an attribute with a short value to the string buffer for HTML/XML (name="val").
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, short val) {
 		sb.append(' ').append(name).append("=\"").append(val).append('"');
 	}
-	/** Appends an attribute to the string buffer for HTML/XML (name="val").
+	/** Appends an attribute with a boolean value to the string buffer
+	 * for HTML/XML (name="val").
+	 * @param sb the string buffer to append to
+	 * @param name the attribute name, which is not encoded
+	 * @param val the attribute value
 	 */
 	public static final
 	void appendAttribute(StringBuffer sb, String name, boolean val) {
@@ -92,6 +115,9 @@ public class HTMLs {
 	}
 	/** Appends a style value to the string buffer for HTML/XML (name:"val";).
 	 * If val is null or empty (if String), nothing is generated.
+	 * @param sb the string buffer to append to
+	 * @param name the style name
+	 * @param val the style value, which is not encoded
 	 */
 	public static final
 	void appendStyle(StringBuffer sb, String name, String val) {
@@ -100,9 +126,12 @@ public class HTMLs {
 	}
 
 	/** Returns the position of the specified substyle, or -1 if not found.
+	 * The position is where the declaration starts, i.e., right after the
+	 * previous semicolon, so it includes any white space before the name.
 	 *
 	 * @param style the style
 	 * @param substyle the sub-style, e.g., display.
+	 * @return the index in style, or -1 if not found
 	 * @exception IllegalArgumentException if style is null, or substyle is null
 	 * or empty.
 	 */
@@ -133,6 +162,7 @@ public class HTMLs {
 	 *
 	 * @param style the style
 	 * @param j the index that the substyle starts at (including the style's name)
+	 * @return the trimmed value, or an empty string if the declaration has no colon
 	 */
 	public static final String getSubstyleValue(final String style, int j) {
 		final int len = style.length();
@@ -150,8 +180,11 @@ public class HTMLs {
 	 *
 	 * <p>For example, if style is
 	 * "border: 1px solid blue; font-size: 10px; padding: 3px; color: black;",
-	 * then "font-size: 10px;color: black;" is returned.
+	 * then " font-size: 10px; color: black;" is returned. Each declaration is
+	 * copied as is, with the white space before it, if its name starts with
+	 * font or text, or is color, background-color, background or white-space.
 	 *
+	 * @param style the style
 	 * @return null if style is null. Otherwise, it never returns null.
 	 */
 	public static final String getTextRelevantStyle(final String style) {
@@ -194,7 +227,8 @@ public class HTMLs {
 	 *
 	 * <p>For example, br and img are orphan tags.
 	 *
-	 * @param tagname the tag name, e.g., br and tr.
+	 * @param tagname the tag name, e.g., br and tr. It is case-insensitive.
+	 * @return whether the tag is an orphan tag
 	 */
 	public static final boolean isOrphanTag(String tagname) {
 		return _orphans.contains(tagname.toLowerCase(java.util.Locale.ENGLISH));

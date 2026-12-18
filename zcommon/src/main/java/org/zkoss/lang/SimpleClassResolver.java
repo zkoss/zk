@@ -19,6 +19,11 @@ package org.zkoss.lang;
  * @see ImportedClassResolver
  */
 public class SimpleClassResolver implements ClassResolver, java.io.Serializable {
+	/** Resolves the class by {@link Classes#forNameByThread}.
+	 * @param clsnm the class name
+	 * @return the class
+	 * @exception ClassNotFoundException if the class is not found
+	 */
 	public Class resolveClass(String clsnm) throws ClassNotFoundException {
 		return Classes.forNameByThread(clsnm);
 	}

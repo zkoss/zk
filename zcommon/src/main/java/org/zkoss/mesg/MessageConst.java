@@ -33,7 +33,9 @@ public interface MessageConst {
 	 * <p>Each bundle is associated with a class and a set of files.
 	 */
 	static class BundleInfo {
+		/** The class that identifies the bundle. */
 		public final Class klass;
+		/** The path of the bundle, without extension. */
 		public final String filename;
 
 		private BundleInfo(Class klass, String filename) {
@@ -58,8 +60,13 @@ public interface MessageConst {
 		 *
 		 * <p>The path is assumed to be /metainfo/mesg.
 		 *
+		 * @param klass the class that identifies the bundle. Its name decides
+		 * the identifier, and its simple name is the prefix of the label key
+		 * that overrides a message.
 		 * @param filename the filename without path and extension, e.g, "msgacc"
 		 * @return an identifier to represent this message file.
+		 * @exception IllegalArgumentException if filename contains a path or
+		 * an extension
 		 */
 		public static final int register(Class klass, String filename) {
 			if (filename.indexOf('/') >= 0 || filename.indexOf('.') >= 0)

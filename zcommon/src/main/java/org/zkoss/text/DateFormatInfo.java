@@ -26,6 +26,7 @@ public interface DateFormatInfo {
 	 * @param style the giving formatting style (never null). For example,
 	 * {@link java.text.DateFormat#SHORT} for "M/d/yy" in the US locale.
 	 * @param locale the locale (never null).
+	 * @return the pattern, or null to use the default one
 	 */
 	public String getDateFormat(int style, Locale locale);
 	/** Return the time format of the given style and locale, or null
@@ -33,6 +34,7 @@ public interface DateFormatInfo {
 	 * @param style the giving formatting style (never null). For example,
 	 * {@link java.text.DateFormat#SHORT} for "h:mm a" in the US locale.
 	 * @param locale the locale (never null).
+	 * @return the pattern, or null to use the default one
 	 */
 	public String getTimeFormat(int style, Locale locale);
 	/** Return the date/time format of the given style and locale, or null
@@ -42,6 +44,7 @@ public interface DateFormatInfo {
 	 * @param timeStyle the giving formatting style (never null). For example,
 	 * {@link java.text.DateFormat#SHORT} for "h:mm a" in the US locale.
 	 * @param locale the locale (never null).
+	 * @return the pattern, or null to use the default one
 	 */
 	public String getDateTimeFormat(int dateStyle, int timeStyle, Locale locale);
 }

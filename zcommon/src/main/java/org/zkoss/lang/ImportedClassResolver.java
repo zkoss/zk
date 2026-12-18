@@ -43,6 +43,9 @@ public class ImportedClassResolver implements ClassResolver, java.io.Serializabl
 	 * 
 	 * @param clsptn the class's fully-qualified name, e.g., <code>com.foo.FooComposer</code>,
 	 * a wildcard representing all classes of the give package, e.g., <code>com.foo.*</code>.
+	 * @exception ClassNotFoundException if the class is not found. A wildcard
+	 * is not checked.
+	 * @exception IllegalArgumentException if clsptn is null or empty
 	 */
 	public void addImportedClass(String clsptn)
 	throws ClassNotFoundException {
@@ -69,7 +72,10 @@ public class ImportedClassResolver implements ClassResolver, java.io.Serializabl
 			_clses = new HashMap<String, Class<?>>(4);
 		_clses.put(nm, Classes.forNameByThread(clsptn));
 	}
-	/** Returns a readonly list of the imported class.
+	/** Returns a list of the imported classes, followed by the imported
+	 * packages (e.g., <code>com.foo.*</code>). It is a copy, so modifying it
+	 * has no effect on this resolver.
+	 * @return the list of the imported class names and packages
 	 */
 	public List<String> getImportedClasses() {
 		final List<String> lst = new LinkedList<String>();
@@ -82,6 +88,7 @@ public class ImportedClassResolver implements ClassResolver, java.io.Serializabl
 		return lst;
 	}
 	/** Adds all imported classes of the given class resolver.
+	 * @param resolver the resolver to copy the imported classes and packages from
 	 */
 	public void addAll(ImportedClassResolver resolver) {
 		if (resolver._pkgs != null) {

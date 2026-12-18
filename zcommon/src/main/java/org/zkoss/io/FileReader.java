@@ -68,6 +68,7 @@ public class FileReader extends InputStreamReader {
 	* @param fd the FileDescriptor to read from
 	* @param charset the charset to decode the file, such as UTF-8.
 	* If null, UTF-8 is assumed.
+	* @throws IOException if the charset is not supported
 	*/
 	public FileReader(FileDescriptor fd, String charset)
 	throws IOException {
