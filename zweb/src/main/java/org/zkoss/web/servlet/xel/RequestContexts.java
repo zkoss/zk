@@ -38,6 +38,7 @@ import java.util.List;
  * @since 3.0.0
  */
 public class RequestContexts {
+	/** Constructor for subclasses; all methods of this class are static. */
 	protected RequestContexts() {
 	}
 
@@ -45,6 +46,7 @@ public class RequestContexts {
 
 	/** Returns the current page context if this thread is evaluating a page,
 	 * or null if not.
+	 * @return the context pushed last and not popped yet, or null if there is none
 	 */
 	public static final RequestContext getCurrent() {
 		final List<RequestContext> jcs = _elCtxs.get();
@@ -69,6 +71,8 @@ public class RequestContexts {
 	 *} finally {
 	 *  RequestContexts.pop();
 	 *}</code></pre>
+	 * @param jc the context to push; never null
+	 * @throws IllegalArgumentException if jc is null
 	 */
 	public static final void push(RequestContext jc) {
 		if (jc == null)

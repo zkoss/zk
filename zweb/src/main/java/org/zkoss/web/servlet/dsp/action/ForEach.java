@@ -29,8 +29,20 @@ import org.zkoss.web.mesg.MWeb;
 import org.zkoss.web.servlet.dsp.DspException;
 
 /**
- * Iterators thru a collection/array of items.
- * 
+ * Iterates thru a collection/array of items, and renders the nested content
+ * once per item.
+ *
+ * <p>The items can be an array, a Collection, a Map (each item is a
+ * Map.Entry), an Iterator, an Enumeration or a String (the comma separated
+ * values; for a String, the begin and end are character positions).
+ * If no items are specified, it iterates thru the integers from
+ * {@link #getBegin} to {@link #getEnd}, so {@link #setEnd} is required then.
+ * Nothing is rendered if there is no nested content, if the items are
+ * specified but null, or if the end is less than the begin.
+ * A {@link DspException} is thrown if the items are of any other type.
+ * The page-scope variables of {@link #setVar} and {@link #setVarStatus}
+ * are restored to their previous values after the iteration.
+ *
  * @author tomyeh
  */
 public class ForEach extends AbstractAction {
@@ -40,48 +52,70 @@ public class ForEach extends AbstractAction {
 	private boolean _trim;
 	private boolean _endSpecified, _itemsSpecified;
 
-	/** Returns the variable name used to iterate thru items. */
+	/** Returns the variable name used to iterate thru items.
+	 * <p>Default: null (the current item is not exposed).
+	 * @return the variable name of the current item, in the page scope
+	 */
 	public String getVar() {
 		return _var;
 	}
 
-	/** Sets the variable name used to iterate thru items. */
+	/** Sets the variable name used to iterate thru items.
+	 * @param var the variable name of the current item, in the page scope
+	 * @see #getVar
+	 */
 	public void setVar(String var) {
 		_var = var;
 	}
 
 	/** Returns the variable name used to hold the current iteration
 	 * status, an instance of {@link LoopStatus}.
+	 * <p>Default: null (the status is not exposed).
+	 * @return the variable name of the status, in the page scope
 	 */
 	public String getVarStatus() {
 		return _varStatus;
 	}
 
 	/** Sets the variable name used to hold the current iteration status.
+	 * @param varStatus the variable name of the status, in the page scope
+	 * @see #getVarStatus
 	 */
 	public void setVarStatus(String varStatus) {
 		_varStatus = varStatus;
 	}
 
-	/** Returns the attribute items. */
+	/** Returns the attribute items.
+	 * <p>Default: null.
+	 * @return the items to iterate thru
+	 */
 	public Object getItems() {
 		return _items;
 	}
 
-	/** Sets the attribute items. */
+	/** Sets the attribute items.
+	 * @param items the items to iterate thru. Once it is set, nothing is rendered
+	 * if it is null
+	 * @see #getItems
+	 */
 	public void setItems(Object items) {
 		_items = items;
 		_itemsSpecified = true;
 	}
 
 	/** Returns the index of the item at which the iteration begins.
+	 * <p>Default: 0.
+	 * @return the begin index
 	 */
 	public int getBegin() {
 		return _beg;
 	}
 
 	/** Sets the index of the item at which the iteration begins.
-	 * <p>Default: 0.
+	 * @param beg the begin index, which must not be negative. For a String
+	 * items, it is a character position
+	 * @throws IllegalArgumentException if beg is negative
+	 * @see #getBegin
 	 */
 	public void setBegin(int beg) {
 		if (beg < 0)
@@ -90,26 +124,35 @@ public class ForEach extends AbstractAction {
 	}
 
 	/** Returns the index of the item at which the iteration ends (inclusive).
+	 * <p>Default: Integer.MAX_VALUE.
+	 * @return the end index
 	 */
 	public int getEnd() {
 		return _end;
 	}
 
 	/** Sets the index of the item at which the iteration ends (inclusive).
-	 * <p>Default: Integer.MAX_VALUE.
+	 * @param end the end index. Nothing is rendered if it is less than the begin
+	 * index. For a String items, it is a character position
+	 * @see #getEnd
 	 */
 	public void setEnd(int end) {
 		_end = end;
 		_endSpecified = true;
 	}
 
-	/** Returns whether to trim the result. */
+	/** Returns whether to trim the result, i.e., to remove the leading and
+	 * trailing white spaces of the content rendered in each round.
+	 * <p>Default: false.
+	 * @return whether to trim the result
+	 */
 	public boolean isTrim() {
 		return _trim;
 	}
 
 	/** Sets whether to trim the result.
-	 * <p>Default: true.
+	 * @param trim whether to trim the result
+	 * @see #isTrim
 	 */
 	public void setTrim(boolean trim) {
 		_trim = trim;

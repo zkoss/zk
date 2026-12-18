@@ -23,25 +23,34 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * The page action used to set the page info, such as the content type.
+ * It does not allow nested content: a {@link DspException} is thrown.
  *
  * @author tomyeh
  */
 public class Page extends AbstractAction {
 	private String _ctype, _octype;
 
-	/** Returns the content type. */
+	/** Returns the content type.
+	 * <p>Default: null.
+	 * @return the content type
+	 */
 	public String getContentType() {
 		return _ctype;
 	}
 
-	/** Sets the content type. */
+	/** Sets the content type.
+	 * @param ctype the content type, such as "text/html"
+	 * @see #getContentType
+	 */
 	public void setContentType(String ctype) {
 		_ctype = ctype;
 	}
 
 	/** Sets the optional content type.
 	 * It is the content type generated automatically.
-	 * We will ignore it if the page is included.
+	 * We will ignore it if the page is included, or if the content type is
+	 * specified by {@link #setContentType}.
+	 * @param ctype the optional content type
 	 * @since 3.0.6
 	 */
 	public void setOptionalContentType(String ctype) {

@@ -22,18 +22,27 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * Represents an alternative within a {@link Choose} action.
+ * If it is effective, its content is rendered if its test is true and no
+ * previous {@link When} of the parent matched, and a {@link DspException}
+ * is thrown if the parent is not a {@link Choose}.
  * 
  * @author tomyeh
  */
 public class When extends AbstractAction {
 	private boolean _cond;
 
-	/** Returns the test result. */
+	/** Returns the test result.
+	 * <p>Default: false.
+	 * @return the test result
+	 */
 	public boolean getTest() {
 		return _cond;
 	}
 
-	/** Sets the test result. */
+	/** Sets the test result.
+	 * @param cond the test result
+	 * @see #getTest
+	 */
 	public void setTest(boolean cond) {
 		_cond = cond;
 	}

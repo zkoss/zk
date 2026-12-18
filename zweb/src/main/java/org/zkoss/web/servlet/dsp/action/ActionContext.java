@@ -39,42 +39,54 @@ public interface ActionContext {
 	public static final int APPLICATION_SCOPE = 3;
 
 	/** Returns the attribute of the specified scope.
+	 * @param name the attribute name
 	 * @param scope one of {@link #PAGE_SCOPE}, {@link #REQUEST_SCOPE},
 	 * {@link #SESSION_SCOPE} and {@link #APPLICATION_SCOPE}.
+	 * @return the attribute value, or null if not found
 	 */
 	public Object getAttribute(String name, int scope);
 
 	/** Sets the attribute of the specified scope.
+	 * @param name the attribute name
+	 * @param value the attribute value; the attribute is removed if it is null
 	 * @param scope one of {@link #PAGE_SCOPE}, {@link #REQUEST_SCOPE},
 	 * {@link #SESSION_SCOPE} and {@link #APPLICATION_SCOPE}.
 	 */
 	public void setAttribute(String name, Object value, int scope);
 
 	/** Removes the attribute of the specified scope.
+	 * @param name the attribute name
 	 * @param scope one of {@link #PAGE_SCOPE}, {@link #REQUEST_SCOPE},
 	 * {@link #SESSION_SCOPE} and {@link #APPLICATION_SCOPE}.
 	 */
 	public void removeAttribute(String name, int scope);
 
 	/** Finds the attribute from page, request, session to application scope
+	 * @param name the attribute name
+	 * @return the first non-null value found, or null if not found
 	 */
 	public Object findAttribute(String name);
 
 	/** Sets the content type.
+	 * @param ctype the content type, such as "text/html"
 	 */
 	public void setContentType(String ctype);
 
 	/** Returns the current output.
+	 * @return the current writer
+	 * @throws IOException if the writer cannot be obtained
 	 */
 	public Writer getOut() throws IOException;
 
 	/** Returns the parent action, or null if no parent at all.
+	 * @return the parent action, or null if no parent at all
 	 */
 	public Action getParent();
 
 	/** Renders the nested fragment.
 	 *
 	 * @param out the output. If null, {@link #getOut} is assumed.
+	 * @throws IOException if it fails to write the output
 	 */
 	public void renderFragment(Writer out) throws DspException, IOException;
 
@@ -87,10 +99,13 @@ public interface ActionContext {
 	 * context path of the foreign context (without leading '/').
 	 * @param params a map of parameters, or null to ignore.
 	 * The map is passed thru the request attribute called arg.
+	 * @throws DspException if the included resource cannot be processed
+	 * @throws IOException if an I/O error occurs
 	 */
 	public void include(String uri, Map<?, ?> params) throws DspException, IOException;
 
 	/** Returns whether this page is included.
+	 * @return true if this page is included by another resource
 	 * @since 3.0.6
 	 */
 	public boolean isIncluded();
@@ -106,11 +121,16 @@ public interface ActionContext {
 	 * (without prefix request.getContextPath()).
 	 *
 	 * <p>Finally, the uri is encoded by HttpServletResponse.encodeURL.
+	 * @param uri the URI to encode
+	 * @return the encoded URL
+	 * @throws DspException if the URI cannot be encoded
+	 * @throws IOException if an I/O error occurs
 	 */
 	public String encodeURL(String uri) throws DspException, IOException;
 
 	/** Returns the line number of this action.
 	 * It is used for throwing exception and debug purpose.
+	 * @return the line number of this action in the DSP page
 	 */
 	public int getLineNumber();
 }

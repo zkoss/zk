@@ -39,10 +39,12 @@ public interface DspContext extends RequestContext {
 	 * {@link org.zkoss.web.util.resource.ServletContextLocator}
 	 * To load the resource from class path, use
 	 * org.zkoss.util.resource.Resources.getDefault().
+	 * @return the locator, or null if the page references no external resources
 	 */
 	public Locator getLocator();
 
 	/** Sets the content type of the output.
+	 * @param ctype the content type, such as "text/html"
 	 */
 	public void setContentType(String ctype);
 
@@ -54,6 +56,8 @@ public interface DspContext extends RequestContext {
 	 * @return the complete URL (excluding the machine name).
 	 * It includes the context path and the servlet to interpret
 	 * this extended resource.
+	 * @throws ServletException if the URI cannot be encoded
+	 * @throws IOException if an I/O error occurs
 	 * @since 3.5.2
 	 */
 	public String encodeURL(String uri) throws ServletException, IOException;
@@ -67,11 +71,14 @@ public interface DspContext extends RequestContext {
 	 * context path of the foreign context (without leading '/').
 	 * @param params a map of parameters, or null to ignore.
 	 * The map is passed thru the request attribute called arg.
+	 * @throws ServletException if the included resource cannot be processed
+	 * @throws IOException if an I/O error occurs
 	 * @since 3.5.2
 	 */
 	public void include(String uri, Map params) throws ServletException, IOException;
 
 	/** Returns whether this page is included.
+	 * @return true if this page is included by another resource
 	 * @since 3.5.2
 	 */
 	public boolean isIncluded();
