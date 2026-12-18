@@ -31,13 +31,21 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A layout region in a border layout.
- * <p>
- * Events:<br/> onOpen, onSize, onSlide.<br/>
+ * The base class of the regions of a {@link Borderlayout}: {@link North},
+ * {@link South}, {@link East}, {@link West} and {@link Center}. Its parent must be a
+ * {@link Borderlayout}, and it holds at most one child component plus one
+ * {@link Caption}.
  *
- * <h2>Support Caption component</h2>
- * [ZK EE]
- * [Since 6.5.0]
+ * <p>A region except the center can be resized with a splitter ({@link #setSplittable}),
+ * collapsed by the user ({@link #setCollapsible}) and, while collapsed, slid out to
+ * preview it ({@link #setSlidable}).
+ *
+ * <p>Events: onOpen ({@link OpenEvent}) when the user collapses or opens the region,
+ * onSize when the user resizes it with the splitter, and onSlide ({@link SlideEvent})
+ * when the user slides it out or back.
+ *
+ * <p>A {@link Caption} child (since 6.5.0) is rendered as the header only in ZK EE.
+ * In ZK CE, the caption replaces the content child.
  *
  * @author jumperchen
  * @since 5.0.0
@@ -69,11 +77,15 @@ public abstract class LayoutRegion extends XulElement {
 		addClientEvent(LayoutRegion.class, Events.ON_SIZE, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a region whose collapsed margins are {@link #getDefaultCmargins}.
+	 */
 	public LayoutRegion() {
 		_cmargins = getDefaultCmargins();
 	}
 
-	/** Returns the caption of this region.
+	/** Returns the caption of this region, or null if it has none.
+	 * @return the caption, or null if there is none
 	 * @since 6.5.0
 	 */
 	public Caption getCaption() {
@@ -81,27 +93,25 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns the border.
-	 * <p>
-	 * The border actually controls what CSS class to use: If border is null, it
-	 * implies "none".
-	 *
-	 * <p>
-	 * If you also specify the CSS class ({@link #setClass}), it overwrites
-	 * whatever border you specify here.
+	 * Returns the border: "normal" or "none". It controls which CSS class is used
+	 * to draw the border of the region.
 	 *
 	 * <p>
 	 * Default: "normal".
+	 * @return the border, such as "normal" or "none"
+	 * @see #setBorder
 	 */
 	public String getBorder() {
 		return _border;
 	}
 
 	/**
-	 * Sets the border (either none or normal).
+	 * Sets the border.
 	 *
 	 * @param border
-	 *            the border. If null or "0", "none" is assumed.
+	 *            "normal" or "none". If null or "0", "none" is assumed. Other values
+	 *            are not validated.
+	 * @see #getBorder
 	 */
 	public void setBorder(String border) {
 		if (border == null || "0".equals(border))
@@ -113,18 +123,26 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns the margins, which is a list of numbers separated by comma.
+	 * Returns the margins in pixels around the open region, as four numbers separated
+	 * by commas, in the order "top,left,right,bottom".
 	 *
 	 * <p>
 	 * Default: "0,0,0,0".
+	 * @return the margins as "top,left,right,bottom", in pixels
+	 * @see #setMargins
 	 */
 	public String getMargins() {
 		return Utils.intsToString(_margins);
 	}
 
 	/**
-	 * Sets margins for the element "0,1,2,3" that direction is
-	 * "top,left,right,bottom"
+	 * Sets the margins in pixels around the open region.
+	 * @param margins four numbers separated by commas, in the order
+	 * "top,left,right,bottom", such as "0,1,2,3". An empty number between commas
+	 * is 0. Pass all four numbers: null, an empty string or fewer numbers may break
+	 * the rendering or the layout of the region.
+	 * @throws org.zkoss.zk.ui.WrongValueException if an item is not a number
+	 * @see #getMargins
 	 */
 	public void setMargins(String margins) {
 		final int[] imargins = Utils.stringToInts(margins, 0);
@@ -135,16 +153,21 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns whether enable overflow scrolling.
+	 * Returns whether the region shows scrollbars when its content overflows.
+	 * If false, the overflowing content is hidden.
 	 * <p>
 	 * Default: false.
+	 * @return true if scrollbars are shown when the content overflows
+	 * @see #setAutoscroll
 	 */
 	public boolean isAutoscroll() {
 		return _autoscroll;
 	}
 
 	/**
-	 * Sets whether enable overflow scrolling.
+	 * Sets whether the region shows scrollbars when its content overflows.
+	 * @param autoscroll true to show scrollbars when the content overflows
+	 * @see #isAutoscroll
 	 */
 	public void setAutoscroll(boolean autoscroll) {
 		if (_autoscroll != autoscroll) {
@@ -156,6 +179,7 @@ public abstract class LayoutRegion extends XulElement {
 	/**
 	 * Returns this regions position (north/south/east/west/center).
 	 *
+	 * @return "north", "south", "east", "west" or "center"
 	 * @see Borderlayout#NORTH
 	 * @see Borderlayout#SOUTH
 	 * @see Borderlayout#EAST
@@ -165,28 +189,31 @@ public abstract class LayoutRegion extends XulElement {
 	public abstract String getPosition();
 
 	/**
-	 * Sets the size of this region. This method is shortcut for
-	 * {@link #setHeight(String)} and {@link #setWidth(String)}. If this region
-	 * is {@link North} or {@link South}, this method will invoke
+	 * Sets the size of this region. If this region
+	 * is {@link North} or {@link South}, this method calls
 	 * {@link #setHeight(String)}. If this region is {@link West} or
-	 * {@link East}, this method will invoke {@link #setWidth(String)}.
-	 * Otherwise it will throw a {@link UnsupportedOperationException}.
+	 * {@link East}, this method calls {@link #setWidth(String)}.
+	 * {@link Center} throws {@link UnsupportedOperationException}.
+	 * @param size the size, such as "100px" or "20%"
 	 */
 	public abstract void setSize(String size);
 
 	/**
-	 * Returns the size of this region. This method is shortcut for
-	 * {@link #getHeight()} and {@link #getWidth()}. If this region is
-	 * {@link North} or {@link South}, this method will invoke
+	 * Returns the size of this region. If this region is
+	 * {@link North} or {@link South}, this method returns
 	 * {@link #getHeight()}. If this region is {@link West} or {@link East},
-	 * this method will invoke {@link #getWidth()}. Otherwise it will throw a
-	 * {@link UnsupportedOperationException}.
+	 * this method returns {@link #getWidth()}.
+	 * {@link Center} throws {@link UnsupportedOperationException}.
+	 * @return the height or width of the region, as described above
 	 */
 	public abstract String getSize();
 
 	/**
-	 * Returns the title.
-	 * <p>Default: null.
+	 * Returns the title shown in the header of the region, and in the bar of the
+	 * collapsed region.
+	 * <p>Default: null (no header, unless it has a {@link Caption} in ZK EE).
+	 * @return the title, or null for none
+	 * @see #setTitle
 	 */
 	public String getTitle() {
 		return _title;
@@ -194,6 +221,8 @@ public abstract class LayoutRegion extends XulElement {
 
 	/**
 	 * Sets the title.
+	 * @param title the title, or null for none
+	 * @see #getTitle
 	 */
 	public void setTitle(String title) {
 		if (!Objects.equals(_title, title)) {
@@ -203,16 +232,20 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns whether enable the split functionality.
+	 * Returns whether the region shows a splitter that lets the user resize it.
 	 * <p>
 	 * Default: false.
+	 * @return true if the region shows a splitter
+	 * @see #setSplittable
 	 */
 	public boolean isSplittable() {
 		return _splittable;
 	}
 
 	/**
-	 * Sets whether enable the split functionality.
+	 * Sets whether the region shows a splitter that lets the user resize it.
+	 * @param splittable true to show a splitter that lets the user resize it
+	 * @see #isSplittable
 	 */
 	public void setSplittable(boolean splittable) {
 		if (_splittable != splittable) {
@@ -222,7 +255,10 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Sets the maximum size of the resizing element.
+	 * Sets the maximum size, in pixels, the user can resize the region to with the
+	 * splitter.
+	 * @param maxsize the maximum size in pixels
+	 * @see #getMaxsize
 	 */
 	public void setMaxsize(int maxsize) {
 		if (_maxsize != maxsize) {
@@ -232,16 +268,22 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns the maximum size of the resizing element.
+	 * Returns the maximum size, in pixels, the user can resize the region to with the
+	 * splitter.
 	 * <p>
 	 * Default: 2000.
+	 * @return the maximum size in pixels
+	 * @see #setMaxsize
 	 */
 	public int getMaxsize() {
 		return _maxsize;
 	}
 
 	/**
-	 * Sets the minimum size of the resizing element.
+	 * Sets the minimum size, in pixels, the user can resize the region to with the
+	 * splitter.
+	 * @param minsize the minimum size in pixels
+	 * @see #getMinsize
 	 */
 	public void setMinsize(int minsize) {
 		if (_minsize != minsize) {
@@ -251,32 +293,38 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns the minimum size of the resizing element.
+	 * Returns the minimum size, in pixels, the user can resize the region to with the
+	 * splitter.
 	 * <p>
 	 * Default: 0.
+	 * @return the minimum size in pixels
+	 * @see #setMinsize
 	 */
 	public int getMinsize() {
 		return _minsize;
 	}
 
 	/**
-	 * Returns the collapsed margins, which is a list of numbers separated by comma.
+	 * Returns the margins in pixels around the collapsed region, as four numbers
+	 * separated by commas, in the order "top,left,right,bottom".
+	 *
+	 * <p>Default: {@link #getDefaultCmargins}: "3,3,3,3" for center, "0,3,3,0" for
+	 * east and west, and "3,0,0,3" for north and south.
+	 * @return the collapsed margins as "top,left,right,bottom", in pixels
 	 * @see #setCmargins
-	 * @see #getDefaultCmargins
 	 */
 	public String getCmargins() {
 		return Utils.intsToString(_cmargins);
 	}
 
 	/**
-	 * Sets the collapsed margins for the element "0,1,2,3" that direction is
-	 * "top,left,right,bottom"
-	 *
-	 * <p>
-	 * Default: "3,3,3,3" for center, "0,3,3,0" for east and west,
-	 * and "3,0,0,3" for north and south.
+	 * Sets the margins in pixels around the collapsed region.
+	 * @param cmargins four numbers separated by commas, in the order
+	 * "top,left,right,bottom", such as "0,1,2,3". An empty number between commas
+	 * is 0. Pass all four numbers: null, an empty string or fewer numbers may break
+	 * the rendering or the layout of the region.
+	 * @throws org.zkoss.zk.ui.WrongValueException if an item is not a number
 	 * @see #getCmargins
-	 * @see #getDefaultCmargins
 	 */
 	public void setCmargins(String cmargins) {
 		final int[] imargins = Utils.stringToInts(cmargins, 0);
@@ -286,25 +334,32 @@ public abstract class LayoutRegion extends XulElement {
 		}
 	}
 
-	/** Returns the default collapsed margin.
+	/** Returns the default collapsed margins, in the order top, left, right, bottom.
+	 * The array returned is used as the initial collapsed margins, so return a new
+	 * array.
+	 * @return a new array of four numbers: top, left, right and bottom
 	 * @since 5.0.5
 	 */
 	protected abstract int[] getDefaultCmargins();
 
 	/**
-	 * Returns whether set the initial display to collapse.
-	 * <p>It only applied when {@link #getTitle()} is not null. (since 3.5.0)
+	 * Returns whether the user can collapse and open the region, with the button in
+	 * its header (shown only if it has a title, or a {@link Caption} in ZK EE) or on
+	 * its splitter.
 	 * <p>
 	 * Default: false.
+	 * @return true if the user can collapse and open the region
+	 * @see #setCollapsible
 	 */
 	public boolean isCollapsible() {
 		return _collapsible;
 	}
 
 	/**
-	 * Sets whether set the initial display to collapse.
-	 *
-	 * <p>It only applied when {@link #getTitle()} is not null. (since 3.5.0)
+	 * Sets whether the user can collapse and open the region.
+	 * To collapse the region initially, use {@link #setOpen} with false.
+	 * @param collapsible true to let the user collapse and open the region
+	 * @see #isCollapsible
 	 */
 	public void setCollapsible(boolean collapsible) {
 		if (collapsible != _collapsible) {
@@ -314,18 +369,23 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is open (i.e., not collapsed. Meaningful only if
-	 * {@link #isCollapsible} is not false).
+	 * Returns whether it is open (i.e., not collapsed). Meaningful only if
+	 * {@link #isCollapsible} is true.
+	 * It is updated when the user collapses or opens the region.
 	 * <p>
 	 * Default: true.
+	 * @return true if the region is open, false if it is collapsed
+	 * @see #setOpen
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
 	/**
-	 * Opens or collapses the splitter. Meaningful only if
-	 * {@link #isCollapsible} is not false.
+	 * Opens or collapses the region. It does not send onOpen. Meaningful only if
+	 * {@link #isCollapsible} is true.
+	 * @param open true to open the region, false to collapse it
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -335,9 +395,12 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Returns whether it is slide down.
+	 * Returns whether the collapsed region is slid out (previewed).
+	 * It is updated when the user slides it out or back.
 	 * <p>
 	 * Default: false.
+	 * @return true if the collapsed region is slid out
+	 * @see #setSlide
 	 * @since 8.0.2
 	 */
 	public boolean isSlide() {
@@ -345,9 +408,10 @@ public abstract class LayoutRegion extends XulElement {
 	}
 
 	/**
-	 * Slides down or up the region. Meaningful only if
-	 * {@link #isCollapsible} is not false and {@link #isOpen} is false.
-	 * @param slide
+	 * Slides the collapsed region out or back. It does not send onSlide.
+	 * Meaningful only if {@link #isCollapsible} is true and {@link #isOpen} is false.
+	 * @param slide true to slide it out, false to slide it back
+	 * @see #isSlide
 	 * @since 8.0.2
 	 */
 	public void setSlide(boolean slide) {
@@ -362,7 +426,8 @@ public abstract class LayoutRegion extends XulElement {
 	 * In other words, if false, clicking on a collapsed region will open it instead of sliding.
 	 * <p>Default: true.
 	 *
-	 * @return whether users can slide (preview) the region.
+	 * @return whether users can slide (preview) the region
+	 * @see #setSlidable
 	 * @since 8.5.2
 	 */
 	public boolean isSlidable() {
@@ -373,7 +438,8 @@ public abstract class LayoutRegion extends XulElement {
 	 * Sets whether users can slide (preview) the region when clicked on a collapsed region.
 	 * Meaningful only if {@link #isCollapsible()} is true and {@link #isOpen()} is false.
 	 *
-	 * @param slidable whether users can slide (preview) the region.
+	 * @param slidable whether users can slide (preview) the region
+	 * @see #isSlidable
 	 * @since 8.5.2
 	 */
 	public void setSlidable(boolean slidable) {
@@ -389,7 +455,8 @@ public abstract class LayoutRegion extends XulElement {
 	 * change the open status (by clicking the button on the bar).
 	 * <p>Default: true.
 	 *
-	 * @return whether users can open or close the region.
+	 * @return whether users can open or close the region
+	 * @see #setClosable
 	 * @since 8.5.2
 	 */
 	public boolean isClosable() {
@@ -400,7 +467,8 @@ public abstract class LayoutRegion extends XulElement {
 	 * Sets whether users can open or close the region.
 	 * Meaningful only if {@link #isCollapsible()} is true.
 	 *
-	 * @param closable whether users can open or close the region.
+	 * @param closable whether users can open or close the region
+	 * @see #isClosable
 	 * @since 8.5.2
 	 */
 	public void setClosable(boolean closable) {
@@ -414,10 +482,20 @@ public abstract class LayoutRegion extends XulElement {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
+	/**
+	 * Returns the style class. Default: "z-" followed by {@link #getPosition}, such as
+	 * "z-north".
+	 */
 	public String getZclass() {
 		return _zclass == null ? "z-" + getPosition() : _zclass;
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is a caption and the region already has another
+	 * caption, or if child is not a caption and the region already has a child other
+	 * than its caption
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -430,6 +508,10 @@ public abstract class LayoutRegion extends XulElement {
 		super.beforeChildAdded(child, refChild);
 	}
 
+	/**
+	 * Checks the new parent.
+	 * @throws UiException if parent is not null and not a {@link Borderlayout}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Borderlayout))
 			throw new UiException("Wrong parent: " + parent);
@@ -499,8 +581,9 @@ public abstract class LayoutRegion extends XulElement {
 
 	/** Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link org.zkoss.zul.LayoutRegion#service},
-	 * it also handles onOpen.
+	 * <p>Default: in addition to what are handled by {@link XulElement#service},
+	 * it also handles onOpen and onSlide: it updates {@link #isOpen} or {@link #isSlide}
+	 * and posts the event.
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();

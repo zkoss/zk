@@ -22,14 +22,17 @@ import org.zkoss.zk.ui.Component;
  * A vbox.
  * <p>Default {@link #getZclass}: z-vbox.(since 3.5.0)
  *
- * Note: when use {@link #setHflex(String)} or {@link #setVflex(String)} in some
+ * <p>Note: when use {@link #setHflex(String)} or {@link #setVflex(String)} in some
  * cases, it will not work well, because the vbox is made by HTML Table element,
  * which will increase its size according to its content. If so, please use Vlayout
  * component instead.
  * @author tomyeh
- * @deprecated As of release 10.3.0, using {@link Vlayout} instead.
+ * @deprecated As of release 10.3.0, use {@link Vlayout} instead.
  */
 public class Vbox extends Box {
+	/**
+	 * @deprecated As of release 10.3.0, use {@link Vlayout} instead.
+	 */
 	public Vbox() {
 	}
 

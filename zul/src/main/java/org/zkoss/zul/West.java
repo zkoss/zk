@@ -17,14 +17,20 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * A west region of a border layout.
- * <p>Default {@link #getZclass}: z-west.
- * 
- * <p>Default: {@link #getCmargins()} is "0,3,3,0"</p>
+ * The west region of a {@link Borderlayout}, placed at the left and spanning
+ * the height between the north and south regions. Its size is its width
+ * ({@link #setSize}).
+ *
+ * <p>Default {@link #getZclass}: "z-west".
+ *
+ * <p>Default {@link #getCmargins}: "0,3,3,0".
  * @author jumperchen
  * @since 5.0.0
  */
 public class West extends LayoutRegion {
+	/**
+	 * Constructs a west region.
+	 */
 	public West() {
 	}
 
@@ -36,24 +42,26 @@ public class West extends LayoutRegion {
 	}
 
 	/**
-	 * The height can't be specified in this component because its height is
-	 * determined by other region components ({@link North} or {@link South}).
+	 * Unsupported: the height of this region is determined by the border layout
+	 * and the other regions.
+	 * @throws UnsupportedOperationException always
 	 */
 	public void setHeight(String height) {
 		throw new UnsupportedOperationException("readonly");
 	}
 
 	/**
-	 * Returns the size of this region. This method is shortcut for
-	 * {@link #getWidth()}.
+	 * Returns the size of this region, the same as {@link #getWidth()}.
+	 * <p>Default: null, which leaves the size to the content of the region and CSS.
 	 */
 	public String getSize() {
 		return getWidth();
 	}
 
 	/**
-	 * Sets the size of this region. This method is shortcut for
-	 * {@link #setWidth(String)}.
+	 * Sets the size of this region, the same as {@link #setWidth(String)}.
+	 * @param size the width, such as "100px" or "20%"
+	 * @see #getSize
 	 */
 	public void setSize(String size) {
 		setWidth(size);

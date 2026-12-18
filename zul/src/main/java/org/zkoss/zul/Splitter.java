@@ -29,7 +29,7 @@ import org.zkoss.zul.impl.XulElement;
  * ({@link Box}, {@link Vbox} and {@link Hbox}).
  *
  * <p>When the splitter is dragged, the sibling elements of the splitter are
- * resized. If {@link #getCollapse} is true, a grippy is placed
+ * resized. If {@link #getCollapse} is not none, a grippy is placed
  * inside the splitter, and one sibling element of the splitter is collapsed
  * when the grippy is clicked.
  *
@@ -38,7 +38,7 @@ import org.zkoss.zul.impl.XulElement;
  * <p>Default {@link #getZclass}: z-splitter.
  * 
  * @author tomyeh
- * @deprecated As of release 10.3.0, using {@code org.zkoss.zkmax.zul.Splitlayout} instead.
+ * @deprecated As of release 10.3.0, use {@code org.zkoss.zkmax.zul.Splitlayout} instead.
  */
 public class Splitter extends XulElement {
 	private String _collapse = "none";
@@ -48,10 +48,14 @@ public class Splitter extends XulElement {
 		addClientEvent(Splitter.class, Events.ON_OPEN, CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a splitter.
+	 */
 	public Splitter() {
 	}
 
 	/** Returns if the orientation of this splitter is vertical.
+	 * @return true if the orientation is vertical
 	 * @since 5.0.0
 	 */
 	public boolean isVertical() {
@@ -60,6 +64,7 @@ public class Splitter extends XulElement {
 	}
 
 	/** Returns if the orientation of this splitter is horizontal.
+	 * @return true if the orientation is horizontal
 	 * @since 5.0.0
 	 */
 	public boolean isHorizontal() {
@@ -68,7 +73,8 @@ public class Splitter extends XulElement {
 	}
 
 	/** Returns the orientation of the splitter.
-	 * It is the same as the parent's orientation ({@link Box#getOrient}.
+	 * It is the same as the parent's orientation ({@link Box#getOrient}).
+	 * @return "horizontal" or "vertical"
 	 */
 	public String getOrient() {
 		final Box box = (Box) getParent();
@@ -99,6 +105,7 @@ public class Splitter extends XulElement {
 	 *
 	 * <p>Unlike XUL, you don't have to put a so-called grippy component
 	 * as a child of the splitter.
+	 * @return "none", "before" or "after"
 	 */
 	public String getCollapse() {
 		return _collapse;
@@ -124,8 +131,9 @@ public class Splitter extends XulElement {
 		}
 	}
 
-	/** Returns whether it is open (i.e., not collapsed.
+	/** Returns whether it is open (i.e., not collapsed).
 	 * Meaningful only if {@link #getCollapse} is not "none".
+	 * @return true if the splitter is open
 	 */
 	public boolean isOpen() {
 		return _open;
@@ -133,6 +141,7 @@ public class Splitter extends XulElement {
 
 	/** Opens or collapses the splitter.
 	 * Meaningful only if {@link #getCollapse} is not "none".
+	 * @param open true to open the splitter, false to collapse it
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {

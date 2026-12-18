@@ -21,11 +21,19 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * <p>An Absolutelayout component can contain absolute positioned multiple
- * absolutechildren components.
- * 
- * <p>Default {@link #getZclass}: z-absolutelayout.
- * 
+ * A container whose children, which must be {@link Absolutechildren}, are
+ * positioned absolutely at the offsets given by {@link Absolutechildren#setX}
+ * and {@link Absolutechildren#setY}.
+ *
+ * <pre>{@code
+ * <absolutelayout height="200px">
+ *     <absolutechildren x="10" y="10"><button label="A"/></absolutechildren>
+ *     <absolutechildren x="100" y="60"><button label="B"/></absolutechildren>
+ * </absolutelayout>
+ * }</pre>
+ *
+ * <p>Default {@link #getZclass}: "z-absolutelayout".
+ *
  * @author ashish
  * @since 6.0.0
  */
@@ -37,9 +45,7 @@ public class Absolutelayout extends XulElement {
 		super.beforeChildAdded(child, refChild);
 	}
 
-	/**
-	 * The default zclass is "z-absolutelayout"
-	 */
+	/** Returns the zclass. <p>Default: "z-absolutelayout". */
 	public String getZclass() {
 		return (this._zclass != null ? this._zclass : "z-absolutelayout");
 	}

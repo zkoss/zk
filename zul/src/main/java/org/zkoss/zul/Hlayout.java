@@ -19,8 +19,11 @@ package org.zkoss.zul;
 import org.zkoss.lang.Objects;
 
 /**
- * A horizontal layout
- *<p>Default {@link #getZclass}: z-hlayout.
+ * A layout that places its children horizontally, side by side, with
+ * {@link #getSpacing} between adjacent children and aligned vertically by
+ * {@link #getValign}. Each child is wrapped in its own inline block.
+ *
+ * <p>Default {@link #getZclass}: "z-hlayout".
  * @author jumperchen
  * @since 5.0.4
  */
@@ -28,15 +31,20 @@ public class Hlayout extends Layout {
 
 	private String _valign = "top"; // middle, bottom
 
-	/** Returns the vertical-align property used for the inner children.
+	/** Returns how the children are aligned vertically: "top", "middle" or "bottom".
 	 * <p>Default: "top".
+	 * @return the vertical alignment, "top" by default
 	 * @since 6.0.0
 	 */
 	public String getValign() {
 		return _valign;
 	}
 
-	/** Sets the valign.
+	/** Sets how the children are aligned vertically.
+	 * @param valign "top", "middle" or "bottom"; null means "top".
+	 * Any other value is kept and sent to the client, where it aligns the children like
+	 * "top".
+	 * @see #getValign
 	 */
 	public void setValign(String valign) {
 		if (valign == null)

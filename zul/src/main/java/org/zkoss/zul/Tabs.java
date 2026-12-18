@@ -26,21 +26,27 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A collection of tabs ({@link Tab}).
+ * The container of the tabs ({@link Tab}) of a {@link Tabbox}. Its parent must be a
+ * {@link Tabbox}, and its children must be {@link Tab}.
  *
- * <p>Default {@link #getZclass}: z-tabs. (since 3.5.2)
+ * <p>Default {@link #getZclass}: "z-tabs" (since 3.5.2).
  * @author tomyeh
  */
 public class Tabs extends XulElement {
 	private String _align = "start";
 
-	/** Returns the tabbox owns this component.
+	/** Returns the tabbox that owns this component, or null if it has no parent.
 	 * <p>It is the same as {@link #getParent}.
+	 * @return the tabbox, or null if there is no parent
 	 */
 	public Tabbox getTabbox() {
 		return (Tabbox) getParent();
 	}
 
+	/**
+	 * Returns the width. If no width is set and the tabbox is vertical,
+	 * it returns "50px".
+	 */
 	public String getWidth() {
 		String width = super.getWidth();
 		Tabbox tabbox = getTabbox();
@@ -49,18 +55,21 @@ public class Tabs extends XulElement {
 		return width;
 	}
 
-	/** Returns the alignment of tab.
-	 * Reserved for future extension; not supported yet.
+	/** Returns the alignment of the tabs: "start", "center" or "end".
+	 * Reserved for future extension; the browser does not use it.
+	 * <p>Default: "start".
+	 * @return "start", "center" or "end"
 	 * @since 3.0.0
 	 */
 	public String getAlign() {
 		return _align;
 	}
 
-	/** Sets the alignment of tab.
-	 * Reserved for future extension; not supported yet.
-	 * <p>Default: "start".
-	 * @param align must be "start" or "center" or "end".
+	/** Sets the alignment of the tabs.
+	 * Reserved for future extension; the browser does not use it.
+	 * @param align must be "start", "center" or "end"
+	 * @throws WrongValueException if align is another value or null
+	 * @see #getAlign
 	 * @since 3.0.0
 	 */
 	public void setAlign(String align) throws WrongValueException {
@@ -73,6 +82,9 @@ public class Tabs extends XulElement {
 		}
 	}
 
+	/**
+	 * Invalidates this component, or the whole tabbox if the tabbox is vertical.
+	 */
 	public void invalidate() {
 		Tabbox tbox = getTabbox();
 		if (tbox != null && tbox.isVertical())
