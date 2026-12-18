@@ -13,13 +13,23 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 
+/** The position of the thumb of a slider, as CSS lengths. */
 export interface SliderPosition {
+	/** The offset from the top, of a vertical slider. */
 	top?: string;
+	/** The offset from the left, of a horizontal slider. */
 	left?: string;
 }
 
 /**
  * A slider.
+ *
+ * @remarks
+ * The user drags the thumb, or clicks the track. The widget sends `onScrolling`
+ * while the thumb is dragged and `onScroll` when the drag ends or the track
+ * is clicked; the data is the position (an integer), or `{decimal: position}`
+ * for a decimal slider. Nothing of that applies to the `knob` mold.
+ *
  * @defaultValue {@link getZclass}: z-slider.
  */
 @zk.WrapClass('zul.inp.Slider')
@@ -42,13 +52,18 @@ export class Slider extends zul.Widget {
 	_mode = 'integer';
 	/** @internal */
 	_name?: string;
+	/** The hidden input that carries the position to a form, if there is a name. */
 	efield?: HTMLInputElement;
+	/** The tip that shows the sliding text while the thumb is dragged, if any. */
 	slidetip?: HTMLElement;
+	/** The thumb that the mouse is pressed on, until the mouse is released. */
 	static down_btn?: HTMLElement;
+	/** The position that the sliding text last showed, while the thumb is dragged. */
 	slidepos?: number;
 
 	/**
-	 * @returns the orient.
+	 * Returns the orient.
+	 * @returns either `"horizontal"` or `"vertical"`.
 	 * @defaultValue `"horizontal"`.
 	 */
 	getOrient(): string {
@@ -56,9 +71,11 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the orient.
-	 * @defaultValue `"horizontal"`
+	 * Sets the orient. It re-renders the widget.
 	 * @param orient - either "horizontal" or "vertical".
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getOrient}
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
@@ -72,7 +89,9 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the current position of the slider.
+	 * Returns the current position of the slider.
+	 * @returns the current position; it normally lies between {@link getMinpos} and
+	 * {@link getMaxpos}, but {@link setCurpos} does not clamp it.
 	 * @defaultValue `0`.
 	 */
 	getCurpos(): number {
@@ -80,9 +99,13 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the current position of the slider.
-	 * If negative, 0 is assumed. If larger than {@link getMaxpos},
-	 * {@link getMaxpos} is assumed.
+	 * Sets the current position of the slider, and moves the thumb. The value is kept
+	 * as is, even if out of range (the server clamps only the initial position), but
+	 * the thumb stays on the track.
+	 * @param curpos - the position.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getCurpos}
 	 */
 	setCurpos(curpos: number, opts?: Record<string, boolean>): this {
 		const o = this._curpos;
@@ -98,7 +121,8 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the minimum position of the slider.
+	 * Returns the minimum position of the slider.
+	 * @returns the minimum position.
 	 * @defaultValue `0`.
 	 * @since 7.0.1
 	 */
@@ -107,7 +131,12 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the minimum position of the slider.
+	 * Sets the minimum position of the slider. The current position is raised to it
+	 * if it is smaller.
+	 * @param minpos - the minimum position.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getMinpos}
 	 * @since 7.0.1
 	 */
 	setMinpos(minpos: number, opts?: Record<string, boolean>): this {
@@ -127,7 +156,8 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the maximum position of the slider.
+	 * Returns the maximum position of the slider.
+	 * @returns the maximum position.
 	 * @defaultValue `100`.
 	 * @since 7.0.1
 	 */
@@ -136,7 +166,12 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the maximum position of the slider.
+	 * Sets the maximum position of the slider. The current position is lowered to it
+	 * if it is larger.
+	 * @param maxpos - the maximum position.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getMaxpos}
 	 * @since 7.0.1
 	 */
 	setMaxpos(maxpos: number, opts?: Record<string, boolean>): this {
@@ -156,7 +191,8 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the sliding text.
+	 * Returns the sliding text, which is shown in a tip while the thumb is dragged.
+	 * @returns the sliding text, where `{0}` stands for the position.
 	 * @defaultValue `"{0}"`
 	 */
 	getSlidingtext(): string | undefined {
@@ -165,7 +201,11 @@ export class Slider extends zul.Widget {
 
 	/**
 	 * Sets the sliding text.
-	 * The syntax `"{0}"` will be replaced with the position at client side.
+	 * The syntax `"{0}"` will be replaced with the position at client side. The text
+	 * is sanitized as HTML before it is shown.
+	 * @param slidingtext - the sliding text.
+	 * @returns this widget.
+	 * @see {@link getSlidingtext}
 	 */
 	setSlidingtext(slidingtext: string): this {
 		this._slidingtext = slidingtext;
@@ -173,10 +213,12 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the amount that the value of {@link getCurpos}
+	 * Sets the amount that the value of {@link getCurpos}
 	 * changes by when the tray of the scroll bar is clicked.
-	 *
-	 * @defaultValue -1 (means it will scroll to the position the user clicks).
+	 * @param pageIncrement - the page increment. If negative, and the step is not
+	 * positive, the slider scrolls to the position that the user clicks.
+	 * @returns this widget.
+	 * @see {@link getPageIncrement}
 	 */
 	setPageIncrement(pageIncrement: number): this {
 		this._pageIncrement = pageIncrement;
@@ -184,18 +226,20 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the amount that the value of {@link getCurpos}
+	 * Returns the amount that the value of {@link getCurpos}
 	 * changes by when the tray of the scroll bar is clicked.
+	 * @returns the page increment.
 	 * @defaultValue `-1` (means it will scroll to the position the user clicks).
-	 * @param pginc - the page increment. If negative, slider will scroll (since 7.0.1)
-	 * to the position that user clicks.
 	 */
 	getPageIncrement(): number {
 		return this._pageIncrement;
 	}
 
 	/**
-	 * @returns the step of slider
+	 * Returns the step of the slider: the thumb snaps to the multiples of it.
+	 * @returns the step; a negative one means no stepping.
+	 * @defaultValue `-1` (the slider scrolls to the position the user clicks). In the
+	 * `"decimal"` mode, the fraction part then contains only one digit.
 	 * @since 7.0.1
 	 */
 	getStep(): number {
@@ -203,9 +247,11 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * Sets the step of slider
-	 * @defaultValue `-1` (means it will scroll to the position the user clicks).
-	 * <strong>Note:</strong> In "decimal" mode, the fraction part only contains one digit if step is -1.
+	 * Sets the step of slider.
+	 * @param step - the step. If negative, the slider will not step.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getStep}
 	 * @since 7.0.1
 	 */
 	setStep(step: number, opts?: Record<string, boolean>): this {
@@ -220,14 +266,17 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 * Returns the name of this component.
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
+	 * @returns the name, or `undefined` if not set.
+	 * @defaultValue `undefined` (`null` on the server)
 	 */
 	getName(): string | undefined {
 		return this._name;
@@ -235,14 +284,19 @@ export class Slider extends zul.Widget {
 
 	/**
 	 * Sets the name of this component.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
 	 *
 	 * @param name - the name of this component.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -257,7 +311,8 @@ export class Slider extends zul.Widget {
 	}
 
 	/**
-	 * @returns the current mode of slider. One of `"integer"`, `"decimal"`.
+	 * Returns the current mode of the slider.
+	 * @returns one of `"integer"`, `"decimal"`.
 	 * @defaultValue `"integer"`
 	 * @since 7.0.1
 	 */
@@ -269,6 +324,9 @@ export class Slider extends zul.Widget {
 	 * Sets the mode to integer or decimal.
 	 *
 	 * @param mode - the mode which could be one of `"integer"`, `"decimal"`.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getMode}
 	 * @since 7.0.1
 	 */
 	setMode(mode: string, opts?: Record<string, boolean>): this {
@@ -285,6 +343,11 @@ export class Slider extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the width, and re-fits the track (except in the `knob` mold).
+	 * @param width - the CSS width.
+	 * @returns this widget.
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop && this._mold != 'knob') {
@@ -293,6 +356,11 @@ export class Slider extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the height, and re-fits the track (except in the `knob` mold).
+	 * @param height - the CSS height.
+	 * @returns this widget.
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop && this._mold != 'knob') {
@@ -301,7 +369,6 @@ export class Slider extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var sclsHTML = super.domClass_(no);
 		if (this._mold == 'knob')
@@ -333,7 +400,6 @@ export class Slider extends zul.Widget {
 			jq(document).off('zmouseup', widget.onup_);
 	}
 
-	/** @internal */
 	override doMouseDown_(evt: zk.Event): void {
 		if (this._mold == 'knob') {
 			super.doMouseDown_(evt);
@@ -344,7 +410,6 @@ export class Slider extends zul.Widget {
 		super.doMouseDown_(evt);
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (this._mold == 'knob') {
 			super.doClick_(evt, popupOnly);
@@ -603,40 +668,53 @@ export class Slider extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Watch callback of `onSize`: re-fits the track and moves the thumb to the current
+	 * position.
+	 */
 	override onSize(): void {
 		this._fixSize();
 		this._fixPos();
 	}
 
 	/**
-	 * @returns whether this widget in scale mold
+	 * Returns whether this widget is in the scale mold.
+	 * @returns `true` if the mold is `scale`.
 	 */
 	inScaleMold(): boolean {
 		return this.getMold() == 'scale';
 	}
 
 	/**
-	 * @returns whether this widget in sphere mold
+	 * Returns whether this widget is in the sphere mold.
+	 * @returns `true` if the mold is `sphere`.
 	 */
 	inSphereMold(): boolean {
 		return this.getMold() == 'sphere';
 	}
 
 	/**
-	 * @returns whether it is a vertical slider.
+	 * Returns whether it is a vertical slider.
+	 * @returns `true` if the orient is `vertical`.
 	 */
 	isVertical(): boolean {
 		return 'vertical' == this._orient;
 	}
 
 	/**
-	 * @returns whether it is a decimal slider.
+	 * Returns whether it is a decimal slider.
+	 * @returns `true` if the mode is `decimal`.
 	 * @since 7.0.1
 	 */
 	isDecimal(): boolean {
 		return 'decimal' == this._mode;
 	}
 
+	/**
+	 * Puts the position into the hidden input that is submitted with a form. It does
+	 * nothing if the widget has no name.
+	 * @param val - the position; an empty one is taken as `0`.
+	 */
 	updateFormData(val: number): void {
 		if (this._name) {
 			val = val || 0;
@@ -647,6 +725,10 @@ export class Slider extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Watch callback of `onShow`: makes the thumb draggable if that was not
+	 * possible when the widget was rendered (such as inside a hidden detail).
+	 */
 	onShow(): void {
 		//B70-ZK-2438
 		//retrieve snap again for whom is inside detail component
@@ -655,7 +737,6 @@ export class Slider extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override setFlexSize_(flexSize: zk.FlexSize, isFlexMin?: boolean): void {
 		super.setFlexSize_(flexSize, isFlexMin);
 		if (this._mold != 'knob') {
@@ -663,7 +744,6 @@ export class Slider extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this._mold == 'knob')
@@ -682,7 +762,6 @@ export class Slider extends zul.Widget {
 		this._fixPos();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._mold == 'knob') {
 			super.unbind_(skipper, after, keepRod);

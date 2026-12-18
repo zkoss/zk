@@ -14,6 +14,11 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * A textbox.
+ *
+ * @remarks
+ * A multiline textbox is a text area ({@link setMultiline}). The value is a string,
+ * and is the empty string rather than `undefined` while nothing has been entered.
+ *
  * @defaultValue {@link getZclass}: z-textbox.
  */
 @zk.WrapClass('zul.inp.Textbox')
@@ -26,7 +31,8 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	_submitByEnter?: boolean;
 
 	/**
-	 * @returns whether it is multiline.
+	 * Returns whether it is multiline.
+	 * @returns `true` if the textbox is a text area.
 	 * @defaultValue `false`.
 	 */
 	override isMultiline(): boolean {
@@ -34,7 +40,11 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Sets whether it is multiline.
+	 * Sets whether it is multiline. It re-renders the widget.
+	 * @param multiline - whether it is a text area.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isMultiline}
 	 */
 	setMultiline(multiline: boolean, opts?: Record<string, boolean>): this {
 		const o = this._multiline;
@@ -48,9 +58,10 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns whether TAB is allowed.
+	 * Returns whether TAB is allowed.
 	 * If true, the user can enter TAB in the textbox, rather than change
 	 * focus.
+	 * @returns `true` if TAB is entered as a character.
 	 * @defaultValue `false`.
 	 */
 	isTabbable(): boolean {
@@ -61,7 +72,9 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	 * Sets whether TAB is allowed.
 	 * If true, the user can enter TAB in the textbox, rather than change
 	 * focus.
-	 * @defaultValue `false`.
+	 * @param tabbable - whether TAB is entered as a character.
+	 * @returns this widget.
+	 * @see {@link isTabbable}
 	 */
 	setTabbable(tabbable: boolean): this {
 		this._tabbable = tabbable;
@@ -69,6 +82,7 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
+	 * Returns the rows, the number of visible lines of a multiline textbox.
 	 * @returns the rows.
 	 * @defaultValue `1`.
 	 */
@@ -77,7 +91,11 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Sets the rows.
+	 * Sets the rows. It is applied only if the textbox is multiline.
+	 * @param rows - the number of visible lines.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getRows}
 	 */
 	setRows(rows: number, opts?: Record<string, boolean>): this {
 		const o = this._rows;
@@ -97,8 +115,9 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns the type.
-	 * @defaultValue text.
+	 * Returns the type of the input element.
+	 * @returns the type, such as `text` or `password`.
+	 * @defaultValue `text`
 	 */
 	override getType(): string {
 		return this._type;
@@ -106,9 +125,14 @@ export class Textbox extends zul.inp.InputWidget<string> {
 
 	/**
 	 * Sets the type.
-	 * @param type - the type. Acceptable values are "text" and "password".
-	 * Unlike XUL, "timed" is redudant because it is enabled as long as
-	 * onChanging is added.
+	 *
+	 * Unlike XUL, `timed` is not a type: it is enabled as long as `onChanging` is
+	 * listened to.
+	 * @param type - the type. Acceptable values are `text` and `password`, as well as
+	 * `tel`, `email` and `url`.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getType}
 	 */
 	setType(type: string, opts?: Record<string, boolean>): this {
 		const o = this._type;
@@ -124,7 +148,11 @@ export class Textbox extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns whether it is submitByEnter.
+	 * Returns whether it is submitByEnter.
+	 * If it is true, pressing Enter in a multiline textbox sends a pending change and
+	 * fires `onOK` instead of moving to the next line; Shift + Enter moves to the next
+	 * line.
+	 * @returns `true` if Enter submits.
 	 * @defaultValue `false`.
 	 */
 	isSubmitByEnter(): boolean {
@@ -133,13 +161,20 @@ export class Textbox extends zul.inp.InputWidget<string> {
 
 	/**
 	 * Sets whether it is submitByEnter.
+	 * @param submitByEnter - whether Enter submits.
+	 * @returns this widget.
+	 * @see {@link isSubmitByEnter}
 	 */
 	setSubmitByEnter(submitByEnter: boolean): this {
 		this._submitByEnter = submitByEnter;
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the attributes for the text control, with the `rows` of a multiline
+	 * textbox.
+	 * @returns the HTML attributes.
+	 */
 	override textAttrs_(): string {
 		var html = /*safe*/ super.textAttrs_();
 		if (this._multiline)
@@ -147,7 +182,6 @@ export class Textbox extends zul.inp.InputWidget<string> {
 		return html;
 	}
 
-	/** @internal */
 	override doKeyDown_(evt: zk.Event): void {
 		if (evt.keyCode == 13 && this._submitByEnter && this._multiline && !evt.shiftKey) {
 			evt.stop();

@@ -23,13 +23,27 @@ var _posAllowed = [
 		'no future': 'NO_FUTURE', 'no past': 'NO_PAST', 'no today': 'NO_TODAY', 'strict': 'STRICT', 'server': 'SERVER'
 	} as const;
 
+/** The flags of a constraint, such as `NO_EMPTY`, each `true` if it is specified. */
 export type SimpleConstraintFlags = Partial<Record<typeof _baseConstraints[keyof typeof _baseConstraints], boolean>>
+/** The function that validates a text against the items of the widget (`strict`). */
 export type SimpleConstraintValidateStrict = (val: string) => string | undefined;
+/** The error messages of a constraint, by the flag name (`regex` for the expression). */
 export type SimpleConstraintErrorMessages = Record<string, string | undefined>
 
 /**
  * The default constraint supporting no empty, regular expressions and so on.
- * <p>Depending on the component (such as {@link Intbox} and {@link zul.db.Datebox}).
+ * Depending on the component (such as {@link Intbox} and {@link zul.db.Datebox}).
+ *
+ * @remarks
+ * A constraint string is a list separated by commas (or semicolons) of
+ * - a flag: `no positive`, `no negative`, `no zero`, `no empty`, `no future`,
+ *   `no past`, `no today`, `strict` or `server`;
+ * - a regular expression between slashes, such as `/.+@.+\.[a-z]+/`;
+ * - a position of the error box, such as `end_after`.
+ *
+ * A flag or an expression can be followed by `: message`, the error message to show
+ * (enclose it in `{}` if it has a comma). A constraint with `server` is validated at
+ * the server too.
  */
 @zk.WrapClass('zul.inp.SimpleConstraint')
 export class SimpleConstraint extends zk.Object {
@@ -45,15 +59,18 @@ export class SimpleConstraint extends zk.Object {
 	_errmsg: SimpleConstraintErrorMessages;
 	/** @internal */
 	_cst?: string;
+	/** Whether the server has to validate too: the `server` flag is specified. */
 	serverValidate?: boolean;
 	/** @internal */
 	_cstArr!: string[];
 
 	/**
-	 * It can be String or number, the number or name of flag,
-	 * such as "no positive", 0x0001.
-	 * @param b - the regular expression
-	 * @param c - the error message
+	 * Creates a constraint.
+	 * @param a - a constraint string (it is parsed on creation, and `b` and `c` are
+	 * ignored), a number of flags that is compatible with the server (such as
+	 * `0x0001` for no positive), or an object of flags.
+	 * @param b - the regular expression, or its source.
+	 * @param c - the error message, for the regular expression and every flag.
 	 */
 	constructor(a: unknown, b?: RegExp | string, c?: string) {
 		super();
@@ -80,7 +97,6 @@ export class SimpleConstraint extends zk.Object {
 		}
 	}
 
-	/** @internal */
 	override afterCreated_(a: unknown, b?: RegExp | string, c?: string): void {
 		if (typeof a == 'string') {
 			this._init(a);
@@ -184,6 +200,8 @@ export class SimpleConstraint extends zk.Object {
 	}
 
 	/**
+	 * Returns the flags of this constraint; for a string constraint they come from
+	 * parsing the string.
 	 * @returns the constraint flags Object which has many attribute about constraint,
 	 * For example, `f.NO_POSITIVE = true`.
 	 */
@@ -195,8 +213,10 @@ export class SimpleConstraint extends zk.Object {
 	 * Parses a constraint into an Object attribute.
 	 * For example, "no positive" is parsed to f.NO_POSITIVE = true.
 	 *
-	 * <p>Deriving classes might override this to provide more constraints.
-	 * @internal
+	 * Deriving classes might override this to provide more constraints; call
+	 * `super` for what they do not handle.
+	 * @param cst - one item of the constraint, trimmed and in lower case.
+	 * @protected
 	 */
 	parseConstraint_(cst: string): void {
 		var f = this._flags,
@@ -233,9 +253,14 @@ export class SimpleConstraint extends zk.Object {
 	}
 
 	/**
-	 * validation for flag, validate date if val is date
-	 * @param val - a String, a number, or a date, the number or name of flag,
-	 * such as "no positive", 0x0001.
+	 * Validates a value against the flags and the regular expression: a string is
+	 * checked for no empty, the expression and strict; a number for no positive, no
+	 * negative and no zero; a date for no future, no past and no today.
+	 * @param wgt - the widget that holds the value; `strict` calls its
+	 * `validateStrict`.
+	 * @param val - the value: a string, a number (or a number-like such as
+	 * `zk.Long`), or a date.
+	 * @returns the error message, or `undefined` if the value is valid.
 	 */
 	validate(wgt: zk.Widget & {validateStrict?: SimpleConstraintValidateStrict}, val: unknown): SimpleConstraintErrorMessages | string | undefined {
 		if (!this._finishParseCst) {
@@ -335,6 +360,9 @@ export class SimpleConstraint extends zk.Object {
 		return restCst.trim();
 	}
 
+	/**
+	 * Asks to parse the constraint string again the next time it validates.
+	 */
 	reparseConstraint(): void {
 		this._finishParseCst = false;
 	}

@@ -13,12 +13,23 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An edit box for holding an float point value (double).
+ * An edit box for holding a floating point value (double).
+ *
+ * @remarks
+ * The value is a `number`. A text with an exponent, such as `1e2`, is accepted.
+ *
  * @defaultValue {@link getZclass}: z-doublebox.
  */
 @zk.WrapClass('zul.inp.Doublebox')
 export class Doublebox extends zul.inp.NumberInputWidget<number> {
-	/** @internal */
+	/**
+	 * Coerces the text into a `number`.
+	 * @param value - the text.
+	 * @returns `undefined` for an empty text; an error for a text that is not a
+	 * number, or that is too long to keep its digits; `server: true` if the rounding
+	 * mode is `ROUND_UNNECESSARY` and rounding is required or an error is pending,
+	 * so the server decides; otherwise the number.
+	 */
 	override coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | number | undefined {
 		if (!value) return undefined;
 
@@ -77,7 +88,6 @@ export class Doublebox extends zul.inp.NumberInputWidget<number> {
 		return true;
 	}
 
-	/** @internal */
 	override coerceToString_(value?: number | string): string {
 		var fmt = this._format,
 			symbols = this._localizedSymbols,
@@ -87,7 +97,6 @@ export class Doublebox extends zul.inp.NumberInputWidget<number> {
 			DECIMAL == '.' ? ('' + value) : ('' + value).replace('.', DECIMAL!);
 	}
 
-	/** @internal */
 	override getAllowedKeys_(): string {
 		var symbols = this._localizedSymbols;
 		return super.getAllowedKeys_()

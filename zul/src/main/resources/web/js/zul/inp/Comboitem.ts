@@ -15,10 +15,13 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * An item of a combo box.
  *
- * <p>Non-XUL extension. Refer to {@link Combobox}.
+ * Non-XUL extension. Refer to {@link Combobox}.
+ *
+ * @remarks
+ * Clicking an enabled item selects it in the {@link Combobox} (sending `onChange`
+ * and `onSelect`) and closes the popup.
  *
  * @defaultValue {@link getZclass}: z-comboitem.
- *
  * @see Combobox
  */
 @zk.WrapClass('zul.inp.Comboitem')
@@ -40,7 +43,9 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 	_autodisable?: string;
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled. A disabled item cannot be clicked, and is
+	 * skipped when the user navigates by keyboard or types ahead.
+	 * @returns `true` if it is disabled.
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
@@ -49,6 +54,10 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 
 	/**
 	 * Sets whether it is disabled.
+	 * @param disabled - whether it is disabled.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -66,19 +75,26 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 	}
 
 	/**
-	 * @returns the description (never null).
+	 * Returns the description.
 	 * The description is used to provide extra information such that
 	 * users is easy to make a selection.
-	 * @defaultValue `""`.
-	 * <p>Deriving class can override it to return whatever it wants
+	 *
+	 * Deriving class can override it to return whatever it wants
 	 * other than null.
+	 * @returns the description. It is `undefined` until the server sends it, which
+	 * it does only if it is not empty (the server-side value is never null).
+	 * @defaultValue `""` on the server
 	 */
 	getDescription(): string | undefined {
 		return this._description;
 	}
 
 	/**
-	 * Sets the description.
+	 * Sets the description, and re-renders this item.
+	 * @param description - the description.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getDescription}
 	 */
 	setDescription(description: string, opts?: Record<string, boolean>): this {
 		const o = this._description;
@@ -92,15 +108,16 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 	}
 
 	/**
-	 * @returns the embedded content (i.e., HTML tags) that is
+	 * Returns the embedded content (i.e., HTML tags) that is
 	 * shown as part of the description.
 	 *
-	 * <p>It is useful to show the description in more versatile way.
+	 * It is useful to show the description in more versatile way.
 	 *
-	 * @defaultValue empty ("").
-	 *
-	 * <p>Deriving class can override it to return whatever it wants
+	 * Deriving class can override it to return whatever it wants
 	 * other than null.
+	 * @returns the content. It is `undefined` until the server sends it, which it
+	 * does only if it is not empty.
+	 * @defaultValue empty (`""`) on the server
 	 * @see {@link getDescription}
 	 */
 	getContent(): string | undefined {
@@ -111,7 +128,12 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 	 * Sets the embedded content (i.e., HTML tags) that is
 	 * shown as part of the description.
 	 *
-	 * <p>It is useful to show the description in more versatile way.
+	 * It is useful to show the description in more versatile way.
+	 * The content is sanitized before it is shown, while the description is encoded.
+	 * @param content - the content, in HTML.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getContent}
 	 * @see {@link setDescription}
 	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
@@ -125,23 +147,34 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 		return this;
 	}
 
-	// since 10.0.0 for Client Bind to use
+	/**
+	 * Sets the value associated with this item. It is application dependent. The
+	 * server renders its value only if it is a string, and does not push a later
+	 * change.
+	 * @param value - the value, which can be anything.
+	 * @returns this widget.
+	 * @see {@link getValue}
+	 * @since 10.0.0
+	 */
 	setValue(value: unknown): this {
 		this._value = value;
 		return this;
 	}
 
-	// since 10.0.0 for Client Bind to use
+	/**
+	 * Returns the value associated with this item.
+	 * @returns the value, or `undefined` if none was set, or the server value is not
+	 * a string.
+	 * @since 10.0.0
+	 */
 	getValue(): unknown {
 		return this._value;
 	}
 
-	/** @internal */
 	override domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel(), {pre: true});
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (!this._disabled) {
 
@@ -158,7 +191,6 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 		}
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no);
 		if (this._disabled && (!no || !no.zclass)) {
@@ -167,7 +199,6 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 		return scls;
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<li', this.domAttrs_({domClass: true}), ' class="z-renderdefer"></li>');
 	}
