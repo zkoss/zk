@@ -29,6 +29,13 @@ import org.zkoss.idom.Verifier;
 public class XMLs {
 	/** Converting a name to a valid XML name.
 	 * Note: it is not reversible.
+	 * Each character that is not allowed in an XML name (including a colon)
+	 * is replaced with an underscore followed by the hexadecimal code of
+	 * the character.
+	 *
+	 * @param name the name to convert
+	 * @return the valid XML name; the name itself if it is valid, or an
+	 * underscore if it is null or empty
 	 */
 	public static final String toXMLName(String name) {
 		if (name == null || name.length() == 0)
@@ -52,6 +59,10 @@ public class XMLs {
 	}
 
 	/** Encodes a value such that it could be used as XML attribute.
+	 * Only <code>"</code> and <code>&amp;</code> are encoded.
+	 *
+	 * @param value the string to encode
+	 * @return the encoded string; the same string if nothing to encode
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlAttribute(String)}
 	 */
 	public static final String encodeAttribute(String value) {
@@ -81,6 +92,9 @@ public class XMLs {
 	 * <p>Note: It is sometime improper to use CDATA if the text contains
 	 * CDATA, too. The simplest way is NOT to use CDATA but encoding
 	 * the string by this method.
+	 *
+	 * @param value the string to encode
+	 * @return the encoded string; the same string if nothing to encode
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
 	public static final String encodeText(String value) {
@@ -112,6 +126,10 @@ public class XMLs {
 	 * <p>Note: It is sometime improper to use CDATA if the text contains
 	 * CDATA, too. The simplest way is NOT to use CDATA but encoding
 	 * the string by this method.
+	 *
+	 * @param sb the string buffer to append to; null to create a new one
+	 * @param value the string to encode
+	 * @return the string buffer that holds the encoded string
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
 	public static final
@@ -139,9 +157,11 @@ public class XMLs {
 	 * CDATA, too. The simplest way is NOT to use CDATA but encoding
 	 * the string by this method.
 	 *
+	 * @param sb the string buffer to append to; null to create a new one
 	 * @param value the string to encode
 	 * @param begin the beginning index, inclusive of the string to encode (i.e., value), included
 	 * @param end the ending index, exclusive of the string to encode (i.e., value), excluded
+	 * @return the string buffer that holds the encoded string
 	 * @since 5.0.0
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
@@ -170,11 +190,12 @@ public class XMLs {
      *    &amp; -&gt; &amp;amp;<br/>
      *    &lt; -&gt; &amp;lt;<br/>
      *    &gt; -&gt; &amp;gt;<br/>
-     *    " -&gt; &amp;#034;<br/>
-     *    ' -&gt; &amp;#039;<br/>
+     *    " -&gt; &amp;#34;<br/>
+     *    ' -&gt; &amp;#39;<br/>
 	 *
-	 * @param s the string to quote; null is OK
-	 * @return the escaped string, or an empty string if s is null
+	 * @param s the string to quote
+	 * @return the escaped string. If s is null, the result is the string
+	 * "null" (the behavior of Encode.forHtml); do not rely on it
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXml(String)}
 	 */
 	public static final String escapeXML(String s) {
@@ -188,6 +209,9 @@ public class XMLs {
      *    &gt; -&gt; &amp;gt;<br/>
      *    " -&gt; &amp;#034;<br/>
      *    ' -&gt; &amp;#039;<br/>
+	 *
+	 * @param cc the character to escape
+	 * @return the escaped string; null if it is not a special character
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXml(String)}
 	 */
 	public static final String escapeXML(char cc) {

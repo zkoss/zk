@@ -27,11 +27,15 @@ import org.zkoss.idom.impl.AbstractTextual;
  */
 public class CData extends AbstractTextual implements CDATASection {
 	/** Constructor.
+	 *
+	 * @param text the text; null is considered as empty
+	 * @exception DOMException if the text contains <code>]]&gt;</code> or a
+	 * character that is not allowed in XML
 	 */
 	public CData(String text) {
 		super(text);
 	}
-	/** Constructor.
+	/** Constructor that creates a CDATA section with empty text.
 	 */
 	public CData() {
 	}

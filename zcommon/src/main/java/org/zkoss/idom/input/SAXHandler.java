@@ -92,7 +92,7 @@ implements LexicalHandler, DeclHandler {
 		_factory = factory != null ? factory: new DefaultIDOMFactory();
 	}
 	/**
-	 * Constructor.
+	 * Constructor that uses {@link DefaultIDOMFactory}.
 	 */
 	public SAXHandler() {
 		_factory = new DefaultIDOMFactory();
@@ -100,6 +100,9 @@ implements LexicalHandler, DeclHandler {
 
 	/**
 	 * Tests whether to ignore whitespaces in element content.
+	 *
+	 * @return whether to ignore whitespaces in element content
+	 * @see #setIgnoringElementContentWhitespace
 	 */
 	public final boolean isIgnoringElementContentWhitespace() {
 		return _ignoreWhitespaces;
@@ -122,6 +125,9 @@ implements LexicalHandler, DeclHandler {
 
 	/**
 	 * Tests whether to expand entity reference nodes.
+	 *
+	 * @return whether to expand entity reference nodes
+	 * @see #setExpandEntityReferences
 	 */
 	public final boolean isExpandEntityReferences() {
 		return _expandEntities;
@@ -158,6 +164,9 @@ implements LexicalHandler, DeclHandler {
 	 * CDATA to Text and append it to the adjacent (if any) text.
 	 *
 	 * <p>Default: false.
+	 *
+	 * @param coalescing whether to convert CDATA to Text and coalesce them
+	 * @see #isCoalescing
 	 */
 	public final void setCoalescing(boolean coalescing) {
 		_coalescing = coalescing;
@@ -179,6 +188,9 @@ implements LexicalHandler, DeclHandler {
 	 * Specifies that the parser produced by this code will ignore comments.
 	 *
 	 * <p>Default: false.
+	 *
+	 * @param ignoreComments whether to ignore comments
+	 * @see #isIgnoringComments
 	 */
 	public final void setIgnoringComments(boolean ignoreComments) {
 		_ignoreComments = ignoreComments;
@@ -187,7 +199,11 @@ implements LexicalHandler, DeclHandler {
 	/**
 	 * Specifies the org.xml.sax.ErrorHandler to be used to report errors
 	 * present in the XML document to be parsed.
-	 * <p>Default: null -- to use the default implementation and behavior.
+	 * <p>Default: null -- to use the default implementation and behavior,
+	 * i.e., an error is logged and thrown, while a warning is only logged.
+	 *
+	 * @param eh the error handler; null to use the default implementation
+	 * @see #getErrorHandler
 	 */
 	public final void setErrorHandler(ErrorHandler eh) {
 		_errHandler = eh;
@@ -204,7 +220,11 @@ implements LexicalHandler, DeclHandler {
 	/**
 	 * Specifies the org.xml.sax.EntityResolver to be used to resolve
 	 * entities present in the XML document to be parsed.
-	 * <p>Default: null -- to use the default implementation and behavior.
+	 * <p>Default: null -- to use the default implementation and behavior,
+	 * i.e., {@link #defaultResolveEntity}.
+	 *
+	 * @param er the entity resolver; null to use the default implementation
+	 * @see #getEntityResolver
 	 */
 	public final void setEntityResolver(org.xml.sax.EntityResolver er) {
 		_resolver = er;
@@ -221,19 +241,28 @@ implements LexicalHandler, DeclHandler {
 	/**
 	 * Gets the document being created.
 	 * Called to retrieve the iDOM tree after parsed.
+	 *
+	 * @return the document; null if the parsing has not started
 	 */
 	public final Document getDocument() {
 		return _doc;
 	}
 
 	/**
-	 * Gets the iDOM factory. Null for DefaultIDOMFactory.THE.
+	 * Gets the iDOM factory.
+	 *
+	 * @return the factory in use; it is {@link DefaultIDOMFactory} unless
+	 * another one was assigned
 	 */
 	public final IDOMFactory getIDOMFactory() {
 		return _factory;
 	}
 	/**
-	 * Sets the iDOM factory. Null for DefaultIDOMFactory.THE.
+	 * Sets the iDOM factory. Unlike the constructor, null is not replaced
+	 * with the default factory, so don't pass null.
+	 *
+	 * @param factory the factory used to create the items
+	 * @see #getIDOMFactory
 	 */
 	public final void setIDOMFactory(IDOMFactory factory) {
 		_factory = factory;
@@ -241,6 +270,9 @@ implements LexicalHandler, DeclHandler {
 
 	/**
 	 * Attaches the locator to the item.
+	 * It does nothing if the document locator is not available.
+	 *
+	 * @param vtx the item to attach the current location to
 	 */
 	protected final void attachLocator(Item vtx) {
 		if (_loc != null)
@@ -248,12 +280,16 @@ implements LexicalHandler, DeclHandler {
 	}
 
 	/** Returns the top group, or null if not available.
+	 *
+	 * @return the group being processed; null if the stack is empty
 	 */
 	protected final Group getTopGroup() {
 		return _stack.isEmpty() ? null: _stack.peek();
 	}
 	/**
 	 * Adds the item to the current group; also attach the locator.
+	 *
+	 * @param vtx the item to add
 	 */
 	protected final void addToCurrentGroup(Item vtx) {
 		attachLocator(vtx);
@@ -262,6 +298,8 @@ implements LexicalHandler, DeclHandler {
 	/**
 	 * Adds a new group to the current group as a child,
 	 * and pushes the new group to be the new current group.
+	 *
+	 * @param group the new group; the first group pushed must be the document
 	 */
 	protected final void pushGroup(Group group) {
 		if (_stack.isEmpty())
@@ -273,7 +311,8 @@ implements LexicalHandler, DeclHandler {
 	}
 	/**
 	 * Pops out the current group, and the one under it becomes the
-	 * new current group.
+	 * new current group. The direct children of the popped group are coalesced
+	 * (see {@link Group#coalesce}).
 	 */
 	protected final void popGroup() {
 		_stack.pop().coalesce(false);
@@ -604,6 +643,15 @@ implements LexicalHandler, DeclHandler {
 	 * It searches from classpath
 	 * for /metainfo/xml/java.sun.com/xml/ns/portlet/portlet-app_1_0.xsd
 	 * and /metainfo/xml/portlet-app_1_0.xsd
+	 *
+	 * <p>If the system ID contains <code>file:/</code> (including
+	 * <code>jar:file:/</code>), the URL is tried first as is.
+	 *
+	 * @param publicId the public ID of the entity; ignored
+	 * @param systemId the system ID of the entity
+	 * @return the input source of the entity found; null if the system ID
+	 * is null or no resource is found, so that the parser resolves it
+	 * @exception SAXException if the resource found cannot be opened
 	 */
 	protected InputSource defaultResolveEntity(String publicId, String systemId)
 	throws SAXException {

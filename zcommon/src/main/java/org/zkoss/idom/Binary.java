@@ -33,17 +33,21 @@ public class Binary extends AbstractTextual
 implements org.w3c.dom.Text, Binable {
 	Object _value;
 
-	/** Constructor.
+	/** Constructor that holds a string as the value.
+	 *
+	 * @param value the value
 	 */
 	 public Binary(String value) {
 	 	setValue(value);
 	 }
-	/** Constructor.
+	/** Constructor that holds any object as the value.
+	 *
+	 * @param value the value; any object, including null
 	 */
 	 public Binary(Object value) {
 	 	setValue(value);
 	 }
-	/** Constructor.
+	/** Constructor that creates a binary item whose value is null.
 	 */
 	 public Binary() {
 	 }

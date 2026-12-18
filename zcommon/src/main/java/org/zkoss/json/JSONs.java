@@ -32,12 +32,15 @@ public class JSONs {
 	 * to {@link JSONArray} or {@link JSONObject} (a.k.a., JSON-ize).
 	 * <p>It is used with {@link #j2d}. {@link #d2j} is used to JSON-ize a Date
 	 * object, while {@link #j2d} is to unmarshall it back to a Date object.
-	 * <p>Notice it assumes {@link TimeZones#getCurrent} (and Locale-independent).
-	 * However, the result string has no time zone information. Thus,
-	 * if the client is in different time zone, the date object will be different.
-	 * However, since the object will be marshalled back in the same way,
-	 * the value sent back from the client will be the same (regardless
-	 * the time zone is different).
+	 * <p>The string is in the form of <code>yyyy.M.d.H.m.s.S</code>
+	 * (year, month, day, hour, minute, second and millisecond, without
+	 * padding zeros), in the UTC time zone and Locale-independent.
+	 * Notice that it doesn't depend on {@link TimeZones#getCurrent}.
+	 * The client unmarshalls it with <code>jq.j2d</code>
+	 * and marshalls a date back with <code>jq.d2j</code> in the same form.
+	 *
+	 * @param d the date to marshall; cannot be null
+	 * @return the string that represents the date
 	 */
 	public static final String d2j(Date d) {
 		return getDateFormat().format(d);
@@ -46,7 +49,12 @@ public class JSONs {
 	 * Unmarshalls a string to a date.
 	 * It is used with {@link #d2j}. {@link #d2j} is used to JSON-ize a Date
 	 * object, while {@link #j2d} is to unmarshall it back to a Date object.
-	 * <p>Notice it assumes {@link TimeZones#getCurrent} (and Locale-independent).
+	 * <p>The string is in the same form as {@link #d2j}, i.e., in the UTC
+	 * time zone and Locale-independent.
+	 *
+	 * @param s the string that is marshalled by {@link #d2j} or the client
+	 * @return the date
+	 * @exception ParseException if the string is not in the expected form
 	 */
 	public static final Date j2d(String s)
 	throws ParseException {

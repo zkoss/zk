@@ -45,6 +45,9 @@ public class Nodes {
 	 * all values of TEXT_NODE and CDATA_SECTION_NODE.
 	 *
 	 * <p>Textual nodes include Text, CDATA and Binary (iDOM's extension).
+	 *
+	 * @param node the node to get the text value from
+	 * @return the text value; an empty string if there is none
 	 */
 	public static final String valueOf(Node node) {
 		if (node instanceof Item) {

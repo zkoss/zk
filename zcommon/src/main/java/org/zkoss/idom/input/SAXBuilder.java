@@ -41,6 +41,9 @@ import org.zkoss.lang.Exceptions;
  * <p>A new instance of {@link SAXHandler} is created and configured
  * each time one of the build methods is called.
  *
+ * <p>A builder is not thread-safe, since it uses one {@link SAXParser}
+ * for all build methods.
+ *
  * @author tomyeh
  * @see SAXHandler
  */
@@ -59,6 +62,10 @@ public class SAXBuilder {
 
 	/**
 	 * Constructor which reuses a parser.
+	 * The parser is used as is: this class doesn't configure it.
+	 *
+	 * @param parser the parser to use; cannot be null
+	 * @exception NullPointerException if parser is null
 	 */
 	public SAXBuilder(SAXParser parser) {
 		if (parser == null)
@@ -68,11 +75,19 @@ public class SAXBuilder {
 	/**
 	 * Constructor that creates the parser on-the-fly.
 	 *
+	 * <p>The parser is configured to process securely: secure processing is
+	 * enabled, external general entities are not resolved and a document
+	 * type declaration (<code>&lt;!DOCTYPE ...&gt;</code>) is disallowed, so
+	 * parsing a document that has one fails with a
+	 * {@link org.xml.sax.SAXParseException}.
+	 *
 	 * @param nsaware whether the parser is namespace aware
 	 * @param validate whether the parser shall validate the document
 	 *
 	 * @exception ParserConfigurationException if a parser cannot be created
 	 * which satisfies the requested configuration.
+	 * @exception SAXException if the parser doesn't support a feature that is
+	 * required to be set
 	 *
 	 * @see #SAXBuilder(boolean, boolean, boolean)
 	 */
@@ -124,6 +139,9 @@ public class SAXBuilder {
 	 *
 	 * @exception ParserConfigurationException if a parser cannot be created
 	 * which satisfies the requested configuration.
+	 * @exception SAXException if the parser doesn't support a feature that is
+	 * required to be set
+	 * @see #SAXBuilder(boolean, boolean)
 	 */
 	public SAXBuilder(boolean nsaware, boolean validate, boolean smartIgnore)
 	throws ParserConfigurationException, SAXException {
@@ -138,6 +156,9 @@ public class SAXBuilder {
 
 	/**
 	 * Tests whether to ignore whitespaces in element content.
+	 *
+	 * @return whether to ignore whitespaces in element content
+	 * @see #setIgnoringElementContentWhitespace
 	 */
 	public final boolean isIgnoringElementContentWhitespace() {
 		return _ignoreWhitespaces;
@@ -160,6 +181,9 @@ public class SAXBuilder {
 
 	/**
 	 * Tests whether to expand entity reference nodes.
+	 *
+	 * @return whether to expand entity reference nodes
+	 * @see #setExpandEntityReferences
 	 */
 	public final boolean isExpandEntityReferences() {
 		return _expandEntities;
@@ -196,6 +220,8 @@ public class SAXBuilder {
 	 * CDATA to Text and append it to the adjacent (if any) text.
 	 *
 	 * <p>Default: false.
+	 *
+	 * @param coalescing whether to convert CDATA to Text and coalesce them
 	 */
 	public final void setCoalescing(boolean coalescing) {
 		_coalescing = coalescing;
@@ -217,6 +243,8 @@ public class SAXBuilder {
 	 * Specifies that the parser produced by this code will ignore comments.
 	 *
 	 * <p>Default: false.
+	 *
+	 * @param ignoreComments whether to ignore comments
 	 */
 	public final void setIgnoringComments(boolean ignoreComments) {
 		_ignoreComments = ignoreComments;
@@ -226,6 +254,8 @@ public class SAXBuilder {
 	 * Specifies the org.xml.sax.ErrorHandler to be used to report errors
 	 * present in the XML document to be parsed.
 	 * <p>Default: null -- to use the default implementation and behavior.
+	 *
+	 * @param eh the error handler; null to use the default implementation
 	 */
 	public final void setErrorHandler(ErrorHandler eh) {
 		_errHandler = eh;
@@ -243,6 +273,8 @@ public class SAXBuilder {
 	 * Specifies the org.xml.sax.EntityResolver to be used to resolve
 	 * entities present in the XML document to be parsed.
 	 * <p>Default: null -- to use the default implementation and behavior.
+	 *
+	 * @param er the entity resolver; null to use the default implementation
 	 */
 	public final void setEntityResolver(org.xml.sax.EntityResolver er) {
 		_resolver = er;
@@ -258,25 +290,35 @@ public class SAXBuilder {
 
 	/**
 	 * Tests whether or not this parser is configured to understand namespaces.
+	 *
+	 * @return true if the parser is namespace aware
 	 */
 	public final boolean isNamespaceAware() {
 		return _parser.isNamespaceAware();
 	}
 	/**
 	 * Tests whether or not this parser is configured to validate XML documents.
+	 *
+	 * @return true if the parser validates the documents
 	 */
 	public final boolean isValidating() {
 		return _parser.isValidating();
 	}
 
 	/**
-	 * Gets the iDOM factory. Null for DefaultIDOMFactory.THE.
+	 * Gets the iDOM factory. Null for the default one, i.e.,
+	 * {@link DefaultIDOMFactory}.
+	 *
+	 * @return the factory; null if none is assigned (default)
 	 */
 	public final IDOMFactory getIDOMFactory() {
 		return _factory;
 	}
 	/**
-	 * Sets the iDOM factory. Null for DefaultIDOMFactory.THE.
+	 * Sets the iDOM factory. Null for the default one, i.e.,
+	 * {@link DefaultIDOMFactory}.
+	 *
+	 * @param factory the factory; null to use the default one
 	 */
 	public final void setIDOMFactory(IDOMFactory factory) {
 		_factory = factory;
@@ -284,6 +326,8 @@ public class SAXBuilder {
 
 	/**
 	 * Gets the SAX parser.
+	 *
+	 * @return the parser used by this builder
 	 */
 	public final SAXParser getParser() {
 		return _parser;
@@ -291,6 +335,12 @@ public class SAXBuilder {
 
 	/**
 	 * Build an iDOM tree from a file.
+	 *
+	 * @param src the file to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the source cannot be read
 	 */
 	public final Document build(File src)
 	throws SAXException, IOException {
@@ -300,6 +350,12 @@ public class SAXBuilder {
 	}
 	/**
 	 * Build an iDOM tree from a input stream.
+	 *
+	 * @param src the input stream to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the source cannot be read
 	 */
 	public final Document build(InputStream src)
 	throws SAXException, IOException {
@@ -309,6 +365,12 @@ public class SAXBuilder {
 	}
 	/**
 	 * Build an iDOM tree from a input source.
+	 *
+	 * @param src the input source to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the source cannot be read
 	 */
 	public final Document build(InputSource src)
 	throws SAXException, IOException {
@@ -318,6 +380,12 @@ public class SAXBuilder {
 	}
 	/**
 	 * Build an iDOM tree from a URI string.
+	 *
+	 * @param uri the URI of the document to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the document cannot be read
 	 */
 	public final Document build(String uri)
 	throws SAXException, IOException {
@@ -327,6 +395,12 @@ public class SAXBuilder {
 	}
 	/**
 	 * Build an iDOM tree from a URL.
+	 *
+	 * @param url the URL of the document to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the document cannot be read
 	 */
 	public final Document build(URL url)
 	throws SAXException, IOException {
@@ -336,6 +410,12 @@ public class SAXBuilder {
 	}
 	/**
 	 * Build an iDOM tree from a Reader.
+	 *
+	 * @param src the reader to parse
+	 * @return the document
+	 * @exception SAXException if the document is not well-formed or invalid,
+	 * or the handler fails
+	 * @exception IOException if the source cannot be read
 	 */
 	public final Document build(Reader src)
 	throws SAXException, IOException {
@@ -346,6 +426,9 @@ public class SAXBuilder {
 	/**
 	 * Creates a SAX Handler.
 	 * Deriving class might override to provide a subclass of SAXHandler.
+	 *
+	 * @return a new handler, configured with the options of this builder
+	 * @exception SAXException if the handler cannot be created
 	 */
 	protected SAXHandler newHandler() throws SAXException {
 		SAXHandler handler = new SAXHandler(_factory);

@@ -19,8 +19,9 @@ package org.zkoss.xml;
  * The interface represents the source locator.
  *
  * <p>Unfortunately, Java XML has two interfaces doing the same thing:
- * org.w3c.sax.Locator and javax.xml.Transform.SourceLocator.
- * This class is, thus, to provide to bridge both.
+ * {@link org.xml.sax.Locator} and
+ * {@link javax.xml.transform.SourceLocator}.
+ * This interface is, thus, to provide a bridge for both.
  *
  * <p>Our applications, that provide source location info, shall
  * implements this interface, rather than any of above.

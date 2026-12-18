@@ -39,7 +39,7 @@ public interface Group extends Item {
 	 * Gets all children.
 	 *
 	 * <p>The returned list is "live". Any modification to it affects
-	 * the node. On the other hand, {@link #getElements(String)} returns
+	 * the node. On the other hand, {@link #getElements()} returns
 	 * a copy.
 	 *
 	 * <p>Unlike JDOM, it won't coalesce adjacent children automatically
@@ -49,9 +49,14 @@ public interface Group extends Item {
 	 * Note: when building a iDOM tree from a source
 	 * (SAXBuilder.build), coalesce() will be invoked automatically.
 	 *
-	 * <p>Note: not all items supports children. If this item doesn't,
-	 * it returns an empty list. And, if any invocation tries to add
-	 * vertices to the returned list will cause UnsupportOperationException.
+	 * <p>The list validates what is added to it. For example, an item that
+	 * already has a parent, the group itself or one of its ancestors cannot
+	 * be added, and only some types of items are accepted (an element, for
+	 * example, doesn't accept {@link DocType}; a document accepts at most one
+	 * root element and one document type). Otherwise, {@link DOMException}
+	 * is thrown.
+	 *
+	 * @return the live list of children; never null
 	 */
 	public List<Item> getChildren();
 
@@ -61,6 +66,9 @@ public interface Group extends Item {
 	 * <code>group.addAll(e.getChildren())</code>, because you have to detach
 	 * them first. Then, you could use this method:<br>
 	 * <code>group.addAll(e.detachChildren());</code>
+	 *
+	 * @return a new list of the detached children, in their original order;
+	 * empty if there is no child
 	 */
 	public List<Item> detachChildren();
 
@@ -72,6 +80,8 @@ public interface Group extends Item {
 	 *
 	 * @param recursive true to coalesce all descendants;
 	 * false to coalesce only the direct children
+	 * @return the number of children that were merged into their siblings
+	 * and removed
 	 */
 	public int coalesce(boolean recursive);
 
@@ -89,7 +99,7 @@ public interface Group extends Item {
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
 	 * @param mode the search mode; zero or any combination of
 	 * Item.FIND_xxx, except FIND_RECURSIVE
-	 * @return the index if found; -1 if not found
+	 * @return the index in {@link #getChildren} if found; -1 if not found
 	 */
 	public int
 	getElementIndex(int indexFrom, String namespace, String name, int mode);
@@ -104,7 +114,7 @@ public interface Group extends Item {
 	 *
 	 * @param indexFrom the index to start searching from; 0 for beginning
 	 * @param tname the tag name (i.e., Namespaceable.getName)
-	 * @return the index if found; -1 if not found
+	 * @return the index in {@link #getChildren} if found; -1 if not found
 	 */
 	public int getElementIndex(int indexFrom, String tname);
 
@@ -116,7 +126,10 @@ public interface Group extends Item {
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
-	 * @return the value of the first Element-type child ; null if not found
+	 * @param mode the search mode; zero or any combination of FIND_xxx
+	 * @param trim whether to trim the text before returning
+	 * @return the text of the first Element-type child that matches
+	 * (see {@link Element#getText(boolean)}); null if not found
 	 */
 	public String
 	getElementValue(String namespace, String name, int mode, boolean trim);
@@ -125,6 +138,7 @@ public interface Group extends Item {
 	 * with a trimming option.
 	 *
 	 * @param tname the tag name (i.e., Namespaceable.getName)
+	 * @param trim whether to trim the text before returning
 	 * @return the text of the first Element-type child with
 	 * the tag name; null if not found
 	 */
@@ -133,39 +147,46 @@ public interface Group extends Item {
 	/**
 	 * Gets the first Element-type child that matches the giving criteria.
 	 *
-	 * <p>Note: only Element-type children are returned. Depending on
-	 * the mode, the searching is usually linear -- take O(n) to complete.
+	 * <p>Note: only Element-type children are returned, unless
+	 * FIND_RECURSIVE is specified (then the descendants are searched
+	 * after the children). Depending on the mode, the searching is usually
+	 * linear -- take O(n) to complete.
 	 *
 	 * @param namespace the namespace URI if FIND_BY_PREFIX is not specified;
 	 * the namespace prefix if FIND_BY_PREFIX specified; null to ignore
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
 	 * @param mode the search mode; zero or any combination of FIND_xxx.
-	 * @return the found element; null if not found or not supported
+	 * @return the found element; null if not found
 	 */
 	public Element getElement(String namespace, String name, int mode);
 	/**
 	 * Gets the first Element-type child with the tag name.
-	 * It is the same as childOf(nsURI, lname, null, 0).
+	 * It is the same as
+	 * <code>getElement(null, tname, Item.FIND_BY_TAGNAME)</code>.
 	 *
-	 * <p>Note: only Element-type children are returned. Also, we did some
-	 * optimization for this method so its access time is nearly constant.
+	 * <p>Note: only Element-type children are returned. Also, an element
+	 * is optimized for this method, so its access time is nearly constant.
 	 *
 	 * @param tname the tag name (i.e., Namespaceable.getName)
-	 * @return the found element; null if not found or not supported
+	 * @return the found element; null if not found
 	 */
 	public Element getElement(String tname);
 
 	/**
-	 * Gets a readonly list of Element-type children that match the giving
+	 * Gets a list of Element-type children that match the giving
 	 * criteria.
 	 *
 	 * <p>Unlike {@link Element#getElementsByTagName}, this method only
-	 * returns child elements, excluding grand children and other descendants.
+	 * returns child elements, excluding grand children and other descendants,
+	 * unless FIND_RECURSIVE is specified (then the matched children come
+	 * first, followed by the matched descendants of each child).
 	 *
-	 * <p>The returned list is a 'live-facade' of the real ones, so
-	 * the performance is good, and any modification to {@link #getChildren}
-	 * will affect it.
+	 * <p>Treat the returned list as read-only. Usually, it is a snapshot,
+	 * so a later modification to {@link #getChildren} doesn't affect it.
+	 * However, a lookup by tag name only (<code>namespace</code> is null and
+	 * <code>mode</code> is FIND_BY_TAGNAME) on an element returns the
+	 * read-only list of {@link #getElements(String)}.
 	 *
 	 * <p>Note: only Element-type children are returned. Depending on
 	 * the mode, the searching is usually linear -- take O(n) to complete.
@@ -175,42 +196,51 @@ public interface Group extends Item {
 	 * @param name the local name if FIND_BY_TAGNAME is not specified;
 	 * the tag name if FIND_BY_TAGNAME specified; null to ignore
 	 * @param mode the search mode; zero or any combination of FIND_xxx.
-	 * @return a read-only list containing all matched children;
-	 * an empty list if not found or not supported
+	 * @return a list containing all matched children;
+	 * an empty list if not found
 	 */
 	public List<Element> getElements(String namespace, String name, int mode);
 	/**
-	 * Gets a readonly list of children with the tag name.
+	 * Gets a list of children with the tag name.
 	 *
 	 * <p>Unlike {@link Element#getElementsByTagName}, this method only
 	 * returns child elements, excluding grand children and other descendants.
 	 *
-	 * <p>The returned list is a 'live-facade' of the real ones, so
-	 * the performance is good, and any modification to {@link #getChildren}
-	 * will affect it.
+	 * <p>Treat the returned list as read-only. For an element, it is a
+	 * read-only view that reflects later modifications to {@link #getChildren}
+	 * (except when it is the empty list returned for a name that has
+	 * no child element); for other groups, it is a snapshot.
 	 *
-	 * <p>Note: only Element-type children are returned. Also, we did some
-	 * optimization for this method so its access time is nearly constant.
+	 * <p>Note: only Element-type children are returned. Also, an element
+	 * is optimized for this method, so its access time is nearly constant.
 	 *
 	 * @param tname the tag name (i.e., Namespaceable.getName)
+	 * @return a list containing all child elements with the tag name;
+	 * an empty list if not found
 	 */
 	public List<Element> getElements(String tname);
 
-	/** Returns a readonly set of names of element children. 
-	 * Then, you could use {@link #getElements} to get elements.
+	/** Returns a set of tag names of element children, without duplicates.
+	 * Then, you could use {@link #getElements(String)} to get elements.
 	 *
-	 * <p>The returned list is a 'live-facade' of the real ones, so
-	 * the performance is good, and any modification to {@link #getChildren}
-	 * will affect it.
+	 * <p>Treat the returned set as read-only. For an element, it is a view
+	 * that reflects later modifications to {@link #getChildren}; for other
+	 * groups, it is a snapshot.
 	 *
+	 * @return the tag names without duplicates. For an element, they are in
+	 * the order they were first added to it (not necessarily the document
+	 * order); for other groups, in the order of the children
 	 * @see #getElements()
 	 */
 	public Set<String> getElementNames();
-	/** Returns a cloned copy of all element children
+	/** Returns a new list of all element children.
+	 * The elements themselves are not cloned.
 	 *
 	 * <p>Unlike {@link #getChildren} and {@link #getElementNames},
-	 * the returned list is NOT a 'live-facade' of the real ones.
+	 * the returned list is NOT a live view: a later modification to
+	 * {@link #getChildren} doesn't affect it.
 	 *
+	 * @return a new list of the child elements; empty if none
 	 * @see #getElementNames()
 	 */
 	public List<Element> getElements();

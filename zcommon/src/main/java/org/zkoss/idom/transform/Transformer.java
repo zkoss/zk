@@ -37,7 +37,13 @@ import org.zkoss.idom.Element;
 import org.zkoss.idom.input.SAXHandler;
 
 /**
- * Transforms an iDOM Document.
+ * Transforms an iDOM Document, with or without a stylesheet, by wrapping a
+ * JAXP {@link javax.xml.transform.Transformer}.
+ * The underlying factory denies access to external DTDs and stylesheets
+ * (<code>ACCESS_EXTERNAL_DTD</code> and <code>ACCESS_EXTERNAL_STYLESHEET</code>
+ * are set to an empty string).
+ *
+ * <p>A transformer is not thread-safe.
  *
  * @author <a href="mailto:andrewho@potix.com">andrewho@potix.com</a>
  * @author tomyeh
@@ -47,7 +53,11 @@ public class Transformer {
 	private boolean _outDocType = true;
 
 	/**
-	 * Transformer constructor without stylesheet.
+	 * Transformer constructor without stylesheet, i.e., it copies the source
+	 * to the result.
+	 *
+	 * @exception TransformerConfigurationException if a transformer cannot be
+	 * created
 	 */
 	public Transformer()
 	throws TransformerConfigurationException {
@@ -70,6 +80,11 @@ public class Transformer {
 	 *
 	 * <p>See javax.xml.transform.stream.StreamSource
 	 * and javax.xml.transform.dom.DOMSource
+	 *
+	 * @param source the stylesheet; null to have no stylesheet, i.e., the same
+	 * as {@link #Transformer()}
+	 * @exception TransformerConfigurationException if the stylesheet is
+	 * invalid, or a transformer cannot be created
 	 */
 	public Transformer(Source source)
 	throws TransformerConfigurationException {
@@ -104,6 +119,12 @@ public class Transformer {
 	 * {@link #transform(Document, Result)}.
 	 * If not, you have to set OutputKeys.DOCTYPE_SYSTEM and
 	 * OutputKeys.DOCTYPE_PUBLIC explicitly (thru {@link #getTransformer}).
+	 *
+	 * <p>The properties are set on the underlying transformer when a
+	 * document with a non-empty system ID (or public ID) is transformed,
+	 * and they are not reset afterwards.
+	 *
+	 * @param enable whether to output the doc type of the document
 	 */
 	public final void enableOutputDocType(boolean enable) {
 		_outDocType = enable;
@@ -127,8 +148,10 @@ public class Transformer {
 	/** Returns the JAXP transformer encapsulated by this object.
 	 * Then, you can use it to set properties, listener and so on.
 	 * <p>Notice: OutputKeys.DOCTYPE_SYSTEM and OutputKeys.DOCTYPE_PUBLIC
-	 * are set automatically if outDocType is true when constructing
-	 * this object and {@link Document} is used to transform.
+	 * are set automatically if {@link #enableOutputDocType} is enabled
+	 * (default) and {@link Document} is used to transform.
+	 *
+	 * @return the JAXP transformer
 	 */
 	public final javax.xml.transform.Transformer getTransformer() {
 		return _tfmr;
@@ -137,9 +160,11 @@ public class Transformer {
 	/**
 	 * Transforms from a source to a result.
 	 *
-	 * and javax.xml.transform.dom.DOMSource
-	 * @param source the source
+	 * @param source the source, e.g., a
+	 * {@link javax.xml.transform.stream.StreamSource} or
+	 * a {@link DOMSource}
 	 * @param result the result
+	 * @exception TransformerException if the transformation fails
 	 * @see #transform(Document, Result)
 	 */
 	public final void transform(Source source, Result result)
@@ -168,6 +193,7 @@ public class Transformer {
 	 *
 	 * @param doc the source document
 	 * @param result the result
+	 * @exception TransformerException if the transformation fails
 	 * @see #transform(Source, Result)
 	 * @see #transform(Document)
 	 */
@@ -180,6 +206,7 @@ public class Transformer {
 	 *
 	 * @param elm the source element
 	 * @param result the result
+	 * @exception TransformerException if the transformation fails
 	 */
 	public final void transform(Element elm, Result result)
 	throws TransformerException {
@@ -191,6 +218,7 @@ public class Transformer {
 	 *
 	 * @param source the source
 	 * @return the transformed result in an iDOM document
+	 * @exception TransformerException if the transformation fails
 	 */
 	public final Document transform(Source source)
 	throws TransformerException {
@@ -204,6 +232,7 @@ public class Transformer {
 	 *
 	 * @param doc the source document
 	 * @return the transformed result in an iDOM document
+	 * @exception TransformerException if the transformation fails
 	 */
 	public final Document transform(Document doc)
 	throws TransformerException {
@@ -215,39 +244,61 @@ public class Transformer {
 	 *
 	 * @param elm the source element
 	 * @return the transformed result in an iDOM document
+	 * @exception TransformerException if the transformation fails
 	 */
 	public final Document transform(Element elm)
 	throws TransformerException {
 		return transform(new DOMSource(elm));
 	}
 	/** Get a copy of the output properties for the transformation.
+	 *
+	 * @return the output properties; see
+	 * {@link javax.xml.transform.Transformer#getOutputProperties}
 	 */
 	public final Properties getOutputProperties() {
 		return _tfmr.getOutputProperties();
 	}
 	/** Get an output property that is in effect for the transformation.
+	 *
+	 * @param name the name of the property, e.g., a constant of
+	 * {@link OutputKeys}
+	 * @return the value; see
+	 * {@link javax.xml.transform.Transformer#getOutputProperty}
 	 */
 	public final String getOutputProperty(String name) {
 		return _tfmr.getOutputProperty(name);
 	}
 
 	/** Set an output property that will be in effect for the transformation.
+	 *
+	 * @param name the name of the property, e.g., a constant of
+	 * {@link OutputKeys}
+	 * @param value the value of the property
+	 * @see #getOutputProperty
 	 */
 	public final void setOutputProperty(String name, String value) {
 		_tfmr.setOutputProperty(name, value);
 	}
 	/** Set the output properties for the transformation.
+	 *
+	 * @param props the output properties; null to reset them to the defaults
+	 * @see #getOutputProperties
 	 */
 	public final void setOutputProperties(Properties props) {
 		_tfmr.setOutputProperties(props);
 	}
 
 	/** Get the error event handler in effect for the transformation. 
+	 *
+	 * @return the error listener
 	 */
 	public final ErrorListener getErrorListener() {
 		return _tfmr.getErrorListener();
 	}
 	/** Set the error event listener in effect for the transformation.
+	 *
+	 * @param listener the error listener
+	 * @see #getErrorListener
 	 */
 	public final void setErrorListener(ErrorListener listener) {
 		_tfmr.setErrorListener(listener);
