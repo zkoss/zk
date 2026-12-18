@@ -35,7 +35,18 @@ import org.zkoss.zk.ui.util.DesktopRecycle;
 public class DesktopRecycles extends org.zkoss.zk.ui.impl.DesktopRecycles {
 	private static Logger log = LoggerFactory.getLogger(DesktopRecycles.class);
 
-	/** Called before serving a HTTP request.
+	/** Called before serving a HTTP request. It invokes
+	 * {@link DesktopRecycle#beforeService} with the request URI, i.e.,
+	 * the path with the query string appended (if any).
+	 * The session is the current one during the invocation.
+	 * Any exception thrown by the recycle is logged and ignored.
+	 *
+	 * @param dtrc the desktop recycle. If null, nothing happens and null is returned.
+	 * @param ctx the servlet context
+	 * @param sess the ZK session of the request
+	 * @param request the request
+	 * @param response the response
+	 * @param path the path of the page being requested
 	 * @return the recycled desktop, or null if no recycled desktop is matched
 	 * for this request.
 	 */
@@ -59,7 +70,12 @@ public class DesktopRecycles extends org.zkoss.zk.ui.impl.DesktopRecycles {
 		return null;
 	}
 
-	/** Called after serving a HTTP request.
+	/** Called after serving a HTTP request. It invokes
+	 * {@link DesktopRecycle#afterService}. Any exception thrown by the recycle
+	 * is logged and ignored.
+	 *
+	 * @param dtrc the desktop recycle. If null, nothing happens.
+	 * @param desktop the desktop that served the request
 	 */
 	public static void afterService(DesktopRecycle dtrc, Desktop desktop) {
 		if (dtrc != null) {

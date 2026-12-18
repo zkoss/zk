@@ -21,7 +21,9 @@ import org.zkoss.zk.ui.WebApp;
 import org.zkoss.zk.ui.sys.SessionCache;
 
 /**
- * A simple implementation of {@link SessionCache}.
+ * A simple implementation of {@link SessionCache}, which stores the ZK session
+ * as an attribute of the native session (the HTTP session or, for a portlet, the
+ * portlet session in the application scope).
  * @author tomyeh
  * @since 3.0.5
  */

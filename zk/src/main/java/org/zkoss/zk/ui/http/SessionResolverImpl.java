@@ -29,6 +29,11 @@ public class SessionResolverImpl implements SessionResolver {
 	private final ServletContext _ctx;
 	private final HttpServletRequest _req;
 
+	/** Constructs a session resolver for the given request.
+	 *
+	 * @param ctx the servlet context
+	 * @param request the request whose HTTP session is resolved
+	 */
 	public SessionResolverImpl(ServletContext ctx, HttpServletRequest request) {
 		_ctx = ctx;
 		_req = request;

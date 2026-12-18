@@ -23,18 +23,23 @@ import javax.servlet.http.HttpSessionEvent;
 import org.zkoss.zk.ui.WebApp;
 
 /**
- * Serializable {@link org.zkoss.zk.ui.Session}.
+ * Serializable {@link org.zkoss.zk.ui.Session}, so that it can be stored when the
+ * Web server stops and restored after it starts, together with the HTTP session.
+ * It is created by {@link SerializableUiFactory}.
  *
  * @author tomyeh
  */
 public class SerializableSession extends SimpleSession implements HttpSessionActivationListener, java.io.Serializable {
 	private static final long serialVersionUID = 20080421L;
 
-	/** Constructor.
+	/** Constructs a ZK session with a HTTP session.
 	 *
+	 * @param wapp the Web application. It cannot be null.
+	 * @param hsess the original HTTP session. It cannot be null.
 	 * @param request the original request causing this session to be created.
 	 * If HTTP and servlet, it is javax.servlet.http.HttpServletRequest.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws IllegalArgumentException if wapp or hsess is null
 	 * @since 3.0.1
 	 */
 	public SerializableSession(WebApp wapp, HttpSession hsess, Object request) {
@@ -43,6 +48,7 @@ public class SerializableSession extends SimpleSession implements HttpSessionAct
 
 	/** Constructs a ZK session with either a HTTP session or a Portlet session.
 	 *
+	 * @param wapp the Web application. It cannot be null.
 	 * @param hsess the original session, either an instance of
 	 * HttpSession or PortletSession.
 	 * Notice: we don't declare PortletSession in API
@@ -50,16 +56,23 @@ public class SerializableSession extends SimpleSession implements HttpSessionAct
 	 * portlet-api.jar)
 	 * @param request the original request causing this session to be created.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws IllegalArgumentException if wapp or hsess is null
 	 * @since 6.0.3
 	 */
 	public SerializableSession(WebApp wapp, Object hsess, Object request) {
 		super(wapp, hsess, request);
 	}
 
+	/** Called by the Web container before the HTTP session is passivated.
+	 * It prepares this session to be serialized.
+	 */
 	public void sessionWillPassivate(HttpSessionEvent se) {
 		sessionWillPassivate();
 	}
 
+	/** Called by the Web container after the HTTP session is activated.
+	 * It restores this session to work with the activated HTTP session.
+	 */
 	public void sessionDidActivate(HttpSessionEvent se) {
 		sessionDidActivate(se.getSession());
 	}

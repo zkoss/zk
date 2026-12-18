@@ -48,7 +48,9 @@ import org.zkoss.zk.ui.util.Configuration;
 import org.zkoss.zk.ui.util.DesktopRecycle;
 
 /**
- * A filter used for ZK Richlet
+ * A filter that serves a {@link Richlet} mapped to the request path, so a richlet
+ * can be mapped to a URL pattern of the Web container. If the request path is
+ * not mapped to any richlet, the request is passed to the next filter in the chain.
  * <p>To enable this filter, you can specify the following statement into web.xml and zk.xml.
  * For example,
  * <pre><code>
@@ -88,16 +90,28 @@ import org.zkoss.zk.ui.util.DesktopRecycle;
  * <dl>
  * <dt>compress</dt>
  * <dd>It specifies whether to compress the output if the browser supports the compression (Accept-Encoding)
- * and this Filter is not included by other Filters.</dd>
+ * and this Filter is not included by other Filters.
+ * Default: true (also if it is empty); any value other than {@code true}
+ * turns it off.</dd>
  * </dl>
  * @author jumperchen
  * @since 7.0.0
  */
 public class RichletFilter implements Filter {
 	private static final Logger log = LoggerFactory.getLogger(RichletFilter.class);
+	/** The configuration of this filter, set by {@link #init} and cleared by
+	 * {@link #destroy}.
+	 */
 	protected FilterConfig _config;
+	/** The Web manager of the Web application, or null if it was not created yet when
+	 * {@link #init} was called.
+	 */
 	protected WebManager _webman;
+	/** Whether to compress the output. Default: true. */
 	protected boolean _compress = true;
+	/** The name of the request attribute, set (with this name as its value) after
+	 * a richlet has served the request.
+	 */
 	protected static final String RICHLET_FLAG = RichletFilter.class.getName() + ".RICHLET";
 
 	public void init(FilterConfig config) throws ServletException {
@@ -136,6 +150,25 @@ public class RichletFilter implements Filter {
 		chain.doFilter(request, response);
 	}
 
+	/**
+	 * Renders the richlet of the given path.
+	 * If the desktop recycle of the configuration provides a desktop,
+	 * it is reused instead of creating a new one.
+	 * A path that is not a richlet is not handled.
+	 *
+	 * @param sess the ZK session
+	 * @param request the request
+	 * @param response the response to write the page to
+	 * @param originPath the path of the richlet. It is sanitized before it is used,
+	 * and the request is regarded as not handled if the result is null.
+	 * @param bRichlet whether {@code originPath} is a richlet. Whether it is treated as
+	 * a richlet is finally decided by {@link org.zkoss.zk.ui.sys.UiFactory#isRichlet}.
+	 * @return false if the request is not handled, i.e., the path is not that
+	 * of a richlet or no richlet is found. true if it is processed, including
+	 * the case that it is forwarded or redirected.
+	 * @throws ServletException if failed to process the request
+	 * @throws IOException if failed to write the response
+	 */
 	protected boolean process(Session sess, HttpServletRequest request, HttpServletResponse response, String originPath,
 			boolean bRichlet) throws ServletException, IOException {
 

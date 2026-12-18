@@ -47,13 +47,20 @@ import org.zkoss.zk.ui.util.SessionActivationListener;
 import org.zkoss.zk.ui.util.SessionSerializationListener;
 
 /** A non-serializable implementation of {@link org.zkoss.zk.ui.Session}.
- * 
+ * Use {@link SerializableSession} if the session has to be serialized, for example,
+ * to be stored when the Web server stops.
+ *
  * <p>Note:<br/>
- * Though this class is serializable, it is meaningless to serialize
- * it directly. Reason: it doesn't serialize any session attributes.
- * Rather, it is serialized when Web server serialized HttpSession.
- * Also, notice that {@link SimpleSession} is stored as an attribute
- * HttpSession.
+ * The attributes of this session are the attributes of the HTTP or portlet
+ * session it wraps, and they are serialized, if any, only when the Web server
+ * serializes that session. Also, notice that {@link SimpleSession} is stored as
+ * an attribute of the HttpSession.
+ *
+ * <p>Since this class is not serializable (unless a subclass is), a serializable
+ * attribute that was set through {@link #setAttribute} is removed from the native
+ * session when a new ZK session is created for it, and when this session is
+ * destroyed. Otherwise, the attributes would survive a restart of the Web server
+ * while the ZK session did not.
  *
  * @author tomyeh
  */
@@ -93,10 +100,12 @@ public class SimpleSession implements Session, SessionCtrl {
 
 	/** Constructs a ZK session with a HTTP session.
 	 *
-	 * @param hsess the original HTTP session.
+	 * @param wapp the Web application. It cannot be null.
+	 * @param hsess the original HTTP session. It cannot be null.
 	 * @param request the original request causing this session to be created.
 	 * If HTTP and servlet, it is javax.servlet.http.HttpServletRequest.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws IllegalArgumentException if {@code wapp} or {@code hsess} is null
 	 * @since 3.0.1
 	 */
 	public SimpleSession(WebApp wapp, HttpSession hsess, Object request) {
@@ -108,13 +117,15 @@ public class SimpleSession implements Session, SessionCtrl {
 	 * <p>Note: it assumes the scope of attributes is
 	 * PortletSession.APPLICATION_SCOPE.
 	 *
+	 * @param wapp the Web application. It cannot be null.
 	 * @param navsess the original session, either an instance of
-	 * HttpSession or PortletSession.
+	 * HttpSession or PortletSession. It cannot be null.
 	 * Notice: we don't declare PortletSession in API
 	 * to avoid this class failed to be loaded in some system (without
 	 * portlet-api.jar)
 	 * @param request the original request causing this session to be created.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws IllegalArgumentException if {@code wapp} or {@code navsess} is null
 	 * @since 3.6.2
 	 */
 	public SimpleSession(WebApp wapp, Object navsess, Object request) {
@@ -400,6 +411,12 @@ public class SimpleSession implements Session, SessionCtrl {
 
 	/** Used by the deriving class to write this object,
 	 * only if the deriving class implements java.io.Serializable.
+	 * It writes the desktop cache and the next UUID, and notifies the
+	 * attributes that implement {@link SessionSerializationListener}.
+	 *
+	 * @param s the stream to write to
+	 * @throws java.io.IOException if failed to write, including
+	 * {@link java.io.NotSerializableException} if the desktop cache is not serializable
 	 */
 	protected void writeThis(java.io.ObjectOutputStream s) throws java.io.IOException {
 
@@ -428,6 +445,10 @@ public class SimpleSession implements Session, SessionCtrl {
 
 	/** Used by the deriving class to read back this object,
 	 * only if the deriving class implements java.io.Serializable.
+	 *
+	 * @param s the stream to read from
+	 * @throws java.io.IOException if failed to read
+	 * @throws ClassNotFoundException if a class of the serialized data is not found
 	 */
 	protected void readThis(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException {
 		init();
@@ -437,7 +458,8 @@ public class SimpleSession implements Session, SessionCtrl {
 	}
 
 	/** Used by the deriving class to pre-process a session before writing
-	 * the session
+	 * the session. It notifies the Web application and the attributes that
+	 * implement {@link SessionActivationListener}.
 	 */
 	protected void sessionWillPassivate() {
 		final Object old = SessionsCtrl.getRawCurrent(); //shall be null; just in case
@@ -460,6 +482,11 @@ public class SimpleSession implements Session, SessionCtrl {
 	 * it is read back.
 	 *
 	 * <p>Application shall not call this method directly.
+	 *
+	 * @param hsess the HTTP session that the session is read back with. The
+	 * attributes that implement {@link SessionActivationListener} are notified
+	 * at once, and the Web application is notified once the {@link WebManager}
+	 * of its servlet context is available.
 	 */
 	protected void sessionDidActivate(HttpSession hsess) {
 		//Note: in Tomcat, servlet is activated later, so we have to

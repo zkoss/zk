@@ -72,27 +72,35 @@ import org.zkoss.zk.ui.sys.WebAppCtrl;
 import org.zkoss.zk.ui.util.DesktopRecycle;
 
 /**
- * The portlet used to process the request for a ZUML page.
+ * The portlet used to process the request for a ZUML page or a richlet.
  *
  * <h2>Notes:</h2>
  * <ul>
- * <li>The portlet looks for the path of the ZUML page from the following locations:
+ * <li>The portlet looks for the path of the ZUML page from the following locations,
+ * in this order:
  * <ol>
  *  <li>From the request parameter called zk_page.</li>
  *  <li>From the request attribute called zk_page.</li>
  *  <li>From the portlet preference called zk_page.</li>
  * </ol>
  * </li>
- * <li>If not found, it looks for the portlet from the following locations:
+ * <li>If not found, it looks for the path of the richlet from the following
+ * locations, in this order:
  * <ol>
  *  <li>From the request parameter called zk_richlet.</li>
  *  <li>From the request attribute called zk_richlet.</li>
  *  <li>From the portlet preference called zk_richlet.</li>
  * </ol>
  * </li>
- * <li>It is based {@link DHtmlLayoutServlet}, so you have to declare
- * {@link DHtmlLayoutServlet} even if you want every ZUML pages being
- * processed by this portlet.</li>
+ * <li>If still not found, the page specified by the init parameter called zk_page
+ * of the portlet is used. If there is none either, nothing is rendered.</li>
+ * <li>It is based on {@link DHtmlLayoutServlet}, so you have to declare
+ * {@link DHtmlLayoutServlet} (with {@code load-on-startup}), even if you don't want
+ * every ZUML page being processed by this portlet. Otherwise, a
+ * {@code PortletException} is thrown when the portlet is used.</li>
+ * <li>If the portal container supports JSR 286, the AJAX requests are served by
+ * {@link #serveResource} rather than by
+ * {@link org.zkoss.zk.au.http.DHtmlUpdateServlet}.</li>
  * </ul>
  *
  * <p>To patch the rendering result of a ZK portlet, you can implement
@@ -171,6 +179,8 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 
 	/**
 	 * Process AJAX request here instead of DHtmlUpdateServlet if the Portal Container support JSR 286. 
+	 * <p>If there is no ZK session, the client is told that the session timed out.
+	 * The response is never compressed, and the browser is told not to cache it.
 	 * @since 6.5.2
 	 */
 	public void serveResource(ResourceRequest request, ResourceResponse response) throws PortletException, IOException {
@@ -228,8 +238,21 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 		return sess;
 	}
 
-	/** Process a portlet request.
-	 * @return false if the page is not found.
+	/** Process a portlet request: renders the page or the richlet of the given path.
+	 * If the desktop recycle of the configuration provides a desktop,
+	 * it is reused instead of creating a new one.
+	 *
+	 * @param sess the ZK session
+	 * @param request the render request
+	 * @param response the render response to write the page to
+	 * @param path the path of the ZUML page or the class name of the richlet.
+	 * If null (and it is not a richlet), nothing is rendered.
+	 * @param bRichlet whether {@code path} is a richlet. Whether it is treated as
+	 * a richlet is finally decided by {@link org.zkoss.zk.ui.sys.UiFactory#isRichlet}.
+	 * @return false if the page or the richlet is not found. true if the request
+	 * is processed, including the case that it is forwarded or redirected.
+	 * @throws PortletException if failed to process the request
+	 * @throws IOException if failed to write the response
 	 * @since 3.0.0
 	 */
 	protected boolean process(Session sess, RenderRequest request, RenderResponse response, String path,
@@ -315,7 +338,12 @@ public class DHtmlLayoutPortlet extends GenericPortlet {
 
 	/** Returns the namespace for resource request parameters
 	 * <p>
-	 * Default: "".
+	 * Default: "". It is {@code response.getNamespace()} only if the library
+	 * property {@code org.zkoss.zk.portlet2.namespacedParameter.enabled} is set to a
+	 * value other than {@code false}.
+	 *
+	 * @param response the render response
+	 * @return the namespace, or an empty string if it is not enabled
 	 * @since 6.5.6
 	 */
 	protected String getNamespace(RenderResponse response) {
