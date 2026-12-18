@@ -25,6 +25,10 @@ import org.zkoss.zul.impl.LabelImageElement;
 /**
  * A single entry in a {@link Breadcrumb}.
  *
+ * <p>The item is rendered as a link when {@link #getHref} is set and the item
+ * is not {@link #isDisabled disabled}; otherwise it is rendered as plain text.
+ * It can only be a child of a {@link Breadcrumb} and cannot have children.
+ *
  * <p>Default {@link #getZclass}: "z-breadcrumbitem".
  *
  * @author yuehfeng
@@ -36,13 +40,23 @@ public class Breadcrumbitem extends LabelImageElement implements Disable {
 	private String _target;
 	private boolean _disabled;
 
+	/** Creates an item with no label and no href.
+	 */
 	public Breadcrumbitem() {
 	}
 
+	/** Creates an item with the specified label.
+	 * @param label the label of the item
+	 */
 	public Breadcrumbitem(String label) {
 		super(label);
 	}
 
+	/** Creates an item with the specified label and href.
+	 * @param label the label of the item
+	 * @param href the URL the item links to; see {@link #setHref}
+	 * @throws WrongValueException if {@code href} uses an unsafe scheme
+	 */
 	public Breadcrumbitem(String label, String href) {
 		super(label);
 		setHref(href);
@@ -50,16 +64,26 @@ public class Breadcrumbitem extends LabelImageElement implements Disable {
 
 	/** Returns the navigation target URL.
 	 * <p>Default: null. When null, the item renders as plain text (typically the last item).
+	 * @return the URL, or null if not set
+	 * @see #setHref
 	 */
 	public String getHref() {
 		return _href;
 	}
 
 	/** Sets the navigation target URL.
+	 * <p>The URL is encoded by {@link org.zkoss.zk.ui.Execution#encodeURL}
+	 * before it is sent to the client, so a URL starting with "/" is prefixed
+	 * with the context path; a page-relative URL such as "next.zul" stays
+	 * relative to the page.
+	 * It is used only when the item is not disabled.
 	 * @param href the URL the item links to; an empty string is treated as null,
 	 *     in which case the item renders as plain text. Calls smartUpdate when changed.
 	 * @throws WrongValueException if {@code href} uses an unsafe scheme
-	 *     (javascript:, vbscript:, blob:, filesystem:, or a non-image data: URI).
+	 *     (javascript:, vbscript:, blob:, filesystem:, data:image/svg+xml, or a
+	 *     data: URI other than data:image/*). Control characters are ignored
+	 *     and the check is case-insensitive.
+	 * @see #getHref
 	 */
 	public void setHref(String href) {
 		if (href != null && href.isEmpty())
@@ -102,13 +126,20 @@ public class Breadcrumbitem extends LabelImageElement implements Disable {
 		return _href != null && dt != null ? dt.getExecution().encodeURL(_href) : null;
 	}
 
-	/** Returns the browsing context target (e.g., "_blank"). */
+	/** Returns the browsing context target (e.g., "_blank").
+	 * <p>Default: null.
+	 * @return the target, or null if not set
+	 * @see #setTarget
+	 */
 	public String getTarget() {
 		return _target;
 	}
 
 	/** Sets the browsing context target (e.g., "_blank").
+	 * <p>It takes effect only when the item is rendered as a link, that is,
+	 * when {@link #getHref} is set and the item is not disabled.
 	 * @param target the target browsing context; an empty string is treated as null. Calls smartUpdate when changed.
+	 * @see #getTarget
 	 */
 	public void setTarget(String target) {
 		if (target != null && target.isEmpty())
@@ -119,13 +150,19 @@ public class Breadcrumbitem extends LabelImageElement implements Disable {
 		}
 	}
 
-	/** Whether this item is disabled (non-clickable). */
+	/** Whether this item is disabled (non-clickable).
+	 * <p>Default: false. A disabled item is rendered as plain text even if
+	 * {@link #getHref} is set.
+	 * @return whether the item is disabled
+	 * @see #setDisabled
+	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
 	/** Sets whether this item is disabled (non-clickable).
 	 * @param disabled whether the item is disabled. Calls smartUpdate when changed.
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {

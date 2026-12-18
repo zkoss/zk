@@ -21,6 +21,9 @@ import org.zkoss.zul.impl.LabelImageElement;
 /**
  * A single slide inside a {@link Carousel}.
  *
+ * <p>A slide shows its image, its label and then its children, in that order.
+ * It can only be a child of a {@link Carousel}.
+ *
  * <p>Default {@link #getZclass}: "z-carouselitem".
  *
  * @author yuehfeng
@@ -28,13 +31,23 @@ import org.zkoss.zul.impl.LabelImageElement;
  */
 public class Carouselitem extends LabelImageElement {
 	private static final long serialVersionUID = 7943192457786925518L;
+
+	/** Creates a slide with no label and no image.
+	 */
 	public Carouselitem() {
 	}
 
+	/** Creates a slide with the specified label.
+	 * @param label the label of the slide
+	 */
 	public Carouselitem(String label) {
 		super(label);
 	}
 
+	/** Creates a slide with the specified label and image.
+	 * @param label the label of the slide
+	 * @param image the URI of the image of the slide
+	 */
 	public Carouselitem(String label, String image) {
 		super(label, image);
 	}

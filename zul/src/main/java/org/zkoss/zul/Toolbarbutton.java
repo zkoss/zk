@@ -28,8 +28,13 @@ import org.zkoss.zk.ui.sys.ContentRenderer;
  * A toolbar button.
  *
  * <p>Non-xul extension: Toolbarbutton supports {@link #getHref}. If {@link #getHref}
- * is not null, the onClick handler is ignored and this element is degenerated
- * to HTML's A tag.
+ * is not null, the browser jumps to it after the click is handled at the client,
+ * unless a client-side handler stops the event. The onClick event is still sent to
+ * the server if a listener is registered.
+ *
+ * <p>In the "toggle" mode ({@link #setMode}), clicking the button toggles
+ * {@link #isChecked} and sends the onCheck event
+ * ({@link org.zkoss.zk.ui.event.CheckEvent}).
  *
  * <p>Default {@link #getZclass}: z-toolbarbutton.(since 5.0.0)
  *
@@ -45,13 +50,22 @@ public class Toolbarbutton extends Button {
 
 	private boolean _checked;
 
+	/** Creates a toolbar button with no label and no image.
+	 */
 	public Toolbarbutton() {
 	}
 
+	/** Creates a toolbar button with the specified label.
+	 * @param label the label of the button
+	 */
 	public Toolbarbutton(String label) {
 		super(label);
 	}
 
+	/** Creates a toolbar button with the specified label and image.
+	 * @param label the label of the button
+	 * @param image the URI of the image shown next to the label
+	 */
 	public Toolbarbutton(String label, String image) {
 		super(label, image);
 	}
@@ -75,6 +89,9 @@ public class Toolbarbutton extends Button {
 
 	/** Returns whether it is checked.
 	 * <p>Default: false.
+	 * <p>The client uses it only in the "toggle" mode.
+	 * @return whether the button is checked
+	 * @see #setChecked
 	 * @since 6.0.0
 	 */
 	public boolean isChecked() {
@@ -82,6 +99,9 @@ public class Toolbarbutton extends Button {
 	}
 
 	/** Sets whether it is checked.
+	 * <p>If the value is changed, it is sent to the client with {@link #smartUpdate}.
+	 * @param checked whether the button is checked
+	 * @see #isChecked
 	 * @since 6.0.0
 	 */
 	public void setChecked(boolean checked) {
@@ -91,9 +111,11 @@ public class Toolbarbutton extends Button {
 		}
 	}
 
-	/**
+	/** Returns the mode of this toolbar button.
+	 * <p>Default: "default".
+	 * @return the mode, "default" or "toggle"
+	 * @see #setMode
 	 * @since 6.0.0
-	 * @return String mode 
 	 */
 	public String getMode() {
 		return _mode;
@@ -101,8 +123,13 @@ public class Toolbarbutton extends Button {
 
 	/**
 	 * Set the mode of toolbarbutton.(default,toggle)
+	 * <p>In the "toggle" mode, the client toggles the checked state each time the
+	 * button is clicked. The value is not validated; any other value behaves like
+	 * "default". If the value is changed, it is sent to the client with
+	 * {@link #smartUpdate}.
+	 * @param mode the mode, "default" or "toggle"
+	 * @see #getMode
 	 * @since 6.0.0
-	 * @param mode the mode 
 	 */
 	public void setMode(String mode) {
 		if (!Objects.equals(_mode, mode)) {
