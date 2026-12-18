@@ -15,19 +15,21 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * A list headers used to define multi-columns and/or headers.
  *
+ * Unlike XUL, there is no `listcols`: the column definitions are merged into
+ * `Listhead`, whose children are {@link Listheader}.
+ *
  * @defaultValue {@link getZclass}: z-listhead.
  */
 @zk.WrapClass('zul.sel.Listhead')
 export class Listhead extends zul.mesh.ColumnMenuWidget {
 	override parent!: zul.sel.Listbox | undefined;
 	/**
-	 * @returns the listbox that this belongs to.
+	 * @returns the listbox that this belongs to, or `undefined` if it has no parent.
 	 */
 	getListbox(): zul.sel.Listbox | undefined {
 		return this.parent;
 	}
 
-	/** @internal */
 	override getGroupPackage_(): string {
 		return 'zkex.sel';
 	}

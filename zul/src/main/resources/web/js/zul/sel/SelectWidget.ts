@@ -12,10 +12,6 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-/**
- * The selectable widgets, such as listbox and tree.
- * @internal
- */
 function _beforeChildKey(wgt: SelectWidget, evt: zk.Event): boolean {
 	return zAu.processing() || wgt._shallIgnore(evt);
 }
@@ -72,11 +68,19 @@ function _isListgroupfoot(w: zul.sel.ItemWidget): boolean {
 	return zk.isLoaded('zkex.sel') && w instanceof zkex.sel.Listgroupfoot;
 }
 
+/**
+ * The base of the selectable mesh widgets, such as {@link Listbox} and {@link Tree}.
+ *
+ * It keeps the selected items, the focused item and the keyboard navigation, and
+ * sends `onSelect` to the server when the user changes the selection.
+ */
 @zk.WrapClass('zul.sel.SelectWidget')
 export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	override firstChild!: zul.sel.ItemWidget | undefined;
 	override lastChild!: zul.sel.ItemWidget | undefined;
+	/** The first loaded item, which is maintained by the subclass. */
 	firstItem?: zul.sel.ItemWidget;
+	/** The last loaded item, which is maintained by the subclass. */
 	lastItem?: zul.sel.ItemWidget;
 	/**
 	 * Whether to change a list item selection on right click
@@ -92,6 +96,15 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	_isSelecting = true;
 	/** @internal */
 	_startRow?: zul.sel.ItemWidget = undefined;
+	/**
+	 * A comma-separated list of HTML tag names that do not select an item when they
+	 * are clicked. `'*'` means a click on any tag does not select; an empty string
+	 * means a click on any tag selects.
+	 * @defaultValue `undefined` (the server does not send it when it is `null`): the
+	 * clicks on `input`, `textarea`, `button`, `select`, `option` and `a` elements and
+	 * on button and input widgets do not select (a `SelectWidget` target excepted).
+	 * @since 5.0.5
+	 */
 	nonselectableTags?: string;
 	/** @internal */
 	_checkmark?: boolean;
@@ -101,6 +114,7 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	_selItems: zul.sel.ItemWidget[];
 	/** @internal */
 	_focusItem?: zul.sel.ItemWidget;
+	/** The hidden container of the form data that {@link updateFormData} builds. */
 	efield?: HTMLElement;
 	/** @internal */
 	_selectedIndex?: number;
@@ -112,6 +126,10 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	_checkmarkDeselectOther?: boolean;
 	/** @internal */
 	_cdo?: boolean;
+	/**
+	 * The state of "all selected" that the server reported when a model is used;
+	 * `undefined` if the client evaluates it by itself.
+	 */
 	$$selectAll?: boolean;
 	/** @internal */
 	_oldCSS?: string;
@@ -123,6 +141,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	_headercm?: HTMLElement;
 	/** @internal */
 	_$services?: Record<string, CallableFunction[] | undefined>;
+	/**
+	 * Whether the group rows (`Listgroup` and `Listgroupfoot`) are selectable.
+	 * @defaultValue `undefined` (not selectable), set by the server only when it is
+	 * enabled.
+	 */
 	groupSelect?: boolean;
 	/** @internal */
 	_shallSyncFocus?: boolean | zul.sel.ItemWidget;
@@ -134,7 +157,15 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	_disableSelection_?: boolean;
 	declare static shallSyncSelInView?: Record<string, boolean>;
 
+	/**
+	 * @param opts - the options of the iterator, such as `skipHidden`
+	 * @returns an iterator over the item widgets in the body of this widget.
+	 */
 	abstract override getBodyWidgetIterator(opts?: Record<string, unknown>): zul.mesh.ItemIterator<zul.sel.ItemWidget>;
+	/**
+	 * @param opts - the options of the iterator
+	 * @returns an iterator over the items of this widget.
+	 */
 	abstract override itemIterator(opts?: Record<string, unknown>): zul.mesh.ItemIterator<zul.sel.ItemWidget>;
 
 	constructor() {
@@ -152,9 +183,14 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 
 	/**
 	 * Sets whether the check mark shall be displayed in front of each item.
-	 * <p>
+	 *
 	 * The check mark is a checkbox if {@link isMultiple} returns true. It is a
-	 * radio button if {@link isMultiple} returns false.
+	 * radio button if {@link isMultiple} returns false. The widget is re-rendered
+	 * later if it is attached to a desktop and the value changes or `opts.force` is
+	 * set.
+	 * @param checkmark - whether to display the check mark
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link isCheckmark}
 	 */
 	setCheckmark(checkmark: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checkmark;
@@ -169,6 +205,8 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
+	 * Returns whether multiple selections are allowed. It is changed by the server's
+	 * `multiple` (or `seltype`) setting.
 	 * @returns whether multiple selections are allowed.
 	 * @defaultValue `false`.
 	 */
@@ -177,7 +215,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Sets whether multiple selections are allowed.
+	 * Sets whether multiple selections are allowed. Turning it off while several
+	 * items are selected keeps the first selected item and deselects the others
+	 * without notifying the server.
+	 * @param multiple - whether multiple selections are allowed
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link isMultiple}
 	 */
 	setMultiple(multiple: boolean, opts?: Record<string, boolean>): this {
 		const o = this._multiple;
@@ -203,7 +246,10 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * @returns the index of the selected item (-1 if no one is selected).
+	 * @returns the index of the selected item (-1 if no one is selected), or
+	 * `undefined` if it has never been set. If several items are selected, it is the
+	 * smallest index at the time they were selected; it is not recomputed when one
+	 * is deselected.
 	 */
 	getSelectedIndex(): number | undefined {
 		return this._selectedIndex;
@@ -211,7 +257,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 
 	/**
 	 * Deselects all of the currently selected items and selects the item with
-	 * the given index.
+	 * the given index, which is then scrolled into view. A value less than `-1` or
+	 * not a number is taken as `-1`, which only deselects all. It does not notify
+	 * the server.
+	 * @param selectedIndex - the index of the item to select
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getSelectedIndex}
 	 */
 	setSelectedIndex(selectedIndex: number, opts?: Record<string, boolean>): this {
 		const o = this._selectedIndex,
@@ -247,31 +298,26 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>
+	 * Returns the name of this component.
+	 *
 	 * The name is used only to work with "legacy" Web application that handles
 	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
 	 * It doesn't work with other kind of clients.
-	 * <p>
 	 * Don't use this method if your application is purely based on ZK's
 	 * event-driven model.
+	 * @returns the name, or `undefined` if it is not set.
+	 * @defaultValue `undefined` (the server's default is `null`).
 	 */
 	getName(): string | undefined {
 		return this._name;
 	}
 
 	/**
-	 * Sets the name of this component.
-	 * <p>
-	 * The name is used only to work with "legacy" Web application that handles
-	 * user's request by servlets. It works only with HTTP/HTML-based browsers.
-	 * It doesn't work with other kind of clients.
-	 * <p>
-	 * Don't use this method if your application is purely based on ZK's
-	 * event-driven model.
-	 *
+	 * Sets the name of this component and, if the widget is attached to a desktop,
+	 * rebuilds the hidden form data of the selected items (see {@link updateFormData}).
 	 * @param name - the name of this component.
+	 * @param opts - `force` to rebuild the form data even if the name is unchanged
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -284,19 +330,43 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this;
 	}
 
+	/**
+	 * Returns whether highlighting text with the mouse drag does not select an item.
+	 * @returns whether the selection on highlighting is disabled.
+	 * @defaultValue `false`.
+	 */
 	getSelectOnHighlightDisabled(): boolean {
 		return !!this._selectOnHighlightDisabled;
 	}
 
+	/**
+	 * Sets whether highlighting text with the mouse drag does not select an item.
+	 * It only stores the value.
+	 * @param selectOnHighlightDisabled - whether to disable the selection
+	 * @see {@link getSelectOnHighlightDisabled}
+	 */
 	setSelectOnHighlightDisabled(selectOnHighlightDisabled: boolean): this {
 		this._selectOnHighlightDisabled = selectOnHighlightDisabled;
 		return this;
 	}
 
+	/**
+	 * Returns whether clicking an item (not its check mark) in the checkmark mode
+	 * deselects the other items.
+	 * @returns whether the other items are deselected.
+	 * @defaultValue `false`.
+	 */
 	getCheckmarkDeselectOther(): boolean {
 		return !!this._checkmarkDeselectOther;
 	}
 
+	/**
+	 * Sets whether clicking an item (not its check mark) in the checkmark mode
+	 * deselects the other items.
+	 * @param checkmarkDeselectOther - whether to deselect the other items
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link getCheckmarkDeselectOther}
+	 */
 	setCheckmarkDeselectOther(checkmarkDeselectOther: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checkmarkDeselectOther;
 		this._checkmarkDeselectOther = checkmarkDeselectOther;
@@ -308,6 +378,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this;
 	}
 
+	/**
+	 * Synchronizes the selection with the server's: the items whose uuid is in the
+	 * list become selected and all others deselected. It is called by the server
+	 * only and does not fire `onSelect`.
+	 * @param chgSel - the comma-separated uuids of the selected items
+	 */
 	setChgSel(chgSel: string): this { //called from the server
 		var sels = {};
 		for (var j = 0; ;) {
@@ -325,6 +401,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the focused item by its index, after the items are ready. It is called
+	 * by the server only.
+	 * @param focusIndex - the index of the item to focus; a negative value is ignored
+	 */
 	setFocusIndex(focusIndex: number): this { // called from server
 		// F60-ZK-715
 		if (focusIndex < 0)
@@ -339,6 +420,10 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this;
 	}
 
+	/**
+	 * Rebuilds the hidden `input` elements (one per selected item, holding its value)
+	 * for the HTML form if {@link getName} is set, or removes them if not.
+	 */
 	updateFormData(): void {
 		if (this._name) {
 			if (!this.efield)
@@ -360,9 +445,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Deselects all of the currently selected items and selects the given item.
-	 * <p>
+	 * Deselects all of the currently selected items and selects the given item,
+	 * which is then scrolled into view. It does not notify the server.
+	 *
 	 * It is the same as {@link selectItem}.
+	 * @param selectedItem - the item to select; if omitted, all items are deselected
+	 * @see {@link getSelectedItem}
 	 */
 	setSelectedItem(selectedItem?: zul.sel.ItemWidget): this {
 		if (!selectedItem)
@@ -390,20 +478,26 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * @returns the selected item.
+	 * @returns the selected item, or `undefined` if none is selected. If several
+	 * items are selected, it is the first one selected.
 	 */
 	getSelectedItem(): zul.sel.ItemWidget | undefined {
 		return this._selItems[0];
 	}
 
 	/**
-	 * @returns all selected items.
+	 * @returns a copy of the array of all selected items, in the order they were
+	 * added to the selection; empty if none is selected.
 	 */
 	getSelectedItems(): zul.sel.ItemWidget[] {
 		// returns a readonly array
 		return this._selItems.$clone();
 	}
 
+	/**
+	 * Sets the height. Ignored if a vertical flex is in effect.
+	 * @param height - the height as a CSS length, or `undefined` to clear it
+	 */
 	override setHeight(height?: string): this {
 		if (!this._nvflex && this._height != height) {
 			this._height = height;
@@ -416,18 +510,31 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the vertical flex and, if attached to a desktop, recalculates the size.
+	 * @param vflex - the vertical flex
+	 */
 	override setVflex(vflex?: boolean | string): this {
 		super.setVflex(vflex);
 		if (this.desktop) this.onSize();
 		return this;
 	}
 
+	/**
+	 * Sets the horizontal flex and, if attached to a desktop, recalculates the size.
+	 * @param hflex - the horizontal flex
+	 */
 	override setHflex(hflex?: boolean | string): this {
 		super.setHflex(hflex);
 		if (this.desktop) this.onSize();
 		return this;
 	}
 
+	/**
+	 * Sets the number of rows. Unlike the super class, it keeps the pending resize
+	 * request, so that a flex is not prevented.
+	 * @param rows - the number of visible rows
+	 */
 	override setRows(rows: number): this {
 		// ZK-5673: Listbox setRows removes shallSize, prevents flexing
 		const shallSize = this._shallSize,
@@ -457,7 +564,9 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		this._calcHgh();
 	}
 	/**
-	 * @returns the index of the ItemWidget
+	 * @param item - the item to look up
+	 * @returns the index of the item among the items of this widget, or `-1` if it
+	 * does not belong to this widget.
 	 */
 	indexOfItem(item: zul.sel.ItemWidget): number {
 		if (item.getMeshWidget() == this) {
@@ -467,6 +576,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return -1;
 	}
 
+	/**
+	 * Selects the item if it is not selected, or deselects it otherwise, and updates
+	 * the form data. It does not notify the server.
+	 * @param item - the item to toggle
+	 */
 	toggleItemSelection(item: zul.sel.ItemWidget): void {
 		if (item.isSelected()) this._removeItemFromSelection(item);
 		else this._addItemToSelection(item);
@@ -475,10 +589,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 
 	/**
 	 * Deselects all of the currently selected items and selects the given item.
-	 * <p>
-	 * It is the same as {@link setSelectedItem}.
+	 * If the widget is not multiple and the item is already selected, nothing
+	 * changes. It does not notify the server.
 	 *
-	 * @param item - the item to select. If null, all items are deselected.
+	 * It is the same as {@link setSelectedItem}.
+	 * @param item - the item to select. If omitted, all items are deselected.
 	 */
 	selectItem(item?: zul.sel.ItemWidget): void {
 		if (!item)
@@ -516,7 +631,9 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Clears the selection.
+	 * If any item is selected, deselects all and resets the selected index to `-1`;
+	 * otherwise it resets the focus item and the focus anchor. It does not notify
+	 * the server.
 	 */
 	clearSelection(): void {
 		if (this._selItems.length) {
@@ -533,7 +650,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the focused item if any, otherwise the focus anchor of this widget.
+	 * @param timeout - the delay in milliseconds before focusing
+	 * @returns whether the focus anchor exists, i.e. this widget accepted the focus
+	 */
 	override focus_(timeout?: number): boolean {
 		var btn = this.$n<HTMLAnchorElement>('a');
 		if (btn) {
@@ -564,12 +685,17 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return false;
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the focus anchor. A subclass may override it to move the focus
+	 * differently; call `super` for the default.
+	 * @param btn - the focus anchor
+	 * @param timeout - the delay in milliseconds before focusing
+	 * @protected
+	 */
 	focusA_(btn: HTMLAnchorElement, timeout: number | undefined): void { //called by derived class
 		zk(btn).focus(timeout);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var btn = this.$n('a');
@@ -581,7 +707,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		this._updHeaderCM();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var btn = this.$n('a');
 		if (btn)
@@ -591,19 +716,18 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/** Clears the cached DOM references, including the form-data container. */
 	override clearCache(): void {
 		super.clearCache();
 		this.efield = undefined;
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		var row = this._focusItem ?? this._lastSelectedItem;
 		if (row) row._doFocusIn();
 		super.doFocus_(evt);
 	}
 
-	/** @internal */
 	override doBlur_(evt: zk.Event): void { //if clicking on the selected item, don't lose focus
 		if (this._focusItem) {
 			this._lastSelectedItem = this._focusItem;
@@ -614,16 +738,18 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * @returns whether to ignore the selection.
-	 * It is called when selecting an item ({@link ItemWidget#doSelect_}).
-	 * @defaultValue always false (don't ignore) unless {@link rightSelect} is true and event is onRightClick.
-	 * Notice that clicking on button/textbox are already ignored, i.e.,
-	 * this method won't be called if the user clicks on, say, a button.
+	 * Decides whether to ignore the selection. It is called when selecting an item
+	 * ({@link ItemWidget.doSelect_}). A click on a button, a textbox and the like is
+	 * already ignored before, so this method is not called for it.
+	 *
+	 * A subclass may override it; the default is to not ignore, except for
+	 * `onRightClick`, which returns `-1` if {@link rightSelect} is true and `true`
+	 * otherwise.
 	 * @param evt - the event
 	 * @param row - the row about to be selected
-	 * 0 (false): select if single select, and toggle selection if multiple,<br/>
-	 * and -1: always select (even if multiple)
-	 * @internal
+	 * @returns `true` to ignore the selection, `false` to select if single
+	 * selection and toggle if multiple, or `-1` to always select (even if multiple).
+	 * @protected
 	 */
 	shallIgnoreSelect_(evt: zk.Event, row: zul.sel.ItemWidget): boolean | -1 { //row has to be the second argument for backward compatible
 		//see also _shallIgnore
@@ -676,7 +802,13 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	// F70-ZK-2433 to be overridden
-	/** @internal */
+	/**
+	 * Returns whether the selection is ignored because the user is highlighting text.
+	 * The default is `false`; {@link Listbox} and {@link Tree} override it to
+	 * honor {@link getSelectOnHighlightDisabled}.
+	 * @returns whether to ignore the selection.
+	 * @protected
+	 */
 	checkOnHighlightDisabled_(): boolean {
 		return false;
 	}
@@ -739,7 +871,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Handles the navigation keys (Page Up/Down, arrows, Space, Home and End) to move
+	 * the focus or the selection, and leaves the other keys to the super class.
+	 * @param evt - the key event
+	 */
 	override doKeyDown_(evt: zk.Event<zk.EventKeyData>): void {
 		if (!this._shallIgnore(evt)) {
 
@@ -779,7 +915,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
 	override doKeyUp_(evt: zk.Event): void {
 		if (this._disableSelection_) {
 			this._disableSelection_ = false;
@@ -1002,10 +1137,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * May need fix anchor.
-	 * @param offs - The anchor offset [left, top]
+	 * Keeps the focus anchor within the scrollable body by adjusting the offset in
+	 * place. A subclass may override it.
+	 * @param offs - The anchor offset [left, top], which is modified
+	 * @param focusEl - the focus anchor
 	 * @since 6.0.0
-	 * @internal
+	 * @protected
 	 */
 	fixAnchor_(offs: zk.Offset, focusEl: HTMLElement): void {
 		var body = this.ebody!,
@@ -1087,8 +1224,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Selects all items.
-	 * @param selectAll - if true, fire onSelect event to server
+	 * Selects all loaded, enabled and selectable items.
+	 * @param selectAll - if true and `evt` is an event, fire the `onSelect` event to
+	 * the server
+	 * @param evt - the event that causes the selection; no `onSelect` is fired if it
+	 * is not a {@link zk.Event}
 	 */
 	setSelectAll(selectAll: boolean, evt: zk.Event<zk.EventMetaData> | boolean): this {
 		for (var it = this.getBodyWidgetIterator(), w: zul.sel.ItemWidget | undefined; (w = it.next());)
@@ -1100,8 +1240,10 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Selects all items.
-	 * @param selectAll - if true, fire onSelect event to server
+	 * The same as {@link setSelectAll}.
+	 * @param selectAll - if true and `evt` is an event, fire the `onSelect` event to
+	 * the server
+	 * @param evt - the event that causes the selection
 	 */
 	selectAll(selectAll: boolean, evt: zk.Event<zk.EventMetaData> | boolean): this {
 		return this.setSelectAll(selectAll, evt);
@@ -1159,11 +1301,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 	}
 
 	/**
-	 * Fires the onSelect event.
-	 * If the widget is created at the server, the event will be sent
-	 * to the server too.
-	 * @param ref - the reference which causes this onSelect event.
-	 * Ignored if null.
+	 * Fires the `onSelect` event with the selected items. The event is always sent to the
+	 * server if the widget has a server-side model.
+	 * @param ref - the reference (the item) which causes this `onSelect` event.
+	 * Ignored if `undefined`.
+	 * @param evt - the event that caused the change, from which the modifier keys
+	 * are copied
 	 * @since 5.0.5
 	 */
 	fireOnSelect(ref: zk.Widget | undefined, evt?: zk.Event<zk.EventMetaData>): void {
@@ -1281,6 +1424,12 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
+	/**
+	 * Asks the server for a service and keeps the callback until `$doService` runs it.
+	 * @param evtName - the event name of the service
+	 * @param data - the data sent to the server
+	 * @param callback - called, with this widget as `this`, when the server answers
+	 */
 	$fireService(evtName: string, data: unknown, callback: CallableFunction): void {
 		if (!this._$services) {
 			this._$services = {};
@@ -1292,6 +1441,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		this.fire(evtName, data, { toServer: true }, 250);
 	}
 
+	/**
+	 * Runs and clears the callbacks waiting for the service.
+	 * @param evtName - the event name of the service
+	 * @param data - the data passed to each callback
+	 */
 	$doService(evtName: string, data: unknown): void {
 		var s = this._$services?.[evtName];
 		if (s) {
@@ -1302,6 +1456,10 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
+	/**
+	 * @param evtName - the event name of the service
+	 * @returns whether a callback is waiting for the service.
+	 */
 	$hasService(evtName: string): boolean {
 		return !!this._$services?.[evtName];
 	}
@@ -1355,6 +1513,13 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		return this._rows > 0;
 	}
 
+	/**
+	 * Restores the focus anchor and the header check mark after the server's
+	 * response, then calls `super`.
+	 * @param ctl - the controller of the watch
+	 * @param opts - `rtags.selectAll` is whether the header check mark was checked when
+	 * `onSelect` was fired
+	 */
 	override onResponse(ctl: zk.ZWatchController, opts: { rtags: { selectAll?} }): void {
 		if (this._shallSyncFocus) {
 			var child: zul.sel.ItemWidget | true | undefined = this._shallSyncFocus;
@@ -1399,7 +1564,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		super.onResponse(ctl, opts);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.desktop) {
@@ -1408,7 +1572,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		var selItems = this._selItems, len;
@@ -1428,6 +1591,11 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 		}
 	}
 
+	/**
+	 * Carries the last selected and the focused items over to the new widget.
+	 * @param newwgt - the widget that replaces this one
+	 * @param skipper - the skipper
+	 */
 	override replaceWidget(newwgt: zul.sel.SelectWidget, skipper?: zk.Skipper): void {
 		super.replaceWidget(newwgt, skipper);
 

@@ -55,7 +55,8 @@ function _sort0(treechildren: zul.sel.Treechildren, col: number, dir: zul.mesh.S
 }
 
 /**
- * A treecol.
+ * A treecol: the header of a column of a {@link Tree}. Its parent must be
+ * {@link Treecols}.
  * @defaultValue {@link getZclass}: z-treecol
  */
 @zk.WrapClass('zul.sel.Treecol')
@@ -67,14 +68,15 @@ export class Treecol extends zul.mesh.SortWidget {
 	_maxlength?: number;
 
 	/**
-	 * @returns the tree that it belongs to.
+	 * @returns the tree that it belongs to, or `undefined` if it has no parent.
 	 */
 	getTree(): zul.sel.Tree | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
 	/**
-	 * @returns the mesh body that this belongs to.
+	 * @returns the mesh body that this belongs to, i.e. the top-level
+	 * {@link Treechildren} of the tree, or `undefined` if not available.
 	 * @since 5.0.6
 	 */
 	getMeshBody(): zul.sel.Treechildren | undefined {
@@ -82,14 +84,24 @@ export class Treecol extends zul.mesh.SortWidget {
 		return tree ? tree.treechildren : undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether the client may sort in the given direction: no if the tree has
+	 * no `Treechildren` or is in the `paging` mold, otherwise what the super class
+	 * decides.
+	 * @param ascending - whether to sort ascending
+	 * @returns whether the sort can be done at the client.
+	 */
 	override checkClientSort_(ascending: boolean): boolean {
 		var tree: zul.sel.Tree | undefined;
 		return !(!this.getMeshBody() || !(tree = this.getTree()) || ('paging' == tree._mold))
 				&& super.checkClientSort_(ascending);
 	}
 
-	/** @internal */
+	/**
+	 * Sorts the items of every level by the cells of this column at the client and
+	 * re-renders the body.
+	 * @param ascending - whether to sort ascending
+	 */
 	override replaceCavedChildrenInOrder_(ascending: boolean): void {
 		var mesh = this.getMeshWidget()!,
 			body = this.getMeshBody()!,
@@ -114,14 +126,22 @@ export class Treecol extends zul.mesh.SortWidget {
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
+	 * Returns the maximal length of each item's label.
+	 * @returns the maximal length; `0` means no limit.
+	 * @defaultValue `undefined` until set, which is taken as `0` (no limit).
 	 */
 	getMaxlength(): number | undefined {
 		return this._maxlength;
 	}
 
 	/**
-	 * Sets the maximal length of each item's label.
+	 * Sets the maximal length of each item's label. The header and the cells of this
+	 * column are re-rendered if it is attached to a desktop and the value changes or
+	 * `opts.force` is set.
+	 * @param maxlength - the maximal length; a missing or negative value is taken
+	 * as `0` (no limit)
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link getMaxlength}
 	 */
 	setMaxlength(maxlength: number, opts?: Record<string, boolean>): this {
 		const o = this._maxlength, v = maxlength;
@@ -137,7 +157,11 @@ export class Treecol extends zul.mesh.SortWidget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Re-renders the cells (and the footer cell) of this column in every item. It
+	 * does nothing if the header does not belong to a tree.
+	 * @internal
+	 */
 	updateCells_(): void {
 		var tree = this.getTree();
 		if (tree) {
@@ -151,7 +175,7 @@ export class Treecol extends zul.mesh.SortWidget {
 		}
 	}
 
-	/** @internal */
+	/** Binds the widget and registers the check mark and the hover handlers. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		const n = this.$n();
@@ -166,7 +190,7 @@ export class Treecol extends zul.mesh.SortWidget {
 		}
 	}
 
-	/** @internal */
+	/** Unregisters the handlers that {@link bind_} registered. */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		const n = this.$n();
 		if (n)
@@ -189,7 +213,10 @@ export class Treecol extends zul.mesh.SortWidget {
 			jq(this.$n_())[evt.name == 'onMouseOver' ? 'addClass' : 'removeClass'](this.getZclass() + '-sort-over');
 	}
 
-	/** @internal */
+	/**
+	 * Returns the content, prefixed with the select-all check mark if it is the
+	 * first header of a multiple, checkmark tree.
+	 */
 	override domContent_(): string {
 		var /*safe*/ s = super.domContent_(),
 			tree = this.getTree()!;
@@ -207,7 +234,6 @@ export class Treecol extends zul.mesh.SortWidget {
 			&& tree._checkmark && tree._multiple && !tree._tree$noSelectAll);
 	}
 
-	/** @internal */
 	override domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel(), {maxlength: this._maxlength});
 	}
@@ -228,7 +254,12 @@ export class Treecol extends zul.mesh.SortWidget {
 		tree.fire('onCheckSelectAll', this._checked, {toServer: true});
 	}
 
-	/** @internal */
+	/**
+	 * Ignores a click on the check mark (so as not to sort) and leaves the others
+	 * to the super class.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle the popup only
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var tree = this.getTree(),
 			cm = this.$n('cm');

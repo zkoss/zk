@@ -13,7 +13,8 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A HTML option tag.
+ * A HTML option tag: an item of a {@link Select}, which is the widget of a
+ * `Listbox` in the `select` mold. Its server-side counterpart is a `Listitem`.
  */
 @zk.WrapClass('zul.sel.Option')
 export class Option extends zul.Widget<HTMLOptionElement> {
@@ -40,7 +41,10 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether it is disabled, and updates the DOM element if it is rendered.
+	 * @param disabled - whether it is disabled
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -55,26 +59,20 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * @returns the value.
-	 * @defaultValue `null`.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	 * Returns the value. The value is application dependent, you can place whatever
+	 * value you want. If you are using listitem with HTML Form (and with the name
+	 * attribute), it is better to specify a String-typed value.
+	 * @returns the value, or `undefined` if it was never set.
+	 * @defaultValue `undefined` (the server's default is `null`).
 	 */
 	getValue(): string | undefined {
 		return this._value;
 	}
 
 	/**
-	 * Sets the value.
-	 * @param value - the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
-	 * <p>If you are using listitem with HTML Form (and with
-	 * the name attribute), it is better to specify a String-typed
-	 * value.
+	 * Sets the value. It only stores the value; the DOM is not updated.
+	 * @param value - the value, which is application dependent.
+	 * @see {@link getValue}
 	 */
 	setValue(value: string): this {
 		this._value = value;
@@ -82,9 +80,10 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * Sets the label of the {@link Option} it contains.
+	 * Sets the label of the {@link Listcell} it contains.
 	 *
-	 * <p>If it is not created, we automatically create it.
+	 * If it is not created, we automatically create it.
+	 * @param label - the label
 	 * @since 10.0.0
 	 */
 	// To treat as "value" attribute from "label" at client side
@@ -100,6 +99,11 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 		return this.firstChild!; // guaranteed to exist because appended in the previous line
 	}
 
+	/**
+	 * Focuses the owner {@link Select}, since an option cannot take the focus.
+	 * @param timeout - the delay in milliseconds before focusing
+	 * @returns always `false`
+	 */
 	override focus(timeout?: number): boolean {
 		var p = this.parent;
 		if (p) p.focus(timeout);
@@ -108,6 +112,12 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 		return false;
 	}
 
+	/**
+	 * Shows or hides the option. The owner {@link Select} is asked to re-render,
+	 * since the DOM of an invisible option is not generated.
+	 * @param visible - whether to show the option
+	 * @param fromServer - whether the change comes from the server
+	 */
 	override setVisible(visible: boolean, fromServer?: boolean): this {
 		if (this._visible != visible) {
 			this._visible = visible;
@@ -118,7 +128,10 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * Sets whether it is selected.
+	 * Sets whether it is selected. If the state changes, the owner {@link Select}
+	 * updates its selection first, then the DOM element is updated.
+	 * @param selected - whether it is selected; a falsy value is taken as `false`
+	 * @see {@link isSelected}
 	 */
 	setSelected(selected: boolean): this {
 		if (this.__updating__) { // for B50-3012466.zul
@@ -158,14 +171,18 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * @returns the label of the {@link Listcell} it contains, or null
+	 * @returns the label of the {@link Listcell} it contains, or `undefined`
 	 * if no such cell.
 	 */
 	getLabel(): string | undefined {
 		return this.firstChild ? this.firstChild.getLabel() : undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Updates the content of the DOM element with the sanitized label; called by its
+	 * {@link Listcell}.
+	 * @internal
+	 */
 	updateLabel_(): void {
 		var n = this.$n();
 		// eslint-disable-next-line @microsoft/sdl/no-inner-html
@@ -173,14 +190,14 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
-	 * It is a shortcut of {@link Select#getMaxlength}.
+	 * @returns the maximal length of each item's label, which is a shortcut of
+	 * {@link Select.getMaxlength}; `0` if it has no parent.
 	 */
 	getMaxlength(): number | undefined {
 		return this.parent ? this.parent.getMaxlength() : 0;
 	}
 
-	/** @internal */
+	/** Binds the widget and tells the owner {@link Select} if it is selected. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		//B60-ZK-1303: force update parent's selected index.
@@ -189,13 +206,18 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Stops the click event: the non-standard `onclick` of an option is not handled.
+	 * @param evt - the click event
+	 */
 	override doClick_(evt: zk.Event /*, popupOnly?: boolean */): void {
 		evt.stop(); // Eats the non-standard onclick event
 	}
 
 	/**
-	 * The index for option widget only , not including the listhead.etc
+	 * Returns the index among the sibling {@link Option}, not counting the other
+	 * kinds of children.
+	 * @returns the index, or `-1` if there is no parent.
 	 * @since 6.0.1
 	 * @internal
 	 */
@@ -212,12 +234,16 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 		return ret;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the encoded label, truncated by the maximal length.
+	 * @returns the HTML of the label.
+	 * @internal
+	 */
 	domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel()!, {maxlength: this.getMaxlength()!});
 	}
 
-	/** @internal */
+	/** Adds the `disabled` and `selected` and, if the owner has a name, `value`. */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var value = this.getValue(),
 			shallRenderValue = value && this.parent && this.parent.getName();
@@ -225,6 +251,11 @@ export class Option extends zul.Widget<HTMLOptionElement> {
 			+ (this.isSelected() ? ' selected="selected"' : '') + (shallRenderValue ? ' value="' + value + '"' : '');
 	}
 
+	/**
+	 * Moves the selection of the owner {@link Select} to the new option.
+	 * @param newwgt - the option that replaces this one
+	 * @param skipper - the skipper
+	 */
 	override replaceWidget(newwgt: zul.sel.Option, skipper?: zk.Skipper): void {
 		this._syncItems(newwgt);
 		super.replaceWidget(newwgt, skipper);
