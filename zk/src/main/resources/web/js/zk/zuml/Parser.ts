@@ -184,15 +184,26 @@ function _eval(wgt: zk.Widget, s: string | null, args: unknown): string | null {
 }
 /**
  * @class zk.zuml.Parser
- * The parser of using iZUML(Client-side ZUML).
+ * The parser of iZUML (client-side ZUML).
+ * Attribute values and text may embed `#{expr}` (or the legacy `${expr}`) that is
+ * evaluated as JavaScript, with the arguments map as `_` and the widget as `this`.
+ * The `forEach`, `if` and `unless` attributes control the creation of an element.
  */
 export var Parser = {
 	/**
-	 * Parse the iZUML into widgets
-	 * @param parent - the root component
-	 * @param doc - the content text of the domElement
-	 * @param args - a map of arguments
-	 * @param fn - the function to register for execution later
+	 * Parses the iZUML into widgets. The packages the widgets need are loaded first,
+	 * so the widgets may be created after this method returns; use `fn` to know
+	 * when they are ready.
+	 * @param parent - the parent widget the created widgets are appended to. It may be
+	 * `undefined` (as `createAt` does), but then the root element must not be `<zk>`
+	 * @param doc - the iZUML text or document
+	 * @param args - a map of arguments, available to the embedded expressions as `_`.
+	 * If it is a function and `fn` is not specified, it is taken as `fn`
+	 * @param fn - the function called with the created widget (or an array of them,
+	 * when there are more than one) once the packages are loaded and the widgets are
+	 * created
+	 * @returns the created widget, or an array of widgets when there are more than
+	 * one, as far as they are created when this method returns
 	 */
 	create(parent: zk.Widget | undefined, doc: string | Document, args: Record<string, unknown> | undefined, fn: CallableFunction): zk.Widget | zk.Widget[] {
 		if (typeof args == 'function' && !fn) {
@@ -210,11 +221,18 @@ export var Parser = {
 		return cwgts.length <= 1 ? cwgts[0] : cwgts;
 	},
 	/**
-	 * Parse the iZUML into widgets
-	 * @param nodeId - the id of the root component
-	 * @param opts - a map of options
-	 * @param args - a map of arguments
-	 * @param fn - the function to register for execution later
+	 * Parses the iZUML held in a DOM element (as text or in an HTML comment) into
+	 * widgets, and replaces the element with them (unless `opts.replaceHTML` is
+	 * `false`).
+	 * @param nodeId - the ID of the DOM element that holds the iZUML
+	 * @param opts - a map of options. `replaceHTML`: whether to replace the DOM
+	 * element with the widgets (default `true`)
+	 * @param args - a map of arguments, available to the embedded expressions as `_`.
+	 * If it is a function and `fn` is not specified, it is taken as `fn`
+	 * @param fn - the function called with the widget (or an array of them) once
+	 * they are created
+	 * @returns the created widget, or an array of widgets when there are more than
+	 * one; `undefined` if the element holds no content or the widgets are not created yet
 	 */
 	createAt(nodeId: string, opts: Record<string, unknown>, args: Record<string, unknown> | undefined, fn: CallableFunction): zk.Widget | zk.Widget[] | undefined {
 		if (typeof args == 'function' && !fn) {

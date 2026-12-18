@@ -26,7 +26,13 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-export let GOOGLE_API_LOADING_TIMEOUT = 10000; //default to ten seconds
+/**
+ * The maximum time, in milliseconds, to wait for the Google API to load before the
+ * callback of {@link waitUntil} is called anyway. `waitUntil` reads it from
+ * `zk.gapi.GOOGLE_API_LOADING_TIMEOUT`, so assign it on that namespace.
+ * @defaultValue `10000` (ten seconds)
+ */
+export let GOOGLE_API_LOADING_TIMEOUT = 10000;
 zk.gapi.GOOGLE_API_LOADING_TIMEOUT = GOOGLE_API_LOADING_TIMEOUT;
 zk.gapi.loadAPIs = loadAPIs;
 
@@ -40,6 +46,17 @@ interface GAPIOptions {
 	_mask?: zk.eff.Mask;
 }
 
+/**
+ * Runs `callback` once the Google AJAX API (`window.google.load`) is available.
+ * While waiting, a mask with `msg` covers `wgt`. If the API is already available,
+ * `callback` is called immediately. It only waits; the jsapi script itself is not
+ * loaded by this function.
+ * @param wgt - the widget to mask while waiting
+ * @param callback - the function to call when the API is available, or when
+ * `GOOGLE_API_LOADING_TIMEOUT` has passed
+ * @param msg - the message shown on the mask
+ * @param timeout - not used; the timeout is {@link GOOGLE_API_LOADING_TIMEOUT}
+ */
 export function loadAPIs(wgt: zk.Widget, callback: () => void, msg: string, timeout: number): void {
 	var opts = {
 		condition(): boolean {
@@ -67,6 +84,15 @@ export function loadAPIs(wgt: zk.Widget, callback: () => void, msg: string, time
 		callback();
 }
 zk.gapi.waitUntil = waitUntil;
+/**
+ * Polls every 100 ms until `opts.condition()` is true or `opts.timeout` has passed,
+ * then calls `opts.callback()` and removes the mask. A mask with `opts.message`
+ * covers `wgt` meanwhile.
+ * @param wgt - the widget to mask while waiting
+ * @param opts - the condition and callback; `condition` and `callback` are
+ * required, `message` is the mask text, `inittime` defaults to now and `timeout`
+ * to {@link GOOGLE_API_LOADING_TIMEOUT}
+ */
 export function waitUntil(wgt: zk.Widget, opts: Partial<GAPIOptions>): void {
 	opts.inittime = opts.inittime || new Date().getTime();
 	opts.timeout = opts.timeout || zk.gapi.GOOGLE_API_LOADING_TIMEOUT;

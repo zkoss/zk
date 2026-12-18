@@ -71,7 +71,21 @@ interface Efmt {
 	prej: number;
 }
 
+/**
+ * @class zk.fmt.Number
+ * Utilities to format, unformat and round numbers with a `DecimalFormat`-like
+ * pattern. The numbers are handled as strings, to keep the precision.
+ */
 export let Number = {
+	/**
+	 * Rounds a decimal to the given scale (the number of digits after the decimal
+	 * point). The value is returned as is if the scale is `undefined` or negative,
+	 * or if it already has no more fraction digits than the scale.
+	 * @param val - the decimal to round
+	 * @param scale - the number of fraction digits to keep
+	 * @param rounding - the rounding mode; see {@link rounding}
+	 * @returns the rounded decimal
+	 */
 	setScale(val: zk.BigDecimal, scale: number, rounding: number): zk.BigDecimal { //bug #3089502: setScale in decimalbox not working
 		if (scale === undefined || scale < 0)
 			return val;
@@ -86,7 +100,18 @@ export let Number = {
 			return new zk.BigDecimal(valStr);
 		}
 	},
-	//Test if rounding is required (used if Rounding is UNNECESSARY
+	/**
+	 * Tests whether formatting a value with the pattern would drop fraction digits,
+	 * i.e., whether rounding is required (used when the rounding mode is
+	 * `UNNECESSARY`). It handles the `%` and per mill shift and the exponent form.
+	 * @param val - the value to test
+	 * @param fmt - the pattern; with a `;` it holds the positive and negative
+	 * patterns. `false` is returned if it is empty
+	 * @param localizedSymbols - the symbols used in the pattern. Default: the
+	 * browser's (`zk.GROUPING`, `zk.DECIMAL`, ...)
+	 * @returns `true` if the value has more fraction digits than the pattern allows;
+	 * `false` for an empty pattern or an empty or `null` value
+	 */
 	isRoundingRequired(val: string | number, fmt: string, localizedSymbols?: zk.LocalizedSymbols): boolean {
 		if (!fmt || val == null || val == '')
 			return false;
@@ -138,6 +163,20 @@ export let Number = {
 		
 		return valFixed > fixed;
 	},
+	/**
+	 * Rounds a numeric string at a position by dropping the digits from there on.
+	 * @param valStr - the decimal string, such as `"12.345"`. {@link format} passes
+	 * it unsigned; {@link setScale} passes it with its sign
+	 * @param ri - the index of the first digit to drop
+	 * @param rounding - the rounding mode, the ordinal of `java.math.RoundingMode`:
+	 * `0` UP, `1` DOWN, `2` CEILING, `3` FLOOR, `4` HALF_UP, `5` HALF_DOWN and
+	 * `6` HALF_EVEN (also used for any other value)
+	 * @param minus - whether the number is negative, which matters to CEILING and
+	 * FLOOR
+	 * @returns the rounded string, which may be one digit longer (`"1"` is prepended
+	 * when a carry overflows). When `ri` is just after the decimal point (scale 0),
+	 * the result ends with `"."`
+	 */
 	rounding(valStr: string, ri: number, rounding: number, minus: boolean): string {
 		switch (rounding) {
 			case 0: //UP
@@ -172,6 +211,21 @@ export let Number = {
 		}
 		return valStr;
 	},
+	/**
+	 * Formats a number with a pattern, in the style of `java.text.DecimalFormat`:
+	 * `#` and `0` for digits, `,` for grouping, `.` for the decimal point, `%` and
+	 * the per mill sign to scale, `'` to quote, and `;` to give a separate pattern for
+	 * negative numbers. A pattern that starts with `locale:` (e.g., `locale:de-DE`)
+	 * is delegated to `Intl.NumberFormat` and keeps the fraction digits of the value.
+	 * @param fmt - the pattern. The value is returned as a string, unformatted, if
+	 * it is empty
+	 * @param val - the number as a string; an empty string is returned if it is `null`
+	 * @param rounding - the rounding mode used when the value has more fraction
+	 * digits than the pattern; see {@link rounding}. A `locale:` pattern ignores it
+	 * @param localizedSymbols - the symbols for grouping, decimal point, percent,
+	 * per mill and minus. Default: the browser's (`zk.GROUPING`, `zk.DECIMAL`, ...)
+	 * @returns the formatted number
+	 */
 	format(fmt: string, val: string, rounding: number, localizedSymbols?: zk.LocalizedSymbols): string {
 		if (val == null) return '';
 		if (!fmt) return val + '';
@@ -399,6 +453,22 @@ export let Number = {
 		}
 		return ret;
 	},
+	/**
+	 * Parses a formatted number back to a plain numeric string. Grouping, white
+	 * spaces, `+`, `)` and the characters of the pattern are dropped; the localized
+	 * minus and decimal point become `-` and `.`; `(` makes it negative.
+	 * A value that is zero is returned as `"0"`, and leading zeros are removed.
+	 * @param fmt - the pattern the value was formatted with (its characters are
+	 * ignored in the value)
+	 * @param val - the formatted text
+	 * @param ignoreLocale - whether to read the value with the non-localized symbols
+	 * (`-`, `.`, `,`, `%`) instead of `localizedSymbols`
+	 * @param localizedSymbols - the symbols used by the value. Default: the
+	 * browser's (`zk.GROUPING`, `zk.DECIMAL`, ...)
+	 * @returns `raw`, the plain numeric string, and `divscale`, the
+	 * power of ten to divide by (2 for `%`, 3 for per mill; they add up if several
+	 * occur). `val` itself is returned as `raw` if it is empty
+	 */
 	unformat(fmt: string, val: string, ignoreLocale: boolean, localizedSymbols?: zk.LocalizedSymbols): {raw: string; divscale: number} {
 		if (!val) return {raw: val, divscale: 0};
 

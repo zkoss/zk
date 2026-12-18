@@ -10,18 +10,23 @@
 Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 
 */
-/** XML utilities.
- */
-
-/** @class zk.xml.Utl
+/**
+ * @class zk.xml.Utl
  * Utilities for parsing XML and others.
- * <p>Refer to {@link zUtl} for basic utilities.
+ * Refer to {@link zUtl} for basic utilities.
  */
 export var Utl = {
 	/**
 	 * Loads XML from the resource at the specified URL.
 	 * If the callback method is specified, the URL is loaded asynchronously and
 	 * the callback is called with the XML document after the document is loaded and parsed.
+	 * Otherwise the URL is loaded synchronously.
+	 * It calls `load()` on the document, so it fails where the browser does not
+	 * provide that method.
+	 * @param url - the URL of the XML resource
+	 * @param callback - the function called with the loaded document. It is typed
+	 * as required, but the code accepts a falsy value to load synchronously
+	 * @returns the document that is (being) loaded
 	 */
 	loadXML(url: string, callback: CallableFunction): DOMImplementation | XMLDocument {
 		const doc: XMLDocument & Partial<{load(url: string); async: boolean}> = document.implementation.createDocument('', '', undefined);
@@ -33,6 +38,8 @@ export var Utl = {
 	},
 	/**
 	 * Parses and returns the XML document from the specified text.
+	 * @param text - the XML text
+	 * @returns the parsed document
 	 */
 	parseXML(text: string): XMLDocument {
 		if (typeof DOMParser != 'undefined')
@@ -49,13 +56,19 @@ export var Utl = {
 		return doc;
 	},
 	/**
-	 * Renames the type embedded in an URL
-	 * For example,
+	 * Renames the type embedded in an URL.
+	 * It assumes the type is embedded after the last dash (-) of the file name,
+	 * and keeps the extension and a `;`-suffix (such as `;jsessionid=...`).
+	 * A non-empty `type` replaces the part after the last dash of the file name, or
+	 * is appended before the extension if the name has no dash. An empty `type`
+	 * removes the dash and the type if there is a dash; otherwise the URL is unchanged.
+	 *
+	 * @example
+	 * Renaming the type
 	 * ```ts
 	 * zk.xml.Utl.renType("/zkdemo/img/whatever-off.gif", "on");
 	 * //return "/zkdemo/img/whatever-on.gif"
 	 * ```
-	 * as shown above, it assumes the type is embedded after dash (-).
 	 * @param url - the URL to modify
 	 * @param type - the type to replace with
 	 * @returns the new URL after replacing the type
@@ -81,8 +94,11 @@ export var Utl = {
 	},
 
 	/**
-	 * @returns the concatenation of the text nodes under the specified DOM element.
+	 * Visits only the child elements and appends each one's `data` property.
+	 * A normal element has none, so the result is usually empty; text nodes are
+	 * not read.
 	 * @param el - the DOM element.
+	 * @returns the concatenated text
 	 */
 	getElementValue(el: HTMLElement): string {
 		var txt = '';
