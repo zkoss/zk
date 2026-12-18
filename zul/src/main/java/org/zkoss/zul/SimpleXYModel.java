@@ -27,6 +27,9 @@ import org.zkoss.zul.event.ChartDataEvent;
 /**
  * A XY data model implementation of {@link XYModel}.
  * A XY model is an N series of (X, Y) data objects .
+ * A {@link org.zkoss.zul.event.ChartDataEvent} is fired when a value is added,
+ * changed or removed, a series is removed, or the model is cleared.
+ * {@link #isAutoSort} is true by default.
  *
  * @author henrichen
  * @see XYModel
@@ -34,7 +37,9 @@ import org.zkoss.zul.event.ChartDataEvent;
  */
 public class SimpleXYModel extends AbstractChartModel implements XYModel {
 	private static final long serialVersionUID = 20091008182904L;
+	/** The data of each series, keyed by series. */
 	protected Map<Comparable<?>, List<XYPair>> _seriesMap = new HashMap<Comparable<?>, List<XYPair>>(8); //(series, XYPair)
+	/** The series, in the order they were first added. */
 	protected List<Comparable<?>> _seriesList = new ArrayList<Comparable<?>>();
 	private boolean _autoSort = true;
 
@@ -138,24 +143,38 @@ public class SimpleXYModel extends AbstractChartModel implements XYModel {
 		fireEvent(ChartDataEvent.REMOVED, null, null, -1, -1, null);
 	}
 
+	/** An (x,y) data of a series. */
 	protected static class XYPair implements java.io.Serializable {
 		private static final long serialVersionUID = 20091008182941L;
 		private Number _x;
 		private Number _y;
 
+		/** Constructs an (x,y) data.
+		 * @param x the x value
+		 * @param y the y value
+		 */
 		protected XYPair(Number x, Number y) {
 			_x = x;
 			_y = y;
 		}
 
+		/** Returns the x value.
+		 * @return the x value
+		 */
 		public Number getX() {
 			return _x;
 		}
 
+		/** Returns the y value.
+		 * @return the y value
+		 */
 		public Number getY() {
 			return _y;
 		}
 
+		/** Returns the values as an array.
+		 * @return the values in the order x, y
+		 */
 		public Number[] toNumbers() {
 			return new Number[] { _x, _y };
 		}

@@ -24,6 +24,8 @@ import org.zkoss.zul.event.ChartDataEvent;
 /**
  * A XYZ data model implementation of {@link XYZModel}.
  * A XYZ model is an N series of (X, Y, Z) data objects .
+ * Use the methods that take a z value to add or replace data; the (x,y)
+ * variants throw {@link UnsupportedOperationException}.
  *
  * @author henrichen
  * @see XYModel
@@ -34,12 +36,21 @@ public class SimpleXYZModel extends SimpleXYModel implements XYZModel {
 	private static final long serialVersionUID = 20091008183739L;
 
 	/** Not supported since we need not only x, y, but also z information.
+	 * @param series the series
+	 * @param x the x value
+	 * @param y the y value
+	 * @throws UnsupportedOperationException always
 	 */
 	public void addValue(Comparable<?> series, Number x, Number y) {
 		throw new UnsupportedOperationException("Use addValue(series, x, y, z) instead!");
 	}
 
 	/** Not supported since we need not only x, y, but also z information.
+	 * @param series the series
+	 * @param x the x value
+	 * @param y the y value
+	 * @param index the data index
+	 * @throws UnsupportedOperationException always
 	 */
 	public void addValue(Comparable<?> series, Number x, Number y, int index) {
 		throw new UnsupportedOperationException("Use addValue(series, x, y, z, index) instead!");
@@ -56,6 +67,11 @@ public class SimpleXYZModel extends SimpleXYModel implements XYZModel {
 	}
 
 	/** Not supported since we need not only x, y, but also z information.
+	 * @param series the series
+	 * @param x the x value
+	 * @param y the y value
+	 * @param index the data index
+	 * @throws UnsupportedOperationException always
 	 */
 	public void setValue(Comparable<?> series, Number x, Number y, int index) {
 		throw new UnsupportedOperationException("Use setValue(series, x, y, z, index) instead!");

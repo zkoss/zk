@@ -30,12 +30,20 @@ import org.zkoss.zul.event.ChartDataListener;
  */
 public abstract class AbstractChartModel implements ChartModel, java.io.Serializable {
 	private static final long serialVersionUID = 20091007120455L;
+	/** The registered listeners, in the order they were added. */
 	protected List<ChartDataListener> _listeners = new LinkedList<ChartDataListener>();
 
 	/** Fires a {@link ChartDataEvent} for all registered listener
 	 * (thru {@link #addChartDataListener}.
 	 *
 	 * <p>Note: you can invoke this method only in an event listener.
+	 * @param type the event type, one of {@link ChartDataEvent#CHANGED},
+	 * {@link ChartDataEvent#ADDED} and {@link ChartDataEvent#REMOVED}
+	 * @param series the series of the changed data, or null if not applicable
+	 * @param category the category of the changed data, or null if not applicable
+	 * @param seriesIndex the index of the series, or -1 if not applicable
+	 * @param categoryIndex the index of the category, or -1 if not applicable
+	 * @param data the data carried by the event, see {@link ChartDataEvent#getData}
 	 * @since 7.0.1
 	 */
 	protected void fireEvent(int type, Comparable<?> series, Comparable<?> category, int seriesIndex, int categoryIndex,

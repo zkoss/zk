@@ -30,6 +30,11 @@ import org.zkoss.zul.event.ChartDataEvent;
 /**
  * A Category data model implementation of {@link CategoryModel}.
  * A Category model is an N series of (category, value) data objects.
+ * A {@link org.zkoss.zul.event.ChartDataEvent} is fired when a value is added,
+ * changed or removed, or when the model is cleared. Setting a value equal to the
+ * current one fires nothing, and neither does removing a missing value.
+ * The collections returned by {@link #getSeries()}, {@link #getCategories()}
+ * and {@link #getKeys()} are live views, don't modify them directly.
  *
  * @author henrichen
  * @see CategoryModel

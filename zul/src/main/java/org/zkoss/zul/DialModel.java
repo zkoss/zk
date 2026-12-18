@@ -28,6 +28,9 @@ import org.zkoss.zul.event.DialChartDataEvent;
 
 /**
  * A data model to be used with dial chart.
+ * A dial model holds a list of {@link DialModelScale}s (one needle each) and the
+ * settings of the dial frame. Every change fires a
+ * {@link org.zkoss.zul.event.DialChartDataEvent} to the registered listeners.
  * @author henrichen
  *
  */
@@ -57,6 +60,7 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Returns the number of {@link DialModelScale}s.
+	 * @return the number of scales
 	 */
 	public int size() {
 		return _series.size();
@@ -81,6 +85,7 @@ public class DialModel extends AbstractChartModel {
 	 * @param extent angles in degree extended from the starting angle (counter clockwise is positive).
 	 * @param majorTickInterval the interval between major tick (in lower bound and upper bound).
 	 * @param minorTickCount the number of minor ticks between major tick.
+	 * @return the new scale, already added to this model
 	 */
 	public DialModelScale newScale(double lowerBound, double upperBound, double startAngle, double extent,
 			double majorTickInterval, int minorTickCount) {
@@ -94,7 +99,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Return the index of the specified model entry.
 	 * @param entry the DialModelScale
-	 * @return the index of the specified model entry.
+	 * @return the index of the specified model entry, or -1 if it is not in this model.
 	 */
 	public int indexOf(DialModelScale entry) {
 		return _series.indexOf(entry);
@@ -104,6 +109,7 @@ public class DialModel extends AbstractChartModel {
 	 * Returns the {@link DialModelScale} of the specified index.
 	 * @param index the index of the entry.
 	 * @return the DialModelScale.
+	 * @throws IndexOutOfBoundsException if the index is out of range
 	 */
 	public DialModelScale getScale(int index) {
 		return _series.get(index);
@@ -111,7 +117,7 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Remove the specified DialModelScale from this DialModel.
-	 * @param scale
+	 * @param scale the scale to remove
 	 */
 	public void removeScale(DialModelScale scale) {
 		int index = _series.indexOf(scale);
@@ -122,6 +128,8 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Get value of the scale per the specified index.
 	 * @param index the scale index.
+	 * @return the value of the scale
+	 * @throws IndexOutOfBoundsException if the index is out of range
 	 */
 	public double getValue(int index) {
 		return getScale(index).getValue();
@@ -131,6 +139,8 @@ public class DialModel extends AbstractChartModel {
 	 * add or update the value of a specified scale index.
 	 * @param index the index of the Scale
 	 * @param value the value
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 * @see #getValue
 	 */
 	public void setValue(int index, double value) {
 		getScale(index).setValue(value);
@@ -149,6 +159,8 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Set the background alpha of the dial frame (transparency, 0 ~ 255).
 	 * @param alpha the transparency of background color (0 ~ 255, default to 255 opaque).
+	 * A value out of this range is treated as 255.
+	 * @see #getFrameBgAlpha
 	 */
 	public void setFrameBgAlpha(int alpha) {
 		if (alpha == _bgAlpha) {
@@ -163,6 +175,7 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Get the background alpha of the dial frame (transparency, 0 ~ 255, opacue).
+	 * @return the alpha; default to 255
 	 */
 	public int getFrameBgAlpha() {
 		return _bgAlpha;
@@ -170,7 +183,10 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Set the background color of the dial frame.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getFrameBgColor
 	 */
 	public void setFrameBgColor(String color) {
 		if (Objects.equals(color, _bgColor)) {
@@ -189,6 +205,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Get the background color of the dial frame (in string as #RRGGBB).
 	 * null means default.
+	 * @return the color; default to "#FFFFFF"
 	 */
 	public String getFrameBgColor() {
 		return _bgColor;
@@ -197,6 +214,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Get the background color of the dial frame in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components, or null if the color is null
 	 */
 	public int[] getFrameBgRGB() {
 		return _bgRGB;
@@ -204,7 +222,10 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Set the foreground color of the dial frame.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getFrameFgColor
 	 */
 	public void setFrameFgColor(String color) {
 		if (Objects.equals(color, _fgColor)) {
@@ -223,6 +244,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Get the foreground color of the dial frame (in string as #RRGGBB).
 	 * null means default.
+	 * @return the color; null until it is set
 	 */
 	public String getFrameFgColor() {
 		return _fgColor;
@@ -231,6 +253,8 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Get the foreground color of the dial frame in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components; {128, 128, 128} until the color is set, and null
+	 * once it was set to a color and then to null
 	 */
 	public int[] getFrameFgRGB() {
 		return _fgRGB;
@@ -238,7 +262,11 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Set the 1st background color of the dial frame (for gradient starting color).
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); the gradient is drawn only if
+	 * the 2nd color is not null, and a null 1st color then fails when drawing
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getFrameBgColor1
 	 */
 	public void setFrameBgColor1(String color) {
 		if (Objects.equals(color, _bgColor1)) {
@@ -256,7 +284,7 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Get the 1st background color of the dial frame (in string as #RRGGBB) for gradient starting color.
-	 * null means use default.
+	 * @return the color; default to "#FFFFFF"
 	 */
 	public String getFrameBgColor1() {
 		return _bgColor1;
@@ -264,7 +292,7 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Get the 1st background color of the dial frame in int array (0: red, 1: green, 2:blue) for gradient starting color.
-	 * null means use default.
+	 * @return the color components, or null if the color is null
 	 */
 	public int[] getFrameBgRGB1() {
 		return _bgRGB1;
@@ -272,7 +300,10 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Set the 2nd background color of the dial frame (for gradient ending color).
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means no gradient background
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getFrameBgColor2
 	 */
 	public void setFrameBgColor2(String color) {
 		if (Objects.equals(color, _bgColor2)) {
@@ -290,7 +321,8 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Get the 2nd background color of the dial frame (in string as #RRGGBB) for gradient ending color.
-	 * null means default.
+	 * null means no gradient background.
+	 * @return the color; default to "#AAAADC"
 	 */
 	public String getFrameBgColor2() {
 		return _bgColor2;
@@ -298,7 +330,8 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Get the 2nd background color of the dial frame in int array (0: red, 1: green, 2:blue) for gradient ending color.
-	 * null means default.
+	 * null means no gradient background.
+	 * @return the color components, or null if the color is null
 	 */
 	public int[] getFrameBgRGB2() {
 		return _bgRGB2;
@@ -307,6 +340,8 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Set the Frame background gradient color direction (from bgColor1 to bgColor2); 
 	 * center_horizontal, center_vertical, horizontal, vertical. 
+	 * @param direction the direction; default to "vertical"
+	 * @see #getGradientDirection
 	 */
 	public void setGradientDirection(String direction) {
 		_gdirection = direction;
@@ -316,6 +351,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Returns the Frame background gradient color direction (from bgColor1 to bgColor2); 
 	 * center_horizontal, center_vertical, horizontal, vertical. 
+	 * @return the direction; default to "vertical"
 	 */
 	public String getGradientDirection() {
 		return _gdirection;
@@ -324,6 +360,7 @@ public class DialModel extends AbstractChartModel {
 	/**
 	 * Sets the radius percentage(0 ~ 1) of the meter's cap; default to 0.07.
 	 * @param radius the radius percentage(0 ~ 1) of the meter's cap.
+	 * @see #getCapRadius
 	 */
 	public void setCapRadius(double radius) {
 		_capRadius = radius;
@@ -340,9 +377,10 @@ public class DialModel extends AbstractChartModel {
 
 	/**
 	 * Fire the chart data event with the given property key.
-	 * @param type
-	 * @param propertyKey
-	 * @param data
+	 * @param type the event type, one of {@link ChartDataEvent#CHANGED},
+	 * {@link ChartDataEvent#ADDED} and {@link ChartDataEvent#REMOVED}
+	 * @param propertyKey the key of the changed property, see {@link DialChartDataEvent}
+	 * @param data the new value of the property, or the affected scale or index
 	 * @since 7.0.1
 	 */
 	protected void fireEvent(int type, String propertyKey, Object data) {

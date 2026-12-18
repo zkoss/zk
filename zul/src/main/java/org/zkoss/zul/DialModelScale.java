@@ -76,15 +76,24 @@ public class DialModelScale implements Serializable {
 		_model = model;
 	}
 
+	/** Returns the index of this scale in its {@link DialModel}.
+	 * @return the index, or -1 if this scale was removed from the model
+	 */
 	public int getIndex() {
 		return _model.indexOf(this);
 	}
 
-	/** Get the value */
+	/** Get the value
+	 * @return the value; default to 0
+	 */
 	public double getValue() {
 		return _value;
 	}
 
+	/** Sets the value, i.e. where the needle points to.
+	 * @param val the value
+	 * @see #getValue
+	 */
 	public void setValue(double val) {
 		if (Double.compare(_value, val) != 0) {
 			_value = val;
@@ -94,6 +103,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the text annotation of this scale.
+	 * @return the text annotation, or null if not set
 	 */
 	public String getText() {
 		return _text;
@@ -102,6 +112,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the text annotation of this scale; e.g. "Temperature" for a temperature dial meter.
 	 * @param text text annotation(subtitle) of this scale.
+	 * @see #getText
 	 */
 	public void setText(String text) {
 		if (!Objects.equals(text, _text)) {
@@ -112,7 +123,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the text annotation font.
-	 * @return the text annotation font.
+	 * @return the text annotation font; null means default.
 	 */
 	public Font getTextFont() {
 		return _textFont;
@@ -121,6 +132,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the text annotation font.
 	 * @param font the text annotation font.
+	 * @see #getTextFont
 	 */
 	public void setTextFont(Font font) {
 		if (!Objects.equals(font, _textFont)) {
@@ -131,7 +143,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Return the radius percentage(0 ~ 1) to place the text annotation.
-	 * @return the radius percentage(0 ~ 1) to place the text annotation.
+	 * @return the radius percentage(0 ~ 1) to place the text annotation; default to 0.7.
 	 */
 	public double getTextRadius() {
 		return _textRadius;
@@ -140,6 +152,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the radius percentage(0 ~ 1) to place the text annotation.
 	 * @param radius radius percentage(0 ~ 1) to place the text annotation.
+	 * @see #getTextRadius
 	 */
 	public void setTextRadius(double radius) {
 		if (Double.compare(_textRadius, radius) != 0) {
@@ -150,7 +163,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the value font.
-	 * @return the value font.
+	 * @return the value font; null means default.
 	 */
 	public Font getValueFont() {
 		return _valueFont;
@@ -159,6 +172,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the value font.
 	 * @param font the value font.
+	 * @see #getValueFont
 	 */
 	public void setValueFont(Font font) {
 		if (!Objects.equals(font, _valueFont)) {
@@ -169,7 +183,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Return the radius percentage(0 ~ 1) to place the value.
-	 * @return the radius percentage(0 ~ 1) to place the value.
+	 * @return the radius percentage(0 ~ 1) to place the value; default to 0.6.
 	 */
 	public double getValueRadius() {
 		return _valueRadius;
@@ -178,6 +192,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the radius percentage(0 ~ 1) to place the value.
 	 * @param radius radius percentage(0 ~ 1) to place the value.
+	 * @see #getValueRadius
 	 */
 	public void setValueRadius(double radius) {
 		if (Double.compare(_valueRadius, radius) != 0) {
@@ -188,7 +203,8 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Return the angle to place the value (counter clockwise is positive).
-	 * @return the angle to place the value (counter clockwise is positive).
+	 * @return the angle to place the value (counter clockwise is positive);
+	 * default to -90.
 	 */
 	public double getValueAngle() {
 		return _valueAngle;
@@ -197,6 +213,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the angle in degree to place the value (counter clockwise is positive).
 	 * @param angle angle in degree to place the value (counter clockwise is positive).
+	 * @see #getValueAngle
 	 */
 	public void setValueAngle(double angle) {
 		if (Double.compare(_valueAngle, angle) != 0) {
@@ -282,7 +299,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the tick label font.
-	 * @return the tick label font.
+	 * @return the tick label font; null means default.
 	 */
 	public Font getTickFont() {
 		return _tickFont;
@@ -291,6 +308,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the tick label font.
 	 * @param font the tick label font.
+	 * @see #getTickFont
 	 */
 	public void setTickFont(Font font) {
 		if (!Objects.equals(font, _tickFont)) {
@@ -301,7 +319,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Return the radius percentage(0 ~ 1) to place the tick label.
-	 * @return the radius percentage(0 ~ 1) to place the tick label.
+	 * @return the radius percentage(0 ~ 1) to place the tick label; default to 0.88.
 	 */
 	public double getTickRadius() {
 		return _tickRadius;
@@ -310,6 +328,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the radius percentage(0 ~ 1) to place the tick label.
 	 * @param radius radius percentage(0 ~ 1) to place the tick label.
+	 * @see #getTickRadius
 	 */
 	public void setTickRadius(double radius) {
 		if (Double.compare(_tickRadius, radius) != 0) {
@@ -320,7 +339,8 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the radius offset in percentage(0 ~ 1) between the tick and tick label.
-	 * @return the radius offset in percentage(0 ~ 1) between the tick and tick label.
+	 * @return the radius offset in percentage(0 ~ 1) between the tick and tick label;
+	 * default to 0.20.
 	 */
 	public double getTickLabelOffset() {
 		return _tickLabelOffset;
@@ -329,6 +349,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the radius offset in percentage(0 ~ 1) between the tick and tick label.
 	 * @param tickLabelOffset the radius offset in percentage(0 ~ 1) between the tick and tick label.
+	 * @see #getTickLabelOffset
 	 */
 	public void setTickLabelOffset(double tickLabelOffset) {
 		if (Double.compare(_tickLabelOffset, tickLabelOffset) != 0) {
@@ -339,7 +360,10 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Set the tick color.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getTickColor
 	 */
 	public void setTickColor(String color) {
 		if (Objects.equals(color, _tickColor)) {
@@ -358,6 +382,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Get the tick color of this scale(in string as #RRGGBB).
 	 * null means default.
+	 * @return the color, or null if not set
 	 */
 	public String getTickColor() {
 		return _tickColor;
@@ -366,18 +391,22 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Get the tick color of this scale in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components, or null if the color is not set
 	 */
 	public int[] getTickRGB() {
 		return _tickRGB;
 	}
 
 	/**
-	 * Setup the DailModel range.
+	 * Creates a color range in this scale and adds it to the scale.
 	 * @param lower the lower bound in the scale.
 	 * @param upper the upper bound in the scale.
-	 * @param color the color in #RRGGBB format (hexadecimal); default to blue.
-	 * @param innerRadius the inner radius percentage(0 ~ 1) of the range; default to 0.7.
-	 * @param outerRadius the outer radius percentage(0 ~ 1) of the range; default to 0.8;
+	 * @param color the color in #RRGGBB format (hexadecimal); null means blue.
+	 * @param innerRadius the inner radius percentage(0 ~ 1) of the range.
+	 * @param outerRadius the outer radius percentage(0 ~ 1) of the range.
+	 * @return the new range
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
 	 */
 	public DialModelRange newRange(double lower, double upper, String color, double innerRadius, double outerRadius) {
 		final DialModelRange range = new DialModelRange(this);
@@ -399,6 +428,7 @@ public class DialModelScale implements Serializable {
 	 * 
 	 * @param index the specified index.
 	 * @return the color range of the specified index.
+	 * @throws IndexOutOfBoundsException if the index is out of range
 	 */
 	public DialModelRange getRange(int index) {
 		return _ranges.get(index);
@@ -416,7 +446,7 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Returns the needle type of this scale ("pointer" or "pin")
-	 * @return the needle type of this scale ("pointer" or "pin")
+	 * @return the needle type of this scale ("pointer" or "pin"); default to "pointer"
 	 */
 	public String getNeedleType() {
 		return _needleType;
@@ -425,6 +455,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the needle type of this scale ("pointer" or "pin")
 	 * @param type the needle type of this scale ("pointer" or "pin")
+	 * @see #getNeedleType
 	 */
 	public void setNeedleType(String type) {
 		if (!Objects.equals(_needleType, type)) {
@@ -435,7 +466,10 @@ public class DialModelScale implements Serializable {
 
 	/**
 	 * Set the needle color.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means default.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getNeedleColor
 	 */
 	public void setNeedleColor(String color) {
 		if (Objects.equals(color, _needleColor)) {
@@ -454,6 +488,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Get the needle color of this scale(in string as #RRGGBB).
 	 * null means default.
+	 * @return the color, or null if not set
 	 */
 	public String getNeedleColor() {
 		return _needleColor;
@@ -462,6 +497,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Get the needle color of this scale in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components, or null if the color is not set
 	 */
 	public int[] getNeedleRGB() {
 		return _needleRGB;
@@ -470,6 +506,7 @@ public class DialModelScale implements Serializable {
 	/**
 	 * Sets the radius percentage(0 ~ 1) of the scale's needle; default to 0.9.
 	 * @param radius the radius percentage(0 ~ 1) of the scale's needle; default to 0.9.
+	 * @see #getNeedleRadius
 	 */
 	public void setNeedleRadius(double radius) {
 		if (Double.compare(_needleRadius, radius) != 0) {

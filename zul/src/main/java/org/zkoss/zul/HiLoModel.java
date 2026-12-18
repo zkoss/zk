@@ -29,52 +29,62 @@ import java.util.Date;
 public interface HiLoModel extends ChartModel {
 	/**
 	 * Get the only series.
+	 * @return the only series in legend, or null if not set
 	 */
 	public Comparable<?> getSeries();
 
 	/**
 	 * Set the only series.
 	 * @param series the only series in legend.
+	 * @see #getSeries
 	 */
 	public void setSeries(Comparable<?> series);
 
 	/**
 	 * Get data count.
+	 * @return the number of (date, open, high, low, close, volume) tuples
 	 */
 	public int getDataCount();
 
 	/**
 	 * Get date of a specified data index.
+	 * @param index the data index.
+	 * @return the date
 	 */
 	public Date getDate(int index);
 
 	/**
 	 * Get Open value of a specified data index.
 	 * @param index the data index.
+	 * @return the open value
 	 */
 	public Number getOpen(int index);
 
 	/**
 	 * Get High value of a specified data index.
 	 * @param index the data index.
+	 * @return the high value
 	 */
 	public Number getHigh(int index);
 
 	/**
 	 * Get Low value of a specified data index.
 	 * @param index the data index.
+	 * @return the low value
 	 */
 	public Number getLow(int index);
 
 	/**
 	 * Get close value of a specified data index.
 	 * @param index the data index.
+	 * @return the close value
 	 */
 	public Number getClose(int index);
 
 	/**
 	 * Get volume value of a specified data index.
 	 * @param index the data index.
+	 * @return the trading volume
 	 */
 	public Number getVolume(int index);
 

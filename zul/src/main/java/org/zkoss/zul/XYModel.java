@@ -28,18 +28,22 @@ import java.util.Collection;
 public interface XYModel extends ChartModel {
 
 	/**
-	 * Get a series of the specified index;
+	 * Returns the series of the specified index.
+	 * @param index the index of the series (0 based)
+	 * @return the series
 	 */
 	public Comparable<?> getSeries(int index);
 
 	/**
-	 * Get all series as a collection.
+	 * Returns all series as a collection.
+	 * @return the series
 	 */
 	public Collection<Comparable<?>> getSeries();
 
 	/**
 	 * Get data count of a specified series.
 	 * @param series the specified series.
+	 * @return the number of (x,y) data of the series, or 0 if there is no such series
 	 */
 	public int getDataCount(Comparable<?> series);
 
@@ -47,6 +51,10 @@ public interface XYModel extends ChartModel {
 	 * Get X value of a specified series and data index.
 	 * @param series the series.
 	 * @param index the data index.
+	 * @return the X value, or null if there is no such series (what
+	 * {@link SimpleXYModel} returns)
+	 * @throws IndexOutOfBoundsException if the index is out of range (what
+	 * {@link SimpleXYModel} throws)
 	 */
 	public Number getX(Comparable<?> series, int index);
 
@@ -54,6 +62,10 @@ public interface XYModel extends ChartModel {
 	 * Get Y value of a specified series and data index.
 	 * @param series the series.
 	 * @param index the data index.
+	 * @return the Y value, or null if there is no such series (what
+	 * {@link SimpleXYModel} returns)
+	 * @throws IndexOutOfBoundsException if the index is out of range (what
+	 * {@link SimpleXYModel} throws)
 	 */
 	public Number getY(Comparable<?> series, int index);
 
@@ -87,11 +99,14 @@ public interface XYModel extends ChartModel {
 
 	/**
 	 * Set model to autosort on x value for each series.
+	 * @param auto whether to autosort on x value
+	 * @see #isAutoSort
 	 */
 	public void setAutoSort(boolean auto);
 
 	/**
 	 * check whether to autosort on x value for each series; default is true.
+	 * @return whether to autosort on x value
 	 */
 	public boolean isAutoSort();
 
