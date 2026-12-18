@@ -21,14 +21,15 @@ import org.zkoss.zk.ui.Component;
  * @since 8.5.2
  */
 public class AuSyncErrorbox extends AuResponse {
-	/** A constructor for asking the client to sync the position all the errorboxes to its widget.
+	/** A constructor for asking the client to sync the position of all the
+	 * errorboxes of the desktop with their widgets.
 	 * @since 8.5.2
 	 */
 	public AuSyncErrorbox() {
 		super("syncAllErrorbox");
 	}
 	/** A constructor for asking the client to sync position of a widget and its the errorbox.
-	 * @param comp a component which is errorbox position would be sync.
+	 * @param comp the component whose errorbox is repositioned next to its widget.
 	 * @since 8.5.2
 	 */
 	public AuSyncErrorbox(Component comp) {

@@ -29,6 +29,11 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuScrollBy extends AuResponse {
+	/**
+	 * Constructs a response to scroll the browser window relatively.
+	 * @param x the offset in the horizontal direction (in pixels)
+	 * @param y the offset in the vertical direction (in pixels)
+	 */
 	public AuScrollBy(int x, int y) {
 		super("scrollBy", new Integer[] { new Integer(x), new Integer(y) });
 	}

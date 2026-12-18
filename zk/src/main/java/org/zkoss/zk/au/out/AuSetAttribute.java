@@ -31,11 +31,12 @@ import org.zkoss.zk.ui.Component;
 public class AuSetAttribute extends AuResponse {
 	/** Construct an instance for miscellaneous values, such as Boolean,
 	 * Integer and so on.
+	 * @param comp the component whose widget's attribute will be set
+	 * @param attr the attribute name
 	 * @param val the value. It could be null, String, Date,
 	 * {@link org.zkoss.zk.au.DeferredValue},
 	 * and any kind of objects that
 	 * the client accepts (marshaled by JSON).
-	
 	 * @since 5.0.0
 	 */
 	public AuSetAttribute(Component comp, String attr, Object val) {

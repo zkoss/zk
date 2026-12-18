@@ -34,6 +34,9 @@ public interface DeferredValue {
 	/** Returns the value.
 	 * It is called to retrieve the real value
 	 * by the ZK engine in the rendering phase.
+	 * It is called each time the data is encoded
+	 * ({@link AuResponse#getEncodedData}).
+	 * @return the value to send to the client
 	 */
 	public Object getValue();
 }

@@ -21,6 +21,8 @@ import org.zkoss.zk.ui.Desktop;
 
 /**
  * A response to ask the browser to send back its information.
+ * The client replies with an <code>onClientInfo</code> event, and only if the
+ * information differs from what it sent last time.
  *
  * @author tomyeh
  * @see org.zkoss.zk.ui.event.ClientInfoEvent
@@ -30,15 +32,15 @@ public class AuClientInfo extends AuResponse {
 	/** Constructs a client-info response with the specified desktop.
 	 *
 	 * @param desktop the desktop to get the client info back.
-	 * If null, the client info is sent back for each desktop in the
-	 * same browser window.
+	 * If null, the client info is sent back for the default desktop of
+	 * the browser window.
 	 * @since 3.0.0
 	 */
 	public AuClientInfo(Desktop desktop) {
 		super("clientInfo", desktop != null ? desktop.getId() : null);
 	}
 
-	/** Constructs a client-info response for all desktops of the same
+	/** Constructs a client-info response for the default desktop of the
 	 * browser window.
 	 */
 	public AuClientInfo() {

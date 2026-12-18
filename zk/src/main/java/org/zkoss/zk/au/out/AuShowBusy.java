@@ -30,7 +30,8 @@ import org.zkoss.zk.ui.Component;
 public class AuShowBusy extends AuResponse {
 	/** Constructs a busy message covering the whole browser.
 	 * To close, use {@link AuClearBusy#AuClearBusy()}.
-	 * @param mesg the message to show. Ignored if open is false.
+	 * @param mesg the message to show. A null value is treated as an empty
+	 * string, for which the client shows its default message.
 	 * @since 5.0.0
 	 */
 	public AuShowBusy(String mesg) {
@@ -40,7 +41,7 @@ public class AuShowBusy extends AuResponse {
 	/** Constructs a busy message covering only the specified component.
 	 * To close, use {@link AuClearBusy#AuClearBusy(Component)}.
 	 * @param comp the component that the busy message to cover.
-	 * @param mesg the message to show.
+	 * @param mesg the message to show. A null value is treated as an empty string.
 	 * @since 5.0.0
 	 */
 	public AuShowBusy(Component comp, String mesg) {
@@ -49,6 +50,7 @@ public class AuShowBusy extends AuResponse {
 
 	/** Default: zk.busy (i.e., only one response of this class and {@link AuClearBusy} will
 	 * be sent to the client in an execution for the same component, if any)
+	 * @return "zk.busy"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {

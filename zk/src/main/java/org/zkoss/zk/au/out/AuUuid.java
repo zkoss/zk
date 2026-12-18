@@ -22,6 +22,7 @@ import org.zkoss.zk.ui.Component;
  */
 public class AuUuid extends AuResponse {
 	/**
+	 * Constructs a response to rename the UUID of a widget at the client.
 	 * @param comp the component whose UUID has been changed.
 	 * @param oldid the old UUID.
 	 */

@@ -27,12 +27,16 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuPrint extends AuResponse {
+	/**
+	 * Constructs a response to ask the client to print the browser window.
+	 */
 	public AuPrint() {
 		super("print");
 	}
 
 	/** Default: zk.print (i.e., only one response of this class will
 	 * be sent to the client in an execution)
+	 * @return "zk.print"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {

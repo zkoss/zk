@@ -29,6 +29,12 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuMoveBy extends AuResponse {
+	/**
+	 * Constructs a response to move the browser window relatively.
+	 * Browsers might ignore the request.
+	 * @param x the offset in the horizontal direction (in pixels)
+	 * @param y the offset in the vertical direction (in pixels)
+	 */
 	public AuMoveBy(int x, int y) {
 		super("moveBy", new Integer[] { new Integer(x), new Integer(y) });
 	}

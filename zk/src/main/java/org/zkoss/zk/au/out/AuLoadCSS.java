@@ -23,8 +23,10 @@ import org.zkoss.zk.ui.Executions;
 public class AuLoadCSS extends AuResponse {
 
 	/**
-	 * Loads a CSS file.
-	 * @param href the URL of the CSS file
+	 * Loads a CSS file, with neither identifier nor media attribute.
+	 * @param href the URL of the CSS file, which is encoded as the other
+	 * constructor does.
+	 * @throws NullPointerException if there is no current execution.
 	 */
 	public AuLoadCSS(String href) {
 		this(href, null, null);
@@ -36,6 +38,7 @@ public class AuLoadCSS extends AuResponse {
 	 *            {@link Encodes#encodeURL(javax.servlet.ServletContext, javax.servlet.ServletRequest, javax.servlet.ServletResponse, String)}.
 	 * @param id the identifier. Ignored if not specified
 	 * @param media the media attribute. Ignored if not specified.
+	 * @throws NullPointerException if there is no current execution.
 	 */
 	public AuLoadCSS(String href, String id, String media) {
 		super("loadCSS", new String[] { Executions.encodeURL(href), id, media });

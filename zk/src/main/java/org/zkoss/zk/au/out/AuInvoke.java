@@ -29,12 +29,13 @@ import org.zkoss.zk.ui.Component;
  * Second, {@link #AuInvoke(String, Object...)} is used to invoke
  * a global function (at the client).
  *
- * <p>data[0]: the component<br/>
+ * <p>data[0]: the component, or null for a global function<br/>
  * data[1]: the client function name (i.e., JavaScript function)<br/>
- * data[2]: the second argument<br/>
- * data[3]: the third argument...
+ * data[2...]: the arguments of the function
  *
- * <p>Note: the first argument is always the component itself.
+ * <p>Note: the component is not passed as an argument. The function is
+ * called as a member of the component's peer widget, with the additional
+ * arguments only.
  * 
  * @author tomyeh
  * @since 3.0.0
@@ -168,15 +169,15 @@ public class AuInvoke extends AuResponse {
 
 	/** Construct AuInvoke to call a client function with variable number of
 	 * arguments.
-	 * Notice that the component itself will be inserted in front of
-	 * the specified argument array. In other words, the first argument
-	 * is the component itself, the second is the first item in the
-	 * argument array, and so on.<br/>
-	 * <code>zkType.function(comp, args[0], args[1], args[2]...)</code>
+	 * The function is called as a member of the peer widget of the component,
+	 * with the given arguments (the component is not passed).<br/>
+	 * <code>widget.function(args[0], args[1], args[2]...)</code>
 	 *
 	 * @param comp the component that this script depends on.
 	 * It cannot be null.
 	 * @param function the function name
+	 * @param args the arguments, which are passed as strings. It could be null
+	 * (no argument).
 	 * @since 3.6.0
 	 */
 	public AuInvoke(Component comp, String function, String... args) {

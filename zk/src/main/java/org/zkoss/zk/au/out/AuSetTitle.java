@@ -26,12 +26,17 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuSetTitle extends AuResponse {
+	/**
+	 * Constructs a response to set the title of the browser window.
+	 * @param title the title
+	 */
 	public AuSetTitle(String title) {
 		super("title", title);
 	}
 
 	/** Default: zk.title (i.e., only one response of this class will
 	 * be sent to the client in an execution)
+	 * @return "zk.title"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {

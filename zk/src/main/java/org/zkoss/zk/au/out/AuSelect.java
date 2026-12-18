@@ -27,16 +27,29 @@ import org.zkoss.zk.ui.Component;
  * @since 5.0.0
  */
 public class AuSelect extends AuResponse {
+	/**
+	 * Constructs a response to select the whole text of the component.
+	 * It has no effect if the widget at the client has no select method.
+	 * @param comp the component to select
+	 */
 	public AuSelect(Component comp) {
 		super("select", comp, comp);
 	}
 
+	/**
+	 * Constructs a response to select a portion of the text of the component.
+	 * It has no effect if the widget at the client has no select method.
+	 * @param comp the component to select
+	 * @param beg the start position of the selection
+	 * @param end the end position of the selection (excluded)
+	 */
 	public AuSelect(Component comp, int beg, int end) {
 		super("select", comp, new Object[] { comp, new Integer(beg), new Integer(end) });
 	}
 
 	/** Default: zk.select (i.e., only one response of this class
 	 * for the same component will be sent to the client in an execution)
+	 * @return "zk.select"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {
