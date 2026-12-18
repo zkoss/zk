@@ -68,9 +68,11 @@ import org.zkoss.zk.ui.sys.HtmlPageRenders;
  * <p>Alternative to {@link Script}, you can use the script directive
  * as shown below..
  *
- * <pre>{@code <?script src="/js/mine.js"?/>
- * <?script content="jq.IE6_ALPHAFIX=/.png/"?/>
+ * <pre>{@code <?script src="/js/mine.js"?>
+ * <?script content="zk.useStackup='auto';"?>
  * }</pre>
+ *
+ * <p>The component has no child.
  *
  * @author tomyeh
  */
@@ -80,6 +82,8 @@ public class Script extends AbstractComponent {
 	private String _packages;
 	private boolean _defer;
 
+	/** Constructs a script component with no source and no content.
+	 */
 	public Script() {
 	}
 
@@ -94,7 +98,10 @@ public class Script extends AbstractComponent {
 	/** Returns the character encoding of the source.
 	 * It is used with {@link #getSrc}.
 	 *
-	 * <p>Default: null.
+	 * <p>Default: null. The client then loads the source as UTF-8, except that
+	 * the browser decides for a source written into the page on the initial load
+	 * ({@link #isDefer} is false).
+	 * @return the character encoding, or null if not set.
 	 */
 	public String getCharset() {
 		return _charset;
@@ -102,7 +109,11 @@ public class Script extends AbstractComponent {
 
 	/** Sets the character encoding of the source.
 	 * It is used with {@link #setSrc}.
-	 * <p>Refer to <a href="http://www.w3schools.com/TAGS/ref_charactersets.asp">HTML Character Sets</a>for more information.
+	 * <p>If the value changes, the client is updated, but a source that has been
+	 * loaded is not loaded again.
+	 * @param charset the character encoding, such as "UTF-8". Null or an empty
+	 * string clears it.
+	 * @see #getCharset
 	 */
 	public void setCharset(String charset) {
 		if (charset != null && charset.length() == 0)
@@ -116,6 +127,8 @@ public class Script extends AbstractComponent {
 
 	/** Returns the URI of the source that contains the script codes.
 	 * <p>Default: null.
+	 * @return the URI as set. The client receives it encoded by
+	 * {@link org.zkoss.zk.ui.Execution#encodeURL}.
 	 */
 	public String getSrc() {
 		return _src;
@@ -123,12 +136,13 @@ public class Script extends AbstractComponent {
 
 	/** Sets the URI of the source that contains the script codes.
 	 *
-	 * <p>You either add the script codes directly with the {@link Label}
-	 * children, or
-	 * set the URI to load the script codes with {@link #setSrc}.
-	 * But, not both.
+	 * <p>The script codes of {@link #setContent} and the source can be used
+	 * together.
+	 * <p>If the value changes, the client is updated and loads the source.
 	 *
-	 * @param src the URI of the source that contains the script codes
+	 * @param src the URI of the source that contains the script codes.
+	 * Null or an empty string clears it.
+	 * @see #getSrc
 	 */
 	public void setSrc(String src) {
 		if (src != null && src.length() == 0)
@@ -150,12 +164,19 @@ public class Script extends AbstractComponent {
 	 * or a global function.
 	 * <p>Specifying true, if you want to access widgets. Notice that
 	 * <code>this</code> references to this script widget.
+	 *
+	 * <p>The value takes effect when the component is rendered.
+	 * It also decides how a source ({@link #setSrc}) is loaded.
+	 * @return true if the execution is deferred until the widget is mounted.
 	 */
 	public boolean isDefer() {
 		return _defer;
 	}
 
 	/** Sets whether to defer the execution of the script codes.
+	 * <p>It does not update the client, so it is meaningful only before the
+	 * component is rendered.
+	 * @param defer true to defer the execution until the widget is mounted.
 	 * @see #isDefer
 	 */
 	public void setDefer(boolean defer) {
@@ -172,6 +193,7 @@ public class Script extends AbstractComponent {
 	 *
 	 * <p>Deriving class can override this method to return whatever
 	 * it prefers (ignored if null).
+	 * @return the script codes, or null if none.
 	 * @since 3.0.0
 	 */
 	public String getContent() {
@@ -181,7 +203,11 @@ public class Script extends AbstractComponent {
 	/** Sets the content of the script element.
 	 * By content we mean the JavaScript codes that will be enclosed
 	 * by the HTML SCRIPT element.
+	 * <p>If the content changes, the client is updated and evaluates the new
+	 * script codes.
 	 *
+	 * @param content the script codes. Null or an empty string clears it.
+	 * @see #getContent
 	 * @since 3.0.0
 	 */
 	public void setContent(String content) {
@@ -195,19 +221,27 @@ public class Script extends AbstractComponent {
 		}
 	}
 
-	/** Returns the list of packages to load before evaluating the script
-	 * defined in {@link #getContent}.
-	 * It is meaning only if {@link #getContent} not null.
+	/** Returns the list of packages to load before the script runs,
+	 * i.e., before {@link #getContent} is evaluated or the {@link #getSrc} file is loaded.
+	 * <p>When the component is rendered, this order is guaranteed only if {@link #isDefer}
+	 * is true. If false, the content does not wait for the packages, and neither does
+	 * a source written into the page on the initial load.
 	 * <p>Default: null.
+	 * @return the comma-separated list of packages, or null if none.
 	 * @since 5.0.0
 	 */
 	public String getPackages() {
 		return _packages;
 	}
 
-	/** Sets the list of packages to load before evaluating the script
-	 * defined in {@link #getContent}.
+	/** Sets the list of packages to load before the script runs,
+	 * i.e., before {@link #getContent} is evaluated or the {@link #getSrc} file is loaded.
 	 * If more than a package to load, separate them with comma.
+	 * <p>When the component is rendered, this order is guaranteed only if {@link #isDefer}
+	 * is true (see {@link #getPackages}).
+	 * <p>If the value changes, the client is updated.
+	 * @param packages the packages to load. Null or an empty string clears it.
+	 * @see #getPackages
 	 * @since 5.0.0
 	 */
 	public void setPackages(String packages) {

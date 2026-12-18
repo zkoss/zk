@@ -28,6 +28,11 @@ import org.zkoss.zk.ui.event.Events;
  * <p>Notice that the timer won't fire any event until it is attached
  * to a page.
  *
+ * <p>Events: the client sends onTimer when the delay elapses (once, or
+ * repeatedly if {@link #isRepeats}), as long as the timer is running.
+ * A timer that is not repeating is considered stopped once it has fired
+ * ({@link #isRunning} returns false); call {@link #start} to fire it again.
+ *
  * @author tomyeh
  */
 public class Timer extends HtmlBasedComponent {
@@ -38,9 +43,16 @@ public class Timer extends HtmlBasedComponent {
 		addClientEvent(Timer.class, Events.ON_TIMER, CE_DUPLICATE_IGNORE);
 	}
 
+	/** Constructs a timer with no delay. It is running by default.
+	 */
 	public Timer() {
 	}
 
+	/** Constructs a timer with the given delay.
+	 * @param delay the number of milliseconds between successive action events.
+	 * If negative, 0 is assumed.
+	 * @see #setDelay
+	 */
 	public Timer(int delay) {
 		this();
 		_delay = Math.max(0, delay);
@@ -49,6 +61,7 @@ public class Timer extends HtmlBasedComponent {
 	/** Returns the delay, the number of milliseconds between
 	 * successive action events.
 	 * <p>Default: 0 (immediately).
+	 * @return the delay in milliseconds, never negative.
 	 */
 	public int getDelay() {
 		return _delay;
@@ -56,7 +69,9 @@ public class Timer extends HtmlBasedComponent {
 
 	/** Sets the delay, the number of milliseconds between
 	 * successive action events.
+	 * <p>If the value changes, the client is updated, and the timer is restarted if it is running.
 	 * @param delay If negative, 0 is assumed.
+	 * @see #getDelay
 	 */
 	public void setDelay(int delay) {
 		delay = Math.max(0, delay);
@@ -68,12 +83,16 @@ public class Timer extends HtmlBasedComponent {
 
 	/** Returns whether the timer shall send Event repeatedly.
 	 * <p>Default: false.
+	 * @return true if the event is sent repeatedly.
 	 */
 	public boolean isRepeats() {
 		return _repeats;
 	}
 
 	/** Sets whether the timer shall send Event repeatedly.
+	 * <p>If the value changes, the client is updated, and the timer is restarted if it is running.
+	 * @param repeats true to send the event every delay, rather than once.
+	 * @see #isRepeats
 	 */
 	public void setRepeats(boolean repeats) {
 		if (_repeats != repeats) {
@@ -84,6 +103,7 @@ public class Timer extends HtmlBasedComponent {
 
 	/** Returns whether this timer is running.
 	 * <p>Default: true.
+	 * @return true if the timer is running.
 	 * @see #stop
 	 * @see #start
 	 */
@@ -92,6 +112,7 @@ public class Timer extends HtmlBasedComponent {
 	}
 
 	/** Start or stops the timer.
+	 * @param running true to start ({@link #start}), false to stop ({@link #stop}).
 	 */
 	public void setRunning(boolean running) {
 		if (running)
@@ -101,6 +122,8 @@ public class Timer extends HtmlBasedComponent {
 	}
 
 	/** Stops the timer.
+	 * It does nothing if the timer is not running.
+	 * @see #isRunning
 	 */
 	public void stop() {
 		if (_running) {
@@ -110,6 +133,8 @@ public class Timer extends HtmlBasedComponent {
 	}
 
 	/** Starts the timer.
+	 * It does nothing if the timer is running.
+	 * @see #isRunning
 	 */
 	public void start() {
 		if (!_running) {
@@ -126,7 +151,7 @@ public class Timer extends HtmlBasedComponent {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link HtmlBasedComponent#service},
-	 * it also handles onOpen.
+	 * it marks a non-repeating timer as stopped when onTimer arrives.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

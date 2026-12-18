@@ -34,6 +34,8 @@ import org.zkoss.zk.ui.UiException;
  * which area is clicked.</li>
  * </ol>
  *
+ * <p>Only {@link Area} is allowed as a child.
+ *
  * @author tomyeh
  */
 public class Imagemap extends Image {
@@ -43,6 +45,9 @@ public class Imagemap extends Image {
 		return true;
 	}
 
+	/** Checks if the child to add is an {@link Area}.
+	 * @throws UiException if newChild is not an {@link Area}.
+	 */
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (!(newChild instanceof Area))
 			throw new UiException("Unsupported child for imagemap: " + newChild);

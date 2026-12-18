@@ -42,8 +42,10 @@ import org.zkoss.zul.mesg.MZul;
  * <p>You don't create {@link Fileupload} directly. Rather, use {@link #get()}
  * or {@link #get(String, String)}.
  *
- * <p>5.0.2: If the event thread is disabled, an onUpload event ({@link UploadEvent})
- * is posted to all root components when the upload dialog is closed.
+ * <p>If the event thread is disabled (the default), the <code>get</code> methods do not
+ * wait for the user. Instead, an onUpload event ({@link UploadEvent})
+ * is posted to all root components when the user submits the files and the
+ * dialog is closed, unless a listener is given to a <code>get</code> method.
  * If you want the event being sent to a particular component, specify the
  * component in the desktop's attribute called <code>org.zkoss.zul.Fileupload.target</code>.
  * For example,
@@ -56,7 +58,6 @@ import org.zkoss.zul.mesg.MZul;
  * <p>You can create it as a component and then listen to
  * the onUpload event ({@link UploadEvent}).
  *
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload">ZK Component Reference: Fileupload</a>.
  * <p>A non-XUL extension.
  *
  * @author tomyeh
@@ -66,15 +67,25 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	private static final Logger log = LoggerFactory.getLogger(Fileupload.class);
 	private static String _templ = "~./zul/html/fileuploaddlg.zul";
 
+	/** Constructs a button that opens the browser's file chooser, i.e., with the
+	 * upload attribute set to "true".
+	 */
 	public Fileupload() {
 		setUpload("true");
 	}
 
+	/** Constructs the upload button with the given label.
+	 * @param label the label, or null for no label.
+	 */
 	public Fileupload(String label) {
 		this();
 		setLabel(label);
 	}
 
+	/** Constructs the upload button with the given label and image.
+	 * @param label the label, or null for no label.
+	 * @param image the URI of the image, or null for no image.
+	 */
 	public Fileupload(String label, String image) {
 		this(label);
 		setImage(image);
@@ -83,12 +94,11 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	/** Opens a modal dialog with the default message and title,
 	 * and let user upload a file.
 	 *
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @return the uploaded media, or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 */
 	public static Media get() {
 		return get(null, null, false);
@@ -97,20 +107,19 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	/** Opens a modal dialog with the default message and title,
 	 * and let user upload a file.
 	 *
-	 * @param alwaysNative  whether to treat the uploaded file as binary
+	 * @param alwaysNative whether to treat the uploaded file as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
-	 * @since 3.0.0
+	 * @return the uploaded media, or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharset
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharsetFinder
+	 * @since 3.0.0
 	 */
 	public static Media get(boolean alwaysNative) {
 		return get(null, null, alwaysNative);
@@ -121,12 +130,11 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 *
 	 * @param message the message. If null, the default is used.
 	 * @param title the title. If null, the default is used.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @return the uploaded media, or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 */
 	public static Media get(String message, String title) {
 		return get(message, title, false);
@@ -137,56 +145,58 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 *
 	 * @param message the message. If null, the default is used.
 	 * @param title the title. If null, the default is used.
-	 * @param alwaysNative  whether to treat the uploaded file as binary
+	 * @param alwaysNative whether to treat the uploaded file as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
-	 * @since 3.0.0
+	 * @return the uploaded media, or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharset
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharsetFinder
+	 * @since 3.0.0
 	 */
 	public static Media get(String message, String title, boolean alwaysNative) {
 		final Media[] result = get(message, title, 1, alwaysNative);
 		return result != null ? result[0] : null;
 	}
 
-	/**
-	 * Opens a modal dialog to upload multiple files with
+	/** Opens a modal dialog to upload a file with
 	 * the default message and title.
-	 * 
-	 * @param listener The callback event listener when the event thread is disabled, the listener will be invoked, if it is not null.
-	 * Note: the target of the listener is always null.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * Set the listener parameter to retrieve the upload content when the upload has finished.
-	 * . For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 *
+	 * @param listener the callback invoked with an {@link UploadEvent} when the
+	 * user submits the files, if the event thread is disabled and the listener is
+	 * not null. The target of the event is always null.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the listener, or from the onUpload event
+	 * ({@link UploadEvent}) if the listener is null.
+	 * @since 6.5.3
 	 */
 	public static Media[] get(EventListener<UploadEvent> listener) {
 		return get(1, listener);
 	}
 
-	/**
-	 * Opens a modal dialog to upload multiple files with
+	/** Opens a modal dialog to upload multiple files with
 	 * the default message and title.
-	 * 
+	 *
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * @param listener The callback event listener when the event thread is disabled, the listener will be invoked, if it is not null.
-	 * Note: the target of the listener is always null.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * Set the listener parameter to retrieve the upload content when the upload has finished.
-	 * . For more information, refer to
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param listener the callback invoked with an {@link UploadEvent} when the
+	 * user submits the files, if the event thread is disabled and the listener is
+	 * not null. The target of the event is always null.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the listener, or from the onUpload event
+	 * ({@link UploadEvent}) if the listener is null.
+	 * @since 6.5.3
 	 */
 	public static Media[] get(int max, EventListener<UploadEvent> listener) {
 		return get(new HashMap<String, Object>(8), null, null, max, -1, false, listener);
@@ -196,13 +206,14 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 * the default message and title.
 	 *
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 */
 	public static Media[] get(int max) {
 		return get(null, null, max, false);
@@ -212,21 +223,22 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 * the default message and title.
 	 *
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * @param alwaysNative  whether to treat the uploaded files as binary
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param alwaysNative whether to treat the uploaded files as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
-	 * @since 3.0.0
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharset
 	 * @see org.zkoss.zk.ui.util.Configuration#getUploadCharsetFinder
+	 * @since 3.0.0
 	 */
 	public static Media[] get(int max, boolean alwaysNative) {
 		return get(null, null, max, alwaysNative);
@@ -235,17 +247,17 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	/** Opens a modal dialog to upload multiple files with
 	 * the specified message and title.
 	 *
-	 * <p>The returned format depending on the content type.
-	 *
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * If max is larger than 1000, 1000 is assumed.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 */
 	public static Media[] get(String message, String title, int max) {
 		return get(message, title, max, false);
@@ -254,20 +266,22 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	/** Opens a modal dialog to upload multiple files with
 	 * the specified message, title and options.
 	 *
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * If max is larger than 1000, 1000 is assumed.
-	 * @param alwaysNative  whether to treat the uploaded files as binary
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param alwaysNative whether to treat the uploaded files as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 * @since 3.0.0
 	 */
 	public static Media[] get(String message, String title, int max, boolean alwaysNative) {
@@ -277,49 +291,56 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	/** Opens a modal dialog to upload multiple files with
 	 * the specified message, title and options.
 	 *
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * If max is larger than 1000, 1000 is assumed.
-	 * @param maxsize the maximal upload size of the component.
-	 * @param alwaysNative  whether to treat the uploaded files as binary
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param maxsize the maximal total size, in kilobytes, of the files an user can
+	 * upload at once. If non-positive, the dialog does not check the size.
+	 * @param alwaysNative whether to treat the uploaded files as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event. For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the onUpload event ({@link UploadEvent}), as described
+	 * in the class description.
 	 * @since 3.6.0
 	 */
 	public static Media[] get(String message, String title, int max, int maxsize, boolean alwaysNative) {
 		return get(new HashMap<String, Object>(8), message, title, max, maxsize, alwaysNative);
 	}
 
-	/**
-	 * Opens a modal dialog to upload multiple files with
+	/** Opens a modal dialog to upload multiple files with
 	 * the specified message, title and options.
 	 *
+	 * @param params the parameters passed to the dialog template. It is filled with
+	 * the entries of the other arguments.
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * If max is larger than 1000, 1000 is assumed.
-	 * @param maxsize the maximal upload size of the component.
-	 * @param alwaysNative  whether to treat the uploaded files as binary
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param maxsize the maximal total size, in kilobytes, of the files an user can
+	 * upload at once. If non-positive, the dialog does not check the size.
+	 * @param alwaysNative whether to treat the uploaded files as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @param listener The callback event listener when the event thread is disabled, the listener will be invoked, if it is not null.
-	 * Note: the target of the listener is always null.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event or set the listener parameter to retrieve the upload content when the upload has finished.
-	 * . For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @param listener the callback invoked with an {@link UploadEvent} when the
+	 * user submits the files, if the event thread is disabled and the listener is
+	 * not null. The target of the event is always null.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the listener, or from the onUpload event
+	 * ({@link UploadEvent}) if the listener is null.
 	 * @since 6.5.3
 	 */
 	public static Media[] get(Map<String, Object> params, String message, String title, int max, int maxsize,
@@ -327,30 +348,37 @@ public class Fileupload extends Button { //not XulElement since not applicable
 		return get(params, message, title, null, max, maxsize, alwaysNative, listener);
 	}
 
-	/**
-	 * Opens a modal dialog to upload multiple files with
+	/** Opens a modal dialog to upload multiple files with
 	 * the specified message, title and options.
 	 *
-	 * @param accept specifies the types of files that the server accepts,
-	 *  the setting only works with HTML5 supported browsers
+	 * @param params the parameters passed to the dialog template. It is filled with
+	 * the entries of the other arguments, so it cannot be null.
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
+	 * @param accept the types of files that the file chooser accepts, such as
+	 * ".png|image/*" (separated by "|", not a comma); null for no restriction.
+	 * It takes effect only on browsers supporting the HTML5 accept attribute.
 	 * @param max the maximal allowed number that an user can upload
-	 * at once. If non-positive, 1 is assumed.
-	 * If max is larger than 1000, 1000 is assumed.
-	 * @param maxsize the maximal upload size of the component.
-	 * @param alwaysNative  whether to treat the uploaded files as binary
+	 * at once. If 0, 1 is assumed. A positive value is capped at 1000.
+	 * A negative value (clamped at -1000) is passed to the dialog, which then
+	 * does not limit the number of files.
+	 * @param maxsize the maximal total size, in kilobytes, of the files an user can
+	 * upload at once. If non-positive, the dialog does not check the size.
+	 * @param alwaysNative whether to treat the uploaded files as binary
 	 * stream, regardless its content type.
 	 * If false (the default), it will convert to
 	 * {@link org.zkoss.image.Image}, {@link org.zkoss.sound.Audio},
 	 * binary stream, or text files depending on the content type.
-	 * @param listener The callback event listener when the event thread is disabled, the listener will be invoked, if it is not null.
-	 * Note: the target of the listener is always null.
-	 * @return null if the uploaded content, or null if not uploaded.
-	 * Notice, by default, the event thread is disabled, and this
-	 * method won't suspend and always returns null.
-	 * To retrieve the uploaded content, the developer
-	 * has to listen the onUpload event or set the listener parameter to retrieve the upload content when the upload has finished.
-	 * . For more information, refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Fileupload#Event_Thread_Disabled">ZK Component Reference: Fileupload</a>.
+	 * @param listener the callback invoked with an {@link UploadEvent} when the
+	 * user submits the files, if the event thread is disabled and the listener is
+	 * not null. The target of the event is always null.
+	 * @return the uploaded media (at least one), or null if nothing is uploaded.
+	 * By default the event thread is disabled; then this method does not wait
+	 * for the user and returns null right after the dialog is shown. Retrieve the
+	 * uploaded content from the listener, or from the onUpload event
+	 * ({@link UploadEvent}) if the listener is null.
+	 * @throws UiException if the dialog cannot be created or shown. The exception
+	 * thrown by the failure is wrapped.
 	 * @since 7.0.2
 	 */
 	public static Media[] get(Map<String, Object> params, String message, String title, String accept, int max,
@@ -383,6 +411,15 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 * an empty map and invoke this method to retrieve the media.
 	 * It is designed to allow applications to customize the creation of 
 	 * the dialog, such as adding more parameters.
+	 * @param params the parameters passed to the dialog template.
+	 * @param message the message. If null, the default is used.
+	 * @param title the title. If null, the default is used.
+	 * @param max the maximal number of files. See {@link #get(int)}.
+	 * @param maxsize the maximal total size in kilobytes. See
+	 * {@link #get(String, String, int, int, boolean)}.
+	 * @param alwaysNative whether to treat the uploaded files as binary stream.
+	 * @return the uploaded media, or null if nothing is uploaded
+	 * (always null if the event thread is disabled).
 	 * @since 5.0.11
 	 */
 	protected static Media[] get(Map<String, Object> params, String message, String title, int max, int maxsize,
@@ -400,6 +437,10 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	 *
 	 * <p>Note: the template has no effect, if you use {@link Fileupload} as
 	 * a component (and embed it to a page).
+	 * <p>Default: <code>~./zul/html/fileuploaddlg.zul</code>.
+	 * @param uri the URI of the template.
+	 * @throws IllegalArgumentException if uri is null or empty.
+	 * @see #getTemplate
 	 */
 	public static void setTemplate(String uri) {
 		if (uri == null || uri.length() == 0)
@@ -408,6 +449,8 @@ public class Fileupload extends Button { //not XulElement since not applicable
 	}
 
 	/** Returns the template used to create the upload modal dialog.
+	 * @return the URI of the template.
+	 * @see #setTemplate
 	 */
 	public static String getTemplate() {
 		return _templ;

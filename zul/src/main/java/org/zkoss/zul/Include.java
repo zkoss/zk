@@ -65,8 +65,8 @@ import org.zkoss.zul.mesg.MZul;
  *
  * <p>Non-XUL extension.
  *
- * <p>If this component is the only child of its parent, the default width
- * and height will become 100%.
+ * <p>If this component has no sibling, the client sets its width and height
+ * to 100% unless they are specified.
  *
  * <h2>The instant mode</h2>
  *
@@ -82,7 +82,8 @@ import org.zkoss.zul.mesg.MZul;
  * If you want to create it programmatically, you have to invoke {@link #afterCompose}
  * after assigning the source ({@link #setSrc}).</li>
  * <li>The instant mode doesn't support {@link #setProgressing} nor
- * {@link #setLocalized}</li>
+ * {@link #setLocalized}: they throw {@link UnsupportedOperationException}
+ * when set to true while the mode is explicitly <code>instant</code>.</li>
  * <li>The directives of the included page won't be included.
  * It means &lt;?style?&gt; won't be evaluated.
  * Thus, if you want to embed JavaScript files or codes in a page
@@ -123,19 +124,16 @@ import org.zkoss.zul.mesg.MZul;
  * <p>Notice that invoking {@link #setProgressing} or {@link #setLocalized}
  * with true will imply the <code>defer</code> mode (if the mode is <code>auto</code>).
  *
- * <p><b>Backward Compatibility:</b>
- * Since 3.6.2, there are three modes: auto (default), instant and defer.
- * The behavior prior to 3.6.2 is the same as the defer mode.
- * The default mode is <code>auto</code> since 5.0.
- * However, you can change it to <code>defer</code> by specifying a library
+ * <p>There are three modes: auto (default), instant and defer.
+ * You can change the default of all includes by specifying a library
  * property named <code>org.zkoss.zul.include.mode</code> (for backward
- * compatibility).
+ * compatibility, e.g., <code>defer</code>), which is read when the first
+ * include component is created.
  *
  * <h2>Passing Parameters</h2>
  *
  * <p>There are two ways to pass parameters to the included page:
- * <p>First, since ZK 3.0.4,
- * you can use {@link #setDynamicProperty}, or, in ZUL,
+ * <p>First, you can use {@link #setDynamicProperty}, or, in ZUL,
  * <pre><code>&lt;include src="/WEB-INF/mypage" arg="something"/&gt;</code></pre>
  *
  * <p>Second, you can use the query string:
@@ -208,10 +206,16 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	//F70-ZK-2455 change enclosing tag
 	private String _tag = "div";
 
+	/** Constructs an include component with no source.
+	 */
 	public Include() {
 		setAttribute("z$is", Boolean.TRUE); //optional but optimized to mean no need to generate z$is since client handles it
 	}
 
+	/** Constructs an include component with the given source.
+	 * @param src the source URI. If null or empty, nothing is included.
+	 * @see #setSrc
+	 */
 	public Include(String src) {
 		this();
 		setSrc(src);
@@ -227,6 +231,11 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	 * if the current mode is <code>auto</code>.
 	 * 
 	 * <p>Default: false.
+	 * <p>If the value changes, the content is reloaded.
+	 * @param progressing true to show the message.
+	 * @throws UnsupportedOperationException if progressing is true and the mode
+	 * is <code>instant</code> (explicitly, see {@link #setMode}).
+	 * @see #getProgressing
 	 * @since 3.0.4
 	 */
 	public void setProgressing(boolean progressing) {
@@ -249,6 +258,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	/**
 	 * Returns whether to show the {@link MZul#PLEASE_WAIT} message before a long operation.
 	 * <p>Default: false.
+	 * @return true if the message is shown before a long operation.
 	 * @since 3.0.4
 	 */
 	public boolean getProgressing() {
@@ -257,7 +267,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 
 	/**
 	 * Internal use only.
-	 *@since 3.0.4
+	 * @since 3.0.4
 	 */
 	public void onEchoInclude() {
 		Clients.clearBusy();
@@ -266,6 +276,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 
 	/** Returns the src.
 	 * <p>Default: null.
+	 * @return the source URI as set, or null if nothing is included.
 	 */
 	public String getSrc() {
 		return _src;
@@ -273,8 +284,8 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 
 	/** Sets the src.
 	 *
-	 * <p>If src is changed, the whole component is invalidate.
-	 * Thus, you want to smart-update, you have to override this method.
+	 * <p>If src is changed, the whole component is invalidated (and the
+	 * page is included again). There is no smart update.
 	 *
 	 * @param src the source URI. If null or empty, nothing is included.
 	 * You can specify the source URI with the query string and they
@@ -282,6 +293,8 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	 * of {@link Execution#getParameter} or javax.servlet.ServletRequest's getParameter.
 	 * For example, if "/a.zul?b=c" is specified, you can access
 	 * the parameter with ${param.b} in a.zul.
+	 * A query string makes the <code>auto</code> mode choose the defer mode.
+	 * @see #getSrc
 	 * @see #setDynamicProperty
 	 */
 	public void setSrc(String src) {
@@ -312,7 +325,9 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	/** Returns the inclusion mode.
 	 * There are three modes: auto, instant and defer.
 	 * The behavior prior to 3.6.2 is the same as the defer mode.
-	 * <p>Default: auto (since 5.0.0).
+	 * <p>Default: auto, unless the library property
+	 * <code>org.zkoss.zul.include.mode</code> specifies another one.
+	 * @return the mode: "auto", "instant" or "defer".
 	 * @since 3.6.2
 	 */
 	public String getMode() {
@@ -320,7 +335,12 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	}
 
 	/** Sets the inclusion mode.
+	 * <p>If the mode changes, the content is reloaded.
 	 * @param mode the inclusion mode: auto, instant or defer.
+	 * @throws WrongValueException if mode is none of them (null included).
+	 * @throws UnsupportedOperationException if mode is "instant" while
+	 * {@link #isLocalized} or {@link #getProgressing} is true.
+	 * @see #getMode
 	 * @since 3.6.2
 	 */
 	public void setMode(String mode) throws WrongValueException {
@@ -340,15 +360,20 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	}
 
 	/** Returns the name of the enclosing tag.
-	 * <p>Default: div 
+	 * <p>Default: div
+	 * @return the name of the enclosing tag.
 	 * @since 7.0.4
 	 */
 	public String getEnclosingTag() {
 		return _tag;
 	}
 
-	/**Sets the the name of the enclosing tag
+	/** Sets the name of the enclosing tag.
 	 * <p>Default: div
+	 * <p>The new name takes effect the next time the component is redrawn.
+	 * @param tag the name of the tag, such as "span". It is not validated.
+	 * @throws IllegalArgumentException if tag is null or empty.
+	 * @see #getEnclosingTag
 	 * @since 7.0.4
 	 */
 	public void setEnclosingTag(String tag) {
@@ -406,16 +431,23 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	}
 
 	/** Returns whether the source depends on the current Locale.
-	 * If true, it will search xxx_en_US.yyy, xxx_en.yyy and xxx.yyy
-	 * for the proper content, where src is assumed to be xxx.yyy.
+	 * Setting it to true makes the <code>auto</code> mode choose the defer mode.
+	 * This component itself does not change the included URI according to the
+	 * locale.
 	 *
-	 * <p>Default: false;
+	 * <p>Default: false.
+	 * @return true if the source is regarded as locale-dependent.
 	 */
 	public boolean isLocalized() {
 		return _localized;
 	}
 
 	/** Sets whether the source depends on the current Locale.
+	 * <p>If the value changes, the content is reloaded.
+	 * @param localized whether the source depends on the current Locale.
+	 * @throws UnsupportedOperationException if localized is true and the mode
+	 * is <code>instant</code> (explicitly, see {@link #setMode}).
+	 * @see #isLocalized
 	 */
 	public void setLocalized(boolean localized) {
 		if (_localized != localized) {
@@ -447,7 +479,8 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	 *--&gt;
 	 *&lt;/div&gt;</code></pre>
 	 *
-	 * <p>Notice that it is ignored in the instance mode ({@link #getMode}).
+	 * <p>Notice that it is ignored in the instant mode ({@link #getMode}).
+	 * @return true if the content is generated inside an HTML comment.
 	 * @since 5.0.0
 	 */
 	public boolean isComment() {
@@ -456,6 +489,9 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 
 	/** Sets  whether to generate the included content inside
 	 * the HTML comment.
+	 * <p>It takes effect the next time the content is rendered; the client is
+	 * not updated by this method.
+	 * @param comment true to generate the content inside the HTML comment.
 	 * @see #isComment
 	 * @since 5.0.0
 	 */
@@ -486,6 +522,9 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 		super.onPageAttached(newpage, oldpage);
 	}
 
+	/** Called when the onAfterCompose event posted by {@link #onPageAttached} arrives.
+	 * It invokes {@link #afterCompose} if it has not been invoked yet.
+	 */
 	public void onAfterCompose() {
 		if (!_afterComposed)
 			afterCompose();
@@ -532,6 +571,8 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	}
 
 	/** Returns whether a dynamic property is defined.
+	 * @param name the name of the property.
+	 * @return true if the property is defined (even if its value is null).
 	 */
 	public boolean hasDynamicProperty(String name) {
 		return _dynams != null && _dynams.containsKey(name);
@@ -544,6 +585,8 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	/** Returns the parameter associated with the specified name,
 	 * or null if not found.
 	 *
+	 * @param name the name of the property.
+	 * @return the value of the property, or null if not found.
 	 * @since 3.0.4
 	 * @see #setDynamicProperty
 	 */
@@ -556,8 +599,11 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 	 *
 	 * <p>For example, if setDynamicProperty("abc", new Integer(4)) is called,
 	 * then the included page can retrieved the abc property
-	 * by use of <code>${reqestScope.abc}</code>
+	 * by use of <code>${requestScope.abc}</code>
 	 *
+	 * @param name the name of the property.
+	 * @param value the value of the property. If null, the included page sees
+	 * the attribute removed.
 	 * @since 3.0.4
 	 */
 	public void setDynamicProperty(String name, Object value) {

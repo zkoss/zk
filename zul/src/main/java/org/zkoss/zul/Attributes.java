@@ -45,15 +45,16 @@ public class Attributes {
 	public static final String SHALL_RENDER_ITEM = "org.zkoss.zul.ShallRenderItem";
 
 	/**
-	 * It is used to store the items which are rendered from model 
+	 * It is used to store the items which are rendered from model.
 	 */
 	public static final String MODEL_RENDERAS = "org.zkoss.zul.model.renderAs";
 
 	/**
-	 * This is used to revert the fix of ZK-5468 starting from ZK 10.0.0, which is caused
-	 * all Components with Model to be re-rendered when the model is changed, such as
-	 * in Listbox and Grid without ROD, as well as in Tabbox, Searchbox, Stepbar,
-	 * Organigram, and Chosenbox.
+	 * Set it to true, as an attribute of a component (or its ancestor) or as a library
+	 * property, to update the component selectively when its model changes.
+	 * Starting from ZK 10.0.0, all components with a model are re-rendered when the model
+	 * is changed, such as in Listbox and Grid without ROD, as well as in Tabbox,
+	 * Searchbox, Stepbar, Organigram, and Chosenbox, unless this is set.
 	 * <p>Note: This attribute is intended solely for backward compatibility and
 	 * is not meant to be used by developers for other purposes.
 	 *
