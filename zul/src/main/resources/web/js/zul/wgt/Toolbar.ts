@@ -15,8 +15,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
 
 /**
  * The interface {@link zul.wgt.ToolbarChild} deduced from `za11y/zul/wgt-a11y.ts`.
- * According to {@link https://www.zkoss.org/wiki/ZK_Component_Reference/Essential_Components/Toolbar},
- * children of {@link zul.wgt.Toolbar} are mainly {@link zul.wgt.Toolbarbutton}, but
+ * Children of {@link zul.wgt.Toolbar} are mainly {@link zul.wgt.Toolbarbutton}, but
  * {@link zul.wgt.Button} and {@link zul.wgt.Space} are also possible.
  */
 export interface ToolbarChild extends zul.Widget {
@@ -28,12 +27,10 @@ export interface ToolbarChild extends zul.Widget {
 /**
  * A toolbar.
  *
- * <p>Mold:
- * <ol>
- * <li>default</li>
- * <li>panel: this mold is used for {@link zul.wnd.Panel} component as its
- * foot toolbar.</li>
- * </ol>
+ * Mold:
+ * - `default`
+ * - `panel`: this mold is used for {@link zul.wnd.Panel} component as its
+ *   foot toolbar.
  * @defaultValue {@link getZclass}: z-toolbar
  */
 @zk.WrapClass('zul.wgt.Toolbar')
@@ -52,9 +49,10 @@ export class Toolbar extends zul.Widget {
 	_open?: boolean;
 
 	/**
-	 * @returns the alignment of any children added to this toolbar. Valid values
+	 * Returns the alignment of any children added to this toolbar. Valid values
 	 * are "start", "end" and "center".
-	 * @defaultValue `"start"`
+	 * @returns the alignment
+	 * @defaultValue `"start"`.
 	 */
 	getAlign(): string {
 		return this._align;
@@ -62,8 +60,12 @@ export class Toolbar extends zul.Widget {
 
 	/**
 	 * Sets the alignment of any children added to this toolbar. Valid values
-	 * are "start", "end" and "center".
-	 * @defaultValue `"start"`, if null, "start" is assumed.
+	 * are "start", "end" and "center". The toolbar is rerendered.
+	 * @param align - the alignment; the server treats `null` as "start", this widget
+	 * keeps it as is
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getAlign
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -77,7 +79,8 @@ export class Toolbar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the orient.
+	 * Returns the orientation of the toolbar.
+	 * @returns the orient, either `"horizontal"` or `"vertical"`
 	 * @defaultValue `"horizontal"`.
 	 */
 	getOrient(): string {
@@ -85,8 +88,11 @@ export class Toolbar extends zul.Widget {
 	}
 
 	/**
-	 * Sets the orient.
-	 * @param orient - either "horizontal" or "vertical".
+	 * Sets the orientation of the toolbar. The toolbar is rerendered.
+	 * @param orient - either `"horizontal"` or `"vertical"`
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getOrient
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
@@ -100,9 +106,11 @@ export class Toolbar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether toolbar has a button that shows a popup
+	 * Returns whether toolbar has a button that shows a popup
 	 * which contains those content weren't able to fit in the toolbar.
-	 * If overflowPopup is false, toolbar will display multiple rows when content is wider than toolbar.
+	 * If overflowPopup is false, toolbar will display multiple rows when content is
+	 * wider than toolbar.
+	 * @returns whether the toolbar has the overflow popup
 	 * @defaultValue `false`.
 	 * @since 8.6.0
 	 */
@@ -113,9 +121,12 @@ export class Toolbar extends zul.Widget {
 	/**
 	 * Set whether toolbar has a button that shows a popup
 	 * which contains those content weren't able to fit in the toolbar.
-	 * If overflowPopup is false, toolbar will display multiple rows when content is wider than toolbar.
-	 *
+	 * If overflowPopup is false, toolbar will display multiple rows when content is
+	 * wider than toolbar. The toolbar is rerendered.
 	 * @param overflowPopup - whether toolbar has a button that shows a popup
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see isOverflowPopup
 	 * @since 8.6.0
 	 */
 	setOverflowPopup(overflowPopup: boolean, opts?: Record<string, boolean>): this {
@@ -130,7 +141,8 @@ export class Toolbar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the overflow sclass name of overflow popup icon of this toolbar.
+	 * Returns the overflow sclass name of overflow popup icon of this toolbar.
+	 * @returns the style class of the icon
 	 * @defaultValue `"z-icon-ellipsis-h"`.
 	 * @since 9.6.0
 	 */
@@ -142,7 +154,12 @@ export class Toolbar extends zul.Widget {
 	 * Sets the overflow sclass name of overflow popup icon of this toolbar.
 	 * When overflowPopup is true, toolbar has a button that shows a popup
 	 * users can customize the overflow popup icon.
-	 * @param overflowPopupIconSclass - the overflow sclass name of overflow popup icon of this toolbar
+	 * @param overflowPopupIconSclass - the overflow sclass name of overflow popup icon
+	 * of this toolbar
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getOverflowPopupIconSclass
 	 * @since 9.6.0
 	 */
 	setOverflowPopupIconSclass(overflowPopupIconSclass: string, opts?: Record<string, boolean>): this {
@@ -158,7 +175,10 @@ export class Toolbar extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Listens to the overflow button if {@link isOverflowPopup}.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this.isOverflowPopup()) {
@@ -167,7 +187,6 @@ export class Toolbar extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		const popup = this.$n('pp');
 		if (popup) {
@@ -202,6 +221,11 @@ export class Toolbar extends zul.Widget {
 		zk(this.$n('pp')).position(this.$n_(), 'after_end');
 	}
 
+	/**
+	 * Closes the overflow popup when the user clicks outside the toolbar; it is called
+	 * by the `onFloatUp` watch.
+	 * @param ctl - the controller of the watch
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if (!zUtl.isAncestor(this, ctl.origin))
 			this._closePopup();
@@ -218,11 +242,19 @@ export class Toolbar extends zul.Widget {
 		this.setFloating_(false);
 	}
 
+	/**
+	 * Moves the children that do not fit into the overflow popup, if
+	 * {@link isOverflowPopup}; it is called by the `onCommandReady` watch.
+	 */
 	onCommandReady(): void {
 		if (this.desktop && this.isOverflowPopup())
 			this._adjustContent();
 	}
 
+	/**
+	 * Moves the children that do not fit into the overflow popup (and back), if
+	 * {@link isOverflowPopup}; it is called when the size changes.
+	 */
 	override onSize(): void {
 		super.onSize();
 		if (this.desktop && this.isOverflowPopup()) {
@@ -283,7 +315,11 @@ export class Toolbar extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style classes of the `panel` mold, the vertical orientation, the tabs
+	 * parent and the overflow popup.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let /*safe*/ sc = super.domClass_(no);
 		if (!no?.zclass) {
@@ -304,7 +340,6 @@ export class Toolbar extends zul.Widget {
 	// Bug ZK-1706 issue: we have to expand the width of the content div when
 	// align="left", others won't support
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
 	override setFlexSizeW_(flexSizeW: HTMLElement, zkn: zk.JQZK, width: number, isFlexMin?: boolean): void {
 		super.setFlexSizeW_(flexSizeW, zkn, width, isFlexMin);
 		if (!isFlexMin && this.getAlign() == 'start') {
@@ -315,12 +350,20 @@ export class Toolbar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether is in panel mold or not.
+	 * Returns whether it is in the `panel` mold.
+	 * @returns whether is in panel mold or not
 	 */
 	inPanelMold(): boolean {
 		return this._mold == 'panel';
 	}
 
+	/**
+	 * Appends a child; a child appended while the overflow popup is in use goes into
+	 * the popup. This override always returns `false`.
+	 * @param child - the child to append
+	 * @param ignoreDom - whether to skip the DOM update
+	 * @returns the value of this override (`false`), not the base class's result
+	 */
 	override appendChild(child: zk.Widget, ignoreDom?: boolean): boolean {
 		super.appendChild(child, ignoreDom);
 		const popup = this.$n('pp');
@@ -329,6 +372,13 @@ export class Toolbar extends zul.Widget {
 		return false;
 	}
 
+	/**
+	 * Removes a child; the overflow popup is closed if the child is the last one in
+	 * it. This override always returns `false`.
+	 * @param child - the child to remove
+	 * @param ignoreDom - whether to skip the DOM update
+	 * @returns the value of this override (`false`), not the base class's result
+	 */
 	override removeChild(child: zk.Widget, ignoreDom?: boolean): boolean {
 		const popupNode = this.$n('pp'),
 			childNode = child.$n();
@@ -343,15 +393,16 @@ export class Toolbar extends zul.Widget {
 		return false;
 	}
 
-	// protected
-	/** @internal */
+	/**
+	 * Rerenders the toolbar in the `panel` mold.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.inPanelMold())
 			this.rerender();
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (!this.childReplacing_ && this.inPanelMold())

@@ -14,7 +14,12 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 /**
- * A display-only chip.
+ * A display-only chip: a compact label (with optional image or icon) that can show a
+ * close button.
+ *
+ * Clicking the close button of an enabled chip sends `onClose` to the server, which
+ * detaches the chip by default (see the server component); the chip is never hidden
+ * by the client alone.
  * @defaultValue {@link getZclass}: "z-chip".
  */
 @zk.WrapClass('zul.wgt.Chip')
@@ -27,13 +32,18 @@ export class Chip extends zul.LabelImageWidget {
 
 	/**
 	 * Returns the severity (color theme).
-	 * @defaultValue `info`.
+	 * @returns the severity
+	 * @defaultValue `"info"`.
 	 */
 	getSeverity(): string { return this._severity; }
 	/**
 	 * Sets the severity (color theme). null restores the default (`info`).
-	 * @param severity - one of "info", "success", "warning", "error" or
-	 * "neutral".
+	 * @param severity - one of `"info"`, `"success"`, `"warning"`, `"error"` or
+	 * `"neutral"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSeverity
 	 */
 	setSeverity(severity: string, opts?: Record<string, boolean>): this {
 		// Mirror Avatar/Java null→default coercion: a null/undefined from a
@@ -49,12 +59,17 @@ export class Chip extends zul.LabelImageWidget {
 	/**
 	 * Returns the size of this chip. "medium" maps to the default row height;
 	 * "small" reduces it for dense layouts.
-	 * @defaultValue `medium`.
+	 * @returns the size, either `"small"` or `"medium"`
+	 * @defaultValue `"medium"`.
 	 */
 	getSize(): string { return this._size; }
 	/**
 	 * Sets the size of this chip. null restores the default (`medium`).
-	 * @param size - "small" or "medium".
+	 * @param size - `"small"` or `"medium"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSize
 	 */
 	setSize(size: string, opts?: Record<string, boolean>): this {
 		if (size == null) size = 'medium';
@@ -67,13 +82,19 @@ export class Chip extends zul.LabelImageWidget {
 	/**
 	 * Returns whether this chip is non-interactive. Disabled chips ignore close
 	 * clicks and render at reduced opacity.
+	 * @returns whether the chip is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean { return this._disabled; }
 	/**
 	 * Sets whether this chip is non-interactive. Disabled chips ignore close
 	 * clicks and render at reduced opacity.
-	 * @param disabled - whether the chip is disabled.
+	 * The `disabled` attribute of the close button is updated at once.
+	 * @param disabled - whether the chip is disabled
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -96,12 +117,17 @@ export class Chip extends zul.LabelImageWidget {
 
 	/**
 	 * Returns whether this chip is rounded (pill-shaped).
+	 * @returns whether the chip is rounded
 	 * @defaultValue `false`.
 	 */
 	isRounded(): boolean { return this._rounded; }
 	/**
 	 * Sets whether this chip is rounded (pill-shaped).
-	 * @param rounded - whether the chip is rounded.
+	 * @param rounded - whether the chip is rounded
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isRounded
 	 */
 	setRounded(rounded: boolean, opts?: Record<string, boolean>): this {
 		const o = this._rounded;
@@ -112,12 +138,17 @@ export class Chip extends zul.LabelImageWidget {
 
 	/**
 	 * Returns whether this chip displays a close button.
+	 * @returns whether the chip displays a close button
 	 * @defaultValue `false`.
 	 */
 	isClosable(): boolean { return this._closable; }
 	/**
 	 * Sets whether this chip displays a close button.
-	 * @param closable - whether the chip displays a close button.
+	 * The chip is rerendered.
+	 * @param closable - whether the chip displays a close button
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._closable;
@@ -127,14 +158,19 @@ export class Chip extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-chip`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-chip' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the severity, size (unless `medium`), `rounded`, `closable` and `disabled`
+	 * style classes.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -147,7 +183,11 @@ export class Chip extends zul.LabelImageWidget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Ignores the click if disabled; a click on the close button sends `onClose`
+	 * to the server and stops the event; otherwise as the base class.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		if (this._disabled) {
 			evt.stop();

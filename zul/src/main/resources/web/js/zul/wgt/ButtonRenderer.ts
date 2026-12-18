@@ -13,13 +13,17 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /** @class zul.wgt.ButtonRenderer
- * The renderer used to render buttons of a window.
- * It is designed to be overridden
+ * The renderer used to render the header buttons (collapse, minimize, maximize
+ * and close) of a window or panel.
+ * It is designed to be overridden: replace a method of
+ * `zul.wgt.ButtonRenderer` to change the HTML of that button.
+ * Each method appends the HTML of one button to `out`.
  * @since 9.5.0
  */
 export var ButtonRenderer = {
 	/**
-	 * Redraws the collapse button HTML.
+	 * Redraws the collapse button HTML, whose label and icon depend on whether the
+	 * panel is open.
 	 *
 	 * @param wgt - the panel
 	 * @param out - the buffer

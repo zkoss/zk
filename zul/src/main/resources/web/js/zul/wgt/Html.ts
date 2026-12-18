@@ -17,9 +17,10 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * into the output sent to the browser.
  * The browser native content is specified by {@link setContent}.
  *
- * <p>Notice that {@link Html} generates HTML SPAN to enclose
+ * Notice that {@link Html} generates HTML SPAN to enclose
  * the embedded HTML tags. Thus, you can specify the style
  * ({@link getStyle}), tooltip {@link getTooltip} and so on.
+ * The content is not escaped, so it must come from a trusted source.
  */
 @zk.WrapClass('zul.wgt.Html')
 export class Html extends zul.Widget<HTMLHtmlElement> {
@@ -27,10 +28,12 @@ export class Html extends zul.Widget<HTMLHtmlElement> {
 	_content = '';
 
 	/**
-	 * @returns the embedded content (i.e., HTML tags).
-	 * @defaultValue empty ("").
-	 * <p>Deriving class can override it to return whatever it wants
+	 * Returns the embedded content (i.e., HTML tags).
+	 *
+	 * Deriving class can override it to return whatever it wants
 	 * other than null.
+	 * @returns the embedded content
+	 * @defaultValue empty (`""`).
 	 */
 	getContent(): string {
 		return this._content;
@@ -38,6 +41,14 @@ export class Html extends zul.Widget<HTMLHtmlElement> {
 
 	/**
 	 * Sets the embedded content (i.e., HTML tags).
+	 *
+	 * If the widget is already rendered, the content of the SPAN is replaced at once.
+	 * A `null` or empty content clears it.
+	 * @param content - the HTML tags
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getContent
 	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
 		const o = this._content;

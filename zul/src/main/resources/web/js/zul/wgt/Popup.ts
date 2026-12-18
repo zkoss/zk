@@ -14,22 +14,31 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 // zul.menu.Menupopup.prototype.open passes an HTMLAnchorElement
+/** The reference of a popup: a widget, an element, or the UUID of a widget. */
 export type Ref = zk.Widget | HTMLElement | string;
+/** The options of {@link zul.wgt.Popup.open} and {@link zul.wgt.Popup.close}. */
 export interface PopupOptions extends zk.PositionOptions {
+	/** Whether to focus the first item when it opens; honored by Menupopup only. */
 	focusFirst?: boolean;
+	/** Whether to send `onOpen` to the server when it opens or closes. */
 	sendOnOpen?: boolean;
+	/** The type; `"toggle"` keeps it open when its trigger is clicked again. */
 	type?: string;
+	/** Whether not to show the mask that hides the popup while waiting for `onOpen`. */
 	disableMask?: boolean;
 	which?: number; // See the usage of `Popup.prototype.open` in `zul.Widget`.
+	/** Whether to only hide the popup when it closes, to reopen it later. */
 	keepVisible?: boolean;
 }
 // Offset can be null in zul.inp.Errorbox.prototype.getPositionArgs_
+/** The arguments of {@link zul.wgt.Popup.open}: reference, offset, position, options. */
 export type PositionArgs = [
 	Ref | undefined,
 	zk.Offset | undefined,
 	string | undefined,
 	PopupOptions | undefined
 ]
+/** The dimension to position against and the position, resolved from the arguments. */
 export interface PositionInfo {
 	dim?: zk.Dimension;
 	pos?: string;
@@ -39,8 +48,11 @@ export interface PositionInfo {
  * A container that is displayed as a popup.
  * The popup window does not have any special frame.
  * Popups can be displayed when an element is clicked by assigning
- * the id of the popup to either the {@link setPopup},
- * {@link setContext} or {@link setTooltip} attribute of the element.
+ * the id of the popup to either the {@link zul.Widget.setPopup},
+ * {@link zul.Widget.setContext} or {@link zul.Widget.setTooltip} attribute of the
+ * element.
+ *
+ * It is invisible until opened, and closes when the user clicks outside it.
  *
  * @defaultValue {@link getZclass}: z-popup.
  */
@@ -65,13 +77,19 @@ export class Popup extends zul.Widget {
 	_stackup?: HTMLIFrameElement;
 
 	/**
-	 * @returns whether the popup is visible.
+	 * Returns whether the popup is open, i.e., visible.
+	 * @returns whether the popup is visible
 	 */
 	isOpen(): boolean {
 		return this.isVisible();
 	}
 
-	// a delegator for open() in stateless.
+	/**
+	 * Opens the popup with the given arguments; a delegator of {@link open} for the
+	 * stateless mode. If the widget is not mounted yet, it waits until it is.
+	 * @param open - the arguments of {@link open}: `[ref, offset, position, opts]`
+	 * @returns this widget
+	 */
 	setOpen(open: PositionArgs): this {
 		if (this.desktop || this.z_rod) {
 			this.open(...open);
@@ -85,7 +103,13 @@ export class Popup extends zul.Widget {
 		return this;
 	}
 
-	// a delegator for close() in stateless.
+	/**
+	 * Closes the popup when `close` equals {@link isOpen} (it delegates to
+	 * {@link close}, for the stateless mode); otherwise nothing happens. If the widget
+	 * is not mounted yet, it waits until it is.
+	 * @param close - compared with {@link isOpen} as described above
+	 * @returns this widget
+	 */
 	setClose(close: boolean): this {
 		if (close != this.isOpen()) return this;
 		if (this.desktop || this.z_rod) {
@@ -102,41 +126,43 @@ export class Popup extends zul.Widget {
 
 	/**
 	 * Opens the popup.
-	 * <p>Note: the ref with the position parameter is prior to the offset parameter,
+	 *
+	 * Note: the ref with the position parameter is prior to the offset parameter,
 	 * if any.
-	 * @param ref - the referred widget or its uuid.
+	 * @param ref - the referred widget or its uuid
 	 * @param offset - the offset of x and y
 	 * @param position - Possible values for the position attribute are:
-	 * <ul>
-	 * 	<li><b>before_start</b><br/> the popup appears above the anchor, aligned to the left.</li>
-	 * 	<li><b>before_center</b><br/> the popup appears above the anchor, aligned to the center.</li>
-	 *  <li><b>before_end</b><br/> the popup appears above the anchor, aligned to the right.</li>
-	 *  <li><b>after_start</b><br/> the popup appears below the anchor, aligned to the left.</li>
-	 *  <li><b>after_center</b><br/> the popup appears below the anchor, aligned to the center.</li>
-	 *  <li><b>after_end</b><br/> the popup appears below the anchor, aligned to the right.</li>
-	 *  <li><b>start_before</b><br/> the popup appears to the left of the anchor, aligned to the top.</li>
-	 *  <li><b>start_center</b><br/> the popup appears to the left of the anchor, aligned to the middle.</li>
-	 *  <li><b>start_after</b><br/> the popup appears to the left of the anchor, aligned to the bottom.</li>
-	 *  <li><b>end_before</b><br/> the popup appears to the right of the anchor, aligned to the top.</li>
-	 *  <li><b>end_center</b><br/> the popup appears to the right of the anchor, aligned to the middle.</li>
-	 *  <li><b>end_after</b><br/> the popup appears to the right of the anchor, aligned to the bottom.</li>
-	 *  <li><b>overlap/top_left</b><br/> the popup overlaps the anchor, with anchor and popup aligned at top-left.</li>
-	 *  <li><b>top_center</b><br/> the popup overlaps the anchor, with anchor and popup aligned at top-center.</li>
-	 *  <li><b>overlap_end/top_right</b><br/> the popup overlaps the anchor, with anchor and popup aligned at top-right.</li>
-	 *  <li><b>middle_left</b><br/> the popup overlaps the anchor, with anchor and popup aligned at middle-left.</li>
-	 *  <li><b>middle_center</b><br/> the popup overlaps the anchor, with anchor and popup aligned at middle-center.</li>
-	 *  <li><b>middle_right</b><br/> the popup overlaps the anchor, with anchor and popup aligned at middle-right.</li>
-	 *  <li><b>overlap_before/bottom_left</b><br/> the popup overlaps the anchor, with anchor and popup aligned at bottom-left.</li>
-	 *  <li><b>bottom_center</b><br/> the popup overlaps the anchor, with anchor and popup aligned at bottom-center.</li>
-	 *  <li><b>overlap_after/bottom_right</b><br/> the popup overlaps the anchor, with anchor and popup aligned at bottom-right.</li>
-	 *  <li><b>at_pointer</b><br/> the popup appears with the upper-left aligned with the mouse cursor.</li>
-	 *  <li><b>after_pointer</b><br/> the popup appears with the top aligned with
-	 *  	the bottom of the mouse cursor, with the left side of the popup at the horizontal position of the mouse cursor.</li>
-	 * </ul>
-	 * @param opts - if opts.sendOnOpen exists, it will fire onOpen event. If opts.disableMask exists,
-	 *  it will show a disable mask. If opts.overflow exists, it allows the popup to appear
-	 *  out of the screen range. If opts.dodgeRef exists, it will avoid covering the reference
-	 *  element.
+	 * - `before_start`: the popup appears above the anchor, aligned to the left
+	 * - `before_center`: above the anchor, aligned to the center
+	 * - `before_end`: above the anchor, aligned to the right
+	 * - `after_start`: below the anchor, aligned to the left
+	 * - `after_center`: below the anchor, aligned to the center
+	 * - `after_end`: below the anchor, aligned to the right
+	 * - `start_before`: to the left of the anchor, aligned to the top
+	 * - `start_center`: to the left of the anchor, aligned to the middle
+	 * - `start_after`: to the left of the anchor, aligned to the bottom
+	 * - `end_before`: to the right of the anchor, aligned to the top
+	 * - `end_center`: to the right of the anchor, aligned to the middle
+	 * - `end_after`: to the right of the anchor, aligned to the bottom
+	 * - `overlap` / `top_left`: overlaps the anchor, aligned at top-left
+	 * - `top_center`: overlaps the anchor, aligned at top-center
+	 * - `overlap_end` / `top_right`: overlaps the anchor, aligned at top-right
+	 * - `middle_left`: overlaps the anchor, aligned at middle-left
+	 * - `middle_center`: overlaps the anchor, aligned at middle-center
+	 * - `middle_right`: overlaps the anchor, aligned at middle-right
+	 * - `overlap_before` / `bottom_left`: overlaps the anchor, aligned at bottom-left
+	 * - `bottom_center`: overlaps the anchor, aligned at bottom-center
+	 * - `overlap_after` / `bottom_right`: overlaps the anchor, aligned at bottom-right
+	 * - `at_pointer`: the upper-left corner is aligned with the mouse cursor
+	 * - `after_pointer`: the top is aligned with the bottom of the mouse cursor, and
+	 *   the left side at the horizontal position of the mouse cursor
+	 * @param opts - if `opts.sendOnOpen` exists, it will fire onOpen event. If
+	 * `opts.disableMask` exists, it will not show the mask that hides the popup while
+	 * waiting for the response of `onOpen`. If `opts.overflow` exists, it allows the
+	 * popup to appear out of the screen range. If `opts.dodgeRef` exists, it will
+	 * avoid covering the reference element. `opts.type` set to `"toggle"` keeps it open
+	 * when its trigger is clicked again, and `opts.focusFirst` is honored by
+	 * Menupopup only.
 	 */
 	open(ref?: Ref, offset?: zk.Offset, position?: string, opts?: PopupOptions): void {
 		this._fakeParent = zk.$(ref);
@@ -172,17 +198,29 @@ export class Popup extends zul.Widget {
 	/**
 	 * The effect for opening the popup. Override this function to provide
 	 * opening effect. afterOpenAnima_ needs to be called after the effect.
+	 * The default one shows the popup at once.
+	 * @param ref - the referred widget
+	 * @param offset - the offset of x and y
+	 * @param position - the position, see {@link open}
+	 * @param opts - the options, see {@link open}
+	 * @protected
 	 * @since 6.0.1
-	 * @internal
 	 */
 	openAnima_(ref?: Ref, offset?: zk.Offset, position?: string, opts?: PopupOptions): void {
 		this.afterOpenAnima_(ref, offset, position, opts);
 	}
 
 	/**
-	 * The handling after the opening effect of popup.
+	 * The handling after the opening effect of popup: it shows the popup, places it
+	 * again, adds the stackup if {@link shallStackup_}, and sends `onOpen` if
+	 * `opts.sendOnOpen`. A subclass overriding {@link openAnima_} must call it when
+	 * the effect ends.
+	 * @param ref - the referred widget
+	 * @param _offset - not used
+	 * @param _position - not used
+	 * @param opts - the options, see {@link open}
+	 * @protected
 	 * @since 6.0.1
-	 * @internal
 	 */
 	afterOpenAnima_(ref?: Ref, _offset?: zk.Offset, _position?: string, opts?: PopupOptions): void {
 		var node = this.$n(),
@@ -247,11 +285,13 @@ export class Popup extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to instantiate a stackup when {@link open}
+	 * Returns whether to instantiate a stackup when {@link open}
 	 * is called.
-	 * <p>If the derive class created its own stackup (such as creating
+	 *
+	 * If the derive class created its own stackup (such as creating
 	 * a shadow), it shall override this method to return false.
-	 * @internal
+	 * @returns whether to instantiate a stackup
+	 * @protected
 	 */
 	shallStackup_(): boolean {
 		return zk.eff.shallStackup();
@@ -259,12 +299,14 @@ export class Popup extends zul.Widget {
 
 	/**
 	 * Sets the popup position.
-	 * <p>Note: the ref with the position parameter is prior to the offset parameter,
+	 *
+	 * Note: the ref with the position parameter is prior to the offset parameter,
 	 * if any.
-	 * @param ref - the referred widget.
+	 * @param ref - the referred widget
 	 * @param offset - the offset of x and y
 	 * @param position - Possible values for the position attribute refer to {@link open}.
-	 * @param opts - a map of addition options. Allowed values: refer to {@link zjq.position}.
+	 * @param opts - a map of addition options. Allowed values: refer to
+	 * {@link zjq.position}
 	 */
 	position(ref?: Ref, offset?: zk.Offset, position?: string, opts?: zk.PositionOptions): void {
 		var posInfo = this._posInfo(ref, offset, position);
@@ -327,6 +369,10 @@ export class Popup extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Removes the mask that {@link open} showed, and places the popup again; it is
+	 * called when the server responds to `onOpen`.
+	 */
 	onResponse(): void {
 		if (this.mask) this.mask.destroy();
 		// B50-ZK-391: Tooltip loses "position=after_end" positioning if onOpen eventlistener added to popup
@@ -341,9 +387,11 @@ export class Popup extends zul.Widget {
 	/**
 	 * Closes this popup at the client.
 	 *
-	 * <p>In most cases, the popup is closed automatically when the user
+	 * In most cases, the popup is closed automatically when the user
 	 * clicks outside of the popup.
-	 * @param opts - if opts.sendOnOpen exists, it will fire onOpen event.
+	 * @param opts - if `opts.sendOnOpen` exists, it will fire onOpen event; if
+	 * `opts.keepVisible` exists, the popup is only hidden (it reopens when its
+	 * reference scrolls back into view)
 	 */
 	close(opts?: PopupOptions): void {
 		if (this._stackup)
@@ -380,17 +428,22 @@ export class Popup extends zul.Widget {
 	/**
 	 * The effect for closing the popup. Override this function to provide
 	 * closing effect. afterCloseAnima_ needs to be called after the effect.
+	 * The default one hides the popup at once.
+	 * @param opts - the options, see {@link close}
+	 * @protected
 	 * @since 6.0.1
-	 * @internal
 	 */
 	closeAnima_(opts?: PopupOptions): void {
 		this.afterCloseAnima_(opts);
 	}
 
 	/**
-	 * The handling after the closing effect of popup.
+	 * The handling after the closing effect of popup: it hides the popup and sends
+	 * `onOpen` if `opts.sendOnOpen`. A subclass overriding {@link closeAnima_} must
+	 * call it when the effect ends.
+	 * @param opts - the options, see {@link close}
+	 * @protected
 	 * @since 6.0.1
-	 * @internal
 	 */
 	afterCloseAnima_(opts?: PopupOptions): void {
 		this.setVisible(false);
@@ -405,6 +458,12 @@ export class Popup extends zul.Widget {
 		jq(node).removeClass(this.$s('open'));
 	}
 
+	/**
+	 * Closes the popup when the user clicks outside it (and not on the widget that
+	 * opened it, if it is a `toggle` popup); it is called by the `onFloatUp` watch.
+	 * @param ctl - the controller of the watch
+	 * @param opts - the options of the watch
+	 */
 	onFloatUp(ctl: zk.ZWatchController, opts?: zk.FireOptions): void {
 		this._keepVisible = false;
 		if (!this.isVisible())
@@ -445,7 +504,6 @@ export class Popup extends zul.Widget {
 	}
 
 	// ZK-2990: should also change the zIndex of the stackup of the widget
-	/** @internal */
 	override setFloatZIndex_(floatZIndex: HTMLElement, zi: number): void {
 		super.setFloatZIndex_(floatZIndex, zi);
 		if (this._stackup) {
@@ -453,14 +511,12 @@ export class Popup extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onFloatUp: this, onShow: this, afterSize: this, _onSyncScroll: this});
 		this.setFloating_(true);
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zk(this.$n()).undoVParent(); //Bug 3079480
 		if (this._stackup) {
@@ -475,12 +531,16 @@ export class Popup extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Places the popup again after its size changed.
+	 */
 	afterSize(): void {
 		this.reposition();
 	}
 
 	/**
-	 * Reposition popup
+	 * Reposition popup: places it again at the arguments of the last {@link open}, or
+	 * beside its reference if it still has one.
 	 * @since 8.0.3
 	 */
 	reposition(): void {
@@ -499,12 +559,22 @@ export class Popup extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Notifies the children first, so that their size is known; it is called by the
+	 * `onShow` watch.
+	 * @param ctl - the controller of the watch
+	 */
 	onShow(ctl: zk.ZWatchController): void {
 		//bug 3034505: call children's onShow to calculate the height first
 		ctl.fire(this.firstChild);
 		zk(this).redoCSS(-1, {'fixFontIcon': true});
 	}
 
+	/**
+	 * Sets the height, and notifies the descendants that they are shown again.
+	 * @param height - the height, a CSS length
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop)
@@ -512,6 +582,11 @@ export class Popup extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the width, and notifies the descendants that they are shown again.
+	 * @param width - the width, a CSS length
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop)
@@ -519,22 +594,40 @@ export class Popup extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Appends the HTML before the children; empty on purpose.
+	 * @param _out - the buffer
+	 * @protected
+	 */
 	prologHTML_(_out: string[]): void {
 		// empty on purpose
 	}
 
-	/** @internal */
+	/**
+	 * Appends the HTML after the children; empty on purpose.
+	 * @param _out - the buffer
+	 * @protected
+	 */
 	epilogHTML_(_out: string[]): void {
 		// empty on purpose
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether the reference widget is scrolled into view; `false` if the popup
+	 * has no reference.
+	 * @returns whether the reference is in view
+	 * @protected
+	 */
 	isInView_(): boolean {
 		return this._fakeParent ? zk(this._fakeParent).isRealScrollIntoView(true) : false;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the arguments to place the popup again, following the reference widget
+	 * (with the offsets recorded when it opened).
+	 * @returns `[ref, offset, position, opts]`, see {@link open}
+	 * @protected
+	 */
 	getPositionArgs_(): PositionArgs {
 		var p = this._fakeParent, dim = zk(p).dimension(true);
 		return [p, [dim.left + this._adjustLeft!, dim.top + this._adjustTop!], undefined, {dodgeRef: false}];

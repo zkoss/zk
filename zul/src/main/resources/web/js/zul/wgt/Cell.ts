@@ -13,7 +13,7 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * The generic cell component to be embedded into {@link Row} or
+ * The generic cell component to be embedded into {@link zul.grid.Row} or
  * {@link zul.box.Box} for fully control style and layout.
  *
  * @defaultValue {@link getZclass}: z-cell.
@@ -38,7 +38,8 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 	_headerVisible?: boolean;
 
 	/**
-	 * @returns number of columns to span.
+	 * Returns the number of columns to span.
+	 * @returns number of columns to span
 	 * @defaultValue `1`.
 	 */
 	getColspan(): number {
@@ -48,6 +49,11 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 	/**
 	 * Sets the number of columns to span.
 	 * It is the same as the colspan attribute of HTML TD tag.
+	 * @param colspan - the number of columns to span
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getColspan
 	 */
 	setColspan(colspan: number, opts?: Record<string, boolean>): this {
 		const o = this._colspan;
@@ -63,7 +69,8 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns number of rows to span.
+	 * Returns the number of rows to span.
+	 * @returns number of rows to span
 	 * @defaultValue `1`.
 	 */
 	getRowspan(): number {
@@ -72,7 +79,12 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 
 	/**
 	 * Sets the number of rows to span.
-	 * <p>It is the same as the rowspan attribute of HTML TD tag.
+	 * It is the same as the rowspan attribute of HTML TD tag.
+	 * @param rowspan - the number of rows to span
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getRowspan
 	 */
 	setRowspan(rowspan: number, opts?: Record<string, boolean>): this {
 		const o = this._rowspan;
@@ -88,8 +100,10 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns the horizontal alignment.
-	 * @defaultValue `null` (system default: left unless CSS specified).
+	 * Returns the horizontal alignment.
+	 * @returns the horizontal alignment, or `undefined` if it is not set
+	 * @defaultValue `undefined` (system default: left unless CSS specified; the
+	 * server's `null`).
 	 */
 	getAlign(): string | undefined {
 		return this._align;
@@ -97,6 +111,11 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 
 	/**
 	 * Sets the horizontal alignment.
+	 * @param align - the alignment, such as `left`, `center` and `right`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getAlign
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -112,15 +131,21 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 	}
 
 	/**
-	 * @returns the vertical alignment.
-	 * @defaultValue `null` (system default: top).
+	 * Returns the vertical alignment.
+	 * @returns the vertical alignment, or `undefined` if it is not set
+	 * @defaultValue `undefined` (system default: top; the server's `null`).
 	 */
 	getValign(): string | undefined {
 		return this._valign;
 	}
 
 	/**
-	 * Sets the vertical alignment of this grid.
+	 * Sets the vertical alignment of this cell.
+	 * @param valign - the alignment, such as `top`, `middle` and `bottom`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getValign
 	 */
 	setValign(valign: string, opts?: Record<string, boolean>): this {
 		const o = this._valign;
@@ -164,7 +189,10 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 		return s;
 	}
 
-	/** @internal */
+	/**
+	 * Adds `hidden-column` if the cell is in a row whose header is not visible.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no);
 		if (this._getParentType() == this._rowType) {
@@ -173,7 +201,10 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 		return scls;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the alignments as `text-align` and `vertical-align`.
+	 * @protected
+	 */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var style = '';
 		if (this._align)
@@ -185,7 +216,11 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 		return super.domStyle_(no) + style;
 	}
 
-	/** @internal */
+	/**
+	 * Appends `colspan` and `rowspan` (if not 1), merged with the attributes that the
+	 * parent row or box contributes for its child.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ s = super.domAttrs_(no), v;
 		if ((v = this._colspan) != 1)
@@ -221,12 +256,10 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 		return ' ' + zUtl.mapToString(m1!); // FIXME: m1 could be undefined
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<td', this.domAttrs_({domClass: true}), ' class="z-renderdefer"></td>');
 	}
 
-	/** @internal */
 	override getFlexContainer_(): HTMLElement | undefined {
 		return undefined;
 	}
