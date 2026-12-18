@@ -33,6 +33,13 @@ public class ZKProxyTargetHandlers implements AggregationListener {
 	private static final Logger _log = LoggerFactory.getLogger(ZKBinderPhaseListeners.class);
 	private static Map<String, ProxyTargetHandler> _handlers = new LinkedHashMap<String, ProxyTargetHandler>();
 
+	/**
+	 * Registers the class as a proxy target handler if it implements
+	 * {@link ProxyTargetHandler}; an instance is created once per class, and a
+	 * failure to create the instance is only logged.
+	 * @param klass the listener class
+	 * @return true if the class is a {@link ProxyTargetHandler}
+	 */
 	public boolean isHandled(Class<?> klass) {
 		if (ProxyTargetHandler.class.isAssignableFrom(klass)) {
 			try {
@@ -51,6 +58,7 @@ public class ZKProxyTargetHandlers implements AggregationListener {
 
 	/**
 	 * Returns all of the system proxy target handlers
+	 * @return a new list of the registered handlers
 	 */
 	public static List<ProxyTargetHandler> getSystemProxyTargetHandlers() {
 		Collection<ProxyTargetHandler> values;

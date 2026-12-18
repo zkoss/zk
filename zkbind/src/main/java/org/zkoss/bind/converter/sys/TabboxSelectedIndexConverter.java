@@ -15,6 +15,7 @@ import org.zkoss.zul.ListModel;
 import org.zkoss.zul.Tabbox;
 
 /**
+ * Convert selected index to bean and vice versa.
  * @author dennis
  * @since 7.0.0
  */

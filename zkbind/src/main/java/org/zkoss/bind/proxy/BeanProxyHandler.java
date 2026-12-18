@@ -29,12 +29,20 @@ import org.zkoss.lang.Classes;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * A bean proxy handler
- * 
+ * A bean proxy handler. It keeps the changes made through a proxy bean in a cache,
+ * and writes them to the origin bean when submitted.
+ *
+ * @param <T> the type of the origin bean
  * @author jumperchen
  * @since 8.0.0
  */
 public class BeanProxyHandler<T> implements MethodHandler, Serializable {
+	/**
+	 * Selects the methods of a bean that the handler takes over: the public getters and
+	 * setters, except a method annotated with {@link Transient} and a setter whose
+	 * getter is annotated with {@link Transient}; plus {@code hashCode}, {@code equals}
+	 * and the methods of {@link FormProxyObject}.
+	 */
 	protected static MethodFilter BEAN_METHOD_FILTER = new MethodFilter() {
 		public boolean isHandled(Method m) {
 			if (m.isAnnotationPresent(Transient.class))
@@ -57,18 +65,41 @@ public class BeanProxyHandler<T> implements MethodHandler, Serializable {
 		}
 
 	};
+	/**
+	 * The origin bean.
+	 */
 	protected T _origin;
 
+	/**
+	 * The cached values of the attributes, by attribute name; null until one is cached.
+	 */
 	protected Map<String, Object> _cache;
+	/**
+	 * The names of the attributes changed by a setter since the last submit or reset;
+	 * null until one is changed.
+	 */
 	protected Set<String> _dirtyFieldNames;
 
 	//ZK-3185: Enable form validation with reference and collection binding
+	/**
+	 * The node of this proxy in the tree of proxies of a form.
+	 */
 	protected ProxyNode _node;
 
+	/**
+	 * Creates a handler of the given bean.
+	 * @param origin the origin bean
+	 */
 	public BeanProxyHandler(T origin) {
 		_origin = origin;
 	}
 
+	/**
+	 * Returns whether a setter is handled: false if the getter of the same attribute is
+	 * annotated with {@link Transient}.
+	 * @param m the setter
+	 * @return whether the setter is handled
+	 */
 	protected static boolean isSetMethodHandled(Method m) {
 		try {
 			final String getter = ProxyHelper.toGetter(ProxyHelper.toAttrName(m));
@@ -97,6 +128,32 @@ public class BeanProxyHandler<T> implements MethodHandler, Serializable {
 			_node = new ProxyNodeImpl(property, parent);
 	}
 
+	/**
+	 * Handles a call of a proxied method.
+	 * <ul>
+	 * <li>A {@code get} method returns the value cached in the proxy, or else the value
+	 * of the origin bean, wrapped by a proxy if needed, which is then cached. An
+	 * {@code is} method returns the cached value or the value of the origin bean,
+	 * without a proxy. They return null (false for {@code is}) if the origin bean
+	 * is null.</li>
+	 * <li>A setter only stores the value in the cache and marks the attribute dirty; the
+	 * origin bean is not changed until {@code submitToOrigin} is called.</li>
+	 * <li>{@code hashCode} is derived from the hash code of the origin bean, and
+	 * {@code equals} compares with the origin bean (by identity if there is no
+	 * origin).</li>
+	 * <li>The other methods of {@link FormProxyObject} are handled the same way,
+	 * except {@code setFormOwner} and {@code collectCachedSavePropertyBinding}, which
+	 * throw IllegalAccessError here ({@link FormProxyHandler} overrides them).</li>
+	 * </ul>
+	 * @param self the proxy object
+	 * @param method the called method
+	 * @param proceed the overridden method of the superclass, not used
+	 * @param args the arguments of the call
+	 * @return the result of the call, or null for a setter
+	 * @throws Exception as declared by the handler interface; a failure is thrown as
+	 * {@link UiException}
+	 * @throws UiException if the call fails
+	 */
 	public Object invoke(Object self, Method method, Method proceed, Object[] args) throws Exception {
 		try {
 			final String mname = method.getName();
