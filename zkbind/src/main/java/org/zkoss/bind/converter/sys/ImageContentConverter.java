@@ -25,11 +25,23 @@ import org.zkoss.image.Images;
 import org.zkoss.zk.ui.UiException;
 
 /**
+ * Converts the bean value of an image to the content of an {@link org.zkoss.zul.Image}.
  * @author Ian Y.T Tsai(zanyking)
  *
  */
 public class ImageContentConverter implements Serializable, Converter<Object, Object, org.zkoss.zul.Image> {
 
+	/**
+	 * Converts the value to image content.
+	 * A {@link org.zkoss.image.Image} is returned as is, and a
+	 * {@link RenderedImage} is encoded as a PNG image. Any other value, null included,
+	 * is returned as is.
+	 * @param beanProp the bean value
+	 * @param imgComp the image component
+	 * @param ctx the bind context
+	 * @return the image content, or {@code beanProp} itself
+	 * @throws UiException if the encoding fails
+	 */
 	public Object coerceToUi(Object beanProp, org.zkoss.zul.Image imgComp, BindContext ctx) {
 		if (beanProp == null) {
 			return null;
@@ -49,6 +61,13 @@ public class ImageContentConverter implements Serializable, Converter<Object, Ob
 		return beanProp;
 	}
 
+	/**
+	 * Returns the value as is.
+	 * @param compAttr the value of the component attribute
+	 * @param imgComp the image component
+	 * @param ctx the bind context
+	 * @return {@code compAttr}
+	 */
 	public Object coerceToBean(Object compAttr, org.zkoss.zul.Image imgComp, BindContext ctx) {
 		return compAttr;
 	}

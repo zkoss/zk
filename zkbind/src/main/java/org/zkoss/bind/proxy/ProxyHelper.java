@@ -87,6 +87,15 @@ public class ProxyHelper {
 	}
 	/**
 	 * Creates a proxy object from the given origin object, if any.
+	 * A collection, Map or ListModel gets the proxy of its kind, and any other
+	 * object a subclass proxy that needs an empty constructor. The origin object
+	 * itself is returned if it is null, already a {@link FormProxyObject}, immutable
+	 * (see {@link #isImmutable}), an array or of a sealed class.
+	 * An array is returned as is, because an array class is final.
+	 * @param origin the origin object
+	 * @param <T> the type of the origin object
+	 * @return the proxy object, or {@code origin} itself if no proxy is needed
+	 * @throws UiException if a proxy of a bean cannot be created
 	 */
 	@SuppressWarnings({"rawtypes" })
 	public static <T extends Object> T createProxyIfAny(T origin) {
@@ -95,9 +104,16 @@ public class ProxyHelper {
 
 	/**
 	 * Creates a proxy object from the given origin object, if any.
+	 * An array is returned as is, because an array class is final.
+	 * The origin object itself is also returned if annotations contains
+	 * {@link Immutable}.
+	 * @param origin the origin object
 	 * @param annotations the annotations of the caller method to indicate whether
 	 * the elements of the collection or Map type can proxy deeply, if any. (Optional)
 	 * Like {@link ImmutableElements}
+	 * @param <T> the type of the origin object
+	 * @return the proxy object, or {@code origin} itself if no proxy is needed
+	 * @throws UiException if a proxy of a bean cannot be created
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public static <T> T createProxyIfAny(T origin, Annotation[] annotations) {
@@ -172,6 +188,7 @@ public class ProxyHelper {
 	 * <p>Default it will apply these classes from the library property
 	 * <code>org.zkoss.bind.proxy.IgnoredProxyClasses</code>
 	 * </p>
+	 * @param type the class type to ignore
 	 */
 	public static void addIgnoredProxyClass(Class<?> type) {
 		_ignoredClasses.put(type, Boolean.TRUE);
@@ -184,6 +201,7 @@ public class ProxyHelper {
 	 * <p>Default it will apply these classes from the library property
 	 * <code>org.zkoss.bind.proxy.IgnoredSuperProxyClasses</code>
 	 * </p>
+	 * @param type the super class type to ignore
 	 * @since 8.6.1
 	 */
 	public static void addIgnoredSuperProxyClass(Class<?> type) {
@@ -191,7 +209,11 @@ public class ProxyHelper {
 	}
 
 	/**
-	 * Returns whether the given origin object is immutable.
+	 * Returns whether the given origin object is immutable, i.e. needs no proxy.
+	 * @param origin the origin object, which must not be null
+	 * @return true if it is a value type the binder treats as immutable (such as a
+	 * primitive wrapper or String), a final class, an ignored class or a subclass of
+	 * an ignored super class
 	 */
 	public static boolean isImmutable(Object origin) {
 		if (BindELContext.isImmutable(origin))
@@ -208,6 +230,9 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param origin the object
+	 * @param <T> the type of the object
+	 * @return the object converted by the proxy target handlers
 	 */
 	public static <T> T getOriginObject(T origin) {
 		for (ProxyTargetHandler handlers : _proxyTargetHandlers) {
@@ -238,6 +263,8 @@ public class ProxyHelper {
 	 * Creates a proxy form object from the given origin object, if any.
 	 * @param origin the origin data object
 	 * @param type the class type of the data object
+	 * @param <T> the type of the origin data object
+	 * @return the form proxy object, or {@code origin} itself if it is a {@link Form}
 	 * @throws UiException if the class type is a sealed class or interface, since a proxy cannot extend or
 	 * implement it
 	 */
@@ -251,6 +278,8 @@ public class ProxyHelper {
 	 * @param origin the origin data object
 	 * @param type the class type of the data object
 	 * @param interfaces the interface type of the data object, if any.
+	 * @param <T> the type of the origin data object
+	 * @return the form proxy object, or {@code origin} itself if it is a {@link Form}
 	 * @throws UiException if the class type is a sealed class or interface, since a proxy cannot extend or
 	 * implement it
 	 * @since 8.0.1
@@ -364,11 +393,18 @@ public class ProxyHelper {
 	 * since 8.0.3
 	 */
 	public interface ProxyDecorator {
+		/**
+		 * Decorates the proxy object.
+		 * @param proxyObject the new proxy object
+		 * @return the decorated proxy object
+		 */
 		ProxyObject decorate(ProxyObject proxyObject);
 	}
 
 	/**
 	 * Internal use only.
+	 * @param attr the attribute name
+	 * @return the setter name
 	 */
 	public static String toSetter(String attr) {
 		return capitalize("set", attr);
@@ -376,6 +412,8 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param attr the attribute name
+	 * @return the getter name
 	 */
 	public static String toGetter(String attr) {
 		return capitalize("get", attr);
@@ -383,6 +421,9 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param prefix the prefix
+	 * @param attr the attribute name, which must not be empty
+	 * @return the prefix followed by the attribute name, first letter capitalized
 	 */
 	public static String capitalize(String prefix, String attr) {
 		return prefix + Character.toUpperCase(attr.charAt(0)) + attr.substring(
@@ -391,6 +432,8 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param method the method
+	 * @return whether it is a public getter ({@code get} or {@code is}) or setter
 	 */
 	public static boolean isAttribute(Method method) {
 		if (!Modifier.isPublic(method.getModifiers()))
@@ -412,6 +455,9 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param method the getter or setter
+	 * @param prefix the length of the method name prefix to remove
+	 * @return the attribute name
 	 */
 	public static String toAttrName(Method method, int prefix) {
 		final String name = method.getName();
@@ -422,6 +468,8 @@ public class ProxyHelper {
 
 	/**
 	 * Internal use only.
+	 * @param method the getter or setter with a three-letter prefix
+	 * @return the attribute name
 	 */
 	public static String toAttrName(Method method) {
 		return toAttrName(method, 3);

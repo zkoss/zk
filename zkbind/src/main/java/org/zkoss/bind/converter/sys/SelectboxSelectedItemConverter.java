@@ -23,7 +23,9 @@ import org.zkoss.zul.Selectbox;
 import org.zkoss.zul.ext.Selectable;
 
 /**
- * Convert listbox selected listitem to bean and vice versa.
+ * Convert selectbox selected item to bean and vice versa.
+ * The selectbox must have a {@link Selectable} model, and the bean value is the
+ * model element.
  * @author henrichen
  * @author dennis
  * @since 6.0.0
@@ -31,6 +33,16 @@ import org.zkoss.zul.ext.Selectable;
 public class SelectboxSelectedItemConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 201108171811L;
 
+	/**
+	 * Changes the selection of the model: a non-null {@code val} is added to the
+	 * selection, null clears it.
+	 * @param val the bean value
+	 * @param comp the {@link Selectbox}
+	 * @param ctx the bind context
+	 * @return {@link #IGNORED_VALUE}
+	 * @throws UiException if the selectbox has no model, or the model is not
+	 * {@link Selectable}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Selectbox sbox = (Selectbox) comp;
@@ -53,6 +65,17 @@ public class SelectboxSelectedItemConverter implements Converter, java.io.Serial
 		return IGNORED_VALUE;
 	}
 
+	/**
+	 * Returns the first element of the selection of the model.
+	 * @param val the value of the component attribute; the selection is read from the
+	 * model, so only whether it is null matters
+	 * @param comp the {@link Selectbox}
+	 * @param ctx the bind context
+	 * @return the first element of the selection, or null if {@code val} is null or the
+	 * selection is empty
+	 * @throws UiException if {@code val} is not null and the selectbox has no model or
+	 * the model is not {@link Selectable}
+	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		//since there is always a model, we get the selected by item by model directly
 		if (val != null) {
