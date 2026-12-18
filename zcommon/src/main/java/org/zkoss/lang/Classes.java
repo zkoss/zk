@@ -68,6 +68,8 @@ public class Classes {
 	 * underlying constructor represents an abstract class
 	 * @exception InvocationTargetException if the underlying constructor
 	 * throws an exception
+	 * @exception IllegalAccessException if the class or the constructor is not
+	 * accessible
 	 * @see #newInstance(String, Class[], Object[])
 	 */
 	public static final
@@ -81,7 +83,26 @@ public class Classes {
 	 * specified argument.
 	 *
 	 * <p>It searches all constructors for the first one that matches
-	 * the specified arguments.
+	 * the specified arguments. A constructor whose parameter types accept the
+	 * arguments as they are is preferred. If none, it tries again by converting
+	 * the arguments loosely, e.g., a Long to an Integer, and the converted
+	 * values replace the elements of args.
+	 * If args is null or empty, the default constructor is used, by
+	 * {@link Class#newInstance()}.
+	 *
+	 * @param cls the class of the instance to create
+	 * @param args the arguments to initialize the instance
+	 * @return the new instance
+	 * @exception NoSuchMethodException if args is not empty and no public
+	 * constructor matches
+	 * @exception InstantiationException if the class that declares the
+	 * underlying constructor represents an abstract class, or if args is null
+	 * or empty and the class has no no-argument constructor
+	 * @exception InvocationTargetException if the underlying constructor
+	 * throws an exception. If args is null or empty, the exception is
+	 * propagated as is instead.
+	 * @exception IllegalAccessException if the class or the constructor is not
+	 * accessible
 	 * @since 3.0.1
 	 */
 	public static final
@@ -205,6 +226,8 @@ public class Classes {
 	 * @exception InvocationTargetException if the underlying constructor
 	 * throws an exception
 	 * @exception ClassNotFoundException if the specified class name is not a class
+	 * @exception IllegalAccessException if the class or the constructor is not
+	 * accessible
 	 * @see #newInstance(Class, Class[], Object[])
 	 */
 	public static final Object
@@ -230,6 +253,8 @@ public class Classes {
 	 * @exception InvocationTargetException if the underlying constructor
 	 * throws an exception
 	 * @exception ClassNotFoundException if the specified class name is not a class
+	 * @exception IllegalAccessException if the class or the constructor is not
+	 * accessible
 	 * @see #newInstance(Class, Class[], Object[])
 	 */
 	public static final Object
@@ -241,6 +266,18 @@ public class Classes {
 	/**
 	 * Creates and initializes a new instance of the specified class name
 	 * with default constructor, by use of {@link #forNameByThread}.
+	 *
+	 * @param clsName the class name of the instance to create
+	 * @return the new instance
+	 * @exception NoSuchMethodException if the class has no public no-argument
+	 * constructor
+	 * @exception InstantiationException if the class that declares the
+	 * underlying constructor represents an abstract class
+	 * @exception InvocationTargetException if the underlying constructor
+	 * throws an exception
+	 * @exception ClassNotFoundException if the specified class name is not a class
+	 * @exception IllegalAccessException if the class or the constructor is not
+	 * accessible
 	 */
 	public static final Object newInstanceByThread(String clsName)
 	throws NoSuchMethodException, InstantiationException,
@@ -275,6 +312,8 @@ public class Classes {
 	 *
 	 * @param clsName fully qualified name of the desired class
 	 * @param initialize if {@code true} the class will be initialized.
+	 * It applies to the context class loader only: a class loaded by
+	 * {@link Classes}'s class loader is always initialized.
 	 * @return the Class object representing the desired class
 	 * @exception ClassNotFoundException if the class cannot be located by the specified class loader
 	 * @since 10.0.0
@@ -300,8 +339,10 @@ public class Classes {
 	}
 
 	/** Returns whether the specified class exists for the current thread's
-	 * context class loader.
+	 * context class loader. Note the class is initialized as {@link #forNameByThread}
+	 * does, and any error it throws is taken as not existing.
 	 * @param clsnm the class name to test
+	 * @return true if the class can be loaded
 	 * @since 3.0.7
 	 */
 	public static final boolean existsByThread(String clsnm) {
@@ -316,6 +357,10 @@ public class Classes {
 	/**
 	 * Change class name to internal form (e.g. byte[] -&gt; [B]). If already in
 	 * internal form, then just return it.
+	 * @param clsName the class name, e.g., java.lang.String[] or int[][]
+	 * @return the internal form of the name, e.g., [Ljava.lang.String;
+	 * @exception IllegalArgumentException if clsName is not a legal array
+	 * class name, e.g., unbalanced brackets
 	 */
 	public static final String toInternalForm(String clsName) {
 		final int k = clsName.indexOf('[');
@@ -383,9 +428,13 @@ public class Classes {
 		}
 		return null;
 	}
-	/** Returns all interfaces that are implemented by the specified class.
-	 * <p>Unlike {@link Class#getInterfaces()}, it recursively searches
-	 * for all derived classes.
+	/** Returns the interfaces that are implemented by the specified class
+	 * and by each of its superclasses.
+	 * <p>Unlike {@link Class#getInterfaces()}, it also includes the interfaces
+	 * declared by the superclasses. The interfaces extended by those
+	 * interfaces are not included.
+	 * @param cls the class to search
+	 * @return the interfaces, starting with those of cls itself
 	 */
 	public static Class<?>[] getAllInterfaces(Class<?> cls) {
 		final List<Class<?>> l = new LinkedList<>();
@@ -421,6 +470,8 @@ public class Classes {
 	/** Corrects a string to a valid Java name.
 	 * Currently, it only removes '-' and capitalizes the succeeding
 	 * character. Example, 'field-name' becomes 'fieldName'.
+	 * @param name the name to correct
+	 * @return the corrected name, or name itself if it contains no '-'
 	 */
 	public final static String correctFieldName(String name) {
 		int j = name.indexOf('-');
@@ -448,7 +499,8 @@ public class Classes {
 	 * toMethodName("true", "") =&gt; "true"
 	 *
 	 * @param attrName the attribute name
-	 * @param prefix the prefix; one of is, get and set
+	 * @param prefix the prefix; one of is, get and set, or an empty string to
+	 * return attrName as is
 	 * @return the method name
 	 * @see #toAttributeName
 	 */
@@ -546,11 +598,24 @@ public class Classes {
 	public static class MethodInfo {
 		/** The return type (class name), or null if no specified. */
 		public String returnType;
+		/** The method name. */
 		public String method;
+		/** The argument types (class names), in the order of the arguments. */
 		public String[] argTypes;
+		/** The argument names, in the order of the arguments. An empty string
+		 * if the signature doesn't specify the name of an argument.
+		 */
 		public String[] argNames;
+		/** The text after "throws" in the signature, or null if there is none. */
 		public String throwsEx;
 		
+		/** Constructs the method information.
+		 * @param r the return type
+		 * @param m the method name
+		 * @param argTs the argument types
+		 * @param argNs the argument names
+		 * @param tEx the throws clause
+		 */
 		protected MethodInfo(String r, String m, String[] argTs, String[] argNs, String tEx) {
 			returnType = r;
 			method = m;
@@ -567,6 +632,7 @@ public class Classes {
 	 * @param signature the method signature.
 	 * @return MethodInfo The method information including return type, method name
 	 *			and two collections for argument type and arguments name.
+	 * @exception IllegalSyntaxException if the signature is malformed
 	 */
 	public static final MethodInfo parseMethod(String signature) 
 	throws IllegalSyntaxException {
@@ -657,6 +723,9 @@ public class Classes {
 	 * null means no parameter names to return
 	 * @param resolver the class resolver used to resolve the class specified
 	 * in the signature. Ignored if null.
+	 * @return the public method
+	 * @exception NoSuchMethodException if the method is not found
+	 * @exception ClassNotFoundException if a class in the signature is not found
 	 * @since 6.0.0
 	 */
 	public static final Method
@@ -699,6 +768,9 @@ public class Classes {
 	 * unless its package is java.lang.
 	 * @param params the collection to hold the parameter names returned;
 	 * null means no parameter names to return
+	 * @return the public method
+	 * @exception NoSuchMethodException if the method is not found
+	 * @exception ClassNotFoundException if a class in the signature is not found
 	 */
 	public static final Method
 	getMethodBySignature(Class<?> cls, String signature, Collection<String> params)
@@ -741,6 +813,12 @@ public class Classes {
 	 *
 	 * <p>NoSuchMethodException is thrown if no public
 	 * class/interface is found to have the method.
+	 *
+	 * @param cls the class to look
+	 * @param name the method name
+	 * @param argTypes the parameter types; null for no parameter
+	 * @return the method
+	 * @exception NoSuchMethodException if no public class/interface has the method
 	 */
 	public static final Method
 	getMethodInPublic(Class<?> cls, String name, Class<?>[] argTypes)
@@ -806,8 +884,17 @@ public class Classes {
 		return new NoSuchMethodException(cls.getName()+": no method called "+name+" for "+Objects.toString(args));
 	}
 
-	/** Gets one of the close method by specifying the arguments, rather
-	 * than the argument types. It actually calls {@link #getCloseMethod}.
+	/** Gets a public method by specifying the arguments, rather
+	 * than the argument types.
+	 * It prefers a method whose parameter types accept the arguments as they
+	 * are. If none, it tries again by converting the arguments loosely, e.g.,
+	 * an Integer to a long, and the converted values replace the elements of args.
+	 *
+	 * @param cls the class to locate the method
+	 * @param name the method name
+	 * @param args the arguments; null to denote no argument at all
+	 * @return the method
+	 * @exception NoSuchMethodException if no matching method is found
 	 */
 	public static final
 	Method getMethodByObject(Class<?> cls, String name, Object[] args)
@@ -879,6 +966,13 @@ public class Classes {
 	 * it look for subclass of the argument (instead of superclass).
 	 * In other words, it looks for the method whose argument type is
 	 * the same as or a subclass of the specified one.
+	 *
+	 * @param cls the class to locate the method
+	 * @param name the method name
+	 * @param argTypes an array of the argument classes; null to denote no
+	 * argument at all. Any argTypes[i] could be null to denote any class.
+	 * @return the method
+	 * @exception NoSuchMethodException if the method is not found
 	 */
 	public static final Method
 	getCloseMethodBySubclass(Class<?> cls, String name, Class<?>[] argTypes)
@@ -964,6 +1058,12 @@ public class Classes {
 	 * a zero-length array if none is found.
 	 * <p>Unlike {@link #getCloseMethod}, we don't cache the searched result,
 	 * and it won't throw any exception.
+	 *
+	 * @param cls the class to locate the methods
+	 * @param name the method name
+	 * @param argTypes an array of the argument classes; null to denote no
+	 * argument at all. Any argTypes[i] could be null to denote any class.
+	 * @return the methods found, or a zero-length array if none
 	 */
 	public static final
 	Method[] getCloseMethods(Class<?> cls, String name, Class<?>[] argTypes) {
@@ -981,6 +1081,12 @@ public class Classes {
 	 * it look for subclass of the argument (instead of superclass).
 	 * In other words, it looks for the method whose argument type is
 	 * the same as or a subclass of the specified one.
+	 *
+	 * @param cls the class to locate the methods
+	 * @param name the method name
+	 * @param argTypes an array of the argument classes; null to denote no
+	 * argument at all. Any argTypes[i] could be null to denote any class.
+	 * @return the methods found, or a zero-length array if none
 	 */
 	public static final
 	Method[] getCloseMethodsBySubclass(Class<?> cls, String name, Class<?>[] argTypes) {
@@ -1066,7 +1172,11 @@ public class Classes {
 	 *
 	 * <p>If B_SET is specified, setBody(...) is searched instead of
 	 * getBody(...) and isBody(...). The field is searched only if
-	 * argsType.length is 0 or 1.
+	 * argTypes.length is 0 or 1.
+	 *
+	 * <p>Unless B_PUBLIC_ONLY is specified, non-public methods (including those
+	 * of the base classes) are searched after the public methods, and then
+	 * the fields (the public ones first), unless B_METHOD_ONLY is specified.
 	 *
 	 * <p>Note: it uses {@link #getCloseMethod} to get the method.
 	 *
@@ -1309,7 +1419,11 @@ public class Classes {
 	}
 
 	/**
-	 * Check whether the specified class is a primitive or a primitive wrapper.
+	 * Check whether the specified class is a primitive wrapper, i.e.,
+	 * Boolean, Byte, Character, Double, Float, Integer, Long or Short.
+	 * A primitive type, such as int.class, is not.
+	 * @param cls the class to check
+	 * @return true if cls is a primitive wrapper
 	 */
 	public static final boolean isPrimitiveWrapper(Class<?> cls) {
 		return Objects.equals(cls.getPackage(), Boolean.class.getPackage())
@@ -1320,8 +1434,11 @@ public class Classes {
 	}
 	/** Checks whether the specified class is a numeric class.
 	 *
+	 * @param cls the class to check
 	 * @param extend whether to consider Date, char, boolean, Character
 	 * and Boolean as a numeric object.
+	 * @return true if cls is a numeric primitive type, or Number or its subclass,
+	 * or, if extend is true, one of the extended types
 	 */
 	public static final boolean isNumeric(Class<?> cls, boolean extend) {
 		if (cls.isPrimitive())
@@ -1339,8 +1456,17 @@ public class Classes {
 	/** Converts an object to the specified class.
 	 * It is the same as coerce(cls, val, true).
 	 *
+	 * <p>If val is already an instance of cls, it is returned as is. If val is
+	 * null, null is returned, except that the zero value (0, false or the null
+	 * character) is returned if cls is a primitive type.
+	 * It converts between numbers, parses a String for a number or a boolean,
+	 * and, for other classes, tries a constructor of cls that accepts val.
+	 *
+	 * @param cls the class to convert to
 	 * @param val the value.
-	 * @exception ClassCastException if failed to convert
+	 * @return the converted value
+	 * @exception ClassCastException if failed to convert. Note that a String
+	 * that cannot be parsed as a number causes a NumberFormatException.
 	 * @see #coerce(Class, Object, boolean)
 	 */
 	public static Object coerce(Class<?> cls, Object val)
@@ -1515,10 +1641,14 @@ public class Classes {
 	}
 	/** Converts to the specified type.
 	 *
+	 * @param cls the class to convert to
+	 * @param val the value.
 	 * @param nullable whether the result could be null.
-	 * If false, 0 is used for number, the default constructor is used
-	 * for others. {@link #coerce(Class, Object)} is a special case that
-	 * is equivalent to nullable=true.
+	 * If false and val is null, the zero value (0, false or the null
+	 * character) is used for numbers, booleans and characters, and a
+	 * constructor accepting null is used for others. {@link #coerce(Class, Object)} is
+	 * a special case that is equivalent to nullable=true.
+	 * @return the converted value
 	 * @exception ClassCastException if failed to convert
 	 */
 	public static Object coerce(Class<?> cls, Object val, boolean nullable)
@@ -1599,6 +1729,7 @@ public class Classes {
 	 * in zk.xml to provide a customized class loader.
 	 * </p>
 	 * @param reference the reference class where it is invoked from.
+	 * @return the context class loader
 	 * @since 8.0.2
 	 */
 	public static ClassLoader getContextClassLoader(Class<?> reference) {
@@ -1613,6 +1744,7 @@ public class Classes {
 	 * in zk.xml to provide a customized class loader.
 	 * </p>
 	 * @param className the class name to be loaded by the returned class loader
+	 * @return the context class loader
 	 * @since 8.5.1
 	 */
 	public static ClassLoader getContextClassLoaderForName(String className) {

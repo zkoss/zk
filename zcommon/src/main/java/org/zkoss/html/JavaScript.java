@@ -30,7 +30,8 @@ public class JavaScript {
 	/** Creates by specifying the file to contain the JavaScript codes.
 	 *
 	 * @param src URI of the file containing the JavaScript codes.
-	 * @param charset the charset. If null, "UTF-8" is assumed.
+	 * @param charset the charset. If null or empty, "UTF-8" is assumed.
+	 * @throws IllegalArgumentException if src is null
 	 */
 	public JavaScript(String src, String charset) {
 		if (src == null)
@@ -45,6 +46,7 @@ public class JavaScript {
 	/** Creates by assigning the content (JavaScript codes).
 	 *
 	 * @param content the JavaScript codes.
+	 * @throws IllegalArgumentException if content is null
 	 */
 	public JavaScript(String content) {
 		if (content == null)
@@ -54,15 +56,19 @@ public class JavaScript {
 	}
 	/** Returns the URI of the file containing the JavaScript codes,
 	 * or null if {@link #getContent} is not null.
+	 * @return the URI of the file, or null
 	 */
 	public String getSrc() {
 		return _src;
 	}
-	/** Returns the charset, or null if {@link #getContent} is not null. */
+	/** Returns the charset, or null if {@link #getContent} is not null.
+	 * @return the charset, or null
+	 */
 	public String getCharset() {
 		return _charset;
 	}
 	/** Returns the JavaScript codes, or null if {@link #getSrc} is not null.
+	 * @return the JavaScript codes, or null
 	 */
 	public String getContent() {
 		return _content;

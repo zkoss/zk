@@ -52,7 +52,7 @@ public class Objects {
 	/** The zero short.
 	 */
 	public static final Short ZERO_SHORT = (short) 0;
-	/** The zero integer.
+	/** The zero byte.
 	 */
 	public static final Byte ZERO_BYTE = (byte) 0;
 	/** The zero float.
@@ -158,7 +158,7 @@ public class Objects {
 	 * Generates hash codes for an array.
 	 * It is suggested to cache the hash code.
 	 *
-	 * @param v the byte array
+	 * @param v the array
 	 * @return the hash code
 	 */
 	public static final int hashCode(int[] v) {
@@ -182,7 +182,10 @@ public class Objects {
 		}
 		return h;
 	}
-	/** Returns the object's hash code, or zero if null. */
+	/** Returns the object's hash code, or zero if null.
+	 * @param o the object; null is allowed
+	 * @return the hash code
+	 */
 	public static final int hashCode(Object o) {
 		return o==null ? 0: o.hashCode();
 	}
@@ -196,6 +199,12 @@ public class Objects {
 	 * a.equals(b) might not be the same as Objects.equals(a, b).
 	 *
 	 * <p>If both a and b are Object[], they are compared item-by-item.
+	 * Arrays of the same primitive type, e.g., int[], are compared
+	 * item-by-item too.
+	 *
+	 * @param a the first object; null is allowed
+	 * @param b the second object; null is allowed
+	 * @return true if they are equal, or both are null
 	 */
 	public static final boolean equals(Object a, Object b) {
 		if (a == b || (a != null && b != null && a.equals(b)))
@@ -323,8 +332,14 @@ public class Objects {
 	}
 	/**
 	 * Converts any object to a string.
-	 * If o is an object array, it invokes {@link ArraysX#toString}
-	 * to make the string more readable.
+	 * If o is an array, it invokes {@link ArraysX#toString}
+	 * to make the string more readable. A Date is formatted by
+	 * {@link DateFormats#format(Date, boolean)} and a Class by its name,
+	 * prefixed with "class ". A class whose name starts with $Proxy (a dynamic
+	 * proxy class of older JVMs) is shown as "proxy " and its interface names.
+	 *
+	 * @param o the object to convert
+	 * @return the string, or null if o is null
 	 */
 	public static final String toString(Object o) {
     	if (o == null) return null;
@@ -369,12 +384,16 @@ public class Objects {
  	}
 
 	/** Converts an integer to a big-endian byte array.
+	 * @param v the value to convert
+	 * @return the 4-byte array
 	 */
 	public static final byte[] toByteArray(int v) {
 		return new byte[] {
 			(byte)(v>>>24), (byte)(v>>>16), (byte)(v>>>8), (byte)v};
 	}
 	/** Converts a long to a big-endian byte array.
+	 * @param v the value to convert
+	 * @return the 8-byte array
 	 */
 	public static final byte[] toByteArray(long v) {
 		return new byte[] {
@@ -382,22 +401,29 @@ public class Objects {
 			(byte)(v>>>24), (byte)(v>>>16), (byte)(v>>>8),  (byte)v};
 	}
 	/** Converts a short to a big-endian byte array.
+	 * @param v the value to convert
+	 * @return the 2-byte array
 	 */
 	public static final byte[] toByteArray(short v) {
 		return new byte[] {(byte)(v>>>8), (byte)v};
 	}
 	/** Converts a byte to a big-endian byte array.
+	 * @param v the value to convert
+	 * @return the 1-byte array
 	 */
 	public static final byte[] toByteArray(byte v) {
 		return new byte[] {v};
 	}
 
 	/**
-	 * Clones the specified object. Use clone() if Cloneable.
+	 * Clones the specified object. An array is duplicated by
+	 * {@link ArraysX#duplicate}, and clone() is used if Cloneable.
 	 * Otherwise, try to serialize/deserialize it by use of MarshalledObject.
 	 *
 	 * <p>If o is null, null is returned.
 	 *
+	 * @param o the object to clone
+	 * @return the clone
 	 * @exception SystemException if failed to clone
 	 */
 	public static final Object clone(Object o) {

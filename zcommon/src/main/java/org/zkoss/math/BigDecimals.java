@@ -69,8 +69,11 @@ public class BigDecimals {
 	 * .1000000000000000055511151231257827021181583404541015625.
 	 * On the other hand, BigDecimal("0.1") will be 0.1 correctly.
 	 *
+	 * @param v the value to convert
 	 * @param scale the BigDecimal's scale
-	 * @param roundingMode the rounding mode
+	 * @param roundingMode the rounding mode, one of the ROUND_xxx constants
+	 * of {@link BigDecimal}
+	 * @return the big decimal
 	 */
 	public static final BigDecimal
 	toBigDecimal(double v, int scale, int roundingMode) {
@@ -78,65 +81,102 @@ public class BigDecimals {
 	}
 	/** Converts a double to a big decimal with a scale.
 	 * It uses {@link BigDecimal#ROUND_HALF_UP}.
+	 * @param v the value to convert
+	 * @param scale the BigDecimal's scale
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(double v, int scale) {
 		return toBigDecimal(v, scale, BigDecimal.ROUND_HALF_UP);
 	}
 	/** Converts an integer to a big decimal with a scale.
+	 * The integer is the unscaled value, i.e., the result is
+	 * <code>v * 10<sup>-scale</sup></code>.
+	 * @param v the unscaled value
+	 * @param scale the BigDecimal's scale
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(int v, int scale) {
 		return new BigDecimal(BigIntegers.toBigInteger(v), scale);
 	}
 	/** Converts an integer to a big decimal with a scale.
+	 * The integer is the unscaled value, i.e., the result is
+	 * <code>v * 10<sup>-scale</sup></code>.
+	 * @param v the unscaled value
+	 * @param scale the BigDecimal's scale
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(long v, int scale) {
 		return new BigDecimal(BigIntegers.toBigInteger(v), scale);
 	}
 	/** Converts an integer to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(int v) {
 		return v == 0 ? ZERO: new BigDecimal(BigIntegers.toBigInteger(v));
 	}
 	/** Converts a long to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(long v) {
 		return v == 0 ? ZERO: new BigDecimal(BigIntegers.toBigInteger(v));
 	}
 	/** Converts a short to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(short v) {
 		return v == 0 ? ZERO: new BigDecimal(BigIntegers.toBigInteger(v));
 	}
 	/** Converts a byte to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(byte v) {
 		return v == 0 ? ZERO: new BigDecimal(BigIntegers.toBigInteger(v));
 	}
 
 	/** Converts an integer to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert; it cannot be null
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(Integer v) {
 		return toBigDecimal(v.intValue());
 	}
 	/** Converts a long to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert; it cannot be null
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(Long v) {
 		return toBigDecimal(v.longValue());
 	}
 	/** Converts a short to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert; it cannot be null
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(Short v) {
 		return toBigDecimal(v.shortValue());
 	}
 	/** Converts a byte to a big decimal with a scale without.
-	 * losing precision -- zero scale in this case.
+	 * losing precision (zero scale, except that {@link #ZERO}, which has
+	 * scale 1, is returned if v is 0).
+	 * @param v the value to convert; it cannot be null
+	 * @return the big decimal
 	 */
 	public static final BigDecimal toBigDecimal(Byte v) {
 		return toBigDecimal(v.byteValue());
@@ -145,7 +185,11 @@ public class BigDecimals {
 	/**
 	 * Return a string representation of this BigDecimal without an exponent 
 	 * field, which respects the given locale.
+	 * The decimal separator and minus sign of the locale are used, and no
+	 * grouping separator is inserted.
+	 * @param bd the big decimal to convert
 	 * @param locale if null, the current user locale is used.
+	 * @return the string
 	 * @since 5.0.10
 	 */
 	public static final String toLocaleString(BigDecimal bd, Locale locale) {

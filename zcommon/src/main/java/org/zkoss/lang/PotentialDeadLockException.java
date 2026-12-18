@@ -18,46 +18,77 @@ package org.zkoss.lang;
 
 /**
  * Denote a potential dead lock might occur.
- * More precisely, it occurs if a transaction is waiting a lock too long.
- *
- * <p>How it happens:<br>
- * Transaction A writes bean X and transaction B writes bean Y, and then
- * A tries to read or write bean Y and B tries to read or write bean X.
- *
- * <p>This exception shall be rare, because CmpManager sorted beans to
- * be updated in a special order. However, it still might happen, because
- * a transaction might trigger multiple syncBeans.
+ * It is thrown if a thread waits too long for a load-on-demand lock
+ * ({@link org.zkoss.util.WaitLock}), e.g., when a resource or richlet
+ * is being loaded by another thread, or if the thread that created the lock
+ * waits for the lock itself, i.e., it waits for itself to complete.
  *
  * @author tomyeh
  */
 public class PotentialDeadLockException extends OperationException {
+	/** Constructs the exception with a message and a cause.
+	 * @param msg the detail message
+	 * @param cause the chained throwable object
+	 */
 	public PotentialDeadLockException(String msg, Throwable cause) {
 		super(msg, cause);
 	}
+	/** Constructs the exception with a message.
+	 * @param s the detail message
+	 */
 	public PotentialDeadLockException(String s) {
 		super(s);
 	}
+	/** Constructs the exception with a cause.
+	 * @param cause the chained throwable object
+	 */
 	public PotentialDeadLockException(Throwable cause) {
 		super(cause);
 	}
+	/** Constructs the exception without a message or cause. */
 	public PotentialDeadLockException() {
 	}
 
+	/** Constructs the exception by use of an error code.
+	 * @param code the error code
+	 * @param fmtArgs the format arguments
+	 * @param cause the chained throwable object
+	 */
 	public PotentialDeadLockException(int code, Object[] fmtArgs, Throwable cause) {
 		super(code, fmtArgs, cause);
 	}
+	/** Constructs the exception by use of an error code and one format argument.
+	 * @param code the error code
+	 * @param fmtArg the format argument
+	 * @param cause the chained throwable object
+	 */
 	public PotentialDeadLockException(int code, Object fmtArg, Throwable cause) {
 		super(code, fmtArg, cause);
 	}
+	/** Constructs the exception by use of an error code.
+	 * @param code the error code
+	 * @param fmtArgs the format arguments
+	 */
 	public PotentialDeadLockException(int code, Object[] fmtArgs) {
 		super(code, fmtArgs);
 	}
+	/** Constructs the exception by use of an error code and one format argument.
+	 * @param code the error code
+	 * @param fmtArg the format argument
+	 */
 	public PotentialDeadLockException(int code, Object fmtArg) {
 		super(code, fmtArg);
 	}
+	/** Constructs the exception by use of an error code.
+	 * @param code the error code
+	 * @param cause the chained throwable object
+	 */
 	public PotentialDeadLockException(int code, Throwable cause) {
 		super(code, cause);
 	}
+	/** Constructs the exception by use of an error code.
+	 * @param code the error code
+	 */
 	public PotentialDeadLockException(int code) {
 		super(code);
 	}

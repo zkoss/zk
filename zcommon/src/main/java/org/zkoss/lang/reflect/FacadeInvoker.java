@@ -54,6 +54,11 @@ public class FacadeInvoker implements InvocationHandler {
 	 *
 	 * <p>The target must have all methods in all given interfaces,
 	 * but might not implement all these interfaces.
+	 *
+	 * @param target the object to wrap
+	 * @param interfaces the interfaces that the returned object implements
+	 * @param clsLoader the class loader to define the proxy class
+	 * @return the proxy object that implements the interfaces
 	 */
 	public static final Object newInstance
 	(Object target, Class[] interfaces, ClassLoader clsLoader) {
@@ -65,6 +70,11 @@ public class FacadeInvoker implements InvocationHandler {
 	 * wrapping a giving object, target.
 	 * <p>A shortcut: newInstance(
 	 * target, interfaces, Thread.currentThread().getContextClassLoader()).
+	 * The class loader of this class is used if there is no context class loader.
+	 *
+	 * @param target the object to wrap
+	 * @param interfaces the interfaces that the returned object implements
+	 * @return the proxy object that implements the interfaces
 	 */
 	public static final Object newInstance(Object target, Class[] interfaces) {
 		ClassLoader cl = Classes.getContextClassLoader(FacadeInvoker.class);
@@ -72,6 +82,9 @@ public class FacadeInvoker implements InvocationHandler {
 			cl != null ? cl: FacadeInvoker.class.getClassLoader());
 	}
 
+	/** Constructs the invocation handler.
+	 * @param target the object to wrap
+	 */
 	protected FacadeInvoker(Object target) {
 		_target = target;
 	}

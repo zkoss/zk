@@ -100,6 +100,10 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 	 * <p>Use this method instead of instantiating {@link RepeatableInputStream}
 	 * with the constructor.
 	 *
+	 * @param is the input stream to make repeatable. A
+	 * {@link ByteArrayInputStream} is reset when closed, and an input stream
+	 * that is already {@link Repeatable} is returned as is.
+	 * @return an input stream that can be read repeatedly, or null if {@code is} is null
 	 * @see #getInstance(File)
 	 */
 	public static InputStream getInstance(InputStream is) {
@@ -119,6 +123,8 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
+	 * @param file the file to read
+	 * @return an input stream that can be read repeatedly
 	 * @exception IllegalArgumentException if file is null.
 	 * @exception FileNotFoundException if file not found
 	 * @see #getInstance(InputStream)
@@ -142,7 +148,10 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the file to make it repeatable-read.
 	 *
-	 * @exception IllegalArgumentException if file is null.
+	 * @param filename the file name
+	 * @return an input stream that can be read repeatedly
+	 * @exception NullPointerException if filename is null.
+	 * @exception FileNotFoundException if the file is not found
 	 * @see #getInstance(InputStream)
 	 * @see #getInstance(File)
 	 */
@@ -161,6 +170,8 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 	 * <p>Note: it is efficient since we don't have to buffer the
 	 * content of the resource to make it repeatable-read.
 	 *
+	 * @param url the URL of the resource
+	 * @return an input stream that can be read repeatedly
 	 * @exception IllegalArgumentException if url is null.
 	 * @see #getInstance(InputStream)
  	 * @see #getInstance(String)
@@ -253,7 +264,7 @@ public class RepeatableInputStream extends InputStream implements Repeatable,
 		}
 	}
 
-	/** Closes the current access, and the next call of {@link #close}
+	/** Closes the current access, and the next call of {@link #read}
 	 * re-opens the buffered input stream.
 	 */
 	public void close() throws IOException {

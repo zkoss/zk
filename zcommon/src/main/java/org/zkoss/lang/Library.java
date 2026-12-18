@@ -60,6 +60,7 @@ public class Library {
 	 * <p>Note: unlike {@link System#getProperty}, this method won't
 	 * throw SecurityException.
 	 *
+	 * @param key the name of the library property
 	 * @return the string value of the library property, or the system
 	 * property, or null if no such property.
 	 * @see #setProperty
@@ -87,7 +88,10 @@ public class Library {
 	 * throw SecurityException.
 	 *
 	 * @param key the name of the library property
-	 * @param def a default value.
+	 * @param def a default value, returned if neither a library property nor
+	 * a system property is found.
+	 * @return the string value of the library property, or the system
+	 * property, or def if no such property.
 	 * @exception NullPointerException if key is null
 	 * @exception IllegalArgumentException if key is empty
 	 */
@@ -105,11 +109,14 @@ public class Library {
 		}
 	}
 	/** Sets the library property indicated by the specified key.
-	 * @see #getProperty
-	 * @exception NullPointerException if key is null
-	 * @exception IllegalArgumentException if key is empty
+	 * It replaces all values of the key, if any, with the specified one.
+	 * @param key the name of the library property
+	 * @param value the value of the library property
 	 * @return the previous value of the library property, or null if
 	 * it did not have one.
+	 * @exception NullPointerException if key is null
+	 * @exception IllegalArgumentException if key is empty
+	 * @see #getProperty
 	 */
 	public static String setProperty(String key, String value) {
 		if (key == null) throw new NullPointerException();
@@ -124,7 +131,11 @@ public class Library {
 	/** Parses the property value to an integer.
 	 * If the specified value is not an integer, the default value is returned
 	 * (and a warning is logged).
+	 * @param key the name of the library property, which falls back to a system
+	 * property as {@link #getProperty(String)} does
 	 * @param defVal the default value
+	 * @return the integer value of the property, or defVal if there is no such
+	 * property or it is not an integer
 	 * @since 3.6.1
 	 */
 	public static int getIntProperty(String key, int defVal) {
@@ -140,11 +151,15 @@ public class Library {
 	}
 
 	/** Add a library property indicated by the specified key.
-	 * @see #getProperties
+	 * The value is appended to the existing values of the key, if any.
+	 * @param key the name of the library property
+	 * @param value the value to add
+	 * @return the list stored in the library for the key, which already
+	 * includes the value just added, or null if the key had no value before
+	 * this call
 	 * @exception NullPointerException if key is null
 	 * @exception IllegalArgumentException if key is empty
-	 * @return the previous value of the library properties, or null if
-	 * it did not have any.
+	 * @see #getProperties
 	 */
 	public static List<String> addProperty(String key, String value) {
 		if (key == null) throw new NullPointerException();
@@ -160,11 +175,15 @@ public class Library {
 	}
 
 	/** Add library properties indicated by the specified key.
-	 * @see #getProperties
+	 * The values are appended to the existing values of the key, if any.
+	 * @param key the name of the library property
+	 * @param values the values to add
+	 * @return the list stored in the library for the key, which already
+	 * includes the values just added, or null if the key had no value before
+	 * this call
 	 * @exception NullPointerException if key is null
 	 * @exception IllegalArgumentException if key is empty
-	 * @return the previous value of the library properties, or null if
-	 * it did not have any.
+	 * @see #getProperties
 	 */
 	public static List<String> addProperties(String key, List<String> values) {
 		if (key == null) throw new NullPointerException();
@@ -180,11 +199,14 @@ public class Library {
 	}
 
 	/** Sets the library properties indicated by the specified key.
-	 * @see #getProperties
-	 * @exception NullPointerException if key is null
-	 * @exception IllegalArgumentException if key is empty
+	 * It replaces all values of the key, if any, with a copy of the specified ones.
+	 * @param key the name of the library property
+	 * @param values the values of the library property
 	 * @return the previous value of the library properties, or null if
 	 * it did not have any.
+	 * @exception NullPointerException if key is null
+	 * @exception IllegalArgumentException if key is empty
+	 * @see #getProperties
 	 */
 	public static List<String> setProperties(String key, List<String> values) {
 		if (key == null) throw new NullPointerException();
@@ -201,8 +223,12 @@ public class Library {
 	 * this class) are installed in WEB-INF/lib of an application,
 	 * the library properties are accessible only in the application.
 	 *
+	 * <p>Unlike {@link #getProperty}, it doesn't look for system properties.
+	 *
+	 * @param key the name of the library property
 	 * @return the List of values of the library properties,
-	 * or null if no such property.
+	 * or null if no such property. It is the list stored in the library,
+	 * rather than a copy.
 	 * @see #setProperties
 	 */
 	public static List<String> getProperties(String key) {

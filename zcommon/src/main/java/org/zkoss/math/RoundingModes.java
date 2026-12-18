@@ -47,6 +47,9 @@ public class RoundingModes {
 <dt>UP</dt>
 	<dd>Rounding mode to round away from zero.</dd>
 </dl>
+	 * @param roundingMode one of the ROUND_xxx constants of {@link BigDecimal}
+	 * @return the name of the rounding mode
+	 * @exception IllegalArgumentException if it is not a known rounding mode
 	 */
 	public static final String toString(int roundingMode) {
 		switch (roundingMode) {
@@ -83,6 +86,9 @@ public class RoundingModes {
 <dt>UP</dt>
 	<dd>Rounding mode to round away from zero.</dd>
 </dl>
+	 * The name is case-insensitive: it is upper-cased in the default locale.
+	 * @return one of the ROUND_xxx constants of {@link BigDecimal}
+	 * @exception IllegalArgumentException if the name is not a known rounding mode
 	 */
 	@SuppressForbidden
 	public static final int valueOf(String name) {

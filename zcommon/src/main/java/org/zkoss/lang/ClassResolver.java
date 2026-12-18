@@ -19,6 +19,8 @@ package org.zkoss.lang;
  */
 public interface ClassResolver {
 	/** Resolves the class of the specified name.
+	 * @param clsnm the class name
+	 * @return the class
 	 * @exception ClassNotFoundException if the class is not found.
 	 */
 	public Class<?> resolveClass(String clsnm) throws ClassNotFoundException;

@@ -28,6 +28,7 @@ public class Threads {
 	private static final Logger log = LoggerFactory.getLogger(Threads.class);
 
 	/** Put the current thread to sleep for a while.
+	 * @param millisecs the length of time to sleep in milliseconds
 	 * @exception SystemException if it is interrupted.
 	 * @since 3.0.0
 	 */
@@ -40,6 +41,8 @@ public class Threads {
 	}
 
 	/** Sets the priority without throwing any exception but log warning.
+	 * @param thd the thread
+	 * @param priority the new priority of the thread
 	 */
 	public static final void setPriority(Thread thd, int priority) {
 		try {
@@ -48,7 +51,9 @@ public class Threads {
 			log.warn("Unable to change priority to "+priority, ex);
 		}
 	}
-	/** Sets the priority without throwing any exception but log warning.
+	/** Sets the daemon status without throwing any exception but log warning.
+	 * @param thd the thread
+	 * @param daemon true to mark the thread as a daemon thread
 	 */
 	public static final void setDaemon(Thread thd, boolean daemon) {
 		try {
@@ -59,7 +64,11 @@ public class Threads {
 	}
 
 	/** Waits a thread to die (and interrupt once a while)
-	 * @param timeout how long to wait (0 means forever)
+	 * It interrupts the thread every 5 seconds if it is still alive.
+	 * @param thd the thread to wait for
+	 * @param timeout how long to wait in milliseconds (0 means forever)
+	 * @exception InterruptedException if the current thread is interrupted
+	 * while waiting
 	 */
 	public static final void joinAndInterrupt(Thread thd, int timeout)
 	throws InterruptedException {
@@ -84,6 +93,7 @@ public class Threads {
 
 	/** A dummy function that is used to avoid compiler from optimizing
 	 * statements around it.
+	 * @param o the object to compute the hash code of; it is otherwise ignored
 	 */
 	public static final void dummy(Object o) {
 		new Integer(Objects.hashCode(o));

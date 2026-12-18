@@ -42,7 +42,11 @@ public class MessageFormats {
 	 * <p>An extension to java.text.MessageFormat.format by allowing
 	 * to specify a Locale.
 	 *
+	 * @param pattern the pattern in the format of java.text.MessageFormat
+	 * @param args the arguments to format
 	 * @param locale the locale; null for {@link Locales#getCurrent}
+	 * @return the formatted string
+	 * @exception IllegalArgumentException if the pattern is invalid
 	 */
 	public static final String
 	format(String pattern, Object[] args, Locale locale) {
@@ -63,6 +67,11 @@ public class MessageFormats {
 	 *
 	 * <p>Note: java.text.MessageFormat.format uses Locale.getDefault,
 	 * which might not be correct in a multi-user environment.
+	 *
+	 * @param pattern the pattern in the format of java.text.MessageFormat
+	 * @param args the arguments to format
+	 * @return the formatted string
+	 * @exception IllegalArgumentException if the pattern is invalid
 	 */
 	public static final String format(String pattern, Object[] args) {
 		return format(pattern, args, null);
@@ -72,6 +81,13 @@ public class MessageFormats {
 	 *
 	 * <p>If you want to concatenate a sequence of formated string, use
 	 * this method.
+	 *
+	 * @param result the string buffer to append the formatted string to
+	 * @param pattern the pattern in the format of java.text.MessageFormat
+	 * @param args the arguments to format
+	 * @param locale the locale; null for {@link Locales#getCurrent}
+	 * @return result
+	 * @exception IllegalArgumentException if the pattern is invalid
 	 */
 	public static final StringBuffer format(
 	StringBuffer result, String pattern, Object[] args, Locale locale) {
@@ -80,6 +96,12 @@ public class MessageFormats {
 	/** Creates a MessageFormat with the given pattern and uses it to
 	 * format the given arguments, by use of StringBuffer and
 	 * {@link Locales#getCurrent}.
+	 *
+	 * @param result the string buffer to append the formatted string to
+	 * @param pattern the pattern in the format of java.text.MessageFormat
+	 * @param args the arguments to format
+	 * @return result
+	 * @exception IllegalArgumentException if the pattern is invalid
 	 */
 	public static final StringBuffer format(
 	StringBuffer result, String pattern, Object[] args) {
@@ -94,6 +116,9 @@ public class MessageFormats {
 	 * <p>Example: "{a} is {b,number} of {a}" will return
 	 * <code>new NameInfo("{0} is {1,number} of {0}", {"a", "b"})</code>.
 	 *
+	 * @param pattern the pattern whose arguments are named, e.g., {name}
+	 * @return the converted pattern and the names, in the order of the
+	 * positions they are assigned
 	 * @see #formatByName(String, Map, Locale)
 	 */
 	public static final NameInfo parseByName(String pattern) {
@@ -137,12 +162,12 @@ public class MessageFormats {
 			sb.append(pattern.substring(j));
 		return new NameInfo(sb.toString(), names.keySet());
 	}
-	/** The name info returned by {@link #parseByName}).
+	/** The name info returned by {@link #parseByName}.
 	 */
 	public static class NameInfo {
 		/** The pattern in the format of java.text.MessageFormat. */
 		public final String pattern;
-		/** The name of relative position. */
+		/** The names, in the order of the argument positions. */
 		public final String[] names;
 		NameInfo(String pattern, Collection<String> names) {
 			this.pattern = pattern;
@@ -165,8 +190,12 @@ public class MessageFormats {
 	 * <p>It actually uses {@link #parseByName} to convert names to numbers,
 	 * and then passes to java.text.MessageFormat.
 	 *
+	 * @param pattern the pattern whose arguments are named, e.g., {name}
+	 * @param mapping the map of names to values; a name that has no entry
+	 * is formatted as the string "null"
 	 * @param locale the locale; null for
 	 * {@link Locales#getCurrent}
+	 * @return the formatted string
 	 * @exception IllegalArgumentException if the pattern is invalid
 	 * @see #parseByName
 	 */
@@ -182,6 +211,10 @@ public class MessageFormats {
 	 * the giving map, by use of
 	 * {@link Locales#getCurrent}.
 	 *
+	 * @param pattern the pattern whose arguments are named, e.g., {name}
+	 * @param mapping the map of names to values
+	 * @return the formatted string
+	 * @exception IllegalArgumentException if the pattern is invalid
 	 * @see #parseByName
 	 */
 	public static final String formatByName(String pattern, Map<String, ?> mapping) {

@@ -27,6 +27,9 @@ public final class Comparables {
 	 * Given two comparables, return the minimum of the two.
 	 * Note that the two Comparable must be with compatible type, or a
 	 * ClassCastException might be thrown.
+	 * @param a the first comparable
+	 * @param b the second comparable
+	 * @return a if a is less than b, otherwise b (so b is returned if they are equal)
 	 */
 	@SuppressWarnings("unchecked")
 	public static final Comparable min(Comparable a, Comparable b) {
@@ -37,6 +40,9 @@ public final class Comparables {
 	 * Given two comparables, return the maximum of the two.
 	 * Note that the two Comparable must be with compatible type, or a
 	 * ClassCastException might be thrown.
+	 * @param a the first comparable
+	 * @param b the second comparable
+	 * @return b if a is less than b, otherwise a (so a is returned if they are equal)
 	 */
 	@SuppressWarnings("unchecked")
 	public static final Comparable max(Comparable a, Comparable b) {

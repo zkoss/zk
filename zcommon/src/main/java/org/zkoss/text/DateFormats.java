@@ -55,6 +55,7 @@ public class DateFormats {
 	}
 	/** Returns the info of date/time format  for the current thread,
 	 * or null if not set.
+	 * @return the format info of the current thread
 	 * @since 5.0.7
 	 */
 	public static DateFormatInfo getLocalFormatInfo() {
@@ -69,6 +70,8 @@ public class DateFormats {
 	 * If no format is found and the value of <code>defaultFormat</code> is not null,
 	 * <code>defaultFormat</code> will be returned.
 	 * Otherwise, "M/d/yy" is returned.
+	 * The pattern of the JVM is ignored if it is "M/d/yy h:mm a", which the
+	 * JVM uses when it has none.
 	 *
 	 * @param style the giving formatting style. For example,
 	 * {@link DateFormat#SHORT} for "M/d/yy" in the US locale.
@@ -76,6 +79,7 @@ public class DateFormats {
 	 * is assumed.
 	 * @param defaultFormat the default format. It is used if no default
 	 * format. If null, "M/d/yy" is assumed.
+	 * @return the pattern of the date format
 	 * @since 5.0.7
 	 */
 	public static
@@ -105,16 +109,17 @@ public class DateFormats {
 	 * If no info is set or the info returns null,
 	 * <code>java.text.DateFormat.getTimeInstance(style, locale)</code>
 	 * will be called instead.
-	 * If no format is found and the value of <code>defaultFormat</code> is not null,
-	 * <code>defaultFormat</code> will be returned.
-	 * Otherwise, "h:mm a" is returned.
+	 * If no format is found, "h:mm a" is returned
+	 * (<code>defaultFormat</code> is not used).
+	 * The pattern of the JVM is ignored if it is "M/d/yy h:mm a", which the
+	 * JVM uses when it has none.
 	 *
 	 * @param style the giving formatting style. For example,
 	 * {@link DateFormat#SHORT} for "h:mm a" in the US locale.
 	 * @param locale the locale. If null, {@link Locales#getCurrent}
 	 * is assumed.
-	 * @param defaultFormat the default format. It is used if no default
-	 * format. If null, "h:mm a" is assumed.
+	 * @param defaultFormat currently not used; "h:mm a" is the fallback
+	 * @return the pattern of the time format
 	 * @since 5.0.7
 	 */
 	public static final
@@ -154,6 +159,9 @@ public class DateFormats {
 	 * {@link DateFormat#SHORT} for "h:mm a" in the US locale.
 	 * @param locale the locale. If null, {@link Locales#getCurrent}
 	 * is assumed.
+	 * @param defaultFormat the default format. If null, "M/d/yy h:mm a" is
+	 * assumed.
+	 * @return the pattern of the date/time format
 	 * @since 5.0.7
 	 */
 	public static final
@@ -180,10 +188,12 @@ public class DateFormats {
 	}
 
 	/** Formats a Date object based on the current Locale
-	 * and the default date format ({@link DateFormat#DEFAULT}.
+	 * and the default date format ({@link DateFormat#DEFAULT}).
 	 *
+	 * @param d the date to format
 	 * @param dateOnly indicates whether to show only date; false to show
 	 * both date and time
+	 * @return the formatted string
 	 */
 	public static final String format(Date d, boolean dateOnly) {
 		return getDateFormat(dateOnly).format(d);
@@ -192,8 +202,11 @@ public class DateFormats {
 	 * Parses a string, that is formatted by {@link #format}, to a date.
 	 * It assumes the current locale is {@link Locales#getCurrent}.
 	 *
+	 * @param s the string to parse
 	 * @param dateOnly indicates whether to show only date; false to show
 	 * both date and time
+	 * @return the date
+	 * @exception ParseException if the string cannot be parsed
 	 * @since 5.0.5
 	 */
 	public static final Date parse(String s, boolean dateOnly)
