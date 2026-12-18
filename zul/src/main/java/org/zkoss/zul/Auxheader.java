@@ -22,8 +22,11 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.impl.HeaderElement;
 
 /**
- * An auxiliary header.
- * <p>Default {@link #getZclass}: z-auxheader.(since 3.5.0)
+ * An auxiliary header. Its parent must be an {@link Auxhead}. It can span several
+ * columns ({@link #setColspan}) and rows ({@link #setRowspan}). Its size follows
+ * the columns it spans, so it cannot be sized itself.
+ *
+ * <p>Default {@link #getZclass}: "z-auxheader" (since 3.5.0).
  *
  * @author tomyeh
  * @since 3.0.0
@@ -31,26 +34,45 @@ import org.zkoss.zul.impl.HeaderElement;
 public class Auxheader extends HeaderElement {
 	private int _colspan = 1, _rowspan = 1;
 
+	/**
+	 * Constructs an auxheader with no label.
+	 */
 	public Auxheader() {
 	}
 
+	/**
+	 * Constructs an auxheader with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Auxheader(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs an auxheader with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null for no image
+	 */
 	public Auxheader(String label, String src) {
 		super(label, src);
 	}
 
-	/** Returns number of columns to span this header.
-	 * Default: 1.
+	/**
+	 * Returns the number of columns this header spans.
+	 *
+	 * <p>Default: 1.
+	 * @return the number of columns spanned
 	 */
 	public int getColspan() {
 		return _colspan;
 	}
 
-	/** Sets the number of columns to span this header.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	/**
+	 * Sets the number of columns this header spans, like the colspan attribute of an
+	 * HTML td element.
+	 * @param colspan the number of columns
+	 * @throws WrongValueException if colspan is 0 or negative
+	 * @see #getColspan
 	 */
 	public void setColspan(int colspan) throws WrongValueException {
 		if (colspan <= 0)
@@ -61,15 +83,22 @@ public class Auxheader extends HeaderElement {
 		}
 	}
 
-	/** Returns number of rows to span this header.
-	 * Default: 1.
+	/**
+	 * Returns the number of rows this header spans.
+	 *
+	 * <p>Default: 1.
+	 * @return the number of rows spanned
 	 */
 	public int getRowspan() {
 		return _rowspan;
 	}
 
-	/** Sets the number of rows to span this header.
-	 * <p>It is the same as the rowspan attribute of HTML TD tag.
+	/**
+	 * Sets the number of rows this header spans, like the rowspan attribute of an
+	 * HTML td element.
+	 * @param rowspan the number of rows
+	 * @throws WrongValueException if rowspan is 0 or negative
+	 * @see #getRowspan
 	 */
 	public void setRowspan(int rowspan) throws WrongValueException {
 		if (rowspan <= 0)
@@ -81,6 +110,8 @@ public class Auxheader extends HeaderElement {
 	}
 
 	/**
+	 * Not supported: an auxheader cannot set its height.
+	 * @throws UiException always
 	 * @since 8.0.0
 	 */
 	@Override
@@ -89,6 +120,8 @@ public class Auxheader extends HeaderElement {
 	}
 
 	/**
+	 * Not supported: an auxheader cannot set its width.
+	 * @throws UiException always
 	 * @since 8.0.0
 	 */
 	@Override
@@ -97,6 +130,8 @@ public class Auxheader extends HeaderElement {
 	}
 
 	/**
+	 * Not supported: an auxheader cannot set its vflex.
+	 * @throws UiException always
 	 * @since 8.0.0
 	 */
 	@Override
@@ -105,6 +140,8 @@ public class Auxheader extends HeaderElement {
 	}
 
 	/**
+	 * Not supported: an auxheader cannot set its hflex.
+	 * @throws UiException always
 	 * @since 8.0.0
 	 */
 	@Override

@@ -21,14 +21,18 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Defines a set of footers ({@link Footer}) for a grid ({@link Grid}).
- * <p>Default {@link #getZclass}: z-foot.(since 3.5.0)
+ * The footer of a {@link Grid}. Its parent must be a {@link Grid}, and each
+ * child must be a {@link Footer}, usually one for each column.
+ *
+ * <p>Default {@link #getZclass}: "z-foot" (since 3.5.0).
  *
  * @author tomyeh
  */
 public class Foot extends XulElement {
-	/** Returns the grid that it belongs to.
+	/**
+	 * Returns the grid that it belongs to, or null if it has no parent.
 	 * It is the same as {@link #getParent}.
+	 * @return the grid, or null if it has no parent
 	 */
 	public Grid getGrid() {
 		return (Grid) getParent();
@@ -51,16 +55,18 @@ public class Foot extends XulElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setWidth(String width) {
 		// Don't need to remove this method, it's used to override super.setWidth();
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the size of Grid related 
-	 * components, please refer to {@link Grid} and {@link Column} instead.
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the size of grid components,
+	 * use {@link Grid} and {@link Column} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex();

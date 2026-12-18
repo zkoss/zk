@@ -34,8 +34,12 @@ import org.zkoss.zul.ext.Sortable;
 import org.zkoss.zul.impl.HeaderElement;
 
 /**
- * A treecol.
- * <p>Default {@link #getZclass}: z-treecol (since 5.0.0)
+ * A column header of a {@link Tree}. Its parent must be a {@link Treecols}.
+ * A treecol shows the header of the cells below it, sets the width and the
+ * maximal label length ({@link #setMaxlength}) of its column, and lets the user
+ * sort the items by this column ({@link #setSort}).
+ *
+ * <p>Default {@link #getZclass}: "z-treecol" (since 5.0.0).
  * @author tomyeh
  */
 public class Treecol extends HeaderElement {
@@ -54,26 +58,34 @@ public class Treecol extends HeaderElement {
 		addClientEvent(Treecol.class, Events.ON_SORT, CE_DUPLICATE_IGNORE);
 	}
 
+	/**
+	 * Constructs a treecol without a label.
+	 */
 	public Treecol() {
 	}
 
+	/**
+	 * Constructs a treecol with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Treecol(String label) {
 		super(label);
 	}
 
-	/* Constructs a tree header with label and image.
-	 *
-	 * @param lable the label. No label if null or empty.
-	 * @param src the URI of the image. Ignored if null or empty.
+	/**
+	 * Constructs a treecol with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null or empty for no image
 	 */
 	public Treecol(String label, String src) {
 		super(label, src);
 	}
 
-	/* Constructs a tree header with label, image and width.
-	 *
-	 * @param src the URI of the image. Ignored if null or empty.
-	 * @param width the width of the column. Ignored if null or empty.
+	/**
+	 * Constructs a treecol with a label, an image and a width.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null or empty for no image
+	 * @param width the width of the column, or null or empty for no width
 	 * @since 3.0.4
 	 */
 	public Treecol(String label, String src, String width) {
@@ -81,30 +93,39 @@ public class Treecol extends HeaderElement {
 		setWidth(width);
 	}
 
-	/** Returns the tree that it belongs to.
+	/**
+	 * Returns the tree that this treecol belongs to, or null if it is not in a tree.
+	 * @return the tree, or null
 	 */
 	public Tree getTree() {
 		final Component comp = getParent();
 		return comp != null ? (Tree) comp.getParent() : null;
 	}
 
-	/** Returns the sort direction.
-	 * @since 5.0.6
+	/**
+	 * Returns the sort direction: "ascending", "descending" or "natural".
+	 *
 	 * <p>Default: "natural".
+	 * @return "ascending", "descending" or "natural"
+	 * @see #setSortDirection
+	 * @since 5.0.6
 	 */
 	public String getSortDirection() {
 		return _sortDir;
 	}
 
-	/** Sets the sort direction. This does not sort the data, it only serves
-	 * as an indicator as to how the tree is sorted. (unless the tree has "autosort" attribute)
+	/**
+	 * Sets the sort direction. It does not sort the items; it only shows how the
+	 * tree is sorted, unless {@code org.zkoss.zul.tree.autoSort} is enabled (a custom
+	 * attribute on the tree or an ancestor, or else the library property), in which
+	 * case "ascending" and "descending" also sort the items.
 	 *
-	 * <p>If you use {@link #sort(boolean)} to sort treechildren ({@link Treeitem}),
-	 * the sort direction is maintained automatically.
-	 * If you want to sort it in customized way, you have to set the
-	 * sort direction manually.
-	 * @since 5.0.6
+	 * <p>{@link #sort(boolean)} maintains the sort direction for you; if you sort
+	 * the items yourself, set the sort direction too.
 	 * @param sortDir one of "ascending", "descending" and "natural"
+	 * @throws WrongValueException if sortDir is null or another value
+	 * @see #getSortDirection
+	 * @since 5.0.6
 	 */
 	public void setSortDirection(String sortDir) throws WrongValueException {
 		if (sortDir == null
@@ -122,51 +143,35 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** Sets the type of the sorter.
-	 * You might specify either "auto", "auto(FIELD_NAME1[,FIELD_NAME2] ...)",
-	 * "auto(<i>number</i>)" or "none".
-	 *
-	 * <p>If "client" or "client(number)" is specified,
-	 * the sort functionality will be done by Javascript at client without notifying
-	 * to server, that is, the order of the component in the row is out of sync.
+	/**
+	 * Sets the type of the sorter, which sets the ascending and descending
+	 * comparators ({@link #setSortAscending}, {@link #setSortDescending}):
 	 * <ul>
-	 * <li> "client" : it is treated by a string</li>
-	 * <li> "client(number)" : it is treated by a number</li>
+	 * <li>"auto": a case-insensitive {@link TreeitemComparator} that compares the
+	 * cell of this column, or, with a model, the model elements themselves, which
+	 * must then be {@link Comparable}.</li>
+	 * <li>"auto(FIELD_NAME1[,FIELD_NAME2] ...)": a case-sensitive
+	 * {@link FieldComparator} that compares the given fields of the data of each item.
+	 * "auto(LOWER(FIELD_NAME))" and "auto(UPPER(FIELD_NAME))" compare case-insensitively.</li>
+	 * <li>"auto(<i>number</i>)": an {@link ArrayComparator}; the data of each item
+	 * must be an array whose element at that index is {@link Comparable}.</li>
+	 * <li>"client" or "client(number)": the browser sorts the items as strings or
+	 * as numbers, without notifying the server, so the order of the items at the server
+	 * no longer matches the browser. It does not work with a model or in the "paging" mold.</li>
+	 * <li>"none": removes both comparators, so the user can no longer sort by this
+	 * column on the server; it does not undo "client".</li>
 	 * </ul>
-	 * <p>Note: client sorting cannot work in model case.
-	 * 
-	 * <p>If "auto" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link TreeitemComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-insensitive.
-	 *
-	 * <p>If "auto(FIELD_NAME1, FIELD_NAME2, ...)" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link FieldComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-sensitive.
-	 * 
-	 * <p>If "auto(LOWER(FIELD_NAME))" or "auto(UPPER(FIELD_NAME))" is specified,
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link FieldComparator}, if
-	 * {@link #getSortDescending} and/or {@link #getSortAscending} are null.
-	 * If you assigned a comparator to them, it won't be affected.
-	 * The auto created comparator is case-insensitive.
-	 *
-	 * <p>If "auto(<i>number</i>)" is specified, 
-	 * {@link #setSortAscending} and/or {@link #setSortDescending} 
-	 * are called with {@link ArrayComparator}. Notice that the data must
-	 * be an array and the number-th element must be comparable ({@link Comparable}).
-	 *
-	 * <p>If "none" is specified, both {@link #setSortAscending} and
-	 * {@link #setSortDescending} are called with null.
-	 * Therefore, no more sorting is available to users for this column.
-	 * @throws IllegalAccessException 
-	 * @throws InstantiationException 
-	 * @throws ClassNotFoundException 
+	 * <p>The "auto" types keep a comparator you set with {@link #setSortAscending}
+	 * or {@link #setSortDescending}. Other values and null are ignored.
+	 * @param type the sorter type
+	 * @throws UiException if it starts with "auto" but is neither "auto" nor in
+	 * the form "auto(...)"
+	 * @throws IllegalArgumentException if the text in the parentheses starts with a
+	 * digit but is not a number
+	 * @throws ClassNotFoundException not thrown: a failure to load a class is
+	 * wrapped in a {@link UiException}
+	 * @throws InstantiationException not thrown, see above
+	 * @throws IllegalAccessException not thrown, see above
 	 * @since 5.0.6
 	 */
 	public void setSort(String type) throws ClassNotFoundException, InstantiationException, IllegalAccessException {
@@ -217,17 +222,21 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** Returns the ascending sorter, or null if not available.
-	 * 	@since 5.0.6
+	/**
+	 * Returns the comparator used to sort in ascending order, or null if there is none.
+	 * @return the comparator, or null
+	 * @see #setSortAscending(Comparator)
+	 * @since 5.0.6
 	 */
 	public Comparator<?> getSortAscending() {
 		return _sortAsc;
 	}
 
-	/** Sets the ascending sorter, or null for no sorter for
-	 * the ascending order.
-	 *
-	 * @param sorter the comparator used to sort the ascending order.
+	/**
+	 * Sets the comparator used to sort in ascending order.
+	 * @param sorter the comparator, or null so that the column cannot be sorted
+	 * in ascending order
+	 * @see #getSortAscending
 	 * @since 5.0.6
 	 */
 	public void setSortAscending(Comparator<?> sorter) {
@@ -242,8 +251,15 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** Sets the ascending sorter with the class name, or null for
-	 * no sorter for the ascending order.
+	/**
+	 * Sets the comparator used to sort in ascending order by its class name.
+	 * A name starting with "client" makes the browser sort the items (see {@link #setSort}).
+	 * @param clsnm the class name of the comparator, or null or empty for no comparator
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws IllegalAccessException if the constructor of the class is not accessible
+	 * @throws UiException if the class does not implement {@link Comparator}
+	 * @see #getSortAscending
 	 * @since 5.0.6
 	 */
 	public void setSortAscending(String clsnm)
@@ -255,17 +271,21 @@ public class Treecol extends HeaderElement {
 			setSortAscending(toComparator(clsnm));
 	}
 
-	/** Returns the descending sorter, or null if not available.
+	/**
+	 * Returns the comparator used to sort in descending order, or null if there is none.
+	 * @return the comparator, or null
+	 * @see #setSortDescending(Comparator)
 	 * @since 5.0.6
 	 */
 	public Comparator<?> getSortDescending() {
 		return _sortDsc;
 	}
 
-	/** Sets the descending sorter, or null for no sorter for the
-	 * descending order.
-	 *
-	 * @param sorter the comparator used to sort the ascending order.
+	/**
+	 * Sets the comparator used to sort in descending order.
+	 * @param sorter the comparator, or null so that the column cannot be sorted
+	 * in descending order
+	 * @see #getSortDescending
 	 * @since 5.0.6
 	 */
 	public void setSortDescending(Comparator<?> sorter) {
@@ -280,8 +300,15 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** Sets the descending sorter with the class name, or null for
-	 * no sorter for the descending order.
+	/**
+	 * Sets the comparator used to sort in descending order by its class name.
+	 * A name starting with "client" makes the browser sort the items (see {@link #setSort}).
+	 * @param clsnm the class name of the comparator, or null or empty for no comparator
+	 * @throws ClassNotFoundException if the class cannot be found
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws IllegalAccessException if the constructor of the class is not accessible
+	 * @throws UiException if the class does not implement {@link Comparator}
+	 * @see #getSortDescending
 	 * @since 5.0.6
 	 */
 	public void setSortDescending(String clsnm)
@@ -307,17 +334,23 @@ public class Treecol extends HeaderElement {
 		return (Comparator<?>) cls.newInstance();
 	}
 
-	/** Returns the maximal length of each item's label.
-	 * <p>Default: 0 (no limit).
+	/**
+	 * Returns the maximal number of characters shown in the label of this
+	 * treecol and of the cells of its column.
+	 *
+	 * <p>Default: 0, which means no limit.
+	 * @return the maximal length, or 0 for no limit
 	 */
 	public int getMaxlength() {
 		return _maxlength;
 	}
 
-	/** Sets the maximal length of each item's label.
-	 * <p>Default: 0 (no limit).
-	 * <p>Notice that maxlength will be applied to this header and all
-	 * listcell of the same column.
+	/**
+	 * Sets the maximal number of characters shown in the label of this
+	 * treecol and of the cells of its column ({@link Treecell#getMaxlength}).
+	 * @param maxlength the maximal length; 0 for no limit; a negative value is
+	 * taken as 0
+	 * @see #getMaxlength
 	 */
 	public void setMaxlength(int maxlength) {
 		if (maxlength < 0)
@@ -328,7 +361,9 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** Returns the column index, starting from 0.
+	/**
+	 * Returns the index of this treecol in its {@link Treecols}, starting at 0.
+	 * @return the index, starting at 0
 	 */
 	public int getColumnIndex() {
 		int j = 0;
@@ -338,32 +373,23 @@ public class Treecol extends HeaderElement {
 		return j;
 	}
 
-	/** Sorts the treechildren ({@link Treeitem}) based on {@link #getSortAscending}
-	 * and {@link #getSortDescending}, if {@link #getSortDirection} doesn't
-	 * matches the ascending argument.
+	/**
+	 * Sorts the items ({@link Treeitem}) with {@link #getSortAscending} or
+	 * {@link #getSortDescending}, unless they are already sorted in that direction.
 	 *
-	 * <p>It checks {@link #getSortDirection} to see whether sorting
-	 * is required, and update {@link #setSortDirection} after sorted.
-	 * For example, if {@link #getSortDirection} returns "ascending" and
-	 * the ascending argument is false, nothing happens.
-	 * To enforce the sorting, you can invoke {@link #setSortDirection}
-	 * with "natural" before invoking this method.
-	 * Alternatively, you can invoke {@link #sort(boolean, boolean)} instead.
+	 * <p>If {@link #getSortDirection} already matches the requested direction, nothing
+	 * happens. To sort anyway, call {@link #sort(boolean, boolean)} with force true.
+	 * After sorting, it sets the sort direction of this treecol and resets the
+	 * other treecols to "natural".
 	 *
-	 * <p>It sorts the rows by use of {@link Components#sort}, if not live
-	 * data (i.e., {@link Tree#getModel} is null).
-	 *
-	 * <p>On the other hand, it invokes {@link Sortable#sort} to sort
-	 * the treechildren, if live data (i.e., {@link Tree#getModel} is not null).
-	 * In other words, if you use the live data, you have to implement
-	 * {@link Sortable} to sort the live data explicitly.
-	 *
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @return whether the rows are sorted.
-	 * @exception UiException if {@link Tree#getModel} is not
-	 * null but {@link Sortable} is not implemented.
+	 * <p>Without a model, it sorts the items of each level on their own. With a
+	 * model ({@link Tree#getModel}), it calls {@link Sortable#sort}, so the model
+	 * must implement {@link Sortable}.
+	 * @param ascending true to sort with {@link #getSortAscending}; false with
+	 * {@link #getSortDescending}
+	 * @return whether the items are sorted; false if the comparator is not set,
+	 * the direction already matches, or the treecol is not in a tree
+	 * @throws UiException if {@link Tree#getModel} does not implement {@link Sortable}
 	 * @since 5.0.6
 	 */
 	public boolean sort(boolean ascending) {
@@ -378,16 +404,19 @@ public class Treecol extends HeaderElement {
 		return doSort(ascending);
 	}
 	
-	/** Sorts the treechildren ({@link Treeitem}) based on {@link #getSortAscending}
-	 * and {@link #getSortDescending}.
-	 *
-	 * @param ascending whether to use {@link #getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @param force whether to enforce the sorting no matter what the sort
-	 * direction ({@link #getSortDirection}) is.
-	 * If false, this method is the same as {@link #sort(boolean)}.
-	 * @return whether the treechildren are sorted.
+	/**
+	 * Sorts the items ({@link Treeitem}) with {@link #getSortAscending} or
+	 * {@link #getSortDescending}.
+	 * @param ascending true to sort with {@link #getSortAscending}; false with
+	 * {@link #getSortDescending}
+	 * @param force whether to sort whatever {@link #getSortDirection} is;
+	 * if false, it is the same as {@link #sort(boolean)}.
+	 * If true, the sort direction is first reset to "natural", even if the method
+	 * then returns false.
+	 * @return whether the items are sorted; false if the comparator is not set,
+	 * the treecol is not in a tree, or force is false and the direction already
+	 * matches
+	 * @throws UiException if {@link Tree#getModel} does not implement {@link Sortable}
 	 * @since 5.0.6
 	 */
 	public boolean sort(boolean ascending, boolean force) {
@@ -455,8 +484,12 @@ public class Treecol extends HeaderElement {
 		}
 	}
 
-	/** It invokes {@link #sort(boolean)} to sort list items and maintain
-	 * {@link #getSortDirection}.
+	/**
+	 * Sorts the items in the other direction; it is the default handler of the
+	 * onSort event. If the items are sorted in ascending order, it sorts them
+	 * in descending order, and vice versa; if they are not sorted, it sorts them
+	 * in ascending order, or in descending order if there is no ascending comparator.
+	 * See {@link #sort(boolean)}.
 	 * @since 5.0.6
 	 */
 	public void onSort() {

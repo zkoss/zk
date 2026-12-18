@@ -29,19 +29,21 @@ import org.zkoss.zul.impl.GroupsListModel;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Adds the ability for single level grouping to the Grid.
+ * A row that starts a group of rows in a {@link Grid}. The rows after it, up
+ * to the next group, belong to this group, and the user can open or close it
+ * to show or hide them. A {@link Groupfoot} can end the group with a summary row.
+ *
  * <p>Available in ZK PE and EE.
  *
  * <p>Event:
  * <ol>
- * 	<li>onOpen is sent when this listgroup is opened or closed by user.</li>
+ * <li>onOpen is sent when the user opens or closes this group.</li>
  * </ol>
  *
- * <p>Default {@link #getZclass}: z-group.
+ * <p>Default {@link #getZclass}: "z-group".
  *
- * <p>Note: All the child of this component are automatically applied
- * the group-cell CSS, if you don't want this CSS, you can invoke the {@link Label#setSclass(String)}
- * after the child added.
+ * <p>Each child of a group gets the CSS of a group cell. To remove it, call
+ * {@link Label#setSclass(String)} after the child is added.
  * @author jumperchen
  * @since 3.5.0
  */
@@ -53,15 +55,28 @@ public class Group extends Row {
 		addClientEvent(Group.class, Events.ON_OPEN, CE_DUPLICATE_IGNORE | CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a group with no label.
+	 */
 	public Group() {
 		init();
 	}
 
+	/**
+	 * Constructs a group with a label.
+	 * @param label the text of the label
+	 */
 	public Group(String label) {
 		this();
 		setLabel(label);
 	}
 
+	/**
+	 * Constructs a group with a label and a value.
+	 * @param <T> the type of the value
+	 * @param label the text of the label
+	 * @param value the value of this group, see {@link #getValue}
+	 */
 	public <T> Group(String label, T value) {
 		this();
 		setLabel(label);
@@ -95,13 +110,19 @@ public class Group extends Row {
 	}
 
 	/**
-	 * Returns a list of all {@link Row} are grouped by this group.
+	 * Returns a read-only list of the rows in this group, without the group
+	 * itself and its {@link Groupfoot}.
+	 * @return a live read-only list of the rows in this group
 	 */
 	public List<Row> getItems() {
 		return _items;
 	}
 
-	/** Returns the number of items.
+	/**
+	 * Returns the number of rows in this group, without the group itself and its
+	 * {@link Groupfoot}.
+	 * @return the number of rows in this group, or 0 if there are none or this group
+	 *         is not in a rows
 	 */
 	public int getItemCount() {
 		final Rows rows = (Rows) getParent();
@@ -118,12 +139,18 @@ public class Group extends Row {
 		return 0;
 	}
 
+	/**
+	 * Returns this group itself.
+	 */
 	public Group getGroup() {
 		return this;
 	}
 
 	/**
-	 * Returns the number of visible descendant {@link Row}.
+	 * Returns the number of visible rows ({@link Row#isVisible}) in this group,
+	 * whether the group is open or not; the group itself and its {@link Groupfoot}
+	 * are not counted.
+	 * @return the number of visible rows
 	 * @since 3.5.1
 	 */
 	public int getVisibleItemCount() {
@@ -139,8 +166,9 @@ public class Group extends Row {
 	}
 
 	/**
-	 * Returns the index of Groupfoot
-	 * <p> -1: no Groupfoot
+	 * Returns the index of the {@link Groupfoot} of this group in its {@link Rows},
+	 * or -1 if there is none.
+	 * @return the index, or -1 if there is no groupfoot
 	 */
 	public int getGroupfootIndex() {
 		final Rows rows = (Rows) getParent();
@@ -153,7 +181,8 @@ public class Group extends Row {
 	}
 
 	/**
-	 * Returns the Groupfoot, if any. Otherwise, null is returned.
+	 * Returns the {@link Groupfoot} of this group, or null if there is none.
+	 * @return the groupfoot, or null if there is none
 	 */
 	public Groupfoot getGroupfoot() {
 		int index = getGroupfootIndex();
@@ -163,18 +192,24 @@ public class Group extends Row {
 		return (Groupfoot) rows.getChildren().get(index);
 	}
 
-	/** Returns whether this container is open.
+	/**
+	 * Returns whether this group is open, which shows its rows.
+	 *
 	 * <p>Default: true.
+	 * @return true if this group is open
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
-	/** Sets whether this container is open.
+	/**
+	 * Sets whether this group is open, which shows its rows.
 	 *
-	 * <p>Note: if you use a model as the data to render, don't use setOpen(). It'll tangle the lifecycle with model
-	 * You should control the model directly.
-	 * For example, you can use setClose() of GroupsModelArray
+	 * <p>If the grid is rendered from a model, do not call this method; open or
+	 * close the group in the model instead, with {@link GroupsModel#addOpenGroup}
+	 * and {@link GroupsModel#removeOpenGroup}.
+	 * @param open whether to open the group
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -186,11 +221,10 @@ public class Group extends Row {
 		}
 	}
 
-	/** Returns the HTML IMG tag for the image part, or null
-	 * if no image is assigned.
-	 *
-	 * <p>Used only for component template, not for application developers.
-	 *
+	/**
+	 * Returns the HTML IMG tag of the open/close icon. It is used by component
+	 * templates, not by applications.
+	 * @return the IMG tag, followed by a space if the label is not empty
 	 */
 	public String getImgTag() {
 		final StringBuffer sb = new StringBuffer(64).append("<img src=\"")
@@ -205,8 +239,10 @@ public class Group extends Row {
 		return sb.toString(); //keep a space
 	}
 
-	/** Returns the value of the {@link Label} it contains, or null
-	 * if no such cell.
+	/**
+	 * Returns the value of the {@link Label} in the first cell of this group, or null
+	 * if the first cell is neither a label nor a {@link Cell} whose first child is a label.
+	 * @return the label, or null if there is none
 	 */
 	public String getLabel() {
 		final Component cell = getFirstChild();
@@ -221,9 +257,17 @@ public class Group extends Row {
 		return null;
 	}
 
-	/** Sets the value of the {@link Label} it contains.
+	/**
+	 * Sets the value of the {@link Label} that is the first child of this group,
+	 * appending a new label if this group has no child.
 	 *
-	 * <p>If it is not created, we automatically create it.
+	 * <p>If the first child is a {@link Cell}, the label is not put in the cell:
+	 * the first child of the cell, if it is a label, is moved to the end of this group;
+	 * otherwise a new label is appended. Either way, {@link #getLabel} reads the
+	 * cell and does not find this label.
+	 * @param label the text of the label
+	 * @throws UiException if the first child is neither a {@link Label} nor a {@link Cell}
+	 * @see #getLabel
 	 */
 	public void setLabel(String label) {
 		autoFirstCell().setValue(label);
@@ -259,10 +303,11 @@ public class Group extends Row {
 			renderer.render("open", false);
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * <p>Default: in addition to what {@link XulElement#service(org.zkoss.zk.au.AuRequest, boolean)}
+	 * handles, it handles onOpen.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

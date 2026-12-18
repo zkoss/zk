@@ -81,141 +81,159 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A grid is an element that contains both rows and columns elements.
- * It is used to create a grid of elements.
- * Both the rows and columns are displayed at once although only one will
- * typically contain content, while the other may provide size information.
+ * A grid shows data, or any components, in rows and columns.
+ * It is made of an optional {@link Columns} header, a {@link Rows} body
+ * and an optional {@link Foot}; each child of a {@link Row} fills the next cell.
  *
- * <p>Events: onAfterRender<br/>
- * onAfterRender is sent when the model's data has been rendered.(since 5.0.4)
+ * <p>Allowed children: at most one {@link Columns}, one {@link Rows},
+ * one {@link Foot} and one {@link Frozen}, and any number of {@link Auxhead}.
+ * In the "paging" mold the grid also owns the {@link Paging} child it creates
+ * (see {@link #getPagingChild}).
  *
- * <p>Besides creating {@link Row} programmatically, you can assign
- * a data model (a {@link ListModel} or {@link GroupsModel} instance) to a grid via
- * {@link #setModel(ListModel)} or {@link #setModel(GroupsModel)}
- * and then the grid will retrieve data
- * by calling {@link ListModel#getElementAt} when necessary.
+ * <p>Example:
+ * <pre>{@code
+ * <grid>
+ *   <columns sizable="true">
+ *     <column label="Type" sort="auto"/>
+ *     <column label="Content"/>
+ *   </columns>
+ *   <rows>
+ *     <row>
+ *       <label value="File:"/>
+ *       <textbox width="98%"/>
+ *     </row>
+ *   </rows>
+ * </grid>
+ * }</pre>
  *
- * <p>Besides assign a list model, you could assign a renderer
- * (a {@link RowRenderer} instance) to a grid, such that
- * the grid will use this
- * renderer to render the data returned by {@link ListModel#getElementAt}.
- * If not assigned, the default renderer, which assumes a label per row,
- * is used.
- * In other words, the default renderer adds a label to
- * a row by calling toString against the object returned
- * by {@link ListModel#getElementAt}
+ * <h2>Model and renderer</h2>
  *
- * <p>There are two ways to handle long content: scrolling and paging.
- * If {@link #getMold} is "default", scrolling is used if {@link #setHeight}
- * is called and too much content to display.
- * If {@link #getMold} is "paging", paging is used if two or more pages are
- * required. To control the number of rows to display in a page, use
- * {@link #setPageSize}.
+ * <p>Instead of creating {@link Row} components yourself, you can assign
+ * a data model, a {@link ListModel} or a {@link GroupsModel}, with
+ * {@link #setModel(ListModel)} or {@link #setModel(GroupsModel)}.
+ * The grid then creates one row per element, reading the data with
+ * {@link ListModel#getElementAt} when needed, and renders each row
+ * with a {@code <template name="model">} or a {@link RowRenderer}
+ * ({@link #setRowRenderer}). Without either, the default renderer adds
+ * one label holding the element's {@code toString()} to each row.
  *
- * <p>If paging is used, the page controller is either created automatically
- * or assigned explicitly by {@link #setPaginal}.
- * The paging controller specified explicitly by {@link #setPaginal} is called
- * the external page controller. It is useful if you want to put the paging
- * controller at different location (other than as a child component), or
- * you want to use the same controller to control multiple grids.
+ * <p>Example with MVVM (the template variable is {@code each} unless
+ * {@code var} names it):
+ * <pre>{@code
+ * <grid model="@bind(vm.items)">
+ *   <columns>
+ *     <column label="index"/>
+ *     <column label="name"/>
+ *   </columns>
+ *   <template name="model" var="item" status="s">
+ *     <row>
+ *       <label value="@bind(s.index)"/>
+ *       <label value="@bind(item.name)"/>
+ *     </row>
+ *   </template>
+ * </grid>
+ * }</pre>
  *
- * <p>Default {@link #getZclass}: z-grid.(since 3.5.0)
+ * <p>The same with a renderer in Java:
+ * <pre>{@code
+ * RowRenderer<String> renderer = (row, data, index) -> row.appendChild(new Label(data));
+ * grid.setRowRenderer(renderer);
+ * grid.setModel(new ListModelList<>(List.of("A", "B", "C")));
+ * }</pre>
  *
- * <p>To have a grid without stripping, you can specify a non-existent
- * style class to {@link #setOddRowSclass}.
+ * <h2>Scrolling and paging</h2>
+ *
+ * <p>Long content is either scrolled or split into pages.
+ * In the "default" mold, the grid scrolls when its height is limited, by
+ * {@link #setHeight}, {@link #setVflex(String)} or {@link #setVisibleRows}.
+ * In the "paging" mold, the grid shows one page at a time;
+ * {@link #setPageSize} sets the number of rows per page.
+ *
+ * <p>In the "paging" mold, the grid creates a {@link Paging} child, unless
+ * you assign an external paging controller with {@link #setPaginal}.
+ * An external controller can be placed anywhere on the page,
+ * and can control several grids at once.
+ *
+ * <p>Default {@link #getZclass}: "z-grid" (since 3.5.0).
+ *
+ * <p>To show a grid without striping, set {@link #setOddRowSclass} to a style
+ * class that does not exist.
+ *
+ * <p>Events: onAfterRender is sent when the model's data has been rendered (since 5.0.4).
  *
  * <h2>Clustering and Serialization</h2>
  *
- * <p>When used in a clustering environment, you have to make {@link RowRenderer}
- * ({@link #setRowRenderer}) and {@link ListModel} ({@link #setModel}) either
- * serializable or re-assign them when {@link #sessionDidActivate} is called.
+ * <p>In a clustering environment, make the {@link RowRenderer}
+ * ({@link #setRowRenderer}) and the {@link ListModel} ({@link #setModel})
+ * serializable, or assign them again when {@link #sessionDidActivate} is called.
  *
- * <h2>Render on Demand (rod)</h2>
- * [ZK EE]
- * [Since 5.0.0]
+ * <h2>Render on Demand (ROD)</h2>
  *
- * <p>For huge data, you can turn on Grid's ROD to request ZK engine to load from
- * {@link ListModel} only the required data chunk and create only the required
- * {@link Row}s in memory and render only the required DOM elements in browser.
- * So it saves both the memory and the processing time in both server and browser
- * for huge data. If you don't use the {@link ListModel} with the Grid, turn on
- * the ROD will still have ZK engine to render only a chunk of DOM elements in
- * browser so it at least saves the memory and processing time in browser. Note
- * that ROD works only if the Grid is configured to has a limited "view port"
- * height. That is, either the Grid is in the "paging" mold or you have to
- * {@link #setHeight(String)} or {@link #setVflex(String)} of the Grid to
- * make ROD works.</p>
+ * <p>Available in ZK EE only (since 5.0.0).
  *
- * <p>You can turn on/off ROD for all Grids in the application or only
- * for a specific Grid. To turn on ROD for all Grids in the application, you
- * have to specify the Library Property "org.zkoss.zul.grid.rod" to "true" in
- * WEB-INF/zk.xml. If you did not specify the Library Property,
- * default is false.</p>
+ * <p>For a large amount of data, turn on ROD: the grid then loads only the
+ * needed chunk of data from the {@link ListModel}, creates only the needed
+ * {@link Row} components, and renders only the needed DOM elements in the
+ * browser. This saves memory and processing time on both the server and the
+ * browser. Without a {@link ListModel}, ROD still renders only a chunk of DOM
+ * elements in the browser. ROD works only if the grid has a limited view port:
+ * it is in the "paging" mold, or its height is limited by {@link #setHeight(String)}
+ * or {@link #setVflex(String)}.
  *
+ * <p>To turn on ROD for all grids in the application, set the library property
+ * {@code org.zkoss.zul.grid.rod} to {@code true} in {@code WEB-INF/zk.xml}
+ * (default: false):
  * <pre>{@code
- *	<library-property>
- *		<name>org.zkoss.zul.grid.rod</name>
- *		<value>true</value>
- *	</library-property>
+ * <library-property>
+ *   <name>org.zkoss.zul.grid.rod</name>
+ *   <value>true</value>
+ * </library-property>
  * }</pre>
  *
- * <p>To turn on ROD for a specific Grid, you have to specify the Grid's attribute
- * map with key "org.zkoss.zul.grid.rod" to true. That is, for example, if in
- * a zul file, you shall specify &lt;custom-attributes&gt; of the Grid like this:</p>
+ * <p>To turn it on for one grid, set the custom attribute of the same name:
  * <pre>{@code
- *	<grid ...>
- *    <custom-attributes org.zkoss.zul.grid.rod="true"/>
- *  </grid>
+ * <grid>
+ *   <custom-attributes org.zkoss.zul.grid.rod="true"/>
+ * </grid>
  * }</pre>
  *
- * <p>You can mix the Library Property and &lt;custom-attributes&gt; ways together.
- * The &lt;custom-attributes&gt; way always takes higher priority. So you
- * can turn OFF ROD in general and turn ON only some specific Grid component. Or
- * you can turn ON ROD in general and turn OFF only some specific Grid component.</P>
+ * <p>The custom attribute takes priority over the library property, so you can
+ * turn ROD on in general and off for some grids, or the other way round.
  *
- * <p>Since only partial {@link Row}s are created and rendered in the Grid if
- * you turn the ROD on, there will be some limitations on accessing {@link Row}s.
- * For example, if you call
- * <pre><code>
+ * <p>With ROD and a {@link ListModel}, {@link Rows} holds only the rows of the
+ * current view port, so the index of a child row is not the index of its element
+ * in the model. For example, the following throws {@link IndexOutOfBoundsException}
+ * if {@link Rows} holds 100 rows or fewer, and otherwise returns the row of model
+ * element 100 only if the view port starts at the first element:
+ * <pre>{@code
  * Row rowAt100 = (Row) getRows().getChildren().get(100);
- * </code></pre>
- * <p>The {@link Row} in index 100 is not necessary created yet if it is not in the
- * current "view port" and you will get "null" instead.</p>
- *
- * <p>And it is generally a bad idea to "cache" the created {@link Row} in your
- * application if you turn the ROD on because rows might be removed later.
- * Basically, you shall operate on the item of the ListModel rather than on the
- * {@link Row} if you use the ListModel and ROD.</p>
+ * }</pre>
+ * <p>Do not keep references to rows either, because they may be removed later.
+ * Reach the data through the model ({@link ListModel#getElementAt}) rather than
+ * through the rows.
  *
  * <h2>Custom Attributes</h2>
+ *
+ * <p>Each attribute below can also be set on an ancestor component; the grid inherits it.
  * <dl>
  * <dt>org.zkoss.zul.grid.rod</dt>
- * <dd>Specifies whether to enable ROD (render-on-demand).<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
+ * <dd>Whether to enable ROD (render on demand).</dd>
  * <dt>org.zkoss.zul.grid.autoSort (since 5.0.7)</dt>
- * <dd>Specifies whether to sort the model when the following cases:<br>
+ * <dd>Whether to sort the model again when:
  * <ol>
- * <li>{@link #setModel} is called and {@link Column#setSortDirection} is set.</li>
- * <li>{@link Column#setSortDirection} is called.</li>
- * <li>Model receives {@link ListDataEvent} and {@link Column#setSortDirection} is set.</li>
+ * <li>{@link #setModel} is called and {@link Column#setSortDirection} is set,</li>
+ * <li>{@link Column#setSortDirection} is called, or</li>
+ * <li>the model sends a {@link ListDataEvent} and {@link Column#setSortDirection} is set.</li>
  * </ol>
- * If you want to ignore sort when receiving {@link ListDataEvent},
- * you can specifies the value as "ignore.change".<br>
- * Notice that you could specify this attribute in any of its ancestor's attributes.
- * It will be inherited.</dd>
- *
+ * To skip the sorting when a {@link ListDataEvent} arrives, specify {@code "ignore.change"}.</dd>
  * <dt>org.zkoss.zul.grid.preloadSize (since 5.0.8)</dt>
- * <dd>Specifies the number of rows to preload when receiving
- * the rendering request from the client.
- * <p>It is used only if live data ({@link #setModel(ListModel)} and
- * not paging ({@link #getPagingChild}).</dd>
- *
+ * <dd>The number of rows to preload when the client requests rows to render.
+ * It is used only with a model ({@link #setModel(ListModel)}) and not in the
+ * "paging" mold ({@link #getPagingChild}).</dd>
  * <dt>org.zkoss.zul.grid.initRodSize (since 5.0.8)</dt>
- * <dd>Specifies the number of rows rendered when the Grid first render.
- * <p>
- * It is used only if live data ({@link #setModel(ListModel)} and not paging
- * ({@link #getPagingChild}).</dd>
+ * <dd>The number of rows rendered when the grid is rendered the first time.
+ * It is used only with a model ({@link #setModel(ListModel)}) and not in the
+ * "paging" mold ({@link #getPagingChild}).</dd>
  * </dl>
  *
  * @author tomyeh
@@ -279,6 +297,7 @@ public class Grid extends MeshElement {
 		addClientEvent(Grid.class, ZulEvents.ON_RESPONSIVE_MODE_CHANGE, CE_DUPLICATE_IGNORE); //since 11.0.0
 	}
 
+	/** Creates an empty grid. */
 	public Grid() {
 		init();
 	}
@@ -412,10 +431,13 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Returns whether to grow and shrink vertical to fit their given space,
-	 * so called vertical flexibility.
+	/**
+	 * Returns whether the grid grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility.
+	 * It is true if {@link #getVflex} is "true", "min" or a positive number.
 	 *
 	 * <p>Default: false.
+	 * @return true if the grid is vertically flexible
 	 * @since 3.5.0
 	 */
 	public boolean isVflex() {
@@ -429,9 +451,12 @@ public class Grid extends MeshElement {
 		return Integer.parseInt(vflex) > 0;
 	}
 
-	/** Sets whether to grow and shrink vertical to fit their given space,
-	 * so called vertical flexibility.
-	 *
+	/**
+	 * Sets whether the grid grows and shrinks vertically to fit its given space,
+	 * the so-called vertical flexibility. It is the same as calling
+	 * {@link #setVflex(String)} with "true" or "false".
+	 * @param vflex whether to fit the given space vertically
+	 * @see #isVflex
 	 * @since 3.5.0
 	 */
 	public void setVflex(boolean vflex) {
@@ -440,6 +465,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The vertical flex cannot be combined with {@link #setVisibleRows}.
+	 * @throws UiException if {@link #getVisibleRows} is not 0
+	 */
 	@Override
 	public void setVflex(String flex) { //ZK-4296: Error indicating incorrect usage when using both vflex and rows
 		if (_visibleRows != 0)
@@ -448,44 +479,59 @@ public class Grid extends MeshElement {
 		super.setVflex(flex);
 	}
 
-	/** Returns the rows.
+	/**
+	 * Returns the {@link Rows} child, or null if there is none.
+	 * The grid creates one if a model is assigned and it has no rows yet.
+	 * @return the rows, or null if there is none
 	 */
 	public Rows getRows() {
 		return _rows;
 	}
 
-	/** Returns the columns.
+	/**
+	 * Returns the {@link Columns} child, or null if there is none.
+	 * @return the columns, or null if there is none
 	 */
 	public Columns getColumns() {
 		return _cols;
 	}
 
-	/** Returns the foot.
+	/**
+	 * Returns the {@link Foot} child, or null if there is none.
+	 * @return the foot, or null if there is none
 	 */
 	public Foot getFoot() {
 		return _foot;
 	}
 
 	/**
-	 * Returns the frozen child.
+	 * Returns the {@link Frozen} child, or null if there is none.
+	 * @return the frozen child, or null if there is none
 	 * @since 5.0.0
 	 */
 	public Frozen getFrozen() {
 		return _frozen;
 	}
 
-	/** Returns a collection of heads, including {@link #getColumns}
-	 * and auxiliary heads ({@link Auxhead}) (never null).
-	 *
+	/**
+	 * Returns a live, read-only collection of the heads: {@link #getColumns}
+	 * and the auxiliary heads ({@link Auxhead}), in the order they appear (never null).
+	 * @return the heads (never null)
 	 * @since 3.0.0
 	 */
 	public Collection<Component> getHeads() {
 		return _heads;
 	}
 
-	/** Returns the specified cell, or null if not available.
-	 * @param row which row to fetch (starting at 0).
-	 * @param col which column to fetch (starting at 0).
+	/**
+	 * Returns the child component at the given row and column of {@link #getRows},
+	 * or null if there is no such cell.
+	 * @param row the index of the row, starting at 0
+	 * @param col the index of the child in that row, starting at 0
+	 * @return the component, or null if the grid has no rows, {@code row} is not less
+	 * than the number of rows, or {@code col} is not less than the number of children
+	 * in that row
+	 * @throws IndexOutOfBoundsException if {@code row} or {@code col} is negative
 	 */
 	public Component getCell(int row, int col) {
 		final Rows rows = getRows();
@@ -500,17 +546,26 @@ public class Grid extends MeshElement {
 		return children.size() <= col ? null : (Component) children.get(col);
 	}
 
-	/** Returns the visible rows. Zero means no limitation.
+	/**
+	 * Returns the number of rows the grid shows at a time; the grid body is sized
+	 * to fit that many rows, and the rest are reached by scrolling.
+	 * 0 means no limit.
+	 *
 	 * <p>Default: 0.
+	 * @return the number of rows shown at a time, or 0 for no limit
 	 * @since 8.5.0
 	 */
 	public int getVisibleRows() {
 		return _visibleRows;
 	}
 
-	/** Sets the visible rows.
-	 * <p>
-	 * Note: Not allowed to set visibleRows and height/vflex at the same time
+	/**
+	 * Sets the number of rows the grid shows at a time.
+	 * It cannot be combined with {@link #setHeight} or {@link #setVflex(String)}.
+	 * @param visibleRows the number of rows, or 0 for no limit
+	 * @throws WrongValueException if {@code visibleRows} is negative
+	 * @throws UiException if the height or the vflex is already set
+	 * @see #getVisibleRows
 	 * @since 8.5.0
 	 */
 	public void setVisibleRows(int visibleRows) throws WrongValueException {
@@ -525,6 +580,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The height cannot be combined with {@link #setVisibleRows}.
+	 * @throws UiException if {@link #getVisibleRows} is not 0
+	 */
 	@Override
 	public void setHeight(String height) {
 		if (_visibleRows != 0)
@@ -533,31 +594,28 @@ public class Grid extends MeshElement {
 		super.setHeight(height);
 	}
 
-	/** Returns the paging controller, or null if not available.
-	 * Note: the paging controller is used only if {@link #getMold} is "paging".
+	/**
+	 * Returns the paging controller, or null if there is none.
+	 * The paging controller is used only if {@link #getMold} is "paging".
 	 *
-	 * <p>If mold is "paging", this method never returns null, because
-	 * a child paging controller is created automatically (if not specified
-	 * by developers with {@link #setPaginal}).
-	 *
-	 * <p>If a paging controller is specified (either by {@link #setPaginal},
-	 * or by {@link #setMold} with "paging"),
-	 * the grid will rely on the paging controller to handle long-content
+	 * <p>In the "paging" mold it is never null: it is either the controller assigned
+	 * with {@link #setPaginal}, or the {@link Paging} child the grid creates
+	 * ({@link #getPagingChild}). The grid then shows one page at a time,
 	 * instead of scrolling.
+	 * @return the paging controller, or null if there is none
 	 */
 	public Paginal getPaginal() {
 		return _pgi;
 	}
 
-	/** Specifies the paging controller.
-	 * Note: the paging controller is used only if {@link #getMold} is "paging".
-	 *
-	 * <p>It is OK, though without any effect, to specify a paging controller
-	 * even if mold is not "paging".
-	 *
+	/**
+	 * Sets an external paging controller, such as a {@link Paging} placed elsewhere
+	 * on the page. The paging controller is used only if {@link #getMold} is "paging";
+	 * one assigned in another mold is used once the mold becomes "paging".
+	 * Several grids can share the same controller.
 	 * @param pgi the paging controller. If null and {@link #getMold} is "paging",
-	 * a paging controller is created automatically as a child component
-	 * (see {@link #getPagingChild}).
+	 * the grid creates a {@link Paging} child instead (see {@link #getPagingChild}).
+	 * @see #getPaginal
 	 */
 	public void setPaginal(Paginal pgi) {
 		if (!Objects.equals(pgi, _pgi)) {
@@ -695,9 +753,11 @@ public class Grid extends MeshElement {
 		pgi.removeEventListener("onPagingImpl", _pgImpListener);
 	}
 
-	/** Returns the child paging controller that is created automatically,
-	 * or null if mold is not "paging", or the controller is specified externally
-	 * by {@link #setPaginal}.
+	/**
+	 * Returns the {@link Paging} child that the grid creates in the "paging" mold,
+	 * or null if the mold is not "paging" or an external controller is assigned
+	 * with {@link #setPaginal}.
+	 * @return the paging child, or null if there is none
 	 * @since 3.0.7
 	 */
 	public Paging getPagingChild() {
@@ -714,13 +774,13 @@ public class Grid extends MeshElement {
 		return "paging".equals(getMold());
 	}
 
-	/** Returns the model associated with this grid, or null
-	 * if this grid is not associated with any list data model.
+	/**
+	 * Returns the model associated with this grid, or null if there is none.
 	 *
-	 * <p>Note: if {@link #setModel(GroupsModel)} was called with a
-	 * groups model, this method returns an instance of {@link ListModel}
-	 * encapsulating it.
-	 *
+	 * <p>If {@link #setModel(GroupsModel)} was called with a groups model,
+	 * it returns a {@link ListModel} that wraps it.
+	 * @param <T> the type of the elements of the model
+	 * @return the model, or null if there is none
 	 * @see #setModel(ListModel)
 	 * @see #setModel(GroupsModel)
 	 */
@@ -729,9 +789,11 @@ public class Grid extends MeshElement {
 		return (ListModel) _model;
 	}
 
-	/** Returns the list model associated with this grid, or null
-	 * if this grid is associated with a {@link GroupsModel}
-	 * or not associated with any list data model.
+	/**
+	 * Returns the list model associated with this grid, or null if the grid is
+	 * associated with a {@link GroupsModel} or has no model.
+	 * @param <T> the type of the elements of the model
+	 * @return the list model, or null if there is none
 	 * @see #setModel(ListModel)
 	 * @since 3.5.0
 	 */
@@ -740,9 +802,13 @@ public class Grid extends MeshElement {
 		return _model instanceof GroupsListModel ? null : (ListModel) _model;
 	}
 
-	/** Returns the groups model associated with this grid, or null
-	 * if this grid is associated with a {@link ListModel}
-	 * or not associated with any list data model.
+	/**
+	 * Returns the groups model associated with this grid, or null if the grid is
+	 * associated with a {@link ListModel} or has no model.
+	 * @param <D> the type of each item of data
+	 * @param <G> the type of a group header
+	 * @param <F> the type of a group footer
+	 * @return the groups model, or null if there is none
 	 * @since 3.5.0
 	 * @see #setModel(GroupsModel)
 	 */
@@ -751,13 +817,13 @@ public class Grid extends MeshElement {
 		return _model instanceof GroupsListModel ? ((GroupsListModel) _model).getGroupsModel() : null;
 	}
 
-	/** Sets the list model associated with this grid.
-	 * If a non-null model is assigned, no matter whether it is the same as
-	 * the previous, it will always cause re-render.
-	 *
-	 * @param model the list model to associate, or null to dissociate
-	 * any previous model.
-	 * @exception UiException if failed to initialize with the model
+	/**
+	 * Sets the list model associated with this grid.
+	 * Assigning a non-null model, even the same one again, always re-renders the rows.
+	 * The grid creates its {@link Rows} child if it has none.
+	 * @param model the list model to associate, or null to remove the current model
+	 * (the rows are then removed).
+	 * @exception UiException if it failed to initialize with the model
 	 * @see #getListModel
 	 * @see #setModel(GroupsModel)
 	 */
@@ -863,16 +929,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Sets the groups model associated with this grid.
-	 * If a non-null model is assigned, no matter whether it is the same as
-	 * the previous, it will always cause re-render.
-	 *
-	 * <p>The groups model is used to represent a list of data with
-	 * grouping.
-	 *
-	 * @param model the groups model to associate, or null to dissociate
-	 * any previous model.
-	 * @exception UiException if failed to initialize with the model
+	/**
+	 * Sets the groups model associated with this grid; it represents data
+	 * divided into groups, rendered as {@link Group}, {@link Row} and {@link Groupfoot}.
+	 * Assigning a non-null model, even the same one again, always re-renders the rows.
+	 * @param model the groups model to associate, or null to remove the current model.
+	 * @exception UiException if it failed to initialize with the model
 	 * @since 3.5.0
 	 * @see #setModel(ListModel)
 	 * @see #getGroupsModel()
@@ -924,23 +986,28 @@ public class Grid extends MeshElement {
 		return false;
 	}
 
-	/** Returns the renderer to render each row, or null if the default
-	 * renderer is used.
+	/**
+	 * Returns the renderer that renders each row, or null if the default renderer is used.
+	 * @param <T> the type of the data rendered by the renderer
+	 * @return the renderer, or null if the default renderer is used
+	 * @see #setRowRenderer(RowRenderer)
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> RowRenderer<T> getRowRenderer() {
 		return (RowRenderer) _renderer;
 	}
 
-	/** Sets the renderer which is used to render each row
-	 * if {@link #getModel} is not null.
+	/**
+	 * Sets the renderer that renders each row from {@link #getModel}.
 	 *
-	 * <p>Note: changing a render will not cause the grid to re-render.
-	 * If you want it to re-render, you could assign the same model again
-	 * (i.e., setModel(getModel())), or fire an {@link ListDataEvent} event.
-	 *
-	 * @param renderer the renderer, or null to use the default.
-	 * @exception UiException if failed to initialize with the model
+	 * <p>If a model is already assigned, the rows rendered so far are replaced
+	 * with unloaded rows, so they are rendered again with the new renderer.
+	 * @param renderer the renderer, or null to use the default renderer,
+	 * which renders each row with the {@code <template name="model">}
+	 * (or {@code model:group} / {@code model:groupfoot} for group rows) if any,
+	 * and otherwise adds one label holding the element's {@code toString()}.
+	 * @exception UiException if it failed to initialize with the model
+	 * @see #getRowRenderer
 	 */
 	public void setRowRenderer(RowRenderer<?> renderer) {
 		if (_renderer != renderer) {
@@ -966,8 +1033,16 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Sets the renderer by use of a class name.
-	 * It creates an instance automatically.
+	/**
+	 * Sets the renderer by the name of a class that implements {@link RowRenderer};
+	 * an instance is created with the class's no-argument constructor.
+	 * @param clsnm the class name; null is ignored
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @see #setRowRenderer(RowRenderer)
 	 */
 	public void setRowRenderer(String clsnm) throws ClassNotFoundException, NoSuchMethodException,
 			IllegalAccessException, InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -976,20 +1051,15 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Sets the inner width of this component.
-	 * The inner width is the width of the inner table.
-	 * By default, it is 100%. That is, it is the same as the width
-	 * of this component. However, it is changed when the user
-	 * is sizing the column's width.
+	 * Sets the inner width of this component, that is, the width of the inner table.
+	 * It is the same as the width of this component until the user resizes
+	 * a column.
 	 *
-	 * <p>Application developers rarely call this method, unless
-	 * they want to preserve the widths of sizable columns
-	 * changed by the user.
-	 * To preserve the widths, the developer have to store the widths of
-	 * all columns and the inner width ({@link #getInnerWidth}),
-	 * and then restore them when re-creating this component.
-	 *
+	 * <p>You rarely need to call it, unless you want to keep the column widths
+	 * the user has changed. To do so, store the widths of all columns and the inner
+	 * width ({@link #getInnerWidth}), and restore them when re-creating this component.
 	 * @param innerWidth the inner width. If null, "100%" is assumed.
+	 * @see #getInnerWidth
 	 * @since 3.0.0
 	 */
 	public void setInnerWidth(String innerWidth) {
@@ -1002,9 +1072,11 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Returns the inner width of this component.
-	 * The inner width is the width of the inner table.
-	 * <p>Default: "100%"
+	 * Returns the inner width of this component, that is, the width of the inner table.
+	 * It is updated when the user resizes a column.
+	 *
+	 * <p>Default: "100%".
+	 * @return the inner width, such as "100%" or "800px"
 	 * @see #setInnerWidth
 	 * @since 3.0.0
 	 */
@@ -1012,8 +1084,9 @@ public class Grid extends MeshElement {
 		return _innerWidth;
 	}
 
-	/** Handles a private event, onInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	/**
+	 * Handles the internal onInitRender event, which renders the rows from the model.
+	 * It is used only by the implementation; you rarely need to call it.
 	 */
 	public void onInitRender() {
 		removeAttribute(ATTR_ON_INIT_RENDER_POSTED);
@@ -1021,8 +1094,9 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Handles a private event, onPagingInitRender. It is used only for
-	 * implementation, and you rarely need to invoke it explicitly.
+	 * Handles the internal onPagingInitRender event, which renders the rows from
+	 * the model when the active page changes.
+	 * It is used only by the implementation; you rarely need to call it.
 	 */
 	public void onPagingInitRender() {
 		removeAttribute(ATTR_ON_PAGING_INIT_RENDERER_POSTED);
@@ -1231,11 +1305,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Renders the specified {@link Row} if not loaded yet,
-	 * with {@link #getRowRenderer}.
+	/**
+	 * Renders the given {@link Row} with {@link #getRowRenderer}, if it is not loaded yet.
 	 *
-	 * <p>It does nothing if {@link #getModel} returns null.
-	 * In other words, it is meaningful only if live data model is used.
+	 * <p>It does nothing if {@link #getModel} returns null; that is,
+	 * it is meaningful only if a model is used.
+	 * @param row the row to render
 	 */
 	public void renderRow(Row row) {
 		if (_model == null)
@@ -1251,8 +1326,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Renders all {@link Row} if not loaded yet,
-	 * with {@link #getRowRenderer}.
+	/**
+	 * Renders all {@link Row} components that are not loaded yet, with {@link #getRowRenderer}.
+	 *
+	 * <p>It does nothing if {@link #getModel} returns null.
+	 * Otherwise it also turns off render on demand for this grid from then on,
+	 * so every row is rendered.
 	 */
 	public void renderAll() {
 		if (_model == null)
@@ -1277,13 +1356,20 @@ public class Grid extends MeshElement {
 			}
 	}
 
-	/** Renders a set of specified rows.
-	 * It is the same as {@link #renderItems}.
+	/**
+	 * Renders the given rows that are not loaded yet. It is the same as {@link #renderItems}.
+	 * @param rows the rows to render
 	 */
 	public void renderRows(Set<? extends Row> rows) {
 		renderItems(rows);
 	}
 
+	/**
+	 * Renders the given rows that are not loaded yet, with {@link #getRowRenderer}.
+	 *
+	 * <p>It does nothing if {@link #getModel} returns null.
+	 * @param rows the rows to render
+	 */
 	public void renderItems(Set<? extends Row> rows) {
 		if (_model == null) { //just in case that application developers might change it
 			if (log.isDebugEnabled())
@@ -1305,20 +1391,23 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Returns the style class for the odd rows.
+	/**
+	 * Returns the style class for the odd rows.
 	 *
-	 * <p>Default: {@link #getZclass()}-odd. (since 3.5.0)
-	 *
+	 * <p>Default: {@link #getZclass()}-odd (since 3.5.0).
+	 * @return the style class
 	 * @since 3.0.0
 	 */
 	public String getOddRowSclass() {
 		return _scOddRow == null ? getZclass() + "-odd" : _scOddRow;
 	}
 
-	/** Sets the style class for the odd rows.
-	 * If the style class doesn't exist, the striping effect disappears.
-	 * You can provide different effects by providing the proper style
-	 * classes.
+	/**
+	 * Sets the style class for the odd rows.
+	 * If the style class does not exist, the striping disappears; you can give
+	 * other effects by providing your own style classes.
+	 * @param scls the style class; null or empty means the default
+	 * @see #getOddRowSclass
 	 * @since 3.0.0
 	 */
 	public void setOddRowSclass(String scls) {
@@ -1330,10 +1419,13 @@ public class Grid extends MeshElement {
 		}
 	}
 
-	/** Sets the mold to render this component.
-	 *
+	/**
+	 * Sets the mold to render this component.
+	 * Switching to "paging" creates a {@link Paging} child unless an external
+	 * controller is assigned ({@link #setPaginal}); switching away from "paging"
+	 * removes it.
 	 * @param mold the mold. If null or empty, "default" is assumed.
-	 * Allowed values: default, paging
+	 * Allowed values: "default", "paging".
 	 * @see org.zkoss.zk.ui.metainfo.ComponentDefinition
 	 */
 	public void setMold(String mold) {
@@ -1435,6 +1527,11 @@ public class Grid extends MeshElement {
 		return false;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 * @throws IllegalStateException if the child is the {@link Paging} the grid
+	 * created in the "paging" mold; it is removed when the mold changes.
+	 */
 	public boolean removeChild(Component child) {
 		if (_paging == child && _pgi == child && inPagingMold())
 			throw new IllegalStateException(
@@ -1620,8 +1717,10 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Returns the message to display when there are no items
-	 * @return String
+	 * Returns the message to display when there are no rows.
+	 *
+	 * <p>Default: null.
+	 * @return the message, or null if none
 	 * @since 5.0.7
 	 */
 	public String getEmptyMessage() {
@@ -1629,8 +1728,9 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Sets the message to display when there are no items
-	 * @param emptyMessage
+	 * Sets the message to display when there are no rows.
+	 * @param emptyMessage the message, or null to display none
+	 * @see #getEmptyMessage
 	 * @since 5.0.7
 	 */
 	public void setEmptyMessage(String emptyMessage) {
@@ -1740,13 +1840,16 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Returns the responsive policy.
-	 * <p>Default: null (unset — inherits from zk.xml
-	 * {@code org.zkoss.zul.grid.responsive}, then framework default of no responsive).
+	 * Returns the responsive policy set on this grid.
 	 *
-	 * <p>Stacking behavior is provided by ZK EE (zkmax); CE stores the value only.
+	 * <p>Default: null, which inherits the attribute
+	 * {@code org.zkoss.zul.grid.responsive} found on this grid or an ancestor (its
+	 * page, desktop, session and application included), or else the library property
+	 * of that name; if neither is set, the grid is not responsive.
 	 *
+	 * <p>The stacking behavior is provided by ZK EE (zkmax); ZK CE stores the value only.
 	 * @return the responsive policy, or null if not set.
+	 * @see #setResponsive(String)
 	 * @since 11.0.0
 	 */
 	public String getResponsive() {
@@ -1755,18 +1858,17 @@ public class Grid extends MeshElement {
 
 	/**
 	 * Sets the responsive policy.
-	 * <p>Supported values: {@code "stacking"}, {@code "none"}, or null (unset).
 	 * <ul>
-	 *   <li>{@code "stacking"} — rows become vertical key-value blocks when
-	 *       the container width falls below the breakpoint (EE only).</li>
-	 *   <li>{@code "none"} — explicitly disables responsive, overriding any
-	 *       global setting.</li>
-	 *   <li>{@code null} — inherits from the global library property.</li>
+	 *   <li>{@code "stacking"}: the rows become vertical key-value blocks when
+	 *       the container width falls below the breakpoint (ZK EE only).</li>
+	 *   <li>{@code "none"}: turns responsive off, overriding any global setting.</li>
+	 *   <li>{@code null}: inherits the attribute or library property, as
+	 *       {@link #getResponsive} describes.</li>
 	 * </ul>
-	 *
-	 * @param responsive the responsive policy
+	 * @param responsive the responsive policy; an empty string is treated as null
 	 * @throws WrongValueException if {@code responsive} is neither
 	 *     {@code "stacking"}, {@code "none"}, nor {@code null}.
+	 * @see #getResponsive()
 	 * @since 11.0.0
 	 */
 	public void setResponsive(String responsive) throws WrongValueException {
@@ -1789,12 +1891,14 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Returns the responsive columns token string.
-	 * <p>Default: null (unset — inherits from zk.xml
-	 * {@code org.zkoss.zul.grid.responsive.columns}, then framework default
-	 * {@code "sm-1 md-none"} resolved by the client).
+	 * Returns the responsive columns token string set on this grid.
 	 *
+	 * <p>Default: null, which inherits the attribute
+	 * {@code org.zkoss.zul.grid.responsive.columns} found on this grid or an ancestor
+	 * (its page, desktop, session and application included), or else the library
+	 * property of that name; if neither is set, the client uses {@code "sm-1 md-none"}.
 	 * @return the responsive columns token string, or null if not set.
+	 * @see #setResponsiveColumns(String)
 	 * @since 11.0.0
 	 */
 	public String getResponsiveColumns() {
@@ -1802,20 +1906,21 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Sets the responsive columns token string for stacking mode.
-	 * <p>Breakpoint tokens separated by whitespace, where
-	 * each token is {@code <breakpoint>-<value>} with breakpoint in
-	 * {sm, md, lg, xl} and value either a positive integer (cards per
-	 * row in stacking) or {@code none} (switch back to table mode at and
-	 * above this breakpoint).
-	 * <p>The string is stored verbatim — parsing, cascade resolution, and
-	 * matching against the current container width happen on the client side.
-	 * Invalid tokens are silently dropped by the client cascade resolver.
-	 * A value whose kept tokens are all {@code none} without an {@code sm}
-	 * entry is discarded as a whole and the client falls back to its default
-	 * cascade.
+	 * Sets the responsive columns token string for the stacking mode.
 	 *
-	 * @param columns the responsive columns token string
+	 * <p>The string holds breakpoint tokens separated by whitespace. Each token
+	 * is {@code <breakpoint>-<value>}, where the breakpoint is one of
+	 * {@code sm}, {@code md}, {@code lg} and {@code xl}, and the value is either
+	 * a positive integer (the number of cards per row in stacking) or {@code none}
+	 * (switch back to the table mode at and above this breakpoint).
+	 *
+	 * <p>The string is stored as is; the client parses it, resolves the cascade
+	 * and matches it against the current container width.
+	 * The client drops invalid tokens. If every kept token is {@code none}
+	 * and there is no {@code sm} token, the client discards the whole value
+	 * and falls back to its default cascade.
+	 * @param columns the responsive columns token string; an empty string is treated as null
+	 * @see #getResponsiveColumns()
 	 * @since 11.0.0
 	 */
 	public void setResponsiveColumns(String columns) {
@@ -1949,10 +2054,11 @@ public class Grid extends MeshElement {
 		return super.getPropertyAccess(prop);
 	}
 
-	/** Processes an AU request.
+	/**
+	 * Processes an AU request.
 	 *
-	 * <p>Default: in addition to what are handled by {@link XulElement#service(AuRequest, boolean)},
-	 * it also handles onSelect.
+	 * <p>In addition to what {@link XulElement#service(AuRequest, boolean)} handles,
+	 * it handles onDataLoading, onPageSize, onScrollPos, onTopPad, onInnerWidth and onRender.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -2056,6 +2162,12 @@ public class Grid extends MeshElement {
 		}
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>If the model implements {@link Pageable}, the active page is stored in
+	 * the model as well.
+	 */
 	@Override
 	public void setActivePage(int pg) throws WrongValueException {
 		// Bug ZK-1696: model also preserves paging information
@@ -2065,6 +2177,12 @@ public class Grid extends MeshElement {
 		super.setActivePage(pg);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>If the model implements {@link Pageable}, the page size is stored in
+	 * the model as well.
+	 */
 	@Override
 	public void setPageSize(int pgsz) throws WrongValueException {
 		// Bug ZK-1696: model also preserves paging information
@@ -2074,6 +2192,12 @@ public class Grid extends MeshElement {
 		super.setPageSize(pgsz);
 	}
 
+	/**
+	 * Handles the onAfterRender event. In the "paging" mold with a model that
+	 * implements {@link Pageable}, it synchronizes the page size, the total size
+	 * and the active page between the model and the paging controller.
+	 * It is used only by the implementation; you rarely need to call it.
+	 */
 	public void onAfterRender() {
 		if (inPagingMold() && _model instanceof Pageable) {
 			Pageable m = (Pageable) _model;
@@ -2092,8 +2216,10 @@ public class Grid extends MeshElement {
 	}
 
 	/**
-	 * Scroll to the specified row by the given index.
-	 * @param index the index of row
+	 * Scrolls the grid so that the row at the given index is visible.
+	 * @param index the index of the row, starting at 0
+	 * @throws IndexOutOfBoundsException if the index is negative or not less than
+	 * the number of rows (the model's size if a model is assigned)
 	 * @since 8.5.2
 	 */
 	public void scrollToIndex(int index) {

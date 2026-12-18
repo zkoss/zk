@@ -24,9 +24,10 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * A list cell.
- * 
- * <p>Default {@link #getZclass}: z-listcell (since 5.0.0)
+ * A cell of a {@link Listitem}. Its parent must be a {@link Listitem}. Besides
+ * a label and an image, a cell can hold any child components.
+ *
+ * <p>Default {@link #getZclass}: "z-listcell" (since 5.0.0).
  *
  * @author tomyeh
  */
@@ -34,18 +35,32 @@ public class Listcell extends LabelImageElement {
 	private Object _value;
 	private AuxInfo _auxinf;
 
+	/**
+	 * Constructs a cell with no label.
+	 */
 	public Listcell() {
 	}
 
+	/**
+	 * Constructs a cell with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Listcell(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs a cell with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param src the URI of the image, or null for no image
+	 */
 	public Listcell(String label, String src) {
 		super(label, src);
 	}
 
-	/** Returns the list box that it belongs to.
+	/**
+	 * Returns the listbox that it belongs to, or null if it is not in a listbox.
+	 * @return the listbox, or null if it is not in a listbox
 	 */
 	public Listbox getListbox() {
 		final Component comp = getParent();
@@ -63,8 +78,10 @@ public class Listcell extends LabelImageElement {
 		return clone;
 	}
 
-	/** Returns the list header that is in the same column as
-	 * this cell, or null if not available.
+	/**
+	 * Returns the {@link Listheader} at the same column index as this cell,
+	 * or null if there is none.
+	 * @return the listheader, or null if there is none
 	 */
 	public Listheader getListheader() {
 		final Listbox listbox = getListbox();
@@ -80,7 +97,9 @@ public class Listcell extends LabelImageElement {
 		return null;
 	}
 
-	/** Returns the column index of this cell, starting from 0.
+	/**
+	 * Returns the index of this cell in its {@link Listitem}, starting at 0.
+	 * @return the index of this cell
 	 */
 	public int getColumnIndex() {
 		int j = 0;
@@ -90,13 +109,12 @@ public class Listcell extends LabelImageElement {
 		return j;
 	}
 
-	/** Returns the maximal length for this cell.
-	 * If listbox's mold is "select", it is the same as
-	 * {@link Listbox#getMaxlength}
-	 * If not, it is the same as the correponding {@link #getListheader}'s 
-	 * {@link Listheader#getMaxlength}.
-	 *
-	 * <p>Note: {@link Listitem#getMaxlength} is the same as {@link Listbox#getMaxlength}.
+	/**
+	 * Returns the maximal number of characters of the label shown in this cell:
+	 * {@link Listbox#getMaxlength} in the "select" mold of the listbox, otherwise
+	 * {@link Listheader#getMaxlength} of the header of this column, or 0 if there is
+	 * none.
+	 * @return the maximal number of characters, or 0 if there is none
 	 */
 	public int getMaxlength() {
 		final Listbox listbox = getListbox();
@@ -108,34 +126,44 @@ public class Listcell extends LabelImageElement {
 		return lc != null ? lc.getMaxlength() : 0;
 	}
 
-	/** Returns the value.
+	/**
+	 * Returns the value of this cell. It can be any object you want; it stays on
+	 * the server and is not sent to the browser.
+	 *
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	 * @param <T> the type of the value
+	 * @return the value, or null if not set
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getValue() {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	/**
+	 * Sets the value of this cell. It can be any object you want.
+	 * @param <T> the type of the value
+	 * @param value the value
+	 * @see #getValue
 	 */
 	public <T> void setValue(T value) {
 		_value = value;
 	}
 
-	/** Returns number of columns to span this cell.
-	 * Default: 1.
+	/**
+	 * Returns the number of columns this cell spans.
+	 *
+	 * <p>Default: 1.
+	 * @return the number of columns this cell spans
 	 */
 	public int getSpan() {
 		return _auxinf != null ? _auxinf.span : 1;
 	}
 
-	/** Sets the number of columns to span this cell.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	/**
+	 * Sets the number of columns this cell spans, like the colspan attribute of an
+	 * HTML td element.
+	 * @param span the number of columns
+	 * @see #getSpan
 	 */
 	public void setSpan(int span) {
 		if (getSpan() != span) {
@@ -145,13 +173,18 @@ public class Listcell extends LabelImageElement {
 	}
 
 	/**
-	 * @deprecated as of release 6.0.0. To control the hflex of Listcell, please 
+	 * Does nothing.
+	 * @deprecated as of release 6.0.0. To control the flexible width of a cell,
 	 * use {@link Listheader#setHflex(String)} instead.
 	 */
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex().
 	}
 
+	/**
+	 * Not supported: set the width of the {@link Listheader} instead.
+	 * @throws UnsupportedOperationException always
+	 */
 	public void setWidth(String width) {
 		throw new UnsupportedOperationException("Set listheader's width instead");
 	}
