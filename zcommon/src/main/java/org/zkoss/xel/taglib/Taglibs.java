@@ -67,6 +67,8 @@ public class Taglibs {
 	 * Note: imports has the higher priority than import classes defined
 	 * in taglibs.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 * @since 3.0.0
 	 */
 	public static final
@@ -83,6 +85,8 @@ public class Taglibs {
 	 * Note: imports has the higher priority than import classes defined
 	 * in taglibs.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 * @since 5.0.0
 	 */
 	public static final
@@ -99,10 +103,11 @@ public class Taglibs {
 	 * Ignored if null.
 	 * Note: imports has the higher priority than import classes defined
 	 * in taglibs.
-	 * @param funcs a list of three-element arrays,
-	 * Map&lt;String prefix, String name, Function func]&gt;.
+	 * @param funcs a list of {@link FunctionDefinition}.
 	 * Ignored if null.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 * @since 3.0.0
 	 */
 	public static final FunctionMapper getFunctionMapper(List<Taglib> taglibs,
@@ -119,10 +124,11 @@ public class Taglibs {
 	 * Ignored if null.
 	 * Note: imports has the higher priority than import classes defined
 	 * in taglibs.
-	 * @param funcs a collection of three-element arrays,
-	 * Map&lt;String prefix, String name, Function func]&gt;.
+	 * @param funcs a collection of {@link FunctionDefinition}.
 	 * Ignored if null.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 * @since 5.0.0
 	 */
 	public static final FunctionMapper getFunctionMapper(Collection<Taglib> taglibs,
@@ -160,6 +166,8 @@ public class Taglibs {
 	 *
 	 * @param taglibs a list of {@link Taglib}.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 */
 	public static final
 	FunctionMapper getFunctionMapper(List<Taglib> taglibs, Locator loc) {
@@ -172,6 +180,8 @@ public class Taglibs {
 	 *
 	 * @param taglibs a collection of {@link Taglib}.
 	 * @param loc the locator used to load taglib
+	 * @return the function mapper, or null if nothing is loaded
+	 * @throws XelException if a taglib cannot be found or loaded
 	 * @since 5.0.0
 	 */
 	public static final
@@ -184,7 +194,11 @@ public class Taglibs {
 	 * <p>Note: this method will cache the result, so next invocation
 	 * with the same xmlURL will read directly from the cache.
 	 *
+	 * @param xmlURL the URL of the taglib (TLD) file
 	 * @return a map of functions: (String name, Function mtd).
+	 * It is the one kept in the cache, so don't modify it.
+	 * @throws Exception if failed to load the file, or a function or an
+	 * import it defines cannot be loaded (see {@link #load(Element)})
 	 */
 	public static final Map<String, Function> loadFunctions(URL xmlURL) throws Exception {
 		return load(xmlURL).functions;
@@ -194,7 +208,10 @@ public class Taglibs {
 	 * <p>Unlike {@link #loadFunctions(URL)}, this method
 	 * doesn't use cache.
 	 *
+	 * @param root the root element of the taglib
 	 * @return a map of function: (String name, Function mtd).
+	 * @throws Exception if a function or an import cannot be loaded
+	 * (see {@link #load(Element)})
 	 */
 	public static final Map<String, Function> loadFunctions(Element root) throws Exception {
 		return load(root).functions;
@@ -204,7 +221,11 @@ public class Taglibs {
 	 * <p>Note: this method will cache the result, so next invocation
 	 * with the same xmlURL will read directly from the cache.
 	 *
-	 * @return the content of the taglib.
+	 * @param xmlURL the URL of the taglib (TLD) file
+	 * @return the content of the taglib. It is the one kept in the cache,
+	 * so don't modify it.
+	 * @throws Exception if failed to load the file, or a function or an
+	 * import it defines cannot be loaded (see {@link #load(Element)})
 	 * @since 6.0.0
 	 */
 	public static final TaglibDefinition load(URL xmlURL) throws Exception {
@@ -215,10 +236,17 @@ public class Taglibs {
 	 * <p>Unlike {@link #loadFunctions(URL)}, this method
 	 * doesn't use cache.
 	 *
-	 * @return a two-element array
-	 * [Map&lt;String nm, Function mtd&gt;, Map&lt;String nm, Class cls&gt;].
-	 * The first element is the map of the functions.
-	 * The second element is the map of classes to import.
+	 * <p>A function whose method is not static is logged and skipped.
+	 * If a class or a method cannot be found, or a signature is illegal,
+	 * the error is logged and the remaining definitions are still processed,
+	 * and then the last exception is thrown.
+	 *
+	 * @param root the root element of the taglib
+	 * @return the content of the taglib, i.e., the map of the functions
+	 * ({@link TaglibDefinition#functions}) and the map of the classes to
+	 * import ({@link TaglibDefinition#classes}).
+	 * @throws Exception if a class or a method cannot be found, or a
+	 * signature is illegal
 	 * @since 3.0.0
 	 */
 	public static final TaglibDefinition load(Element root) throws Exception {
@@ -297,6 +325,7 @@ public class Taglibs {
 	 * the taglib-uri element in the /metainfo/tld/config.xml file.
 	 * Both config.xml and TLD files must be locatable by the class
 	 * loader (i.e., must be part of class path).
+	 * @return the URL of the TLD file, or null if not found
 	 */
 	public static final URL getDefaultURL(String uri) {
 		return getDefaultTLDs().get(uri);

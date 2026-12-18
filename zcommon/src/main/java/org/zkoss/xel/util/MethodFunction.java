@@ -30,6 +30,11 @@ import org.zkoss.xel.Function;
  * @since 3.0.0
  */
 public class MethodFunction extends SerializableMethod implements Function {
+	/** Constructs a function from a method.
+	 *
+	 * @param method the method to invoke. For a static method, the object
+	 * passed to {@link #invoke} is ignored.
+	 */
 	public MethodFunction(Method method) {
 		super(method);
 	}

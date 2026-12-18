@@ -28,18 +28,24 @@ public interface FunctionMapperExt {
 	 * Note: it is the name to resolve class, not the real class name.
 	 * In other words, it is the logical name maintained by this
 	 * function mapper.
+	 *
+	 * @return the logic names of the classes that can be resolved
 	 */
 	public Collection<String> getClassNames();
 	/** Resolves a class with the specified logic name,
 	 * or null if not found.
 	 *
 	 * <p>Note: not all EL evaluator support {@link #resolveClass}.
-	 * JSP 2.0/2.1 EL-based expression factories don't support
-	 * this method.
+	 * The built-in expression factories
+	 * ({@link org.zkoss.xel.el.ELFactory} and
+	 * {@link org.zkoss.xel.zel.ELFactory}) don't support this method.
 	 * You can check {@link ExpressionFactory#isSupported} for this
 	 * support.
 	 *
-	 * @return the class of the specified logic name.
+	 * @param name the logic name of the class
+	 * @return the class of the specified logic name,
+	 * or null if not found.
+	 * @throws XelException if failed to resolve the class
 	 */
 	public Class<?> resolveClass(String name) throws XelException;
 }

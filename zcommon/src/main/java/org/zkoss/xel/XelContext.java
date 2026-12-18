@@ -26,9 +26,13 @@ import java.util.Map;
  */
 public interface XelContext {
 	/** Returns the variable resolver, or null if not available.
+	 *
+	 * @return the variable resolver, or null if not available
 	 */
 	public VariableResolver getVariableResolver();
 	/** Returns the function mapper, or null if not available.
+	 *
+	 * @return the function mapper, or null if not available
 	 */
 	public FunctionMapper getFunctionMapper();
 
@@ -41,7 +45,7 @@ public interface XelContext {
 	/** Sets the value of the specified attribute
 	 * @param name the name of the attribute to set
 	 * @param value the value of the attribute to set
-	 * @return the previous value
+	 * @return the previous value, or null if there was none
 	 * @since 5.0.0
 	 */
 	public Object setAttribute(String name, Object value);
@@ -50,16 +54,20 @@ public interface XelContext {
 	 * tell if an attribute is associated by examining the return value
 	 * of {@link #getAttribute}.
 	 * @param name the name of the attribute to test
+	 * @return whether the attribute is associated, even with null
 	 * @since 5.0.0
 	 */
 	public boolean hasAttribute(String name);
 	/** Removes the attribute.
 	 * @param name the name of the attribute to remove.
-	 * @return the previous value associated with the attribute, if any,
+	 * @return the previous value associated with the attribute,
+	 * or null if there was none
 	 * @since 5.0.0
 	 */
 	public Object removeAttribute(String name);
 	/** Returns all attributes
+	 * @return the map of attributes (name to value). The built-in
+	 * implementations return the live map, so a change on it is reflected.
 	 * @since 5.0.0
 	 */
 	public Map<String, Object> getAttributes();

@@ -31,13 +31,22 @@ import org.zkoss.xel.FunctionMapperExt;
  */
 public class SimpleMapper extends TaglibMapper {
 	private FunctionMapper _parent;
+	/** Constructs a mapper without a parent.
+	 */
 	public SimpleMapper() {
 	}
+	/** Constructs a mapper with a parent.
+	 *
+	 * @param parent the parent mapper, or null if no parent. It is consulted
+	 * if this mapper resolves nothing.
+	 */
 	public SimpleMapper(FunctionMapper parent) {
 		_parent = parent;
 	}
 
 	/** Returns the parent mapper, or null if no parent.
+	 *
+	 * @return the parent mapper, or null if no parent
 	 */
 	public FunctionMapper getParent() {
 		return _parent;

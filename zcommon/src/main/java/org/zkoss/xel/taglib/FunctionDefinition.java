@@ -28,6 +28,12 @@ public class FunctionDefinition {
 	/** Method's function. */
 	public final Function function;
 
+	/** Constructs a function definition.
+	 *
+	 * @param prefix the prefix of the function
+	 * @param name the name of the function
+	 * @param function the function
+	 */
 	public FunctionDefinition(String prefix, String name, Function function) {
 		this.prefix = prefix;
 		this.name = name;

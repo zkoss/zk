@@ -32,6 +32,11 @@ public class XelContextProxy implements XelContext {
 
 	/** Replaces the variable resolver with the specified one,
 	 * but the function mapper not changed.
+	 *
+	 * @param ctx the context to proxy. The attributes are read and written
+	 * on it directly.
+	 * @param resolver the variable resolver to return instead of the one
+	 * of ctx (null is returned as is)
 	 */
 	public XelContextProxy(XelContext ctx, VariableResolver resolver) {
 		_ctx = ctx;
@@ -40,6 +45,11 @@ public class XelContextProxy implements XelContext {
 	}
 	/** Replaces the function mapper with the specified one,
 	 * but the variable resolver not changed.
+	 *
+	 * @param ctx the context to proxy. The attributes are read and written
+	 * on it directly.
+	 * @param mapper the function mapper to return instead of the one
+	 * of ctx (null is returned as is)
 	 */
 	public XelContextProxy(XelContext ctx, FunctionMapper mapper) {
 		_ctx = ctx;
@@ -47,6 +57,13 @@ public class XelContextProxy implements XelContext {
 		_bMapper = true;
 	}
 	/** Replaces both variable resolver and function mapper.
+	 *
+	 * @param ctx the context to proxy. The attributes are read and written
+	 * on it directly.
+	 * @param resolver the variable resolver to return instead of the one
+	 * of ctx (null is returned as is)
+	 * @param mapper the function mapper to return instead of the one
+	 * of ctx (null is returned as is)
 	 */
 	public XelContextProxy(XelContext ctx, VariableResolver resolver,
 	FunctionMapper mapper) {
