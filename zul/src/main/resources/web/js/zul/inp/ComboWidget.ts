@@ -13,20 +13,33 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 
+/** The size of a popup: `[width, height]` as CSS lengths, each `'auto'` if not set. */
 export type PopupSize = [width: string, height: string];
+/** The options of the response, as passed to {@link ComboWidget.onResponse}. */
 export interface ResponseOptions {
 	rtags: { // see zk/evt/EventOptions
 		onOpen?: unknown;
 		onChanging?: unknown;
 	};
 }
+/** The options of {@link ComboWidget.open}. */
 export interface OpenOptions {
+	/** Whether to move the focus to the input after opening. Default: not set. */
 	focus?: boolean;
+	/** Whether to send `onOpen` to the server after opening. Default: not set. */
 	sendOnOpen?: boolean;
 }
 
 /**
- * A skeletal implementation for a combo widget.
+ * A skeletal implementation for a combo widget: an input box with a button that
+ * drops down a popup. {@link Combobox} and {@link Bandbox} derive from it.
+ *
+ * @remarks
+ * A subclass supplies the HTML of the popup by overriding {@link redrawpp_}, and may
+ * give its size by overriding {@link getPopupSize_}. The server drives the popup
+ * with {@link setOpen}, which does not send `onOpen` back by default. When the user
+ * opens or closes the popup, the widget sends `onOpen` (with `open` and `value`) to
+ * the server, when the server listens to it.
  */
 @zk.WrapClass('zul.inp.ComboWidget')
 export class ComboWidget extends zul.inp.InputWidget<string> {
@@ -54,7 +67,8 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	_windowY?: number;
 
 	/**
-	 * @returns whether the button (on the right of the textbox) is visible.
+	 * Returns whether the button (on the right of the textbox) is visible.
+	 * @returns `true` if the button is shown.
 	 * @defaultValue `true`.
 	 */
 	isButtonVisible(): boolean {
@@ -63,6 +77,10 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 
 	/**
 	 * Sets whether the button (on the right of the textbox) is visible.
+	 * @param buttonVisible - whether to show the button.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._buttonVisible;
@@ -79,8 +97,9 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns whether to automatically drop the list if users is changing
-	 * this text box.
+	 * Returns whether to automatically drop down the list when the user is changing
+	 * the text, or presses the up or down key, in the input.
+	 * @returns `true` if the list drops down automatically.
 	 * @defaultValue `false`.
 	 */
 	isAutodrop(): boolean {
@@ -88,8 +107,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Sets whether to automatically drop the list if users is changing
-	 * this text box.
+	 * Sets whether to automatically drop down the list when the user is changing
+	 * the text, or presses the up or down key, in the input.
+	 * @param autodrop - whether to drop down automatically.
+	 * @returns this widget.
+	 * @see {@link isAutodrop}
 	 */
 	setAutodrop(autodrop: boolean): this {
 		this._autodrop = autodrop;
@@ -97,7 +119,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns the width of the popup of this component.
+	 * Returns the width of the popup of this component.
+	 * @returns a CSS width, or a percentage of the width of this widget (such as
+	 * `130%`). `undefined` (or an empty value) if not specified, then the popup is
+	 * as wide as this widget at least.
+	 * @defaultValue `undefined`
 	 * @since 8.0.3
 	 */
 	getPopupWidth(): string | undefined {
@@ -105,11 +131,16 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Sets the width of the popup of this component
-	 * If the input is a percentage, the popup width will be calculated by multiplying the width of this component with the percentage.
-	 * (e.g. if the input string is 130%, and the width of this component is 300px, the popup width will be 390px = 300px * 130%)
-	 * Others will be set directly.
-	 * @param popupWidth - of the popup of this component
+	 * Sets the width of the popup of this component.
+	 *
+	 * If the value is a percentage, the popup width is that percentage of the width of
+	 * this widget (e.g. `130%` of a 300px widget gives 390px). Any other value is
+	 * used as the CSS width directly. If the popup is open, it is resized at once.
+	 * @param popupWidth - the width of the popup; a falsy value restores the automatic
+	 * width.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getPopupWidth}
 	 * @since 8.0.3
 	 */
 	setPopupWidth(popupWidth: string, opts?: Record<string, boolean>): this {
@@ -133,18 +164,23 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns the type.
-	 * @defaultValue text.
+	 * Returns the type of the input, `text` or `password`.
+	 * @returns the type of the input element.
+	 * @defaultValue `text`
 	 */
 	override getType(): string {
 		return this._type;
 	}
 
 	/**
-	 * Sets the type.
-	 * @param type - the type. Acceptable values are "text" and "password".
-	 * Unlike XUL, "timed" is redudant because it is enabled as long as
-	 * onChanging is added.
+	 * Sets the type of the input.
+	 *
+	 * Unlike XUL, `timed` is not a type: it is enabled as long as `onChanging` is
+	 * listened to.
+	 * @param type - the type. Acceptable values are `text` and `password`.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getType}
 	 * @since 8.5.0
 	 */
 	setType(type: string, opts?: Record<string, boolean>): this {
@@ -161,14 +197,21 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns the iconSclass name of this ComboWidget.
+	 * Returns the CSS class of the icon in the button.
+	 * @returns the icon sclass.
+	 * @defaultValue `z-icon-caret-down` for {@link Combobox}, `z-icon-search` for
+	 * {@link Bandbox}; the server sends it only when it differs.
 	 */
 	getIconSclass(): string | undefined {
 		return this._iconSclass;
 	}
 
 	/**
-	 * Sets the iconSclass name of this ComboWidget.
+	 * Sets the CSS class of the icon in the button.
+	 * @param iconSclass - the icon sclass.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getIconSclass}
 	 * @since 8.6.2
 	 */
 	setIconSclass(iconSclass: string, opts?: Record<string, boolean>): this {
@@ -184,6 +227,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		return this;
 	}
 
+	/**
+	 * Sets the width of this widget, and re-fits the popup if it is open.
+	 * @param width - the CSS width.
+	 * @returns this widget.
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop) {
@@ -193,8 +241,12 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * For internal use only.
-	 * Update the value of the input element in this component
+	 * Asks to re-fit the popup size the next time the server responds.
+	 *
+	 * The server calls it with `true` when a child is added or removed. It takes
+	 * effect only once the widget is attached to the desktop.
+	 * @param repos - `true` to request the re-fit; `false` does nothing.
+	 * @returns this widget.
 	 */
 	setRepos(repos: boolean): this {
 		if (!this._repos && repos) {
@@ -206,6 +258,9 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		return this;
 	}
 
+	/**
+	 * Watch callback of `onSize`: re-fits and repositions the popup if it is open.
+	 */
 	override onSize(): void {
 		if (this._open) {
 			var pp = this.getPopupNode_();
@@ -217,6 +272,13 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
+	/**
+	 * Watch callback of `onFloatUp`: closes the popup (sending `onOpen`) when the
+	 * floating widget that triggered it is neither this widget nor its descendant.
+	 * In inplace mode it also turns the widget back to the inplace look.
+	 * @param ctl - the controller of the watch; `ctl.origin` is the widget that
+	 * floats up.
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if ((!this._inplace && !this.isOpen()) || jq(this.getPopupNode_()).is(':animated'))
 			return;
@@ -241,6 +303,13 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
+	/**
+	 * Watch callback of `onResponse`: re-fits the popup if it is open and a re-fit
+	 * is pending ({@link setRepos}), or the response carries the `onOpen` or
+	 * `onChanging` tag. It waits while the popup is animating.
+	 * @param ctl - the controller of the watch.
+	 * @param opts - the options of the response, the request tags in particular.
+	 */
 	onResponse(ctl: zk.ZWatchController, opts: ResponseOptions): void {
 		if ((this._shallFixPopupDimension || opts.rtags.onOpen || opts.rtags.onChanging) && this.isOpen()) {
 			// ZK-2192: Only need to determine if popup is animating
@@ -252,6 +321,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
+	/**
+	 * Re-computes the size of the popup from {@link getPopupSize_} and applies it,
+	 * keeping the scroll position of the popup.
+	 * @protected
+	 */
 	fixPopupDimension_(): void {
 		this._shallFixPopupDimension = false;
 		var pp = this.getPopupNode_()!,
@@ -269,6 +343,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
+	/**
+	 * Watch callback of `onScroll`: while open, moves the popup under the input, or
+	 * closes it (sending `onOpen`) once the input is scrolled out of view.
+	 * @param wgt - the widget that was scrolled; nothing happens if omitted.
+	 */
 	onScroll(wgt?: zk.Widget): void {
 		if (this.isOpen()) {
 			// ZK-1552: fix the position of popup when scroll
@@ -284,8 +363,14 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Drops down or closes the list of combo items ({@link Comboitem}.
-	 * @param opts - the options.
+	 * Drops down or closes the list of combo items ({@link Comboitem}).
+	 *
+	 * It takes effect only if this widget is really visible; if it is not attached
+	 * yet, it is applied after the mount. It does not send `onOpen` by default;
+	 * `opts.sendOnOpen` does.
+	 * @param open - `true` to drop down, `false` to close.
+	 * @param opts - the options of {@link open} or {@link close}.
+	 * @returns this widget.
 	 * @see {@link open}
 	 * @see {@link close}
 	 */
@@ -302,16 +387,21 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns whether the list of combo items is open
+	 * Returns whether the list of combo items is open.
+	 * @returns `true` if the popup is dropped down.
+	 * @defaultValue `false`
 	 */
 	isOpen(): boolean {
 		return !!this._open;
 	}
 
 	/**
-	 * Drops down the list of combo items ({@link Comboitem}.
-	 * It is the same as setOpen(true).
-	 * @param opts - the options.
+	 * Drops down the list of combo items ({@link Comboitem}).
+	 *
+	 * It does nothing if the popup is already open. It is what {@link setOpen}
+	 * does for `true`, except that it does not check the visibility.
+	 * @param opts - `focus` moves the focus to the input, `sendOnOpen` sends `onOpen`
+	 * (`open: true` and the current input value) to the server.
 	 */
 	open(opts?: OpenOptions): void {
 		if (this._open) return;
@@ -484,36 +574,47 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Extra handling for min size of popup widget. Return true if size is affected.
-	 * @internal
+	 * Called before the popup is measured, for a subclass whose popup has a minimum
+	 * flex size (`hflex`/`vflex` = `min`) to compute it. Calling `super` is not needed.
+	 * @returns `true` if the size is affected, so the popup size is queried again.
+	 * @defaultValue `false`
+	 * @protected
 	 */
 	presize_(): boolean {
 		return false;
 	}
 
 	/**
-	 * Slides down the drop-down list.
-	 * @defaultValue `zk(pp).slideDown(this, {afterAnima: this._afterSlideDown});`
+	 * Slides down the drop-down list. Override it to change the animation.
 	 * @param pp - the DOM element of the drop-down list.
+	 * @param anchor - where the list slides from; `'b'` slides it up from the bottom
+	 * (it is used when the list is above the input).
+	 * @defaultValue `zk(pp).slideDown(this, {afterAnima, duration: 100, anchor})`, where
+	 * `afterAnima` syncs the shadow.
+	 * @protected
 	 * @since 5.0.4
-	 * @internal
 	 */
 	slideDown_(pp: HTMLElement, anchor?: string): void {
 		zk(pp).slideDown(this, {afterAnima: this._afterSlideDown, duration: 100, anchor: anchor});
 	}
 
 	/**
-	 * Slides up the drop-down list.
+	 * Slides up the drop-down list. Override it to change the animation.
+	 * @param pp - the DOM element of the drop-down list.
 	 * @defaultValue `pp.style.display = "none";`<br/>
 	 * In other words, it just hides it without any animation effect.
-	 * @param pp - the DOM element of the drop-down list.
+	 * @protected
 	 * @since 5.0.4
-	 * @internal
 	 */
 	slideUp_(pp: HTMLElement): void {
 		pp.style.display = 'none';
 	}
 
+	/**
+	 * Re-syncs the shadow of the popup when it is open (needed only when the
+	 * browser lacks CSS3).
+	 * @param opts - the options passed by `zsync`.
+	 */
 	override zsync(opts?: zk.Object): void {
 		super.zsync(opts);
 		if (!zk.css3 && this.isOpen() && this._shadow)
@@ -531,25 +632,29 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns the DOM element of the popup.
-	 * @defaultValue `inner ? this.$n("cave"): this.$n("pp")`.
-	 * Override it if it is not the case.
+	 * Returns the DOM element of the popup. Override it if the popup is not
+	 * `-pp` (and `-cave` for the inner one).
+	 *
+	 * ComboWidget assumes there is at least one popup, returned by
+	 * `getPopupNode_()`, and there might be an inner DOM element returned by
+	 * `getPopupNode_(true)`.
 	 * @param inner - whether to return the inner popup.
-	 * ComboWidget assumes there is at least one popup and returned by
-	 * `getPopupNode_()`, and there might be an inner DOM element
-	 * returned by `getPopupNode_(true)`.
+	 * @returns the popup, or `undefined` if it is not rendered.
+	 * @defaultValue `inner ? this.$n("cave") : this.$n("pp")`.
+	 * @protected
 	 * @since 5.0.4
-	 * @internal
 	 */
 	getPopupNode_(inner?: boolean): HTMLElement | undefined {
 		return inner ? this.$n('cave') : this.$n('pp');
 	}
 
 	/**
-	 * Closes the list of combo items ({@link Comboitem} if it was
-	 * dropped down.
-	 * It is the same as setOpen(false).
-	 * @param opts - the options.
+	 * Closes the list of combo items ({@link Comboitem}) if it was dropped down.
+	 *
+	 * It does nothing if the popup is not open, and it retries later if the popup
+	 * is animating.
+	 * @param opts - `focus` moves the focus to the input, `sendOnOpen` sends `onOpen`
+	 * (`open: false` and the current input value) to the server.
 	 */
 	close(opts?: Record<string, unknown>): void {
 		if (!this._open) return;
@@ -629,14 +734,34 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
+	/**
+	 * Called when the down key is pressed in the input (without the Alt key). It
+	 * opens the popup (sending `onOpen`) if {@link isAutodrop} is `true` and the popup
+	 * is closed.
+	 * @param evt - the key event.
+	 * @protected
+	 */
 	dnPressed_(evt: zk.Event): void {
 		this._handleAutodrop(evt);
 	}
 
+	/**
+	 * Called when the up key is pressed in the input (without the Alt key). Same as
+	 * {@link dnPressed_}.
+	 * @param evt - the key event.
+	 * @protected
+	 */
 	upPressed_(evt: zk.Event): void {
 		this._handleAutodrop(evt);
 	}
 
+	/**
+	 * Called when a key is pressed in the input that no other handler took: not Up
+	 * or Down, not Tab, not Alt+Up/Down, and not Enter or Escape while the popup is
+	 * open. Does nothing by default.
+	 * @param evt - the key event.
+	 * @protected
+	 */
 	otherPressed_(evt: zk.Event): void {
 		// empty on purpose
 	}
@@ -649,11 +774,14 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Called when the user presses enter when this widget has the focus ({@link focus}).
-	 * <p>call the close function
+	 * Called when the user presses enter while the popup is open and this widget has
+	 * the focus ({@link focus}). It closes the popup (sending `onOpen`), sends
+	 * the changed value and stops the event.
 	 * @param evt - the widget event.
-	 * The original DOM event and target can be retrieved by {@link zk.Event#domEvent} and {@link zk.Event#domTarget}
+	 * The original DOM event and target can be retrieved by {@link zk.Event.domEvent}
+	 * and {@link zk.Event.domTarget}
 	 * @see {@link close}
+	 * @protected
 	 */
 	enterPressed_(evt: zk.Event): void {
 		this.close({sendOnOpen: true});
@@ -662,11 +790,14 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * Called when the user presses escape key when this widget has the focus ({@link focus}).
-	 * <p>call the close function
+	 * Called when the user presses the escape key while the popup is open and this
+	 * widget has the focus ({@link focus}). It closes the popup (sending `onOpen`)
+	 * and stops the event.
 	 * @param evt - the widget event.
-	 * The original DOM event and target can be retrieved by {@link zk.Event#domEvent} and {@link zk.Event#domTarget}
+	 * The original DOM event and target can be retrieved by {@link zk.Event.domEvent}
+	 * and {@link zk.Event.domTarget}
 	 * @see {@link close}
+	 * @protected
 	 */
 	escPressed_(evt: zk.Event): void {
 		this.close({sendOnOpen: true});
@@ -674,23 +805,27 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	/**
-	 * @returns [width, height] for the popup if specified by user.
-	 * @defaultValue ['auto', 'auto']
+	 * Returns the size the popup should take, if the subclass knows it.
+	 * @param pp - the DOM element of the popup.
+	 * @returns `[width, height]`; `'auto'` for a side that is not specified.
+	 * @defaultValue `['auto', 'auto']`
+	 * @protected
 	 */
 	getPopupSize_(pp: HTMLElement): PopupSize {
 		return ['auto', 'auto'];
 	}
 
 	/**
-	 * Called by {@link redraw_} to redraw popup.
+	 * Called by {@link redraw_} to render the popup, as the last child of the root
+	 * element. The popup must be `id="uuid-pp"` and hidden at first.
+	 * @param out - an array of HTML fragments.
 	 * @defaultValue does nothing
-	 *  @param out - an array of HTML fragments.
+	 * @protected
 	 */
 	redrawpp_(out: string[]): void {
 		// empty on purpose
 	}
 
-	/** @internal */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		if (!simulated && this._inplace)
 			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
@@ -704,7 +839,6 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 			this.open({sendOnOpen: true});
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var btn: HTMLElement | undefined;
@@ -720,7 +854,6 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		if (!zk.css3) jq.onzsync(this);
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this.close();
 
@@ -738,6 +871,10 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Returns whether this widget is rendered in the rounded mold.
+	 * @returns always `true`.
+	 */
 	override inRoundedMold(): boolean {
 		return true;
 	}
@@ -764,7 +901,6 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		this._inplaceIgnore = true;
 	}
 
-	/** @internal */
 	override doKeyDown_(evt: zk.Event): void {
 		if (!this._disabled) {
 			this._doKeyDown(evt);
@@ -773,13 +909,11 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		}
 	}
 
-	/** @internal */
 	override doKeyUp_(evt: zk.Event): void {
 		this._updateValue();
 		super.doKeyUp_(evt);
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (!this._disabled) {
 			if (evt.domTarget == this.getPopupNode_())
@@ -837,13 +971,13 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	onChildVisible_: _zkf,
 	*/
 	
-	/** @internal */
 	override shallHtmlAutocompleteOff_(): boolean {
 		return !this.hasCustomHtmlAutocomplete_();
 	}
 
 	/**
-	 * Utility to implement {@link redraw}.
+	 * Renders the HTML of this widget (it is the `$redraw` of the class): the root
+	 * `span`, the input, the button and, through {@link redrawpp_}, the popup.
 	 * @param out - an array of HTML fragments.
 	 * @internal
 	 */

@@ -14,19 +14,29 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * An edit box for holding an integer.
- * @defaultValue {@link getZclass}: z-intbox.
  *
+ * @remarks
+ * The value is a 32-bit `number`, from -2147483648 to 2147483647.
+ *
+ * @defaultValue {@link getZclass}: z-intbox.
  */
 @zk.WrapClass('zul.inp.Intbox')
 export class Intbox extends zul.inp.NumberInputWidget<number> {
 	/**
-	 * @returns the value in int. If null, zero is returned.
+	 * Returns the value in int.
+	 * @returns the value, or `undefined` if there is none (unlike the server side,
+	 * which returns zero).
 	 */
 	intValue(): number | undefined {
 		return super.getValue();
 	}
 
-	/** @internal */
+	/**
+	 * Coerces the text into an integer.
+	 * @param value - the text.
+	 * @returns `undefined` for an empty text; an error for a text that is not an
+	 * integer or is out of the range of 32 bits; otherwise the number.
+	 */
 	override coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | number | undefined {
 		if (!value) return undefined;
 
@@ -48,7 +58,6 @@ export class Intbox extends zul.inp.NumberInputWidget<number> {
 		return val;
 	}
 
-	/** @internal */
 	override coerceToString_(value: unknown): string {
 		var fmt = this._format;
 		return fmt ? zk.fmt.Number.format(fmt, value as string, this._rounding!, this._localizedSymbols)

@@ -15,17 +15,20 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * A combobox.
  *
- * <p>Non-XUL extension. It is used to replace XUL menulist. This class
+ * Non-XUL extension. It is used to replace XUL menulist. This class
  * is more flexible than menulist, such as {@link setAutocomplete}
  * {@link setAutodrop}.
  *
- * @defaultValue {@link getZclass}: z-combobox.
- *
- * <p>Like {@link zul.db.Datebox},
- * the value of a read-only comobobox ({@link isReadonly}) can be changed
- * by dropping down the list and selecting an combo item
+ * Like {@link zul.db.Datebox},
+ * the value of a read-only combobox ({@link isReadonly}) can be changed
+ * by dropping down the list and selecting a combo item
  * (though users cannot type anything in the input box).
  *
+ * @remarks
+ * The children are {@link Comboitem}. The widget sends `onSelect` when the user
+ * selects an item, after the `onChange` that carries the value.
+ *
+ * @defaultValue {@link getZclass}: z-combobox.
  * @see Comboitem
  */
 @zk.WrapClass('zul.inp.Combobox')
@@ -60,20 +63,20 @@ export class Combobox extends zul.inp.ComboWidget {
 	declare _shallClose?: boolean;
 
 	/**
-	 * @returns whether to automatically complete this text box
-	 * by matching the nearest item ({@link Comboitem}.
+	 * Returns whether to automatically complete this text box
+	 * by matching the nearest item ({@link Comboitem}).
 	 * It is also known as auto-type-ahead.
 	 *
-	 * @defaultValue `true`
-	 *
-	 * <p>If true, the nearest item will be searched and the text box is
+	 * If true, the nearest item will be searched and the text box is
 	 * updated automatically.
 	 * If false, user has to click the item or use the DOWN or UP keys to
 	 * select it back.
 	 *
-	 * <p>Don't confuse it with the auto-completion feature mentioned by
+	 * Don't confuse it with the auto-completion feature mentioned by
 	 * other framework. Such kind of auto-completion is supported well
 	 * by listening to the onChanging event.
+	 * @returns `true` if the text is completed automatically.
+	 * @defaultValue `true`
 	 */
 	isAutocomplete(): boolean {
 		return this._autocomplete;
@@ -81,7 +84,10 @@ export class Combobox extends zul.inp.ComboWidget {
 
 	/**
 	 * Sets whether to automatically complete this text box
-	 * by matching the nearest item ({@link Comboitem}.
+	 * by matching the nearest item ({@link Comboitem}).
+	 * @param autocomplete - whether to complete automatically.
+	 * @returns this widget.
+	 * @see {@link isAutocomplete}
 	 */
 	setAutocomplete(autocomplete: boolean): this {
 		this._autocomplete = autocomplete;
@@ -89,7 +95,10 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	/**
-	 * @returns the message to display when no matching results was found
+	 * Returns the message to display when no item matches the text (it is shown
+	 * in the popup after typing).
+	 * @returns the message, or `undefined` if none, then nothing is shown.
+	 * @defaultValue `undefined`
 	 * @since 8.5.1
 	 */
 	getEmptySearchMessage(): string | undefined {
@@ -97,7 +106,12 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	/**
-	 * Sets the message to display when no matching results was found
+	 * Sets the message to display when no item matches the text. The popup has to
+	 * be rendered again to show a message that was empty before.
+	 * @param emptySearchMessage - the message.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getEmptySearchMessage}
 	 * @since 8.5.1
 	 */
 	setEmptySearchMessage(emptySearchMessage: string, opts?: Record<string, boolean>): this {
@@ -115,7 +129,9 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	/**
-	 * @returns true if onSelect event is sent as soon as user selects using keyboard navigation.
+	 * Returns whether the `onSelect` event is sent as soon as the user selects using
+	 * keyboard navigation.
+	 * @returns `true` if it is sent at once; `false` if the user has to press Enter.
 	 * @defaultValue `true`
 	 * @since 8.6.1
 	 */
@@ -128,6 +144,9 @@ export class Combobox extends zul.inp.ComboWidget {
 	 * will be fired as soon as user selects using keyboard navigation.
 	 *
 	 * If the attribute is false, user needs to press Enter key to finish the selection using keyboard navigation.
+	 * @param instantSelect - whether to select at once.
+	 * @returns this widget.
+	 * @see {@link isInstantSelect}
 	 * @since 8.6.1
 	 */
 	setInstantSelect(instantSelect: boolean): this {
@@ -137,12 +156,20 @@ export class Combobox extends zul.inp.ComboWidget {
 
 	/**
 	 * Returns the selected item if any.
+	 * @returns the selected item, or `undefined` if the text matches none.
 	 * @since 10.0.0
 	 */
 	getSelectedItem(): zul.inp.Comboitem | undefined {
 		return this._sel;
 	}
 
+	/**
+	 * Watch callback of `onResponse`: re-fits and repositions the popup if it is
+	 * open, after waiting for the animation. It also checks the position of the popup
+	 * after an `onChanging` response.
+	 * @param ctl - the controller of the watch.
+	 * @param opts - the options of the response, the request tags in particular.
+	 */
 	override onResponse(ctl: zk.ZWatchController, opts: zul.inp.ResponseOptions): void {
 		// Bug ZK-2960: need to wait until the animation is finished before calling super
 		if (this.isOpen() && jq(this.getPopupNode_()).is(':animated')) {
@@ -167,7 +194,10 @@ export class Combobox extends zul.inp.ComboWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Re-fits the popup, then re-applies CSS (WebKit only), checks its position after
+	 * `onChanging` and updates the empty search message.
+	 */
 	override fixPopupDimension_(): void {
 		super.fixPopupDimension_();
 		if (this._shallRedoCss) {
@@ -219,8 +249,11 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	/**
-	 * For internal use only.
-	 * Update the value of the input element in this component
+	 * Asks to re-fit the popup, as {@link ComboWidget.setRepos}; the server sends it
+	 * when an item is added or removed. It also re-runs the type-ahead on the text
+	 * that is being typed (it does not complete the text after a Backspace or Delete).
+	 * @param repos - `true` to request the re-fit; `false` does nothing.
+	 * @returns this widget.
 	 */
 	override setRepos(repos: boolean): this {
 		if (!this._repos && repos) {
@@ -241,6 +274,12 @@ export class Combobox extends zul.inp.ComboWidget {
 		return this;
 	}
 
+	/**
+	 * Sets the value and re-finds the selected item whose label equals it.
+	 * @param value - the value, which is also the text in the input.
+	 * @param fromServer - whether it is sent from the server.
+	 * @returns this widget.
+	 */
 	override setValue(value: string, fromServer?: boolean): this {
 		super.setValue(value, fromServer);
 		this._reIndex();
@@ -268,8 +307,12 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	/**
-	 * Called by SimpleConstraint
-	 * @param val - the name of flag, such as "no positive".
+	 * Validates the value against the items, when the constraint is `strict`.
+	 * It is called by {@link SimpleConstraint}.
+	 * @param val - the value to validate: the text of the input.
+	 * @returns `undefined` if an enabled, visible item has a label equal (ignoring
+	 * case) to the value; otherwise the error message, which is the custom message of the
+	 * constraint if any, or the default one.
 	 */
 	validateStrict(val: string): string | undefined {
 		var cst = this._cst as zul.inp.SimpleConstraint | undefined;
@@ -369,18 +412,20 @@ export class Combobox extends zul.inp.ComboWidget {
 		return !!strict?._flags?.STRICT;
 	}
 
+	/**
+	 * Drops down the list, and highlights the item matching the text.
+	 * @param opts - the options, see {@link ComboWidget.open}.
+	 */
 	override open(opts?: zul.inp.OpenOptions): void {
 		super.open(opts);
 		this._hilite(); //after _open is set
 	}
 
-	/** @internal */
 	override dnPressed_(evt: zk.Event): void {
 		super.dnPressed_(evt);
 		this._updnSel(evt);
 	}
 
-	/** @internal */
 	override upPressed_(evt: zk.Event): void {
 		super.upPressed_(evt);
 		this._updnSel(evt, true);
@@ -481,7 +526,13 @@ export class Combobox extends zul.inp.ComboWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys of a read-only combobox: Home, End, Left and Right move the
+	 * selection, a character key selects the next item starting with it, and
+	 * Backspace is ignored. It also remembers whether the key is Backspace or Delete,
+	 * for the type-ahead that follows. Nothing else happens for an editable one.
+	 * @param evt - the key event.
+	 */
 	override otherPressed_(evt: zk.Event): void {
 		var keyCode = evt.keyCode;
 		this._bDel = keyCode == 8 /*BS*/ || keyCode == 46; /*DEL*/
@@ -510,7 +561,11 @@ export class Combobox extends zul.inp.ComboWidget {
 			}
 	}
 
-	/** @internal */
+	/**
+	 * Closes the list. If it is open and {@link isInstantSelect} is `false`, the
+	 * highlighted item and the text go back to the last selected one.
+	 * @param evt - the key event.
+	 */
 	override escPressed_(evt: zk.Event): void {
 		var highlightOnly = !this._instantSelect && this._open;
 		if (highlightOnly && this._lastsel != this._sel) {
@@ -521,7 +576,6 @@ export class Combobox extends zul.inp.ComboWidget {
 		super.escPressed_(evt);
 	}
 
-	/** @internal */
 	override doKeyUp_(evt: zk.Event): void {
 		if (!this._disabled) {
 			if (!this._readonly && !this._autoCompleteSuppressed) {
@@ -575,7 +629,11 @@ export class Combobox extends zul.inp.ComboWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Sends the changed value, after highlighting the matching item. It sends
+	 * `onSelect` too if the selection changed, with the text matched to the item.
+	 * @returns `true` if the value differs from the last one.
+	 */
 	override updateChange_(): boolean {
 		var chng = this._value != this.getInputNode()!.value as unknown; // B50-ZK-297
 		if (chng) {
@@ -586,7 +644,6 @@ export class Combobox extends zul.inp.ComboWidget {
 		return false;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// Bug ZK-403
@@ -606,7 +663,6 @@ export class Combobox extends zul.inp.ComboWidget {
 			.domListen_(input, 'onInput', '_doInput');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._hilite2();
 		this._sel = this._lastsel = undefined;
@@ -643,7 +699,10 @@ export class Combobox extends zul.inp.ComboWidget {
 			this._typeahead(false);
 	}
 
-	/** @internal */
+	/**
+	 * Renders the popup: the empty search message if any, and the items in a list.
+	 * @param out - an array of HTML fragments.
+	 */
 	override redrawpp_(out: string[]): void {
 		var uuid = this.uuid,
 			msg = this._emptySearchMessage;
@@ -666,7 +725,6 @@ export class Combobox extends zul.inp.ComboWidget {
 		out.push('</ul></div>');
 	}
 
-	/** @internal */
 	override afterAnima_(visible: boolean): void {
 		// B50-ZK-568: Combobox does not scroll to selected item
 		// shall do after slide down
@@ -694,7 +752,6 @@ export class Combobox extends zul.inp.ComboWidget {
 	}
 
 	// ZK-5044 (touch enable)
-	/** @internal */
 	override getChildMinSize_(attr: zk.FlexOrient, wgt: zul.LabelImageWidget): number {
 		const result = super.getChildMinSize_(attr, wgt);
 		if (attr == 'w' && result == 0) {
