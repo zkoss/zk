@@ -13,8 +13,11 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A horizontal layout.
- * @defaultValue {@link getZclass}: z-hlayout.
+ * A layout that places its children horizontally, side by side, with
+ * {@link getSpacing} between adjacent children and aligned vertically by
+ * {@link getValign}. Each child is wrapped in its own `div`.
+ *
+ * The default {@link getZclass} is `z-hlayout`.
  * @since 5.0.4
  */
 @zk.WrapClass('zul.box.Hlayout')
@@ -25,10 +28,14 @@ export class Hlayout extends zul.box.Layout {
 	_beforeSizeWidth?: number;
 
 	/**
-	 * Sets the vertical-align to top or bottom.
-	 *
-	 * @param valign - the value of vertical-align property
-	 * "top", "middle", "bottom".
+	 * Sets how the children are aligned vertically. The style class of the layout is
+	 * updated at once.
+	 * @param valign - `"top"`, `"middle"` or `"bottom"`. Any other value aligns
+	 * like `"top"`.
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getValign
 	 * @since 6.0.0
 	 */
 	setValign(valign: string, opts?: Record<string, boolean>): this {
@@ -42,23 +49,27 @@ export class Hlayout extends zul.box.Layout {
 		return this;
 	}
 
+	/**
+	 * Returns how the children are aligned vertically: `"top"`, `"middle"` or
+	 * `"bottom"`.
+	 * @returns the vertical alignment
+	 * @defaultValue `"top"`
+	 * @since 6.0.0
+	 */
 	getValign(): string {
 		return this._valign;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({_beforeSizeForRead: this, beforeSize: this, onFitSize: this}); //ZK-4476
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({_beforeSizeForRead: this, beforeSize: this, onFitSize: this});
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override isVertical_(): boolean {
 		return false;
 	}
@@ -66,7 +77,11 @@ export class Hlayout extends zul.box.Layout {
 	// F60-ZK-537: Hlayout supports valign (top, middle and bottom),
 	// set vertical-align to children cause wrong layout on IE6,
 	// set it to parent directly
-	/** @internal */
+	/**
+	 * Adds the style class `z-valign-middle` or `z-valign-bottom` according to
+	 * {@link getValign}.
+	 * @protected
+	 */
 	override domClass_(no?: Partial<zk.DomClassOptions>): string {
 		var /*safe*/ clsnm = super.domClass_(no),
 			v;
@@ -77,7 +92,6 @@ export class Hlayout extends zul.box.Layout {
 		return clsnm;
 	}
 
-	/** @internal */
 	override getFlexDirection_(): string {
 		return 'row';
 	}
@@ -93,6 +107,10 @@ export class Hlayout extends zul.box.Layout {
 		}
 	}
 
+	/**
+	 * Fixes the width of the wrappers of the children before the layout is resized,
+	 * so that the children with a horizontal flex share the remaining width.
+	 */
 	beforeSize(): void {
 		var xc: undefined | zk.Widget & Partial<{_beforeSizeWidth: number}> = this.firstChild,
 			totalWdCached = this._beforeSizeWidth,
@@ -123,6 +141,9 @@ export class Hlayout extends zul.box.Layout {
 		delete this._beforeSizeWidth;
 	}
 
+	/**
+	 * Clears the width fixed by {@link beforeSize} on the wrappers of the children.
+	 */
 	onFitSize(): void {
 		var xc = this.firstChild;
 		for (; xc; xc = xc.nextSibling) {

@@ -42,18 +42,23 @@ export interface Dimension {
  * buttons that can be wired up to provide other customized behavior. Panels can
  * be easily embedded into any kind of ZUL component that is allowed to have children
  * or layout component. Panels also provide specific features like float and move.
+ *
+ * A `Caption` child, the toolbars ({@link zul.wgt.Toolbar}) and a
+ * {@link Panelchildren} can be its children. A toolbar added before the
+ * panelchildren becomes the top toolbar; the first one added after it becomes the
+ * bottom toolbar and the next one the foot toolbar.
+ *
  * Unlike {@link zul.wnd.Window}, Panels can only be floated and moved inside its parent
- * node, which is not using {@link _global_.jqzk#makeVParent} function. In other words,
+ * node, which is not using `makeVParent`. In other words,
  * if Panel's parent node is an relative position, the floated panel is only inside
  * its parent, not the whole page.
  * The second difference of {@link zul.wnd.Window} is that Panel is not an independent ID
  * space, so the ID of each child can be used throughout the panel.
  *
- * <p>Events:<br/>
- * onMove, onOpen, onZIndex, onMaximize, onMinimize, and onClose.<br/>
+ * Events: `onMove`, `onOpen`, `onSize`, `onZIndex`, `onMaximize`, `onMinimize` and
+ * `onClose`.
  *
- * @defaultValue {@link getZclass}: z-panel.
- *
+ * The default {@link getZclass} is `z-panel`.
  */
 @zk.WrapClass('zul.wnd.Panel')
 export class Panel extends zul.Widget {
@@ -71,10 +76,15 @@ export class Panel extends zul.Widget {
 	override _tabindex = 0;
 	/** @internal */
 	_nativebar = true;
+	/** The caption of this panel, or `undefined` if it has none. */
 	caption?: zul.wgt.Caption;
+	/** The panelchildren (the body) of this panel, or `undefined` if it has none. */
 	panelchildren?: zul.wnd.Panelchildren;
+	/** The top toolbar of this panel, or `undefined` if it has none. */
 	tbar?: zul.wgt.Toolbar;
+	/** The foot toolbar of this panel, or `undefined` if it has none. */
 	fbar?: zul.wgt.Toolbar;
+	/** The bottom toolbar of this panel, or `undefined` if it has none. */
 	bbar?: zul.wgt.Toolbar;
 	/** @internal */
 	_tbar?: string;
@@ -115,6 +125,11 @@ export class Panel extends zul.Widget {
 	/** @internal */
 	_backupCursor?: string;
 
+	/**
+	 * Constructs a panel. It listens to its own `onMaximize`, `onClose`, `onMove`
+	 * and `onSize` events with the lowest priority, to keep its state up to date
+	 * ({@link onMaximize}, {@link onClose}, {@link onMove}, {@link onSizeEvent}).
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this.listen({onMaximize: this, onClose: this, onMove: this, onSize: this.onSizeEvent}, -1000);
@@ -122,10 +137,12 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * Sets the minimum height in pixels allowed for this panel.
-	 * If negative, 100 is assumed.
-	 * @defaultValue `100`.
-	 * <p>Note: Only applies when {@link isSizable} = true.
+	 * Sets the minimum height, in pixels, the user can resize this panel to.
+	 * It applies only when {@link isSizable} is `true`. Unlike the server, the client
+	 * does not replace a negative value by 100.
+	 * @param minheight - the minimum height in pixels
+	 * @returns this widget
+	 * @see getMinheight
 	 */
 	setMinheight(minheight: number): this { //TODO
 		this._minheight = minheight;
@@ -133,18 +150,21 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns (int) the minimum height.
-	 * @defaultValue `100`.
+	 * Returns the minimum height, in pixels, the user can resize this panel to.
+	 * @returns the minimum height in pixels
+	 * @defaultValue `100`
 	 */
 	getMinheight(): number { //TODO
 		return this._minheight;
 	}
 
 	/**
-	 * Sets the minimum width in pixels allowed for this panel. If negative,
-	 * 200 is assumed.
-	 * @defaultValue `200`.
-	 * <p>Note: Only applies when {@link isSizable} = true.
+	 * Sets the minimum width, in pixels, the user can resize this panel to.
+	 * It applies only when {@link isSizable} is `true`. Unlike the server, the client
+	 * does not replace a negative value by 200.
+	 * @param minwidth - the minimum width in pixels
+	 * @returns this widget
+	 * @see getMinwidth
 	 */
 	setMinwidth(minwidth: number): this { //TODO
 		this._minwidth = minwidth;
@@ -152,17 +172,21 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns (int) the minimum width.
-	 * @defaultValue `200`.
+	 * Returns the minimum width, in pixels, the user can resize this panel to.
+	 * @returns the minimum width in pixels
+	 * @defaultValue `200`
 	 */
 	getMinwidth(): number { //TODO
 		return this._minwidth;
 	}
 
 	/**
-	 * Sets whether the panel is sizable.
-	 * If true, an user can drag the border to change the panel width.
-	 * @defaultValue `false`.
+	 * Sets whether the user can resize the panel by dragging its edges. The resizing
+	 * is enabled or disabled at once if the panel is bound to the desktop.
+	 * @param sizable - `true` to let the user resize the panel
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isSizable
 	 */
 	setSizable(sizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._sizable;
@@ -183,17 +207,22 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the panel is sizable.
+	 * Returns whether the user can resize the panel by dragging its edges.
+	 * @returns `true` if the user can resize the panel
+	 * @defaultValue `false`
 	 */
 	isSizable(): boolean {
 		return !!this._sizable;
 	}
 
 	/**
-	 * Sets whether to move the panel to display it inline where it is rendered.
-	 *
-	 * @defaultValue `false`;
-	 * <p>Note that this method only applied when {@link isFloatable} is true.
+	 * Sets whether the user can move the panel by dragging its header.
+	 * It applies only when {@link isFloatable} is `true`. The panel is redrawn if it
+	 * changed.
+	 * @param movable - `true` to let the user move the panel
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMovable
 	 */
 	setMovable(movable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._movable;
@@ -210,23 +239,29 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to move the panel to display it inline where it is rendered.
-	 * @defaultValue `false`.
+	 * Returns whether the user can move the panel by dragging its header.
+	 * @returns `true` if the user can move the panel
+	 * @defaultValue `false`
 	 */
 	isMovable(): boolean {
 		return !!this._movable;
 	}
 
 	/**
-	 * Sets whether to float the panel to display it inline where it is rendered.
+	 * Sets whether the panel floats, that is, it is absolutely positioned
+	 * above the other widgets. The panel is redrawn if it changed.
 	 *
-	 * <p>Note that by default, setting floatable to true will cause the
+	 * Note that by default, setting floatable to true will cause the
 	 * panel to display at default offsets, which depend on the offsets of
-	 * the embedded panel from its element to <i>document.body</i> -- because the panel
+	 * the embedded panel from its element to `document.body` -- because the panel
 	 * is absolute positioned, the position must be set explicitly by {@link setTop}
 	 * and {@link setLeft}. Also, when floatable a panel you should always
 	 * assign a fixed width, otherwise it will be auto width and will expand to fill
 	 * to the right edge of the viewport.
+	 * @param floatable - `true` to make the panel float
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isFloatable
 	 */
 	setFloatable(floatable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._floatable;
@@ -243,8 +278,10 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to float the panel to display it inline where it is rendered.
-	 * @defaultValue `false`.
+	 * Returns whether the panel floats, that is, it is absolutely positioned
+	 * above the other widgets.
+	 * @returns `true` if the panel floats
+	 * @defaultValue `false`
 	 */
 	isFloatable(): boolean {
 		return !!this._floatable;
@@ -254,10 +291,14 @@ export class Panel extends zul.Widget {
 	 * Sets whether to display the maximizing button and allow the user to maximize
 	 * the panel, when a panel is maximized, the button will automatically
 	 * change to a restore button with the appropriate behavior already built-in
-	 * that will restore the panel to its previous size.
-	 * @defaultValue `false`.
+	 * that will restore the panel to its previous size. The panel is redrawn if it
+	 * changed.
 	 *
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * Note: the maximize button won't be displayed if no title or caption at all.
+	 * @param maximizable - `true` to display the maximize button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMaximizable
 	 */
 	setMaximizable(maximizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._maximizable;
@@ -274,9 +315,10 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to display the maximizing button and allow the user to maximize
+	 * Returns whether to display the maximizing button and allow the user to maximize
 	 * the panel.
-	 * @defaultValue `false`.
+	 * @returns `true` if the panel is maximizable
+	 * @defaultValue `false`
 	 */
 	isMaximizable(): boolean {
 		return !!this._maximizable;
@@ -284,13 +326,15 @@ export class Panel extends zul.Widget {
 
 	/**
 	 * Sets whether to display the minimizing button and allow the user to minimize
-	 * the panel. Note that this button provides no implementation -- the behavior
-	 * of minimizing a panel is implementation-specific, so the MinimizeEvent
-	 * event must be handled and a custom minimize behavior implemented for this
-	 * option to be useful.
+	 * the panel. Clicking it hides the panel and sends the `onMinimize` event; the
+	 * application decides how the user gets it back, such as by calling
+	 * {@link setMinimized} with `false`. The panel is redrawn if it changed.
 	 *
-	 * @defaultValue `false`.
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * Note: the minimize button won't be displayed if no title or caption at all.
+	 * @param minimizable - `true` to display the minimize button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMinimizable
 	 */
 	setMinimizable(minimizable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._minimizable;
@@ -307,18 +351,24 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to display the minimizing button and allow the user to minimize
+	 * Returns whether to display the minimizing button and allow the user to minimize
 	 * the panel.
-	 * @defaultValue `false`.
+	 * @returns `true` if the panel is minimizable
+	 * @defaultValue `false`
 	 */
 	isMinimizable(): boolean {
 		return !!this._minimizable;
 	}
 
 	/**
-	 * Sets whether to show a toggle button on the title bar.
-	 * @defaultValue `false`.
-	 * <p>Note: the toggle button won't be displayed if no title or caption at all.
+	 * Sets whether to show a button on the title bar that lets the user collapse
+	 * and open the panel. The panel is redrawn if it changed.
+	 *
+	 * Note: the button won't be displayed if no title or caption at all.
+	 * @param collapsible - `true` to display the collapse button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isCollapsible
 	 */
 	setCollapsible(collapsible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._collapsible;
@@ -335,8 +385,10 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to show a toggle button on the title bar.
-	 * @defaultValue `false`.
+	 * Returns whether to show a button on the title bar that lets the user collapse
+	 * and open the panel.
+	 * @returns `true` if the panel is collapsible
+	 * @defaultValue `false`
 	 */
 	isCollapsible(): boolean {
 		return !!this._collapsible;
@@ -344,12 +396,14 @@ export class Panel extends zul.Widget {
 
 	/**
 	 * Sets whether to show a close button on the title bar.
-	 * If closable, a button is displayed and the onClose event is sent
-	 * if an user clicks the button.
+	 * If closable, a button is displayed and the `onClose` event is sent
+	 * if a user clicks the button. The panel is redrawn if it changed.
 	 *
-	 * @defaultValue `false`.
-	 *
-	 * <p>Note: the close button won't be displayed if no title or caption at all.
+	 * Note: the close button won't be displayed if no title or caption at all.
+	 * @param closable - `true` to display the close button
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._closable;
@@ -366,19 +420,24 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to show a close button on the title bar.
+	 * Returns whether to show a close button on the title bar.
+	 * @returns `true` if the panel is closable
+	 * @defaultValue `false`
 	 */
 	isClosable(): boolean {
 		return !!this._closable;
 	}
 
 	/**
-	 * Sets the border.
+	 * Sets the border. The panel is redrawn if it changed.
 	 * Allowed values include `none` (default), `normal`,
 	 * `rounded` and `rounded+`.
-	 * For more information, please refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Containers/Panel#Border">ZK Component Reference: Panel</a>.
-	 * @param border - the border. If null or "0", "none" is assumed.
+	 * Unlike the server, the client does not turn null, `"0"` or `"false"` into
+	 * `"none"`, or `"true"` into `"normal"`.
+	 * @param border - the border
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getBorder
 	 */
 	setBorder(border: string, opts?: Record<string, boolean>): this {
 		const o = this._border;
@@ -395,16 +454,21 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns the border.
-	 *
-	 * @defaultValue `"none"`.
+	 * Returns the border: `"none"`, `"normal"`, `"rounded"` or `"rounded+"`.
+	 * @returns the border
+	 * @defaultValue `"none"`
 	 */
 	getBorder(): string {
 		return this._border;
 	}
 
 	/**
-	 * Sets the title.
+	 * Sets the title shown in the header. If the panel has a caption, the caption is
+	 * updated at once; otherwise the panel is redrawn if it changed.
+	 * @param title - the title
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getTitle
 	 */
 	setTitle(title: string, opts?: Record<string, boolean>): this {
 		const o = this._title;
@@ -425,19 +489,29 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns the title.
+	 * Returns the title shown in the header.
 	 * Besides this attribute, you could use {@link zul.wgt.Caption} to define
 	 * a more sophisticated caption (aka., title).
-	 * <p>If a panel has a caption whose label ({@link zul.wgt.Caption#getLabel})
-	 * is not empty, then this attribute is ignored.
-	 * @defaultValue empty.
+	 *
+	 * With a caption, the caption shows `title - label` (or only the title if the
+	 * caption has no label).
+	 * @returns the title
+	 * @defaultValue `""`
 	 */
 	getTitle(): string {
 		return this._title;
 	}
 
 	/**
-	 * Opens or closes this Panel.
+	 * Opens or collapses this panel, with an animation of its body. It does nothing
+	 * to the DOM while the body is animating. The `onOpen` event is sent to the server
+	 * unless `fromServer` is `true`.
+	 * @param open - `true` to open the panel, `false` to collapse it
+	 * @param fromServer - `true` if the call comes from the server, so that no
+	 * `onOpen` event is sent back
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isOpen
 	 */
 	setOpen(open: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._open;
@@ -473,8 +547,9 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether this Panel is open.
-	 * @defaultValue `true`.
+	 * Returns whether this panel is open, that is, its body is shown.
+	 * @returns `true` if the panel is open
+	 * @defaultValue `true`
 	 */
 	isOpen(): boolean {
 		return this._open;
@@ -488,7 +563,15 @@ export class Panel extends zul.Widget {
 	 * will be original size. Note that the maximized effect will run at client's
 	 * sizing phase not initial phase.
 	 *
-	 * @defaultValue `false`.
+	 * Only the state is stored if the panel is not visible on the page and `maximized`
+	 * is `true`. The `onMaximize` event is sent to the server unless `fromServer` is
+	 * `true`.
+	 * @param maximized - `true` to maximize the panel, `false` to restore it
+	 * @param fromServer - `true` if the call comes from the server, so that no
+	 * `onMaximize` event is sent back
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isMaximized
 	 */
 	setMaximized(maximized: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._maximized;
@@ -648,15 +731,24 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the panel is maximized.
+	 * Returns whether the panel is maximized.
+	 * @returns `true` if the panel is maximized
+	 * @defaultValue `false`
 	 */
 	isMaximized(): boolean {
 		return !!this._maximized;
 	}
 
 	/**
-	 * Sets whether the panel is minimized.
-	 * @defaultValue `false`.
+	 * Sets whether the panel is minimized: it is hidden, and restored (shown) again
+	 * with `false`. A maximized panel is restored first. The `onMinimize` event is
+	 * sent to the server unless `fromServer` is `true`.
+	 * @param minimized - `true` to minimize the panel, `false` to restore it
+	 * @param fromServer - `true` if the call comes from the server, so that no
+	 * `onMinimize` event is sent back
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isMinimized
 	 */
 	setMinimized(minimized: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._minimized;
@@ -693,19 +785,31 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the panel is minimized.
-	 * @defaultValue `false`.
+	 * Returns whether the panel is minimized.
+	 * @returns `true` if the panel is minimized
+	 * @defaultValue `false`
 	 */
 	isMinimized(): boolean {
 		return !!this._minimized;
 	}
 
-	//server use only
+	/**
+	 * Returns the UUID of the top toolbar. For the server only; use {@link tbar} to
+	 * get the toolbar.
+	 * @returns the UUID, or `undefined` if there is none
+	 */
 	getTbar(): string | undefined {
 		return this._tbar;
 	}
 
-	//server use only
+	/**
+	 * Sets the top toolbar by its UUID, and redraws the panel. For the server only;
+	 * use {@link addToolbar} to add a toolbar.
+	 * @param tbar - the UUID of the toolbar
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getTbar
+	 */
 	setTbar(tbar: string, opts?: Record<string, boolean>): this {
 		const o = this._tbar;
 		this._tbar = tbar;
@@ -722,12 +826,23 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
-	//server use only
+	/**
+	 * Returns the UUID of the bottom toolbar. For the server only; use {@link bbar}
+	 * to get the toolbar.
+	 * @returns the UUID, or `undefined` if there is none
+	 */
 	getBbar(): string | undefined {
 		return this._bbar;
 	}
 
-	//server use only
+	/**
+	 * Sets the bottom toolbar by its UUID, and redraws the panel. For the server only;
+	 * use {@link addToolbar} to add a toolbar.
+	 * @param bbar - the UUID of the toolbar
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getBbar
+	 */
 	setBbar(bbar: string, opts?: Record<string, boolean>): this {
 		const o = this._bbar;
 		this._bbar = bbar;
@@ -744,12 +859,23 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
-	//server use only
+	/**
+	 * Returns the UUID of the foot toolbar. For the server only; use {@link fbar}
+	 * to get the toolbar.
+	 * @returns the UUID, or `undefined` if there is none
+	 */
 	getFbar(): string | undefined {
 		return this._fbar;
 	}
 
-	//server use only
+	/**
+	 * Sets the foot toolbar by its UUID, and redraws the panel. For the server only;
+	 * use {@link addToolbar} to add a toolbar.
+	 * @param fbar - the UUID of the toolbar
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getFbar
+	 */
 	setFbar(fbar: string, opts?: Record<string, boolean>): this {
 		const o = this._fbar;
 		this._fbar = fbar;
@@ -766,6 +892,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the vertical flex of this panel, and of its panelchildren as well.
+	 * @param vflex - the vertical flex, such as `true`, `"1"` or `"min"`
+	 * @returns this widget
+	 */
 	override setVflex(vflex: boolean | string | undefined): this {
 		super.setVflex(vflex);
 		if (this.desktop) {
@@ -776,6 +907,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the horizontal flex of this panel, and of its panelchildren as well.
+	 * @param hflex - the horizontal flex, such as `true`, `"1"` or `"min"`
+	 * @returns this widget
+	 */
 	override setHflex(hflex: boolean | string | undefined): this {
 		super.setHflex(hflex);
 		if (this.desktop) {
@@ -786,6 +922,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Shows or hides this panel. A maximized or minimized panel is restored first.
+	 * @param visible - `true` to show it, `false` to hide it
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this._visible != visible) {
 			if (this._maximized) {
@@ -798,6 +939,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the height and re-sizes the panel.
+	 * @param height - the height, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop)
@@ -805,6 +951,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the width and re-sizes the panel.
+	 * @param width - the width, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop)
@@ -812,6 +963,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the top position and re-syncs the shadow of a floating panel.
+	 * @param top - the top, such as `"50px"`
+	 * @returns this widget
+	 */
 	override setTop(top: string): this {
 		this._hideShadow();
 		super.setTop(top);
@@ -819,6 +975,11 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the left position and re-syncs the shadow of a floating panel.
+	 * @param left - the left, such as `"50px"`
+	 * @returns this widget
+	 */
 	override setLeft(left: string): this {
 		this._hideShadow();
 		super.setLeft(left);
@@ -826,7 +987,10 @@ export class Panel extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Updates the style, then re-sizes the panel.
+	 * @protected
+	 */
 	override updateDomStyle_(): void {
 		super.updateDomStyle_();
 		if (this.desktop)
@@ -834,11 +998,14 @@ export class Panel extends zul.Widget {
 	}
 
 	/**
-	 * Adds the toolbar of the panel by these names, "tbar", "bbar", and "fbar".
-	 * "tbar" is the name of top toolbar, and "bbar" the name of bottom toolbar,
-	 * and "fbar" the name of foot toolbar.
+	 * Adds the toolbar of the panel by these names, `"tbar"`, `"bbar"`, and `"fbar"`.
+	 * `"tbar"` is the name of top toolbar, and `"bbar"` the name of bottom toolbar,
+	 * and `"fbar"` the name of foot toolbar. The toolbar is appended as the last
+	 * child, whatever the name is.
 	 *
-	 * @param name - "tbar", "bbar", and "fbar".
+	 * @param name - `"tbar"`, `"bbar"` or `"fbar"`
+	 * @param toolbar - the toolbar to add
+	 * @returns whether the toolbar was added; `false` for another name
 	 */
 	addToolbar(name: string, toolbar: zul.wgt.Toolbar): boolean {
 		switch (name) {
@@ -856,16 +1023,30 @@ export class Panel extends zul.Widget {
 		return this.appendChild(toolbar);
 	}
 
+	/**
+	 * Removes the panel when the close button is clicked, unless the panel is
+	 * created by the server and the server listens to `onClose` (it then handles
+	 * the event).
+	 */
 	onClose(): void {
 		if (!this.inServer || !this.isListen('onClose', {asapOnly: true})) //let server handle if in server
 			this.parent!.removeChild(this);
 	}
 
+	/**
+	 * Remembers the position the panel was moved to.
+	 * @param evt - the `onMove` event, which carries the `left` and `top`
+	 */
 	onMove(evt: zk.Event & zul.wnd.Dimension): void {
 		this._left = evt.left;
 		this._top = evt.top;
 	}
 
+	/**
+	 * Remembers the position and size the panel was maximized or restored to.
+	 * @param evt - the `onMaximize` event, which carries the `left`, `top`, `width`
+	 * and `height`
+	 */
 	onMaximize(evt: zk.Event<zul.wnd.Dimension>): void {
 		var data = evt.data!;
 		this._top = data.top;
@@ -874,6 +1055,12 @@ export class Panel extends zul.Widget {
 		this._width = data.width;
 	}
 
+	/**
+	 * Applies the size and position the user resized the panel to, and fires `onMove`
+	 * if the position changed.
+	 * @param evt - the `onSize` event, which carries the `left`, `top`, `width` and
+	 * `height`
+	 */
 	onSizeEvent(evt: zk.Event<zul.wnd.Dimension>): void {
 		var data = evt.data!,
 			node = this.$n_(),
@@ -902,8 +1089,12 @@ export class Panel extends zul.Widget {
 		setTimeout(() => zUtl.fireSized(this));
 	}
 
+	/**
+	 * Adds the height of the title to the flex height when the panel is sized by its
+	 * content (`min` flex).
+	 * @protected
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin) {
 			height += this._titleHeight();
@@ -911,8 +1102,12 @@ export class Panel extends zul.Widget {
 		super.setFlexSizeH_(flexSizeH, zkn, height, isFlexMin);
 	}
 
+	/**
+	 * Adds the padding and border of the header to the flex width when the panel is
+	 * sized by its caption (`min` flex).
+	 * @protected
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
 	override setFlexSizeW_(flexSizeW: HTMLElement, zkn: zk.JQZK, width: number, isFlexMin?: boolean): void {
 		if (isFlexMin && this.caption) {
 			if (width == this.caption.$n_().offsetWidth) {
@@ -922,6 +1117,10 @@ export class Panel extends zul.Widget {
 		super.setFlexSizeW_(flexSizeW, zkn, width, isFlexMin);
 	}
 
+	/**
+	 * Clears the width of the body before the panel is resized, if the panel does not
+	 * listen to flex.
+	 */
 	beforeSize(): void {
 		// Bug ZK-334: Tablelayout with hflex won't resize its width after resizing
 		// have to clear width here if not listen to flex
@@ -929,7 +1128,10 @@ export class Panel extends zul.Widget {
 			this.$n_('body').style.width = '';
 	}
 
-	/** @internal */
+	/**
+	 * Resets the size of the panel and of its body.
+	 * @protected
+	 */
 	override resetSize_(orient: zk.FlexOrient): void {
 		// Bug ZK-334: Tablelayout with hflex won't resize its width after resizing
 		// also reset the size of body
@@ -937,6 +1139,12 @@ export class Panel extends zul.Widget {
 		this.$n_('body').style[orient == 'w' ? 'width' : 'height'] = '';
 	}
 
+	/**
+	 * Re-sizes the panel when it or an ancestor is resized: it keeps a maximized panel
+	 * at the size of its parent, passes the size event to the toolbars and fixes
+	 * the size of the body.
+	 * @param ctl - the controller of the watch
+	 */
 	override onSize(ctl: zk.ZWatchController): void {
 		function syncMaximized(wgt: zul.wnd.Panel): void {
 			if (!wgt._lastSize) return;
@@ -977,6 +1185,9 @@ export class Panel extends zul.Widget {
 		this.zsync();
 	}
 
+	/**
+	 * Hides the shadow of a floating panel when the panel is hidden.
+	 */
 	onHide(): void {
 		this._hideShadow();
 	}
@@ -1012,7 +1223,11 @@ export class Panel extends zul.Widget {
 		return this._border.startsWith('rounded');
 	}
 
-	//backward compatible with 5.0.6
+	/**
+	 * Returns whether the border is rounded (`rounded` or `rounded+`). It is kept
+	 * for compatibility with 5.0.6.
+	 * @returns `true` if the border is rounded
+	 */
 	isFramable(): boolean {
 		return this._rounded();
 	}
@@ -1046,6 +1261,10 @@ export class Panel extends zul.Widget {
 		return head ? head.offsetHeight : 0;
 	}
 
+	/**
+	 * Brings a floating panel to the top when it, or a widget inside it, is clicked.
+	 * @param ctl - the controller of the watch
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if (!this._visible || !this.isFloatable())
 			return; //just in case
@@ -1109,6 +1328,11 @@ export class Panel extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Synchronizes the shadow of a floating panel with the panel, or removes it if the
+	 * panel does not float.
+	 * @param opts - the options passed to the base class
+	 */
 	override zsync(opts?: zk.Object): void {
 		super.zsync(opts);
 
@@ -1138,7 +1362,11 @@ export class Panel extends zul.Widget {
 		if (shadow) shadow.hide();
 	}
 
-	/** @internal */
+	/**
+	 * Re-sizes the parent after an animation, if it has a flex or a flexed child.
+	 * @param visible - whether the animation made the panel visible
+	 * @protected
+	 */
 	override afterAnima_(visible: boolean): void {
 		super.afterAnima_(visible);
 		var p = this.parent;
@@ -1163,7 +1391,6 @@ export class Panel extends zul.Widget {
 	}
 
 	
-	/** @internal */
 	override bind_(desktop: zk.Desktop | undefined, skipper: zk.Skipper | undefined, after: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -1188,7 +1415,6 @@ export class Panel extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._inWholeMode) {
 			var node = this.$n(),
@@ -1252,7 +1478,13 @@ export class Panel extends zul.Widget {
 		this.$n_().style.cursor = this._backupCursor || '';
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click on the close, maximize, minimize or collapse button; a click
+	 * elsewhere is handled by the base class.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle only the `popup` of the widget
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var maxBtn = this.$n('max'),
 			minBtn = this.$n('min'),
@@ -1287,7 +1519,11 @@ export class Panel extends zul.Widget {
 		evt.stop();
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style classes `noborder`, `collapsed`, `noheader` and `noframe`
+	 * according to the border, the open state and the title.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -1305,7 +1541,11 @@ export class Panel extends zul.Widget {
 		return scls;
 	}
 
-	/** @internal */
+	/**
+	 * Remembers the child as the caption, the panelchildren or a toolbar, and redraws
+	 * the panel.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.wgt.Caption)
@@ -1325,7 +1565,11 @@ export class Panel extends zul.Widget {
 		this.rerender();
 	}
 
-	/** @internal */
+	/**
+	 * Forgets the removed child, and redraws the panel unless the child is being
+	 * replaced.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.caption)
@@ -1342,15 +1586,18 @@ export class Panel extends zul.Widget {
 			this.rerender();
 	}
 
-	/** @internal */
 	override onChildVisible_(child: zk.Widget): void {
 		super.onChildVisible_(child);
 		if ((child == this.tbar || child == this.bbar || child == this.fbar) && this.$n())
 			this._fixHgh();
 	}
 
-	//@Override, Bug ZK-1524: caption children should not considered.
-	/** @internal */
+	/**
+	 * Returns the minimum size of the child; a caption without a fixed size is not
+	 * counted.
+	 * @protected
+	 */
+	// ZK-1524: caption children should not be considered
 	override getChildMinSize_(attr: zk.FlexOrient, wgt: zk.Widget): number {
 		var including = true;
 		if (wgt == this.caption) {
@@ -1367,7 +1614,6 @@ export class Panel extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override isExcludedHflex_(): boolean {
 		if (zk.isLoaded('zkmax.layout') && this.parent instanceof zkmax.layout.Portalchildren) {
 			var p = this.parent;
@@ -1377,7 +1623,6 @@ export class Panel extends zul.Widget {
 		return false;
 	}
 
-	/** @internal */
 	override isExcludedVflex_(): boolean {
 		if (zk.isLoaded('zkmax.layout') && this.parent instanceof zkmax.layout.Portalchildren) {
 			var p = this.parent;
@@ -1387,32 +1632,52 @@ export class Panel extends zul.Widget {
 		return false;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the collapse button while the panel is
+	 * open.
+	 * @internal
+	 */
 	getCollapseOpenIconClass_(): string {
 		return 'z-icon-angle-up';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the collapse button while the panel is
+	 * collapsed.
+	 * @internal
+	 */
 	getCollapseCloseIconClass_(): string {
 		return 'z-icon-angle-down';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the close button.
+	 * @internal
+	 */
 	getClosableIconClass_(): string {
 		return 'z-icon-times';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the maximize button.
+	 * @internal
+	 */
 	getMaximizableIconClass_(): string {
 		return 'z-icon-expand';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the restore button of a maximized panel.
+	 * @internal
+	 */
 	getMaximizedIconClass_(): string {
 		return 'z-icon-compress';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the minimize button.
+	 * @internal
+	 */
 	getMinimizableIconClass_(): string {
 		return 'z-icon-minus';
 	}
@@ -1494,6 +1759,10 @@ export class Panel extends zul.Widget {
 	static _drawsizing = zul.wnd.Window._drawsizing;
 }
 
+/**
+ * The skipper used when a {@link Panel} is redrawn: it keeps the DOM of the body, so
+ * that the content is not redrawn.
+ */
 @zk.WrapClass('zul.wnd.PanelSkipper')
 export class PanelSkipper extends zk.Skipper {
 	/** @internal */
@@ -1504,6 +1773,13 @@ export class PanelSkipper extends zk.Skipper {
 		this._p = p;
 	}
 
+	/**
+	 * Detaches the body element of the panel from the DOM and returns it, to be
+	 * restored after the redraw.
+	 * @param wgt - the panel
+	 * @param skipId - the ID of the element to skip; the body if omitted
+	 * @returns the detached element, or `undefined` if there is none
+	 */
 	override skip(wgt: zk.Widget, skipId?: string): HTMLElement | undefined {
 		const skip = jq(skipId || (wgt.uuid + '-body'), zk)[0];
 		if (skip) {
@@ -1513,22 +1789,28 @@ export class PanelSkipper extends zk.Skipper {
 		}
 	}
 
+	/**
+	 * Puts the skipped body back, then re-syncs the panel's shadow.
+	 * @param wgt - the panel
+	 * @param skip - the element returned by {@link skip}
+	 */
 	override restore(wgt: zk.Widget, skip: HTMLElement | undefined): void {
 		super.restore(wgt, skip);
 		this._p.zsync();
 	}
 }
 
-/** @class zul.wnd.PanelRenderer
- * The renderer used to render a panel.
- * It is designed to be overriden
+/**
+ * The renderer used to render a {@link Panel}.
+ * It is designed to be overridden.
  * @since 5.0.5
  */
 export var PanelRenderer = {
 	/**
-	 * Check the panel whether to render the rounded frame.
+	 * Returns whether the panel requires the rounded frame. Nothing in ZK calls it.
 	 *
-	 * @param wgt - the window
+	 * @param wgt - the panel
+	 * @returns `true`
 	 */
 	isFrameRequired(wgt: zul.wnd.Panel): boolean {
 		return true;

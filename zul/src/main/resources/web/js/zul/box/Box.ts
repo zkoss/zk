@@ -97,6 +97,14 @@ function _fixTd(this: zul.box.Box): void {
 	}
 }
 
+/**
+ * A box, the box model of XUL: it lays out its children in one row (hbox) or one
+ * column (vbox) of a table. A {@link Splitter} child lets the user resize the
+ * children on both sides of it. {@link Hlayout} and {@link Vlayout} are lighter
+ * alternatives.
+ *
+ * The default {@link getZclass} is `z-vbox` if vertical, and `z-hbox` if horizontal.
+ */
 @zk.WrapClass('zul.box.Box')
 export class Box extends zul.Widget {
 	/** @internal */
@@ -128,12 +136,13 @@ export class Box extends zul.Widget {
 
 	/**
 	 * Sets the alignment of cells of this box in the 'opposite' direction
-	 * (<i>start</i>, center, end, stretch).
-	 *
-	 * @param align - the alignment in the 'opposite' direction.
-	 * Allowed values: start, center, end, stretch.
-	 * If empty or null, the browser's default is used
-	 * (IE center and FF left, if vertical).
+	 * (`start`, `center`, `end`, `stretch`). The box is redrawn if it changed.
+	 * The value is not validated.
+	 * @param align - the alignment in the 'opposite' direction. If empty or null,
+	 * the browser's default is used.
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getAlign
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -147,10 +156,10 @@ export class Box extends zul.Widget {
 	}
 
 	/**
-	 * @returns the alignment of cells of a box in the 'opposite' direction
-	 * (<i>null</i>, start, center, end).
+	 * Returns the alignment of cells of a box in the 'opposite' direction
+	 * (`start`, `center`, `end` or `stretch`).
 	 *
-	 * <p>The align attribute specifies how child elements of the box are aligned,
+	 * The align attribute specifies how child elements of the box are aligned,
 	 * when the size of the box is larger than the total size of the children. For
 	 * boxes that have horizontal orientation, it specifies how its children will
 	 * be aligned vertically. For boxes that have vertical orientation, it is used
@@ -159,35 +168,32 @@ export class Box extends zul.Widget {
 	 * related to the alignment but is used to specify the position in the
 	 * opposite direction.
 	 *
-	 * <dl>
-	 * <dt>start</dt>
-	 * <dd>Child elements are aligned starting from the left or top edge of
-	 * the box. If the box is larger than the total size of the children, the
-	 * extra space is placed on the right or bottom side.</dd>
-	 * <dt>center</dt>
-	 * <dd>Extra space is split equally along each side of the child
-	 * elements, resulting in the children being placed in the center of the box.</dd>
-	 * <dt>end</dt>
-	 * <dd>Child elements are placed on the right or bottom edge of the box. If
-	 * the box is larger than the total size of the children, the extra space is
-	 * placed on the left or top side.</dd>
-	 * <dt>stretch</dt>
-	 * <dd>Child elements are stretched to fill the box.</dd>
-	 * </dl>
+	 * - `start`: child elements are aligned starting from the left or top edge of
+	 *   the box. If the box is larger than the total size of the children, the
+	 *   extra space is placed on the right or bottom side.
+	 * - `center`: extra space is split equally along each side of the child
+	 *   elements, resulting in the children being placed in the center of the box.
+	 * - `end`: child elements are placed on the right or bottom edge of the box. If
+	 *   the box is larger than the total size of the children, the extra space is
+	 *   placed on the left or top side.
+	 * - `stretch`: child elements are stretched to fill the box.
 	 *
-	 * @defaultValue start
+	 * An empty value is drawn like `start`.
+	 * @returns the alignment
+	 * @defaultValue `"start"`
 	 */
 	getAlign(): string {
 		return this._align;
 	}
 
 	/**
-	 * Sets the alignment of cells of this box
-	 * (start, center, end) plus an <i>stretch</i> option.
-	 *
-	 * @param pack - the alignment. Allowed values: (start, center, end) plus an
-	 * <i>stretch</i> option. If empty or null, it defaults to "stretch,start".
-	 * @see {@link getPack}
+	 * Sets the alignment of cells of this box (`start`, `center`, `end`) plus an
+	 * `stretch` option. The box is redrawn if it changed.
+	 * @param pack - the alignment, such as `"center"` or `"stretch,end"`; see
+	 * {@link getPack}. If empty or null, it is the same as `"start"`.
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getPack
 	 */
 	setPack(pack: string, opts?: Record<string, boolean>): this {
 		const o = this._pack;
@@ -201,57 +207,53 @@ export class Box extends zul.Widget {
 	}
 
 	/**
-	 * @returns the pack alignment of cells of this box
-	 * (start, center, end) plus an indication <i>stretch</i> option.
+	 * Returns the pack alignment of cells of this box
+	 * (`start`, `center`, `end`) plus an indication `stretch` option.
 	 *
-	 * <p>The pack attribute specifies where child elements of the box are placed
-	 * when the box is larger that the size of the children. For boxes with
+	 * The pack attribute specifies where child elements of the box are placed
+	 * when the box is larger than the size of the children. For boxes with
 	 * horizontal orientation, it is used to indicate the position of children
 	 * horizontally. For boxes with vertical orientation, it is used to indicate
 	 * the position of children vertically. The align attribute
-	 * ({@link getAlign})is used to specify
+	 * ({@link getAlign}) is used to specify
 	 * the position in the opposite direction.
 	 *
-	 * <dl>
-	 * <dt>start</dt>
-	 * <dd>Child elements are aligned starting from the left or top edge of
-	 * the box. If the box is larger than the total size of the children, the
-	 * Extra space is placed on the right or bottom side.</dd>
-	 * <dt>center</dt>
-	 * <dd>Extra space is split equally along each side of the child
-	 * elements, resulting in the children being placed in the center of the box.</dd>
-	 * <dt>end</dt>
-	 * <dd>Child elements are placed on the right or bottom edge of the box. If
-	 * the box is larger than the total size of the children, the extra space is
-	 * placed on the left or top side.</dd>
-	 * <dt>stretch</dt>
-	 * <dd>This is an extra option in addition to the (start, center, end) options.
-	 * When add this extra option in the pack attribute, the Extra space is placed
-	 * proportionally and evenly along each child elements. If you specify
-	 * "stretch,start", then the Extra proportionally and evenly allocated space
-	 * for each child is placed on the right or bottom side of the child.
-	 * If you specify "stretch,center", then the Extra proportionally and evenly
-	 * allocated space for each child is split equally along each side of the
-	 * child. If you specify "stretch,end", then the Extra proportionally and
-	 * evenly allocated space for each child is placed on the left or top side of
-	 * the child. Note that if there are {@link Splitter} child inside this Box,
-	 * then this Box behaves as if the pack attribute has been set the "stretch"
-	 * option; no matter you really specify "stretch" in pack attribute or not.
-	 * If given null or simply "stretch" to this pack attribute then it is the
-	 * same as "stretch,start"</dd>
-	 * </dl>
+	 * - `start`: child elements are aligned starting from the left or top edge of
+	 *   the box. If the box is larger than the total size of the children, the
+	 *   extra space is placed on the right or bottom side.
+	 * - `center`: extra space is split equally along each side of the child
+	 *   elements, resulting in the children being placed in the center of the box.
+	 * - `end`: child elements are placed on the right or bottom edge of the box. If
+	 *   the box is larger than the total size of the children, the extra space is
+	 *   placed on the left or top side.
+	 * - `stretch`: an extra option in addition to the (`start`, `center`, `end`)
+	 *   options, written before or after one of them, such as `"stretch,center"`.
+	 *   The extra space is then placed proportionally and evenly along each child
+	 *   element. With `"stretch,start"`, the evenly allocated space of each child
+	 *   is placed on the right or bottom side of the child; with `"stretch,center"`,
+	 *   it is split equally along each side of the child; with `"stretch,end"`,
+	 *   it is placed on the left or top side of the child. A simple `"stretch"` is
+	 *   the same as `"stretch,start"`.
 	 *
-	 * @defaultValue start.
+	 * If there is a {@link Splitter} child inside this box, the box behaves as if
+	 * the `stretch` option has been specified, whether you really specify it or not.
+	 * An empty value (the server's `null`) is the same as `"start"`.
+	 * @returns the pack alignment
+	 * @defaultValue `"start"`
 	 */
 	getPack(): string {
 		return this._pack;
 	}
 
 	/**
-	 * Sets the spacing between adjacent children.
-	 * @param spacing - the spacing (such as "0", "5px", "3pt" or "1em"),
-	 * or null to use the default spacing
-	 * @see {@link getSpacing}
+	 * Sets the spacing between adjacent children. The box is redrawn if it changed.
+	 * @param spacing - the spacing (such as `"0"`, `"5px"`, `"3pt"` or `"1em"`).
+	 * A value that starts with `"0"` and whose integer part is zero, such as `"0"`,
+	 * `"0px"` or `"0.5em"` (not `".5em"`), hides the separator cells.
+	 * If null, empty or `"auto"`, the spacing is controlled by CSS alone.
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getSpacing
 	 */
 	setSpacing(spacing: string, opts?: Record<string, boolean>): this {
 		const o = this._spacing;
@@ -265,30 +267,31 @@ export class Box extends zul.Widget {
 	}
 
 	/**
-	 * @returns the spacing between adjacent children, or null if the default
-	 * spacing is used.
+	 * Returns the spacing between adjacent children, or `undefined` (or `"auto"`) to
+	 * leave it to CSS.
 	 *
-	 * <p>The default spacing depends on the definition of the style class
-	 * called "xxx-sp", where xxx is
-	 *
-	 * <ol>
-	 *  <li>{@link getSclass} if it is not null.</li>
-	 *  <li>hbox if {@link getSclass} is null and it is a horizontal box.</li>
-	 *  <li>vbox if {@link getSclass} is null and it is a vertical box.</li>
-	 * </ol>
-	 *
-	 * @defaultValue `null` (means to use the default spacing).
+	 * The spacing is a separator cell between adjacent children, whose style class is
+	 * `z-hbox-separator` or `z-vbox-separator` (the {@link getZclass} plus
+	 * `-separator`), and whose width (horizontal) or height (vertical) is the spacing.
+	 * @returns the spacing, or `undefined` if it is left to CSS
+	 * @defaultValue `undefined` (the server's `null`; the separator cell is sized by
+	 * CSS).
 	 */
 	getSpacing(): string | undefined {
 		return this._spacing;
 	}
 
 	/**
-	 * Sets whether sizing the cell's size by its content.
-	 * @defaultValue `true`. It means the cell's size is depended on its content.
+	 * Sets whether the size of each cell depends on its content. The box is
+	 * redrawn if it changed.
 	 *
-	 * <p> With {@link Splitter}, you can specify the sizedByContent to be false
-	 * for resizing smoothly
+	 * With {@link Splitter}, you can specify the sizedByContent to be false
+	 * for resizing smoothly, if it contains a grid or other sophisticated
+	 * components.
+	 * @param sizedByContent - whether the size of each cell depends on its content
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isSizedByContent
 	 * @since 5.0.4
 	 */
 	setSizedByContent(sizedByContent: boolean, opts?: Record<string, boolean>): this {
@@ -303,18 +306,37 @@ export class Box extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether sizing the cell's size by its content.
-	 * @defaultValue `true`.
+	 * Returns whether the size of each cell depends on its content. If `false`, a
+	 * horizontal box renders its table with a fixed layout; a vertical box ignores it.
+	 * @returns `true` if the size of each cell depends on its content
+	 * @defaultValue `true`
 	 * @since 5.0.4
 	 */
 	isSizedByContent(): boolean {
 		return this._sizedByContent;
 	}
 
+	/**
+	 * Returns the sizes of the cells: the width of each cell if the box is
+	 * horizontal, or the height if vertical. Splitters are not counted.
+	 * Only the value set on the client by {@link setWidths} is returned; a box created
+	 * at the server returns `undefined` even if its widths is set.
+	 * @returns the sizes, such as `["100px", "50%"]`, or `undefined` if none
+	 * @defaultValue `undefined`
+	 * @see setWidths
+	 */
 	getWidths(): string[] | undefined {
 		return this._widths;
 	}
 
+	/**
+	 * Sets the sizes of the cells and redraws the box if they changed. They also
+	 * replace the sizes the server sends as `_sizes`, which the cells are drawn with.
+	 * @param widths - the sizes of the cells, one for each non-splitter child
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getWidths
+	 */
 	setWidths(widths: string[], opts?: Record<string, boolean>): this {
 		const o = this._widths;
 		this._widths = widths;
@@ -327,23 +349,37 @@ export class Box extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the sizes of the cells. It is the same as {@link setWidths}.
+	 * @param heights - the sizes of the cells
+	 * @returns this widget
+	 * @see getHeights
+	 */
 	setHeights(heights: string[]): this {
 		return this.setWidths(heights);
 	}
 
+	/**
+	 * Returns the sizes of the cells. It is the same as {@link getWidths}.
+	 * @returns the sizes, or `undefined` if none
+	 */
 	getHeights(): string[] | undefined {
 		return this.getWidths();
 	}
 
 	/**
-	 * @returns whether it is a vertical box.
+	 * Returns whether it is a vertical box.
+	 * @returns `true` if the orient is `"vertical"`
+	 * @see getOrient
 	 */
 	isVertical(): boolean {
 		return 'vertical' == this._mold;
 	}
 
 	/**
-	 * @returns the orient.
+	 * Returns the orient, which is the same as the mold.
+	 * @returns `"vertical"` or `"horizontal"`
+	 * @defaultValue `"vertical"` (the server sends `"horizontal"` for an `hbox`)
 	 */
 	getOrient(): string {
 		return this._mold;
@@ -354,13 +390,17 @@ export class Box extends zul.Widget {
 		return zcs != null ? zcs : this.isVertical() ? 'z-vbox' : 'z-hbox';
 	}
 
-	/** @internal */
 	override onChildVisible_(child: zk.Widget): void {
 		super.onChildVisible_(child);
 		if (this.desktop) this._fixChildDomVisible(child, child._visible);
 	}
 
-	/** @internal */
+	/**
+	 * Replaces the HTML of the child, then re-applies its visibility to the cell
+	 * and separator around it. If the child is a {@link Splitter}, the size
+	 * of the cell is reset and a size event is fired for this box.
+	 * @protected
+	 */
 	override replaceChildHTML_(child: zk.Widget, en: HTMLElement | string, desktop?: zk.Desktop, skipper?: zk.Skipper, _trim_?: boolean): void {
 		super.replaceChildHTML_(child, en, desktop, skipper, _trim_);
 		this._fixChildDomVisible(child, child._visible);
@@ -395,7 +435,11 @@ export class Box extends zul.Widget {
 		return child.$n('chdex') || child.$n();
 	}
 
-	/** @internal */
+	/**
+	 * Inserts the HTML of the child, enclosed in its cell (and separator), before
+	 * the cell of `before`, or at the end of the table if `before` is omitted.
+	 * @protected
+	 */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		if (before) {
 			jq(this._chdextr(before)).before(/*safe*/ this.encloseChildHTML_(child) as string);
@@ -409,7 +453,11 @@ export class Box extends zul.Widget {
 		child.bind(desktop);
 	}
 
-	/** @internal */
+	/**
+	 * Removes the HTML of the child, together with its cell and the separator
+	 * around it.
+	 * @protected
+	 */
 	override removeChildHTML_(child: zk.Widget, ignoreDom?: boolean): void {
 		super.removeChildHTML_(child, ignoreDom);
 		jq(child.uuid + '-chdex', zk).remove();
@@ -420,12 +468,15 @@ export class Box extends zul.Widget {
 	}
 
 	/**
-	 * Enclose child with HTML tag such as TR or TD,
-	 * and return a HTML code or add HTML fragments in out array.
+	 * Encloses the child with HTML tags such as `TR` or `TD`, followed by the
+	 * separator of the spacing if the child has a following sibling (other than a
+	 * popup).
 	 * @param child - the child which will be enclosed
-	 * @param prefixSpace - if true the previousSibling of the child
-	 * will put in front of child.
-	 * @param out - an array of HTML fragments.
+	 * @param prefixSpace - if `true` and the child has no following sibling other than
+	 * a popup, the separator of its previous sibling is put in front of the child
+	 * @param out - an array to append the HTML fragments to; if omitted, the HTML is
+	 * returned
+	 * @returns the HTML if `out` is omitted, or `undefined` otherwise
 	 * @internal
 	 */
 	encloseChildHTML_(child: zk.Widget, prefixSpace?: boolean, out?: string[]): string | undefined {
@@ -522,7 +573,11 @@ export class Box extends zul.Widget {
 	}
 
 	//Bug ZK-1569: add minium 1px width on <td> to pass isWatchable_
-	/** @internal */
+	/**
+	 * Sets the minimum width of the cells of the children to 1px, so that they pass
+	 * the watchable check.
+	 * @protected
+	 */
 	override afterResetChildSize_(): void {
 		for (var kid = this.firstChild, vert = this.isVertical(); kid; kid = kid.nextSibling) {
 			// ZK-2231: kid may not bind to desktop yet (client rod enabled)
@@ -535,7 +590,11 @@ export class Box extends zul.Widget {
 	}
 
 	//bug#3042306
-	/** @internal */
+	/**
+	 * Resets the size of the frame, and the size of the cells of the flexed children
+	 * to the sizes of the cells (widths/heights), or to empty if none.
+	 * @protected
+	 */
 	override resetSize_(orient: zk.FlexOrient): void { //@Overrid zk.Widget#resetSize_, called when beforeSize
 		super.resetSize_(orient);
 
@@ -594,7 +653,14 @@ export class Box extends zul.Widget {
 		return zkp ? {height: hgh, width: wdh} : {height: 0, width: 0};
 	}
 
-	/** @internal */
+	/**
+	 * Calculates the flex sizes of all children at once, taking the sizes of their
+	 * cells into account. It always returns `false` to skip the default flex
+	 * handling.
+	 * @param child - the child that triggers the flex calculation
+	 * @returns `false`, always
+	 * @protected
+	 */
 	override beforeChildrenFlex_(child: zk.Widget): boolean {
 		child._flexFixed = true;
 
@@ -848,7 +914,6 @@ export class Box extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._bindFixTd();
@@ -858,7 +923,6 @@ export class Box extends zul.Widget {
 			this._bindWatch();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._unbindWatch();
 		this._unbindAlign();
@@ -936,6 +1000,11 @@ export class Box extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Fixes the sizes of the cells if this box has a {@link Splitter} child, so that
+	 * the first drag of the splitter moves as expected. Listened to when a splitter
+	 * is in this box.
+	 */
 	override onSize(): void {
 		if (!this._splitterKid) return;
 		// eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
@@ -978,11 +1047,18 @@ export class Box extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Fixes the sizes of the cells when this box (or an ancestor) is hidden, the
+	 * same as {@link onSize}.
+	 */
 	onHide(): void {
 		this.onSize();
 	}
 
-	/** @internal */
+	/**
+	 * Returns `undefined`: a box is laid out by tables and does not use CSS flex.
+	 * @protected
+	 */
 	override getFlexContainer_(): HTMLElement | undefined {
 		return undefined;
 	}

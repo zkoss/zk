@@ -40,9 +40,17 @@ export interface LayoutRegionAmbit {
 }
 
 /**
- * A layout region in a border layout.
- * <p>
- * Events:<br/> onOpen, onSize, onSlide.<br/>
+ * The base widget of the regions of a {@link Borderlayout}: {@link North},
+ * {@link South}, {@link East}, {@link West} and {@link Center}. Its parent must be a
+ * {@link Borderlayout}, and it holds at most one child widget.
+ *
+ * A region except the center can be resized with a splitter ({@link setSplittable}),
+ * collapsed by the user ({@link setCollapsible}) and, while collapsed, slid out to
+ * preview it ({@link setSlidable}).
+ *
+ * Events:<br/> `onOpen` when the user collapses or opens the region, `onSize` when
+ * the user resizes it with the splitter, and `onSlide` when the user slides it
+ * out or back.
  */
 @zk.WrapClass('zul.layout.LayoutRegion')
 export class LayoutRegion extends zul.Widget {
@@ -70,6 +78,10 @@ export class LayoutRegion extends zul.Widget {
 	_margins = [0, 0, 0, 0];
 	/** @internal */
 	_cmargins = [3, 3, 3, 3]; //center
+	/**
+	 * The side the region slides from, set by the subclass: `"t"` (north), `"b"`
+	 * (south), `"l"` (west) or `"r"` (east). It is `undefined` for the center.
+	 */
 	sanchor?: string;
 
 	/** @internal */
@@ -96,8 +108,13 @@ export class LayoutRegion extends zul.Widget {
 	_fchflex?: string | boolean | undefined;
 
 	/**
-	 * Sets whether to grow and shrink vertical/horizontal to fit their given
-	 * space, so called flexibility.
+	 * Sets whether the child grows and shrinks vertically and horizontally to fit
+	 * the space of the region, so called flexibility. The region is redrawn if it
+	 * changed.
+	 * @param flex - `true` to let the first child fill the region
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isFlex
 	 */
 	setFlex(flex: boolean, opts?: Record<string, boolean>): this {
 		const o = this._flex;
@@ -112,17 +129,26 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to grow and shrink vertical/horizontal to fit their given
-	 * space, so called flexibility.
-	 * @defaultValue `false`.
+	 * Returns whether the child grows and shrinks vertically and horizontally to fit
+	 * the space of the region, so called flexibility. It is turned on
+	 * automatically when a {@link Borderlayout} is added as a child (a nested layout),
+	 * and off when it is removed.
+	 * @returns `true` if the first child fills the region
+	 * @defaultValue `false`
 	 */
 	isFlex(): boolean {
 		return this._flex;
 	}
 
 	/**
-	 * Sets the border (either none or normal).
-	 * @param border - the border. If null or "0", "none" is assumed.
+	 * Sets the border (either `none` or `normal`). The style class of the region is
+	 * updated at once.
+	 * @param border - the border. If null or `"0"`, `"none"` is assumed. Other values
+	 * are not validated.
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getBorder
 	 */
 	setBorder(border: string, opts?: Record<string, boolean>): this {
 		const o = this._border;
@@ -145,23 +171,27 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the border.
-	 * <p>
-	 * The border actually controls what CSS class to use: If border is null, it
-	 * implies "none".
+	 * Returns the border: `"normal"` or `"none"`.
 	 *
-	 * <p>
+	 * The border actually controls what CSS class to use: anything but `"normal"`
+	 * adds the `noborder` style class.
+	 *
 	 * If you also specify the CSS class ({@link setSclass}), it overwrites
 	 * whatever border you specify here.
-	 *
-	 * @defaultValue `"normal"`.
+	 * @returns the border
+	 * @defaultValue `"normal"`
 	 */
 	getBorder(): string {
 		return this._border;
 	}
 
 	/**
-	 * Sets the title.
+	 * Sets the title shown in the header of the region, and in the bar of the
+	 * collapsed region. The region is redrawn if it changed.
+	 * @param title - the title, or `undefined` or empty for none
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getTitle
 	 */
 	setTitle(title: string, opts?: Record<string, boolean>): this {
 		const o = this._title;
@@ -175,15 +205,22 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the title.
-	 * @defaultValue `null`.
+	 * Returns the title shown in the header of the region, and in the bar of the
+	 * collapsed region.
+	 * @returns the title, or `undefined` for none
+	 * @defaultValue `undefined` (the server's `null`; no header)
 	 */
 	getTitle(): string | undefined {
 		return this._title;
 	}
 
 	/**
-	 * Sets whether enable the split functionality.
+	 * Sets whether the region shows a splitter that lets the user resize it. The
+	 * layout is re-sized at once.
+	 * @param splittable - `true` to show a splitter
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isSplittable
 	 */
 	setSplittable(splittable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._splittable;
@@ -198,15 +235,20 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether enable the split functionality.
-	 * @defaultValue `false`.
+	 * Returns whether the region shows a splitter that lets the user resize it.
+	 * @returns `true` if the region shows a splitter
+	 * @defaultValue `false`
 	 */
 	isSplittable(): boolean {
 		return this._splittable;
 	}
 
 	/**
-	 * Sets the maximum size of the resizing element.
+	 * Sets the maximum size, in pixels, the user can resize the region to with the
+	 * splitter.
+	 * @param maxsize - the maximum size in pixels
+	 * @returns this widget
+	 * @see getMaxsize
 	 */
 	setMaxsize(maxsize: number): this {
 		this._maxsize = maxsize;
@@ -214,15 +256,21 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the maximum size of the resizing element.
-	 * @defaultValue `2000`.
+	 * Returns the maximum size, in pixels, the user can resize the region to with
+	 * the splitter.
+	 * @returns the maximum size in pixels
+	 * @defaultValue `2000`
 	 */
 	getMaxsize(): number {
 		return this._maxsize;
 	}
 
 	/**
-	 * Sets the minimum size of the resizing element.
+	 * Sets the minimum size, in pixels, the user can resize the region to with the
+	 * splitter.
+	 * @param minsize - the minimum size in pixels
+	 * @returns this widget
+	 * @see getMinsize
 	 */
 	setMinsize(minsize: number): this {
 		this._minsize = minsize;
@@ -230,17 +278,24 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the minimum size of the resizing element.
-	 * @defaultValue `0`.
+	 * Returns the minimum size, in pixels, the user can resize the region to with
+	 * the splitter.
+	 * @returns the minimum size in pixels
+	 * @defaultValue `0`
 	 */
 	getMinsize(): number {
 		return this._minsize;
 	}
 
 	/**
-	 * Sets whether set the initial display to collapse.
-	 *
-	 * <p>It only applied when {@link getTitle} is not null.
+	 * Sets whether the user can collapse and open the region, with the button in its
+	 * header (shown only if it has a title) or on its splitter. The button of the
+	 * header is shown or hidden at once.
+	 * To collapse the region initially, use {@link setOpen} with `false`.
+	 * @param collapsible - `true` to let the user collapse and open the region
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isCollapsible
 	 */
 	setCollapsible(collapsible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._collapsible;
@@ -256,15 +311,22 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether set the initial display to collapse.
-	 * @defaultValue `false`.
+	 * Returns whether the user can collapse and open the region, with the button in
+	 * its header (shown only if it has a title) or on its splitter.
+	 * @returns `true` if the user can collapse and open the region
+	 * @defaultValue `false`
 	 */
 	isCollapsible(): boolean {
 		return this._collapsible;
 	}
 
 	/**
-	 * Sets whether enable overflow scrolling.
+	 * Sets whether the region shows scrollbars when its content overflows. If
+	 * `false`, the overflowing content is hidden.
+	 * @param autoscroll - `true` to show scrollbars when the content overflows
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isAutoscroll
 	 */
 	setAutoscroll(autoscroll: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autoscroll;
@@ -302,16 +364,29 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether enable overflow scrolling.
-	 * @defaultValue `false`.
+	 * Returns whether the region shows scrollbars when its content overflows.
+	 * @returns `true` if scrollbars are shown when the content overflows
+	 * @defaultValue `false`
 	 */
 	isAutoscroll(): boolean {
 		return this._autoscroll;
 	}
 
 	/**
-	 * Opens or collapses the splitter. Meaningful only if
-	 * {@link isCollapsible} is not false.
+	 * Opens or collapses the region, with an animation unless it is disabled
+	 * ({@link Borderlayout.isAnimationDisabled}). Meaningful only if
+	 * {@link isCollapsible} is `true`; otherwise only the state is stored.
+	 * The layout is re-sized once the change is done.
+	 *
+	 * When called by the application (not by the server), the user must also be
+	 * allowed to close the region ({@link isClosable}), and the `onOpen` event is
+	 * fired once the change is done.
+	 * @param open - `true` to open the region, `false` to collapse it
+	 * @param fromServer - the options; the server passes `true` (no `onOpen` is
+	 * fired then), and `force` applies it even if the value is unchanged
+	 * @param nonAnima - `true` to skip the animation
+	 * @returns this widget
+	 * @see isOpen
 	 */
 	setOpen(open: boolean, fromServer?: Record<string, boolean>, nonAnima?: boolean): this {
 		const o = this._open;
@@ -383,17 +458,26 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is open (i.e., not collapsed. Meaningful only if
-	 * {@link isCollapsible} is not false.
-	 * @defaultValue `true`.
+	 * Returns whether it is open (i.e., not collapsed). Meaningful only if
+	 * {@link isCollapsible} is `true`.
+	 * @returns `true` if the region is open, `false` if it is collapsed
+	 * @defaultValue `true`
 	 */
 	isOpen(): boolean {
 		return this._open;
 	}
 
 	/**
-	 * Slides down or up the region. Meaningful only if
-	 * {@link isCollapsible} is not false and {@link isOpen} is false.
+	 * Slides the collapsed region out (previews it) or back, with an animation.
+	 * Meaningful only if {@link isCollapsible} is `true` and {@link isOpen} is
+	 * `false`. The `onSlide` event is fired unless the call comes from the server.
+	 * @param slide - `true` to slide it out, `false` to slide it back; the direction
+	 * actually follows the current state, so a call toggles it
+	 * @param fromServer - the options; the server passes `true` (no `onSlide` is
+	 * fired then), and `force` applies it even if the value is unchanged
+	 * @param nonAnima - `true` to slide back without the animation
+	 * @returns this widget
+	 * @see isSlide
 	 * @since 8.0.2
 	 */
 	setSlide(slide: boolean, fromServer?: Record<string, boolean>, nonAnima?: boolean): this {
@@ -437,8 +521,9 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is slide down.
-	 * @defaultValue `false`.
+	 * Returns whether the collapsed region is slid out (previewed).
+	 * @returns `true` if the collapsed region is slid out
+	 * @defaultValue `false`
 	 * @since 8.0.2
 	 */
 	isSlide(): boolean {
@@ -447,9 +532,11 @@ export class LayoutRegion extends zul.Widget {
 
 	/**
 	 * Sets whether users can slide (preview) the region when clicked on a collapsed region.
-	 * Meaningful only if {@link isCollapsible} is true and {@link isOpen} is false.
+	 * Meaningful only if {@link isCollapsible} is `true` and {@link isOpen} is `false`.
 	 *
-	 * @param slidable - whether users can slide (preview) the region.
+	 * @param slidable - whether users can slide (preview) the region
+	 * @returns this widget
+	 * @see isSlidable
 	 * @since 8.5.2
 	 */
 	setSlidable(slidable: boolean): this {
@@ -458,9 +545,12 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether users can slide (preview) the region when clicked on a collapsed region.
-	 * In other words, if false, clicking on a collapsed region will open it instead of sliding.
-	 * @defaultValue `true`.
+	 * Returns whether users can slide (preview) the region when clicked on a
+	 * collapsed region.
+	 * In other words, if `false`, clicking on a collapsed region will open it
+	 * instead of sliding.
+	 * @returns `true` if users can slide (preview) the region
+	 * @defaultValue `true`
 	 * @since 8.5.2
 	 */
 	isSlidable(): boolean {
@@ -468,10 +558,15 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether users can open or close the region.
-	 * Meaningful only if {@link isCollapsible} is true.
+	 * Sets whether users can open or close the region. The buttons of the region
+	 * are shown or hidden at once.
+	 * Meaningful only if {@link isCollapsible} is `true`.
 	 *
-	 * @param closable - whether users can open or close the region.
+	 * @param closable - whether users can open or close the region
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 * @since 8.5.2
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
@@ -490,22 +585,35 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether users can open or close the region.
-	 * In other words, if false, users are no longer allowed to
+	 * Returns whether users can open or close the region.
+	 * In other words, if `false`, users are no longer allowed to
 	 * change the open status (by clicking the button on the bar).
-	 * @defaultValue `true`.
+	 * @returns `true` if users can open or close the region
+	 * @defaultValue `true`
 	 * @since 8.5.2
 	 */
 	isClosable(): boolean {
 		return this._closable;
 	}
 
+	/**
+	 * Sets the vertical flex. A region supports only `"min"`: any other value is
+	 * turned into `"false"`.
+	 * @param vflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setVflex(vflex?: string): this {
 		if (vflex != 'min') vflex = 'false';
 		return super.setVflex(vflex);
 	}
 
+	/**
+	 * Sets the horizontal flex. A region supports only `"min"`: any other value is
+	 * turned into `"false"`.
+	 * @param hflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setHflex(hflex?: string): this {
 		if (hflex != 'min') hflex = 'false';
@@ -513,16 +621,27 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the collapsed margins, which is a list of numbers separated by comma.
-	 * @defaultValue `"3,3,3,3"`.
+	 * Returns the margins in pixels around the collapsed region, as four numbers
+	 * separated by commas, in the order `top,left,right,bottom`. While the region is
+	 * open, it returns the margins of the open region ({@link getMargins}) instead.
+	 *
+	 * The collapsed margins default to `3,3,3,3` for the center and `0,0,0,0` for the
+	 * other regions, but the getter returns {@link getMargins} while the region is
+	 * open.
+	 * @returns the margins, such as `"3,3,3,3"`
 	 */
 	getCmargins(): string {
 		return zUtl.intsToString(this._open ? this._margins : this._cmargins);
 	}
 
 	/**
-	 * Sets the collapsed margins for the element "0,1,2,3" that direction is
-	 * "top,left,right,bottom"
+	 * Sets the margins in pixels around the collapsed region. The layout is
+	 * re-sized at once if the value differs from {@link getCmargins}.
+	 * @param cmargins - four numbers separated by commas, in the order
+	 * `top,left,right,bottom`, such as `"0,1,2,3"`. An empty number between commas
+	 * is 0.
+	 * @returns this widget
+	 * @see getCmargins
 	 */
 	setCmargins(cmargins: string): this {
 		if (this.getCmargins() != cmargins) {
@@ -534,7 +653,10 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the current margins.
+	 * Returns the margins of the region as it is now: the margins if it is open, or
+	 * the collapsed margins otherwise.
+	 * @returns the margins as `top`, `left`, `width` (left plus right) and `height`
+	 * (top plus bottom)
 	 * @internal
 	 */
 	getCurrentMargins_(): zk.Dimension {
@@ -542,15 +664,23 @@ export class LayoutRegion extends zul.Widget {
 	}
 
 	/**
-	 * @returns the margins, which is a list of numbers separated by comma.
-	 * @defaultValue `"0,0,0,0"`.
+	 * Returns the margins in pixels around the open region, as four numbers separated
+	 * by commas, in the order `top,left,right,bottom`.
+	 * @returns the margins, such as `"0,0,0,0"`
+	 * @defaultValue `"0,0,0,0"`
 	 */
 	getMargins(): string {
 		return zUtl.intsToString(this._margins);
 	}
 
 	/**
-	 * Sets margins for the element "0,1,2,3" that direction is "top,left,right,bottom"
+	 * Sets the margins in pixels around the open region. The layout is re-sized at
+	 * once if it changed.
+	 * @param margins - four numbers separated by commas, in the order
+	 * `top,left,right,bottom`, such as `"0,1,2,3"`. An empty number between commas
+	 * is 0.
+	 * @returns this widget
+	 * @see getMargins
 	 */
 	setMargins(margins: string): this {
 		if (this.getMargins() != margins) {
@@ -561,7 +691,10 @@ export class LayoutRegion extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class `noborder` unless the border is `"normal"`.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -575,11 +708,21 @@ export class LayoutRegion extends zul.Widget {
 		return this._zclass == null ? 'z-' + this.getPosition() : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the margin of the region, measured on its `real` element.
+	 * @protected
+	 */
 	override getMarginSize_(attr: string): number {
 		return zk(this.$n('real')).sumStyles(attr == 'h' ? 'tb' : 'lr', jq.margins);
 	}
 
+	/**
+	 * Sets the width of the region and re-sizes the layout. A subclass that spans
+	 * the whole width of the layout ({@link North}, {@link South} and {@link Center})
+	 * ignores it.
+	 * @param width - the width, such as `"100px"` or `"20%"`
+	 * @returns this widget
+	 */
 	override setWidth(width: string): this {
 		this._width = width;
 		var real = this.$n('real');
@@ -591,6 +734,13 @@ export class LayoutRegion extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the height of the region and re-sizes the layout. A subclass that spans
+	 * the whole height of the layout ({@link East}, {@link West} and {@link Center})
+	 * ignores it.
+	 * @param height - the height, such as `"100px"` or `"20%"`
+	 * @returns this widget
+	 */
 	override setHeight(height: string): this {
 		this._height = height;
 		var real = this.$n('real');
@@ -602,6 +752,12 @@ export class LayoutRegion extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Shows or hides the region, together with its bar when it is collapsed, and
+	 * re-sizes the layout. The {@link Center} region ignores it.
+	 * @param visible - `true` to show it, `false` to hide it
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this._visible != visible) {
 			super.setVisible(visible);
@@ -629,8 +785,11 @@ export class LayoutRegion extends zul.Widget {
 		return this;
 	}
 
-	//@Override to apply the calculated value on xxx-real element
-	/** @internal */
+	/**
+	 * Applies the flex size to the `real` element of the region, rather than to its
+	 * root element.
+	 * @protected
+	 */
 	override setFlexSize_(flexSize: { width?: string | number; height?: string | number }, isFlexMin?: boolean): void {
 		if (this._cssflex && this.parent!.getFlexContainer_() != null && !isFlexMin)
 			return;
@@ -662,7 +821,10 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Updates the style class of the `real` element, and re-sizes the layout.
+	 * @protected
+	 */
 	override updateDomClass_(): void {
 		if (this.desktop) {
 			var real = this.$n('real');
@@ -674,7 +836,10 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Updates the style of the `real` element, and re-sizes the layout.
+	 * @protected
+	 */
 	override updateDomStyle_(): void {
 		if (this.desktop) {
 			var real = this.$n('real');
@@ -686,7 +851,11 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Turns the flex on if the child is a {@link Borderlayout}, re-applies the
+	 * flex to the first child, and re-sizes the layout.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.layout.Borderlayout) {
@@ -708,7 +877,11 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Turns the flex off if the child is a {@link Borderlayout}, and re-sizes the
+	 * layout unless the child is being replaced.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 
@@ -731,6 +904,11 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Redraws the region and re-sizes the layout.
+	 * @param skipper - the skipper, or the timeout in milliseconds
+	 * @returns this widget
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		super.rerender(skipper);
 		if (this.parent) {
@@ -739,7 +917,6 @@ export class LayoutRegion extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this.getPosition() != zul.layout.Borderlayout.CENTER) {
@@ -794,7 +971,6 @@ export class LayoutRegion extends zul.Widget {
 			_setFirstChildFlex(this, true, true);
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.isAutoscroll()) {
 			if (this._nativebar) {
@@ -821,7 +997,11 @@ export class LayoutRegion extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Clears the size of the region and re-sizes the layout when the `min` flex of
+	 * a child changed.
+	 * @protected
+	 */
 	override afterChildMinFlexChanged_(wgt: zk.Widget, o: string): void {
 		if (this.desktop) {
 			var cave = this.$n('cave'),
@@ -834,6 +1014,9 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Refreshes the scrollbar after the region is resized.
+	 */
 	override onSize(): void {
 		// Bug ZK-2784 we should reset the height of the target before doing children's onSize
 		if (this._fixBarHeight && this.firstChild) {
@@ -853,7 +1036,13 @@ export class LayoutRegion extends zul.Widget {
 		}, 200);
 	}
 
-	/** @internal */
+	/**
+	 * Creates the scrollbar of the region when it does not use the native one
+	 * (`_nativebar` is `false`) and shows scrollbars ({@link isAutoscroll}).
+	 * Override it to create another kind of scrollbar.
+	 * @returns the scrollbar
+	 * @protected
+	 */
 	initScrollbar_(): zul.Scrollbar | undefined {
 		var embed = jq(this.$n_('real')).data('embedscrollbar') !== false, // change default value to true since 7.0.2
 			cave = this.$n_('cave');
@@ -865,7 +1054,13 @@ export class LayoutRegion extends zul.Widget {
 		});
 	}
 
-	/** @internal */
+	/**
+	 * Refreshes the size of the scrollbar to its content, if the region has one and is
+	 * open.
+	 * @param showBar - whether to show the scrollbar
+	 * @param scrollToTop - whether to scroll to the top
+	 * @protected
+	 */
 	refreshBar_(showBar?: boolean, scrollToTop?: boolean): void {
 		var bar = this._scrollbar;
 		if (bar && this._open) {
@@ -900,7 +1095,10 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Destroys the scrollbar of the region, if any.
+	 * @internal
+	 */
 	destroyBar_(): void {
 		var bar = this._scrollbar;
 		if (bar) {
@@ -909,12 +1107,14 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override doResizeScroll_(): void {
 		super.doResizeScroll_();
 		this.refreshBar_(true);
 	}
 
+	/**
+	 * Fires a size event if a child has a flex, after a response was processed.
+	 */
 	onResponse(): void {
 		this._fireSizedIfChildFlex();
 	}
@@ -929,7 +1129,14 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click on the bar or the title of a collapsed region (to slide it, or
+	 * to open it if it is not slidable), or on one of its buttons (to open or collapse
+	 * it), then lets the base class handle the event.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle only the `popup` of the widget
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var target = evt.domTarget;
 		if (!target.id)
@@ -1142,7 +1349,12 @@ export class LayoutRegion extends zul.Widget {
 		// empty
 	}
 
-	/** @internal */
+	/**
+	 * Centers the button of the splitter in the splitter.
+	 * @param btnPos - the size of the region
+	 * @param ver - `true` if the splitter is horizontal (the region is north or south)
+	 * @protected
+	 */
 	setBtnPos_(btnPos: LayoutRegionAmbit, ver: boolean): void {
 		var sbtn = this.$n_('splitbtn');
 		if (ver)
@@ -1172,7 +1384,12 @@ export class LayoutRegion extends zul.Widget {
 		return {};
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the icon of the collapse button.
+	 * @param collapsed - `true` for the button of the collapsed bar
+	 * @returns the icon class, according to {@link getPosition}
+	 * @internal
+	 */
 	getIconClass_(collapsed?: boolean): string {
 		var BL = zul.layout.Borderlayout;
 		switch (this.getPosition()) {
@@ -1188,7 +1405,13 @@ export class LayoutRegion extends zul.Widget {
 		return '';
 	}
 
-	/** @internal */
+	/**
+	 * Draws the header of the region, with its collapse button and the title. It does
+	 * nothing if there is no title. It is called by the `layoutregion` mold.
+	 * Override it to draw another header.
+	 * @param out - an array to append the HTML to
+	 * @protected
+	 */
 	titleRenderer_(out: string[]): void {
 		if (this._title) {
 			const uuidHTML = this.uuid,
@@ -1208,10 +1431,24 @@ export class LayoutRegion extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Returns the position of this region: `"north"`, `"south"`, `"east"`, `"west"`
+	 * or `"center"`. It is overridden by each subclass.
+	 * @returns the position, or an empty string for this base class
+	 * @see Borderlayout.NORTH
+	 * @see Borderlayout.SOUTH
+	 * @see Borderlayout.EAST
+	 * @see Borderlayout.WEST
+	 * @see Borderlayout.CENTER
+	 */
 	getPosition(): string {
 		return '';
 	}
 
+	/**
+	 * Returns the first child, i.e., the content of the region.
+	 * @returns the first child, or `undefined` if none
+	 */
 	getFirstChild(): zk.Widget | undefined {
 		return this.firstChild;
 	}
@@ -1226,7 +1463,11 @@ export class LayoutRegion extends zul.Widget {
 		};
 	}
 
-	// invokes border layout's renderer before the component slides out
+	/**
+	 * The animation callback that runs before a region slides out: it shows its
+	 * collapsed bar (hidden for now) and re-sizes the layout.
+	 * @param _n - the animated element
+	 */
 	static beforeSlideOut(this: LayoutRegion, _n: zk.JQZK): void {
 		var s = this.$n_('colled').style;
 		s.display = '';
@@ -1242,6 +1483,12 @@ export class LayoutRegion extends zul.Widget {
 		this._fixFontIcon();
 	}
 
+	/**
+	 * The animation callback that runs after a region slid out: it slides in the
+	 * open region, or the collapsed bar.
+	 * @param n - the animated element
+	 * @param fireOnOpen - whether to fire `onOpen` when the animation ends
+	 */
 	static afterSlideOut(this: LayoutRegion, n: HTMLElement, fireOnOpen?: unknown): void {
 		if (this._open)
 			zk(this.$n('real')).slideIn(this, {
@@ -1273,17 +1520,31 @@ export class LayoutRegion extends zul.Widget {
 		this._fixFontIcon();
 	}
 
-	// recalculates the size of the whole border layout after the component sildes in.
+	/**
+	 * The animation callback that runs after a region slid in: it re-sizes the whole
+	 * border layout.
+	 * @param _n - the animated element
+	 */
 	static afterSlideIn(this: LayoutRegion, _n: HTMLElement): void {
 		this.parent!.resize();
 		this._fixFontIcon();
 	}
 
+	/**
+	 * The animation callback that runs after a collapsed region slid down (was
+	 * previewed): it listens to a click on the document, which slides it back.
+	 * @param _n - the animated element
+	 */
 	static afterSlideDown(this: LayoutRegion, _n: HTMLElement): void {
 		jq(document).on('click', this.proxy(this._docClick));
 		this._fixFontIcon();
 	}
 
+	/**
+	 * The animation callback that runs after a previewed region slid back up: it
+	 * restores its position and stops listening to the document.
+	 * @param n - the animated element
+	 */
 	static afterSlideUp(this: LayoutRegion, n: HTMLElement): void {
 		var s = n.style;
 		s.left = this._original![0];

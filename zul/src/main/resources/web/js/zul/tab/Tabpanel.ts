@@ -15,8 +15,11 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 }}IS_RIGHT
 */
 /**
- * A tab panel.
- * @defaultValue {@link getZclass}: z-tabpanel.
+ * The content of a tab in a {@link Tabbox}. Its parent must be a {@link Tabpanels};
+ * the n-th tab panel belongs to the n-th {@link Tab} ({@link getLinkedTab}), and
+ * it is shown only while that tab is selected.
+ *
+ * The default {@link getZclass} is `z-tabpanel`.
  */
 @zk.WrapClass('zul.tab.Tabpanel')
 export class Tabpanel extends zul.ContainerWidget {
@@ -25,16 +28,29 @@ export class Tabpanel extends zul.ContainerWidget {
 	_lastScrollTop?: number | undefined;
 
 	/**
-	 * @returns the tabbox owns this component.
+	 * Returns the tabbox that owns this component.
+	 * @returns the tabbox, or `undefined` if this panel is not in one
 	 */
 	getTabbox(): zul.tab.Tabbox | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
+	/**
+	 * Returns whether this tab panel is visible: it must be visible itself and
+	 * selected ({@link isSelected}).
+	 * @param strict - ignored: the base class is always asked without it
+	 * @returns `true` if it is visible and selected
+	 */
 	override isVisible(strict?: boolean): boolean {
 		return super.isVisible() && this.isSelected();
 	}
 
+	/**
+	 * Sets whether this tab panel is visible. A tab panel that is not selected stays
+	 * hidden.
+	 * @param visible - whether it is visible
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		super.setVisible(visible);
 		if (this.desktop && !this.isSelected()) //Bug ZK-1618: not show if current tabpanel is not selected
@@ -42,7 +58,10 @@ export class Tabpanel extends zul.ContainerWidget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class `z-tabpanel-content` in an accordion mold.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ cls = super.domClass_(no),
 			tabbox = this.getTabbox()!;
@@ -52,7 +71,8 @@ export class Tabpanel extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the tab associated with this tab panel.
+	 * Returns the tab at the same index as this tab panel.
+	 * @returns the linked tab, or `undefined` if there is none
 	 */
 	getLinkedTab(): zul.tab.Tab | undefined {
 		var tabbox = this.getTabbox();
@@ -63,15 +83,17 @@ export class Tabpanel extends zul.ContainerWidget {
 	}
 
 	/**
-	 * @returns the index of this panel, or -1 if it doesn't belong to any
-	 * tabpanels.
+	 * Returns the index of this panel.
+	 * @returns the index of this panel among the tab panels, or 0 if it doesn't
+	 * belong to any tabpanels
 	 */
 	getIndex(): number {
 		return this.getChildIndex();
 	}
 
 	/**
-	 * @returns whether this tab panel is selected.
+	 * Returns whether the linked tab ({@link getLinkedTab}) is selected.
+	 * @returns `true` if the linked tab exists and is selected
 	 */
 	isSelected(): boolean {
 		return !!this.getLinkedTab()?.isSelected();
@@ -133,8 +155,12 @@ export class Tabpanel extends zul.ContainerWidget {
 		}
 	}
 
-	// Could return NaN. Should validate the return value before using it.
-	/** @internal */
+	/**
+	 * Returns the height of the content of this panel, which the tabs use to fix
+	 * their height. The result may be `NaN`, so validate it before using it.
+	 * @returns the height in pixels
+	 * @internal
+	 */
 	getPanelContentHeight_(): number {
 		// NOTE: Adding undefined to a number results in NaN. If any argument of
 		// Math.max is undefined, the result is NaN. Fortunately, zul.tab.Tabs.prototype._fixHgh
@@ -173,6 +199,9 @@ export class Tabpanel extends zul.ContainerWidget {
 		}
 	}
 
+	/**
+	 * Fixes the height of this panel when the panel is resized.
+	 */
 	override onSize(): void {
 		var tabbox = this.getTabbox()!;
 		if (tabbox.inAccordionMold() && !zk(this.$n('cave')).isVisible())
@@ -180,19 +209,30 @@ export class Tabpanel extends zul.ContainerWidget {
 		this._fixPanelHgh();		//Bug 2104974
 	}
 
+	/**
+	 * Sets the vertical flex. A tab panel supports only `"min"`: any other value
+	 * cancels the flex.
+	 * @param vflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setVflex(vflex: boolean | string | undefined): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
+	/**
+	 * Sets the horizontal flex. A tab panel supports only `"min"`: any other value
+	 * cancels the flex.
+	 * @param hflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setHflex(hflex: boolean | string | undefined): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onSize: this});
@@ -213,7 +253,6 @@ export class Tabpanel extends zul.ContainerWidget {
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onSize: this});
 		this._lastScrollTop = undefined;
