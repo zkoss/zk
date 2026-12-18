@@ -27,15 +27,27 @@ import org.zkoss.zk.ui.util.ExecutionCleanup;
 import org.zkoss.zk.ui.util.ExecutionInit;
 
 /**
- * Listener to init and cleanup the JPA entityManager automatically
+ * An execution listener that wraps each top-level execution in a transaction
+ * of the JPA EntityManager returned by {@link JpaUtil#getEntityManager()},
+ * the "Open EntityManager in View" pattern.
  *
- * <p>In WEB-INF/zk.xml, add following lines:
- * <pre><code>
- * 	&lt;listener&gt;
- *		&lt;description&gt;Hibernate "OpenEntityManagerInView" Listener&lt;/description&gt;
- *		&lt;listener-class&gt;org.zkoss.zkplus.jpa.OpenEntityManagerInViewListener&lt;/listener-class&gt;
- *	&lt;/listener&gt;
- * </code></pre>
+ * <p>When an execution starts, it begins a transaction. When the execution
+ * ends, it commits the transaction if no error occurred, or otherwise calls
+ * {@link #handleException}, which by default rolls it back; then it closes the
+ * EntityManager. Nested executions are ignored.
+ *
+ * <p>The EntityManager belongs to the default persistence unit, so the
+ * preference {@link JpaUtil#CONFIG} must be specified as well. In
+ * {@code WEB-INF/zk.xml}, add the following lines:
+ * <pre>{@code
+ * <listener>
+ *     <listener-class>org.zkoss.zkplus.jpa.OpenEntityManagerInViewListener</listener-class>
+ * </listener>
+ * <preference>
+ *     <name>JpaUtil.PersistenceUnitName</name>
+ *     <value>PERSISTENCE_UNIT_NAME</value>
+ * </preference>
+ * }</pre>
  * <p>Applicable to EJB version 3.2.ga or later</p>
  * @author Jeff
  * @since 3.0.2
@@ -87,16 +99,17 @@ public class OpenEntityManagerInViewListener implements ExecutionCleanup, Execut
 	}
 
 	/**
-	 * <p>Default exception handler.
-	 * This implementation simply rollback the transaction.</p>
+	 * Handles the first error of an execution, before the EntityManager is
+	 * closed. The default implementation logs the error and rolls back the
+	 * transaction if it is active.
 	 *
-	 * <p>Application developer might want to extends this class and override
-	 * this method to do other things like compensate for any permanent changes
-	 * during the conversation, and finally restart business conversation...
-	 * what can be done here depends on the applications design.</p>
+	 * <p>Application developers can extend this class and override this
+	 * method to do other things, such as compensating for permanent changes
+	 * made during the conversation and restarting it; what can be done
+	 * depends on the application's design.
 	 *
 	 * @param exec the execution to clean up.
-	 * @param ex the Throwable which is not handled during the execution
+	 * @param ex the error not handled during the execution.
 	 */
 	protected void handleException(Execution exec, Throwable ex) {
 		log.error("Exception occurred during execution cleanup", ex);

@@ -34,20 +34,35 @@ import org.zkoss.zk.ui.Execution;
 import org.zkoss.zk.ui.Executions;
 
 /**
- * <p>
- * DelegatingVariableResolver for resolving Spring beans,
- * Spring Security variables and Spring Webflow variables.
- * </p>
- * <p>
- * It delegates variable resolving to ZK Spring core, ZK Spring Security
- * and ZK Spring FlowResolver if they are on application classpath.
- * <p>
- * Usage:<br>
- * <code>&lt;?variable-resolver class="org.zkoss.zkplus.spring.DelegatingVariableResolver"?&gt;</code>
- * 
- * <p>Developers can specify a list of class names separated with comma in
- * a library property called <code>org.zkoss.spring.VariableResolver.class</code>,
- * such they are used as the default variable resolvers.
+ * A variable resolver that resolves variable names to Spring beans, so ZUL EL
+ * expressions, data binding and composers can use them.
+ *
+ * <p>It delegates to a list of variable resolvers, in order, and returns the
+ * first non-null result. By default the list has one resolver, which resolves
+ * {@code springContext} to the Spring web application context and any other
+ * name to the Spring bean of that name ({@link SpringUtil#getBean(String)}),
+ * or null if there is none.
+ *
+ * <p>To replace the default resolver, specify the class names of the
+ * resolvers, separated by commas without spaces, in the preference
+ * {@code org.zkoss.spring.VariableResolver} or the library property
+ * {@code org.zkoss.spring.VariableResolver.class} in {@code WEB-INF/zk.xml};
+ * the preference has the higher priority. Each class must implement
+ * {@link VariableResolver} and have a public no-argument constructor; a class
+ * that fails to instantiate is skipped with a warning. ZK Spring registers
+ * its own resolver in this library property when it is on the class path.
+ *
+ * <p>Declare it in a ZUL page:
+ * <pre>{@code
+ * <?variable-resolver class="org.zkoss.zkplus.spring.DelegatingVariableResolver"?>
+ * }</pre>
+ * <p>or on a composer or view model class, whose fields annotated with
+ * {@code @WireVariable} are then wired with the Spring beans of the same name:
+ * <pre><code>
+ * &#64;VariableResolver(org.zkoss.zkplus.spring.DelegatingVariableResolver.class)
+ * public class MyViewModel {
+ * }
+ * </code></pre>
  * <p>Applicable to Spring Framework version 2.x or later</p>
  * @author henrichen
  * @author ashish
@@ -56,11 +71,14 @@ public class DelegatingVariableResolver implements VariableResolver, java.io.Ser
 	private static final Logger log = LoggerFactory.getLogger(DelegatingVariableResolver.class);
 
 	/**
-	 * Holds list of variable resolvers for Spring core (3.0RC and later),
-	 * Spring security(3.0RC and later) and Spring webflow(only for 1.x)
+	 * The variable resolvers to delegate to, in order.
 	 */
 	protected transient List<VariableResolver> _variableResolvers = new ArrayList<VariableResolver>();
 
+	/** Constructs the resolver and instantiates the resolvers to delegate to,
+	 * as described in the class description; the preference is read only if
+	 * it is called in an execution.
+	 */
 	public DelegatingVariableResolver() {
 		final Execution exec = Executions.getCurrent();
 		String classes = null;
@@ -90,9 +108,10 @@ public class DelegatingVariableResolver implements VariableResolver, java.io.Ser
 	}
 
 	/**
-	 * Resolves variable name by name. It can resolve a spring bean, spring
-	 * security authentication and spring web flow variables depending upon ZK
-	 * Spring libraries in the classpath
+	 * Resolves the variable of the given name by asking each resolver in turn.
+	 * @param name the variable name.
+	 * @return the first non-null value returned by a resolver, or null if none
+	 * resolves the name.
 	 */
 	public Object resolveVariable(String name) {
 		Object o = null;

@@ -34,20 +34,27 @@ import org.zkoss.zk.ui.event.EventThreadResume;
 import org.zkoss.zkplus.util.ThreadLocals;
 
 /**
- * <p>Listener to make sure each ZK thread got the same ThreadLocal value of the 
- * spring's org.springframework.transaction.support.TransactionSynchronizationManager;
- * especially those thread bound resources.
- * </p>
- * <p>
- * This listener is used with Spring Framework (version 1.2.8+) "thread" bounded
- * resources.
+ * An event thread listener that copies Spring's thread-bound transaction
+ * resources between the servlet thread and the event processing thread, so
+ * that code handling an event runs in the same Spring transaction context.
  *
- * <pre><code>
- * 	&lt;listener&gt;
- *		&lt;description&gt;Spring TransactionSynchronizationManager handler&lt;/description&gt;
- *		&lt;listener-class&gt;org.zkoss.zkplus.spring.SpringTransactionSynchronizationListener&lt;/listener-class&gt;
- *	&lt;/listener&gt;
- * </code></pre>
+ * <p>It copies the ThreadLocal variables of Spring's
+ * {@code TransactionSynchronizationManager} and
+ * {@code TransactionAspectSupport}, and of Spring's Hibernate 3
+ * {@code SessionFactoryUtils} if it is on the class path. To copy other ThreadLocal variables,
+ * use {@link org.zkoss.zkplus.util.ThreadLocalListener} instead.
+ *
+ * <p>It has an effect only when the event processing thread is enabled
+ * ({@code <disable-event-thread>false</disable-event-thread>} in
+ * {@code <system-config>}, deprecated since 10.0.0); otherwise every
+ * callback does nothing.
+ *
+ * <p>Declare it in {@code WEB-INF/zk.xml}:
+ * <pre>{@code
+ * <listener>
+ *     <listener-class>org.zkoss.zkplus.spring.SpringTransactionSynchronizationListener</listener-class>
+ * </listener>
+ * }</pre>
  * <p>Applicable to Spring Framework version 2.x or later</p>
  * @author henrichen
  */
@@ -58,6 +65,10 @@ public class SpringTransactionSynchronizationListener
 	private Object[] _threadLocals = null;
 	private final boolean _enabled; //whether event thread enabled
 
+	/** Constructs the listener; ZK calls it in an execution. It reads whether
+	 * the event processing thread is enabled from the web application's
+	 * configuration.
+	 */
 	public SpringTransactionSynchronizationListener() {
 		final WebApp app = Executions.getCurrent().getDesktop().getWebApp();
 		_enabled = app.getConfiguration().isEventThreadEnabled();
