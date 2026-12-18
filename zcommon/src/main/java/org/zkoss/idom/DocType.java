@@ -21,7 +21,7 @@ import org.w3c.dom.DocumentType;
 import org.zkoss.idom.impl.AbstractItem;
 
 /**
- * The iDOM DocType.
+ * The iDOM DocType, i.e., the document type declaration of a document.
  *
  * @author tomyeh
  * @see Document
@@ -38,6 +38,8 @@ public class DocType extends AbstractItem implements DocumentType {
 
 	/** Constructor.
 	 *
+	 * @param elementName the name of the root element being constrained;
+	 * null is considered as empty
 	 * @param publicId the public Id; null or empty if not available
 	 * @param systemId the system Id; null or empty if not available
 	 */
@@ -46,14 +48,22 @@ public class DocType extends AbstractItem implements DocumentType {
 		setPublicId(publicId);
 		setSystemId(systemId);
 	}
-	/** Constructor.
+	/** Constructor of a document type that has no public ID.
+	 *
+	 * @param elementName the name of the root element being constrained;
+	 * null is considered as empty
+	 * @param systemId the system Id; null or empty if not available
 	 */
 	public DocType(String elementName, String systemId) {
 		setName(elementName);
 		_pubId = "";
 		setSystemId(systemId);
 	}
-	/** Constructor.
+	/** Constructor of a document type that has neither public ID nor
+	 * system ID.
+	 *
+	 * @param elementName the name of the root element being constrained;
+	 * null is considered as empty
 	 */
 	public DocType(String elementName) {
 		this();
@@ -111,12 +121,16 @@ public class DocType extends AbstractItem implements DocumentType {
 
 	/**
 	 * Gets the data for the internal subset.
+	 *
+	 * @return the internal subset; null if not assigned (default)
 	 */
 	public final String getInternalSubset() {
 		return _intSubset;
 	}
 	/**
 	 * Sets the data for the internal subset.
+	 *
+	 * @param newData the internal subset; null to clear it
 	 */
 	public final void setInternalSubset(String newData) {
 		_intSubset = newData;
