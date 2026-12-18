@@ -1,0 +1,24 @@
+<?page title="Mesh select-all cursor" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for interaction-states.spec.ts: a Listbox and a Tree with checkmark and multiple, whose headers hold the
+     select-all box. Lives under pv/ so gallery-scan, forced-colors-gallery and font-size-equivalence do not pick it
+     up as a page. -->
+<zk>
+<vlayout spacing="16px">
+    <listbox checkmark="true" multiple="true" width="300px">
+        <listhead>
+            <listheader label="Name"/>
+        </listhead>
+        <listitem label="A"/>
+        <listitem label="B"/>
+    </listbox>
+    <tree checkmark="true" multiple="true" width="300px">
+        <treecols>
+            <treecol label="Name"/>
+        </treecols>
+        <treechildren>
+            <treeitem label="A"/>
+            <treeitem label="B"/>
+        </treechildren>
+    </tree>
+</vlayout>
+</zk>
