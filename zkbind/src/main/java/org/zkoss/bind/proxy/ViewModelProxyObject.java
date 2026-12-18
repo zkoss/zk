@@ -18,6 +18,14 @@ package org.zkoss.bind.proxy;
  * @since 8.5.1
  */
 public interface ViewModelProxyObject {
+	/**
+	 * Returns the origin view model.
+	 * @return the origin view model
+	 */
 	public Object getOriginObject();
+	/**
+	 * Returns the class of the origin view model.
+	 * @return the class of the origin view model
+	 */
 	public Class<?> getOriginClass();
 }

@@ -29,12 +29,29 @@ import org.zkoss.zul.ext.Selectable;
 
 /**
  * Convert listbox selected listitems to bean and vice versa.
+ * The bean value is a Set of the model elements (with a model) or of the values of
+ * the listitems (without a model).
  * @author dennis
  * @since 6.0.0
  */
 public class ListboxSelectedItemsConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 201108171811L;
 
+	/**
+	 * Selects the listitems of the bean values.
+	 * With a model, the selection of the model is replaced with {@code val}, or
+	 * cleared if {@code val} is null or empty, and {@link #IGNORED_VALUE} is returned.
+	 * Without a model, a Set of the {@link Listitem}s whose value is in {@code val}
+	 * is returned, which is empty if {@code val} is null or empty.
+	 * A value that cannot be coerced to a Set, such as an array, throws a
+	 * ClassCastException.
+	 * @param val the bean value, a Collection of the selected values, or null
+	 * @param comp the {@link Listbox}
+	 * @param ctx the bind context
+	 * @return the Set of listitems to select, or {@link #IGNORED_VALUE} if a model
+	 * is used
+	 * @throws UiException if the model is not {@link Selectable}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Listbox lbx = (Listbox) comp;
@@ -67,6 +84,17 @@ public class ListboxSelectedItemsConverter implements Converter, java.io.Seriali
 		return model == null ? items : IGNORED_VALUE;
 	}
 
+	/**
+	 * Returns the bean values of the selected listitems.
+	 * With a model, it is a copy of the selection of the model. Without a model, it
+	 * holds the value of each listitem in {@code val}.
+	 * @param val the Set of the selected {@link Listitem}s
+	 * @param comp the {@link Listbox}
+	 * @param ctx the bind context
+	 * @return a new Set of the selected values, which is empty if {@code val} is null
+	 * @throws UiException if {@code val} is not null and the model is not
+	 * {@link Selectable}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		Set<Object> vals = new LinkedHashSet<Object>();

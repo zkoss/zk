@@ -36,11 +36,21 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zk.ui.util.Callback;
 
 /**
- * A form proxy handler
+ * A form proxy handler: a bean proxy handler of the form bean, which also handles
+ * the {@link Form} and {@link FormFieldCleaner} methods.
+ *
+ * @param <T> the type of the origin bean
  * @author jumperchen
  */
 public class FormProxyHandler<T> extends BeanProxyHandler<T> {
 	private static final long serialVersionUID = 20150109113926L;
+	/**
+	 * Selects the methods of a form bean that the handler takes over: those of
+	 * {@link BeanProxyHandler#BEAN_METHOD_FILTER}, plus the methods of {@link Form}.
+	 * The bean methods are the public getters and setters, except a method annotated
+	 * with {@link Transient} and a setter whose getter is annotated with
+	 * {@link Transient}.
+	 */
 	protected static MethodFilter FORM_METHOD_FILTER = new MethodFilter() {
 		public boolean isHandled(Method m) {
 			if (m.isAnnotationPresent(Transient.class))
@@ -87,6 +97,10 @@ public class FormProxyHandler<T> extends BeanProxyHandler<T> {
 
 	FormStatusImpl _status;
 
+	/**
+	 * Creates a handler of the given form bean.
+	 * @param origin the origin bean
+	 */
 	public FormProxyHandler(T origin) {
 		super(origin);
 		_status = new FormStatusImpl();
@@ -122,6 +136,20 @@ public class FormProxyHandler<T> extends BeanProxyHandler<T> {
 		}
 	}
 
+	/**
+	 * Handles a call of a proxied method. The methods of {@link FormFieldCleaner} return
+	 * the default value of their type, and the form related methods such as
+	 * {@code setFormOwner}, {@code getFormStatus} and {@code cacheSavePropertyBinding}
+	 * are handled here; any other call is handled as {@link BeanProxyHandler#invoke}.
+	 * @param self the proxy object
+	 * @param method the called method
+	 * @param proceed the overridden method of the superclass, not used
+	 * @param args the arguments of the call
+	 * @return the result of the call
+	 * @throws Exception as declared by the handler interface; a failure is thrown as
+	 * {@link UiException}
+	 * @throws UiException if the call fails
+	 */
 	public Object invoke(Object self, Method method, Method proceed, Object[] args) throws Exception {
 		try {
 			final String mname = method.getName();

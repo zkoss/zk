@@ -19,7 +19,9 @@ import java.util.List;
 import java.util.ListIterator;
 
 /**
- * A list proxy
+ * A proxy of a {@code List} (or any other {@code Collection}) for the form binding.
+ *
+ * @param <E> the type of the elements
  * @author jumperchen
  * @since 8.0.0
  */
@@ -27,12 +29,23 @@ public class ListProxy<E> extends AbstractCollectionProxy<E> implements List<E> 
 	private static final long serialVersionUID = 20141225150833L;
 	private Annotation[] _callerAnnots;
 
+	/**
+	 * Creates a proxy of the given collection. Changes are made to a cache, not to
+	 * the origin, until {@code submitToOrigin}.
+	 * @param origin the origin collection
+	 * @param callerAnnots the annotations of the caller (getter) method, or null.
+	 * {@code ImmutableElements} keeps the elements from being wrapped by proxies.
+	 */
 	public ListProxy(Collection<E> origin, Annotation[] callerAnnots) {
 		super(origin, callerAnnots);
 		_callerAnnots = callerAnnots;
 		resetFromOrigin();
 	}
 
+	/**
+	 * Creates the empty list that caches the elements.
+	 * @return a new list
+	 */
 	@SuppressWarnings("unchecked")
 	protected Collection<E> initCache() {
 		return new ArrayList<E>(((Collection<E>) getOriginObject()).size());

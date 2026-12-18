@@ -30,6 +30,8 @@ import org.zkoss.zul.ext.Selectable;
 
 /**
  * Convert Radiogroup selected item to radio value and vice versa.
+ * The bean value is the model element (with a model) or the value of the radio
+ * (without a model).
  *
  * @author Dennis
  * @since 6.0.0
@@ -37,6 +39,18 @@ import org.zkoss.zul.ext.Selectable;
 public class RadiogroupSelectedItemConverter implements Converter, java.io.Serializable {
 	private static final long serialVersionUID = 200808191534L;
 
+	/**
+	 * Selects the radio of the bean value.
+	 * With a model, the selection of the model is changed and {@link #IGNORED_VALUE}
+	 * is returned: a non-null {@code val} is added to the selection, null clears it.
+	 * Without a model, the first {@link Radio} whose value equals {@code val}
+	 * is returned, and null if there is none or {@code val} is null.
+	 * @param val the bean value
+	 * @param comp the {@link Radiogroup}
+	 * @param ctx the bind context
+	 * @return the radio to select, null, or {@link #IGNORED_VALUE} if a model is used
+	 * @throws UiException if the model is not {@link Selectable}
+	 */
 	@SuppressWarnings("unchecked")
 	public Object coerceToUi(Object val, Component comp, BindContext ctx) {
 		Radiogroup radiogroup = (Radiogroup) comp;
@@ -70,6 +84,18 @@ public class RadiogroupSelectedItemConverter implements Converter, java.io.Seria
 		return null;
 	}
 
+	/**
+	 * Returns the bean value of the selected radio.
+	 * The model is that of the radiogroup of {@code val}. With a model, it is the first
+	 * element of the selection of the model, or null if the selection is empty.
+	 * Without a model, it is the value of {@code val}.
+	 * @param val the selected {@link Radio}
+	 * @param comp the {@link Radiogroup}
+	 * @param ctx the bind context
+	 * @return the bean value, or null if {@code val} is null
+	 * @throws UiException if {@code val} is not null and the model is not
+	 * {@link Selectable}
+	 */
 	public Object coerceToBean(Object val, Component comp, BindContext ctx) {
 		if (val != null) {
 			final ListModel<?> model = ((Radio) val).getRadiogroup().getModel();

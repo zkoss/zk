@@ -29,6 +29,7 @@ import org.zkoss.util.Pair;
 public interface FormProxyObject {
 	/**
 	 * Returns the origin object.
+	 * @return the origin object
 	 */
 	public Object getOriginObject();
 
@@ -39,26 +40,28 @@ public interface FormProxyObject {
 
 	/**
 	 * Saves all of the changes of this form to the origin object.
-	 * @param ctx
+	 * @param ctx the bind context
 	 */
 	public void submitToOrigin(BindContext ctx);
 
 	/**
 	 * Returns whether the form proxy object is dirty or not, including all
 	 * of its attributes.
+	 * @return true if this object or any of its attributes is dirty
 	 */
 	public boolean isFormDirty();
 
 	/**
 	 * Sets the owner of this form with its binding.
 	 * @param owner the object associated with this form.
+	 * @param binding the form binding of this form
 	 */
 	public void setFormOwner(Object owner, FormBinding binding);
 
 	/**
 	 * Set the property of current form proxy object and it's creator
-	 * @param property p the property
-	 * @param parent parent the parent proxy node
+	 * @param property the property
+	 * @param parent the parent proxy node
 	 * @since 8.0.2
 	 */
 	public void setPath(String property, ProxyNode parent);
@@ -73,6 +76,7 @@ public interface FormProxyObject {
 
 	/**
 	 * Collect all of collect cached save property bindings
+	 * @return the pairs of the property path and the cached save property binding
 	 * @since 8.0.2
 	 */
 	public Set<Pair<String, SavePropertyBinding>> collectCachedSavePropertyBinding();

@@ -33,6 +33,9 @@ import org.zkoss.zul.impl.GroupsListModel;
 
 /**
  * The abstract {@link Converter} implementation for converting collection to ListModel and vice versa.
+ * A subclass tells where the component keeps its current model, so that the
+ * selection of that model is carried over to the new one.
+ * @param <C> the type of the component the converter is applied to
  * @author dennis
  * @since 6.0.0
  */
@@ -42,26 +45,46 @@ public abstract class AbstractListModelConverter<C extends Component>
 	private static final long serialVersionUID = 201108171744L;
 
 	/**
+	 * Returns the list model currently set on the component.
 	 * @param comp the component that has listmodel
-	 * @return null if no list model for the component
+	 * @return the model of the component, or null if the component has no list model
 	 */
 	protected abstract ListModel<?> getComponentModel(C comp);
 
 	/**
-	 * post processing the wrapped model. default return original one
+	 * Post-processes the model that {@link #coerceToUi} created from a collection.
+	 * It is not called for a value that already is a {@link ListModel} or a
+	 * {@link GroupsModel}. The default implementation returns {@code model} as is.
 	 * @param ctx the context
 	 * @param comp the component of the converter
 	 * @param model the wrapped model
-	 * @return the list model
+	 * @return the list model to load to the component
 	 */
 	protected ListModel<?> handleWrappedModel(BindContext ctx, C comp, ListModel<?> model) {
 		return model;
 	}
 
-	/** Convert a Set, Map, List, Object[], Enum, or other kind of ListModel to associated {@link ListModel}.
+	/**
+	 * Converts a Set, Map, List, Object[], Enum class, or other kind of
+	 * ListModel to an associated {@link ListModel}.
+	 * <ul>
+	 * <li>null is treated as an empty list.</li>
+	 * <li>A {@link ListModel} is returned as is.</li>
+	 * <li>A {@link GroupsModel} is converted to a {@link ListModel}, which is
+	 * returned without carrying over the selection.</li>
+	 * <li>A Set, List, Map, Object[] or the constants of an Enum class are
+	 * wrapped in a new ListModelSet, ListModelList, ListModelMap or ListModelArray.
+	 * The wrapper is not live: it works on a copy, so a later change of the
+	 * source collection is not reflected.</li>
+	 * </ul>
+	 * For a wrapped value, if the component's current model is {@link Selectable},
+	 * its multiple flag and selection are copied to the new model; then
+	 * {@link #handleWrappedModel} is called.
 	 * @param val must be instanceof Set, Map, List, Object[], Enum Class, or other kind of ListModel implementation.
 	 * @param comp associated component
 	 * @param ctx bind context
+	 * @return the list model to load to the component
+	 * @throws UiException if {@code val} is none of the supported types
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public Object coerceToUi(Object val, C comp, BindContext ctx) {
@@ -117,10 +140,17 @@ public abstract class AbstractListModelConverter<C extends Component>
 		return model;
 	}
 
-	/** Convert a {@link ListModel} to Set, Map, List, or ListModel (itself).
+	/**
+	 * Converts a {@link ListModel} to the collection it wraps: the inner Set of a
+	 * ListModelSet, the inner List of a ListModelList, the inner Map of a ListModelMap,
+	 * the inner array of a ListModelArray or the {@link GroupsModel} of a
+	 * {@link GroupsListModel}. Any other kind of ListModel is returned itself.
 	 * @param val must be ListModelSet, ListModelList, ListModelMap, or other kind of ListModel
 	 * @param comp associated component
 	 * @param ctx bind context
+	 * @return the inner collection, or {@code val} itself
+	 * @throws NullPointerException if {@code val} is null
+	 * @throws UiException if {@code val} is not a {@link ListModel}
 	 */
 	@SuppressWarnings("rawtypes")
 	public Object coerceToBean(Object val, C comp, BindContext ctx) {
