@@ -45,6 +45,11 @@ const BASELINE_PNG = /^zkthemelab\/doc\/screenshots\/(.+)\.png$/;
 const REVIEW_ARTIFACT_PNG = /-forced-colors\.png$/;
 const SPEC_DATA_FILE = /^zkthemelab\/doc\/([^/]+\.json)$/;
 
+const TOKEN_CSS = /^zul\/src\/main\/resources\/web\/zul\/css\/tokens\/[^/]+\.css$/;
+// README-select-tests.md ("How a path is resolved", step 0b): what a token change that moves only the dark palette runs.
+const DARK_TOKEN_PROJECTS = ['dark', 'dark-gallery', 'dark-gallery-tablet', 'chromium', 'compact'];
+const DARK_BLOCK_SELECTOR = /\[data-color-scheme=("?)dark\1\]/;
+
 const FULL_RUN_TRIGGERS = [
   [/^zul\/src\/main\/resources\/web\/zul\/css\/(?:tokens|base|utility)\//, 'token/base/utility CSS affects every page'],
   [/(^|\/)_layer-order\.css$/, 'cascade layer order affects every page'],
@@ -391,11 +396,12 @@ function galleryPageOfBaseline(name, pageKeys) {
   return pagesByLength.find(page => name.startsWith(`${page}-`) && GALLERY_BASELINE_TAIL.test(name.slice(page.length + 1))) ?? null;
 }
 
-const VARIANT_BASELINE_TAIL = /^(compact|brand)-\d{2}-.+$/;
+const VARIANT_BASELINE_TAIL = /^(compact|brand|dark)-\d{2}-.+$/;
 
 /**
- * The page and variant of a variant gallery baseline `<page>-compact-<NN>-<slug>.png` / `<page>-brand-<NN>-<slug>.png`
- * (compact-density.spec.ts, brand-override.spec.ts: describe `<variant>-gallery`, test `<page>`). The longest page name wins.
+ * The page and variant of a variant gallery baseline `<page>-compact-<NN>-<slug>.png` / `<page>-brand-<NN>-<slug>.png` /
+ * `<page>-dark-<NN>-<slug>.png` (compact-density.spec.ts, brand-override.spec.ts, dark-mode.spec.ts: describe
+ * `<variant>-gallery`, test `<page>`). The longest page name wins.
  */
 function variantGalleryOfBaseline(name, pageKeys) {
   const pagesByLength = [...pageKeys].sort((a, b) => b.length - a.length);
@@ -604,6 +610,51 @@ function isCommentOnlyCssChange(change) {
   return normalise(oldText) === normalise(fs.readFileSync(file, 'utf8'));
 }
 
+function lightDarkArguments(value) {
+  const v = value.trim();
+  if (!v.startsWith('light-dark(') || !v.endsWith(')')) return null;
+  let depth = 0;
+  for (let i = 'light-dark('.length; i < v.length - 1; i++) {
+    if (v[i] === '(') depth++;
+    else if (v[i] === ')' && --depth < 0) return null; // the call closes before the end: more follows it
+    else if (v[i] === ',' && depth === 0) return [v.slice('light-dark('.length, i).trim(), v.slice(i + 1, -1).trim()];
+  }
+  return null;
+}
+
+/**
+ * Whether two versions of a token stylesheet differ only in the dark argument of light-dark() declarations of a
+ * top-level [data-color-scheme=dark] rule. Each version is reduced to what the light palette, print and forced
+ * colours can see (every other node verbatim, the dark rules without their dark arguments); equal reductions of
+ * unequal files are a dark-only change.
+ */
+function isDarkBranchOnlyChange(oldText, newText) {
+  const reduce = (text) => {
+    const root = postcss.parse(text);
+    root.walkComments(c => { c.remove(); });
+    return root.nodes.map((node) => {
+      if (node.type !== 'rule' || !DARK_BLOCK_SELECTOR.test(node.selector)) return node.toString().replace(/\s+/g, ' ');
+      return JSON.stringify([node.selector.replace(/\s+/g, ' '), node.nodes.map((decl) => {
+        const args = decl.type === 'decl' && decl.prop.startsWith('--') ? lightDarkArguments(decl.value) : null;
+        return args ? [decl.prop, args[0].replace(/\s+/g, ' ')] : decl.toString().replace(/\s+/g, ' ');
+      })]);
+    });
+  };
+  let before, after;
+  try { [before, after] = [reduce(oldText), reduce(newText)]; } catch { return false; }
+  return oldText !== newText && JSON.stringify(before) === JSON.stringify(after);
+}
+
+function resolveDarkTokenChange(where, ctx, sel) {
+  const missing = DARK_TOKEN_PROJECTS.filter(project => !ctx.tests.some(t => t.project === project));
+  if (missing.length) {
+    sel.fullReasons.push(`${where}: dark-branch-only token change, but no test is listed for ${missing.join(', ')}`);
+    return;
+  }
+  sel.reasons.push(`${where}: only dark light-dark() arguments changed -> ${DARK_TOKEN_PROJECTS.join(', ')}`);
+  ctx.tests.filter(t => DARK_TOKEN_PROJECTS.includes(t.project)).forEach(t => sel.testIds.add(t.id));
+}
+
 function resolveChange(change, ctx, sel) {
   const where = change.repo === 'zk' ? change.rel : `zkcml:${change.rel}`;
   const { rel } = change;
@@ -611,6 +662,15 @@ function resolveChange(change, ctx, sel) {
   if (isCommentOnlyCssChange(change)) {
     sel.reasons.push(`${where}: no tests needed (comment/whitespace-only change, rendered CSS is unaffected)`);
     return;
+  }
+  if (change.repo === 'zk' && change.base && TOKEN_CSS.test(rel)) {
+    const file = path.join(REPO_ROOTS.zk, rel);
+    let oldText = null;
+    try { oldText = git('zk', ['show', `${change.base}:${rel}`]); } catch { /* new file */ }
+    if (oldText !== null && fs.existsSync(file) && isDarkBranchOnlyChange(oldText, fs.readFileSync(file, 'utf8'))) {
+      resolveDarkTokenChange(where, ctx, sel);
+      return;
+    }
   }
   for (const [pattern, why] of FULL_RUN_TRIGGERS) {
     if (pattern.test(rel)) { sel.fullReasons.push(`${where}: ${why}`); return; }
@@ -881,4 +941,4 @@ function main() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
 
-export { buildTestsForPage, pagesOfTestFactory, listAllTests, loadClassIndex, loadAggregatePages, allZulKeys, classResolver, parseCssClasses };
+export { DARK_TOKEN_PROJECTS, isDarkBranchOnlyChange, buildTestsForPage, pagesOfTestFactory, listAllTests, loadClassIndex, loadAggregatePages, allZulKeys, classResolver, parseCssClasses };

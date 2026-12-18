@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { setScheme } from './dark-scan';
 
 // Component Theme Variables: the --zk-<comp>-* knob contract, asserted on each
 // component's own preview page (there is no dedicated fixture page).
@@ -16,6 +17,15 @@ const bgOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).backgro
 const radiusOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
 const colorOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).color);
 const borderColorOf = (loc: Locator) => loc.evaluate((el) => getComputedStyle(el).borderTopColor);
+// The stock info fill of a notification and a toast: the info tone mixed 8% into the surface.
+const infoTint = (page: Page) => page.evaluate(() => {
+  const probe = document.createElement('div');
+  probe.style.backgroundColor = 'color-mix(in oklab, var(--zk-color-status-info) 8%, var(--zk-color-surface))';
+  document.body.append(probe);
+  const resolved = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return resolved;
+});
 
 test.describe('Component Theme Variables (borrowed preview pages)', () => {
   test('button — stock values, then :root override reaches it, disabled keeps its treatment', async ({ page }) => {
@@ -556,7 +566,7 @@ test.describe('Component Theme Variables (borrowed preview pages, batch 2)', () 
     await settle(page);
 
     expect(await radiusOf(card)).toBe('4px'); // stock --zk-shape-corner-extra-small
-    expect(await bgOf(card)).toBe('rgb(224, 232, 244)'); // stock --zk-color-surface-container-highest
+    expect(await bgOf(card)).toBe(await infoTint(page)); // stock --zk-notification-bg
     expect(await colorOf(card)).toBe('rgba(0, 0, 0, 0.87)'); // stock --zk-color-on-surface
 
     await page.addStyleTag({ content: ':root{--zk-notification-bg:#eef2ff;--zk-notification-fg:#1a1a2e;--zk-notification-radius:0px}' });
@@ -594,7 +604,7 @@ test.describe('Component Theme Variables (borrowed preview pages, batch 2)', () 
     await settle(page);
 
     expect(await radiusOf(card)).toBe('4px'); // stock --zk-shape-corner-extra-small
-    expect(await bgOf(card)).toBe('rgb(224, 232, 244)'); // stock toast surface
+    expect(await bgOf(card)).toBe(await infoTint(page)); // stock --zk-toast-bg
     expect(await colorOf(card)).toBe('rgba(0, 0, 0, 0.87)'); // stock --zk-color-on-surface
     expect(await colorOf(icon)).not.toBe(PURPLE); // info-type accent resolves to a color-mix, not asserted literally
 
@@ -1002,18 +1012,21 @@ test.describe('Component Theme Variables (borrowed preview pages, batch 3)', () 
     expect(await bgOf(chip)).toBe(SCOPED_PURPLE);
   });
 
-  test('badge — stock fill, then :root override reaches the default badge but not a severity badge', async ({ page }) => {
+  test('badge — stock fill and label, then :root overrides reach the default badge but not a severity badge', async ({ page }) => {
     const info = page.locator('.z-badge-info > .z-badge-indicator').first();
     const success = page.locator('.z-badge-success > .z-badge-indicator').first();
     await info.waitFor({ state: 'attached' });
     await success.waitFor({ state: 'attached' });
     const infoBg = await bgOf(info);
     const successBg = await bgOf(success);
+    const successFg = await colorOf(success);
     expect(infoBg).not.toBe(SCOPED_PURPLE);
 
-    await page.addStyleTag({ content: ':root{--zk-badge-bg:#6750a4}' });
+    await page.addStyleTag({ content: ':root{--zk-badge-bg:#6750a4;--zk-badge-fg:#1a1a2e}' });
     expect(await bgOf(info)).toBe(SCOPED_PURPLE);
+    expect(await colorOf(info)).toBe('rgb(26, 26, 46)');
     expect(await bgOf(success)).toBe(successBg); // CTV-7: a non-default severity keeps its semantic color
+    expect(await colorOf(success)).toBe(successFg);
   });
 });
 
@@ -1065,4 +1078,29 @@ test.describe('field divider', () => {
     expect(await borderColorOf(root)).toBe(SCOPED_PURPLE);
     expect(await dividerColorOf(divider)).toBe(stockDivider);
   });
+});
+
+test.describe('Component Theme Variables in dark', () => {
+  const KNOBS: [string, string, string, string][] = [
+    ['button', '.z-button:not([disabled])', '--zk-button-bg', 'background-color'],
+    ['textbox', '.z-textbox', '--zk-input-border-color', 'border-top-color'],
+    ['window', '.z-window', '--zk-window-bg', 'background-color'],
+    ['grid', '.z-grid', '--zk-grid-border-color', 'border-top-color'],
+    ['listbox', '.z-listbox .z-listitem-selected', '--zk-listbox-selected-bg', 'background-color'],
+    ['menubar', '.z-menubar', '--zk-menubar-bg', 'background-color'],
+  ];
+  for (const [url, selector, knob, property] of KNOBS) {
+    test(`${url} — dark moves the stock ${knob}, and a :root override of it still wins`, async ({ page }) => {
+      await page.goto(`/${url}.zul`, { waitUntil: 'networkidle' });
+      const target = page.locator(selector).first();
+      const read = () => target.evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
+      await setScheme(page, null);
+      const light = await read();
+      await setScheme(page, 'dark');
+      expect(await read(), `${knob} in dark`).not.toBe(light);
+      await page.addStyleTag({ content: `:root{${knob}:#6750a4}` });
+      await setScheme(page, 'dark');
+      expect(await read()).toBe(PURPLE);
+    });
+  }
 });

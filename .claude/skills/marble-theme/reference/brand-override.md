@@ -59,7 +59,7 @@ mid-to-dark-seed caveat below.
   stated in the customer spec.
 - **Warning container hue.** `--zk-color-warning-container` is rotated by +35 degrees of hue from
   the warning seed, while `--zk-color-on-warning-container` keeps the seed hue
-  (`tokens/_colors.css:103-104`).
+  (`tokens/_colors.css`).
 - **Verified once, empirically, and worth re-verifying after any minifier change:** the relative
   colour syntax survives minification, cross-hue containers land at a consistent L ≈ 0.92, and
   every `on-`/container pair clears WCAG AA. Minifiers corrupt this class of syntax silently —

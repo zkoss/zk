@@ -220,6 +220,10 @@
 .z-calendar-cell.z-calendar-outside:not(.z-calendar-disabled) {
     color: var(--zk-color-on-surface-variant);
 }
+/* Same specificity, so the selected day's on-primary still wins. */
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) .z-calendar-cell.z-calendar-outside:not(.z-calendar-disabled) {
+    color: light-dark(var(--zk-color-on-surface-variant), color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent));
+}
 .z-calendar-cell.z-calendar-outside.z-calendar-disabled {
     opacity: 0.38;
 }

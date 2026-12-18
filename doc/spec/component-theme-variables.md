@@ -135,6 +135,9 @@ Since unlayered rules always beat layered ones, the mechanics are:
 3. **Consume without a fallback** (`var(--zk-button-bg)`, not `var(--zk-button-bg, …)`): the
    default is defined once, at `:root`, keeping the knob discoverable in DevTools and avoiding
    a fallback that could drift from the `:root` default.
+   The one exception is `--zk-window-floating-bg`: its default is the `--zk-window-bg` each
+   window inherits, which a `:root` value would resolve once and hide a region override from. It
+   is declared `initial` at `:root` and consumed with that fallback (`window.css`).
 4. **Curate the surface.** Expose the themeable essentials (fill / text / border / radius / key
    states / size) — not every property. A knob is a supported contract; keep the set small.
 5. **Typography stays global — it is not a component knob.** Font size / weight / line-height /
@@ -259,8 +262,8 @@ knobs on that same element. That shadows a `:root` or region override for the el
   the indicator is a child of it, so a per-severity rule on the indicator would shadow any inherited
   value. The default `info` fill is therefore routed through the base knob with no info-specific
   rule, so a default badge can be overridden by region or inline. The non-default severities pin
-  the fill per variant. The foreground and radius knobs have no per-severity override and apply to
-  every badge. The dot-mode radius stays hardcoded.
+  the fill and the foreground per variant. The radius knob has no per-severity override and applies
+  to every badge. The dot-mode radius stays hardcoded.
 
 ### Defaults on the element are hoisted
 
@@ -283,11 +286,13 @@ directly or keep their own colors.
   with a different DOM and state model, and read base tokens directly. The entry calls them "a
   natural follow-on candidate". Radio shares checkbox's CSS file but is a separate widget with its
   own knobs.
-- **notification:** info (default) variant and untyped card only. Warning and error variants pin
-  their own colors. `Notification.show()` turns a `null` type into `info`, so an untyped card is
+- **notification:** info (default) variant and untyped card only. Warning and error variants take
+  their fills from `--zk-notification-warning-bg` and `--zk-notification-error-bg` and pin their
+  text colors. `Notification.show()` turns a `null` type into `info`, so an untyped card is
   reachable only through `Clients.showNotification()` with no type.
 - **toast:** info (default) variant only. `Toast.show()` always defaults a `null` type to `info`,
-  so there is no untyped card. Warning and error variants pin their own colors.
+  so there is no untyped card. Warning and error variants take their fills from
+  `--zk-toast-warning-bg` and `--zk-toast-error-bg` and pin their text and icon colors.
 - **doublespinner:** shares the spinner ruleset and reads the spinner knobs; it has no knobs of its own.
 - **paging:** the jump-to-page input renders only in the default mold; the numbered page buttons and
   the current-page indicator render only in the `os` mold. The Playwright test reads the `os` mold,
@@ -400,14 +405,15 @@ The text-field (input) family is the exception: it exposes an error border-color
   scrim and inverse-on-surface voices. The cropper's selection geometry stays literal white, an
   intentional Jcrop visibility convention over a dimmed photo.
 - **Contrast:** the codeeditor dark surface (see the next group).
-- **Badge colors:** the info fill is a bright tone derived from the (deliberately dark) info token,
-  so it sits with the four bright `status-*` siblings. The foreground is dark, not white, because
-  every badge fill is a bright tone and MD3 pairs a light tone with a dark on-color.
+- **Badge colors:** each severity takes the fill and label pair of the filled button of that
+  severity, so a badge and a button of one severity match in both schemes.
 
 ### Codeeditor dark surface (measured 2026-09-08)
 
 **Rule.** The dark surface is a literal near-black, not a theme token. The dark border and focus
-pairs are separate from the light ones.
+pairs are separate from the light ones. Under the dark color scheme ([dark-mode.md](dark-mode.md))
+`--zk-codeeditor-background` takes `--zk-color-surface-container-lowest`, the darkest step of the
+dark surface ladder, so the editor sits below the page's surface.
 
 **Reason (measured 2026-09-08).**
 - **Surface:** all twelve foregrounds clear WCAG AA on `#1e1e1e` (worst 4.52:1). Five fail on

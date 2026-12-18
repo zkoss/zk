@@ -47,4 +47,12 @@
     font-size: 0.6875rem;
     font-weight: 500;
 }
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) :is(.z-popup-tooltip.z-popup, .z-popup-tooltip.z-popup .z-label) {
+    color: light-dark(#fff, var(--zk-color-inverse-on-surface));
+}
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-popup-tooltip .z-popup-content {
+    color: light-dark(var(--zk-popup-fg), var(--zk-color-inverse-on-surface));
+    background-color: light-dark(rgba(97, 97, 97, 0.92), var(--zk-color-inverse-surface));
+}
 }

@@ -196,4 +196,8 @@
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
 }
+
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) :is(.z-spinner.z-spinner-disabled, .z-doublespinner.z-doublespinner-disabled) {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
+}
 }

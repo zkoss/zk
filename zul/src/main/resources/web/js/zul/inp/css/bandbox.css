@@ -59,6 +59,9 @@
     color: var(--zk-color-on-surface-variant);
     opacity: 1;
 }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-bandbox-input::placeholder {
+    color: light-dark(var(--zk-color-on-surface-variant), color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent));
+}
 
 /* ─── Toggle button (search icon) ────────────────────────────────────── */
 /* Bandbox uses z-icon-search — no caret rotation on open */
@@ -136,6 +139,10 @@
     pointer-events: none;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+}
+
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) :is(.z-bandbox[disabled], .z-bandbox.z-bandbox-disabled) {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
 }
 
 /* ─── Invalid variant ─────────────────────────────────────────────────── */

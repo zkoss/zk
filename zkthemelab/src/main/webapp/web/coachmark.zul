@@ -20,12 +20,14 @@
             <button id="cbTarget" label="Show coachmark with combobutton" onClick="cbMark.open()" />
             <coachmark id="cbMark" target="cbTarget" visible="false">
                 <label>Pick an action to continue:</label>
-                <combobutton label="Actions" style="display: block;margin: 10px auto 0">
-                    <menupopup>
-                        <menuitem label="Edit"/>
-                        <menuitem label="Delete"/>
-                    </menupopup>
-                </combobutton>
+                <div sclass="z-text-center z-mt-3">
+                    <combobutton label="Actions">
+                        <menupopup>
+                            <menuitem label="Edit"/>
+                            <menuitem label="Delete"/>
+                        </menupopup>
+                    </combobutton>
+                </div>
             </coachmark>
         </div>
     </div>

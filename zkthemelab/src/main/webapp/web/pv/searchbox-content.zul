@@ -13,6 +13,10 @@
     searchboxMulti.setMultiple(true);
     searchboxMulti.addToSelection(searchboxMulti.get(0));
     searchboxMulti.addToSelection(searchboxMulti.get(1));
+
+    ListModelList searchboxMessage = new ListModelList(new String[]{
+        "Apple", "Banana", "Cherry", "Dragonfruit", "Elderberry"
+    });
 ]]></zscript>
 
 <apply templateURI="~./pv/matrix.zul" title="States"
@@ -46,7 +50,7 @@
         </h:div>
         <h:div class="z-d-flex z-flex-col z-gap-2">
             <label sclass="z-text-xs z-text-secondary">searchMessage placeholder (empty)</label>
-            <searchbox model="${searchModel}" searchMessage="Find a fruit"/>
+            <searchbox model="${searchboxMessage}" searchMessage="Find a fruit"/>
         </h:div>
     </h:div>
 </h:div>

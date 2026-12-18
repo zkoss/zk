@@ -11,6 +11,14 @@ body {
     background-color: var(--zk-color-surface-container);
 }
 
+.z-center-body > div > .z-bg-surface-container-low {
+    box-sizing: border-box;
+    min-height: 100%;
+}
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-center-body > div > .z-bg-surface-container-low {
+    background-color: light-dark(var(--zk-color-surface-container-low), var(--zk-color-surface));
+}
+
 /* ============================================
    Index — Mira-Style Sidebar Shell
    ============================================ */

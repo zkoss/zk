@@ -8,7 +8,7 @@ All floating popups take their surface from `--zk-{comp}-popup-bg`, which defaul
 
 Two floating components deliberately do not take `--zk-color-surface`, and the `grep` below also lists their tokens (both token names are matched):
 
-- **Notification** — `--zk-notification-bg` is `--zk-color-surface-container-highest` (`_component-theme.css:614`).
+- **Notification** — `--zk-notification-bg` mixes `--zk-color-status-info` into `--zk-color-surface` (`_component-theme.css`).
 - **Confirmpopup** — `--zk-confirmpopup-bg` is `--zk-color-surface-container-low` (`_component-theme.css:1146`).
 
 Notification takes a container tint because an MD3 alert carries its severity with the leading icon plus a tinted container (the knob comment in `_component-theme.css` above `--zk-notification-bg`). Confirmpopup uses a neutral card like coachmark, so all anchored floating cards read as one family (reason in `doc/contracts/confirmpopup.md`, "Design Contract"). Keep each exception in step with its knob comment when you change it.

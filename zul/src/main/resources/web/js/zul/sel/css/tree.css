@@ -126,6 +126,7 @@
 .z-treecol-content .z-treecol-checkable {
     vertical-align: baseline;
     margin-right: var(--zk-spacing-1);
+    cursor: pointer;
 }
 
 /* Room for the out-of-flow sort icon (12px, right: spacing-1) plus a spacing-1 gap. */
@@ -429,15 +430,22 @@
     border-color: var(--zk-color-primary, #376fd0);
 }
 
-/* Selected row: filled blue box with white checkmark */
 .z-treerow.z-treerow-selected .z-treerow-icon.z-icon-check::before,
 .z-treecol-checkable.z-treecol-checked .z-treecol-icon.z-icon-check::before {
     background-color: var(--zk-color-primary, #376fd0);
     border-color: var(--zk-color-primary, #376fd0);
-    background-image: url(~./zul/img/marble/check-white.svg);
-    background-size: 11px 11px;
-    background-repeat: no-repeat;
-    background-position: center;
+}
+.z-treerow.z-treerow-selected .z-treerow-icon.z-icon-check::after,
+.z-treecol-checkable.z-treecol-checked .z-treecol-icon.z-icon-check::after {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: -16px;
+    vertical-align: -3px;
+    background-color: var(--zk-color-on-primary);
+    -webkit-mask: url(~./zul/img/marble/check-white.svg) center / 11px 11px no-repeat;
+    mask: url(~./zul/img/marble/check-white.svg) center / 11px 11px no-repeat;
 }
 
 /* Radio (single selection) */
@@ -614,16 +622,24 @@
     vertical-align: -3px;
     -webkit-mask-image: none;
     mask-image: none;
-    background-image: url(~./zul/img/marble/minus-white.svg);
-    background-size: 11px 11px;
-    background-repeat: no-repeat;
-    background-position: center;
+}
+.z-treerow-partial .z-treerow-icon.z-icon-minus::after,
+.z-treecol-icon.z-icon-minus::after {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: -16px;
+    vertical-align: -3px;
+    background-color: var(--zk-color-on-primary);
+    -webkit-mask: url(~./zul/img/marble/minus-white.svg) center / 11px 11px no-repeat;
+    mask: url(~./zul/img/marble/minus-white.svg) center / 11px 11px no-repeat;
 }
 
 /* Loading tint. ZK's ROD toggles this class on the scrolling body (-body) itself, not on a separate overlay
    element, so it must not change the body's position or display: a flex, absolutely positioned body re-lays
    out its pads and rows and shrinks scrollHeight mid-scroll (B96-ZK-4834). */
 .z-tree-loading {
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: rgb(from var(--zk-color-surface) r g b / 0.6);
 }
 }

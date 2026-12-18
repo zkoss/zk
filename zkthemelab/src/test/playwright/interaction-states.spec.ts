@@ -416,6 +416,37 @@ test.describe('groupbox', () => {
     expect(await icon.evaluate(el => el.matches(':hover'))).toBe(true);
     expect(await style(icon, 'background-color')).toBe(await resolve(page, 'background-color', 'var(--zk-groupbox-icon-hover-bg)'));
   });
+
+  test('groupbox — a non-closable header shows the default cursor on its caption, title and icons', { tag: ['@ZK-6361', '@marble-issue-106'] }, async ({ page }) => {
+    const parts = {
+      'caption header': '.gc-readonly-caption .z-groupbox-header',
+      caption: '.gc-readonly-caption .z-caption',
+      'caption text': '.gc-readonly-caption .z-caption-content',
+      'caption icon': '.gc-readonly-caption .z-caption i[class*="z-icon-"]',
+      'title header': '.gc-readonly-title .z-groupbox-header',
+      title: '.gc-readonly-title .z-groupbox-title',
+      'title text': '.gc-readonly-title .z-groupbox-title-content',
+    };
+    for (const [part, selector] of Object.entries(parts))
+      expect(await style(page.locator(selector), 'cursor'), part).toBe('default');
+    expect(await style(page.locator('.gc-open-icon .z-caption i[class*="z-icon-"]'), 'cursor'), 'a closable caption icon').toBe('pointer');
+  });
+});
+
+// The select-all box in a Listbox or Tree header toggles every row on click, so it shows the pointer as the row boxes do.
+// Fixture: web/pv/mesh-select-all-cursor-guard.zul
+test.describe('select-all header', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, '/pv/mesh-select-all-cursor-guard.zul');
+  });
+
+  for (const [widget, header, row] of [['listbox', 'listheader', 'listitem'], ['tree', 'treecol', 'treerow']] as const) {
+    test(`${widget} — the select-all box in the header shows the pointer cursor, as the row boxes do`, { tag: '@ZK-6428' }, async ({ page }) => {
+      expect(await style(page.locator(`.z-${row}-checkable`).first(), 'cursor'), 'row box').toBe('pointer');
+      expect(await style(page.locator(`.z-${header}-checkable`), 'cursor'), 'header box').toBe('pointer');
+      expect(await style(page.locator(`.z-${header}-checkable .z-${header}-icon`), 'cursor'), 'header check icon').toBe('pointer');
+    });
+  }
 });
 
 // The footer buttons of a daterangebox popup (Clear, Today, Cancel) shade their state layer on hover, focus and press, and

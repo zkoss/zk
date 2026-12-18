@@ -2,7 +2,7 @@
    DOM: .z-groupbox > .z-groupbox-header > .z-caption (or .z-groupbox-title)
                     > .z-groupbox-content (id="{uuid}-cave", $s('content'))
    Mold variants: default (fieldset-style) and 3d (panel-style, class z-groupbox-3d)
-   State classes on root: z-groupbox-collapsed (closed), z-groupbox-notitle, z-groupbox-readonly
+   State classes on root: z-groupbox-collapsed (closed), z-groupbox-notitle; z-groupbox-readonly is on the header
    Note: when closed at initial render, ZK sets display:none inline on .z-groupbox-content
          AND adds z-groupbox-collapsed class to the root element.
    Note: in default mold, .z-groupbox-content has inline border-top:0 when title/caption present. */
@@ -38,12 +38,6 @@
     min-height: calc(var(--zk-groupbox-header-height) + 1px);
     flex-shrink: 0;
     cursor: pointer;
-}
-
-/* Readonly header (closable="false") — no pointer */
-.z-groupbox-readonly .z-groupbox-header,
-.z-groupbox-header.z-groupbox-readonly {
-    cursor: default;
 }
 
 /* Caption inside header — .z-caption widget */
@@ -94,6 +88,13 @@
 
 .z-groupbox-header [class*="z-icon-"]:hover {
     background-color: var(--zk-groupbox-icon-hover-bg);
+}
+
+/* Readonly header (closable="false"): the mold puts z-groupbox-readonly on the header itself — no pointer */
+.z-groupbox-header.z-groupbox-readonly,
+.z-groupbox-readonly .z-groupbox-title,
+.z-groupbox-readonly [class*="z-icon-"] {
+    cursor: default;
 }
 
 /* ─── Content area ───────────────────────────────────────────────────────── */

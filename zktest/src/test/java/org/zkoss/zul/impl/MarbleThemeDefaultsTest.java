@@ -141,12 +141,31 @@ public class MarbleThemeDefaultsTest {
 
 	@Test
 	public void stylePrimaryColor() {
-		assertEquals("<style>:root{--zk-color-primary:#0a7d5a}</style>\n",
+		assertEquals("<style>:root{--zk-color-primary:#0a7d5a}"
+				+ ":root:where([data-color-scheme=dark],[data-color-scheme=auto]){--zk-color-primary:"
+				+ "light-dark(#0a7d5a,oklch(from #0a7d5a 0.83 min(0.09, c) h))}</style>\n",
 				PageRenderer.outThemeStyle(defaults(null, null, "#0a7d5a")));
 	}
 
+	@Test
+	public void rootAttributesColorScheme() {
+		assertEquals(" data-density=\"compact\" data-color-scheme=\"dark\"",
+				PageRenderer.outThemeRootAttributes(defaults("compact", null, null, "dark"), ""));
+	}
+
+	@Test
+	public void rootAttributesPageColorSchemeWins() {
+		assertNull(PageRenderer.outThemeRootAttributes(defaults(null, null, null, "dark"),
+				"Data-Color-Scheme=\"light\""));
+	}
+
 	private static PageRenderer.MarbleThemeDefaults defaults(String density, String brand, String primaryColor) {
-		return new PageRenderer.MarbleThemeDefaults(density, brand, primaryColor);
+		return defaults(density, brand, primaryColor, null);
+	}
+
+	private static PageRenderer.MarbleThemeDefaults defaults(String density, String brand, String primaryColor,
+			String colorScheme) {
+		return new PageRenderer.MarbleThemeDefaults(density, brand, primaryColor, colorScheme);
 	}
 
 	private static void assertParsed(String density, String brand, String primaryColor) {

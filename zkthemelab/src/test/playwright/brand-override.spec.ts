@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { AGGREGATE_PAGES } from './aggregate-pages';
 import { expectVariantSectionShots, VARIANT_PAGES } from './variant-gallery';
+import { contrast, oklabL, readTokens, setScheme } from './dark-scan';
 
 // Brand-colour override guard.
 //
@@ -439,4 +440,44 @@ test.describe('brand-slate', () => {
     expect(slate.seed, '--zk-color-primary under data-brand="slate"').toBe(SLATE_SEED_RGB);
     expect(slate.button, 'the filled button follows the slate seed').toBe(SLATE_SEED_RGB);
   });
+});
+
+test.describe('brand-dark', () => {
+  const hexSeedStyle = (seed: string) => `:root{--zk-color-primary:${seed}}`
+    + `:root:where([data-color-scheme=dark],[data-color-scheme=auto]){--zk-color-primary:light-dark(${seed},`
+    + `oklch(from ${seed} 0.83 min(0.09, c) h))}`;
+  const BRANDS: { name: string; seed: number[]; brand?: string; style?: string }[] = [
+    { name: 'slate', seed: [80, 98, 116], brand: 'slate' },
+    { name: 'copper', seed: COPPER_SEED_RGB, brand: 'copper' },
+    { name: 'hex #6a1b9a', seed: [106, 27, 154], style: hexSeedStyle('#6a1b9a') },
+  ];
+  for (const b of BRANDS) {
+    test(`button — ${b.name} in dark takes the seed's dark tone, keeps its hue and the AA pairs`, async ({ page }) => {
+      await page.goto('/button.zul', { waitUntil: 'networkidle' });
+      if (b.style) await page.addStyleTag({ content: b.style });
+      if (b.brand) await page.evaluate((v) => { document.documentElement.dataset.brand = v; }, b.brand);
+      await setScheme(page, 'dark');
+      const t = await readTokens(page, ['--zk-color-primary', '--zk-color-on-primary', '--zk-color-primary-container',
+        '--zk-color-on-primary-container', '--zk-color-primary-fill']);
+      const primary = t['--zk-color-primary'];
+      const failures: string[] = [];
+      if (!(oklabL(primary) > 0.75)) failures.push(`primary L ${oklabL(primary).toFixed(3)} is not the dark scheme's light tone`);
+      const hue = hueDistance(rgbToOklch(primary.slice(0, 3)).h, rgbToOklch(b.seed).h);
+      if (hue > 3) failures.push(`primary hue is ${hue.toFixed(1)} degrees off the seed`);
+      for (const [fg, bg] of [['on-primary', 'primary'], ['on-primary-container', 'primary-container'], ['on-primary', 'primary-fill']]) {
+        const ratio = contrast(t[`--zk-color-${fg}`], t[`--zk-color-${bg}`]);
+        if (ratio < 4.5) failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)}`);
+      }
+      const fill = await page.evaluate(() => getComputedStyle(document.querySelector('.z-button:not([disabled])')!).backgroundColor);
+      const [fillToken] = Object.values(await readTokens(page, ['--zk-color-primary-fill']));
+      const probe = await page.evaluate((css) => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        return [d[0], d[1], d[2], d[3] / 255];
+      }, fill);
+      if (JSON.stringify(probe) !== JSON.stringify(fillToken)) failures.push(`the filled button ${fill} is not primary-fill`);
+      expect(failures, failures.join('\n')).toEqual([]);
+    });
+  }
 });

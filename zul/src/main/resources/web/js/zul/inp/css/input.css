@@ -40,6 +40,9 @@
     color: var(--zk-color-on-surface-variant);
     opacity: 1;
 }
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) :is(.z-textbox, .z-intbox, .z-decimalbox, .z-doublebox, .z-longbox)::placeholder {
+    color: light-dark(var(--zk-color-on-surface-variant), color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent));
+}
 
 /* Hover */
 .z-textbox:hover,
@@ -96,6 +99,13 @@
     border-color: var(--zk-color-outline-variant);
     cursor: not-allowed;
     pointer-events: none;
+}
+
+:where(:root[data-color-scheme="dark"], :root[data-color-scheme="auto"]) :is(.z-textbox[disabled], .z-intbox[disabled],
+    .z-decimalbox[disabled], .z-doublebox[disabled], .z-longbox[disabled], .z-textbox.z-textbox-disabled,
+    .z-intbox.z-intbox-disabled, .z-decimalbox.z-decimalbox-disabled, .z-doublebox.z-doublebox-disabled,
+    .z-longbox.z-longbox-disabled) {
+    border-color: light-dark(var(--zk-color-outline-variant), var(--zk-color-outline));
 }
 
 .z-textbox[readonly]:hover,

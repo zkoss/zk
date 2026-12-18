@@ -52,6 +52,9 @@
 .z-tabbox-left,
 .z-tabbox-right {
     overflow: hidden;
+    /* ZK-6430: one closed outline around the tab bar and the panels; the panels draw no frame of their own. */
+    border: 1px solid var(--zk-tab-border-color);
+    border-radius: var(--zk-shape-card);
 }
 
 /* ─── Tab bar (.z-tabs) ─────────────────────────────────────────────────── */
@@ -444,9 +447,6 @@
     overflow: auto;
     background-color: var(--zk-color-surface);
     position: relative;
-    border: 1px solid var(--zk-tab-border-color);
-    border-top: none;
-    border-radius: 0 0 var(--zk-shape-card) var(--zk-shape-card);
 }
 
 .z-tabpanel {
@@ -466,13 +466,6 @@
 .z-tabbox-bottom > .z-tabs {
     border-top: 1px solid var(--zk-tab-border-color);
     border-bottom: none;
-}
-
-/* Tabpanels border adjustment for bottom: border is on top/sides/none at bottom */
-.z-tabbox-bottom > .z-tabpanels {
-    border-top: 1px solid var(--zk-tab-border-color);
-    border-bottom: none;
-    border-radius: var(--zk-shape-card) var(--zk-shape-card) 0 0;
 }
 
 .z-tabbox-bottom > .z-tabs .z-tab {
@@ -591,6 +584,9 @@
 
 .z-tabbox-accordion > .z-tabpanels {
     display: block;
+    border: 1px solid var(--zk-tab-border-color);
+    border-top: none;
+    border-radius: 0 0 var(--zk-shape-card) var(--zk-shape-card);
     overflow: visible;
     background: var(--zk-color-surface);
     padding: 0;

@@ -1,0 +1,262 @@
+[
+  {
+    "token": "surface-variant",
+    "seeds": [
+      "stock",
+      "slate"
+    ],
+    "reason": "Marble keeps surface-variant equal to surface-container in both schemes: the light #f0f4fa is a container fill in many rules, and MD3's tone-30 surface-variant would turn each of those fills into a highlight.",
+    "maxDeltaTone": 18
+  },
+  {
+    "token": "surface-variant",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "Marble keeps surface-variant equal to surface-container in both schemes: the light #f0f4fa is a container fill in many rules, and MD3's tone-30 surface-variant would turn each of those fills into a highlight. MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxDeltaTone": 18,
+    "maxChromaDistance": 14.5
+  },
+  {
+    "token": "on-status",
+    "seeds": [
+      "stock",
+      "slate",
+      "copper"
+    ],
+    "reason": "One foreground shared by the success, warning, error and info status fills; a tone-20 of the info hue would put blue text on the green, orange and red fills, so it stays neutral at MD3's tone-20 lightness.",
+    "maxChromaDistance": 21
+  },
+  {
+    "token": "background",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 11.5
+  },
+  {
+    "token": "on-background",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12
+  },
+  {
+    "token": "surface",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 11.5
+  },
+  {
+    "token": "on-surface",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12
+  },
+  {
+    "token": "on-surface-variant",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 15.5
+  },
+  {
+    "token": "surface-container-lowest",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 11
+  },
+  {
+    "token": "surface-container-low",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 11.5
+  },
+  {
+    "token": "surface-container",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12.5
+  },
+  {
+    "token": "surface-container-high",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12
+  },
+  {
+    "token": "surface-container-highest",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 13.5
+  },
+  {
+    "token": "outline",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 15
+  },
+  {
+    "token": "outline-variant",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 14.5
+  },
+  {
+    "token": "inverse-surface",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12.5
+  },
+  {
+    "token": "inverse-on-surface",
+    "seeds": [
+      "copper"
+    ],
+    "reason": "MD3 tints the neutrals with the seed hue; Marble's light neutrals are brand-independent literals and the dark ones mirror that, so the copper seed's hue (about 50) and the neutrals' (about 245) sit on opposite sides of the chroma plane.",
+    "maxChromaDistance": 12
+  },
+  {
+    "token": "primary",
+    "seeds": [
+      "stock"
+    ],
+    "reason": "Dark primary keeps the seed's OKLCH hue (the same rule PageRenderer applies to an app's hex seed); CAM16 hue drifts ~8° at tone 80/20. ΔE2000 2.4–2.8.",
+    "maxChromaDistance": 5.5
+  },
+  {
+    "token": "on-primary",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow. Its CAM16 hue also drifts ~8° at tone 20.",
+    "maxChromaDistance": 13.5
+  },
+  {
+    "token": "warning-container",
+    "seeds": [
+      "stock",
+      "slate",
+      "copper"
+    ],
+    "reason": "The dark warning container turns toward amber as the light one does (calc(h + 35)), so it reads as a warning next to error-container instead of a second rust red; MD3 keeps the warning seed's hue.",
+    "maxChromaDistance": 24
+  },
+  {
+    "token": "warning",
+    "seeds": [
+      "stock",
+      "slate",
+      "copper"
+    ],
+    "reason": "Marble turns the dark warning toward amber, the hue its container already takes: at tone 80 the seed's own hue (about 38) sits beside the error tone (about 23), and the two read as one colour.",
+    "maxChromaDistance": 19.5
+  },
+  {
+    "token": "on-warning",
+    "seeds": [
+      "stock",
+      "slate",
+      "copper"
+    ],
+    "reason": "Marble turns the dark warning toward amber, the hue its container already takes: at tone 80 the seed's own hue (about 38) sits beside the error tone (about 23), and the two read as one colour.",
+    "maxChromaDistance": 19.5
+  },
+  {
+    "token": "on-warning-container",
+    "seeds": [
+      "stock",
+      "slate",
+      "copper"
+    ],
+    "reason": "Marble turns the dark warning toward amber, the hue its container already takes: at tone 80 the seed's own hue (about 38) sits beside the error tone (about 23), and the two read as one colour.",
+    "maxChromaDistance": 9.5
+  },
+  {
+    "token": "primary",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 18
+  },
+  {
+    "token": "primary-container",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 18.5
+  },
+  {
+    "token": "on-primary-container",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 11.5
+  },
+  {
+    "token": "inverse-primary",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 18.5
+  },
+  {
+    "token": "secondary",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 7
+  },
+  {
+    "token": "on-secondary",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 8
+  },
+  {
+    "token": "secondary-container",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 8.5
+  },
+  {
+    "token": "on-secondary-container",
+    "seeds": [
+      "slate"
+    ],
+    "reason": "Marble keeps a muted seed muted in dark: the tone-80 primary keeps the seed's own OKLCH chroma, capped at 0.09. MD3's TonalSpot lifts every seed to chroma 36, which made slate's dark primary more saturated than the stock blue's; the secondary roles derive from primary's chroma and follow.",
+    "maxChromaDistance": 7.5
+  }
+]

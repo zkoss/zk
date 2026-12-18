@@ -1324,7 +1324,10 @@ function registerGroupCheckbox(density: Density) {
     await expect(page.locator(`${GROUP_SELECT} tr.z-listitem-selected`)).toHaveCount(1);
     await page.mouse.move(0, 0);
     const group = await checkboxBox(page, GROUP_CHECKBOX);
-    expect(group['background-image'], 'the checked group checkbox paints its tick').toContain('check-white');
+    const tick = (selector: string) => page.locator(selector).first()
+      .evaluate((icon) => getComputedStyle(icon, '::after').maskImage);
+    expect(await tick(GROUP_CHECKBOX), 'the checked group checkbox paints its tick').toContain('check-white');
+    expect(await tick(GROUP_CHECKBOX)).toBe(await tick(ITEM_CHECKBOX));
     expect(group).toEqual(await checkboxBox(page, ITEM_CHECKBOX));
   });
 

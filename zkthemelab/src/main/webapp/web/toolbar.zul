@@ -62,7 +62,7 @@
                 <toolbar>
                     <toolbarbutton label="New" iconSclass="z-icon-file"/>
                     <toolbarbutton label="Open" iconSclass="z-icon-folder-open"/>
-                    <separator/>
+                    <separator bar="true"/>
                     <toolbarbutton label="Cut" iconSclass="z-icon-scissors"/>
                     <toolbarbutton label="Copy" iconSclass="z-icon-copy"/>
                     <toolbarbutton label="Paste" iconSclass="z-icon-clipboard"/>
@@ -125,7 +125,7 @@
                 <toolbar orient="vertical">
                     <toolbarbutton label="New" iconSclass="z-icon-file"/>
                     <toolbarbutton label="Open" iconSclass="z-icon-folder-open"/>
-                    <separator/>
+                    <separator bar="true"/>
                     <toolbarbutton label="Cut" iconSclass="z-icon-scissors"/>
                     <toolbarbutton label="Copy" iconSclass="z-icon-copy"/>
                 </toolbar>

@@ -108,3 +108,80 @@ test.describe('disabled fields', () => {
     });
   }
 });
+
+test.describe('checkbox toggle', () => {
+  const FIXTURE = '/pv/checkbox-toggle-disabled-guard.zul';
+  const DISABLED_OPACITY = 0.38;
+
+  const labelOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => {
+      let opacity = 1;
+      for (let n: Element | null = zk.Widget.$('$' + id).$n().querySelector('.z-checkbox-content'); n; n = n.parentElement)
+        opacity *= parseFloat(getComputedStyle(n).opacity);
+      return Math.round(opacity * 100) / 100;
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('checkbox toggle — a disabled toggle dims its label like the default and switch molds', { tag: '@ZK-6412' }, async ({ page }) => {
+    expect(await labelOpacity(page, 'defaultOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'switchOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOff')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleOnChecked')).toBe(DISABLED_OPACITY);
+    expect(await labelOpacity(page, 'toggleEnabled')).toBe(1);
+  });
+});
+
+test.describe('chip', () => {
+  const FIXTURE = '/pv/chip-disabled-close-guard.zul';
+
+  const closeOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => {
+      let opacity = 1;
+      for (let n: Element | null = zk.Widget.$('$' + id).$n().querySelector('.z-chip-close'); n; n = n.parentElement)
+        opacity *= parseFloat(getComputedStyle(n).opacity);
+      return Math.round(opacity * 1000) / 1000;
+    }, id);
+
+  const chipOpacity = (page: Page, id: string): Promise<number> =>
+    page.evaluate((id) => parseFloat(getComputedStyle(zk.Widget.$('$' + id).$n()).opacity), id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('chip — a disabled chip dims its close icon only once', { tag: '@ZK-6413' }, async ({ page }) => {
+    const enabled = await closeOpacity(page, 'enabled');
+    const expected = Math.round(enabled * await chipOpacity(page, 'disabled') * 1000) / 1000;
+    await expect.poll(() => closeOpacity(page, 'disabled')).toBe(expected);
+  });
+});
+
+test.describe('combobutton toolbar', () => {
+  const FIXTURE = '/pv/combobutton-toolbar-disabled-guard.zul';
+
+  const colors = (page: Page, id: string): Promise<{ border: string; divider: string }> =>
+    page.evaluate((id) => {
+      const root = zk.Widget.$('$' + id).$n();
+      return {
+        border: getComputedStyle(root).borderTopColor,
+        divider: getComputedStyle(root.querySelector('.z-combobutton-button')).borderLeftColor,
+      };
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto(FIXTURE, { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('combobutton toolbar — a disabled root border takes the divider\'s disabled colour', { tag: '@ZK-6414' }, async ({ page }) => {
+    const enabled = await colors(page, 'enabled');
+    const disabled = await colors(page, 'disabled');
+    expect(disabled.border).toBe(disabled.divider);
+    expect(disabled.border).not.toBe(enabled.border);
+  });
+});

@@ -65,18 +65,21 @@
     --zk-window-header-fg:      var(--zk-color-on-surface);
     --zk-window-icon-hover-bg:  var(--zk-color-surface-container);
     --zk-window-close-hover-bg: var(--zk-window-icon-hover-bg);
+    /* initial, not var(--zk-window-bg): resolved at :root it would hide a region override of --zk-window-bg. */
+    --zk-window-floating-bg:    initial;
+
+    --zk-paper-bg:              var(--zk-color-surface);
     /* header height / padding → --zk-window-header-height / --zk-header-padding-y. */
 
     /* ── Grid — outlined data table ──────────────────────────────────────
        Curated to the grid "lines" + fills. Secondary accents (group/foot
-       separators, legacy striping fallbacks) stay on the base tokens.
-       row-hover keeps its stock rgba literal (zero regression). */
+       separators, legacy striping fallbacks) stay on the base tokens. */
     --zk-grid-bg:           var(--zk-color-surface);
     --zk-grid-border-color: var(--zk-color-outline-variant);
     --zk-grid-radius:       var(--zk-shape-card);
     --zk-grid-header-fg:    var(--zk-color-on-surface-variant);
-    --zk-grid-row-hover-bg: rgba(0, 0, 0, 0.04);
-    --zk-grid-stripe-bg:    var(--zk-color-surface-container-lowest);
+    --zk-grid-row-hover-bg: rgb(from var(--zk-color-on-surface) r g b / 0.04);
+    --zk-grid-stripe-bg:    var(--zk-color-surface);
     --zk-grid-foot-bg:      var(--zk-color-surface-container-low);
     /* cell padding → --zk-grid-cell-padding (tokens/_sizing.css). */
 
@@ -88,7 +91,7 @@
     --zk-listbox-radius:       var(--zk-shape-card);
     --zk-listbox-header-fg:    var(--zk-color-on-surface-variant);
     --zk-listbox-row-hover-bg: color-mix(in srgb, var(--zk-color-on-surface) 8%, var(--zk-color-surface));
-    --zk-listbox-stripe-bg:    var(--zk-color-surface-container-lowest);
+    --zk-listbox-stripe-bg:    var(--zk-color-surface);
     --zk-listbox-selected-bg:  var(--zk-color-secondary-container);
     --zk-listbox-selected-fg:  var(--zk-color-on-secondary-container);
     /* cell padding → --zk-listbox-cell-padding (tokens/_sizing.css). */
@@ -137,7 +140,7 @@
     --zk-combobox-border-color-focus: var(--zk-color-primary);
     --zk-combobox-popup-bg:           var(--zk-color-surface);
     --zk-combobox-popup-radius:       var(--zk-shape-menu);
-    --zk-combobox-item-hover-bg:      rgba(0, 0, 0, 0.08);
+    --zk-combobox-item-hover-bg:      rgb(from var(--zk-color-on-surface) r g b / 0.08);
     --zk-combobox-selected-bg:        var(--zk-color-secondary-container);
     --zk-combobox-selected-fg:        var(--zk-color-on-secondary-container);
 
@@ -264,33 +267,16 @@
     /* ── Badge (native, ZK-6097) — the indicator resolves these. ZK always stamps
        a severity class (default `info`), and the indicator is a CHILD of it, so a
        per-severity rule on the indicator shadows any inherited :root/inline value.
-       We therefore route the default `info` fill through --zk-badge-bg here (no
+       We therefore route the default `info` pair through --zk-badge-bg/-fg here (no
        explicit .z-badge-info rule) so default badges stay region/inline overridable;
        the non-default severities (.z-badge-success/-warning/-error/-neutral) set
-       --zk-badge-bg per-variant and keep their semantic color. --zk-badge-fg and
-       --zk-badge-radius have no per-severity override, so they apply to every badge.
+       --zk-badge-bg/-fg per-variant and keep their semantic pair. --zk-badge-radius
+       has no per-severity override, so it applies to every badge.
+       Every pair is a filled-button pair (button.css), so a badge reads as a small
+       filled button: white on a capped fill in light, dark on a light fill in dark.
        Dot-mode radius stays 50% in badge.css (shape mode, not a themeable knob). */
-    /* Every badge fill is a BRIGHT accent, so the label is DARK, not white.
-       MD3's contract is the tonal pair — a light tone carries a dark on-colour;
-       white on a light tone is the one combination MD3 never produces. With white
-       text four of the five severities missed the AA 4.5:1 floor that 12px text
-       needs (success 2.78, warning 2.16, error 3.49, neutral 2.68); with the
-       dark label every one clears it by a wide margin (6.64 / 8.37 / 5.43 / 6.84),
-       and no background moved. The same --zk-color-on-surface tone already labels
-       the warning/error toast on its tinted container, so this is an established
-       pattern here, not a new one.
-
-       The four non-default severities read the already-bright
-       --zk-color-status-{success,warning,error,neutral} in badge.css. The default
-       (info) needs a bright counterpart derived here, because
-       --zk-color-status-info is deliberately DARK — it is mostly a text/icon token
-       (.z-text-info, the notification and confirmpopup icons, --zk-toast-accent),
-       and marble-issue#2 darkened it to 4.54:1 on white. L 0.70 sits with the four
-       siblings (0.65-0.77) and c * 1.3 restores the chroma parity that darkening
-       cost it — the only chroma scale in this file that goes UP, for that reason.
-       Dark label on it: 7.17:1. */
-    --zk-badge-bg:     oklch(from var(--zk-color-status-info) 0.70 calc(c * 1.3) h);  /* ≈ #00ade9 */
-    --zk-badge-fg:     var(--zk-color-on-surface);
+    --zk-badge-bg:     var(--zk-color-status-info-fill);
+    --zk-badge-fg:     var(--zk-color-on-status);
     --zk-badge-radius: 10px;
 
     /* ── Chip (native, ZK-6097) — base default hoisted here so a :root/region
@@ -359,7 +345,7 @@
     --zk-combobutton-bg:             var(--zk-color-primary);
     --zk-combobutton-fg:             var(--zk-color-on-primary);
     --zk-combobutton-radius:         var(--zk-shape-button);
-    --zk-combobutton-divider-color:  rgba(255, 255, 255, 0.3);
+    --zk-combobutton-divider-color:  rgb(from var(--zk-color-on-primary) r g b / 0.3);
     --zk-combobutton-overlay-color:  var(--zk-state-darken-color);
     --zk-combobutton-hover-opacity:  var(--zk-state-hover-opacity);
     --zk-combobutton-focus-opacity:  var(--zk-state-focus-opacity);
@@ -534,9 +520,8 @@
        indeterminate swap to a single accent (mold fill + border + the
        hover-ring tint), the defining state — same "one knob, several
        roles" precedent as tab/calendar's accent. The checkmark/dash glyph
-       is a literal-color SVG baked into a background-image data URI (same
-       limitation as selectbox's chevron), so it stays hardcoded, not a
-       knob. Disabled dims via opacity only, not knob-driven (same
+       is an SVG mask painted with --zk-color-on-primary, so it follows
+       the color scheme without a knob of its own. Disabled dims via opacity only, not knob-driven (same
        convention as button/input/rating). Out of scope for this pass: the
        switch/toggle molds are distinct visual treatments and keep reading
        base tokens directly; radio/radiogroup are a separate widget. */
@@ -597,47 +582,22 @@
     --zk-popup-radius:       var(--zk-shape-corner-extra-small);
     --zk-popup-elevation:    var(--zk-elevation-dropdown);
 
-    /* ── Notification — floating alert (Clients.showNotification()) ──────
-       Notification.show() turns a null type into "info", so these knobs drive
-       the INFO (default) variant's fill/text and its pointer arrows, plus the
-       untyped base .z-notification-content; warning/error pin their own
-       bg/fg via higher-specificity compound selectors (same treatment as
-       toast and button/progressmeter's color variants), so a typed
-       warning/error notification is unaffected by an override. There is no
-       accent knob: the left accent stripe was removed (MD3 alerts carry
-       severity with the leading icon + container tint, not a leading color
-       bar), and an untyped notification renders no icon glyph at all — ZK
-       picks the glyph class from its type map, so with no type there is
-       nothing left for an accent color to paint. Elevation (box-shadow) stays
-       on its base token, not knob-driven — a deliberate curation choice to
-       keep the surface small (same convention as calendar/slider's minor
-       sub-features); height/width stay in tokens/_sizing.css (size
-       dimension, not appearance). The close-button icon's `color: inherit`
-       reads from .z-notification, not .z-notification-content, so it is
-       unaffected by these knobs — unchanged behavior either way. */
-    --zk-notification-bg:     var(--zk-color-surface-container-highest);
-    --zk-notification-fg:     var(--zk-color-on-surface);
+    /* Notification (Clients.showNotification()): a null type renders as info, so these knobs drive the info variant and the untyped
+       base; warning and error read their own -warning-bg/-error-bg (the status tone mixed into the surface) and pin their fg. */
+    --zk-notification-bg:         color-mix(in oklab, var(--zk-color-status-info) 8%, var(--zk-color-surface));
+    --zk-notification-warning-bg: color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface));
+    --zk-notification-error-bg:   color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface));
+    --zk-notification-fg:         var(--zk-color-on-surface);
     --zk-notification-radius: var(--zk-shape-corner-extra-small);
 
-    /* ── Toast — MD3 snackbar (zkmax) ─────────────────────────────────────
-       Every toast always carries a type variant (Toast.show() defaults a
-       null type to "info"), so unlike notification there is no untyped base
-       fill to route through — these knobs drive the INFO (default) variant;
-       warning/error pin their own bg/fg/accent via higher-specificity rules
-       (same treatment as notification's type variants), so a typed toast is
-       unaffected by an override. --zk-toast-accent colors the icon. (It also
-       colored a left accent stripe until that was removed for MD3 fidelity;
-       unlike notification the knob survives, because Toast.show() defaults a
-       null type to "info", so a toast always carries a type and therefore
-       always renders an icon glyph for the knob to paint.)
-       --zk-toast-radius is shared by EVERY toast (declared on the base
-       .z-toast-content rule, not per-type). The close-icon color per type
-       stays on its own token, not knob-driven (same convention as
-       notification's close icon). */
-    --zk-toast-bg:     var(--zk-color-surface-container-highest);
-    --zk-toast-fg:     var(--zk-color-on-surface);
+    /* Toast (zkmax): a null type renders as info, so these knobs drive the info variant; warning and error read their own
+       -warning-bg/-error-bg and pin their fg and accent. --zk-toast-accent colours the icon; --zk-toast-radius applies to every toast. */
+    --zk-toast-bg:         color-mix(in oklab, var(--zk-color-status-info) 8%, var(--zk-color-surface));
+    --zk-toast-warning-bg: color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface));
+    --zk-toast-error-bg:   color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface));
+    --zk-toast-fg:         var(--zk-color-on-surface);
     --zk-toast-radius: var(--zk-shape-corner-extra-small);
-    /* status-info mixed 20% toward on-surface: the raw tone is 3.68:1 on the default
+    /* status-info mixed 20% toward on-surface: the raw tone is 4.12:1 on the default
        fill, below the 4.5:1 floor. The icon paints this value as-is, so an override
        shows exactly the colour it sets. */
     --zk-toast-accent: color-mix(in srgb, var(--zk-color-status-info) 80%, var(--zk-color-on-surface));
@@ -862,8 +822,7 @@
        stripe/foot rows exist in this component): border-color is shared by
        the wrapper's own border, the header's border-bottom, and each row's
        border-bottom — one knob, several roles, the same precedent as
-       grid-border-color. row-hover keeps its stock rgba literal (zero
-       regression, same as grid-row-hover-bg). The sort-icon color, the
+       grid-border-color. The sort-icon color, the
        sort-hover tint, and the custom WScroll scrollbar's thumb/track colors
        stay on base tokens — minor sub-features kept out of the curated
        surface (same convention as grid's column-sort-icon/sort-hover). Cell
@@ -873,7 +832,7 @@
     --zk-biglistbox-border-color: var(--zk-color-outline-variant);
     --zk-biglistbox-radius:       var(--zk-shape-card);
     --zk-biglistbox-header-fg:    var(--zk-color-on-surface-variant);
-    --zk-biglistbox-row-hover-bg: rgba(0, 0, 0, 0.04);
+    --zk-biglistbox-row-hover-bg: rgb(from var(--zk-color-on-surface) r g b / 0.04);
     --zk-biglistbox-row-selected-bg: var(--zk-color-secondary-container);    /* list-row selection family, as listbox */
     --zk-biglistbox-row-selected-fg: var(--zk-color-on-secondary-container);
 
@@ -1037,8 +996,8 @@
        resting border AND every connector-line role (bus segments, both
        drop directions) — one knob, several roles, the same convention as
        grid/messagebox/toolbar's shared border-color. Hover swaps the card's
-       border to -border-color-hover and its fill to -hover-bg (kept as the
-       stock rgba literal, same convention as grid/combobox's row-hover-bg).
+       border to -border-color-hover and its fill to -hover-bg (the same
+       on-surface state layer as grid/combobox's row-hover-bg).
        Selected is the defining state — its own bg/border/fg triad, the same
        three-axis shape as chip's bg/border/color; the selected node's icon
        reads the same -selected-fg (one knob, several roles, same convention
@@ -1055,7 +1014,7 @@
     --zk-organigram-border-color:          var(--zk-color-outline-variant);
     --zk-organigram-border-color-hover:    var(--zk-color-on-surface);
     --zk-organigram-radius:                var(--zk-shape-card);
-    --zk-organigram-hover-bg:              rgba(0, 0, 0, 0.04);
+    --zk-organigram-hover-bg:              rgb(from var(--zk-color-on-surface) r g b / 0.04);
     --zk-organigram-selected-bg:           var(--zk-color-primary-container);
     --zk-organigram-selected-border-color: var(--zk-color-primary);
     --zk-organigram-selected-fg:           var(--zk-color-on-primary-container);
@@ -1303,4 +1262,78 @@
     --zk-button-padding-y: 6px;
     --zk-colorbox-padding: 3px;
     --zk-colorbox-button-width: 14px;
+}
+
+/* After :root at the same specificity: these win over the defaults above, and an adopter's later :root override wins over them. */
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+    --zk-paper-bg:               light-dark(var(--zk-color-surface), var(--zk-color-surface-container-low));
+    --zk-messagebox-bg:          light-dark(var(--zk-color-surface), var(--zk-color-surface-container-high));
+    --zk-popup-bg:               light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-menupopup-bg:           light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-combobox-popup-bg:      light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-datebox-popup-bg:       light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-bandbox-popup-bg:       light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-daterangebox-popup-bg:  light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-timepicker-popup-bg:    light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-chosenbox-popup-bg:     light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-cascader-popup-bg:      light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-searchbox-popup-bg:     light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-colorbox-popup-bg:      light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-tbeditor-popup-bg:      light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
+    --zk-confirmpopup-bg:        light-dark(var(--zk-color-surface-container-low), var(--zk-color-surface-container));
+    --zk-coachmark-bg:           light-dark(var(--zk-color-surface-container-low), var(--zk-color-surface-container));
+    --zk-drawer-bg:              light-dark(var(--zk-color-surface), var(--zk-color-surface-container-high));
+
+    --zk-notification-bg:         light-dark(color-mix(in oklab, var(--zk-color-status-info) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-status-info) 22%, var(--zk-color-surface)));
+    --zk-notification-warning-bg: light-dark(color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-status-warning) 22%, var(--zk-color-surface)));
+    --zk-notification-error-bg:   light-dark(color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-error) 22%, var(--zk-color-surface)));
+    --zk-toast-bg:                light-dark(color-mix(in oklab, var(--zk-color-status-info) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-status-info) 22%, var(--zk-color-surface)));
+    --zk-toast-warning-bg:        light-dark(color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-status-warning) 22%, var(--zk-color-surface)));
+    --zk-toast-error-bg:          light-dark(color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-error) 22%, var(--zk-color-surface)));
+
+    --zk-carousel-arrow-fg:       light-dark(var(--zk-color-inverse-on-surface), var(--zk-color-on-surface));
+    --zk-carousel-indicator-ring: light-dark(var(--zk-color-inverse-on-surface), var(--zk-color-on-surface));
+    --zk-carousel-label-fg:       light-dark(var(--zk-color-inverse-on-surface), var(--zk-color-on-surface));
+
+    --zk-codeeditor-background: light-dark(#1e1e1e, var(--zk-color-surface-container-lowest));
+    --zk-codeeditor-dark-border-color:       light-dark(rgba(255, 255, 255, 0.23), var(--zk-codeeditor-border-color));
+    --zk-codeeditor-dark-border-color-hover: light-dark(rgba(255, 255, 255, 0.6), var(--zk-codeeditor-border-color-hover));
+}
+
+/* A region override: inside a card it hides an app's :root override of these knobs; override them on the .z-paper. */
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-paper {
+    --zk-color-surface:          var(--zk-paper-bg);
+    --zk-window-bg:              var(--zk-color-surface);
+    --zk-grid-bg:                var(--zk-color-surface);
+    --zk-grid-stripe-bg:         var(--zk-color-surface);
+    --zk-listbox-bg:             var(--zk-color-surface);
+    --zk-listbox-stripe-bg:      var(--zk-color-surface);
+    --zk-tree-bg:                var(--zk-color-surface);
+    --zk-panel-bg:               var(--zk-color-surface);
+    --zk-groupbox-bg:            var(--zk-color-surface);
+    --zk-tab-bg:                 var(--zk-color-surface);
+    --zk-toolbar-bg:             var(--zk-color-surface);
+    --zk-calendar-bg:            var(--zk-color-surface);
+    --zk-biglistbox-bg:          var(--zk-color-surface);
+    --zk-organigram-bg:          var(--zk-color-surface);
+    --zk-portallayout-bg:        var(--zk-color-surface);
+    --zk-goldenlayout-panel-bg:  var(--zk-color-surface);
+    --zk-input-bg:               var(--zk-color-surface);
+    --zk-combobox-bg:            var(--zk-color-surface);
+    --zk-datebox-bg:             var(--zk-color-surface);
+    --zk-timebox-bg:             var(--zk-color-surface);
+    --zk-spinner-bg:             var(--zk-color-surface);
+    --zk-bandbox-bg:             var(--zk-color-surface);
+    --zk-daterangebox-bg:        var(--zk-color-surface);
+    --zk-timepicker-bg:          var(--zk-color-surface);
+    --zk-chosenbox-bg:           var(--zk-color-surface);
+    --zk-paging-input-bg:        var(--zk-color-surface);
+    --zk-selectbox-bg:           var(--zk-color-surface);
+    --zk-cascader-bg:            var(--zk-color-surface);
+    --zk-searchbox-bg:           var(--zk-color-surface);
+    --zk-colorbox-bg:            var(--zk-color-surface);
+    --zk-tbeditor-bg:            var(--zk-color-surface);
+    --zk-codeeditor-bg:          var(--zk-color-surface);
+    --zk-pdfviewer-bg:           var(--zk-color-surface);
+    --zk-signature-bg:           var(--zk-color-surface);
 }

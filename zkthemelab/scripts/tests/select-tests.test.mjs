@@ -3,8 +3,12 @@
 // and what Playwright itself lists, so none of them depends on how many tests the suite has.
 // SELECT_TESTS_SCRIPT and GREP_TITLES_REPORTER point the tests at another revision of a script.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { before, describe, it } from 'node:test';
-import { run, scriptUnderTest, ZKTHEMELAB_DIR } from './helpers.mjs';
+import { execFileSync } from 'node:child_process';
+import { makeTempDir, removeTempDir, run, scriptUnderTest, ZKTHEMELAB_DIR } from './helpers.mjs';
 
 const SELECT_TESTS = scriptUnderTest('select-tests.mjs', 'SELECT_TESTS_SCRIPT');
 const GREP_TITLES_REPORTER = scriptUnderTest('grep-titles-reporter.mjs', 'GREP_TITLES_REPORTER');
@@ -155,5 +159,92 @@ describe('the titles grep-titles-reporter prints', () => {
       file: 'paging-preview.spec.ts', title: 'default-mold pagings show First / Last and the detailed one its detail on a tablet @tablet' });
     assert.equal(test.grepTitle, pathOf(test));
     assert.equal(atCount(test.grepTitle), 1);
+  });
+});
+
+describe('a dark-branch-only token change', () => {
+  const COLORS_REL = 'zul/src/main/resources/web/zul/css/tokens/_colors.css';
+  const ZK_ROOT = path.resolve(ZKTHEMELAB_DIR, '..');
+  const COLORS_CSS = fs.readFileSync(path.join(ZK_ROOT, COLORS_REL), 'utf8');
+  const DARK_DECLARATION = /(--zk-color-surface-container-high: light-dark\()(#e8eef7), (oklch\(0\.285 0\.01 255\))\)/;
+  const PRINT_RULE = /(@media print \{\s*:root:where\(\[data-color-scheme\]\) \{ color-scheme: )light;/;
+  const edit = (pattern, replacement) => {
+    const edited = COLORS_CSS.replace(pattern, replacement);
+    assert.notEqual(edited, COLORS_CSS, `${pattern} no longer matches tokens/_colors.css; update the test input`);
+    return edited;
+  };
+
+  const baseTreeWith = (colorsText) => {
+    const dir = makeTempDir();
+    try {
+      const gitEnv = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
+      const git = (args, input) => execFileSync('git', ['-C', ZK_ROOT, ...args], { encoding: 'utf8', env: gitEnv, input }).trim();
+      git(['read-tree', 'HEAD']);
+      const blob = git(['hash-object', '-w', '--stdin'], colorsText);
+      git(['update-index', '--cacheinfo', `100644,${blob},${COLORS_REL}`]);
+      return git(['write-tree']);
+    } finally {
+      removeTempDir(dir);
+    }
+  };
+
+  let isDarkBranchOnlyChange;
+  let DARK_TOKEN_PROJECTS;
+  before(async () => {
+    ({ isDarkBranchOnlyChange, DARK_TOKEN_PROJECTS } = await import(pathToFileURL(SELECT_TESTS).href));
+  });
+
+  it('S1: a change to the second light-dark() argument of the dark block selects the dark projects and the light guards', async () => {
+    const base = baseTreeWith(edit(DARK_DECLARATION, '$1$2, oklch(0.3 0.01 255))'));
+    const result = await select('--json', '--base', base, '--only', COLORS_REL);
+    assert.equal(result.status, 0, result.stderr);
+    const selected = JSON.parse(result.stdout);
+    assert.equal(selected.mode, 'partial', selected.reasons.join('\n'));
+    assert.deepEqual(Object.keys(selected.tests).sort(), ['chromium', 'compact', 'dark', 'dark-gallery', 'dark-gallery-tablet']);
+    const listed = await listWithPlaywright(['--reporter=json']);
+    assert.equal(listed.status, 0, listed.stderr);
+    assert.deepEqual(selected.tests, Object.fromEntries(Object.entries(countByProject(testsOfJsonReport(listed.stdout)))
+      .filter(([project]) => DARK_TOKEN_PROJECTS.includes(project))), 'every test of those projects, no other');
+  });
+
+  it('S1b: the same path with a light-branch edit stays a full run', async () => {
+    const base = baseTreeWith(edit(DARK_DECLARATION, '$1#e9eef7, $3)'));
+    const result = await select('--json', '--base', base, '--only', COLORS_REL);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).mode, 'full');
+  });
+
+  it('S2: a change to the first light-dark() argument, the light branch, stays a full run', () => {
+    assert.equal(typeof isDarkBranchOnlyChange, 'function', 'select-tests.mjs exports isDarkBranchOnlyChange');
+    assert.equal(isDarkBranchOnlyChange(COLORS_CSS, edit(DARK_DECLARATION, '$1#e9eef7, $3)')), false);
+  });
+
+  it('S3: a change to the color-scheme of @media print stays a full run', () => {
+    assert.equal(typeof isDarkBranchOnlyChange, 'function', 'select-tests.mjs exports isDarkBranchOnlyChange');
+    assert.equal(isDarkBranchOnlyChange(COLORS_CSS, edit(PRINT_RULE, '$1light dark;')), false);
+    assert.equal(isDarkBranchOnlyChange(COLORS_CSS, edit(/--zk-color-on-status: {6}#ffffff;/, '--zk-color-on-status:      #fefefe;')), false,
+      'a light :root token');
+    assert.equal(isDarkBranchOnlyChange(COLORS_CSS, COLORS_CSS), false, 'no change');
+  });
+
+  it('S4: a change to dark-gallery.spec.ts selects only the dark-gallery projects', async () => {
+    const answer = await selectJson('zkthemelab/src/test/playwright/dark-gallery.spec.ts');
+    assert.equal(answer.mode, 'partial', answer.reasons.join('\n'));
+    assert.ok('dark-gallery' in answer.tests, JSON.stringify(answer.tests));
+    for (const project of Object.keys(answer.tests)) assert.match(project, /^dark-gallery(-tablet)?$/);
+  });
+
+  it('S6: a dark gallery baseline image selects only its page\'s dark-gallery test', async () => {
+    const answer = await selectJson('zkthemelab/doc/screenshots/button-dark-01-filled.png');
+    assert.equal(answer.mode, 'partial', answer.reasons.join('\n'));
+    assert.deepEqual(answer.tests, { dark: 1 });
+  });
+
+  it('S5 (documentation check): README-select-tests.md lists the dark-branch rule and its projects', () => {
+    const readme = fs.readFileSync(path.join(ZKTHEMELAB_DIR, 'scripts/README-select-tests.md'), 'utf8');
+    assert.match(readme, /isDarkBranchOnlyChange/);
+    for (const project of ['dark', 'dark-gallery', 'dark-gallery-tablet', 'chromium', 'compact']) {
+      assert.ok(readme.includes(`\`${project}\``), `README names \`${project}\``);
+    }
   });
 });

@@ -275,6 +275,10 @@
     box-shadow: 0 0 0 2px var(--zk-color-inverse-on-surface);
 }
 
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) :is(.z-carousel-arrow, .z-carousel-indicator):focus-visible {
+    box-shadow: 0 0 0 2px light-dark(var(--zk-color-inverse-on-surface), var(--zk-color-on-surface));
+}
+
 /* ─── Status: always-present live-region span, visually hidden (sr-only) ── */
 .z-carousel-status {
     position: absolute;

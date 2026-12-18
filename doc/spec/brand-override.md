@@ -58,8 +58,9 @@ preset name:
 </library-property>
 ```
 
-A hex seed is rendered as `<style>:root{--zk-color-primary:#6a1b9a}</style>` right after
-the theme stylesheets (before the page's own `<?link?>` CSS, which can still override it);
+A hex seed is rendered as a `<style>` with two rules, `:root{--zk-color-primary:#6a1b9a}` and
+its dark counterpart (see [Dark scheme](#dark-scheme)), right after the theme stylesheets
+(before the page's own `<?link?>` CSS, which can still override it);
 a preset name is rendered as `data-brand` on `<html>`. Either way it is in the page, so
 there is no flash. Other formats are logged and ignored. Like the density property, it
 applies when ZK renders the whole HTML document (a top-level ZUL page); runtime
@@ -90,6 +91,37 @@ independent accent:
 ```
 
 That's the whole contract: **set the seed(s); the palette follows.**
+
+### Dark scheme
+
+Under `data-color-scheme="dark"` (or `"auto"` on a dark OS) Marble switches each seed to its
+dark tone with `light-dark()` ([dark-mode.md](dark-mode.md)). A plain
+`:root{--zk-color-primary:X}` rule replaces that declaration, so **X is used as-is in dark**:
+a declaration cannot derive from the value it replaces. A mid-to-dark brand color then falls
+well below 4.5:1 on the dark surface as text, icon and focus color, and the
+`--zk-color-on-primary` text on the fill derived from it fails as well.
+
+Two ways to give your seed its dark tone:
+
+- Set `org.zkoss.theme.marble.brand` to the hex: it renders both rules.
+- Or add, **after** your `:root` rule:
+
+  ```css
+  :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) {
+      --zk-color-primary: light-dark(#6a1b9a, oklch(from #6a1b9a 0.83 min(0.09, c) h));
+  }
+  ```
+
+  The light branch repeats the light seed, so the light scheme (no attribute, `light`, or
+  `auto` on a light OS) is unchanged. The selector has the specificity of the plain `:root`
+  rule, so it must come after it.
+
+For another seed, copy that role's dark branch from
+[_colors.css](../../zul/src/main/resources/web/zul/css/tokens/_colors.css) and put your seed
+in both branches (for `--zk-color-error`:
+`light-dark(X, oklch(from X 0.84 calc(c * 0.45) h))`). The rule does not combine with a
+`data-brand` preset: the preset's own dark rule (`:root[data-brand="…"]:where(…)`) is more
+specific and wins.
 
 ## Filled surfaces stay legible on any seed — the `-fill` cap
 
@@ -159,18 +191,21 @@ its own role's seed.
 `L` was set to each legacy hex's measured OKLab lightness and the chroma scale `k` to
 its measured chroma level, so the **default** palette reproduces the previous look
 within a small, verified ΔE. The `warning-container` is the one derivation that also
-turns the hue: `h + 35` rotates the seed's hue toward yellow. With the seed's own hue
-(39.6° after the darkening below) it sat 13° from `error-container` and the two read as
-the same peach side by side; the +35° step lands on the legacy amber and,
-being relative, still follows an overridden warning seed.
+turns the hue: `h + 35` rotates the seed's hue toward yellow. With the seed's own hue it
+sits about 18° from `error-container` and the two read as the same peach side by side;
+the +35° step lands near the legacy amber and, being relative, still follows an
+overridden warning seed.
 
-Two seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
+Three seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
 claim does not cover them: `secondary` is derived from primary rather than set as a teal
-literal, and `--zk-color-warning` is a darker seed than the legacy `#ed6c02`, because the
-seed is used as text and `#ed6c02` measured 3.11:1 on white. Their containers still derive by the same tone-pinned recipe.
+literal; `--zk-color-warning` is a darker, more orange seed than the legacy `#ed6c02`, and
+`--zk-color-success` an emerald instead of the legacy green, because both seeds are used as
+text and must hold 4.5:1 on white and on their own hover tint (`#ed6c02` measured 3.11:1 on
+white). Their containers still derive by the same tone-pinned recipe.
 
-**Browser support:** relative-color `oklch(from …)` is available in Chrome 119+,
-Safari 16.4+, and Firefox 128+ — within Marble's modern-browser support window.
+**Browser support:** relative-color `oklch(from …)` with `l` and `h` arithmetic computes
+correctly in Chrome 122+, Safari 18+ and Firefox 128+, Marble's browser baseline; Chrome 119–121
+and Safari 16.4–17.x implement it only partially.
 
 ## Built-in presets + the `MarbleBrand` runtime switcher
 
@@ -191,6 +226,9 @@ wins regardless of bundle order. There is **no `default` block** — the default
 blue) is just the base `:root`, reached by removing the attribute. All three brands are
 mid-to-dark, so the literal white `--zk-color-on-primary` stays AA on their solid fills;
 a light preset would also need `--zk-color-on-primary` (the caveat above).
+Each preset also carries its own dark rule, `:root[data-brand="…"]:where([data-color-scheme="dark"], [data-color-scheme="auto"])`,
+which gives its seed the dark tone (and Copper its dark secondary), so a preset needs no
+[dark recipe](#dark-scheme).
 
 Flip a preset from Java with the `MarbleBrand` helper
 ([MarbleBrand.java](../../zul/src/main/java/org/zkoss/zul/theme/MarbleBrand.java)):
@@ -207,8 +245,9 @@ presets override only the seed and rely on the `oklch(from …)` derivations dec
 `:root`. A `data-brand` on a descendant would *not* re-derive the containers there (they
 resolved at `:root` and inherit frozen), and a brand is an app-wide identity anyway — so
 `MarbleBrand` exposes a single whole-app method. Prefer the `org.zkoss.theme.marble.brand`
-library property or the static `:root` rule (above) for a fixed default; the runtime
-helper runs after first paint and can flash (FOUC).
+library property or the static `:root` rule (above, with its [dark rule](#dark-scheme) when the
+app offers dark) for a fixed default; the runtime helper runs after first paint and can flash
+(FOUC).
 
 **Try it:** the `usecase/brand-switcher.zul` showcase page (nav: *Use Cases → Brand
 Presets*, deep link `usecase/index.zul#usecase/brand-switcher`) has clickable swatches, a
