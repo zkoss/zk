@@ -24,6 +24,21 @@ import org.zkoss.zul.impl.Utils;
  * a trigger component. Fires {@link Events#ON_OK} when the user confirms,
  * {@link Events#ON_CANCEL} when they cancel or dismiss.
  *
+ * <p>Events:
+ * <ul>
+ * <li>onOK: sent to the server when the user clicks the OK button (or presses
+ * Enter while it is the focused or default button). The popup then closes.</li>
+ * <li>onCancel: sent to the server when the popup is closed in any other way: the
+ * Cancel button, the Escape key, a click outside of the popup, or a call of
+ * {@link #close}.</li>
+ * </ul>
+ * The popup shows the {@link #getTitle title}, an icon, the
+ * {@link #getMessage message} (both as plain text, never as HTML) and the OK and
+ * Cancel buttons, whose labels come from the locale; it cannot have children.
+ * It is opened like any {@link Popup}, and is always positioned next to the
+ * reference component according to {@link #getPlacement}, whatever position
+ * {@link #open(org.zkoss.zk.ui.Component, String)} is given.
+ *
  * <p>Default {@link #getZclass}: "z-confirmpopup".
  *
  * @author yuehfeng
@@ -48,14 +63,22 @@ public class Confirmpopup extends Popup {
 	private String _placement = DEFAULT_PLACEMENT;
 	private String _defaultFocus = DEFAULT_FOCUS;
 
+	/** Creates a popup with no message.
+	 */
 	public Confirmpopup() {
 	}
 
+	/** Creates a popup with the specified message.
+	 * @param message the message; see {@link #setMessage}
+	 */
 	public Confirmpopup(String message) {
 		setMessage(message);
 	}
 
 	/** Returns the optional title row shown above the message body.
+	 * <p>Default: {@code null} (no title row).
+	 * @return the title, or null if there is none
+	 * @see #setTitle
 	 * @since 11.0.0
 	 */
 	public String getTitle() {
@@ -66,6 +89,7 @@ public class Confirmpopup extends Popup {
 	 * @param title the title text; {@code null} or an empty string clears it
 	 *        (the popup renders with no title row). Pushes the change to the
 	 *        client via {@code smartUpdate}.
+	 * @see #getTitle
 	 * @since 11.0.0
 	 */
 	public void setTitle(String title) {
@@ -79,6 +103,8 @@ public class Confirmpopup extends Popup {
 
 	/** Returns the confirmation message shown in the popup body.
 	 * <p>Default: {@code null} (no message).
+	 * @return the message, or null if there is none
+	 * @see #setMessage
 	 * @since 11.0.0
 	 */
 	public String getMessage() {
@@ -88,6 +114,7 @@ public class Confirmpopup extends Popup {
 	/** Sets the confirmation message shown in the popup body.
 	 * @param message the message text; {@code null} or an empty string clears
 	 *        it. Pushes the change to the client via {@code smartUpdate}.
+	 * @see #getMessage
 	 * @since 11.0.0
 	 */
 	public void setMessage(String message) {
@@ -102,6 +129,8 @@ public class Confirmpopup extends Popup {
 	/** Returns the icon CSS class shown beside the message.
 	 * <p>Default: {@value #DEFAULT_ICON_SCLASS}. An empty string means the
 	 * icon is explicitly suppressed (no icon node is rendered).
+	 * @return the icon CSS class, never null
+	 * @see #setIconSclass
 	 * @since 11.0.0
 	 */
 	public String getIconSclass() {
@@ -109,12 +138,15 @@ public class Confirmpopup extends Popup {
 	}
 
 	/** Sets the icon CSS class.
+	 * If the value is changed, it is pushed to the client via {@code smartUpdate}.
 	 * <ul>
 	 *   <li>{@code null} restores the default ({@value #DEFAULT_ICON_SCLASS}).</li>
 	 *   <li>An empty string explicitly suppresses the icon — the popup renders
 	 *       with no icon node.</li>
 	 *   <li>Any other value is used as the icon's CSS class.</li>
 	 * </ul>
+	 * @param iconSclass the icon CSS class, as described above
+	 * @see #getIconSclass
 	 */
 	public void setIconSclass(String iconSclass) {
 		String next = (iconSclass == null) ? DEFAULT_ICON_SCLASS : iconSclass;
@@ -127,6 +159,8 @@ public class Confirmpopup extends Popup {
 	/** Returns the severity, which drives the icon/color styling of the popup.
 	 * <p>Default: {@value #DEFAULT_SEVERITY}. One of "info", "success",
 	 * "warning", "error" or "neutral".
+	 * @return the severity, never null
+	 * @see #setSeverity
 	 * @since 11.0.0
 	 */
 	public String getSeverity() {
@@ -140,6 +174,7 @@ public class Confirmpopup extends Popup {
 	 *        {@code smartUpdate}.
 	 * @throws WrongValueException if {@code severity} is non-null and is not one
 	 *         of the accepted tokens.
+	 * @see #getSeverity
 	 * @since 11.0.0
 	 */
 	public void setSeverity(String severity) throws WrongValueException {
@@ -152,10 +187,10 @@ public class Confirmpopup extends Popup {
 		}
 	}
 
-	/**
-	 * @return the placement of this popup relative to the trigger element.
-	 *         One of "top" (default) / "bottom" / "left" / "right". The
-	 *         arrow points from this popup toward the trigger.
+	/** Returns the placement of this popup relative to the trigger element.
+	 * @return the placement, one of "top" (default) / "bottom" / "left" / "right".
+	 *         The arrow points from this popup toward the trigger.
+	 * @see #setPlacement
 	 * @since 11.0.0
 	 */
 	public String getPlacement() {
@@ -168,6 +203,7 @@ public class Confirmpopup extends Popup {
 	 *        Pushes the change to the client via {@code smartUpdate}.
 	 * @throws WrongValueException if {@code placement} is non-null and is not
 	 *         one of the accepted tokens.
+	 * @see #getPlacement
 	 * @since 11.0.0
 	 */
 	public void setPlacement(String placement) throws WrongValueException {
@@ -180,11 +216,12 @@ public class Confirmpopup extends Popup {
 		}
 	}
 
-	/**
+	/** Returns which button gets keyboard focus when the popup opens.
 	 * @return which button gets keyboard focus when the popup opens — either
 	 *         "ok" (default) or "cancel". For destructive operations
 	 *         (severity="error"), prefer "cancel" so an accidental Enter
 	 *         keypress does not commit the action.
+	 * @see #setDefaultFocus
 	 * @since 11.0.0
 	 */
 	public String getDefaultFocus() {
@@ -199,6 +236,7 @@ public class Confirmpopup extends Popup {
 	 *        the client via {@code smartUpdate}.
 	 * @throws WrongValueException if {@code defaultFocus} is non-null and is
 	 *         neither "ok" nor "cancel".
+	 * @see #getDefaultFocus
 	 * @since 11.0.0
 	 */
 	public void setDefaultFocus(String defaultFocus) throws WrongValueException {

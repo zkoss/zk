@@ -25,16 +25,19 @@ import org.zkoss.zk.ui.event.MouseEvent;
 import org.zkoss.zk.ui.event.OpenEvent;
 
 /**
- * A combo button. A combo button consists of a button {@link Combobutton} and
- * a popup window {@link Popup}.
+ * A combo button. A combo button consists of a button and
+ * an optional popup window {@link Popup}, the only child it accepts.
  * It is similar to {@link Bandbox} except the input box is changed
  * to button.
  *
- * <p>Default {@link #getZclass}: z-combobutton. If {@link #getMold()} is toolbar,
- * "z-combobutton-toolbar" is assumed.(since 6.5.0)
+ * <p>Default {@link #getZclass}: z-combobutton. If {@link #getMold()} is not
+ * default (such as toolbar), "z-combobutton-toolbar" is assumed.(since 6.5.0)
  *
  * <p>Events: onClick<br/>
- * Developers can listen to the onClick event.
+ * Developers can listen to the onClick event. It is sent when the user clicks
+ * the label part of the button while the popup is closed, or presses Enter or
+ * Space. Clicking the arrow part, or any part of the button while the popup is
+ * open, toggles the popup instead.
  *
  * <p>Events: onOpen<br/>
  * Developers can listen to the onOpen event and initializes it
@@ -55,15 +58,21 @@ public class Combobutton extends Button {
 		addClientEvent(Combobutton.class, Events.ON_OPEN, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/** Creates a combo button with no label.
+	 */
 	public Combobutton() {
 	}
 
+	/** Creates a combo button with the specified label.
+	 * @param value the label of the button
+	 */
 	public Combobutton(String value) throws WrongValueException {
 		this();
 		setLabel(value);
 	}
 
 	/** Returns the dropdown window belonging to this combo button.
+	 * @return the popup, or null if there is no child
 	 */
 	public Popup getDropdown() {
 		return (Popup) getFirstChild();
@@ -72,13 +81,18 @@ public class Combobutton extends Button {
 	/** Returns whether to automatically drop the popup if user hovers on this
 	 * Combobutton.
 	 * <p>Default: false.
+	 * @return whether the popup drops automatically
+	 * @see #setAutodrop
 	 */
 	public boolean isAutodrop() {
 		return _autodrop;
 	}
 
 	/** Sets whether to automatically drop the popup if user hovers on this
-	 * Combobutton.
+	 * Combobutton. Only hovering the arrow part of the button drops it.
+	 * If the value is changed, it is sent to the client with {@link #smartUpdate}.
+	 * @param autodrop whether to drop the popup automatically
+	 * @see #isAutodrop
 	 */
 	public void setAutodrop(boolean autodrop) {
 		if (_autodrop != autodrop) {
@@ -89,6 +103,9 @@ public class Combobutton extends Button {
 
 	/** Drops down or closes the child,
 	 * only works while visible.
+	 * <p>The request is sent to the client as an AU response rather than
+	 * a property update, and the client sends the onOpen event back.
+	 * @param open true to drop down the child, false to close it
 	 * @see #open
 	 * @see #close
 	 */
@@ -104,6 +121,9 @@ public class Combobutton extends Button {
 	/** Returns whether this combobutton is open.
 	 *
 	 * <p>Default: false.
+	 * <p>It is the server's view: it changes when {@link #open}, {@link #close}
+	 * or {@link #setOpen} is called, or when the onOpen event of the client arrives.
+	 * @return whether the child is dropped down
 	 * @since 6.0.0
 	 */
 	public boolean isOpen() {
@@ -162,6 +182,8 @@ public class Combobutton extends Button {
 
 	/**
 	 * Combobutton does not support file upload
+	 * @param upload ignored
+	 * @throws UnsupportedOperationException always
 	 */
 	public void setUpload(String upload) {
 		throw new UnsupportedOperationException("Combobutton do not support file upload.");
