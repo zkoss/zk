@@ -23,7 +23,10 @@ package org.zkoss.zk.au;
  * <p>Notice that the AU service plugged to a component takes the higher
  * priority than the default handling ({@link org.zkoss.zk.ui.sys.ComponentCtrl#service}).
  *
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Communication/AU_Requests/Server-side_Processing">ZK Client-side Reference: AU Requests: Server-side Processing</a>.
+ * <p>The AU services plugged to a desktop are consulted first; once one of
+ * them returns true, the others and the component's AU service are skipped.
+ * The AU service of the target component of the request is consulted next.
+ *
  * @author tomyeh
  * @since 5.0.0
  */
@@ -32,7 +35,8 @@ public interface AuService {
 	 *
 	 * @param request the request sent from the client.
 	 * @param everError whether any error ever occurred before
-	 * processing this request.
+	 * processing this request, while processing the earlier requests of the
+	 * same update.
 	 * @return whether the request has been processed.
 	 * If false is returned, the default process (handled by the component)
 	 * will take place.

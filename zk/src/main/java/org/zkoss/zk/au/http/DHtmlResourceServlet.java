@@ -43,12 +43,15 @@ import org.zkoss.zk.ui.http.WebManager;
 import org.zkoss.zk.ui.sys.SessionsCtrl;
 
 /**
- * Used to receive ZK resource from the server
- * <p>Init parameters:
- * <dl>
- * <dt>compress</dt>
- * <dd>It specifies whether to compress the output if the browser supports the compression (Accept-Encoding).</dd>
- * </dl>
+ * Used to receive ZK resource from the server.
+ * <p>It serves the class-path resources that are requested with the path info
+ * starting with <code>/web</code>, such as JavaScript, CSS and images
+ * packaged in the ZK jars. A request of another path info is not served
+ * (the response is left untouched), and a path that escapes <code>/web</code>
+ * causes an {@link IllegalArgumentException}.
+ * <p>It reads no init parameters. The compression of the resources is a
+ * setting shared with {@link DHtmlUpdateServlet}, which turns it off if its
+ * <code>compress</code> init parameter is set to anything other than true.
  * @author tomyeh
  * @author jameschu
  * @since 9.5.0

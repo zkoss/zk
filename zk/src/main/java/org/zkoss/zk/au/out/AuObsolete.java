@@ -20,6 +20,9 @@ import org.zkoss.zk.au.AuResponse;
 
 /**
  * A response to denote the desktop might become obsolete.
+ * The client marks the desktop as obsolete and shows the message, with a button
+ * to reload the page. If the message starts with "script:", the rest of it is
+ * executed as a client script instead.
  * <p>data[0]: the desktop ID.<br/>
  * data[1]: the message
  *
@@ -27,12 +30,18 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuObsolete extends AuResponse {
+	/**
+	 * Constructs a response to denote the desktop might become obsolete.
+	 * @param dtid the desktop ID
+	 * @param message the message to show
+	 */
 	public AuObsolete(String dtid, String message) {
 		super("obsolete", new String[] { dtid, message });
 	}
 
 	/** Default: zk.obsolete (i.e., only one response of this class will
 	 * be sent to the client in an execution)
+	 * @return "zk.obsolete"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {

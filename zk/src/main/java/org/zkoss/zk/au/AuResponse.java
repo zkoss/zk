@@ -52,12 +52,18 @@ public class AuResponse {
 	 */
 	public static final int SC_ACTIVATION_TIMEOUT = 5502;
 
+	/** The command of this response; never null nor empty. */
 	protected String _cmd;
 	private final Object _depends;
-	/** Either String or DeferredValue. */
+	/** The data of this response, or null if none.
+	 * Each element is sent to the client after {@link #getEncodedData}
+	 * converts it (a {@link DeferredValue} is evaluated first).
+	 */
 	protected Object[] _data;
 
-	/** Constructs a component-independent response.
+	/** Constructs a component-independent response without data.
+	 * @param cmd the command of the response (never null nor empty).
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd) {
@@ -66,16 +72,22 @@ public class AuResponse {
 
 	/** Constructs a component-independent response.
 	 *
-	 * @param data the data. It can be null, String, Date,
-	 * and any kind of objects that
+	 * @param cmd the command of the response (never null nor empty).
+	 * @param data the data. It can be null (no data at all), String, Date,
+	 * {@link DeferredValue} and any kind of objects that
 	 * the client accepts (marshaled by JSON).
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Object data) {
 		this(cmd, (Component) null, data);
 	}
 
-	/** Constructs a component-independent response.
+	/** Constructs a component-independent response with multiple data.
+	 * @param cmd the command of the response (never null nor empty).
+	 * @param data the array of data (kept as is, not copied), or null for no data.
+	 * Each element can be of the types that {@link #AuResponse(String, Object)} accepts.
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Object[] data) {
@@ -84,6 +96,7 @@ public class AuResponse {
 
 	/** Constructs a response with one or zero data.
 	 *
+	 * @param cmd the command of the response (never null nor empty).
 	 * @param depends specifies whether this response depends on whether
 	 * the depends component.
 	 * If depends is not null, this response shall be purged if the depends
@@ -95,6 +108,7 @@ public class AuResponse {
 	 * It is used only to optimize what responses to send.
 	 *
 	 * @param data specifies the data to be sent. If null, no data at all.
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Component depends, Object data) {
@@ -102,6 +116,11 @@ public class AuResponse {
 	}
 
 	/** Constructs a response with multiple data.
+	 * @param cmd the command of the response (never null nor empty).
+	 * @param depends the component that this response depends on, or null
+	 * if component-independent (see {@link #AuResponse(String, Component, Object)}).
+	 * @param data the array of data (kept as is, not copied), or null for no data.
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Component depends, Object[] data) {
@@ -113,6 +132,11 @@ public class AuResponse {
 	}
 
 	/** Constructs a response with single data.
+	 * @param cmd the command of the response (never null nor empty).
+	 * @param depends the page that this response depends on, or null
+	 * if component-independent. The response is purged if the page is removed.
+	 * @param data the data to be sent. If null, no data at all.
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Page depends, Object data) {
@@ -120,11 +144,12 @@ public class AuResponse {
 	}
 
 	/** Constructs a response with multiple data.
-	 * @param data an array of data (null to ignore).
-	 * Each element must be an instance of String, {@link DeferredValue}
-	 * or null.
-	 * @exception IllegalArgumentException if an element of data
-	 * is neither String nor DeferredValue.
+	 * @param cmd the command of the response (never null nor empty).
+	 * @param depends the page that this response depends on, or null
+	 * if component-independent. The response is purged if the page is removed.
+	 * @param data an array of data (null to ignore), kept as is, not copied.
+	 * Each element can be of the types that {@link #AuResponse(String, Object)} accepts.
+	 * @throws IllegalArgumentException if cmd is null or empty
 	 * @since 5.0.0 (becomes public)
 	 */
 	public AuResponse(String cmd, Page depends, Object[] data) {
@@ -136,6 +161,7 @@ public class AuResponse {
 	}
 
 	/** Returns the command of this response (never null).
+	 * @return the command
 	 */
 	public String getCommand() {
 		return _cmd;
@@ -151,7 +177,11 @@ public class AuResponse {
 	 *
 	 * <p>Note: it is a copy, so any modification to it won't affect
 	 * the data of this response.
+	 * <p>A {@link org.zkoss.zk.ui.Component} element is converted to its UUID
+	 * reference (or to null if it is not attached to a page), and a
+	 * {@link java.util.Date} element to a client-side date.
 	 *
+	 * @return the encoded data, or null if this response has no data
 	 * @see #getRawData
 	 * @since 5.0.0
 	 */
@@ -175,7 +205,8 @@ public class AuResponse {
 
 	/** Returns the associated data of this response in the original
 	 * format (might be null).
-	 * <p>Note: it is a readonly array. Don't change its value.
+	 * <p>Note: it is the array held by this response, not a copy. Don't change its value.
+	 * @return the data, or null if this response has no data
 	 * @see #getEncodedData
 	 * @since 3.0.5
 	 */
@@ -188,7 +219,8 @@ public class AuResponse {
 	 * this response shall be removed, too.
 	 *
 	 * <p>Note: the returned object is either a {@link Component} or a
-	 * {@link Page}.
+	 * {@link Page}, or null if this response is component-independent.
+	 * @return the component or page that this response depends on, or null
 	 */
 	public final Object getDepends() {
 		return _depends;
@@ -205,6 +237,7 @@ public class AuResponse {
 	 * <p>Notice that if {@link org.zkoss.zk.ui.AbstractComponent#response(String,AuResponse)}
 	 * is called, this override key is ignored (and the first argument of
 	 * the invocation is used).
+	 * @return the override key, or null (the default) to append this response
 	 * @since 5.0.2
 	 */
 	public String getOverrideKey() {
@@ -249,9 +282,14 @@ public class AuResponse {
 		return s.length() <= 36 ? s : s.substring(0, 36) + "...";
 	}
 
+	/** Encodes a {@link Date} as a client-side date, when serialized to JSON.
+	 */
 	protected static class JSONDate implements JSONAware {
 		private final Date _d;
 
+		/** Constructs the wrapper of a date.
+		 * @param d the date to encode
+		 */
 		public JSONDate(Date d) {
 			_d = d;
 		}
@@ -261,9 +299,16 @@ public class AuResponse {
 		}
 	}
 
+	/** Encodes a component as a reference to its widget (by UUID), when
+	 * serialized to JSON. It is encoded as null if the component is not
+	 * attached to a page.
+	 */
 	protected static class JSONComponent implements JSONAware {
 		private final Component _comp;
 
+		/** Constructs the wrapper of a component.
+		 * @param comp the component to encode
+		 */
 		public JSONComponent(Component comp) {
 			_comp = comp;
 		}

@@ -32,11 +32,16 @@ import org.zkoss.zk.ui.event.MouseEvent;
  * @since 5.0.0
  */
 public class AuRequests {
-	/** Converts the data of the specified request to a set of Component.
-	 * The data is assumed to contain a list of item ID in the
-	 * comman-separated format
+	/** Converts a list of component UUIDs to a set of components.
+	 * Each UUID is trimmed before the lookup, and a UUID whose component
+	 * is no longer in the desktop (e.g., removed by a previous request)
+	 * is skipped.
 	 *
-	 * @return a set of components.
+	 * @param <T> the type of the components the caller expects. It is not checked.
+	 * @param desktop the desktop to look the components up.
+	 * @param uuids the UUIDs of the components. If null, an empty set is returned.
+	 * @return a new set of the found components, in the order of the UUIDs
+	 * (never null).
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T extends Component> Set<T> convertToItems(Desktop desktop, List<String> uuids) {
@@ -53,8 +58,14 @@ public class AuRequests {
 	}
 
 	/** Parses the key flags of a mouse event.
+	 * It reads the boolean entries <code>altKey</code>, <code>ctrlKey</code>,
+	 * <code>shiftKey</code> and <code>metaKey</code>, and the number entry
+	 * <code>which</code> (1, 2 and 3 for the left, middle and right button).
+	 * @param data the data of the AU request. If null, 0 is returned.
 	 * @return a combination of {@link MouseEvent#ALT_KEY},
-	 * {@link MouseEvent#SHIFT_KEY} and {@link MouseEvent#CTRL_KEY},
+	 * {@link MouseEvent#CTRL_KEY}, {@link MouseEvent#SHIFT_KEY},
+	 * {@link MouseEvent#META_KEY}, {@link MouseEvent#LEFT_CLICK},
+	 * {@link MouseEvent#MIDDLE_CLICK} and {@link MouseEvent#RIGHT_CLICK}.
 	 */
 	public static int parseKeys(Map<String, Object> data) {
 		int keys = 0;
@@ -84,12 +95,22 @@ public class AuRequests {
 
 	/** Returns the inner width of an AU request representing the update
 	 * of inner width.
+	 * @param request the AU request; its data is read with the key "".
+	 * @return the inner width, or null if the request carries none
+	 * @throws ClassCastException if the data is not a string
 	 */
 	public static String getInnerWidth(AuRequest request) throws UiException {
 		return (String) request.getData().get("");
 	}
 
 	/** Returns the result of an AU request representing the update result.
+	 * The result is stored in the desktop as an attribute named by the
+	 * <code>contentId</code> entry of the data, and this method removes it
+	 * from the desktop, so it can be retrieved once only.
+	 * @param request the AU request
+	 * @return the result (never null)
+	 * @throws UiException if no such attribute is found
+	 * @throws ClassCastException if the contentId entry is not a string
 	 */
 	public static Object getUpdateResult(AuRequest request) throws UiException {
 		final String key = (String) request.getData().get("contentId");
@@ -101,7 +122,11 @@ public class AuRequests {
 
 	/** Returns the integer value of the specified key in the data.
 	 * It is the same as <code>getInt(data, key, defVal, false)</code>.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
+	 * @return the integer value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if the value is not a {@link Number}
 	 */
 	public static int getInt(Map<String, Object> data, String key, int defVal) {
 		final Object o = data.get(key);
@@ -109,8 +134,14 @@ public class AuRequests {
 	}
 
 	/** Returns the integer value of the specified key in the data.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
-	 * @param silent whether not to throw an exception if failed to convert
+	 * @param silent whether not to throw an exception if failed to convert.
+	 * If true, defVal is returned instead.
+	 * @return the integer value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if silent is false and the value is not a
+	 * {@link Number}
 	 * @since 5.0.2
 	 */
 	public static int getInt(Map<String, Object> data, String key, int defVal, boolean silent) {
@@ -123,18 +154,28 @@ public class AuRequests {
 		return getInt(data, key, defVal);
 	}
 
-	/** Returns the integer value of the specified key in the data.
+	/** Returns the long value of the specified key in the data.
 	 * It is the same as <code>getLong(data, key, defVal, false)</code>.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
+	 * @return the long value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if the value is not a {@link Number}
 	 */
 	public static long getLong(Map<String, Object> data, String key, long defVal) {
 		final Object o = data.get(key);
 		return o != null ? ((Number) o).longValue() : defVal;
 	}
 
-	/** Returns the integer value of the specified key in the data.
+	/** Returns the long value of the specified key in the data.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
-	 * @param silent whether not to throw an exception if failed to convert
+	 * @param silent whether not to throw an exception if failed to convert.
+	 * If true, defVal is returned instead.
+	 * @return the long value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if silent is false and the value is not a
+	 * {@link Number}
 	 * @since 5.0.2
 	 */
 	public static long getLong(Map<String, Object> data, String key, long defVal, boolean silent) {
@@ -149,7 +190,11 @@ public class AuRequests {
 
 	/** Returns the double value of the specified key in the data.
 	 * It is the same as <code>getDouble(data, key, defVal, false)</code>.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
+	 * @return the double value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if the value is not a {@link Number}
 	 * @since 7.0.1
 	 */
 	public static double getDouble(Map<String, Object> data, String key, long defVal) {
@@ -158,8 +203,14 @@ public class AuRequests {
 	}
 
 	/** Returns the double value of the specified key in the data.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
 	 * @param defVal the default value; used if not found.
-	 * @param silent whether not to throw an exception if failed to convert
+	 * @param silent whether not to throw an exception if failed to convert.
+	 * If true, defVal is returned instead.
+	 * @return the double value, or defVal if the entry is missing or null
+	 * @throws ClassCastException if silent is false and the value is not a
+	 * {@link Number}
 	 * @since 7.0.1
 	 */
 	public static double getDouble(Map<String, Object> data, String key, long defVal, boolean silent) {
@@ -172,7 +223,12 @@ public class AuRequests {
 		return getDouble(data, key, defVal);
 	}
 
-	/** Returns whether the specified key is defined.
+	/** Returns whether the specified key is defined and not false.
+	 * It is false if the entry is missing, null or {@link Boolean#FALSE};
+	 * otherwise (including a non-boolean value, such as a string), true.
+	 * @param data the data of an AU request.
+	 * @param key the key of the entry.
+	 * @return whether the entry is defined and not false
 	 */
 	public static boolean getBoolean(Map<String, Object> data, String key) {
 		final Object o = data.get(key);

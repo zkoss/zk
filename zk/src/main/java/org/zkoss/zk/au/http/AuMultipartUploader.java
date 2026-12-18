@@ -74,6 +74,11 @@ import org.zkoss.zk.ui.util.Configuration;
 
 /**
  * An AU handler to process multipart content.
+ * It is used by {@link DHtmlUpdateServlet} to decode an AU request sent as a
+ * <code>multipart/form-data</code> request, such as a file upload: the AU request
+ * is carried in the <code>data</code> field and the files in the other fields.
+ * It requires Apache Commons FileUpload 2 (the javax or the jakarta flavor)
+ * on the classpath.
  * @author jumperchen
  * @since 10.0.0
  */
@@ -117,6 +122,12 @@ public class AuMultipartUploader {
 		return uploadClass;
 	}
 
+	/** Returns whether the request carries multipart content.
+	 * @param request the HTTP request
+	 * @return whether the request is a multipart request (a POST with a
+	 * <code>multipart/*</code> content type)
+	 * @throws RuntimeException if Apache Commons FileUpload 2 is not available
+	 */
 	public static boolean isMultipartContent(HttpServletRequest request) {
 		Class<?> clazz = getServletFileUploadClass();
 		try {
@@ -138,6 +149,27 @@ public class AuMultipartUploader {
 		}
 	}
 
+	/** Parses a multipart AU request and returns a decoder that reads the AU
+	 * requests it carries.
+	 * <p>The parsed content is kept in the request, so calling this method again
+	 * for the same request (after its stream has been consumed) reuses it.
+	 * Files are kept in memory up to the threshold of
+	 * {@link org.zkoss.zk.ui.util.Configuration#getFileSizeThreshold}
+	 * (128 KB by default), and in the file repository beyond it.
+	 * <p>The returned decoder delegates to the given one, after exposing
+	 * the parameters of the <code>data</code> field as request parameters. When it
+	 * decodes, the uploaded files in the data become {@link Media} and
+	 * the total size is checked against the maximum upload size
+	 * (the component's attribute, or
+	 * {@link org.zkoss.zk.ui.util.Configuration#getMaxUploadSize}).
+	 * @param request the multipart HTTP request
+	 * @param decoder the decoder that decodes the AU requests in the
+	 * <code>data</code> field
+	 * @return the decoder that decodes the multipart AU request
+	 * @throws IOException if failed to read the request
+	 * @throws UiException if the content is malformed
+	 * @throws RuntimeException if Apache Commons FileUpload 2 is not available
+	 */
 	public static AuDecoder parseRequest(HttpServletRequest request, AuDecoder decoder) throws IOException {
 		Map<String, Object> params = getFileuploadMetaPerWebApp(
 				WebApps.getCurrent());
@@ -168,6 +200,11 @@ public class AuMultipartUploader {
 			throw UiException.Aide.wrap(e);
 		}
 	}
+	/** Splits a query string into its parameters.
+	 * @param query the query string, such as <code>a=1&amp;b=2&amp;a=3</code>
+	 * @return the URL-decoded (UTF-8) values of each parameter name, in the
+	 * order of first appearance. An empty map if query is null or blank.
+	 */
 	public static Map<String, List<String>> splitQuery(String query) {
 		if (Strings.isBlank(query)) {
 			return Collections.emptyMap();
@@ -178,6 +215,11 @@ public class AuMultipartUploader {
 						AbstractMap.SimpleImmutableEntry::getKey, LinkedHashMap::new, mapping(Map.Entry::getValue, toList())));
 	}
 
+	/** Splits one query parameter into its name and value.
+	 * @param it a parameter of a query string, such as <code>name=value</code>
+	 * @return the URL-decoded (UTF-8) name and value. The value is empty if
+	 * there is no "=" after a non-empty name, or nothing after it.
+	 */
 	public static AbstractMap.SimpleImmutableEntry<String, String> splitQueryParameter(String it) {
 		final int idx = it.indexOf("=");
 		final String key = idx > 0 ? it.substring(0, idx) : it;

@@ -32,10 +32,10 @@ import org.zkoss.zk.ui.impl.Attributes;
  *
  * <p>There are two formats
  * <ul>
- * <li>data[0]: desktop Id</li>
- * <li>data[0]: the component's UUID<br/>
- * data[1]: the event name<br/>
- * data[2]: the extra data
+ * <li>data[0]: desktop Id (null for the default desktop of the browser window)</li>
+ * <li>data[0]: the component<br>
+ * data[1]: the event name<br>
+ * data[2]: the key of the extra data, if any (see {@link #getData})
  * </li>
  * </ul>
  * 
@@ -46,16 +46,16 @@ public class AuEcho extends AuResponse {
 	/** Constructs an echo response with the specified desktop.
 	 *
 	 * @param desktop the desktop to send the echo response to.
-	 * If null, the echo response is sent to each desktop in the
-	 * same browser window.
+	 * If null, the echo response is sent to the default desktop of
+	 * the browser window.
 	 * @since 3.0.0
 	 */
 	public AuEcho(Desktop desktop) {
 		super("echo", desktop != null ? desktop.getId() : null);
 	}
 
-	/** Constructs an echo response for each desktop in the same browser
-	 * window
+	/** Constructs an echo response for the default desktop of the browser
+	 * window.
 	 */
 	public AuEcho() {
 		this((Desktop) null);
@@ -64,6 +64,9 @@ public class AuEcho extends AuResponse {
 	/** Constructs an echo response that will cause an event to fire
 	 * when the client echoes back.
 	 * <p>It is the same as <code>AuEcho(comp, evtnm, (Object)data)</code>.
+	 * @param comp the component to echo the event to (never null).
+	 * @param evtnm the event name
+	 * @param data the extra information, or null if not available
 	 * @since 3.0.2
 	 */
 	public AuEcho(Component comp, String evtnm, String data) {
@@ -73,10 +76,12 @@ public class AuEcho extends AuResponse {
 	/** Constructs an echo response that will cause an event to fire
 	 * when the client echoes back.
 	 *
-	 * @since 5.0.4
+	 * The data is kept at the server (as an attribute of the component), and
+	 * only its key is sent to the client.
 	 * @param comp the component to echo the event to (never null).
 	 * @param evtnm the event name
 	 * @param data the extra information, or null if not available
+	 * @since 5.0.4
 	 */
 	public AuEcho(Component comp, String evtnm, Object data) {
 		super("echo2", comp,
@@ -97,6 +102,9 @@ public class AuEcho extends AuResponse {
 
 	/** Retrieves the data associated with an echo event.
 	 * Notice that the data will be removed, so the next call always returns null.
+	 * @param comp the component that the echo event is sent to
+	 * @param key the key of the data, sent back by the client
+	 * @return the data, or null if there is none for the key
 	 * @since 5.0.4
 	 */
 	public static Object getData(Component comp, Object key) {

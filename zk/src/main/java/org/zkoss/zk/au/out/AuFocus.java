@@ -27,6 +27,10 @@ import org.zkoss.zk.ui.Component;
  * @since 3.0.0
  */
 public class AuFocus extends AuResponse {
+	/** Constructs a response that sets the focus to the component.
+	 * It has no effect at the client if the widget doesn't support the focus.
+	 * @param comp the component to set the focus to (never null).
+	 */
 	public AuFocus(Component comp) {
 		super("focus", comp, comp);
 	}

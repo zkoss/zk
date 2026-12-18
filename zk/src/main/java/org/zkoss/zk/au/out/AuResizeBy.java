@@ -29,6 +29,12 @@ import org.zkoss.zk.au.AuResponse;
  * @since 3.0.0
  */
 public class AuResizeBy extends AuResponse {
+	/**
+	 * Constructs a response to resize the browser window relatively.
+	 * Browsers might ignore the request.
+	 * @param x the offset of the width (in pixels)
+	 * @param y the offset of the height (in pixels)
+	 */
 	public AuResizeBy(int x, int y) {
 		super("resizeBy", new Integer[] { new Integer(x), new Integer(y) });
 	}

@@ -28,12 +28,17 @@ import org.zkoss.zk.ui.Page;
  */
 public class AuRemove extends AuResponse {
 
+	/** Removes the widget of the page at the client.
+	 * @param page the page to remove. It cannot be null.
+	 */
 	public AuRemove(Page page) {
 		this(page.getUuid());
 	}
 
 	/** Removes a component by its UUID.
-	 * This constructor is used only if a component's UUID is changed.
+	 * Use the UUID that the widget has at the client, which is the original
+	 * one if the component's UUID was changed in the same execution.
+	 * @param uuid the UUID of the widget to remove
 	 */
 	public AuRemove(String uuid) {
 		super("rm", uuid);
