@@ -13,11 +13,13 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- *  A header for a {@link Groupbox}.
+ * A header for a {@link zul.wgt.Groupbox} (also used by {@link zul.wnd.Window} and
+ * {@link zul.wnd.Panel}).
  * It may contain either a text label, using {@link setLabel},
  * or child elements for a more complex caption.
- * @defaultValue {@link getZclass}: z-caption.
  *
+ * A click toggles the parent {@link zul.wgt.Groupbox} if it is closable.
+ * @defaultValue {@link getZclass}: z-caption.
  */
 @zk.WrapClass('zul.wgt.Caption')
 export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
@@ -27,6 +29,12 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 	/** @internal */
 	domDependent_ = true;
 
+	/**
+	 * Rerenders this caption after clearing the cache of the parent, whose own
+	 * content includes it.
+	 * @param skipper - the skipper, or the delay in milliseconds (`-1` for at once)
+	 * @returns this widget
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		var p = this.parent;
 		if (p)
@@ -34,7 +42,11 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		return super.rerender(skipper);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML inside the caption: the title of the parent (if any), then the
+	 * encoded label, preceded by the image/icon.
+	 * @protected
+	 */
 	override domContent_(): string {
 		var label = this.getLabel(),
 			img = this.getImage(),
@@ -49,7 +61,11 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		return label ? img + ' ' + '<span class="' + this.$s('label') + '">' + label + '</span>' : img;
 	}
 
-	/** @internal */
+	/**
+	 * Replaces the content before the first child widget with {@link domContent_}
+	 * (or `&nbsp;` if it is empty).
+	 * @protected
+	 */
 	override updateDomContent_(): void {
 		var /*safe*/ cnt = this.domContent_(),
 			dn = this.$n('cave');
@@ -68,7 +84,10 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Adds `readonly` if the parent is a groupbox that cannot be closed.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no),
 			parent = this.parent;
@@ -79,7 +98,11 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		return sc + (parent._closable ? '' : ' ' + this.$s('readonly'));
 	}
 
-	/** @internal */
+	/**
+	 * Toggles the parent groupbox if it is closable, then handles the click as the
+	 * base class does.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (this.parent instanceof zul.wgt.Groupbox && this.parent.isClosable())
 			this.parent.setOpen(!this.parent.isOpen());
@@ -115,7 +138,6 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		return !!(parent.isMaximizable && parent.getMaximizableIconClass_ && parent.isMaximizable());
 	}
 
-	/** @internal */
 	override beforeMinFlex_(o: zk.FlexOrient): number | undefined { // Fixed for B50-3343388.zul
 		// FIXME: Div has no property width. Setting it in the console has no effect.
 		// Dead code?
@@ -126,7 +148,11 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 
 	// override for the bug ZK-1799
 	// eslint-disable-next-line zk/javaStyleSetterSignature
-	/** @internal */
+	/**
+	 * Adds the width of the close, maximize, minimize and collapse buttons of the
+	 * parent when computing the minimal flex width.
+	 * @protected
+	 */
 	override setFlexSizeW_(flexSizeW: HTMLElement, zkn: zk.JQZK, width: number, isFlexMin?: boolean): void {
 		if (isFlexMin) {
 			if (this._isCloseVisible()) {
@@ -149,8 +175,12 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 		super.setFlexSizeW_(flexSizeW, zkn, width, isFlexMin);
 	}
 
-	// override
 	// ZK-786
+	/**
+	 * Returns the image node, looked up by the `img` ID suffix (the caption is
+	 * rendered inside its parent).
+	 * @returns the image element, or `undefined` if there is none
+	 */
 	override getImageNode(): HTMLImageElement | undefined {
 		if (!this._eimg && this._image) {
 			var n = this.$n<HTMLImageElement>('img');

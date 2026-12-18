@@ -13,7 +13,11 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A fileupload widget is the same as {@link zul.wgt.Button}
+ * A fileupload widget is the same as {@link zul.wgt.Button}, except that it keeps
+ * the `z-button` style class (see {@link getZclass}).
+ *
+ * The upload dialog and the transfer are driven by the `upload` property that the
+ * server sets; see {@link zul.wgt.Button.setUpload}.
  */
 @zk.WrapClass('zul.wgt.Fileupload')
 export class Fileupload extends zul.wgt.Button {

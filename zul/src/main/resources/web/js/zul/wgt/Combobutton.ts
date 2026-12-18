@@ -69,6 +69,9 @@ function _attachPopup(wgt: zul.wgt.Combobutton, bListen: boolean): void {
  * A combo button. A combo button consists of a button ({@link zul.wgt.Combobutton}) and
  * a popup window ({@link zul.wgt.Popup}).
  * It is similar to {@link zul.inp.Bandbox} except the input box is substituted by a button.
+ *
+ * Its first child is the popup. `onOpen` is sent when the popup is opened or closed
+ * by the user ({@link setOpen} sends it unless other options are given).
  * @since 6.0.0
  * @defaultValue {@link getZclass}: z-combobutton.
  */
@@ -87,7 +90,9 @@ export class Combobutton extends zul.wgt.Button {
 	_oldppclose?(opts?: zul.wgt.PopupOptions): void;
 
 	/**
-	 * @returns whether to automatically drop the list if users is changing this text box.
+	 * Returns whether to automatically drop the list when the mouse moves over the
+	 * button.
+	 * @returns whether to automatically drop the list
 	 * @defaultValue `false`.
 	 */
 	isAutodrop(): boolean {
@@ -95,8 +100,11 @@ export class Combobutton extends zul.wgt.Button {
 	}
 
 	/**
-	 * Sets whether to automatically drop the list if users is changing
-	 * this text box.
+	 * Sets whether to automatically drop the list when the mouse moves over the
+	 * button.
+	 * @param autodrop - whether to automatically drop the list
+	 * @returns this widget
+	 * @see isAutodrop
 	 */
 	setAutodrop(autodrop: boolean): this {
 		this._autodrop = autodrop;
@@ -104,7 +112,8 @@ export class Combobutton extends zul.wgt.Button {
 	}
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 */
 	override isDisabled(): boolean {
@@ -114,6 +123,11 @@ export class Combobutton extends zul.wgt.Button {
 	/**
 	 * Sets whether it is disabled.
 	 * If disabled is true, user cannot tab into the element.
+	 * @param disabled - whether to disable the button
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	override setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -130,11 +144,20 @@ export class Combobutton extends zul.wgt.Button {
 		return this;
 	}
 
+	/**
+	 * Returns the widget's CSS class; unlike {@link zul.wgt.Button}, it ignores a
+	 * custom zclass.
+	 * @returns `z-combobutton`
+	 */
 	override getZclass(): string {
 		return 'z-combobutton';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML inside the button: the label in a `txt` span and the
+	 * image/icon, ordered by {@link getDir}.
+	 * @protected
+	 */
 	override domContent_(): string {
 		var label = '<span id="' + this.uuid + '-txt" class="' + this.$s('text') + '">'
 			+ zUtl.encodeXML(this.getLabel()) + '</span>',
@@ -150,13 +173,15 @@ export class Combobutton extends zul.wgt.Button {
 			label + space + img : img + space + label;
 	}
 
-	/** @internal */
 	override domImage_(): string {
 		var img = this._image;
 		return img ? '<img class="' + this.$s('image') + '" src="' + img + '" alt="" aria-hidden="true">' : '';
 	}
 
-	/** @internal */
+	/**
+	 * Adds `z-combobutton-toolbar` unless the mold is `default`.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ cls = super.domClass_(no);
 		if (!this._isDefault())
@@ -170,6 +195,7 @@ export class Combobutton extends zul.wgt.Button {
 	}
 
 	/**
+	 * Returns whether the popup is open.
 	 * @returns whether the list of combo items is open
 	 */
 	isOpen(): boolean {
@@ -180,7 +206,12 @@ export class Combobutton extends zul.wgt.Button {
 	/**
 	 * Drops down or closes the child popup ({@link zul.wgt.Popup})
 	 * ({@link zul.menu.Menupopup}).
-	 * 	It will fire the onOpen event if no opts are provided.
+	 * It will fire the onOpen event if no opts are provided.
+	 * Nothing happens if the button is disabled or an animation is running.
+	 * @param open - `true` to drop down, `false` to close
+	 * @param opts - the options passed to {@link open} or {@link close}; defaults to
+	 * `{sendOnOpen: true}`
+	 * @returns this widget
 	 * @see {@link open}
 	 * @see {@link close}
 	 */
@@ -190,18 +221,26 @@ export class Combobutton extends zul.wgt.Button {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Redraws the children (the popup) into the HTML of this button; it is called by
+	 * the mold.
+	 * @param out - the buffer to append the HTML to
+	 * @protected
+	 */
 	renderInner_(out: string[]): void {
 		for (var w: zk.Widget | undefined = this.firstChild; w; w = w.nextSibling)
 			w.redraw(out);
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether the children are laid out in a table.
+	 * @returns always `true`
+	 * @protected
+	 */
 	isTableLayout_(): boolean {
 		return true;
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var pp = this.firstChild?.$n();
 		// ZK-983
@@ -211,7 +250,6 @@ export class Combobutton extends zul.wgt.Button {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		if (this == evt.target)
 			// not change style if mouse down in popup node
@@ -220,6 +258,11 @@ export class Combobutton extends zul.wgt.Button {
 
 	/**
 	 * Open the dropdown widget of the Combobutton.
+	 *
+	 * Does nothing if there is no first child or it is already open; only a
+	 * {@link zul.wgt.Popup} child is actually opened.
+	 * @param opts - the options; set `sendOnOpen` to `true` to send `onOpen` to the
+	 * server
 	 */
 	open(opts: zul.wgt.PopupOptions): void {
 		var pp = this.firstChild;
@@ -234,13 +277,21 @@ export class Combobutton extends zul.wgt.Button {
 
 	/**
 	 * Close the dropdown widget of the Combobutton.
+	 *
+	 * Nothing happens if it is not open.
+	 * @param opts - the options; set `sendOnOpen` to `true` to send `onOpen` to the
+	 * server
 	 */
 	close(opts?: zul.wgt.PopupOptions): void {
 		if (this.isOpen())
 			this.firstChild!.close(opts);
 	}
 
-	/** @internal */
+	/**
+	 * Toggles the popup when the right (icon) part is clicked or the popup is open;
+	 * a click on the left part is handled as the base class does.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		var d = evt.domTarget;
 		// click will fired twice, one with dom target, another with undefined,
@@ -258,14 +309,16 @@ export class Combobutton extends zul.wgt.Button {
 		}
 	}
 
-	/** @internal */
 	override doMouseDown_(evt: zk.Event): void {
 		if (this == evt.target)
 			// not change style if mouse down in popup node
 			super.doMouseDown_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Opens the popup if {@link isAutodrop} and the mouse is over the button part.
+	 * @protected
+	 */
 	override doMouseOver_(evt: zk.Event): void {
 		this._bover = true;
 		if (this == evt.target) {
@@ -277,7 +330,6 @@ export class Combobutton extends zul.wgt.Button {
 		}
 	}
 
-	/** @internal */
 	override doMouseOut_(evt: zk.Event): void {
 		this._bover = false;
 		_setCloseTimer(this);
@@ -297,7 +349,10 @@ export class Combobutton extends zul.wgt.Button {
 		_setCloseTimer(this);
 	}
 
-	/** @internal */
+	/**
+	 * Down opens the popup, Enter and Space send `onClick`, Escape closes it.
+	 * @protected
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		this._doKeyDown(evt);
 		if (!evt.stopped)
@@ -319,7 +374,6 @@ export class Combobutton extends zul.wgt.Button {
 			this.close();
 	}
 
-	/** @internal */
 	override focus_(timeout: number): boolean {
 		if (this.isDisabled())
 			return false;
@@ -339,7 +393,6 @@ export class Combobutton extends zul.wgt.Button {
 		return true;
 	}
 
-	/** @internal */
 	override ignoreDescendantFloatUp_(des: zk.Widget): boolean {
 		return des && des instanceof zul.wgt.Popup;
 	}
@@ -347,6 +400,11 @@ export class Combobutton extends zul.wgt.Button {
 	// B60-ZK-1216
 	// Combobutton has problems with label-change if its popup did not close beforehand
 	// Override rerender should also work for the case of image-change
+	/**
+	 * Closes the popup, if open, then rerenders.
+	 * @param skipper - the skipper, or the delay in milliseconds (`-1` for at once)
+	 * @returns this widget
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		if (this.isOpen()) {
 			this.close();

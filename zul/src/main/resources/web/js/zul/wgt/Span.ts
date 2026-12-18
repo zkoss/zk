@@ -14,6 +14,9 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * The same as HTML SPAN tag.
+ *
+ * It adds nothing to {@link zul.Widget}: the children and the standard properties
+ * (such as style and tooltip) are rendered inside the SPAN.
  */
 @zk.WrapClass('zul.wgt.Span')
 export class Span extends zul.Widget {

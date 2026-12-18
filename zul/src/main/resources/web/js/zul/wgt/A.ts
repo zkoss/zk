@@ -16,6 +16,9 @@ it will be useful, but WITHOUT ANY WARRANTY.
  */
 /**
  * The same as HTML A tag.
+ *
+ * Initially, without {@link getHref} the anchor renders `href="javascript:;"` and
+ * acts only through its `onClick` listener.
  * @defaultValue {@link getZclass}: z-a.
  */
 @zk.WrapClass('zul.wgt.A')
@@ -34,7 +37,12 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	_autodisable?: string;
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled.
+	 *
+	 * A disabled anchor does not fire `onClick` or follow its href, but a `mailto:`
+	 * href still opens the mail client. An anchor disabled when it is bound does not
+	 * listen to focus and blur.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
@@ -43,6 +51,14 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 
 	/**
 	 * Sets whether it is disabled.
+	 *
+	 * The `disabled` attribute is updated on the rendered element at once.
+	 * @param disabled - whether to disable the anchor
+	 * @param opts - `force` updates the DOM even if the value is unchanged;
+	 * `adbs` is passed by the autodisable mechanism ({@link zul.wgt.ADBS}), so that
+	 * it does not re-enable an anchor that the application disabled meanwhile
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -83,7 +99,8 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	}
 
 	/**
-	 * @returns the direction.
+	 * Returns the direction to lay out the label with the image.
+	 * @returns the direction, either `"normal"` (image before label) or `"reverse"`
 	 * @defaultValue `"normal"`.
 	 */
 	getDir(): string {
@@ -91,8 +108,14 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	}
 
 	/**
-	 * Sets the direction.
-	 * @param dir - either "normal" or "reverse".
+	 * Sets the direction to lay out the label with the image.
+	 *
+	 * The content of the anchor is redrawn at once.
+	 * @param dir - either `"normal"` or `"reverse"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getDir
 	 */
 	setDir(dir: string, opts?: Record<string, boolean>): this {
 		const o = this._dir;
@@ -111,11 +134,14 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	}
 
 	/**
-	 * @returns the href that the browser shall jump to, if an user clicks
-	 * this button.
-	 * @defaultValue `null`. If null, the button has no function unless you
+	 * Returns the href that the browser shall jump to, if an user clicks
+	 * this anchor.
+	 *
+	 * If it is not set, the anchor has no function unless you
 	 * specify the onClick event listener.
-	 * <p>If it is not null, the onClick event won't be sent.
+	 * If it is set, the browser follows it when the anchor is clicked.
+	 * @returns the href, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getHref(): string | undefined {
 		return this._href;
@@ -123,6 +149,13 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 
 	/**
 	 * Sets the href.
+	 *
+	 * A `null` or empty value renders an empty `href` on the rendered element.
+	 * @param href - the URL to jump to
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getHref
 	 */
 	setHref(href: string, opts?: Record<string, boolean>): this {
 		const o = this._href;
@@ -137,12 +170,11 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	}
 
 	/**
-	 * @returns the target frame or window.
+	 * Returns the target frame or window.
 	 *
-	 * <p>Note: it is useful only if href ({@link setHref}) is specified
-	 * (i.e., use the onClick listener).
-	 *
-	 * @defaultValue `null`.
+	 * Note: it is useful only if href ({@link setHref}) is specified.
+	 * @returns the target, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getTarget(): string | undefined {
 		return this._target;
@@ -150,7 +182,11 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 
 	/**
 	 * Sets the target frame or window.
-	 * @param target - the name of the frame or window to hyperlink.
+	 * @param target - the name of the frame or window to hyperlink
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getTarget
 	 */
 	setTarget(target: string, opts?: Record<string, boolean>): this {
 		const o = this._target;
@@ -165,58 +201,49 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	}
 
 	/**
-	 * @returns a list of component IDs that shall be disabled when the user
+	 * Returns a list of component IDs that shall be disabled when the user
 	 * clicks this anchor.
 	 *
-	 * <p>To represent the anchor itself, the developer can specify `self`.
-	 * For example,
-	 * ```ts
-	 * anchor.setId('ok');
-	 * wgt.setAutodisable('self,cancel');
-	 * ```
-	 * is the same as
-	 * ```ts
-	 * anchor.setId('ok');
-	 * wgt.setAutodisable('ok,cancel');
-	 * ```
-	 * that will disable
-	 * both the ok and cancel anchors when an user clicks it.
+	 * To represent the anchor itself, the developer can specify `self`.
+	 * For example, `self,cancel` on the anchor `ok` is the same as `ok,cancel`:
+	 * it disables both the ok and cancel anchors when an user clicks it.
 	 *
-	 * <p>The anchor being disabled will be enabled automatically
+	 * The anchor being disabled will be enabled automatically
 	 * once the client receives a response from the server.
 	 * In other words, the server doesn't notice if a anchor is disabled
 	 * with this method.
 	 *
-	 * <p>However, if you prefer to enable them later manually, you can
-	 * prefix with '+'. For example,
+	 * However, if you prefer to enable them later manually, you can
+	 * prefix with '+'.
+	 * @example
+	 * Disable the anchor itself and `cancel`, and enable them manually later.
 	 * ```ts
 	 * anchor.setId('ok');
-	 * wgt.setAutodisable('+self,+cancel');
+	 * anchor.setAutodisable('+self,+cancel');
+	 * // later, when something happened:
+	 * ok.setDisabled(false);
+	 * cancel.setDisabled(false);
 	 * ```
-	 *
-	 * <p>Then, you have to enable them manually such as
-	 * ```ts
-	 * if (something_happened){
-	 *  ok.setDisabled(false);
-	 *  cancel.setDisabled(false);
-	 * }
-	 * ```
-	 *
-	 * @defaultValue `null`.
+	 * @returns the list of component IDs, separated by comma, or `undefined` if it is
+	 * not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getAutodisable(): string | undefined {
 		return this._autodisable;
 	}
 
 	/**
-	 * Sets whether to disable the anchor after the user clicks it.
+	 * Sets a list of component IDs that shall be disabled when the user
+	 * clicks this anchor.
+	 * @param autodisable - the IDs separated by comma; see {@link getAutodisable}
+	 * @returns this widget
+	 * @see getAutodisable
 	 */
 	setAutodisable(autodisable: string): this {
 		this._autodisable = autodisable;
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (!this._disabled) {
@@ -226,7 +253,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		}
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var n = this.$n()!;
 		this.domUnlisten_(n, 'onFocus', 'doFocus_')
@@ -235,7 +261,11 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML inside the anchor: the encoded label and the image/icon, in
+	 * the order of {@link getDir}.
+	 * @protected
+	 */
 	override domContent_(): string {
 		var label = zUtl.encodeXML(this.getLabel()),
 			/*safe*/ img = this.domImage_(),
@@ -250,7 +280,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		return this.getDir() == 'reverse' ? label + img : img + label;
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let /*safe*/ sc = super.domClass_(no);
 		if (!no?.zclass && this.getDir() == 'reverse')
@@ -258,7 +287,10 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Appends `target`, `href` (`javascript:;` if none) and `disabled`.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ attr = super.domAttrs_(no),
 			v: string | undefined;
@@ -273,7 +305,15 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 		return attr;
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click: a disabled anchor stops the event; otherwise it fires
+	 * `onClick` (client listeners first, then the server if it listens; a listener
+	 * that stops the event ends it) and applies {@link getAutodisable}. The base class
+	 * then only opens the `popup` of this widget.
+	 * A `mailto:` href is opened through a temporary frame and the event is stopped
+	 * from propagating.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		var href = this.getHref();
 		// ZK-2506: use iframe to open a 'mailto' href

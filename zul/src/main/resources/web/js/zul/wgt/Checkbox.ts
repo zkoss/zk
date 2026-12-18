@@ -29,11 +29,9 @@ export interface Checkbox {
 /**
  * A checkbox.
  *
- * <p>Event:
- * <ol>
- * <li>onCheck is sent when a checkbox
- * is checked or unchecked by user.</li>
- * </ol>
+ * Event: `onCheck` is sent when a checkbox is checked or unchecked by user. Its data
+ * is the new state: `true`, `false`, or `undefined` for the indeterminate state of a
+ * `tristate` mold.
  */
 @zk.WrapClass('zul.wgt.Checkbox')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
@@ -54,14 +52,22 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	_indeterminate?: boolean;
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
 		return !!this._disabled;
 	}
 
-	/** Sets whether it is disabled.
+	/**
+	 * Sets whether it is disabled.
+	 * @param disabled - whether to disable the checkbox
+	 * @param opts - `force` updates the DOM even if the value is unchanged; `adbs` is
+	 * passed by the autodisable mechanism ({@link zul.wgt.ADBS}), so that it does not
+	 * re-enable a checkbox that the application disabled meanwhile
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -98,15 +104,22 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether it is checked.
+	 * Returns whether it is checked.
+	 * @returns whether it is checked
 	 * @defaultValue `false`.
 	 */
 	isChecked(): boolean {
 		return this._checked;
 	}
 
-	/** Sets whether it is checked,
+	/**
+	 * Sets whether it is checked,
 	 * changing checked will set indeterminate to false.
+	 * @param checked - whether it is checked
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isChecked
 	 */
 	setChecked(checked: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checked;
@@ -132,28 +145,29 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>Don't use this method if your application is purely based
+	 * Returns the name of this component.
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
+	 * @returns the name, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getName(): string | undefined {
 		return this._name;
 	}
 
-	/** Sets the name of this component.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
-	 * handles user's request by servlets.
-	 * It works only with HTTP/HTML-based browsers. It doesn't work
-	 * with other kind of clients.
-	 *
-	 * @param name - the name of this component.
+	/**
+	 * Sets the name of this component; see {@link getName} for when to use it.
+	 * @param name - the name of this component
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getName
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -168,15 +182,22 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the tab order of this component.
-	 * @defaultValue -1 (means the same as browser's default).
+	 * Returns the tab order of this component.
+	 * @returns the tab order, or `undefined` if it is not set (the browser's default)
+	 * @defaultValue `undefined`.
 	 */
 	override getTabindex(): number | undefined {
 		return this._tabindex;
 	}
 
 	/**
-	 * Sets the tab order of this component.
+	 * Sets the tab order of this component. It is applied to the real input
+	 * element; `null` removes the `tabindex` attribute.
+	 * @param tabindex - the tab order
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getTabindex
 	 */
 	override setTabindex(tabindex: number, opts?: Record<string, boolean>): this {
 		const o = this._tabindex;
@@ -196,16 +217,22 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the value.
-	 * @defaultValue `""`.
+	 * Returns the value.
+	 * @returns the value, or `undefined` if it is not set (considered as empty)
+	 * @defaultValue `undefined` (the server's `null`).
 	 * @since 5.0.4
 	 */
 	getValue(): string | undefined {
 		return this._value;
 	}
 
-	/** Sets the value.
-	 * @param value - the value; If null, it is considered as empty.
+	/**
+	 * Sets the value.
+	 * @param value - the value; If null, it is considered as empty
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getValue
 	 * @since 5.0.4
 	 */
 	setValue(value: string, opts?: Record<string, boolean>): this {
@@ -221,50 +248,43 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns a list of checkbox component IDs that shall be disabled when the user
+	 * Returns a list of checkbox component IDs that shall be disabled when the user
 	 * clicks this checkbox.
 	 *
-	 * <p>To represent the checkbox itself, the developer can specify `self`.
-	 * For example,
-	 * ```ts
-	 * checkbox.setId('ok');
-	 * wgt.setAutodisable('self,cancel');
-	 * ```
-	 * is the same as
-	 * ```ts
-	 * checkbox.setId('ok');
-	 * wgt.setAutodisable('ok,cancel');
-	 * ```
-	 * that will disable
-	 * both the ok and cancel checkboxes when an user clicks it.
+	 * To represent the checkbox itself, the developer can specify `self`.
+	 * For example, `self,cancel` on the checkbox `ok` is the same as `ok,cancel`:
+	 * it disables both the ok and cancel checkboxes when an user clicks it.
 	 *
-	 * <p>The checkbox being disabled will be enabled automatically
+	 * The checkbox being disabled will be enabled automatically
 	 * once the client receives a response from the server or a fixed timeout.
 	 * In other words, the server doesn't notice if a checkbox is disabled
 	 * with this method.
 	 *
-	 * <p>However, if you prefer to enable them later manually, you can
-	 * prefix with '+'. For example,
+	 * However, if you prefer to enable them later manually, you can
+	 * prefix with '+'.
+	 * @example
+	 * Disable the checkbox itself and `cancel`, and enable them manually later.
 	 * ```ts
 	 * checkbox.setId('ok');
-	 * wgt.setAutodisable('+self,+cancel');
+	 * checkbox.setAutodisable('+self,+cancel');
+	 * // later, when something happened:
+	 * ok.setDisabled(false);
+	 * cancel.setDisabled(false);
 	 * ```
-	 *
-	 * <p>Then, you have to enable them manually such as
-	 * ```ts
-	 * if (something_happened) {
-	 *  ok.setDisabled(false);
-	 *  cancel.setDisabled(false);
-	 * }
-	 * ```
-	 *
-	 * @defaultValue `null`.
+	 * @returns the list of component IDs, separated by comma, or `undefined` if it is
+	 * not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getAutodisable(): string | undefined {
 		return this._autodisable;
 	}
 
-	/** Sets whether to disable the checkbox after the user clicks it.
+	/**
+	 * Sets a list of component IDs that shall be disabled when the user clicks this
+	 * checkbox.
+	 * @param autodisable - the IDs separated by comma; see {@link getAutodisable}
+	 * @returns this widget
+	 * @see getAutodisable
 	 */
 	setAutodisable(autodisable: string): this {
 		this._autodisable = autodisable;
@@ -272,7 +292,8 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether checkbox is in indeterminate state.
+	 * Returns whether the checkbox is in indeterminate state.
+	 * @returns whether checkbox is in indeterminate state
 	 * @defaultValue `false`.
 	 * @since 8.6.0
 	 */
@@ -281,9 +302,12 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * Set whether checkbox is in indeterminate state.
-	 *
+	 * Sets whether checkbox is in indeterminate state.
 	 * @param indeterminate - whether checkbox is indeterminate
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see isIndeterminate
 	 * @since 8.6.0
 	 */
 	setIndeterminate(indeterminate: boolean, opts?: Record<string, boolean>): this {
@@ -303,7 +327,9 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the current state according to isIndeterminate() and isChecked().
+	 * Returns the current state according to {@link isIndeterminate} and
+	 * {@link isChecked}.
+	 * @returns `undefined` if indeterminate, otherwise whether it is checked
 	 * @since 9.0.0
 	 */
 	// eslint-disable-next-line zk/preferStrictBooleanType
@@ -314,13 +340,17 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 			return this.isChecked();
 	}
 
-	/** @internal */
 	override focus_(timeout?: number): boolean {
 		zk(this.$n('real') || this.$n()).focus(timeout);
 		return true;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the attributes (`name`, `disabled`, `checked`, `tabindex` and `value`) of
+	 * the real input element, to be put into its HTML.
+	 * @returns the attributes, separated by space
+	 * @protected
+	 */
 	contentAttrs_(): string {
 		const out: string[] = [],
 			name = this.getName(); // cannot use this._name for radio
@@ -343,7 +373,6 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return '';
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -362,7 +391,6 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 			._setTabIndexForMold();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		const n = this.$n('real')!,
 			mold = this.$n('mold')!;
@@ -386,13 +414,18 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return !this._isDefaultMold() && !this.isDisabled();
 	}
 
-	/** @internal */
 	override doSelect_(evt: zk.Event): void {
 		if (!_shallIgnore(evt))
 			super.doSelect_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click on the real input (a click on the label or the mold is ignored,
+	 * and so is any click when disabled): applies autodisable and updates the state.
+	 * In the `tristate` mold it moves to the next state and always sends `onCheck`;
+	 * in the other molds it sends `onCheck` only if the checked state changed.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		// B96-ZK-4821: shall not doClick if the checkbox is disabled
 		if (!_shallIgnore(evt) && !this.isDisabled()) {
@@ -437,28 +470,37 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		// the resulting click is targeted at the real input, which doClick_ already handles
 		this.$n_<HTMLInputElement>('real').click();
 	}
-	/** @internal */
+	/**
+	 * Sends the `onCheck` event to the server.
+	 * @param checked - the new state; `undefined` for the indeterminate state
+	 * @protected
+	 */
 	// eslint-disable-next-line zk/preferStrictBooleanType
 	fireOnCheck_(checked: boolean | undefined): void {
 		this.fire('onCheck', checked);
 	}
 
-	/** @internal */
 	override beforeSendAU_(wgt: zk.Widget, evt: zk.Event): void {
 		if (evt.name != 'onClick') //don't stop event if onClick (otherwise, check won't work)
 			super.beforeSendAU_(wgt, evt);
 	}
 
+	/**
+	 * Returns the node holding the label (the `cnt` sub-element).
+	 * @returns the element, or `undefined` if it is not rendered
+	 */
 	override getTextNode(): HTMLElement | undefined {
 		return this.$n('cnt');
 	}
 
-	/** @internal */
 	override shallIgnoreClick_(): boolean {
 		return this.isDisabled();
 	}
 
-	/** @internal */
+	/**
+	 * Adds the mold and state style classes (and the disabled one).
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		const out = [
 			super.domClass_(no),
@@ -480,7 +522,11 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return this.getMold() == 'tristate';
 	}
 
-	/** @internal */
+	/**
+	 * Moves to the next state of the `tristate` mold: indeterminate, then checked,
+	 * then unchecked, then indeterminate again.
+	 * @protected
+	 */
 	nextState_(): void {
 		if (this._indeterminate) {
 			this.setIndeterminate(false);
@@ -492,12 +538,21 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns the prefix of the style classes of the current mold.
+	 * @returns an empty string for the `default` mold, otherwise the mold name and `-`
+	 * @protected
+	 */
 	getMoldPrefix_(): string {
 		return this._isDefaultMold() ? '' : (this.getMold() + '-');
 	}
 
-	/** @internal */
+	/**
+	 * Returns the style class of the current state (`on`, `off` or `indeterminate`,
+	 * with the mold prefix).
+	 * @returns the style class
+	 * @protected
+	 */
 	getClassNameByState_(): string {
 		const moldPrefix = this.getMoldPrefix_();
 		if (this._indeterminate) {
@@ -507,7 +562,10 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Removes the style classes of all the states from the element.
+	 * @protected
+	 */
 	clearStateClassName_(): void {
 		const n = jq(this.$n()),
 			moldPrefix = this.getMoldPrefix_();
@@ -518,7 +576,11 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Toggles the state when the space key is pressed on the mold element (the
+	 * default action, scrolling the page, is prevented) and sends `onCheck`.
+	 * @protected
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		super.doKeyDown_(evt);
 		const spaceKeyCode = 32;

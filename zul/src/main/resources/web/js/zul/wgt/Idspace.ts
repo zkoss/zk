@@ -13,11 +13,15 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * Just like DIV tag but implements IdSpace.
+ * Just like DIV tag but implements IdSpace: it is an ID space owner, so the
+ * identifiers of its descendants only have to be unique within it.
  * @since 6.0.0
  */
 @zk.WrapClass('zul.wgt.Idspace')
 export class Idspace extends zul.wgt.Div {
+	/**
+	 * Creates an ID space with its own (empty) fellows map.
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this._fellows = {};

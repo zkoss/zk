@@ -29,6 +29,10 @@ function _cleanUpld(wgt: zul.wgt.Button): void {
 
 /**
  * A button.
+ *
+ * It may also act as a link ({@link getHref}), a file upload button
+ * ({@link getUpload}) and disable itself or others when clicked
+ * ({@link getAutodisable}).
  * @defaultValue {@link getZclass}: z-button.
  */
 @zk.WrapClass('zul.wgt.Button')
@@ -55,11 +59,15 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	_autodisable?: string;
 
 	/**
-	 * @returns the href that the browser shall jump to, if an user clicks
+	 * Returns the href that the browser shall jump to, if an user clicks
 	 * this button.
-	 * @defaultValue `null`. If null, the button has no function unless you
+	 *
+	 * If it is not set, the button has no function unless you
 	 * specify the onClick event listener.
-	 * <p>If it is not null, the onClick event won't be sent.
+	 * If it is set, the browser navigates (to {@link getTarget}, or a new window with
+	 * the Ctrl key) once the client-side listeners did not stop the event.
+	 * @returns the href, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getHref(): string | undefined {
 		return this._href;
@@ -67,6 +75,9 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 
 	/**
 	 * Sets the href.
+	 * @param href - the URL to jump to when the button is clicked
+	 * @returns this widget
+	 * @see getHref
 	 */
 	setHref(href: string): this {
 		this._href = href;
@@ -74,12 +85,11 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns the target frame or window.
+	 * Returns the target frame or window.
 	 *
-	 * <p>Note: it is useful only if href ({@link setHref}) is specified
-	 * (i.e., use the onClick listener).
-	 *
-	 * @defaultValue `null`.
+	 * Note: it is useful only if href ({@link setHref}) is specified.
+	 * @returns the target, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getTarget(): string | undefined {
 		return this._target;
@@ -87,7 +97,9 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 
 	/**
 	 * Sets the target frame or window.
-	 * @param target - the name of the frame or window to hyperlink.
+	 * @param target - the name of the frame or window to hyperlink
+	 * @returns this widget
+	 * @see getTarget
 	 */
 	setTarget(target: string): this {
 		this._target = target;
@@ -95,7 +107,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns the direction.
+	 * Returns the direction to lay out the label with the image.
+	 * @returns the direction, either `"normal"` (image before label) or `"reverse"`
 	 * @defaultValue `"normal"`.
 	 */
 	getDir(): string {
@@ -103,8 +116,13 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * Sets the direction.
-	 * @param dir - either "normal" or "reverse".
+	 * Sets the direction to lay out the label with the image. The content of the
+	 * button is redrawn at once.
+	 * @param dir - either `"normal"` or `"reverse"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getDir
 	 */
 	setDir(dir: string, opts?: Record<string, boolean>): this {
 		const o = this._dir;
@@ -118,7 +136,9 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns the orient.
+	 * Returns the orientation of the image and the label.
+	 * @returns the orient, either `"horizontal"` or `"vertical"` (image above or below
+	 * the label)
 	 * @defaultValue `"horizontal"`.
 	 */
 	getOrient(): string {
@@ -126,8 +146,13 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * Sets the orient.
-	 * @param orient - either "horizontal" or "vertical".
+	 * Sets the orientation of the image and the label. The content of the button is
+	 * redrawn at once.
+	 * @param orient - either `"horizontal"` or `"vertical"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getOrient
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
@@ -141,7 +166,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns the button type.
+	 * Returns the button type, the `type` attribute of the HTML button.
+	 * @returns the button type
 	 * @defaultValue `"button"`.
 	 */
 	getType(): string {
@@ -149,8 +175,12 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * Sets the button type.
-	 * @param type - either "button", "submit" or "reset".
+	 * Sets the button type. The content of the button is redrawn at once.
+	 * @param type - either `"button"`, `"submit"` or `"reset"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getType
 	 */
 	setType(type: string, opts?: Record<string, boolean>): this {
 		const o = this._type;
@@ -164,7 +194,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
@@ -173,6 +204,15 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 
 	/**
 	 * Sets whether it is disabled.
+	 *
+	 * The `disabled` attribute is updated at once (after a short delay for a `submit`
+	 * button), and the upload is closed or reopened accordingly.
+	 * @param disabled - whether to disable the button
+	 * @param opts - `force` updates the DOM even if the value is unchanged; `adbs` is
+	 * passed by the autodisable mechanism ({@link zul.wgt.ADBS}), so that it does not
+	 * re-enable a button that the application disabled meanwhile
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const oldDisabled = this._disabled;
@@ -226,58 +266,55 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	 if (n)
 	 n.src = v || '';
 	 },*/
+	/**
+	 * Sets a list of component IDs that shall be disabled when the user
+	 * clicks this button.
+	 * @param autodisable - the IDs separated by comma; see {@link getAutodisable}
+	 * @returns this widget
+	 * @see getAutodisable
+	 */
 	setAutodisable(autodisable: string): this {
 		this._autodisable = autodisable;
 		return this;
 	}
 
 	/**
-	 * @returns a list of component IDs that shall be disabled when the user
+	 * Returns a list of component IDs that shall be disabled when the user
 	 * clicks this button.
 	 *
-	 * <p>To represent the button itself, the developer can specify `self`.
-	 * For example,
-	 * ```ts
-	 * button.setId('ok');
-	 * wgt.setAutodisable('self,cancel');
-	 * ```
-	 * is the same as
-	 * ```ts
-	 * button.setId('ok');
-	 * wgt.setAutodisable('ok,cancel');
-	 * ```
-	 * that will disable
-	 * both the ok and cancel buttons when an user clicks it.
+	 * To represent the button itself, the developer can specify `self`.
+	 * For example, `self,cancel` on the button `ok` is the same as `ok,cancel`:
+	 * it disables both the ok and cancel buttons when an user clicks it.
 	 *
-	 * <p>The button being disabled will be enabled automatically
+	 * The button being disabled will be enabled automatically
 	 * once the client receives a response from the server.
 	 * In other words, the server doesn't notice if a button is disabled
 	 * with this method.
 	 *
-	 * <p>However, if you prefer to enable them later manually, you can
-	 * prefix with '+'. For example,
+	 * However, if you prefer to enable them later manually, you can
+	 * prefix with '+'.
+	 * @example
+	 * Disable the button itself and `cancel`, and enable them manually later.
 	 * ```ts
 	 * button.setId('ok');
-	 * wgt.setAutodisable('+self,+cancel');
+	 * button.setAutodisable('+self,+cancel');
+	 * // later, when something happened:
+	 * ok.setDisabled(false);
+	 * cancel.setDisabled(false);
 	 * ```
-	 *
-	 * <p>Then, you have to enable them manually such as
-	 * ```ts
-	 * if (something_happened) {
-	 *  ok.setDisabled(false);
-	 *  cancel.setDisabled(false);
-	 * }
-	 * ```
-	 *
-	 * @defaultValue `null`.
+	 * @returns the list of component IDs, separated by comma, or `undefined` if it is
+	 * not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getAutodisable(): string | undefined {
 		return this._autodisable;
 	}
 
 	/**
-	 * @returns non-null if this button is used for file upload, or null otherwise.
+	 * Returns the upload setting of this button.
+	 * @returns non-null if this button is used for file upload, or `undefined` otherwise.
 	 * Refer to {@link setUpload} for more details.
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getUpload(): string | undefined {
 		return this._upload;
@@ -286,34 +323,34 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	/**
 	 * Sets the JavaScript class at the client to handle the upload if this
 	 * button is used for file upload.
-	 * @defaultValue `null`.
 	 *
-	 * <p>For example, the following example declares a button for file upload:
+	 * If you want to customize the handling of the file upload at
+	 * the client, you can specify a JavaScript class, such as `foo.Upload`.
+	 *
+	 * Other options for the upload can be specified after the class, separated by
+	 * comma:
+	 * - `maxsize`: the maximal allowed upload size of the component, in kilobytes, or
+	 *   a negative value if no limit
+	 * - `native`: treating the uploaded file(s) as binary, i.e., not to convert it to
+	 *   image, audio or text files
+	 * @example
+	 * Declare a button for file upload.
 	 * ```ts
 	 * button.setLabel('Upload');
 	 * button.setUpload('true');
 	 * ```
-	 *
-	 * <p>If you want to customize the handling of the file upload at
-	 * the client, you can specify a JavaScript class when calling
-	 * this method:
-	 * `button.setUpload('foo.Upload');`
-	 *
-	 * <p> Another options for the upload can be specified as follows:
+	 * @example
+	 * Declare the options of the upload.
 	 * ```ts
 	 * button.setUpload('true,maxsize=-1,native');
 	 * ```
-	 *  <ul>
-	 *  <li>maxsize: the maximal allowed upload size of the component, in kilobytes, or
-	 * a negative value if no limit.</li>
-	 *  <li>native: treating the uploaded file(s) as binary, i.e., not to convert it to
-	 * image, audio or text files.</li>
-	 *  </ul>
-	 *
 	 * @param upload - a JavaScript class to handle the file upload
 	 * at the client, or "true" if the default class is used,
-	 * or null or "false" to disable the file download (and then
-	 * this button behaves like a normal button).
+	 * or null or "false" to disable the file upload (and then
+	 * this button behaves like a normal button)
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getUpload
 	 */
 	setUpload(upload: string, opts?: Record<string, boolean>): this {
 		const o = this._upload;
@@ -331,14 +368,24 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	}
 
 	/**
-	 * @returns the file(s) belongs to this button if any.
+	 * Returns the file(s) that belong to this button.
+	 *
+	 * It throws if this button is not (or is no longer) an upload button, i.e. no
+	 * uploader exists.
+	 * @returns the files the user chose, or `undefined` if there is none
 	 * @since 10.0.0
 	 */
 	getFile(): FileList | undefined {
 		return this._uplder!.getFile();
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the button. A disabled button cannot take focus: the focus is deferred
+	 * to the next tick and applied only if the button is then enabled, still in the
+	 * desktop and still `zk.currentFocus` (and, with `zk.focusBackFix`, not an upload
+	 * button); the method returns `false` in that case.
+	 * @protected
+	 */
 	override focus_(timeout?: number): boolean {
 		// Bug ZK-1295 and ZK-2935: Disabled buttons cannot regain focus by re-enabling and then setting focus
 		const btn = this.$n();
@@ -366,7 +413,12 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		return true;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML inside the button: the encoded label and the image/icon,
+	 * ordered by {@link getDir} and separated by a line break if {@link getOrient} is
+	 * `vertical`.
+	 * @protected
+	 */
 	override domContent_(): string {
 		var label = zUtl.encodeXML(this.getLabel()),
 			img = this.getImage(),
@@ -381,6 +433,9 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 			label + space + img : img + space + label;
 	}
 
+	/**
+	 * Re-synchronizes the position of the upload overlay when the button is shown.
+	 */
 	onShow(): void {
 		// ZK-2233: should sync upload position when button showed
 		if (this.$n() && !this._disabled && this._uplder) {
@@ -388,7 +443,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -400,7 +454,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		if (!this._disabled && this._upload) _initUpld(this);
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		_cleanUpld(this);
 
@@ -412,7 +465,13 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click: a disabled button ignores it. Otherwise it fires `onClick`
+	 * (client listeners first, then the server if it listens), then applies
+	 * {@link getAutodisable} or opens the upload dialog; unless a listener stopped the
+	 * event, it then follows {@link getHref} and opens the `popup`.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		if (!evt.domEvent) // mobile will trigger doClick twice
 			return;
@@ -444,7 +503,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		//will fired)
 	}
 
-	/** @internal */
 	override setFlexSize_(flexSize: zk.FlexSize): void { //Bug #2870652
 		var n = this.$n()!;
 		if (flexSize.height !== undefined) {
@@ -465,22 +523,37 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether to ignore a click: a disabled button does, unless it was disabled
+	 * by autodisable.
+	 * @protected
+	 */
 	override shallIgnoreClick_(_evt: zk.Event): boolean {
 		// ZK-5806, if disabled by autodisable, shouldn't ignore click
 		return this.isDisabled() ? !this._adbs : false;
 	}
 }
 
+/**
+ * The autodisable helper of {@link zul.wgt.Button} and {@link zul.wgt.A}: it disables
+ * the widgets listed by `autodisable` when the user clicks, and re-enables them once
+ * the server responds.
+ */
 @zk.WrapClass('zul.wgt.ADBS')
 export class ADBS extends zk.Object {
 	/** @internal */
 	_ads: zul.LabelImageWidgetWithAutodisable[];
+	/**
+	 * @param ads - the widgets to re-enable on the next server response
+	 */
 	constructor(ads: zul.LabelImageWidgetWithAutodisable[]) {
 		super();
 		this._ads = ads;
 	}
 
+	/**
+	 * Re-enables the pending widgets; it is called once when the server responds.
+	 */
 	onResponse(): void {
 		for (var ads = this._ads, ad: zul.LabelImageWidgetWithAutodisable | undefined; ad = ads.shift();) {
 			// B60-ZK-1176: distinguish from other usages
@@ -490,6 +563,15 @@ export class ADBS extends zk.Object {
 		zWatch.unlisten({onResponse: this});
 	}
 
+	/**
+	 * Disables the widgets listed by the `autodisable` property of the clicked widget
+	 * (`self` stands for the widget itself; a leading `+` keeps the widget disabled
+	 * until the application enables it). The others (without `+`) are re-enabled when
+	 * the server responds, or after 800 ms if the widget does not listen to `onClick`;
+	 * an upload button is re-enabled once its upload finishes. If the clicked widget
+	 * does not exist on the server, none of the listed widgets is re-enabled.
+	 * @param wgt - the clicked button or anchor
+	 */
 	static autodisable(wgt: zul.LabelImageWidgetWithAutodisable): void {
 		var ads: string[] | string | undefined = wgt._autodisable,
 			aded: zul.LabelImageWidgetWithAutodisable[] | undefined,

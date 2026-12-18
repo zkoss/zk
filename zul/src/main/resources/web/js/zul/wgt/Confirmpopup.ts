@@ -14,7 +14,11 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 /**
- * An inline confirmation popup.
+ * An inline confirmation popup: a {@link zul.wgt.Popup} anchored at its trigger, with
+ * a message and the OK and Cancel buttons.
+ *
+ * `onOK` is sent when the user chooses OK; every other way of closing it (Cancel,
+ * Escape, a click outside, or a call to {@link close}) sends `onCancel` once.
  * @defaultValue {@link getZclass}: "z-confirmpopup".
  */
 @zk.WrapClass('zul.wgt.Confirmpopup')
@@ -35,13 +39,18 @@ export class Confirmpopup extends zul.wgt.Popup {
 
 	/**
 	 * Returns the optional title row shown above the message body.
-	 * @defaultValue `null`.
+	 * @returns the title, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getTitle(): string | undefined { return this._title; }
 	/**
 	 * Sets the optional title row shown above the message body.
+	 * The popup is rerendered, after it is closed if it is open.
 	 * @param title - the title text; null or an empty string clears it (the
-	 * popup renders with no title row).
+	 * popup renders with no title row)
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getTitle
 	 */
 	setTitle(title: string, opts?: Record<string, boolean>): this {
 		const o = this._title;
@@ -54,12 +63,17 @@ export class Confirmpopup extends zul.wgt.Popup {
 	 * Returns the placement of this popup relative to the trigger element. One
 	 * of "top", "bottom", "left" or "right". The arrow points from this popup
 	 * toward the trigger.
-	 * @defaultValue `top`.
+	 * @returns the placement
+	 * @defaultValue `"top"`.
 	 */
 	getPlacement(): string { return this._placement; }
 	/**
 	 * Sets the placement of this popup relative to the trigger element.
-	 * @param placement - one of "top", "bottom", "left" or "right".
+	 * An open popup is anchored again at once.
+	 * @param placement - one of `"top"`, `"bottom"`, `"left"` or `"right"`
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getPlacement
 	 */
 	setPlacement(placement: string, opts?: Record<string, boolean>): this {
 		const o = this._placement;
@@ -74,12 +88,17 @@ export class Confirmpopup extends zul.wgt.Popup {
 
 	/**
 	 * Returns the confirmation message shown in the popup body.
-	 * @defaultValue `null`.
+	 * @returns the message, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getMessage(): string | undefined { return this._message; }
 	/**
 	 * Sets the confirmation message shown in the popup body.
-	 * @param message - the message text; null or an empty string clears it.
+	 * The popup is rerendered, after it is closed if it is open.
+	 * @param message - the message text; null or an empty string clears it
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getMessage
 	 */
 	setMessage(message: string, opts?: Record<string, boolean>): this {
 		const o = this._message;
@@ -91,16 +110,20 @@ export class Confirmpopup extends zul.wgt.Popup {
 	/**
 	 * Returns the icon CSS class shown beside the message. An empty string means
 	 * the icon is explicitly suppressed (no icon node is rendered).
-	 * @defaultValue `z-icon-exclamation-triangle`.
+	 * @returns the icon CSS class
+	 * @defaultValue `"z-icon-exclamation-triangle"`.
 	 */
 	getIconSclass(): string { return this._iconSclass; }
 	/**
 	 * Sets the icon CSS class. null restores the default
 	 * (`z-icon-exclamation-triangle`); an empty string explicitly suppresses the
 	 * icon (the popup renders with no icon node); any other value is used as the
-	 * icon's CSS class.
+	 * icon's CSS class. The popup is rerendered, after it is closed if it is open.
 	 * @param iconSclass - the icon CSS class; null restores the default, an empty
-	 * string suppresses the icon.
+	 * string suppresses the icon
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getIconSclass
 	 */
 	setIconSclass(iconSclass: string, opts?: Record<string, boolean>): this {
 		if (iconSclass == null) iconSclass = 'z-icon-exclamation-triangle';
@@ -131,14 +154,18 @@ export class Confirmpopup extends zul.wgt.Popup {
 	/**
 	 * Returns the severity, which drives the icon/color styling of the popup. One
 	 * of "info", "success", "warning", "error" or "neutral".
-	 * @defaultValue `warning`.
+	 * @returns the severity
+	 * @defaultValue `"warning"`.
 	 */
 	getSeverity(): string { return this._severity; }
 	/**
 	 * Sets the severity, which drives the icon/color styling of the popup. null
 	 * restores the default (`warning`).
-	 * @param severity - one of "info", "success", "warning", "error" or
-	 * "neutral".
+	 * @param severity - one of `"info"`, `"success"`, `"warning"`, `"error"` or
+	 * `"neutral"`
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getSeverity
 	 */
 	setSeverity(severity: string, opts?: Record<string, boolean>): this {
 		if (severity == null) severity = 'warning';
@@ -152,15 +179,20 @@ export class Confirmpopup extends zul.wgt.Popup {
 	 * Returns which button gets keyboard focus when the popup opens — either "ok"
 	 * or "cancel". For destructive operations (severity="error"), prefer
 	 * "cancel" so an accidental Enter keypress does not commit the action.
-	 * @defaultValue `ok`.
+	 * @returns either `"ok"` or `"cancel"`
+	 * @defaultValue `"ok"`.
 	 */
 	getDefaultFocus(): string { return this._defaultFocus; }
 	/**
 	 * Sets which button gets keyboard focus when the popup opens. Accepts "ok" or
 	 * "cancel"; any other value is coerced to "ok". For destructive operations
 	 * (severity="error"), prefer "cancel" so an accidental Enter keypress does
-	 * not commit the action.
-	 * @param defaultFocus - either "ok" or "cancel".
+	 * not commit the action. An open popup moves the focus to that button if the
+	 * focus is on the other one.
+	 * @param defaultFocus - either `"ok"` or `"cancel"`
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getDefaultFocus
 	 */
 	setDefaultFocus(defaultFocus: string, opts?: Record<string, boolean>): this {
 		if (defaultFocus !== 'ok' && defaultFocus !== 'cancel') {
@@ -180,14 +212,18 @@ export class Confirmpopup extends zul.wgt.Popup {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-confirmpopup`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-confirmpopup' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the severity and placement style classes (and `open` while it is open).
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -210,6 +246,10 @@ export class Confirmpopup extends zul.wgt.Popup {
 	 * Also captures the currently-focused element so close() can restore
 	 * focus there — required by WCAG 2.4.3 (focus order) for any
 	 * dialog/popup that steals focus.
+	 * @param ref - the trigger, a widget or an element
+	 * @param offset - the offset
+	 * @param position - ignored; it is derived from {@link getPlacement}
+	 * @param opts - the options passed to the base class
 	 */
 	override open(ref?: zul.wgt.Ref, offset?: zk.Offset, position?: string,
 			opts?: zul.wgt.PopupOptions): void {
@@ -255,6 +295,8 @@ export class Confirmpopup extends zul.wgt.Popup {
 	 * detection + transitionend cleanup — a non-sticky flag would let the
 	 * second invocation fire onCancel again, including over the OK path
 	 * (since the first call's reset would clear `_okFired` too).
+	 * @param opts - the options; with `keepVisible` it only hides the popup (no
+	 * `onCancel`, no focus restore)
 	 */
 	override close(opts?: zul.wgt.PopupOptions): void {
 		// keepVisible = Popup._onSyncScroll hiding it while scrolled out of view: not a dismissal, so no onCancel or focus restore.
@@ -400,7 +442,6 @@ export class Confirmpopup extends zul.wgt.Popup {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var ok = this.$n('ok'), cancel = this.$n('cancel'), root = this.$n();
@@ -409,7 +450,6 @@ export class Confirmpopup extends zul.wgt.Popup {
 		if (root) this.domListen_(root, 'onKeyDown', '_onKeyDown');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._clearFocusTimer();
 		var ok = this.$n('ok'), cancel = this.$n('cancel'), root = this.$n();

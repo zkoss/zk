@@ -29,15 +29,20 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	/**
 	 * Returns the navigation target URL. When undefined, the item renders as
 	 * plain text (typically the last item).
-	 * @defaultValue `undefined`.
+	 * @returns the URL, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getHref(): string | undefined { return this._href; }
 	/**
 	 * Sets the navigation target URL. An unsafe scheme (javascript:, vbscript:,
 	 * blob:, filesystem:, or a non-image data: URI) is rejected and leaves the
 	 * value unchanged.
+	 * The item is rerendered.
 	 * @param href - the URL the item links to; an empty string renders the item
-	 * as plain text.
+	 * as plain text
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getHref
 	 */
 	setHref(href: string, opts?: Record<string, boolean>): this {
 		if (href != null && href !== '') {
@@ -58,13 +63,17 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * Returns the browsing context target (e.g. "_blank").
-	 * @defaultValue `undefined`.
+	 * Returns the browsing context target (e.g. `"_blank"`).
+	 * @returns the target, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getTarget(): string | undefined { return this._target; }
 	/**
-	 * Sets the browsing context target (e.g. "_blank").
-	 * @param target - the target browsing context; an empty string clears it.
+	 * Sets the browsing context target (e.g. `"_blank"`). The item is rerendered.
+	 * @param target - the target browsing context; an empty string clears it
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getTarget
 	 */
 	setTarget(target: string, opts?: Record<string, boolean>): this {
 		const o = this._target;
@@ -74,13 +83,18 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * Returns whether this item is disabled (non-clickable).
+	 * Returns whether this item is disabled (non-clickable). A disabled item is
+	 * rendered as plain text, even if it has an href.
+	 * @returns whether the item is disabled
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean { return this._disabled; }
 	/**
-	 * Sets whether this item is disabled (non-clickable).
-	 * @param disabled - whether the item is disabled.
+	 * Sets whether this item is disabled (non-clickable). The item is rerendered.
+	 * @param disabled - whether the item is disabled
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -91,14 +105,19 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-breadcrumbitem`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-breadcrumbitem' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Asks the parent {@link zul.wgt.Breadcrumb} to re-apply its collapse, since a
+	 * rerender of this item drops the collapse markers.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// A self-rerender drops the parent's collapse markers and Breadcrumb.bind_ does not re-run, so re-apply them here.
@@ -108,7 +127,6 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 			bc._applyCollapse();
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -117,7 +135,10 @@ export class Breadcrumbitem extends zul.LabelImageWidget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Stops the event if the item is disabled; otherwise as the base class.
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event): void {
 		if (this._disabled) {
 			evt.stop();

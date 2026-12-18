@@ -13,9 +13,7 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An image.
- *
- * <p>See also <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Customization/Alphafix_for_IE6">how to fix the alpha transparency problem of PNG files found in IE6?</a>
+ * An image: an HTML IMG element whose source is {@link getSrc}.
  */
 @zk.WrapClass('zul.wgt.Image')
 export class Image extends zul.Widget<HTMLImageElement> {
@@ -33,8 +31,9 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	_preloadImage?: boolean;
 
 	/**
-	 * @returns the source URI of the image.
-	 * @defaultValue `null`.
+	 * Returns the source URI of the image.
+	 * @returns the source URI, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getSrc(): string | undefined {
 		return this._src;
@@ -42,7 +41,11 @@ export class Image extends zul.Widget<HTMLImageElement> {
 
 	/**
 	 * Sets the source URI of the image.
-	 * @param src - the URI of the image source
+	 * @param src - the URI of the image source; `null` or empty clears it
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSrc
 	 */
 	setSrc(src: string, opts?: Record<string, boolean>): this {
 		const o = this._src;
@@ -57,27 +60,39 @@ export class Image extends zul.Widget<HTMLImageElement> {
 		return this;
 	}
 
-	// for stateless to treat as "src" attribute at client side
+	/**
+	 * The same as {@link getSrc}; the stateless mode treats it as the `src` attribute.
+	 * @returns the source URI
+	 */
 	getContent(): string | undefined {
 		return this.getSrc();
 	}
-	// for stateless to treat as "src" attribute at client side
+	/**
+	 * The same as {@link setSrc}; the stateless mode treats it as the `src` attribute.
+	 * @param content - the URI of the image source
+	 * @param opts - see {@link setSrc}
+	 * @returns this widget
+	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
 		return this.setSrc(content, opts);
 	}
 
 	/**
-	 * @returns the URI of the hover image.
+	 * Returns the URI of the hover image.
 	 * The hover image is used when the mouse is moving over this component.
-	 * @defaultValue `null`.
+	 * @returns the URI of the hover image, or `undefined` if it is not set
+	 * @defaultValue `undefined` (the server's `null`).
 	 */
 	getHover(): string | undefined {
 		return this._hover;
 	}
 
 	/**
-	 * Sets the image URI.
+	 * Sets the URI of the hover image.
 	 * The hover image is used when the mouse is moving over this component.
+	 * @param hover - the URI of the hover image
+	 * @returns this widget
+	 * @see getHover
 	 */
 	setHover(hover: string): this {
 		this._hover = hover;
@@ -85,8 +100,9 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	}
 
 	/**
-	 * @returns the alignment.
-	 * @defaultValue `null` (use browser default).
+	 * Returns the alignment of the image.
+	 * @returns the alignment, or `undefined` if it is not set
+	 * @defaultValue `undefined` (use browser default; the server's `null`).
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	getAlign(): string | undefined {
@@ -96,6 +112,11 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	/**
 	 * Sets the alignment: one of top, texttop, middle, absmiddle,
 	 * bottom, absbottom, baseline, left, right and center.
+	 * @param align - the alignment
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getAlign
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
@@ -111,9 +132,10 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	}
 
 	/**
-	 * @returns number of pixels of extra space to the left and right
+	 * Returns the number of pixels of extra space to the left and right
 	 * side of the image.
-	 * @defaultValue `null` (use browser default).
+	 * @returns the number of pixels, or `undefined` if it is not set
+	 * @defaultValue `undefined` (use browser default; the server's `null`).
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	getHspace(): string | undefined {
@@ -122,6 +144,11 @@ export class Image extends zul.Widget<HTMLImageElement> {
 
 	/**
 	 * Sets number of pixels of extra space to the left and right side of the image.
+	 * @param hspace - the number of pixels
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getHspace
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	setHspace(hspace: string, opts?: Record<string, boolean>): this {
@@ -137,8 +164,10 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	}
 
 	/**
-	 * @returns number of pixels of extra space to the top and bottom side of the image.
-	 * @defaultValue `null` (use browser default).
+	 * Returns the number of pixels of extra space to the top and bottom side of the
+	 * image.
+	 * @returns the number of pixels, or `undefined` if it is not set
+	 * @defaultValue `undefined` (use browser default; the server's `null`).
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	getVspace(): string | undefined {
@@ -147,6 +176,11 @@ export class Image extends zul.Widget<HTMLImageElement> {
 
 	/**
 	 * Sets number of pixels of extra space to the top and bottom side of the image.
+	 * @param vspace - the number of pixels
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getVspace
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	setVspace(vspace: string, opts?: Record<string, boolean>): this {
@@ -162,13 +196,17 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	}
 
 	/**
-	 * @returns the image node if any.
+	 * Returns the image node if any.
+	 * @returns the image element, or `undefined` if it is not rendered
 	 */
 	getImageNode(): HTMLImageElement | undefined {
 		return this.$n();
 	}
 
-	/** @internal */
+	/**
+	 * Shows the hover image, if any, then handles the event as the base class does.
+	 * @protected
+	 */
 	override doMouseOver_(evt: zk.Event): void {
 		var hover = this._hover;
 		if (hover) {
@@ -178,7 +216,11 @@ export class Image extends zul.Widget<HTMLImageElement> {
 		super.doMouseOver_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Restores the source image, if a hover image is set, then handles the event as the
+	 * base class does.
+	 * @protected
+	 */
 	override doMouseOut_(evt: zk.Event): void {
 		if (this._hover) {
 			var img = this.getImageNode();
@@ -187,7 +229,10 @@ export class Image extends zul.Widget<HTMLImageElement> {
 		super.doMouseOut_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Appends {@link contentAttrs_} unless `no.content` is set.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var attrHTML = super.domAttrs_(no);
 		if (!no || !no.content)
@@ -196,9 +241,13 @@ export class Image extends zul.Widget<HTMLImageElement> {
 	}
 
 	/**
+	 * Returns the attributes (`src`, `align`, `hspace` and `vspace`) of the IMG
+	 * element.
+	 *
 	 * This method is required only if IMG is placed in the inner.
 	 * And, it also has to specify `{content:true}` when calling {@link domAttrs_}
-	 * @internal
+	 * @returns the attributes
+	 * @protected
 	 */
 	contentAttrs_(): string {
 		var attr = ' src="' + zUtl.encodeXMLAttribute(this._src || '') + '"', v;

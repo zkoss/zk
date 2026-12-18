@@ -13,7 +13,10 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 	it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An include widget
+ * An include widget: an ID space owner that holds the included content, which is
+ * child widgets (instant mode) or HTML (defer mode).
+ *
+ * It fills the available width and height (100%) if it has no siblings and no size.
  */
 @zk.WrapClass('zul.wgt.Include')
 export class Include extends zul.Widget {
@@ -27,6 +30,9 @@ export class Include extends zul.Widget {
 	/** @internal */
 	_xcnt?: HTMLElement[] | string;
 
+	/**
+	 * Creates an include widget with its own (empty) fellows map.
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this._fellows = {};
@@ -36,7 +42,8 @@ export class Include extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to generate the included content inside the HTML comment.
+	 * Returns whether to generate the included content inside the HTML comment.
+	 * @returns whether to generate the included content inside the HTML comment
 	 * @defaultValue `false`.
 	 */
 	isComment(): boolean {
@@ -45,6 +52,11 @@ export class Include extends zul.Widget {
 
 	/**
 	 * Sets whether to generate the included content inside the HTML comment.
+	 * It takes effect the next time the widget is rendered.
+	 * @param comment - whether to generate the included content inside the HTML
+	 * comment
+	 * @returns this widget
+	 * @see isComment
 	 */
 	setComment(comment: boolean): this {
 		this._comment = comment;
@@ -52,7 +64,9 @@ export class Include extends zul.Widget {
 	}
 
 	/**
+	 * Returns the tag that encloses the included content.
 	 * @returns the enclosing tag
+	 * @defaultValue `"div"`.
 	 * @since 7.0.4
 	 */
 	getEnclosingTag(): string {
@@ -60,7 +74,11 @@ export class Include extends zul.Widget {
 	}
 
 	/**
-	 * Sets the enclosing tag
+	 * Sets the tag that encloses the included content.
+	 * It takes effect the next time the widget is rendered.
+	 * @param enclosingTag - the tag name, such as `"div"` or `"span"`
+	 * @returns this widget
+	 * @see getEnclosingTag
 	 * @since 7.0.4
 	 */
 	setEnclosingTag(enclosingTag: string): this {
@@ -68,7 +86,11 @@ export class Include extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Adds `width:100%` and `height:100%` if the widget has no siblings and no
+	 * explicit size.
+	 * @protected
+	 */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		var styleHTML = super.domStyle_(no);
 		if (!this.previousSibling && !this.nextSibling) {
@@ -80,7 +102,6 @@ export class Include extends zul.Widget {
 		return styleHTML;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		const ctn = this._childjs;
@@ -96,7 +117,6 @@ export class Include extends zul.Widget {
 				n.appendChild(xcnt[j]);
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (Array.isArray(this._xcnt)) //array -> zk().detachChildren() used
 			for (var n = this.$n_(); n.firstChild;)
