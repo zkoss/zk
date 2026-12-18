@@ -33,11 +33,16 @@ import org.zkoss.zk.ui.util.Monitor;
 public class SessionsCtrl extends Sessions {
 	private static final Logger log = LoggerFactory.getLogger(SessionsCtrl.class);
 
+	/** Constructor. It is protected since this class provides static
+	 * utilities only.
+	 */
 	protected SessionsCtrl() {
 	}
 
 	/** Sets the session for the current thread.
 	 * Called only internally.
+	 *
+	 * @param sess the session, or null to clear it
 	 */
 	public static final void setCurrent(Session sess) {
 		_sess.set(sess);
@@ -46,6 +51,8 @@ public class SessionsCtrl extends Sessions {
 	/** Sets the session for the current thread.
 	 * Unlike {@link #setCurrent(Session)}, the session is resolved
 	 * later (when {@link #getCurrent} is called).
+	 *
+	 * @param sr the session resolver
 	 * @since 5.0.0
 	 */
 	public static final void setCurrent(SessionResolver sr) {
@@ -53,6 +60,9 @@ public class SessionsCtrl extends Sessions {
 	}
 
 	/** Returns the current {@link SessionCtrl}.
+	 *
+	 * @return the current session as {@link SessionCtrl}, or null if no session
+	 * is available
 	 */
 	public static final SessionCtrl getCurrentCtrl() {
 		return (SessionCtrl) getCurrent();
@@ -60,6 +70,8 @@ public class SessionsCtrl extends Sessions {
 
 	/** Returns the current session or the current session resolver.
 	 * The returned value is either {@link Session} or {@link SessionResolver}.
+	 *
+	 * @return the current session or session resolver, or null if neither is set
 	 * @see #setRawCurrent
 	 * @see #setCurrent(Session)
 	 * @see #setCurrent(SessionResolver)
@@ -73,6 +85,8 @@ public class SessionsCtrl extends Sessions {
 	 * @param rawsess the raw session. It can be null, an instance of
 	 * {@link Session} and {@link SessionResolver}.
 	 * Notice: it is usually the return value of {@link #getRawCurrent}.
+	 * @throws IllegalArgumentException if rawsess is neither null, a
+	 * {@link Session} nor a {@link SessionResolver}
 	 * @see #getRawCurrent
 	 * @since 5.0.0
 	 */
@@ -84,6 +98,8 @@ public class SessionsCtrl extends Sessions {
 
 	/** Update the session count.
 	 * <p>Called only internally.
+	 *
+	 * @param inc true to increase the count; false to decrease it
 	 * @since 5.0.0
 	 */
 	public static final void updateCount(boolean inc) {
@@ -106,6 +122,9 @@ public class SessionsCtrl extends Sessions {
 	 * can continue the processing and it shall invoke {@link #requestExit}
 	 * in the finally clause.
 	 *
+	 * @param sess the session that the request belongs to
+	 * @return false if the number of concurrent requests exceeds the maximum
+	 * (the request shall not be processed); true otherwise
 	 * @since 3.0.1
 	 */
 	public static boolean requestEnter(Session sess) {
@@ -124,6 +143,7 @@ public class SessionsCtrl extends Sessions {
 	 * This method must be called if {@link #requestEnter} is called
 	 * and returns true. This method shall not be called, otherwise.
 	 *
+	 * @param sess the session that the request belongs to
 	 * @since 3.0.1
 	 */
 	public static void requestExit(Session sess) {
@@ -137,8 +157,11 @@ public class SessionsCtrl extends Sessions {
 	/** Returns the ZK session associated with the specified native session,
 	 * or null if not found.
 	 *
+	 * @param wapp the Web application
 	 * @param navsess the native session (never null).
 	 * If HTTP, it is HttpSession. If portlet, it is PortletSession.
+	 * @return the ZK session, or null if not found. If the cached ZK session
+	 * refers to another native session, it is recovered to refer to navsess.
 	 * @since 3.0.5
 	 */
 	public static final Session getSession(WebApp wapp, Object navsess) {
@@ -156,8 +179,15 @@ public class SessionsCtrl extends Sessions {
 	/** Instantiates a ZK session that is associated with the specified
 	 * native session and request.
 	 *
+	 * The session is put to the session cache, the session initiators are
+	 * invoked and, if the configured maximum inactive interval is not zero,
+	 * it is applied to the session.
+	 *
+	 * @param wapp the Web application
 	 * @param navsess the native session (never null).
 	 * If HTTP, it is HttpSession. If portlet, it is PortletSession.
+	 * @param request the native request that causes the session to be created
+	 * @return the new ZK session
 	 * @since 3.0.5
 	 */
 	public static final Session newSession(WebApp wapp, Object navsess, Object request) {

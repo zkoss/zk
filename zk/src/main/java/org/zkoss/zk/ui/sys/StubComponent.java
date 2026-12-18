@@ -41,6 +41,8 @@ import org.zkoss.zk.ui.ext.Scope;
  * @since 6.0.0
  */
 public class StubComponent extends AbstractComponent {
+	/** Constructs a stub component.
+	 */
 	public StubComponent() {
 		super(true); //a dummy component definition (replace() will correct it)
 	}
@@ -49,6 +51,10 @@ public class StubComponent extends AbstractComponent {
 	 * It assumes the given UUID belonged to one of the component being
 	 * merged into this component.
 	 * <p>Notice that it searches all descendants of this component.
+	 *
+	 * @param uuid the UUID to look up
+	 * @return the ID of the component with the given UUID, or null if not found
+	 * or no ID is assigned
 	 */
 	public String getId(String uuid) {
 		if (uuid.equals(getUuid()))
@@ -96,7 +102,7 @@ public class StubComponent extends AbstractComponent {
 	 * If true, the event listeners and handlers, if any, will be registered
 	 * to this stub component. In other words, the event will be processed.
 	 * However, it is a stub component, rather than the original one.
-	 * I means the event is the most generic format: an instance of
+	 * It means the event is the most generic format: an instance of
 	 * {@link org.zkoss.zk.ui.event.Event} (rather than MouseEvent or others).
 	 * @param bChildren whether to have the children of the given component.<br/>
 	 * If false, this component won't have any children, and all UUID of children
@@ -110,6 +116,8 @@ public class StubComponent extends AbstractComponent {
 	}
 
 	/** Returns the widget class, "#stub".
+	 *
+	 * @return "#stub"
 	 */
 	public String getWidgetClass() {
 		return "#stub";

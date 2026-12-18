@@ -24,16 +24,26 @@ import java.io.Serializable;
 public interface Storage extends Serializable {
 	/**
 	 * Returns the value from the given key.
+	 *
+	 * @param <T> the type of the value
+	 * @param key the key
+	 * @return the value, or null if not found
 	 */
 	public <T> T getItem(String key);
 
 	/**
 	 * Sets a data value with a given key
+	 *
+	 * @param <T> the type of the value
+	 * @param key the key
+	 * @param value the value to store
 	 */
 	public <T> void setItem(String key, T value);
 
 	/**
 	 * Removes the value from the given key, if any.
+	 * @param <T> the type of the value
+	 * @param key the key
 	 * @return a removed value or null
 	 */
 	public <T> T removeItem(String key);

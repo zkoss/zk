@@ -36,7 +36,7 @@ public class ComponentRedraws {
 	private ComponentRedraws() {
 		// no instance allowed
 	}
-	/** Called before staring the redrawing.
+	/** Called before starting the redrawing.
 	 * {@link org.zkoss.zk.ui.AbstractComponent#redraw} calls this method
 	 * before calling {@link org.zkoss.zk.ui.AbstractComponent#renderProperties}
 	 * and {@link org.zkoss.zk.ui.AbstractComponent#redrawChildren}.
@@ -82,6 +82,9 @@ public class ComponentRedraws {
 	 * The content being added to the returned string buffer will be
 	 * returned by {@link #afterRedraw} if it is called against
 	 * the top-level component.
+	 * It must be called between {@link #beforeRedraw} and {@link #afterRedraw}.
+	 *
+	 * @return the buffer of the current redrawing
 	 */
 	public static final Writer getScriptBuffer() {
 		return _ctx.get().out;
@@ -114,7 +117,7 @@ public class ComponentRedraws {
 	private static final ThreadLocal<Stack<List<Integer>>> _tempStates = new ThreadLocal<>();
 
 	/**
-	 * Internal used only
+	 * Saves the current redrawing states, if any. Internal use only.
 	 */
 	public static final void saveStates() {
 		Context ctx = _ctx.get();
@@ -129,7 +132,7 @@ public class ComponentRedraws {
 	}
 
 	/**
-	 * Internal used only
+	 * Restores the states saved by the last {@link #saveStates}. Internal use only.
 	 */
 	public static final void restoreStates() {
 		Context ctx = _ctx.get();

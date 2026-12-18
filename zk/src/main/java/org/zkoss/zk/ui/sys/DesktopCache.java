@@ -30,34 +30,42 @@ import org.zkoss.zk.ui.Session;
 public interface DesktopCache {
 
 	/** Returns the desktop for the specified desktop ID.
+	 * @param desktopId the desktop ID
+	 * @return the desktop (never null)
 	 * @exception ComponentNotFoundException is thrown if the desktop
 	 * is not found
 	 */
 	public Desktop getDesktop(String desktopId);
 
 	/** Returns the desktop for the specified desktop ID, or null if not found.
+	 * @param desktopId the desktop ID
+	 * @return the desktop, or null if not found
 	 */
 	public Desktop getDesktopIfAny(String desktopId);
 
 	/** Adds a desktop to this session.
 	 * It must be called when a desktop is created.
 	 * <p>Application shall never access this method.
+	 * @param desktop the desktop to add
 	 */
 	public void addDesktop(Desktop desktop);
 
 	/** Removes a desktop from this session.
-	 * It must be called when a desktop is remove.
+	 * It must be called when a desktop is removed.
 	 * <p>Application shall never access this method.
+	 * @param desktop the desktop to remove
 	 */
 	public void removeDesktop(Desktop desktop);
 
 	/** Notification that the session is about to be passivated
 	 * (a.k.a., serialized).
+	 * @param sess the session being passivated
 	 */
 	public void sessionWillPassivate(Session sess);
 
 	/** Notification that the session has just been activated
 	 * (a.k.a., deserialized).
+	 * @param sess the session that was activated
 	 */
 	public void sessionDidActivate(Session sess);
 
@@ -70,6 +78,7 @@ public interface DesktopCache {
 
 	/** Returns all the desktops in this cache.
 	 * It is used only internally.
+	 * @return the desktops in this cache
 	 * @since 10.1.0
 	 */
 	public List<Desktop> getAllDesktops();

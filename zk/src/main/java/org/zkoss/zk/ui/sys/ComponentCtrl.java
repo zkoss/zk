@@ -34,7 +34,6 @@ import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.ext.Scope;
 import org.zkoss.zk.ui.metainfo.Annotation;
 import org.zkoss.zk.ui.metainfo.ComponentDefinition;
-import org.zkoss.zk.ui.metainfo.DefinitionNotFoundException;
 import org.zkoss.zk.ui.metainfo.EventHandler;
 import org.zkoss.zk.ui.metainfo.EventHandlerMap;
 import org.zkoss.zk.ui.metainfo.ZScript;
@@ -89,15 +88,17 @@ public interface ComponentCtrl {
 	 * the result is unpredictable (and hard to debug). It is mainly designed
 	 * for developing tools.
 	 *
-	 * @exception IllegalArgumentException if compdef is null
+	 * @param compdef the component definition
+	 * @exception IllegalArgumentException if compdef is null, or this component
+	 * is not an instance of the definition's implementation class
 	 */
 	public void setDefinition(ComponentDefinition compdef);
 
 	/** Sets the component definition by specifying the name.
 	 *
 	 * @param defname the name of the component definition
-	 * @exception IllegalArgumentException if defname is null
-	 * @exception DefinitionNotFoundException if the component definition not found
+	 * @exception org.zkoss.zk.ui.ComponentNotFoundException if the component
+	 * definition is not found
 	 * @since 5.0.0
 	 */
 	public void setDefinition(String defname);
@@ -150,6 +151,7 @@ public interface ComponentCtrl {
 	 *
 	 * <p>It is not a good idea to throw an exception in this method, since
 	 * it is in the middle of modifying the component tree.
+	 * @param child the child that was added
 	 * @since 3.5.0
 	 */
 	public void onChildAdded(Component child);
@@ -160,6 +162,7 @@ public interface ComponentCtrl {
 	 *
 	 * <p>It is not a good idea to throw an exception in this method, since
 	 * it is in the middle of modifying the component tree.
+	 * @param child the child that was removed
 	 * @since 3.5.0
 	 */
 	public void onChildRemoved(Component child);
@@ -202,8 +205,10 @@ public interface ComponentCtrl {
 	 */
 	public void onPageDetached(Page page);
 
-	/** Returns the event listener of the specified name, or null
-	 * if not found.
+	/** Returns the zscript of the event handler (declared in a ZUML page) for
+	 * the specified event, or null if not found.
+	 * @param evtnm the event name, e.g., onClick
+	 * @return the zscript of the event handler, or null if none
 	 * @see Component#getWidgetListener
 	 */
 	public ZScript getEventHandler(String evtnm);
@@ -213,6 +218,9 @@ public interface ComponentCtrl {
 	 * They are evaluated one-by-one.
 	 * On the other hand, {@link Component#setWidgetListener} will
 	 * overwrite the previous listener if the event name is the same.
+	 * @param name the event name, e.g., onClick
+	 * @param evthd the event handler
+	 * @exception IllegalArgumentException if name or evthd is null
 	 * @see Component#setWidgetListener
 	 */
 	public void addEventHandler(String name, EventHandler evthd);
@@ -231,6 +239,7 @@ public interface ComponentCtrl {
 	/** Returns a readonly collection of event names (String), or
 	 * an empty collection if no event name is registered.
 	 *
+	 * @return the names of the event handlers declared in a ZUML page
 	 * @see Component#getWidgetListenerNames
 	 * @since 3.0.2
 	 */
@@ -267,10 +276,13 @@ public interface ComponentCtrl {
 	 * The key of the returned map is a String instance representing the event name,
 	 * and the value an integer representing the flags
 	 * (a combination of {@link #CE_IMPORTANT}, {@link #CE_BUSY_IGNORE},
-	 * {@link #CE_DUPLICATE_IGNORE} and {@link #CE_REPEAT_IGNORE}).
-	 * <p>Default: return the collection of events
-	 * added by {@link #getClientEvents}.
+	 * {@link #CE_NON_DEFERRABLE}, {@link #CE_DUPLICATE_IGNORE} and
+	 * {@link #CE_REPEAT_IGNORE}).
+	 * <p>Default (in {@link AbstractComponent}): the events registered by
+	 * {@link AbstractComponent#addClientEvent} for the class of this component
+	 * or its nearest superclass that registered any; an empty map if none.
 	 *
+	 * @return a map of event name to flags
 	 * @since 5.0.0
 	 */
 	public Map<String, Integer> getClientEvents();
@@ -300,13 +312,14 @@ public interface ComponentCtrl {
 	 * For example, the following is equivalent to the above.
 	 *
 	 * <pre><code>&lt;button&gt;
-	 *  &lt;custom-attribute foo="@bind(whatever=123}"&gt;
+	 *  &lt;custom-attribute foo="@bind(whatever=123)"&gt;
 	 *&lt;/button&gt;</code></pre>
 	 *
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with this
 	 * component (rather than a particular property).
 	 * @param annotName the annotation name
+	 * @return the (merged) annotation, or null if not available
 	 * @see #getAnnotations(String, String)
 	 */
 	public Annotation getAnnotation(String propName, String annotName);
@@ -325,13 +338,14 @@ public interface ComponentCtrl {
 	 * For example, the following is equivalent to the above.
 	 *
 	 * <pre><code>&lt;button&gt;
-	 *  &lt;custom-attribute foo="@bind(whatever=123}"&gt;
+	 *  &lt;custom-attribute foo="@bind(whatever=123)"&gt;
 	 *&lt;/button&gt;</code></pre>
 	 *
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with this
 	 * component (rather than a particular property).
 	 * @param annotName the annotation name
+	 * @return the annotations, or an empty collection if none
 	 * @see #getAnnotation(String, String)
 	 * @since 6.0.0
 	 */
@@ -343,16 +357,20 @@ public interface ComponentCtrl {
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with this
 	 * component (rather than a particular property).
+	 * @return the annotations, or an empty collection if none
 	 */
 	public Collection<Annotation> getAnnotations(String propName);
 
 	/** Returns a read-only list of the names of the properties
 	 * that are associated with the specified annotation (never null).
+	 * @param annotName the annotation name
+	 * @return the property names, or an empty list if none
 	 */
 	public List<String> getAnnotatedPropertiesBy(String annotName);
 
 	/** Returns a read-only list of the name of properties that
 	 * are associated at least one annotation (never null).
+	 * @return the property names, or an empty list if none
 	 */
 	public List<String> getAnnotatedProperties();
 
@@ -378,6 +396,7 @@ public interface ComponentCtrl {
 	 * is about to be passivated (a.k.a., serialized).
 	 *
 	 * <p>Note: only root components are notified by this method.
+	 * @param page the page this component belongs to
 	 */
 	public void sessionWillPassivate(Page page);
 
@@ -385,6 +404,7 @@ public interface ComponentCtrl {
 	 * has just been activated (a.k.a., deserialized).
 	 *
 	 * <p>Note: only root components are notified by this method.
+	 * @param page the page this component belongs to
 	 */
 	public void sessionDidActivate(Page page);
 
@@ -416,7 +436,7 @@ public interface ComponentCtrl {
 	 * Returns the corresponding property access object from the given property
 	 * name, if any.
 	 * @param prop the name of the property
-	 * @return null it means not to support for the property name.
+	 * @return the property access, or null if the property is not supported.
 	 * @since 8.0.0
 	 */
 	public PropertyAccess getPropertyAccess(String prop);
@@ -440,6 +460,8 @@ public interface ComponentCtrl {
 	 * to call {@link Component#invalidate()},
 	 * {@link org.zkoss.zk.ui.AbstractComponent#smartUpdate}
 	 * or {@link org.zkoss.zk.ui.AbstractComponent#response} in this method.
+	 * @param out the writer to output the content to
+	 * @exception IOException if an I/O error occurs
 	 * @since 5.0.0
 	 */
 	public void redraw(Writer out) throws IOException;
@@ -460,6 +482,7 @@ public interface ComponentCtrl {
 	 * <p>Application developer can plug the custom service to handle
 	 * the AU request by calling {@link Component#setAuService}.
 	 *
+	 * @param request the AU request to handle
 	 * @param everError whether any error ever occurred before
 	 * processing this request.
 	 * @since 5.0.0
@@ -474,7 +497,8 @@ public interface ComponentCtrl {
 	 *
 	 * @param event the event to handle
 	 * @param scope the scope to evaluate the zscript, if any.
-	 * (see also {@link Page#interpret}.
+	 * (see also {@link Page#interpret}).
+	 * @exception Exception if a handler or listener throws one
 	 * @since 6.0.0
 	 */
 	public void service(Event event, Scope scope) throws Exception;
@@ -486,7 +510,7 @@ public interface ComponentCtrl {
 	 * ensure the consistency.
 	 * <p>Though rarely needed, you can disable the synchronization of
 	 * the visual representation, if you prefer to update the client in a batch
-	 *or the modification is caused by the client.
+	 * or the modification is caused by the client.
 	 * <p><b>Notice</b>:
 	 * <ul>
 	 * <li>Once disabled, it not only affects the synchronization of
@@ -503,6 +527,7 @@ public interface ComponentCtrl {
 	 * it is easy to synchronize the content of a component
 	 * (and its descendants) to the client.
 	 *
+	 * @param disable true to disable, false to enable the update
 	 * @return whether it has been disabled before this invocation, i.e.,
 	 * the previous disable status
 	 * @since 3.6.2
@@ -513,18 +538,24 @@ public interface ComponentCtrl {
 	 * This method is rarely used, but it is useful if  you'd like to retrieve
 	 * the behavior of the event handling of this component (and if you don't
 	 * have the reference to the component)
+	 * @return a view of the event handlers and listeners of this component
 	 * @since 6.0.0
 	 */
 	public EventListenerMap getEventListenerMap();
 
 	/**
-	 * Returns a set of shadow elements, if any.
+	 * Returns the shadow roots of this host, or an empty list if none.
+	 * Use {@link #addShadowRoot} and {@link #removeShadowRoot} to change
+	 * them; do not modify the returned list.
+	 * @param <T> the type of the shadow elements
+	 * @return the shadow roots (never null)
 	 * @since 8.0.0
 	 */
 	public <T extends ShadowElement> List<T> getShadowRoots();
 
 	/**
-	 * Removes the given shadow root from this host. (Shadow developer use only)
+	 * Removes the given shadow root from this host and detaches it.
+	 * (Shadow developer use only)
 	 * @param shadow a shadow element
 	 * @return true if child is removed successfully; false if it doesn't
 	 * have the specified child
@@ -533,30 +564,44 @@ public interface ComponentCtrl {
 	public boolean removeShadowRoot(ShadowElement shadow);
 
 	/**
-	 * Adds the given shadow root from this host. (Shadow developer use only)
+	 * Adds the given shadow root to this host. (Shadow developer use only)
 	 * @param shadow a shadow element
-	 * @return true if child is added successfully
+	 * @return true if child is added successfully; false if it was already
+	 * a shadow root of this host
+	 * @exception IllegalArgumentException if shadow is null
 	 * @since 8.0.0
 	 */
 	public boolean addShadowRoot(ShadowElement shadow);
 
 	/**
-	 * Adds the given shadow root from this host. (Shadow developer use only)
+	 * Adds the given shadow root to this host before another one.
+	 * (Shadow developer use only)
 	 * @param shadow a shadow element
-	 * @param insertBefore the shadow before which you want the new child
-	 * @return true if child is added successfully
+	 * @param insertBefore the shadow before which you want the new child.
+	 * If null, the new child is added as the last one.
+	 * @return true if child is added successfully; false if it was already
+	 * a shadow root of this host
+	 * @exception IllegalArgumentException if shadow is null
+	 * @exception org.zkoss.zk.ui.UiException if insertBefore is not a shadow
+	 * of this host
 	 * @since 8.0.0
 	 */
 	public boolean addShadowRootBefore(ShadowElement shadow, ShadowElement insertBefore);
 
 	/**
-	 * Set to enable the component with binding annotation. (Internal or component developer use only.)
+	 * Counts the binding annotations of this component and its descendants
+	 * again in the sub-binding count of its ancestors;
+	 * {@link AbstractComponent} calls it after the parent changed.
+	 * (Internal or component developer use only.)
 	 * @since 8.0.0
 	 */
 	public void enableBindingAnnotation();
 
 	/**
-	 * Set to disable the component with binding annotation. (Internal or component developer use only.)
+	 * Stops counting the binding annotations of this component and its
+	 * descendants in the sub-binding count of its ancestors;
+	 * {@link AbstractComponent} calls it before the parent changes.
+	 * (Internal or component developer use only.)
 	 * @since 8.0.0
 	 */
 	public void disableBindingAnnotation();
@@ -577,38 +622,48 @@ public interface ComponentCtrl {
 
 	/**
 	 * Returns the count of the component's subtree binding annotation. (Internal or component developer use only.)
-	 * @return 0 if the component and its children have no binding annotation , more than 0 if they have binding annotation
+	 * @return 0 if the component and its children have no binding annotation,
+	 * more than 0 if they have binding annotation
 	 * @since 8.0.0
 	 */
 	public int getSubBindingAnnotationCount();
 
 	/**
-	 * Adds a callback at component in specific name
-	 * @param name
-	 * @param callback
+	 * Adds a callback at component in specific name.
+	 * {@link AbstractComponent} calls a callback registered with
+	 * {@link #AFTER_PAGE_ATTACHED}, {@link #AFTER_PAGE_DETACHED},
+	 * {@link #AFTER_CHILD_ADDED}, {@link #AFTER_CHILD_REMOVED} or
+	 * {@link #AFTER_PARENT_CHANGED} once, with this component as the
+	 * argument, and then removes it.
+	 * @param name the callback name, e.g., {@link #AFTER_PAGE_ATTACHED}
+	 * @param callback the callback to add
+	 * @return true if added
+	 * @exception IllegalArgumentException if callback is null
 	 * @since 8.0.2
 	 */
 	public boolean addCallback(String name, Callback callback);
 
 	/**
 	 * Removes a callback for component by specific name.
-	 * @param name
-	 * @param callback
+	 * @param name the callback name
+	 * @param callback the callback to remove
+	 * @return true if the callback was registered and removed
 	 * @since 8.0.2
 	 */
 	public boolean removeCallback(String name, Callback callback);
 
 	/**
 	 * Returns all of callbacks by specific name
-	 * @param name
+	 * @param name the callback name
+	 * @return the callbacks, or an empty collection if none
 	 * @since 8.0.2
 	 */
 	public Collection<Callback> getCallback(String name);
 
 	/**
 	 * Returns the shadow element under this shadow host.
-	 * @param id
-	 * @return ShadowElement or null
+	 * @param id the ID of the shadow element
+	 * @return the shadow element, or null if not found
 	 * @since 8.0.1
 	 */
 	public ShadowElement getShadowFellowIfAny(String id);
@@ -616,6 +671,7 @@ public interface ComponentCtrl {
 	/**
 	 * Returns the forwards info if any.
 	 * Never null.
+	 * @return the forward infos, or an empty map by default
 	 * @since 10.0.0
 	 */
 	public default Map<String, AbstractComponent.ForwardInfo> getForwards() {
@@ -624,8 +680,8 @@ public interface ComponentCtrl {
 
 	/**
 	 * Renders the component properties only
-	 * @param renderer
-	 * @throws IOException
+	 * @param renderer the renderer to render the properties to
+	 * @throws IOException if an I/O error occurs
 	 * @since 10.0.0
 	 */
 	public void renderPropertiesOnly(ContentRenderer renderer) throws IOException;

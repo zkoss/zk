@@ -23,6 +23,7 @@ import org.zkoss.zk.ui.WebApps;
  */
 public class WebAppsCtrl extends WebApps {
 	/** Sets the Web application for this installation.
+	 * @param wapp the Web application
 	 * @see WebApps#getCurrent
 	 * @since 5.0.9
 	 */

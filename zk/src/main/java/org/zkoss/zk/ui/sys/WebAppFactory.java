@@ -27,6 +27,8 @@ public interface WebAppFactory {
 	/** Instantiates the instance of {@link WebApp}.
 	 * @param ctx the application context.
 	 * For Servlet, it is javax.servlet.ServletContext.
+	 * @param config the configuration
+	 * @return the new Web application
 	 */
 	public WebApp newWebApp(Object ctx, Configuration config);
 }
