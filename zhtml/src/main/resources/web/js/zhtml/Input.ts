@@ -9,6 +9,14 @@
 
 Copyright (C) 2015 Potix Corporation. All Rights Reserved.
 */
+/**
+ * The widget of the HTML `input` tag, `org.zkoss.zhtml.Input`; the widget class
+ * `zhtml.Input` is also used by `Select` and `Textarea`.
+ *
+ * It fires `onChange` when the value of the DOM element differs from the last known
+ * one. For an `INPUT` element, a click on an enabled checkbox or radio fires `onCheck`
+ * when its checked state differs from the last known one (see {@link doClick_}).
+ */
 @zk.WrapClass('zhtml.Input')
 export class Input extends zhtml.Widget {
 	value?: string;
@@ -38,7 +46,18 @@ export class Input extends zhtml.Widget {
 		return [this.value, false, this.start];
 	}
 
-	/** @internal */
+	/**
+	 * Listens to the DOM `change` event if the server listens to `onChange`
+	 * (including deferrable listeners), and remembers the current value and checked
+	 * state to compare with.
+	 *
+	 * `onCheck` is fired from {@link doClick_}, whether or not this method registered
+	 * it; the `domListen_` call for `onCheck` binds a DOM event named `check`, which
+	 * the browser does not fire.
+	 * @param desktop - the desktop the widget belongs to
+	 * @param skipper - the skipper passed to the super method
+	 * @param after - the functions to invoke after binding, passed to the super method
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n: HTMLInputElement | undefined;
@@ -53,7 +72,14 @@ export class Input extends zhtml.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Stops listening to `onChange` if it was started, and then unbinds the widget.
+	 *
+	 * The `onCheck` registration made by {@link bind_} is not removed here.
+	 * @param skipper - the skipper passed to the super method
+	 * @param after - the functions to invoke after unbinding, passed to the super method
+	 * @param keepRod - passed to the super method
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._defValue !== undefined)
 			this.domUnlisten_(this.$n_(), 'onChange');
