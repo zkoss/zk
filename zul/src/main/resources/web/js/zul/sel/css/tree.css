@@ -126,6 +126,7 @@
 .z-treecol-content .z-treecol-checkable {
     vertical-align: baseline;
     margin-right: var(--zk-spacing-1);
+    cursor: pointer;
 }
 
 /* Room for the out-of-flow sort icon (12px, right: spacing-1) plus a spacing-1 gap. */

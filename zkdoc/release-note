@@ -19,6 +19,7 @@ ZK 11.0.0
   ZK-6413: Chip: close icon of a disabled closable chip is dimmed twice and nearly invisible
   ZK-6414: Combobutton: toolbar mold keeps its enabled border colour when disabled
   ZK-6415: Cascader: first column opens at 160px, then jumps to the popup's full width
+  ZK-6428: Listbox / Tree: select-all checkbox in the header has no pointer cursor, unlike the row checkboxes
 
 * Upgrade Notes
   + Marble needs Chrome or Edge 122+, Safari 18+ (macOS and iOS) or Firefox 128+, and its dark

@@ -433,6 +433,22 @@ test.describe('groupbox', () => {
   });
 });
 
+// The select-all box in a Listbox or Tree header toggles every row on click, so it shows the pointer as the row boxes do.
+// Fixture: web/pv/mesh-select-all-cursor-guard.zul
+test.describe('select-all header', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, '/pv/mesh-select-all-cursor-guard.zul');
+  });
+
+  for (const [widget, header, row] of [['listbox', 'listheader', 'listitem'], ['tree', 'treecol', 'treerow']] as const) {
+    test(`${widget} — the select-all box in the header shows the pointer cursor, as the row boxes do`, { tag: '@ZK-6428' }, async ({ page }) => {
+      expect(await style(page.locator(`.z-${row}-checkable`).first(), 'cursor'), 'row box').toBe('pointer');
+      expect(await style(page.locator(`.z-${header}-checkable`), 'cursor'), 'header box').toBe('pointer');
+      expect(await style(page.locator(`.z-${header}-checkable .z-${header}-icon`), 'cursor'), 'header check icon').toBe('pointer');
+    });
+  }
+});
+
 // The footer buttons of a daterangebox popup (Clear, Today, Cancel) shade their state layer on hover, focus and press, and
 // draw the focus ring only for keyboard focus; a hovered day inside the committed range deepens its band; on a narrow
 // viewport the popup fills the screen.
