@@ -18,9 +18,16 @@ import java.util.Collection;
  * A converter used to convert a value to another.
  *
  * @author tomyeh
+ * @param <F> the type to convert from
+ * @param <T> the type to convert to
  * @since 6.0.0
  * @see CollectionsX#comodifiableIterator(Collection, Converter)
  */
 public interface Converter<F, T> {
+	/** Converts a value to another.
+	 *
+	 * @param obj the value to convert
+	 * @return the converted value
+	 */
 	public T convert(F obj);
 }

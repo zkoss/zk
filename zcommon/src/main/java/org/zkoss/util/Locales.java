@@ -36,7 +36,9 @@ public class Locales {
 	 * unless they have special consideration.
 	 *
 	 * <p>Default: If {@link #setThreadLocal} was called with non-null,
-	 * the value is returned. Otherwise, Locale.getDefault() is returned,
+	 * the value is returned. Otherwise, Locale.getDefault() is returned.
+	 *
+	 * @return the current locale
 	 */
 	public static final Locale getCurrent() {
 		final Locale l = _thdLocale.get();
@@ -48,6 +50,8 @@ public class Locales {
 	 * @param lang the language code, e.g., en and zh. Ignored if null.
 	 * @param country the country code, e.g., US. Ignored if null.
 	 * If empty, it means no country code at all.
+	 * @return true if the current locale matches the given language and
+	 * country (a null argument matches any)
 	 */
 	public static final boolean testCurrent(String lang, String country) {
 		final Locale l = getCurrent();
@@ -71,7 +75,7 @@ public class Locales {
 	 *}</code></pre>
 	 *
 	 * @param locale the thread locale; null to denote no thread locale
-	 * @return the previous thread locale
+	 * @return the previous thread locale, or null if none
 	 */
 	public static final Locale setThreadLocal(Locale locale) {
 		final Locale old = _thdLocale.get();
@@ -81,6 +85,7 @@ public class Locales {
 	/**
 	 * Returns the locale defined by {@link #setThreadLocal}.
 	 *
+	 * @return the locale of the current thread, or null if not set
 	 * @since 3.0.0
 	 * @see #getCurrent
 	 */
@@ -92,15 +97,15 @@ public class Locales {
 	 * to a locale.
 	 *
 	 * <p>The separator between language, country and variant
-	 * is customizable, and whitespaces are ignored, e.g.,
-	 * "zh_TW" and "zh, TW".
+	 * is customizable, e.g., "zh_TW" and "zh,TW". Whitespaces are not trimmed.
 	 *
 	 * <p>Thus, locale.equals(Locales.getLocale(locale.toString(), '_')).
 	 *
 	 * @param localeString the locale in string; null is OK
 	 * @param separator the separator; ((char)0) means to decide automatically
 	 * (either ',', '-' or '_')
-	 * @return the locale or null if locale is null or empty
+	 * @return the locale, or null if localeString is null.
+	 * If it is empty, the root locale is returned.
 	 */
 	public static final Locale getLocale(String localeString, char separator) {
 		if (localeString == null)
@@ -136,6 +141,9 @@ public class Locales {
 	 * to a locale.
 	 *
 	 * <p>A shortcut: getLocale(localeString, (char)0).
+	 *
+	 * @param localeString the locale in string; null is OK
+	 * @return the locale, or null if localeString is null
 	 */
 	public static final Locale getLocale(String localeString) {
 		return getLocale(localeString, (char)0);
@@ -146,7 +154,13 @@ public class Locales {
 	 * to pass thru this method after creating a new instance of Locale.<br>
 	 * Example, getLocale(new Locale(...)).
 	 *
-	 * <p>This method first look for any locale
+	 * <p>If an equal locale was passed to this method before (or is one of
+	 * the common ones, such as Locale.ENGLISH), that instance is returned.
+	 * Otherwise, the given locale is remembered and returned.
+	 *
+	 * @param locale the locale to convert
+	 * @return the shared instance equal to the given locale
+	 * @exception NullPointerException if locale is null
 	 */
 	public static final Locale getLocale(Locale locale) {
 		return _founds.computeIfAbsent(locale, locale1 -> locale);
@@ -171,6 +185,13 @@ public class Locales {
 	 * in the value collection, or null if not found.
 	 * By fallback, we mean will try without variant and country.
 	 * Example, if locale is zh_TW, it will try zh_TW and then zh.
+	 * If none of them is found, the first locale in values (in its iteration
+	 * order) with the same language is returned, if any. Only if the given
+	 * locale has a variant, one with the same country is preferred.
+	 *
+	 * @param values the locales to look for
+	 * @param locale the locale to look for
+	 * @return the matched locale in values, or null if not found
 	 */
 	public static Locale getByFallback(Collection<Locale> values, Locale locale) {
 		if (values.contains(locale))
@@ -209,7 +230,16 @@ public class Locales {
 
 	/** Returns the index of '_' preceding the country part, starting from j.
 	 * It is similar to s.indexOf('_', j), except it detects country part
-	 * (which must be only two letter in lower cases.
+	 * (which must be only two letter in lower cases).
+	 * Precisely, it returns the index of the first '_' at or after j that is
+	 * followed by two lower-case letters and then by any other character.
+	 * Note: the string must have at least one character after the two
+	 * lower-case letters; otherwise, StringIndexOutOfBoundsException is
+	 * currently thrown.
+	 *
+	 * @param s the string to search
+	 * @param j the index to start the search from
+	 * @return the index of '_', or -1 if not found
 	 */
 	public static int indexOfUnderline(String s, int j) {
 		int k, last = s.length() - 2;
@@ -225,7 +255,14 @@ public class Locales {
 	}
 	/** Returns the index of '_' preceding the country part.
 	 * It is similar to s.indexOf('_'), except it detects country part
-	 * (which must be only two letter in lower cases.
+	 * (which must be only two letter in lower cases).
+	 * Note: the string must have at least one character after the two
+	 * lower-case letters; otherwise, StringIndexOutOfBoundsException is
+	 * currently thrown.
+	 *
+	 * @param s the string to search
+	 * @return the index of '_', or -1 if not found
+	 * @see #indexOfUnderline(String, int)
 	 */
 	public static int indexOfUnderline(String s) {
 		return indexOfUnderline(s, 0);

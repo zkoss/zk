@@ -65,6 +65,15 @@ public class AImage implements Image, java.io.Serializable {
 //	private transient int _hashCode = 0;
 
 	/** Constructs an image with a byte array.
+	 *
+	 * <p>The format is detected from the data. If it is not recognized,
+	 * the extension of the name is used and the width and height are zero.
+	 *
+	 * @param name the name (usually filename) of the image
+	 * @param data the raw image data. It is kept, not copied.
+	 * @exception IllegalArgumentException if data is null
+	 * @exception IOException if the format is neither recognized from the data
+	 * nor from the extension of the name
 	 */
 	public AImage(String name, byte[] data) throws IOException {
 		init(name, data);
@@ -73,6 +82,11 @@ public class AImage implements Image, java.io.Serializable {
 	 *
 	 * <p>Note that this method automatically closes the input stream
 	 * (since ZK 3.0.0).
+	 *
+	 * @param name the name (usually filename) of the image
+	 * @param is the input stream to read the image data from
+	 * @exception IOException if failed to read the stream, or the format is
+	 * neither recognized from the data nor from the extension of the name
 	 */
 	public AImage(String name, InputStream is) throws IOException {
 		try {
@@ -82,16 +96,30 @@ public class AImage implements Image, java.io.Serializable {
 		}
 	}
 	/** Constructs an image with a file name.
+	 *
+	 * @param filename the name of the file to read. It is also used as the
+	 * name of the image.
+	 * @exception IOException if failed to read the file, or the format is
+	 * neither recognized from the data nor from the extension of the name
 	 */
 	public AImage(String filename) throws IOException {
 		this(new File(filename));
 	}
 	/** Constructs an image with a file.
+	 *
+	 * @param file the file to read. Its file name is used as the name of the image.
+	 * @exception IOException if failed to read the file, or the format is
+	 * neither recognized from the data nor from the extension of the name
 	 */
 	public AImage(File file) throws IOException {
 		this(file.getName(), new BufferedInputStream(new FileInputStream(file)));
 	}
 	/** Constructs an image with an URL.
+	 *
+	 * @param url the URL to read the image from. The name of the image is
+	 * derived from the path of the URL, the part after the last '/'.
+	 * @exception IOException if failed to read the URL, or the format is
+	 * neither recognized from the data nor from the extension of the name
 	 */
 	public AImage(URL url) throws IOException {
 		this(getName(url), url.openStream());
@@ -197,11 +225,17 @@ public class AImage implements Image, java.io.Serializable {
 	}
 
 	/** Returns the width.
+	 *
+	 * @return the width in pixels, or 0 if the format is not recognized by
+	 * the Java runtime (-1 if the runtime could not load the data)
 	 */
 	public final int getWidth() {
 		return _width;
 	}
 	/** Returns the height.
+	 *
+	 * @return the height in pixels, or 0 if the format is not recognized by
+	 * the Java runtime (-1 if the runtime could not load the data)
 	 */
 	public final int getHeight() {
 		return _height;

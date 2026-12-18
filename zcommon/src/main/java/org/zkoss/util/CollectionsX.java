@@ -39,9 +39,17 @@ public class CollectionsX {
 	 */
 	public static final class CollectionEnumeration<E> implements Enumeration<E> {
 		private final Iterator<? extends E> _iter;
+		/** Constructs an enumeration on top of the iterator of a collection.
+		 *
+		 * @param c the collection. If null, the enumeration is empty.
+		 */
 		public CollectionEnumeration(Collection<? extends E> c) {
 			this(c != null ? c.iterator(): null);
 		}
+		/** Constructs an enumeration on top of an iterator.
+		 *
+		 * @param iter the iterator. If null, the enumeration is empty.
+		 */
 		public CollectionEnumeration(Iterator<? extends E> iter) {
 			_iter = iter;
 		}
@@ -59,6 +67,10 @@ public class CollectionsX {
 	public static final class ArrayEnumeration<E> implements Enumeration<E> {
 		private final Object[] _ary;
 		private int _cursor = 0;
+		/** Constructs an enumeration on top of an array.
+		 *
+		 * @param ary the array. If null, the enumeration is empty.
+		 */
 		public ArrayEnumeration(Object[] ary) {
 			_ary = ary;
 		}
@@ -77,6 +89,10 @@ public class CollectionsX {
 	public static final class OneEnumeration<E> implements Enumeration<E> {
 		private boolean _nomore;
 		private final E _one;
+		/** Constructs an enumeration that enumerates the given element.
+		 *
+		 * @param one the element to enumerate (might be null)
+		 */
 		public OneEnumeration(E one) {
 			_one = one;
 		}
@@ -90,10 +106,14 @@ public class CollectionsX {
 			return _one;
 		}
 	}
-	/** An readonly collection on top of an array.
+	/** A read-only collection on top of an array.
 	 */
 	public static final class ArrayCollection<E> extends AbstractCollection<E> {
 		private final Object[] _ary;
+		/** Constructs a collection on top of an array.
+		 *
+		 * @param ary the array. It is not copied. If null, the collection is empty.
+		 */
 		public ArrayCollection(Object[] ary) {
 			_ary = ary;
 		}
@@ -104,10 +124,14 @@ public class CollectionsX {
 			return new ArrayIterator<E>(_ary);
 		}
 	}
-	/** An readonly list on top of an array.
+	/** A read-only list on top of an array.
 	 */
 	public static final class ArrayList<E> extends AbstractList<E> {
 		private final Object[] _ary;
+		/** Constructs a list on top of an array.
+		 *
+		 * @param ary the array. It is not copied. If null, the list is empty.
+		 */
 		public ArrayList(Object[] ary) {
 			_ary = ary;
 		}
@@ -124,7 +148,10 @@ public class CollectionsX {
 	public static class ArrayIterator<E> implements Iterator<E> {
 		final Object[] _ary;
 		int _cursor = 0, _last = -1;
-		/** @param ary an array or null. */
+		/** Constructs an iterator on top of an array.
+		 *
+		 * @param ary an array or null.
+		 */
 		public ArrayIterator(Object[] ary) {
 			_ary = ary;
 		}
@@ -141,13 +168,26 @@ public class CollectionsX {
 			throw new UnsupportedOperationException();
 		}
 	}
+	/** A list iterator on top of an array.
+	 * It supports {@link #set} but not {@link #add} nor {@link #remove}.
+	 */
 	public static class ArrayListIterator<E> extends ArrayIterator<E>
 	implements ListIterator<E> {
-		/** @param ary an array or null. */
+		/** Constructs a list iterator starting from the beginning of the array.
+		 *
+		 * @param ary an array or null.
+		 */
 		public ArrayListIterator(Object[] ary) {
 			super(ary);
 		}
-		/** @param ary an array or null. */
+		/** Constructs a list iterator starting from the specified index.
+		 *
+		 * @param ary an array or null.
+		 * @param index the index of the first element to be returned by
+		 * {@link #next}
+		 * @exception IndexOutOfBoundsException if index is negative or larger
+		 * than the length of the array
+		 */
 		public ArrayListIterator(E[] ary, int index) {
 			super(ary);
 			_cursor = index;
@@ -183,6 +223,10 @@ public class CollectionsX {
 	 */
 	public static final class OneCollection<E> extends AbstractCollection<E> {
 		private final E _one;
+		/** Constructs a collection that contains the given element.
+		 *
+		 * @param one the element (might be null)
+		 */
 		public OneCollection(E one) {
 			_one = one;
 		}
@@ -198,6 +242,10 @@ public class CollectionsX {
 	public static final class OneIterator<E> implements Iterator<E> {
 		private boolean _nomore;
 		private final E _one;
+		/** Constructs an iterator that iterates the given element.
+		 *
+		 * @param one the element (might be null)
+		 */
 		public OneIterator(E one) {
 			_one = one;
 		}
@@ -218,7 +266,8 @@ public class CollectionsX {
 	 */
 	public static final class EnumerationIterator<E> implements Iterator<E> {
 		private final Enumeration<? extends E> _enm;
-		/**
+		/** Constructs an iterator that iterates thru an enumeration.
+		 *
 		 * @param enm the enumeration. If null, it means empty.
 		 */
 		public EnumerationIterator(Enumeration<? extends E> enm) {
@@ -264,6 +313,9 @@ public class CollectionsX {
 		};
 
 	/** Returns a generic empty iterator.
+	 *
+	 * @param <T> the element type
+	 * @return the shared empty iterator, i.e., {@link #EMPTY_ITERATOR}
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -271,6 +323,9 @@ public class CollectionsX {
 		return EMPTY_ITERATOR;
 	}
 	/** Returns a generic empty enumeration.
+	 *
+	 * @param <T> the element type
+	 * @return the shared empty enumeration, i.e., {@link #EMPTY_ENUMERATION}
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -279,6 +334,9 @@ public class CollectionsX {
 	}
 
 	/** Returns an empty iterable object.
+	 *
+	 * @param <T> the element type
+	 * @return the shared empty iterable object
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -293,10 +351,10 @@ public class CollectionsX {
 
 	/**
 	 * Returns the specified range of the specified collection into a new array.
-	 * The initial index of the range (<code>from</code>) must lie between zero
-	 * and <code>col.size</code>, inclusive. 
-	 * The final index of the range (<code>to</code>), which must be greater than or
-	 * equal to <code>from</code>.
+	 * <code>from</code> is treated as zero if negative, and <code>to</code>
+	 * as <code>col.size()</code> if larger than that.
+	 * The final index of the range (<code>to</code>) must not be less than
+	 * <code>from</code> (after the adjustment).
 	 * <p>The returned array will be "safe" in that no references to it are
 	 * maintained by this list.  (In other words, this method must allocate
 	 * a new array).  The caller is thus free to modify the returned array.
@@ -306,6 +364,8 @@ public class CollectionsX {
 	 * @param col the collection to be copied.
 	 * @param from the initial index of the range to be copied, inclusive.
 	 * @param to the final index of the range to be copied, exclusive.
+	 * @return a new array holding the elements of the range
+	 * @exception IllegalArgumentException if from is larger than to
 	 * @since 3.0.6
 	 */
 	@SuppressWarnings("unchecked")
@@ -315,12 +375,20 @@ public class CollectionsX {
 	/**
 	 * Returns the specified range of the given collection;
 	 * the runtime type of the returned array is that of the specified array.
+	 * <code>from</code> is treated as zero if negative, and <code>to</code>
+	 * as <code>col.size()</code> if larger than that.
+	 *
+	 * @param <T> the element type of the returned array
 	 * @param col the collection to be copied.
 	 * @param dst the array into which the elements of this list are to be stored,
-	 * if it is big enough (less than <code>to - from</code>; otherwise, a new array of the same runtime type is allocated for this purpose. 
-	 * Note: dst[0] will be col[from].
+	 * if it is big enough (its length is at least <code>to - from</code>);
+	 * otherwise, a new array of the same runtime type is allocated for this purpose.
+	 * Note: dst[0] will be col[from]. If dst is longer than <code>to - from</code>,
+	 * the remaining slots are filled with the following elements of col.
 	 * @param from the initial index of the range to be copied, inclusive.
 	 * @param to the final index of the range to be copied, exclusive.
+	 * @return dst, or a new array if dst is too small
+	 * @exception IllegalArgumentException if from is larger than to
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -348,6 +416,8 @@ public class CollectionsX {
 	}
 
 	/** Adds all elements returned by the iterator to a collection.
+	 * @param <T> the element type
+	 * @param col the collection to add to
 	 * @param iter the iterator; null is OK
 	 * @return the number element being added
 	 */
@@ -359,6 +429,8 @@ public class CollectionsX {
 		return cnt;
 	}
 	/** Adds all elements returned by the enumerator to a collection.
+	 * @param <T> the element type
+	 * @param col the collection to add to
 	 * @param enm the enumeration; null is OK
 	 * @return the number element being added
 	 */
@@ -370,6 +442,8 @@ public class CollectionsX {
 		return cnt;
 	}
 	/** Adds all elements of an array to a collection.
+	 * @param <T> the element type
+	 * @param col the collection to add to
 	 * @param ary the array; null is OK
 	 * @return the number element being added
 	 */
@@ -383,6 +457,10 @@ public class CollectionsX {
 	}
 
 	/** Tests whether two sets has any intersection.
+	 *
+	 * @param a the first set. It is regarded as empty if null.
+	 * @param b the second set. It is regarded as empty if null.
+	 * @return true if there is any element in both sets
 	 */
 	public static final boolean isIntersected(Set<?> a, Set<?> b) {
 		final int sza = a != null ? a.size(): 0;
@@ -409,6 +487,12 @@ public class CollectionsX {
 	 * Refer to {@link #parse(Collection, String, char, boolean, boolean)}
 	 * for details.
 	 *
+	 * @param c the collection to hold the parsed results; a linked list
+	 * is created if c is null.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ',', '\n' or ' '.
+	 * @return the <code>c</code> collection if not null; or a linked list
+	 * if c is null
 	 * @exception IllegalSyntaxException if syntax errors
 	 * @see Maps#parse
 	 * @see #parse(Collection, String, char, boolean, boolean)
@@ -423,6 +507,13 @@ public class CollectionsX {
 	 * Refer to {@link #parse(Collection, String, char, boolean, boolean)}
 	 * for details.
 	 *
+	 * @param c the collection to hold the parsed results; a linked list
+	 * is created if c is null.
+	 * @param src the string to parse
+	 * @param separator the separator, e.g., ',', '\n' or ' '.
+	 * @param escBackslash whether to treat '\\' specially (as escape char)
+	 * @return the <code>c</code> collection if not null; or a linked list
+	 * if c is null
 	 * @exception IllegalSyntaxException if syntax errors
 	 * @see Maps#parse
 	 * @see #parse(Collection, String, char, boolean, boolean)
@@ -457,11 +548,11 @@ public class CollectionsX {
 	 * @param separator the separator, e.g., ',', '\n' or ' '.
 	 * Note: if separator is ' ', it denotes any white space.
 	 * @param escBackslash whether to treat '\\' specially (as escape char)
-	 * @return the <code>c</code> collection if not null; or a linked list
-	 * if c is null (so you can cast it to List)
 	 * @param parenthesis whether to parse parenthesis in the value, {}, () and [].
 	 * If true, the separator is ignored inside the parenthesis.
 	 * Specify true if the value might contain EL expressions.
+	 * @return the <code>c</code> collection if not null; or a linked list
+	 * if c is null (so you can cast it to List)
 	 *
 	 * @exception IllegalSyntaxException if syntax errors
 	 * @see Maps#parse
@@ -486,7 +577,11 @@ public class CollectionsX {
 	/**
 	 * Based on the given collection type of Object, return an iterator. The
 	 * Collection type of object can be Collection, Map (return the entry), or
-	 * Array.
+	 * an array of objects (a primitive array is not supported).
+	 *
+	 * @param obj the collection, map or array of objects
+	 * @return the iterator
+	 * @exception IllegalArgumentException if obj is none of the above (null included)
 	 */
 	@SuppressWarnings("unchecked")
 	public static final Iterator iterator(Object obj) {
@@ -517,8 +612,11 @@ public class CollectionsX {
 	 * <pre><code>
 	for (Iterator it = org.zkoss.util.CollectionsX.comodifiableIterator(list); it.hasNext();) {
 		it.next();
-		l.remove(0);
+		list.remove(0);
 	}</code></pre>
+	 * @param <E> the element type
+	 * @param col the collection to iterate
+	 * @return the iterator
 	 * @since 5.0.6
 	 */
 	public static <E> Iterator<E> comodifiableIterator(Collection<E> col) {
@@ -526,9 +624,13 @@ public class CollectionsX {
 	}
 	/** Returns an iterator that allows the caller to modify the collection
 	 * directly (in addition to Iterator.remove()).
+	 * @param <F> the element type of the given collection
+	 * @param <T> the element type of the returned iterator
+	 * @param col the collection to iterate
 	 * @param converter the filter used to convert the value of each element
 	 * found in the given collection to the return iterator.
 	 * Ignored if null (and then F must be the same as T or extends from T).
+	 * @return the iterator
 	 * @since 6.0.0
 	 */
 	public static <F, T> Iterator<T> comodifiableIterator(Collection<F> col, 

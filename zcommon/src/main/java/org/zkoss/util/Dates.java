@@ -41,8 +41,10 @@ public class Dates {
 	 * Without rounding, if you want to get it back and compare with the
 	 * one in the memory. See {@link #now} for details.
 	 *
+	 * @param date the date to truncate. It is modified in place.
 	 * @param precision the divider of the precision(e.g. 10 for precision
 	 * of 10 milliseconds;i.e. all millisecond less than 10 would be truncated)
+	 * @return the given date (after truncated)
 	 * @see #now
 	 * @see #round(long, int)
 	 */
@@ -57,6 +59,7 @@ public class Dates {
 	 * @param time the date represented in long.
 	 * @param precision the divider of the precision(e.g. 10 for precision
 	 * of 10 milliseconds;i.e. all millisecond less than 10 would be truncated)
+	 * @return the truncated time
 	 * @see #now
 	 * @see #round(Date, int)
 	 */
@@ -65,6 +68,10 @@ public class Dates {
 	}
 	/** Tests whether a date is rounded.
 	 * It is mainly used for debugging.
+	 *
+	 * @param date the date to test
+	 * @param precision the divider of the precision, see {@link #round(Date, int)}
+	 * @return true if the time of the date is a multiple of precision
 	 */
 	public static final boolean isRounded(Date date, int precision) {
 		return (date.getTime() % precision) == 0;
@@ -81,17 +88,24 @@ public class Dates {
 	 * always cache by the container), you don't need to round. If you
 	 * are not sure, round it.
 	 *
+	 * @param precision the divider of the precision, see {@link #round(Date, int)}
+	 * @return the current time, truncated to the precision
 	 * @see #round(Date, int)
 	 */
 	public static final Date now(int precision) {
 		return new Date(round(System.currentTimeMillis(), precision));
 	}
 	/** Returns the current time without rounding.
+	 *
+	 * @return the current time
 	 */
 	public static final Date now() {
 		return new Date();
 	}
 	/** Returns today by setting time to 0:0:0.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return the beginning of today
 	 */
 	public static final Date today() {
 		return beginOfDate(new Date(), null);
@@ -99,6 +113,9 @@ public class Dates {
 
 	/**
 	 * Given a date, return the previous date of the given date (24 hrs before).
+	 *
+	 * @param when the date
+	 * @return a new date 24 hours (24*60*60*1000 milliseconds) before the given date
 	 */
 	final public static Date previousDate(Date when) {
 		long time = when.getTime() - 24*60*60*1000;
@@ -107,6 +124,9 @@ public class Dates {
 
 	/**
 	 * Return the beginning date of this month.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return the first day of this month at 0:0:0.000
 	 */
 	final public static Date beginOfMonth() {
 		return beginOfMonth(new Date(), null);
@@ -114,7 +134,11 @@ public class Dates {
 	/**
 	 * Given a date, a proper TimeZone, return the beginning date of the 
 	 * month of the specified date and TimeZone.
-	 * If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * If TimeZone is null, the current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return the first day of the month at 0:0:0.000
 	 */
 	@SuppressForbidden
 	final public static Date beginOfMonth(Date when, TimeZone tz) {
@@ -132,6 +156,9 @@ public class Dates {
 	
 	/**
 	 * Return the ending date of this month.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return the last millisecond of this month
 	 */
 	final public static Date endOfMonth() {
 		return endOfMonth(new Date(), null);
@@ -139,7 +166,11 @@ public class Dates {
 	/**
 	 * Given a date, a proper TimeZone, return the ending date of the 
 	 * month of the specified date and TimeZone.
-	 * If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * If TimeZone is null, the current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return the last millisecond of the month
 	 */
 	@SuppressForbidden
 	final public static Date endOfMonth(Date when, TimeZone tz) {
@@ -159,7 +190,12 @@ public class Dates {
 
 	/**
 	 * Whether the given date in the specified TimeZone is the last day of that 
-	 * month. If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * month. If TimeZone is null, the current time zone
+	 * ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return true if it is the last day of the month
 	 */
 	@SuppressForbidden
 	final public static boolean isEndOfMonth(Date when, TimeZone tz) {
@@ -176,7 +212,12 @@ public class Dates {
 
 	/**
 	 * Whether the given date in the specified TimeZone is the first day of that 
-	 * month. If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * month. If TimeZone is null, the current time zone
+	 * ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return true if it is the first day of the month
 	 */
 	@SuppressForbidden
 	final public static boolean isBeginOfMonth(Date when, TimeZone tz) {
@@ -190,8 +231,12 @@ public class Dates {
 	}
 	/**
 	 * Given a date, a proper TimeZone, return the beginning date of 
-	 * the specified date and TimeZone. If TimeZone is null, meaning use Default
-	 * TimeZone of the JVM.
+	 * the specified date and TimeZone. If TimeZone is null, the current time zone
+	 * ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return the same day at 0:0:0.000
 	 */
 	@SuppressForbidden
 	final public static Date beginOfDate(Date when, TimeZone tz) {
@@ -211,8 +256,12 @@ public class Dates {
 
 	/**
 	 * Given a date, a proper TimeZone, return the last millisecond date of 
-	 * the specified date and TimeZone. If TimeZone is null, meaning use Default
-	 * TimeZone of the JVM.
+	 * the specified date and TimeZone. If TimeZone is null, the current time zone
+	 * ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return the last millisecond of the same day
 	 */
 	@SuppressForbidden
 	final public static Date endOfDate(Date when, TimeZone tz) {
@@ -233,14 +282,21 @@ public class Dates {
 	
 	/**
 	 * Return the beginning date of this year.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return January 1 of this year at 0:0:0.000
 	 */
 	final public static Date beginOfYear() {
 		return beginOfYear(new Date(), null);
 	}
 	/**
 	 * Given a date, a proper TimeZone, return the beginning date of the 
-	 * month of the specified date and TimeZone.
-	 * If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * year of the specified date and TimeZone.
+	 * If TimeZone is null, the current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return January 1 of the year at 0:0:0.000
 	 */
 	@SuppressForbidden
 	final public static Date beginOfYear(Date when, TimeZone tz) {
@@ -256,14 +312,21 @@ public class Dates {
 	}	
 	/**
 	 * Return the ending date of this year.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return the last millisecond of this year
 	 */
 	final public static Date endOfYear() {
 		return endOfYear(new Date(), null);
 	}
 	/**
 	 * Given a date, a proper TimeZone, return the ending date of the 
-	 * month of the specified date and TimeZone.
-	 * If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * year of the specified date and TimeZone.
+	 * If TimeZone is null, the current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return the last millisecond of the year
 	 */
 	@SuppressForbidden
 	final public static Date endOfYear(Date when, TimeZone tz) {
@@ -280,14 +343,24 @@ public class Dates {
 	}
 
 	/**
-	 * Return the ending date of this year.
+	 * Returns the two-month number of this month. See
+	 * {@link #twoMonthShort(Date, TimeZone)}.
+	 * The current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @return 1, 3, 5, 7, 9 or 11
 	 */
 	final public static short twoMonthShort() {
 		return twoMonthShort(new Date(), null);
 	}
 	/**
 	 * Given a date, a proper TimeZone, return the two month int. e.g. 1, 3, 5, 7, 9, 11.
-	 * If TimeZone is null, meaning use default TimeZone of the JVM.
+	 * It is the 1-based number of the first month of the two-month period
+	 * that the date falls in, e.g., 3 for March and April.
+	 * If TimeZone is null, the current time zone ({@link TimeZones#getCurrent}) is used.
+	 *
+	 * @param when the date
+	 * @param tz the time zone, or null for the current time zone
+	 * @return 1, 3, 5, 7, 9 or 11
 	 */
 	@SuppressForbidden
 	final public static short twoMonthShort(Date when, TimeZone tz) {
@@ -304,6 +377,7 @@ public class Dates {
 	 * Get the year of a date.
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return the year
 	 * @see #localizedYearOfDate
 	 */
 	@SuppressForbidden
@@ -326,6 +400,7 @@ public class Dates {
 	 * @param when The date.
 	 * @param locale the locale; if null, the current locale is assumed.
 	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return the year, or the year minus 1911 for Locale.TAIWAN
 	 * @see #yearOfDate
 	 */
 	public static final int
@@ -343,6 +418,7 @@ public class Dates {
 	 * Get the month of a date. The first month of the year is JANUARY which is 0.
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return the month, 0-based
 	 */
 	@SuppressForbidden
 	public static final int monthOfDate(Date when, TimeZone tz) {
@@ -358,6 +434,7 @@ public class Dates {
 	 * Get the month of a date. The first month of the year is JANUARY which is 1.
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return the month, 1-based
 	 */
 	@SuppressForbidden
 	public static final int monthOfDatePlus1(Date when, TimeZone tz) {
@@ -373,6 +450,7 @@ public class Dates {
 	 * Get the day of month of a date. The first day of the month has value 1.
 	 * @param when The date.
 	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return the day of the month
 	 */
 	@SuppressForbidden
 	public static final int dayMonthOfDate(Date when, TimeZone tz) {
@@ -391,6 +469,7 @@ public class Dates {
 	 * @param tz The time zone; if null, the current time zone is assumed.
 	 * @param field The time field.
 	 * @param amount The amount of date or time to be added to the field.
+	 * @return a new date after the amount is added
 	 */
 	@SuppressForbidden
 	public static final Date add(Date when, TimeZone tz, int field, int amount) {
@@ -411,9 +490,16 @@ public class Dates {
 	 * of days.
 	 *
 	 * @param date2 The date2.
-	 * @param tz The time zone.
-	 * @param field The time field; e.g., Calendar.DATE, Calendar.YEAR, it's default value is Calendar.DATE
+	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @param field The time field; e.g., Calendar.DATE, Calendar.YEAR,
+	 * it's default value is Calendar.DATE.
+	 * It is Calendar.YEAR, MONTH, DATE, HOUR, MINUTE, SECOND or MILLISECOND;
+	 * any other value is handled as Calendar.DATE. The difference of years and
+	 * months is the difference of the calendar year and month numbers (not full
+	 * years or months), and that of hours, minutes and seconds is the difference
+	 * of the numbers counted from the epoch (so the time zone is not considered).
 	 * @param date1 The date1.
+	 * @return date2 - date1 in the unit of the field; negative if date1 is after date2
 	 */
 	@SuppressForbidden
 	public static final long
@@ -503,9 +589,12 @@ public class Dates {
 
 	/**
 	 * merge the date part and time part of two specified dates into a date.
+	 * Note: the hour is copied as the 12-hour clock field,
+	 * so AM/PM of the result is that of datePart, not of timePart.
 	 * @param datePart The date part date.
 	 * @param timePart The time part date.
-	 * @param tz The time zone.
+	 * @param tz The time zone; if null, the current time zone is assumed.
+	 * @return a new date that combines the date of datePart and the time of timePart
 	 */
 	@SuppressForbidden
 	public static final Date merge(Date datePart, Date timePart, TimeZone tz) {
@@ -533,8 +622,9 @@ public class Dates {
 	/**
 	 * Returns the timezone offset.
 	 * @param timezone The time zone.
-	 * @param date
-	 * @return long
+	 * @param date the date to test whether daylight saving time is in effect
+	 * @return the raw offset plus the daylight saving time savings (if in effect
+	 * at the date), in milliseconds
 	 */
 	public static final long getTimezoneOffset(TimeZone timezone, Date date) {
 		return (long) timezone.getRawOffset() + (timezone.inDaylightTime(date) ? timezone.getDSTSavings(): 0);

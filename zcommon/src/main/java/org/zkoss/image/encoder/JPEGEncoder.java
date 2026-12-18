@@ -33,6 +33,8 @@ import javax.imageio.stream.ImageOutputStream;
 public class JPEGEncoder implements ImageEncoder {
 	private float _quality = 0.95f;
 
+	/** Constructs a JPEG encoder with the default quality.
+	 */
 	public JPEGEncoder() {
 	}
 
@@ -59,14 +61,23 @@ public class JPEGEncoder implements ImageEncoder {
 	public float getQuality() {
 		return _quality;
 	}
+	/** Sets the quality of the image encoding.
+	 *
+	 * @param quality the quality, a number between 0 and 1 (inclusive)
+	 * @exception IllegalArgumentException if quality is out of the range
+	 */
 	public void setQuality(float quality) {
 		if (quality < 0.0f || quality > 1.0f)
 			throw new IllegalArgumentException("out of range: "+quality);
 		_quality = quality;
 	}
+	/** Always returns false, since the alpha transparency is not encoded.
+	 */
 	public boolean isEncodingAlpha() {
 		return false;
 	}
+	/** Does nothing, since the alpha transparency is not encoded.
+	 */
 	public void setEncodingAlpha(boolean encodeAlpha) {
 	}
 }

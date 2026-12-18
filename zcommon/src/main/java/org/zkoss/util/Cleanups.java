@@ -40,8 +40,10 @@ public class Cleanups {
 	private static final List<Cleanup> _cleanups = new LinkedList<Cleanup>();
 
 	/** Registers a cleanup.
+	 * @param cleanup the cleanup to register
 	 * @return true if it is added successfully, or false if the cleanup
 	 * has been registered before.
+	 * @exception IllegalArgumentException if cleanup is null
 	 */
 	public static boolean add(Cleanup cleanup) {
 		if (cleanup == null)
@@ -54,6 +56,7 @@ public class Cleanups {
 		}
 	}
 	/** Un-registers a cleanup.
+	 * @param cleanup the cleanup to un-register
 	 * @return true if it is removed successfully, or false if not registered before.
 	 */
 	public static boolean remove(Cleanup cleanup) {
@@ -63,6 +66,8 @@ public class Cleanups {
 	}
 
 	/** Invokes all cleanups registered with {@link #add}.
+	 * A cleanup that throws is logged and the others are still invoked.
+	 * The cleanups remain registered afterwards.
 	 */
 	public static void cleanup() {
 		final List<Cleanup> cleanups;

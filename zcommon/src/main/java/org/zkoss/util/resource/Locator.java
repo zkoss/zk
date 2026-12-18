@@ -29,6 +29,8 @@ public interface Locator {
 	 * if relative path is not allowed.
 	 *
 	 * <p>Note: if the returned directory is not null, it must end with '/'.
+	 *
+	 * @return the directory, or null if relative path is not allowed
 	 */
 	public String getDirectory();
 	/**
@@ -36,6 +38,7 @@ public interface Locator {
 	 * (images, audio, text, etc) that can be accessed by class code in
 	 * a way that is independent of the location of the code.
 	 *
+	 * @param name the resource name
 	 * @return a URL for reading the resource, or null if the resource
 	 * could not be found or the caller doesn't have adequate privileges
 	 * to get the resource
@@ -44,6 +47,7 @@ public interface Locator {
 	/**
 	 * Returns an input stream for reading the specified resource.
 	 *
+	 * @param name the resource name
 	 * @return an input stream for reading the resource, or null if the
 	 * resource could not be found or the caller doesn't have adequate
 	 * privileges to get the resource

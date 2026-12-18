@@ -34,6 +34,10 @@ public interface LabelLocator {
 	/** Returns URL containing the labels for the specified locale,
 	 * or null if not available.
 	 * <p>It must be thread-safe.
+	 *
+	 * @param locale the locale of the labels to locate
+	 * @return the URL containing the labels, or null if not available
+	 * @exception Exception if failed to locate the labels
 	 */
 	public URL locate(Locale locale) throws Exception;
 }

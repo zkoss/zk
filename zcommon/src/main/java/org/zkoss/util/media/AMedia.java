@@ -75,8 +75,11 @@ public class AMedia implements Media, java.io.Serializable {
 	 * @param name the name (usually filename); might be null.
 	 * @param format the format; might be null. Example: "html" and "xml"
 	 * @param ctype the content type; might be null. Example: "text/html"
-	 * and "text/xml;charset=UTF-8".
+	 * and "text/xml;charset=UTF-8". The part after ';' is dropped, unless
+	 * the library property <code>org.zkoss.zul.Filedownload.contentTypeAsIs</code>
+	 * is "true".
 	 * @param data the binary data; never null
+	 * @exception IllegalArgumentException if data is null
 	 */
 	public AMedia(String name, String format, String ctype, byte[] data) {
 		if (data == null)
@@ -92,6 +95,7 @@ public class AMedia implements Media, java.io.Serializable {
 	 * @param format the format; might be null.
 	 * @param ctype the content type; might be null.
 	 * @param data the text data; never null
+	 * @exception IllegalArgumentException if data is null
 	 */
 	public AMedia(String name, String format, String ctype, String data) {
 		if (data == null)
@@ -113,6 +117,7 @@ public class AMedia implements Media, java.io.Serializable {
 	 * the correct stream.
 	 * Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
+	 * @exception IllegalArgumentException if data is null
 	 */
 	public AMedia(String name, String format, String ctype, InputStream data) {
 		if (data == null)
@@ -132,6 +137,7 @@ public class AMedia implements Media, java.io.Serializable {
 	 * is called, you shall pass {@link #DYNAMIC_READER}
 	 * as the data argument. Then, override {@link #getReaderData} to return
 	 * the correct reader.
+	 * @exception IllegalArgumentException if data is null
 	 */
 	public AMedia(String name, String format, String ctype, Reader data) {
 		if (data == null)
@@ -156,6 +162,8 @@ public class AMedia implements Media, java.io.Serializable {
 	 * @param file the file; never null.
 	 * @param binary whether it is binary.
 	 * If not binary, "UTF-8" is assumed.
+	 * @exception IllegalArgumentException if file is null
+	 * @exception java.io.FileNotFoundException if the file does not exist
 	 */
 	public AMedia(String name, String format, String ctype, File file,
 	boolean binary) throws java.io.FileNotFoundException {
@@ -177,6 +185,8 @@ public class AMedia implements Media, java.io.Serializable {
 	 * @param ctype the content type; might be null.
 	 * @param file the file; never null.
 	 * @param charset the charset. If null, it is assumed to be binary.
+	 * @exception IllegalArgumentException if file is null
+	 * @exception java.io.FileNotFoundException if the file does not exist
 	 */
 	public AMedia(String name, String format, String ctype, File file,
 	String charset) throws java.io.FileNotFoundException {
@@ -194,8 +204,12 @@ public class AMedia implements Media, java.io.Serializable {
 	/** Construct with a file.
 	 * It is the same as AMedia(null, null, ctype, file, charset).
 	 *
+	 * @param file the file; never null.
 	 * @param ctype the content type; might be null.
 	 * If null, it is retrieved from the file name's extension.
+	 * @param charset the charset. If null, it is assumed to be binary.
+	 * @exception IllegalArgumentException if file is null
+	 * @exception java.io.FileNotFoundException if the file does not exist
 	 * @since 3.0.8
 	 */
 	public AMedia(File file, String ctype, String charset)
@@ -217,6 +231,10 @@ public class AMedia implements Media, java.io.Serializable {
 	 * @param format the format; might be null.
 	 * @param ctype the content type; might be null.
 	 * @param url the resource URL; never null.
+	 * @param charset the charset. If null, it is assumed to be binary.
+	 * @exception IllegalArgumentException if url is null
+	 * @exception java.io.FileNotFoundException declared, but not thrown
+	 * by this implementation
 	 * @since 3.0.8
 	 */
 	public AMedia(String name, String format, String ctype, URL url,
@@ -237,11 +255,16 @@ public class AMedia implements Media, java.io.Serializable {
 		}
 		setup(name, format, ctype);
 	}
-	/** Construct with a file.
+	/** Construct with a URL.
 	 * It is the same as AMedia(null, null, ctype, url, charset).
 	 *
+	 * @param url the resource URL; never null.
 	 * @param ctype the content type; might be null.
 	 * If null, it is retrieved from the file name's extension.
+	 * @param charset the charset. If null, it is assumed to be binary.
+	 * @exception IllegalArgumentException if url is null
+	 * @exception java.io.FileNotFoundException declared, but not thrown
+	 * by this implementation
 	 * @since 3.0.8
 	 */
 	public AMedia(URL url, String ctype, String charset)
@@ -282,6 +305,10 @@ public class AMedia implements Media, java.io.Serializable {
 
 	/** Set whether to allow Content-Disposition 
 	 * or not when writing the media to response header.
+	 *
+	 * @param cntDisposition whether to allow Content-Disposition.
+	 * Default: true
+	 * @see #isContentDisposition
 	 * @since 7.0.0
 	 */
 	public void setContentDisposition(boolean cntDisposition) {

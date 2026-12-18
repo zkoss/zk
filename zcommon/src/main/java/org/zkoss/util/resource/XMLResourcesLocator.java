@@ -31,6 +31,8 @@ public interface XMLResourcesLocator extends Locator {
 	 * among the resources.
 	 *
 	 * @param name the resource name, such as "metainfo/config.xml".
+	 * @return an enumeration of the URLs of the resources found
+	 * @exception IOException if failed to look up the resources
 	 */
 	public Enumeration<URL> getResources(String name) throws IOException;
 	/** Returns a list of resources ({@link Resource}) after resolving
@@ -48,6 +50,7 @@ public interface XMLResourcesLocator extends Locator {
 	 * @param elName the element used to specify the name.
 	 * @param elDepends the element used to specify the dependence.
 	 * @return a list of {@link Resource} of the specified name.
+	 * @exception IOException if failed to read any of the resources
 	 */
 	public List<Resource> getDependentXMLResources(String name, String elName,
 	String elDepends) throws IOException;
@@ -61,6 +64,11 @@ public interface XMLResourcesLocator extends Locator {
 		/** The content of the resource. */
 		public final Document document;
 
+		/** Constructs a resource.
+		 *
+		 * @param url the URL of the resource
+		 * @param document the content of the resource
+		 */
 		public Resource(URL url, Document document) {
 			this.url = url;
 			this.document = document;

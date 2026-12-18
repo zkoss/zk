@@ -34,17 +34,23 @@ public class FastReadCache<K, V> implements Cache<K, V>, java.io.Serializable, C
 	private boolean _moreInWriteCache;
 
 	/** Constructor.
+	 * It uses {@link #DEFAULT_MAX_SIZE} and {@link #DEFAULT_LIFETIME}.
 	 */
 	public FastReadCache() {
 		this(DEFAULT_MAX_SIZE, DEFAULT_LIFETIME);
 	}
 	/** Constructor.
+	 *
+	 * @param maxSize the maximal allowed size. See {@link #setMaxSize}.
+	 * @param lifetime the minimal lifetime in milliseconds. See {@link #setLifetime}.
 	 */
 	public FastReadCache(int maxSize, int lifetime) {
 		_cache = new InnerCache(maxSize, lifetime);
 	}
 
 	/** Constructor.
+	 * @param maxSize the maximal allowed size. See {@link #setMaxSize}.
+	 * @param lifetime the minimal lifetime in milliseconds. See {@link #setLifetime}.
 	 * @param maxMissCount a short value from 0 to this for sync the read cache,
 	 * default is 100.  
 	 * @since 6.5.2
@@ -74,6 +80,11 @@ public class FastReadCache<K, V> implements Cache<K, V>, java.io.Serializable, C
 		return val;
 	}
 	
+	/** Stores an object to the cache.
+	 * It returns the previous value, or null if none. If the value to store
+	 * equals the one already in the read cache, nothing is stored and the given
+	 * value is returned.
+	 */
 	public V put(K key, V value) {
 		V result = value;
 		synchronized (this) {

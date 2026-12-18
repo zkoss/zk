@@ -20,17 +20,26 @@ package org.zkoss.util.resource;
  */
 public interface Location {
 	/** Returns the path of the document, or null if not available.
+	 *
+	 * @return the path of the document, or null if not available
 	 */
 	public String getPath();
 	/** Return the line number in the document, or -1 if not available.
+	 *
+	 * @return the line number, or -1 if not available
 	 */
 	public int getLineNumber();
 	
 	/** Return the column number in the document, or -1 if not available.
+	 *
+	 * @return the column number, or -1 if not available
 	 */
 	public int getColumnNumber();
 
 	/** Formats the given message by prefixing with the location information.
+	 *
+	 * @param message the message to format
+	 * @return the message prefixed with the location information
 	 */
 	public String format(String message);
 }

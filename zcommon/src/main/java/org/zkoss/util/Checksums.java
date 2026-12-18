@@ -31,10 +31,17 @@ public class Checksums {
 
 	/** Returns a readable string plus a checksum.
 	 *
+	 * @param val the value to convert. Its absolute value is used, except for
+	 * Long.MIN_VALUE, which stays negative.
 	 * @param skips specifies a string of characters that shall be skipped.
 	 * If null specified, "DEOX" is assumed. To skip nothing, specify "".
 	 * You can only specify upper-case letters: A-Z. And, it must be in
 	 * alphabetic order.
+	 * @return the readable string, in which the digits of the absolute value of val
+	 * in base (36 - skips.length()) are written in the least significant digit first
+	 * order, in groups of four characters separated by '-'. After the value
+	 * is exhausted, the last group is padded with digits derived from the value
+	 * (not zeros) to three digits, and the checksum character follows.
 	 */
 	public static final String toReadable(long val, String skips) {
 		if (skips == null) skips = SKIPS;
@@ -74,10 +81,13 @@ public class Checksums {
 	 * Note: the caller must ensure val is in the right range:
 	 * 0 - (36 - skips.length()).
 	 *
+	 * @param val the value to convert, from 0 (inclusive) to
+	 * (36 - skips.length()) (exclusive)
 	 * @param skips specifies a string of characters that shall be skipped.
 	 * If null specified, "DEOX" is assumed. To skip nothing, specify "".
 	 * You can only specify upper-case letters: A-Z. And, it must be in
 	 * alphabetic order.
+	 * @return the character: a digit (0-9) or an upper-case letter that is not in skips
 	 */
 	public static final char toReadableChar(int val, String skips) {
 		if (val < 10)
@@ -99,10 +109,12 @@ public class Checksums {
 	 * <p>It use {@link #toReadableChar} to convert the checksum to a character.
 	 * <p>Note: it skips '-' and ' '.
 	 *
+	 * @param val the string to calculate the checksum for. '-' and ' ' are ignored.
 	 * @param skips specifies a string of characters that shall be skipped.
 	 * If null specified, "DEOX" is assumed. To skip nothing, specify "".
 	 * You can only specify upper-case letters: A-Z. And, it must be in
 	 * alphabetic order.
+	 * @return the checksum character
 	 */
 	public static final char getChecksum(String val, String skips) {
 		if (skips == null) skips = SKIPS;
@@ -122,10 +134,12 @@ public class Checksums {
 	 * <p>It use {@link #toReadableChar} to convert the checksum to a character.
 	 * <p>Note: it skips '-' and ' '.
 	 *
+	 * @param val the string to calculate the checksum for. '-' and ' ' are ignored.
 	 * @param skips specifies a string of characters that shall be skipped.
 	 * If null specified, "DEOX" is assumed. To skip nothing, specify "".
 	 * You can only specify upper-case letters: A-Z. And, it must be in
 	 * alphabetic order.
+	 * @return the checksum character
 	 */
 	public static final char getChecksum(StringBuffer val, String skips) {
 		if (skips == null) skips = SKIPS;

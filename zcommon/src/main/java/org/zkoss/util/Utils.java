@@ -34,12 +34,15 @@ public class Utils {
 	 * minor version (4 in "2.4.0").
 	 *
 	 * <p>Note: alpha is consider as -500, beta -300, and rc -100.
-	 * Moreover, beta3 is -497 (= -500 + 3) and rc5 -95 (-100 + 5)
+	 * Moreover, beta3 is -297 (= -300 + 3) and rc5 -95 (-100 + 5);
+	 * any other non-numeric portion is 0.
 	 *
 	 * @param version the version. The version is assumed to
 	 * a series of integer separated by a non-alphanumeric separator.
 	 * @param portion which portion of the version; starting from 0.
 	 * If you want to retrieve the major version, specify 0.
+	 * @return the portion of the version in an integer, or 0 if no such portion exists
+	 * @exception IllegalArgumentException if portion is negative
 	 * @since 3.0.0
 	 */
 	public static final int getSubversion(String version, int portion) {
@@ -58,6 +61,8 @@ public class Utils {
 	}
 	/** Parses the specified version into an array of integer.
 	 * For example, parseVersion("3.5.2") will return [3, 5, 2].
+	 * @param version the version, see {@link #getSubversion}
+	 * @return the integers of the portions
 	 * @since 3.5.2
 	 */
 	public static final int[] parseVersion(String version) {
@@ -75,6 +80,9 @@ public class Utils {
 		return ivs;
 	}
 	/** Compares two version.
+	 * A missing portion is regarded as 0.
+	 * @param v1 the first version, see {@link #parseVersion}
+	 * @param v2 the second version, see {@link #parseVersion}
 	 * @return 0 if equals, 1 if the first one is larger, -1 if smaller.
 	 * @since 3.5.2
 	 */

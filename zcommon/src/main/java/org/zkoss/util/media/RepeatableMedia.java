@@ -54,6 +54,11 @@ public class RepeatableMedia implements Media, java.io.Serializable {
 	/** 
 	 * Returns a repeatable media with a repeatable input stream or
 	 * reader, or null if the given media is null.
+	 * The given media itself is returned if it is null, in memory or already
+	 * a {@link RepeatableMedia}, or if its stream or reader is already repeatable.
+	 *
+	 * @param media the media to wrap
+	 * @return the repeatable media, or the given media if no wrapping is needed
 	 */
 	public static Media getInstance(Media media) {
 		if (media != null && !media.inMemory()
