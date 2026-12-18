@@ -33,12 +33,15 @@ import org.zkoss.zk.ui.Execution;
  */
 public interface Visualizer {
 	/** Returns the execution that this visualizer is associated with.
+	 *
+	 * @return the execution this visualizer is associated with
 	 */
 	public Execution getExecution();
 
 	/** Returns the owner component for this execution, or null if
 	 * this execution is not owned by any component.
 	 * <p>The include component is a typical owner.
+	 * @return the owner component, or null if the execution is not owned by any component
 	 * @since 5.0.0
 	 */
 	public Component getOwner();
@@ -52,11 +55,14 @@ public interface Visualizer {
 	 * On the other hand, this method returns whether
 	 * this first execution (of the whole chain) is caused by
 	 * async-update.
+	 *
+	 * @return whether the first execution of the chain is caused by async-update
 	 */
 	public boolean isEverAsyncUpdate();
 
 	/** Adds the responses to the first {@link Visualizer} if it is
 	 * caused by async-update.
+	 * @param responses the responses to add
 	 * @return true if responses are added; false if the first {@link Visualizer}
 	 * is NOT caused by async responses.
 	 */
@@ -65,6 +71,8 @@ public interface Visualizer {
 	/** Returns whether it is in recovering.
 	 * In other words, it is in the invocation of {@link FailoverManager#recover}.
 	 * If in recovering, no response is sent to the client.
+	 *
+	 * @return whether it is in recovering
 	 */
 	public boolean isRecovering();
 
@@ -91,6 +99,8 @@ public interface Visualizer {
 	 * change the visual representation will be sent to the client to
 	 * ensure the consistency.
 	 *
+	 * @param comp the component
+	 * @param disable whether to disable the update of the client widget
 	 * @return whether it has been disabled before this invocation, i.e.,
 	 * the previous disable status
 	 * @since 10.1.0

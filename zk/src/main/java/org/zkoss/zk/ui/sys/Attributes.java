@@ -14,14 +14,19 @@ package org.zkoss.zk.ui.sys;
 
 /**
  * Attributes or library properties to customize the behaviors of ZK,
- * such as page rending, fileupload and so on.
+ * such as page rendering, fileupload and so on.
  *
  * @author tomyeh
  * @since 5.0.0
  */
 public class Attributes {
-	/** A component or page attribute to indicate if the client ROD
-	 * (render-on-demand) shall be applied.
+	/** A component attribute, a page attribute or a library property to
+	 * indicate if the client ROD (render-on-demand) shall be applied.
+	 * A component attribute is sent to the client as the widget's
+	 * <code>z$rod</code> property, and a page attribute or the library property
+	 * is sent to the client only if it turns ROD off.
+	 * Only the string <code>"false"</code> turns it off; any other value
+	 * (including <code>Boolean.FALSE</code>) is taken as true.
 	 * <p>Default: true.
 	 * <p>Applicable: ZK EE
 	 * @since 5.0.0
@@ -30,7 +35,7 @@ public class Attributes {
 
 	/** The execution attribute used to control how to redraw
 	 * a page ({@link org.zkoss.zk.ui.sys.PageCtrl#redraw}).
-	 * There are three different values: <code>destkop</code>,
+	 * There are three different values: <code>desktop</code>,
 	 * <code>page</code>, and <code>complete</code>.
 	 *
 	 * <p>Default: null (means auto). In other words, <code>desktop</code> is assumed
@@ -82,8 +87,8 @@ public class Attributes {
 
 	/** A request attribute to indicate whether "no-cache" header is
 	 * generated for the current desktop.
-	 * If no-cache is generated, ZK will remove a desktop as soon
-	 * as possible to save the use of memory.
+	 * If no-cache is generated, the client tells the server to remove the
+	 * desktop as soon as possible to save the use of memory.
 	 *
 	 * <p>This attribute is set if ZK loader sets Cache-Control=no-cache.
 	 * However, if a ZUML page is included by other servlet (such as
@@ -93,9 +98,9 @@ public class Attributes {
 	 *
 	 * <pre><code>request.setAttribute(Attributes.NO_CACHE, Boolean.TRUE);</code></pre>
 	 *
-	 * <p>Since 5.0.8, if the zk.redrawCtrl parameter is specified with page
-	 * (as described in {@link #PAGE_REDRAW_CONTROL}),
-	 * it implies {@link #NO_CACHE}
+	 * <p>If the <code>zk.redrawCtrl</code> parameter is specified with
+	 * <code>page</code> (as described in {@link #PAGE_REDRAW_CONTROL}),
+	 * it implies {@link #NO_CACHE}.
 	 *
 	 * @since 3.0.1
 	 */
@@ -107,7 +112,7 @@ public class Attributes {
 	 * Rather it is intended to renew a session (and the ZK session still alive).
 	 *
 	 * <p>A typical case is so-called Session Fixation Protection.
-	 * <pre><code>hsess.setAttribute(Attributes.RENEW_NATIVE_SESSION, Boolean.True);
+	 * <pre><code>hsess.setAttribute(Attributes.RENEW_NATIVE_SESSION, Boolean.TRUE);
 	 * hsess.invalidate();
 	 * hsess.removeAttribute(Attributes.RENEW_NATIVE_SESSION);
 	 * </code></pre>
@@ -131,18 +136,20 @@ public class Attributes {
 	 * It is designed to avoid the annoying warning messages found in some JVM.
 	 * For example, IBM JVM shows a warning if wait() exceeds 10 minutes.
 	 * To prevent the warning, you can set the value to less than 10 minutes.
-	 * <p>If you'd like to aborting the activation (and then stops the pending thread),
+	 * <p>If you'd like to abort the activation (and then stop the pending thread),
 	 * you can specify {@link Attributes#ACTIVATE_RETRY_ABORT} to "true". Then, after timeout,
 	 * the activation will be aborted.
-	 * <p>Default: 120000 (unit: milliseconds)
+	 * <p>Default: 120000 (unit: milliseconds), also used if the value is not
+	 * a positive integer.
 	 * @since 5.0.3
 	 */
 	public static final String ACTIVATE_RETRY_DELAY = "org.zkoss.zk.ui.activate.wait.retry.timeout";
 	/** A library property used with {@link Attributes#ACTIVATE_RETRY_DELAY} to indicate if
 	 * the time waiting for activation is longer than {@link Attributes#ACTIVATE_RETRY_DELAY},
 	 * the activation will be aborted and the thread will end.
-	 * <P>Default: false.
-	 * <p>It has no function if {@link Attributes#ACTIVATE_RETRY_DELAY} is not specified (with a positive value).
+	 * <p>Default: false.
+	 * <p>It has no function if {@link Attributes#ACTIVATE_RETRY_DELAY} is not
+	 * specified (with a positive value).
 	 * @since 6.5.2
 	 */
 	public static final String ACTIVATE_RETRY_ABORT = "org.zkoss.zk.ui.activate.wait.retry.abort";
@@ -171,26 +178,35 @@ public class Attributes {
 	 * with a stateless component called {@link org.zkoss.zk.ui.sys.StubComponent},
 	 * such that the memory footprint will be minimized.
 	 * To stub-ize non-native, please use {@link org.zkoss.zk.ui.Component#setStubonly}.
-	 * <p>Default: true. Though rarely, you could disable the stubbing by
+	 * <p>Though rarely, you could disable the stubbing by
 	 * setting this attribute to false. For example, if you have a component that
 	 * has native children, and you'd like to detach it and re-attach later.
 	 * Since the server does not maintain the states, it cannot be restored when
 	 * attached back.
 	 * <p>It shall be set to a component's attribute, and it affects
 	 * all descendant components unless it was set explicitly.
-	 * <p>Default: true
-	 * <p>Available in ZK EE only.
+	 * Only <code>Boolean.TRUE</code> or the string <code>"true"</code> enables it;
+	 * any other value disables it.
+	 * <p>Default: true, except that the stubbing is disabled for a component
+	 * (and its descendants) that uses the <code>paging</code> mold or has shadow
+	 * roots, unless this attribute is set explicitly.
 	 * @since 5.0.6
 	 */
 	public static final String STUB_NATIVE = "org.zkoss.zk.ui.stub.native";
 
-	/** A session attribute used to store the ZK session in the native session. 
+	/** A native session attribute used to store the ZK session in the native session.
 	 * @since 5.0.8
 	 */
 	public static final String ZK_SESSION = "javax.zkoss.zk.ui.Session";
 
 	/**
-	 * A library property to specify the class used to handle client script error
+	 * A library property to specify the class used to handle client script error.
+	 * The class must implement {@link org.zkoss.zk.ui.event.EventListener}; an
+	 * instance is registered to each page as the listener of
+	 * {@link org.zkoss.zk.ui.event.Events#ON_SCRIPT_ERROR}.
+	 * If it is specified, the client also sends an <code>onScriptError</code>
+	 * event when a script evaluated by <code>Clients.evalJavaScript</code> fails.
+	 * <p>Default: null (not specified).
 	 * @since 9.6.0
 	 */
 	public static final String CLIENT_SCRIPT_ERROR_LISTENER_CLASS = "org.zkoss.ui.script.ScriptErrorListener.class";

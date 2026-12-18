@@ -21,7 +21,7 @@ import org.zkoss.zk.ui.WebApp;
 
 /**
  * The cache for storing ZK sessions.
- * The default implementation (@{link org.zkoss.zk.ui.http.SimpleSessionCache})
+ * The default implementation ({@link org.zkoss.zk.ui.http.SimpleSessionCache})
  * uses an attribute of the native session
  * to store the ZK session.
  * Provide your implementation if you want to use other ways to store
@@ -34,10 +34,14 @@ import org.zkoss.zk.ui.WebApp;
 public interface SessionCache {
 	/** Initializes the session cache.
 	 * It is called right after being instantiated.
+	 *
+	 * @param wapp the Web application
 	 */
 	public void init(WebApp wapp);
 
 	/** Destroys the session cache
+	 *
+	 * @param wapp the Web application
 	 * @since 3.6.0
 	 */
 	public void destroy(WebApp wapp);
@@ -50,10 +54,15 @@ public interface SessionCache {
 
 	/** Retrieves a ZK session from the cache, or null if the ZK session
 	 * is not stored.
+	 *
+	 * @param navsess the native session
+	 * @return the ZK session, or null if not stored
 	 */
 	public Session get(Object navsess);
 
 	/** Removes the ZK session from the cache.
+	 *
+	 * @param sess the ZK session
 	 */
 	public void remove(Session sess);
 }

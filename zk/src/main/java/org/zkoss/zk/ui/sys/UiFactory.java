@@ -39,8 +39,8 @@ import org.zkoss.zk.ui.util.Composer;
  * It is also used to load path/URL into {@link PageDefinition}.
  *
  * <p>To customize the implementation of {@link WebApp}, please
- * specify <a href="http://books.zkoss.org/wiki/ZK_Configuration_Reference/zk.xml/The_system-config_Element/The_web-app-class_Element">web-app-class</a>
- * or <a href="http://books.zkoss.org/wiki/ZK_Configuration_Reference/zk.xml/The_system-config_Element/The_web-app-factory-class_Element">web-app-factory-class</a>
+ * specify {@code web-app-class} or {@code web-app-factory-class}
+ * in the system-config element of zk.xml
  * instead (of implementing this interface).
  *
  * <p>Rather than implementing this interface from scratch, you could
@@ -54,10 +54,14 @@ import org.zkoss.zk.ui.util.Composer;
  */
 public interface UiFactory {
 	/** Starts this factory.
+	 *
+	 * @param wapp the Web application
 	 */
 	public void start(WebApp wapp);
 
 	/** Stops this factory.
+	 *
+	 * @param wapp the Web application
 	 */
 	public void stop(WebApp wapp);
 
@@ -67,7 +71,8 @@ public interface UiFactory {
 	 * @param nativeSess the native session depending on the Web server.
 	 * If HTTP is used, it is javax.servlet.http.HttpSession.
 	 * @param request the original request. If HTTP, it is
-	 * javax.servlet.http.HttlServletRequest.
+	 * javax.servlet.http.HttpServletRequest.
+	 * @return the new ZK session
 	 * @since 3.0.1
 	 */
 	public Session newSession(WebApp wapp, Object nativeSess, Object request);
@@ -80,11 +85,16 @@ public interface UiFactory {
 	 *
 	 * @param bRichlet the default value that this method shall return.
 	 * It is a suggestion. If you don't know what to do, just return bRichlet.
+	 * @param ri the additional request information
 	 * @return true if it is a richlet, or false if it is a ZUML page.
 	 */
 	public boolean isRichlet(RequestInfo ri, boolean bRichlet);
 
-	/** Returns a richlet for specified request, or null if the richlet is not found..
+	/** Returns a richlet for specified request, or null if the richlet is not found.
+	 *
+	 * @param ri the additional request information
+	 * @param path the path to request the richlet
+	 * @return the richlet, or null if not found
 	 */
 	public Richlet getRichlet(RequestInfo ri, String path);
 
@@ -98,6 +108,7 @@ public interface UiFactory {
 	 * implement {@link Desktop#getUpdateURI}
 	 * @param path the path to request this desktop, such as "/test/test.zul",
 	 * or null if it is caused by a filter.
+	 * @return the new desktop
 	 */
 	public Desktop newDesktop(RequestInfo ri, String updateURI, String path);
 
@@ -112,6 +123,7 @@ public interface UiFactory {
 	 * @param resourceURI the URI that is used to get ZK resource
 	 * @param path the path to request this desktop, such as "/test/test.zul",
 	 * or null if it is caused by a filter.
+	 * @return the new desktop
 	 * @since 9.5.0
 	 */
 	public default Desktop newDesktop(RequestInfo ri, String updateURI, String resourceURI, String path) {
@@ -127,12 +139,19 @@ public interface UiFactory {
 	 * by a {@link Richlet} instance.
 	 * @param path the path to request this page, or null if it is caused
 	 * by a filter.
+	 * @return the new page
 	 */
 	public Page newPage(RequestInfo ri, PageDefinition pagedef, String path);
 
 	/** Creates an instance of {@link Page} for the specified richlet.
 	 *
 	 * <p>Note: the returned instance must also implement {@link PageCtrl}.
+	 *
+	 * @param ri the additional request information
+	 * @param richlet the richlet that serves the page
+	 * @param path the path to request this page, or null if it is caused
+	 * by a filter.
+	 * @return the new page
 	 */
 	public Page newPage(RequestInfo ri, Richlet richlet, String path);
 
@@ -148,6 +167,9 @@ public interface UiFactory {
 	 * @param page the page that the new component belongs to (never null).
 	 * @param parent the parent component, or null if the new component is root.
 	 * @param compInfo the component information
+	 * @param insertBefore the sibling component that the new component will be
+	 * inserted before, or null to append it as the last child
+	 * @return the new component
 	 * @since 6.0.0
 	 */
 	public Component newComponent(Page page, Component parent, ComponentInfo compInfo, Component insertBefore);
@@ -161,6 +183,9 @@ public interface UiFactory {
 	 * @param page the page that the host component belongs to (never null).
 	 * @param parent the parent shadow, or null if the new shadow is root.
 	 * @param compInfo the shadow information
+	 * @param insertBefore the sibling component that the new shadow will be
+	 * inserted before, or null to append it as the last child
+	 * @return the new shadow element
 	 * @since 8.0.0
 	 */
 	public Component newComponent(Page page, Component parent, ShadowInfo compInfo, Component insertBefore);
@@ -178,11 +203,15 @@ public interface UiFactory {
 	 * @param clsnm the implementation class of the component.
 	 * If null, {@link ComponentDefinition#getImplementationClass} will
 	 * be used.
+	 * @param compdef the component definition
+	 * @return the new component
 	 */
 	public Component newComponent(Page page, Component parent, ComponentDefinition compdef, String clsnm);
 
 	/** Creates and initializes a composer of the given class and page.
 	 * @param page the page that the composer will be created for.
+	 * @param klass the class of the composer
+	 * @return the new composer
 	 * @exception UiException if failed to instantiate
 	 * @since 6.0.0
 	 */
@@ -192,13 +221,18 @@ public interface UiFactory {
 	 * In most cases, the implementation could use {@link Page#resolveClass}
 	 * to resolve the class, if page is not null.
 	 * @param page the page that the composer will be created for.
+	 * @param className the class name of the composer
+	 * @return the new composer
 	 * @exception UiException if failed to instantiate
+	 * @throws ClassNotFoundException if the class is not found
 	 * @since 6.0.0
 	 */
 	public Composer newComposer(Page page, String className) throws ClassNotFoundException;
 
 	/** Creates and initializes the server push of the given class and desktop.
 	 * @param desktop the desktop that the server push will be created for.
+	 * @param klass the class of the server push
+	 * @return the new server push
 	 * @exception UiException if failed to instantiate
 	 * @since 6.0.0
 	 */
@@ -227,6 +261,7 @@ public interface UiFactory {
 	 *
 	 * @param ri the additional request information.
 	 * @param path the path to request this page.
+	 * @return the page definition, or null if not found
 	 * @see #getPageDefinitionDirectly
 	 */
 	public PageDefinition getPageDefinition(RequestInfo ri, String path);
@@ -245,6 +280,8 @@ public interface UiFactory {
 	 * an language. Ignored if null.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param ri the additional request information
+	 * @return the page definition
 	 * @see #getPageDefinition
 	 */
 	public PageDefinition getPageDefinitionDirectly(RequestInfo ri, String content, String extension);
@@ -263,6 +300,8 @@ public interface UiFactory {
 	 * an language. Ignored if null.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param ri the additional request information
+	 * @return the page definition
 	 * @see #getPageDefinition
 	 */
 	public PageDefinition getPageDefinitionDirectly(RequestInfo ri, Document content, String extension);
@@ -281,6 +320,9 @@ public interface UiFactory {
 	 * an language. Ignored if null.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param ri the additional request information
+	 * @return the page definition
+	 * @throws IOException if failed to read from the reader
 	 * @see #getPageDefinition
 	 */
 	public PageDefinition getPageDefinitionDirectly(RequestInfo ri, Reader reader, String extension) throws IOException;

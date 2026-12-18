@@ -38,5 +38,14 @@ import org.zkoss.zk.ui.Page;
  * @since 5.0.6
  */
 public interface SEORenderer {
+	/** Generates the application-specific SEO content of the given page.
+	 * It is called for the topmost page only (a page owned by a component,
+	 * such as an included page, is skipped), and an instance is created each
+	 * time the content is generated.
+	 *
+	 * @param page the page to generate the SEO content for
+	 * @param out the output to write the content to
+	 * @throws IOException if failed to write to the output
+	 */
 	public void render(Page page, Writer out) throws IOException;
 }

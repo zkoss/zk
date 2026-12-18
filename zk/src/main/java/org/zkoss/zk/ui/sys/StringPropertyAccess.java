@@ -17,6 +17,10 @@ package org.zkoss.zk.ui.sys;
  * @since 8.0.0
  */
 public abstract class StringPropertyAccess implements PropertyAccess<String> {
+	/** Returns {@code String.class}.
+	 *
+	 * @return {@code String.class}
+	 */
 	public Class<String> getType() {
 		return String.class;
 	}

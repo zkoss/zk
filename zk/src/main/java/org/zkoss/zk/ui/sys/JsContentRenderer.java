@@ -39,10 +39,13 @@ import org.zkoss.zk.ui.UiException;
 public class JsContentRenderer implements ContentRenderer {
 	private final StringBuilder _buf = new StringBuilder(128);
 
+	/** Constructs a renderer with an empty buffer. */
 	public JsContentRenderer() {
 	}
 
 	/** Returns the content being rendered.
+	 *
+	 * @return the live buffer holding the rendered properties, separated by commas
 	 */
 	public CharSequence getBuffer() {
 		return _buf;
@@ -51,6 +54,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a string property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the string value, or null to render <code>null</code>
 	 */
 	public void render(String name, String value) {
 		renderName(name);
@@ -60,13 +64,26 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a Date property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the date value, or null to render <code>null</code>
 	 */
 	public void render(String name, Date value) {
 		renderName(name);
 		renderValue(value);
 	}
 
-	/** Renders an arbitrary object. */
+	/** Renders an arbitrary object.
+	 * A string, a date, a wrapper of a primitive, a {@link BigDecimal} (as a
+	 * string), a {@link Component} (as a reference to its UUID, or
+	 * <code>null</code> if it is not attached to a page), a {@link Map}, a
+	 * {@link List} and an array are rendered as the corresponding JavaScript
+	 * value. A {@link JSONAware} is rendered by its
+	 * {@link JSONAware#toJSONString}, and any other object by
+	 * <code>toString()</code> as a string.
+	 *
+	 * @param name the property name. Note: it must be a legal JavaScript
+	 * variable name.
+	 * @param value the value, or null to render <code>null</code>
+	 */
 	public void render(String name, Object value) {
 		renderName(name);
 		renderValue(value);
@@ -75,6 +92,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders an integer property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, int value) {
 		renderName(name);
@@ -84,6 +102,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a long property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, long value) {
 		renderName(name);
@@ -93,6 +112,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a short property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, short value) {
 		renderName(name);
@@ -102,6 +122,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a byte property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, byte value) {
 		renderName(name);
@@ -111,6 +132,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a boolean property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, boolean value) {
 		renderName(name);
@@ -120,15 +142,17 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a double property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, double value) {
 		renderName(name);
 		renderValue(value);
 	}
 
-	/** Renders a double property.
+	/** Renders a float property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value
 	 */
 	public void render(String name, float value) {
 		renderName(name);
@@ -138,6 +162,7 @@ public class JsContentRenderer implements ContentRenderer {
 	/** Renders a char property.
 	 * @param name the property name. Note: it must be a legal JavaScript
 	 * variable name.
+	 * @param value the value, rendered as a one-character string
 	 */
 	public void render(String name, char value) {
 		renderName(name);
@@ -400,6 +425,10 @@ public class JsContentRenderer implements ContentRenderer {
 	}
 
 	/** Renders the JavaScript code snippet.
+	 *
+	 * @param name the property name
+	 * @param value the JavaScript snippet; it must be a String or null
+	 * @throws UnsupportedOperationException if value is neither a String nor null
 	 */
 	public void renderDirectly(String name, Object value) {
 		renderName(name);
@@ -410,6 +439,9 @@ public class JsContentRenderer implements ContentRenderer {
 
 	/** Renders the JavaScript code snippet for event listeners
 	 * registered for the peer widget.
+	 *
+	 * @param listeners the map of event names to code snippets. Nothing is
+	 * rendered if null or empty.
 	 */
 	public void renderWidgetListeners(Map<String, String> listeners) {
 		if (listeners == null || listeners.isEmpty())
@@ -435,7 +467,12 @@ public class JsContentRenderer implements ContentRenderer {
 	 * a value. In fact, the map will be generated as follows.<br/>
 	 * <code>{name1: value1, name2: value2}</code>.
 	 * Examples of values: <code>function () {}</code>, <code>123</code>,
-	 * <code>new Date()</code>, and <code>"a literal string"</code>
+	 * <code>new Date()</code>, and <code>"a literal string"</code>.
+	 * Nothing is rendered if the map is null or empty. A null or empty
+	 * value is rendered as the JavaScript empty string literal {@code ''}.
+	 * @throws UiException if a value ends with <code>;</code> or <code>,</code>,
+	 * or (without the word <code>function</code>) contains a statement separator
+	 * <code>;</code> outside quotes
 	 */
 	public void renderWidgetOverrides(Map<String, String> overrides) {
 		if (overrides == null || overrides.isEmpty())
@@ -482,10 +519,22 @@ public class JsContentRenderer implements ContentRenderer {
 		return false;
 	}
 
+	/** Renders the client's DOM attributes for the peer widgets.
+	 * It is the same as {@link #renderClientAttributes}.
+	 *
+	 * @param attrs the map of attributes (name to value)
+	 */
 	public void renderWidgetAttributes(Map<String, String> attrs) {
 		renderClientAttributes(attrs);
 	}
 
+	/** Renders the client's DOM attributes for the peer widgets, as
+	 * the <code>domExtraAttrs</code> property.
+	 * Nothing is rendered if the map is null or empty.
+	 *
+	 * @param attrs the map of attributes (name to value)
+	 * @since 8.0.0
+	 */
 	public void renderClientAttributes(Map<String, String> attrs) {
 		if (attrs == null || attrs.isEmpty())
 			return;

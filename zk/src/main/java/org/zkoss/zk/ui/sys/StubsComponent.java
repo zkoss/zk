@@ -29,6 +29,9 @@ import org.zkoss.zk.ui.ext.Scope;
  * @since 6.0.0
  */
 public class StubsComponent extends StubComponent {
+	/** The UUIDs of the components merged into this component. It is null
+	 * before {@link #onChildrenMerged} is called.
+	 */
 	protected String[] _uuids;
 	/** [0]: uuid, [1]: id */
 	protected String[][] _idmap;
@@ -38,6 +41,8 @@ public class StubsComponent extends StubComponent {
 	/** Called when this component replaced the given component,
 	 * and the children of the given component shall be 'merged' to this component.
 	 * @param replaced the component that this component will replace.
+	 * @param bListener whether to retain the event listeners of the merged
+	 * components, so they can be served by this component.
 	 * @exception IllegalStateException if this method has been called twice
 	 * (we can modify the algorithm to support but not worth).
 	 */
@@ -57,6 +62,17 @@ public class StubsComponent extends StubComponent {
 		_evtmap = evtmap != null && !evtmap.isEmpty() ? evtmap.toArray(new Object[evtmap.size()][]) : null;
 	}
 
+	/** Collects the UUIDs, IDs and event listener maps of all descendants of
+	 * the given component, and maps their UUIDs to this component in the desktop.
+	 *
+	 * @param desktopCtrl the desktop to map the UUIDs in, or null to skip mapping
+	 * @param uuids the list to add the UUIDs to
+	 * @param idmap the list to add the [uuid, id] pairs of the components
+	 * that have an ID to
+	 * @param evtmap the list to add the [uuid, EventListenerMap] pairs to,
+	 * or null if the event listeners are not retained
+	 * @param comp the component whose descendants are collected
+	 */
 	protected void mapChildren(DesktopCtrl desktopCtrl, List<String> uuids, List<String[]> idmap, List<Object[]> evtmap,
 			Component comp) {
 		for (Component p = comp.getFirstChild(); p != null; p = p.getNextSibling()) {
@@ -100,6 +116,13 @@ public class StubsComponent extends StubComponent {
 		}
 	}
 
+	/** Returns ID of the given UUID, or null if not found or no ID assigned.
+	 * It looks up the components merged into this component first.
+	 *
+	 * @param uuid the UUID to look up
+	 * @return the ID of the component with the given UUID, or null if not found
+	 * or no ID is assigned
+	 */
 	public String getId(String uuid) {
 		if (_idmap != null)
 			for (String[] idinf : _idmap)
@@ -143,6 +166,8 @@ public class StubsComponent extends StubComponent {
 	}
 
 	/** Returns the widget class, "#stubs".
+	 *
+	 * @return "#stubs"
 	 */
 	public String getWidgetClass() {
 		return "#stubs";
@@ -150,6 +175,8 @@ public class StubsComponent extends StubComponent {
 
 	/** {@link StubsComponent} represents a collection of {@link StubComponent},
 	 * so it does not allow any child.
+	 *
+	 * @return false
 	 */
 	protected boolean isChildable() {
 		return false;
