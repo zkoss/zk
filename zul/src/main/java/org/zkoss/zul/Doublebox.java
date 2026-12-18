@@ -34,8 +34,14 @@ import org.zkoss.zul.impl.NumberInputElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * An edit box for holding an float point value (double).
- * <p>Default {@link #getZclass}: z-doublebox.(since 3.5.0)
+ * An input box for a floating-point number ({@link Double}).
+ * The text the user enters is parsed with {@link #getFormat}, if any.
+ * An empty input has the value null. Without a format, the client shows the
+ * value with the decimal separator of {@link #getLocale} (the current locale
+ * if not set); {@link #getText} also localizes the minus sign and drops a
+ * trailing {@code .0}.
+ *
+ * <p>Default {@link #getZclass}: z-doublebox. (since 3.5.0)
  *
  * @author henrichen
  */
@@ -43,66 +49,91 @@ public class Doublebox extends NumberInputElement {
 
 	private static final Logger log = LoggerFactory.getLogger(Doublebox.class);
 
+	/** Constructs a doublebox with 11 columns and no value.
+	 */
 	public Doublebox() {
 		setCols(11);
 	}
 
+	/** Constructs a doublebox with 11 columns and the given value.
+	 * @param value the initial value
+	 */
 	public Doublebox(double value) throws WrongValueException {
 		this();
 		setValue(value);
 	}
 
+	/** Constructs a doublebox with 11 columns and the given value.
+	 * @param value the initial value, or null for none
+	 */
 	public Doublebox(Double value) throws WrongValueException {
 		this();
 		setValue(value);
 	}
 
-	/** Returns the value (in Double), might be null unless
-	 * a constraint stops it.
-	 * @exception WrongValueException if user entered a wrong value
+	/** Returns the value, or null if the input is empty.
+	 * @return the value, or null if the input is empty
+	 * @exception WrongValueException if the user entered a wrong value, or the
+	 * value was not validated yet and the constraint rejects it
 	 */
 	public Double getValue() throws WrongValueException {
 		return (Double) getTargetValue();
 	}
 
-	/** Returns the value in double. If null, zero is returned.
+	/** Returns the value as a {@code double}, or 0 if the input is empty.
+	 * @return the value as a {@code double}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public double doubleValue() throws WrongValueException {
 		final Object val = getTargetValue();
 		return val != null ? ((Double) val).doubleValue() : 0.0;
 	}
 
-	/** Returns the value in integer. If null, zero is returned.
+	/** Returns the value as an {@code int},
+	 * as {@link Double#intValue} converts it, or 0 if the input is empty.
+	 * @return the value as an {@code int}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public int intValue() throws WrongValueException {
 		final Object val = getTargetValue();
 		return val != null ? ((Double) val).intValue() : 0;
 	}
 
-	/** Returns the value in long. If null, zero is returned.
+	/** Returns the value as a {@code long},
+	 * as {@link Double#longValue} converts it, or 0 if the input is empty.
+	 * @return the value as a {@code long}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public long longValue() throws WrongValueException {
 		final Object val = getTargetValue();
 		return val != null ? ((Double) val).longValue() : 0;
 	}
 
-	/** Returns the value in short. If null, zero is returned.
+	/** Returns the value as a {@code short},
+	 * as {@link Double#shortValue} converts it, or 0 if the input is empty.
+	 * @return the value as a {@code short}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public short shortValue() throws WrongValueException {
 		final Object val = getTargetValue();
 		return val != null ? ((Double) val).shortValue() : 0;
 	}
 
-	/** Sets the value (in Double).
-	 * @exception WrongValueException if value is wrong
+	/** Sets the value. The constraint, if any, validates it first.
+	 * If the value differs from the current one, or an error message is
+	 * shown, the value is sent to the client and the error message is cleared.
+	 * @param value the value, or null to clear the input
+	 * @exception WrongValueException if the constraint rejects the value
+	 * @see #getValue
 	 */
 	public void setValue(Double value) throws WrongValueException {
 		validate(value);
 		setRawValue(value);
 	}
 
-	/** Sets the value (in double)
-	 * @exception WrongValueException if value is wrong
+	/** Sets the value; the same as {@link #setValue(Double)}.
+	 * @param value the value
+	 * @exception WrongValueException if the constraint rejects the value
 	 */
 	public void setValue(double value) throws WrongValueException {
 		setValue(new Double(value));
@@ -118,8 +149,29 @@ public class Doublebox extends NumberInputElement {
 	}
 
 	/**
-	 * @param constr a list of constraints separated by comma.
-	 * Example: no positive, no zero
+	 * Sets the constraint from a constraint string, in the syntax of
+	 * {@link SimpleConstraint#SimpleConstraint(String)}.
+	 *
+	 * <p>By default it creates a {@link SimpleConstraint}. If the library
+	 * property {@code org.zkoss.zul.Doublebox.constraint.class} names a subclass of
+	 * {@link SimpleConstraint} with a public constructor taking a
+	 * {@link String}, such as a {@link SimpleNumberInputConstraint} subclass
+	 * that supports {@code min} and {@code max}, it creates that class with the
+	 * string instead; if that fails, the error is logged and a
+	 * {@link SimpleConstraint} is used.
+	 * <pre>{@code
+	 * <library-property>
+	 *     <name>org.zkoss.zul.Doublebox.constraint.class</name>
+	 *     <value>com.foo.MyNumberConstraint</value>
+	 * </library-property>
+	 * }</pre>
+	 * The client widget validates the string with its default client
+	 * constraint, which skips the items it does not know, such as {@code min}
+	 * and {@code max}; the server checks them.
+	 *
+	 * @param constr a list of constraints separated by comma, such as
+	 * {@code "no negative, no zero"}; null removes the constraint, unless the
+	 * library property is set, in which case null is passed to the constructor
 	 * @since 10.2.0
 	 */
 	public void setConstraint(String constr) {

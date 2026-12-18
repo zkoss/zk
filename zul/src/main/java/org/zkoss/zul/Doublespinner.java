@@ -23,18 +23,20 @@ import org.zkoss.zul.impl.NumberInputElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * An edit box for holding a constrained double.
- * 
- * <p>
- * Default {@link #getZclass}: z-doublespinner.
- * 
- * <p>
- * doublespinner supports below key events.
- * <ul>
- * <li>0-9 : set the value on the inner text box.
- * <li>delete : clear the value to empty (null)
- * </ul>
- * 
+ * An input box for a {@link Double} with spin buttons.
+ * The up and down arrow keys and the spin buttons increase and decrease the
+ * value by {@link #getStep}; a step that would pass the {@code min} or
+ * {@code max} of the constraint string leaves the value unchanged.
+ * An empty input has the value null.
+ *
+ * <p>The constraint string accepts {@code min} and {@code max} in addition to
+ * the items of {@link SimpleConstraint}; see {@link #setConstraint(String)}.
+ * <pre>{@code
+ * <doublespinner constraint="min 0 max 1" step="0.1"/>
+ * }</pre>
+ *
+ * <p>Default {@link #getZclass}: z-doublespinner.
+ *
  * @author jumperchen
  * @since 5.0.6
  */
@@ -42,18 +44,24 @@ public class Doublespinner extends NumberInputElement {
 	private double _step = 1.0;
 	private boolean _btnVisible = true;
 
+	/** Constructs a doublespinner with 11 columns and no value.
+	 */
 	public Doublespinner() {
 		setCols(11);
 	}
 
+	/** Constructs a doublespinner with 11 columns and the given value.
+	 * @param value the initial value
+	 */
 	public Doublespinner(double value) throws WrongValueException {
 		this();
 		setValue(new Double(value));
 	}
 
-	/** Returns the value (in Double), might be null unless
-	 * a constraint stops it.
-	 * @exception WrongValueException if user entered a wrong value
+	/** Returns the value, or null if the input is empty.
+	 * @return the value, or null if the input is empty
+	 * @exception WrongValueException if the user entered a wrong value, or the
+	 * value was not validated yet and the constraint rejects it
 	 */
 	public Double getValue() throws WrongValueException {
 		return (Double) getTargetValue();
@@ -72,16 +80,21 @@ public class Doublespinner extends NumberInputElement {
 		throw showCustomError(new WrongValueException(this, MZul.NUMBER_REQUIRED, val));
 	}
 
-	/** Returns the value in double. If null, zero is returned.
-	 * @exception WrongValueException if user entered a wrong value
+	/** Returns the value as a {@code double}, or 0 if the input is empty.
+	 * @return the value as a {@code double}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public double doubleValue() throws WrongValueException {
 		final Object val = getTargetValue();
 		return val != null ? ((Double) val).doubleValue() : 0;
 	}
 
-	/** Sets the value (in Double).
-	 * @exception WrongValueException if value is wrong
+	/** Sets the value. The constraint, if any, validates it first.
+	 * If the value differs from the current one, or an error message is
+	 * shown, the value is sent to the client and the error message is cleared.
+	 * @param value the value, or null to clear the input
+	 * @exception WrongValueException if the constraint rejects the value
+	 * @see #getValue
 	 */
 	public void setValue(Double value) throws WrongValueException {
 		validate(value);
@@ -89,14 +102,20 @@ public class Doublespinner extends NumberInputElement {
 	}
 
 	/**
-	 * Return the step of double spinner
+	 * Returns the amount the spin buttons and the up and down arrow keys add
+	 * to or subtract from the value.
+	 * <p>Default: 1.
+	 * @return the step
 	 */
 	public double getStep() {
 		return _step;
 	}
 
 	/**
-	 * Set the step of double spinner
+	 * Sets the amount the spin buttons and the up and down arrow keys add to
+	 * or subtract from the value.
+	 * @param step the step
+	 * @see #getStep
 	 */
 	public void setStep(double step) {
 		if (Double.compare(_step, step) != 0) {
@@ -105,14 +124,17 @@ public class Doublespinner extends NumberInputElement {
 		}
 	}
 
-	/** Returns whether the button (on the right of the textbox) is visible.
+	/** Returns whether the spin buttons (on the right of the input) are visible.
 	 * <p>Default: true.
+	 * @return whether the spin buttons are visible
 	 */
 	public boolean isButtonVisible() {
 		return _btnVisible;
 	}
 
-	/** Sets whether the button (on the right of the textbox) is visible.
+	/** Sets whether the spin buttons (on the right of the input) are visible.
+	 * @param visible whether to show the spin buttons
+	 * @see #isButtonVisible
 	 */
 	public void setButtonVisible(boolean visible) {
 		if (_btnVisible != visible) {
@@ -126,8 +148,12 @@ public class Doublespinner extends NumberInputElement {
 	}
 
 	/**
-	 * @param constr a list of constraints separated by comma.
-	 * Example: no positive, no zero
+	 * Sets the constraint from a constraint string by creating a
+	 * {@link SimpleDoubleSpinnerConstraint}: the items of {@link SimpleConstraint} plus
+	 * {@code min} and {@code max}, such as {@code "min 0 max 1"}. The client widget
+	 * parses the same string and also stops the spin buttons at the range.
+	 * @param constr a list of constraints separated by comma, or null to
+	 * remove the constraint
 	 */
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? new SimpleDoubleSpinnerConstraint(constr) : null);

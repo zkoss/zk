@@ -71,20 +71,31 @@ import org.zkoss.zul.impl.XulElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * An edit box for holding a date.
+ * An input box for a date, with a button that drops down a calendar to pick
+ * one. The value is a {@link Date}; {@link #getFormat} decides how it is
+ * shown and parsed, and whether the user can also pick the time.
+ * An empty input has the value null.
  *
- * <p>
- * The default format ({@link #getFormat}) depends on {@link DateFormats#getDateFormat(int, Locale, String)}
- * and the current user's locale (unless {@link #setLocale} is assigned.
+ * <p>The default format ({@link #getDefaultFormat}) depends on
+ * {@link DateFormats#getDateFormat(int, Locale, String)} and the locale of
+ * this datebox ({@link #setLocale}), or the current locale if not set.
  * Please refer to {@link #setFormat} for more details.
- * <p>
- * Default {@link #getZclass}: z-datebox.(since 3.5.0)
+ *
+ * <p>A constraint string accepts a date range in addition to the items of
+ * {@link SimpleConstraint}; see {@link #setConstraint(String)}.
+ * <pre>{@code
+ * <datebox format="yyyy-MM-dd" constraint="no empty, between 20240101 and 20241231"/>
+ * }</pre>
+ *
+ * <p>Default {@link #getZclass}: z-datebox. (since 3.5.0)
  *
  * @author tomyeh
  */
 public class Datebox extends DateTimeFormatInputElement {
 
 	private static final Logger log = LoggerFactory.getLogger(Datebox.class);
+	/** The fallback date format of {@link #getDefaultFormat}, used when no
+	 * date format is found for the locale. */
 	public static final String DEFAULT_FORMAT = "yyyy/MM/dd";
 
 	private List<TimeZone> _dtzones;
@@ -103,33 +114,28 @@ public class Datebox extends DateTimeFormatInputElement {
 		addClientEvent(Datebox.class, Events.ON_TIME_ZONE_CHANGE, CE_IMPORTANT | CE_DUPLICATE_IGNORE);
 	}
 
+	/** Constructs a datebox with 11 columns, the default format
+	 * ({@link #getDefaultFormat}) and no value.
+	 */
 	public Datebox() {
 		setFormat("");
 		setCols(11);
 	}
 
-	/** Constructor with a given date.
-	 * @param date the date to be assigned to this datebox initially.<br/>
-	 * Notice that, if this datebox does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	/** Constructs a datebox with the given value.
+	 * @param date the initial value, or null for none.
+	 * If the format has no time fields, set the time of the date to midnight in
+	 * the current time zone ({@link TimeZones#getCurrent}) so it is easier to
+	 * work with other libraries, such as SQL; {@link org.zkoss.util.Dates} helps.
 	 */
 	public Datebox(Date date) throws WrongValueException {
 		this();
 		setValue(date);
 	}
 
-	/** Constructor with a given date.
-	 * @param value the date to be assigned to this datebox initially.<br/>
-	 * Notice that, if this datebox does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	/** Constructs a datebox with the given value,
+	 * as {@link #setValueInZonedDateTime} sets it.
+	 * @param value the initial value, or null for none
 	 * @since 9.0.0
 	 */
 	public Datebox(ZonedDateTime value) throws WrongValueException {
@@ -137,14 +143,9 @@ public class Datebox extends DateTimeFormatInputElement {
 		setValueInZonedDateTime(value);
 	}
 
-	/** Constructor with a given date.
-	 * @param value the date to be assigned to this datebox initially.<br/>
-	 * Notice that, if this datebox does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	/** Constructs a datebox with the given value,
+	 * as {@link #setValueInLocalDateTime} sets it.
+	 * @param value the initial value, or null for none
 	 * @since 9.0.0
 	 */
 	public Datebox(LocalDateTime value) throws WrongValueException {
@@ -152,14 +153,9 @@ public class Datebox extends DateTimeFormatInputElement {
 		setValueInLocalDateTime(value);
 	}
 
-	/** Constructor with a given date.
-	 * @param value the date to be assigned to this datebox initially.<br/>
-	 * Notice that, if this datebox does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	/** Constructs a datebox with the given value,
+	 * as {@link #setValueInLocalDate} sets it.
+	 * @param value the initial value, or null for none
 	 * @since 9.0.0
 	 */
 	public Datebox(LocalDate value) throws WrongValueException {
@@ -167,14 +163,9 @@ public class Datebox extends DateTimeFormatInputElement {
 		setValueInLocalDate(value);
 	}
 
-	/** Constructor with a given date.
-	 * @param value the date to be assigned to this datebox initially.<br/>
-	 * Notice that, if this datebox does not allow users to select the time
-	 * (i.e., the format limited to year, month and day), the date specified here
-	 * is better to set hour, minutes, seconds and milliseconds to zero
-	 * (for the current timezone, {@link TimeZones#getCurrent}), so it is easier
-	 * to work with other libraries, such as SQL.
-	 * {@link org.zkoss.util.Dates} has a set of utilities to simplify the task.
+	/** Constructs a datebox with the given value,
+	 * as {@link #setValueInLocalTime} sets it.
+	 * @param value the initial value, or null for none
 	 * @since 9.0.0
 	 */
 	public Datebox(LocalTime value) throws WrongValueException {
@@ -183,9 +174,9 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets whether enable to show the week number in the current calendar or
-	 * not.
-	 * [ZK EE]
+	 * Sets whether the popup calendar shows the week number of each week.
+	 * @param weekOfYear whether to show the week numbers
+	 * @see #isWeekOfYear
 	 * @since 6.5.0
 	 */
 	public void setWeekOfYear(boolean weekOfYear) {
@@ -196,8 +187,11 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns whether enable to show the week number in the current calendar or not.
+	 * Returns whether the popup calendar shows the week number of each week.
+	 * The week numbers are rendered by ZK EE only; in ZK CE this setting has
+	 * no visible effect.
 	 * <p>Default: false
+	 * @return whether the week numbers are shown
 	 * @since 6.5.0
 	 */
 	public boolean isWeekOfYear() {
@@ -205,10 +199,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets whether or not date/time should be strict.
-	 * If true, any invalid input like "Jan 0" or "Nov 31" would be refused.
-	 * If false, it won't be checked and let lenient parsing decide.
+	 * Sets whether the client refuses an input that is not a valid date,
+	 * such as "Jan 0" or "Nov 31". If false, such an input is left to the
+	 * parsing, which depends on {@link #isLenient}.
 	 *
+	 * @param strictDate whether to refuse invalid dates
+	 * @see #isStrictDate
 	 * @since 8.6.0
 	 */
 	public void setStrictDate(boolean strictDate) {
@@ -222,6 +218,7 @@ public class Datebox extends DateTimeFormatInputElement {
 	 * Returns whether date/time should be strict or not.
 	 * <p>Default: false.
 	 *
+	 * @return whether an invalid date is refused
 	 * @since 8.6.0
 	 */
 	public boolean isStrictDate() {
@@ -231,12 +228,15 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Returns the default format, which is used when constructing a datebox,
 	 * or when {@link #setFormat} is called with null or empty.
-	 * <p>Default: DateFormats.getDateFormat(DEFAULT, null, "yyyy/MM/dd")
-	 * (see {@link DateFormats#getDateFormat}).
+	 * <p>Default:
+	 * {@code DateFormats.getDateFormat(DateFormat.DEFAULT, locale, "yyyy/MM/dd")},
+	 * where {@code locale} is the locale of this datebox, or null for the current
+	 * locale (see {@link DateFormats#getDateFormat}).
 	 *
 	 * <p>Though you might override this method to provide your own default format,
 	 * it is suggested to specify the format for the current thread
 	 * with {@link DateFormats#setLocalFormatInfo}.
+	 * @return the default format pattern
 	 */
 	protected String getDefaultFormat() {
 		return DateFormats.getDateFormat(DateFormat.DEFAULT, _locale, DEFAULT_FORMAT);
@@ -244,9 +244,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns the localized format, which is used when constructing a datebox.
+	 * Returns {@link #getRealFormat} as a localized pattern, with the pattern
+	 * letters of the locale of this datebox (or the current locale).
+	 * It is sent to the client whenever the format is set and when rendered.
 	 * <p>
 	 * You might override this method to provide your own localized format.
+	 * @return the format as a localized pattern
 	 */
 	protected String getLocalizedFormat() {
 		return new SimpleDateFormat(getRealFormat(), _locale != null ? _locale : Locales.getCurrent())
@@ -260,20 +263,19 @@ public class Datebox extends DateTimeFormatInputElement {
 	 * With lenient parsing, the parser may use heuristics to interpret inputs
 	 * that do not precisely match this object's format. With strict parsing,
 	 * inputs must match this object's format.
+	 * <p>
+	 * Default: true.
+	 * @return whether the parsing is lenient
 	 */
 	public boolean isLenient() {
 		return _lenient;
 	}
 
 	/**
-	 * Sets whether date/time parsing is to be lenient or not.
-	 * <p>
-	 * Default: true.
-	 *
-	 * <p>
-	 * With lenient parsing, the parser may use heuristics to interpret inputs
-	 * that do not precisely match this object's format. With strict parsing,
-	 * inputs must match this object's format.
+	 * Sets whether date/time parsing is to be lenient or not, at both the
+	 * client and the server.
+	 * @param lenient whether the parsing is lenient
+	 * @see #isLenient
 	 */
 	public void setLenient(boolean lenient) {
 		if (_lenient != lenient) {
@@ -283,10 +285,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns whether the button (on the right of the textbox) is visible.
+	 * Returns whether the button (on the right of the input) that drops down
+	 * the calendar is visible.
 	 * <p>
 	 * Default: true.
 	 *
+	 * @return whether the drop-down button is visible
 	 * @since 2.4.1
 	 */
 	public boolean isButtonVisible() {
@@ -294,8 +298,11 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets whether the button (on the right of the textbox) is visible.
+	 * Sets whether the button (on the right of the input) that drops down
+	 * the calendar is visible.
 	 *
+	 * @param visible whether to show the button
+	 * @see #isButtonVisible
 	 * @since 2.4.1
 	 */
 	public void setButtonVisible(boolean visible) {
@@ -306,17 +313,19 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
+	 * Returns the position of the popup calendar relative to the input.
+	 * <p>Default: {@code "after_start"}
 	 * @return the datebox popup position
+	 * @see #setPosition
 	 * @since 8.0.3
-     */
+	 */
 	public String getPosition() {
 		return _position;
 	}
 
 	/**
-	 * Position the popup datebox to the specified location.
-	 * @param position where to position. Default: <code>after_start</code>
-	 * Allowed values:<br>
+	 * Sets the position of the popup calendar relative to the input.
+	 * Allowed values:
 	 * <ul>
 	 * 	<li><b>before_start</b><br/> the element appears above the anchor, aligned to the left.</li>
 	 * 	<li><b>before_center</b><br/> the element appears above the anchor, aligned to the center.</li>
@@ -343,8 +352,10 @@ public class Datebox extends DateTimeFormatInputElement {
 	 *  <li><b>after_pointer</b><br/> the element appears with the top aligned with
 	 *  	the bottom of the mouse cursor, with the left side of the element at the horizontal position of the mouse cursor.</li>
 	 * </ul>
+	 * @param position where to position the popup
+	 * @see #getPosition
 	 * @since 8.0.3
-     */
+	 */
 	public void setPosition(String position) {
 		if (!Objects.equals(_position, position)) {
 			_position = position;
@@ -353,97 +364,57 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/** Sets the date format.
-	<p>If null or empty is specified, {@link #getDefaultFormat} is assumed.
-	Since 5.0.7, you could specify one of the following reserved words,
-	and {@link DateFormats#getDateFormat} or {@link DateFormats#getDateTimeFormat}
-	will be used to retrieve the real format.
-	<table>
-	<caption>Format length options</caption>
-	<tr>
-	<td>short</td>
-	<td>{@link DateFormats#getDateFormat} with {@link DateFormat#SHORT}</td>
-	</tr>
-	<tr>
-	<td>medium</td>
-	<td>{@link DateFormats#getDateFormat} with {@link DateFormat#MEDIUM}</td>
-	</tr>
-	<tr>
-	<td>long</td>
-	<td>{@link DateFormats#getDateFormat} with {@link DateFormat#LONG}</td>
-	</tr>
-	<tr>
-	<td>full</td>
-	<td>{@link DateFormats#getDateFormat} with {@link DateFormat#FULL}</td>
-	</tr>
-	</table>
-
-	<p>To specify a date/time format, you could specify two reserved words, separated
-	by a plus. For example, "medium+short" means
-	{@link DateFormats#getDateTimeFormat} with the medium date styling and
-	the short time styling.
-
-	<p>In additions, the format could be a combination of the following pattern letters:
-	<table>
-	<caption>Pattern letters</caption>
-
-	 <tr>
-	     <th>Letter
-	     <th>Date or Time Component
-	     <th>Presentation
-	     <th>Examples
-	 <tr>
-	     <td><code>G</code>
-	     <td>Era designator
-	     <td><a href="#text">Text</a>
-	     <td><code>AD</code>
-
-	 <tr>
-	     <td><code>y</code>
-	     <td>Year
-	     <td><a href="#year">Year</a>
-	     <td><code>1996</code>; <code>96</code>
-	 <tr>
-	     <td><code>M</code>
-
-	     <td>Month in year
-	     <td><a href="#month">Month</a>
-	     <td><code>July</code>; <code>Jul</code>; <code>07</code>
-	 <tr>
-	     <td><code>w</code>
-	     <td>Week in year (starting at 1)
-	     <td><a href="#number">Number</a>
-
-	     <td><code>27</code>
-	 <tr>
-	     <td><code>W</code>
-	     <td>Week in month (starting at 1)
-	     <td><a href="#number">Number</a>
-	     <td><code>2</code>
-	 <tr>
-
-	     <td><code>D</code>
-	     <td>Day in year (starting at 1)
-	     <td><a href="#number">Number</a>
-	     <td><code>189</code>
-	 <tr>
-	     <td><code>d</code>
-	     <td>Day in month (starting at 1)
-	     <td><a href="#number">Number</a>
-
-	     <td><code>10</code>
-	 <tr>
-	     <td><code>F</code>
-	     <td>Day of week in month
-	     <td><a href="#number">Number</a>
-	     <td><code>2</code>
-	 <tr>
-
-	     <td><code>E</code>
-	     <td>Day in week
-	     <td><a href="#text">Text</a>
-	     <td><code>Tuesday</code>; <code>Tue</code>
-	 </table>
-	 	 */
+	 * <p>If null or empty is specified, {@link #getDefaultFormat} is assumed.
+	 * Since 5.0.7, you could specify one of the following reserved words,
+	 * and {@link DateFormats#getDateFormat} will be used to retrieve the real
+	 * format.
+	 * <table>
+	 * <caption>Format length options</caption>
+	 * <tr><th>Word</th><th>Real format</th></tr>
+	 * <tr><td>short</td>
+	 * <td>{@link DateFormats#getDateFormat} with {@link DateFormat#SHORT}</td></tr>
+	 * <tr><td>medium</td>
+	 * <td>{@link DateFormats#getDateFormat} with {@link DateFormat#MEDIUM}</td></tr>
+	 * <tr><td>long</td>
+	 * <td>{@link DateFormats#getDateFormat} with {@link DateFormat#LONG}</td></tr>
+	 * <tr><td>full</td>
+	 * <td>{@link DateFormats#getDateFormat} with {@link DateFormat#FULL}</td></tr>
+	 * </table>
+	 *
+	 * <p>To specify a date/time format, you could specify two reserved words, separated
+	 * by a plus. For example, "medium+short" means
+	 * {@link DateFormats#getDateTimeFormat} with the medium date styling and
+	 * the short time styling.
+	 *
+	 * <p>Otherwise, the format is a {@link SimpleDateFormat} pattern, such as
+	 * {@code "yyyy-MM-dd"} or {@code "yyyy-MM-dd HH:mm"}; a pattern with time
+	 * fields lets the user pick the time too. The date fields are:
+	 * <table>
+	 * <caption>Date pattern letters</caption>
+	 * <tr><th>Letter</th><th>Date component</th><th>Examples</th></tr>
+	 * <tr><td>{@code G}</td><td>Era designator</td><td>{@code AD}</td></tr>
+	 * <tr><td>{@code y}</td><td>Year</td><td>{@code 1996}; {@code 96}</td></tr>
+	 * <tr><td>{@code M}</td>
+	 * <td>Month in year</td><td>{@code July}; {@code Jul}; {@code 07}</td></tr>
+	 * <tr><td>{@code w}</td><td>Week in year (starting at 1)</td><td>{@code 27}</td></tr>
+	 * <tr><td>{@code W}</td><td>Week in month (starting at 1)</td><td>{@code 2}</td></tr>
+	 * <tr><td>{@code D}</td><td>Day in year (starting at 1)</td><td>{@code 189}</td></tr>
+	 * <tr><td>{@code d}</td><td>Day in month (starting at 1)</td><td>{@code 10}</td></tr>
+	 * <tr><td>{@code F}</td><td>Day of week in month</td><td>{@code 2}</td></tr>
+	 * <tr><td>{@code E}</td>
+	 * <td>Day in week</td><td>{@code Tuesday}; {@code Tue}</td></tr>
+	 * </table>
+	 * The time fields are those listed in {@link Timebox#setFormat}.
+	 *
+	 * <p>The new format is sent to the client together with the current value, and
+	 * the client formats the value with it. Its localized form is sent too.
+	 *
+	 * @param format the format, a reserved word, two reserved words joined
+	 * by a plus, or a pattern; null or empty for {@link #getDefaultFormat}
+	 * @exception IllegalArgumentException if the format is not a valid pattern
+	 * @see #getFormat
+	 * @see #getRealFormat
+	 */
 	public void setFormat(String format) throws WrongValueException {
 		if (format == null) {
 			format = "";
@@ -462,7 +433,13 @@ public class Datebox extends DateTimeFormatInputElement {
 		smartUpdate("localizedFormat", getLocalizedFormat());
 	}
 
-	/** Returns the styling index, or -111 if not matched. */
+	/** Returns the {@link DateFormat} style of a reserved format word.
+	 * @param format {@code "short"}, {@code "medium"}, {@code "long"} or
+	 * {@code "full"}, case-insensitive and trimmed
+	 * @return {@link DateFormat#SHORT}, {@link DateFormat#MEDIUM},
+	 * {@link DateFormat#LONG} or {@link DateFormat#FULL}, or -111 if the word
+	 * is not one of them
+	 */
 	public static int toStyle(String format) {
 		if ("short".equals(format = format.trim().toLowerCase(java.util.Locale.ENGLISH)))
 			return DateFormat.SHORT;
@@ -506,13 +483,15 @@ public class Datebox extends DateTimeFormatInputElement {
 
 	/** Sets the time zone that this component belongs to, or null if
 	 * the default time zone is used.
-
+	 *
 	 * <p>The default time zone is determined by {@link TimeZones#getCurrent}.
 	 *
-	 * <p>Notice that if {@link #getDisplayedTimeZones} was called with
-	 * a non-empty list, the time zone must be one of it.
-	 * Otherwise (including <code>tzone</code> is null),
-	 * the first timezone is selected.
+	 * <p>Notice that if {@link #getDisplayedTimeZones} is not null,
+	 * the time zone must be one of it.
+	 * Otherwise (including {@code tzone} is null),
+	 * the first time zone of the list is used.
+	 *
+	 * @param tzone the time zone, or null for the default time zone
 	 */
 	public void setTimeZone(TimeZone tzone) {
 		if (_tzone != tzone) {
@@ -524,9 +503,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns a list of the time zones that will be displayed at the
-	 * client and allow user to select.
+	 * Returns the time zones that the popup lists, or null if no time zone
+	 * list is shown. Whether the user can change the selection is given by
+	 * {@link #isTimeZonesReadonly}. Selecting one at the client sets
+	 * {@link #getTimeZone}.
 	 * <p>Default: null
+	 * @return the list as set, not a copy, or null if none
 	 * @since 3.6.3
 	 */
 	public List<TimeZone> getDisplayedTimeZones() {
@@ -534,12 +516,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets a list of the time zones that will be displayed at the
-	 * client and allow user to select.
-	 * <p>If the {@link #getTimeZone()} is null,
-	 * the first time zone in the list is assumed.
-	 * @param dtzones a list of the time zones to display.
-	 * If empty, it assumed to be null.
+	 * Sets the time zones that the popup lists for the user to select.
+	 * <p>If {@link #getTimeZone()} is null, it becomes the first time zone in
+	 * the list. The list is kept as is (not copied); a change to it afterwards
+	 * is not sent to the client.
+	 * @param dtzones the time zones to display; null or empty to display none
+	 * @see #getDisplayedTimeZones
 	 * @since 3.6.3
 	 */
 	public void setDisplayedTimeZones(List<TimeZone> dtzones) {
@@ -565,9 +547,11 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Sets a concatenation of a list of the time zones' ID, separated by comma,
 	 * that will be displayed at the client and allow user to select.
-	 * <p>The time zone is retrieved by calling TimeZone.getTimeZone().
+	 * <p>Each time zone is retrieved by calling {@link TimeZone#getTimeZone(String)}
+	 * with the trimmed ID, so an unknown ID becomes GMT.
 	 * @param dtzones a concatenation of a list of the timezones' ID, such as
-	 * <code>"America/Los_Angeles,GMT+8"</code>
+	 * {@code "America/Los_Angeles,GMT+8"}; null or empty to display none
+	 * @see #getDisplayedTimeZones
 	 * @see #setDisplayedTimeZones(List)
 	 * @since 3.6.3
 	 */
@@ -590,6 +574,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Returns whether the list of the time zones to display is readonly.
 	 * If readonly, the user cannot change the time zone at the client.
+	 * <p>Default: false
+	 * @return whether the time zone list is readonly
 	 * @since 3.6.3
 	 */
 	public boolean isTimeZonesReadonly() {
@@ -599,6 +585,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Sets whether the list of the time zones to display is readonly.
 	 * If readonly, the user cannot change the time zone at the client.
+	 * @param readonly whether the time zone list is readonly
+	 * @see #isTimeZonesReadonly
 	 * @since 3.6.3
 	 */
 	public void setTimeZonesReadonly(boolean readonly) {
@@ -611,6 +599,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Internal use
 	 * @hidden for Javadoc
+	 * @param locale the locale to load the symbols for
+	 * @return the localized date symbols of the locale, loaded once and then cached
 	 */
 	@SuppressForbidden
 	public static Map loadSymbols(Locale locale) {
@@ -803,9 +793,14 @@ public class Datebox extends DateTimeFormatInputElement {
 	/**
 	 * Returns the localized client date symbols payload for a component locale.
 	 *
+	 * <p>The symbols of a locale are sent once per desktop and component class;
+	 * after that the payload carries only the locale name.
+	 *
 	 * @param locale the component locale, or {@code null} for the page locale
 	 * @param comp the component requesting the symbols
-	 * @return the client payload, or {@code null} if no component locale is set
+	 * @return the client payload, {@code {localeName, symbols}} with
+	 * {@code symbols} null if already sent, or {@code null} if no component
+	 * locale is set
 	 * @since 11.0.0
 	 */
 	public static Object[] getRealSymbols(Locale locale, Component comp) {
@@ -825,7 +820,8 @@ public class Datebox extends DateTimeFormatInputElement {
 
 	/**
 	 * Drops down or closes the calendar to select a date.
-	 * only works while visible
+	 * It does nothing if this datebox is not visible ({@link #isVisible}).
+	 * @param open true to drop down, false to close
 	 * @since 3.0.1
 	 * @see #open
 	 * @see #close
@@ -840,7 +836,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Drops down the calendar to select a date. The same as setOpen(true).
+	 * Drops down the calendar to select a date. Unlike {@link #setOpen},
+	 * it does not check {@link #isVisible}.
 	 *
 	 * @since 3.0.1
 	 */
@@ -849,7 +846,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Closes the calendar if it was dropped down. The same as setOpen(false).
+	 * Closes the calendar if it was dropped down. Unlike {@link #setOpen},
+	 * it does not check {@link #isVisible}.
 	 *
 	 * @since 3.0.1
 	 */
@@ -861,6 +859,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
 	 * it also handles onTimeZoneChange, onChange, onChanging and onError.
+	 * onTimeZoneChange, sent when the user picks a time zone, calls
+	 * {@link #setTimeZone(String)}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -879,6 +879,9 @@ public class Datebox extends DateTimeFormatInputElement {
 
 	/** A utility class to implement {@link #getExtraCtrl}.
 	 * It is used only by component developers.
+	 * As a {@link Blockable}, it blocks the requests of a datebox that is
+	 * disabled or not visible, and onChanging of a read-only one; it never
+	 * blocks onOpen.
 	 *
 	 * <p>If a component requires more client controls, it is suggested to
 	 * override {@link #getExtraCtrl} to return an instance that extends from
@@ -896,8 +899,16 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * @param constr a list of constraints separated by comma.
-	 * Example: "between 20071012 and 20071223", "before 20080103"
+	 * Sets the constraint from a constraint string by creating a
+	 * {@link SimpleDateConstraint}: the items of {@link SimpleConstraint} plus
+	 * a date range in the {@code yyyyMMdd} format, such as
+	 * {@code "between 20071012 and 20071223"} or {@code "before 20080103"}.
+	 * The client widget parses the same string, so the popup calendar does not
+	 * let the user pick a date out of the range.
+	 * @param constr a list of constraints separated by comma, or null to remove
+	 * the constraint
+	 * @exception org.zkoss.zk.ui.UiException if a bound after {@code before},
+	 * {@code after}, {@code between} or {@code and} is a number not of eight digits
 	 */
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? new SimpleDateConstraint(constr) : null); // Bug 2564298
@@ -934,13 +945,14 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns the date format of the specified format
+	 * Returns the date format of the specified pattern.
 	 *
 	 * <p>
-	 * Default: it uses SimpleDateFormat to format the date.
+	 * Default: a {@link SimpleDateFormat} with the locale and time zone of this
+	 * datebox, or the current ones if not set.
 	 *
-	 * @param fmt
-	 *            the pattern.
+	 * @param fmt the pattern
+	 * @return a new date format
 	 */
 	protected DateFormat getDateFormat(String fmt) {
 		final DateFormat df = new SimpleDateFormat(fmt, _locale != null ? _locale : Locales.getCurrent());
@@ -962,7 +974,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns whether enable to show the link that jump to today in day view
+	 * Returns whether the popup calendar shows a link that jumps to today
+	 * in the day view.
 	 * <p>Default: false
 	 * @since 8.0.0
 	 * @return boolean
@@ -972,8 +985,10 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets whether enable to show the link that jump to today in day view
-	 * @param showTodayLink show or hidden
+	 * Sets whether the popup calendar shows a link that jumps to today
+	 * in the day view.
+	 * @param showTodayLink whether to show the link
+	 * @see #getShowTodayLink
 	 * @since 8.0.0
 	 */
 	public void setShowTodayLink(boolean showTodayLink) {
@@ -985,8 +1000,9 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns the label of the link that jump to today in day view
-	 * <p>Default: Today
+	 * Returns the label of the link that jumps to today in the day view.
+	 * <p>Default: "Today", localized for the current locale when this datebox
+	 * is created
 	 * @since 8.0.4
 	 * @return String
 	 */
@@ -995,8 +1011,9 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets the label of the link that jump to today in day view
+	 * Sets the label of the link that jumps to today in the day view.
 	 * @param todayLinkLabel today link label
+	 * @see #getTodayLinkLabel
 	 * @since 8.0.4
 	 */
 	public void setTodayLinkLabel(String todayLinkLabel) {
@@ -1007,8 +1024,10 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns the default datetime if the value is empty.
-	 * <p>Default: null (means current datetime)
+	 * Returns the date and time that the popup calendar shows when the value
+	 * is empty. It does not change the value.
+	 * <p>Default: null (means the current date and time)
+	 * @return the default date and time, or null if not set
 	 * @since 9.0.0
 	 */
 	public LocalDateTime getDefaultDateTime() {
@@ -1016,8 +1035,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets the default datetime if the value is empty.
-	 * @param defaultDateTime Default datetime. null means current datetime.
+	 * Sets the date and time that the popup calendar shows when the value
+	 * is empty, interpreted in {@link #getTimeZone}, or the default time zone
+	 * of the JVM if not set.
+	 * @param defaultDateTime the default date and time, or null for the
+	 * current date and time
+	 * @see #getDefaultDateTime
 	 * @since 9.0.0
 	 */
 	public void setDefaultDateTime(LocalDateTime defaultDateTime) {
@@ -1029,7 +1052,9 @@ public class Datebox extends DateTimeFormatInputElement {
 
 
 	/**
-	 * Returns the level that a user can select.
+	 * Returns the level that a user can select in the popup calendar:
+	 * {@code "day"}, {@code "month"} or {@code "year"}. With {@code "month"},
+	 * for example, picking a month sets the value without going to the day view.
 	 * <p>
 	 * Default: "day"
 	 * @return the level that a user can select
@@ -1040,10 +1065,12 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets the level that a user can select.
-	 * The valid options are "day", "month", and "year".
+	 * Sets the level that a user can select in the popup calendar.
 	 *
-	 * @param selectLevel the level that a user can select
+	 * @param selectLevel {@code "day"}, {@code "month"} or {@code "year"}
+	 * @exception WrongValueException if {@code selectLevel} is none of them,
+	 * null included
+	 * @see #getSelectLevel
 	 * @since 9.5.1
 	 */
 	public void setSelectLevel(String selectLevel) {
@@ -1056,7 +1083,8 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Returns whether to auto close the datebox popup after changing the timezone.
+	 * Returns whether to close the popup after the user changes the time zone
+	 * in it.
 	 * <p>
 	 * Default: true
 	 * @since 9.6.0
@@ -1067,8 +1095,10 @@ public class Datebox extends DateTimeFormatInputElement {
 	}
 
 	/**
-	 * Sets whether to auto close the datebox popup after changing the timezone.
-	 * @param closePopupOnTimezoneChange shall close the datebox popup or not
+	 * Sets whether to close the popup after the user changes the time zone
+	 * in it.
+	 * @param closePopupOnTimezoneChange whether to close the popup
+	 * @see #getClosePopupOnTimezoneChange
 	 * @since 9.6.0
 	 */
 	public void setClosePopupOnTimezoneChange(boolean closePopupOnTimezoneChange) {

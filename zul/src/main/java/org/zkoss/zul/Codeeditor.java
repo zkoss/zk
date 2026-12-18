@@ -34,12 +34,18 @@ import org.zkoss.zul.impl.XulElement;
  * scheme ({@link #setColorScheme}). Edits are reported to the server through the
  * standard {@code onChange}/{@code onChanging} events carrying an
  * {@link InputEvent}, so {@code value} participates in data binding the same way
- * as other input components.
+ * as other input components: {@code onChange} is sent when the editor loses
+ * focus with a changed content, and {@code onChanging} while typing, only if
+ * a listener for it is registered. The editor normalizes line endings to LF.
+ * <pre>{@code
+ * <codeeditor language="java" value="@bind(vm.source)" height="300px"/>
+ * <codeeditor language="json" readonly="true" lineNumbers="false" colorScheme="dark"
+ *     value="@load(vm.json)"/>
+ * }</pre>
  *
  * <p>Advanced capabilities (autocomplete, lint, code folding, multi-cursor,
- * search/replace, diff) are not part of the CE build; they are layered on by
- * the EE module through a client-side extension hook, so an application can
- * adopt them later without changing the component or the ZUL.
+ * search/replace, diff) are not part of the CE build; the client widget has
+ * an extension point through which they can be added.
  *
  * @author peakerlee
  * @since 11.0.0
@@ -72,16 +78,22 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 		addClientEvent(Codeeditor.class, Events.ON_BLUR, CE_DUPLICATE_IGNORE);
 	}
 
+	/** Constructs an editor with empty content. */
 	public Codeeditor() {
 	}
 
+	/** Constructs an editor with the given content.
+	 * @param value the source code; {@code null} is treated as an empty string
+	 */
 	public Codeeditor(String value) {
 		setValue(value);
 	}
 
 	/**
-	 * Returns the editor content.
+	 * Returns the editor content, as last set at the server or committed by
+	 * {@code onChange}; {@code onChanging} does not update it.
 	 * <p>Default: an empty string.
+	 * @return the source code, never null
 	 */
 	public String getValue() {
 		return _value;
@@ -91,6 +103,7 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	 * Sets the editor content.
 	 *
 	 * @param value the source code; {@code null} is treated as an empty string.
+	 * @see #getValue
 	 * @since 11.0.0
 	 */
 	public void setValue(String value) {
@@ -103,8 +116,10 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns the syntax-highlight language.
+	 * Returns the syntax-highlight language, one of the tokens listed in
+	 * {@link #setLanguage}.
 	 * <p>Default: {@code "plain"}.
+	 * @return the language token, never null
 	 */
 	public String getLanguage() {
 		return _language;
@@ -175,6 +190,7 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	/**
 	 * Returns whether the gutter line numbers are shown.
 	 * <p>Default: true.
+	 * @return whether the line numbers are shown
 	 */
 	public boolean isLineNumbers() {
 		return _lineNumbers;
@@ -196,6 +212,7 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	/**
 	 * Returns the number of columns a tab character is rendered as.
 	 * <p>Default: 4.
+	 * @return the number of columns of a tab, at least 1
 	 */
 	public int getTabSize() {
 		return _tabSize;
@@ -221,6 +238,7 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 	/**
 	 * Returns the editor color scheme.
 	 * <p>Default: {@code "light"}.
+	 * @return {@code "light"} or {@code "dark"}
 	 */
 	public String getColorScheme() {
 		return _colorScheme;
@@ -266,6 +284,13 @@ public class Codeeditor extends XulElement implements Disable, Readonly {
 			render(renderer, "colorScheme", _colorScheme);
 	}
 
+	/** Processes an AU request.
+	 *
+	 * <p>Default: in addition to what are handled by {@link XulElement#service},
+	 * it handles onChange, which updates {@link #getValue} and posts an
+	 * {@link InputEvent} unless the content did not change, and onChanging,
+	 * which posts an {@link InputEvent} without updating the value.
+	 */
 	public void service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
 		if (cmd.equals(Events.ON_CHANGE) || cmd.equals(Events.ON_CHANGING)) {

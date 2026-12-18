@@ -31,29 +31,63 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * The default constraint supporting no empty, regular expressions and so on.
+ * The default constraint, created by
+ * {@link org.zkoss.zul.impl.InputElement#setConstraint(String)} from the
+ * {@code constraint} attribute. It supports flags such as no empty or no
+ * zero, a regular expression and a custom error message.
  *
- * <p>Depending on the component (such as {@link Intbox} and {@link Datebox},
- * you could combine the flags, such as {@link #NO_POSITIVE} + {@link #NO_ZERO}
- * to accept only negative number.
+ * <p>A constraint string is a list of items separated by commas:
+ * <ul>
+ * <li>A flag: {@code no positive}, {@code no negative}, {@code no zero},
+ * {@code no empty}, {@code no future}, {@code no past}, {@code no today},
+ * {@code strict} or {@code server}. See the constants of the same names.</li>
+ * <li>An error-box position, such as {@code end_before} or {@code after_start};
+ * see {@link #BEFORE_START} and the following constants.</li>
+ * <li>A regular expression enclosed in slashes, optionally followed by the
+ * flags {@code i}, {@code m}, {@code s} or {@code u}, such as
+ * {@code /[a-z]+/i}. A string value must match it entirely.</li>
+ * <li>A colon followed by the error message to show instead of the
+ * default one.</li>
+ * </ul>
+ * For example,
+ * <pre>{@code
+ * <textbox constraint="no empty, /.+@.+\.[a-z]+/: Please enter an e-mail address"/>
+ * <intbox constraint="no negative, no zero"/>
+ * }</pre>
+ *
+ * <p>Combine the flags to narrow the accepted values: {@code no positive, no zero}
+ * accepts only negative numbers. Subclasses add items for specific
+ * components, such as the date range of {@link SimpleDateConstraint}.
+ *
+ * <p>The client widget validates the same string first; see
+ * {@link #getClientConstraint}. The client also accepts a message per item, such as
+ * {@code no empty: Required, /[0-9]+/: Digits only}, and a message in curly
+ * braces that contains commas; the server stops parsing at the first colon
+ * outside a regular expression and uses the rest as one message for every item,
+ * so items after it (such as the regex in that example) are checked only at the
+ * client.
  *
  * @author tomyeh
  */
 public class SimpleConstraint implements Constraint, ClientConstraint, java.io.Serializable {
 	private static final long serialVersionUID = 20070411L;
 
-	/** Positive numbers are not allowed. */
+	/** Positive numbers are not allowed.
+	 * For a date, it is the same as {@link #NO_FUTURE}. */
 	public static final int NO_POSITIVE = 0x0001;
-	/** Negative numbers are not allowed. */
+	/** Negative numbers are not allowed.
+	 * For a date, it is the same as {@link #NO_PAST}. */
 	public static final int NO_NEGATIVE = 0x0002;
-	/** Zero numbers are not allowed. */
+	/** Zero is not allowed. For a date, it is the same as {@link #NO_TODAY}. */
 	public static final int NO_ZERO = 0x0004;
-	/** Empty is not allowed.
-	 * If not specified, empty usually means null.
+	/** An empty value is not allowed: null, or an empty string for a text value.
+	 * Without this flag, an empty number or date input is accepted as null.
+	 * The client widget also rejects a text of only whitespace; the server does not.
 	 */
 	public static final int NO_EMPTY = 0x0100;
 	/**
-	 * The value must match inside the data from ListModel only.
+	 * For a {@link Combobox}, a non-empty value must equal, ignoring case, the
+	 * label of one of its enabled and visible items. Other components ignore it.
 	 */
 	public static final int STRICT = 0x0200;
 	/**
@@ -66,68 +100,94 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 	 * regular unmonitored events and sent to the server at a later time.
 	 */
 	public static final int SERVER = 0x0400;
-	/** Date in the future is not allowed. (Only date part is compared)
+	/** A date in the future is not allowed. Only the date part is compared,
+	 * in the time zone of the current session or thread.
 	 */
 	public static final int NO_FUTURE = NO_POSITIVE;
-	/** Date in the past is not allowed. (Only date part is compared)
+	/** A date in the past is not allowed. Only the date part is compared,
+	 * in the time zone of the current session or thread.
 	 */
 	public static final int NO_PAST = NO_NEGATIVE;
-	/** Today is not allowed. (Only date part is compared)
+	/** Today is not allowed. Only the date part is compared,
+	 * in the time zone of the current session or thread.
 	 */
 	public static final int NO_TODAY = NO_ZERO;
-	/** The Error-box position.
+	/** Opens the error box at the {@code before_start} position of the input.
+	 * The position constants, from this one to {@link #AFTER_POINTER}, use the
+	 * position names of {@link Popup#open(Component, String)}. Specify at most
+	 * one: they share the same bits, so combining two yields another position.
+	 * Without one, the client picks the default position
+	 * of the error box.
 	 */
 	public static final int BEFORE_START = 0x1000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code before_end} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int BEFORE_END = 0x2000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code end_before} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int END_BEFORE = 0x3000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code end_after} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int END_AFTER = 0x4000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code after_end} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int AFTER_END = 0x5000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code after_start} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int AFTER_START = 0x6000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code start_after} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int START_AFTER = 0x7000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code start_before} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int START_BEFORE = 0x8000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code overlap} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int OVERLAP = 0x9000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code overlap_end} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int OVERLAP_END = 0xa000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code overlap_before} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int OVERLAP_BEFORE = 0xb000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code overlap_after} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int OVERLAP_AFTER = 0xc000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code at_pointer} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int AT_POINTER = 0xd000;
-	/** The Error-box position.
+	/** Opens the error box at the {@code after_pointer} position of the input.
+	 * @see #BEFORE_START
 	 */
 	public static final int AFTER_POINTER = 0xe000;
 
-	/** The constraints. A combination of {@link #NO_POSITIVE} and others.
+	/** The flags, a combination of {@link #NO_POSITIVE} and others.
+	 * For a constraint created from a string, it is filled in when the string is parsed.
 	 */
 	protected int _flags;
+	/** Whether the constraint string, if any, has been parsed. A subclass sets it
+	 * to false to have the string parsed again on the next {@link #validate}.
+	 */
 	protected boolean _finishParseCst = true;
 	private Pattern _regex;
 	private String _errmsg;
 	private String _raw;
 	private String _refined;
 
-	/** Constructs a constraint with flags.
+	/** Constructs a constraint with flags, and no regular expression or
+	 * custom error message.
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
@@ -140,28 +200,36 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 */
 	public SimpleConstraint(int flags, String errmsg) {
 		this(flags, (Pattern) null, errmsg);
 	}
 
-	/** Constructs a regular-expression constraint.
+	/** Constructs a regular-expression constraint. A string value must
+	 * match the whole pattern.
 	 *
-	 * @param regex ignored if null or empty
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param regex the pattern; null for no regular expression
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 * @since 8.0.1
 	 */
 	public SimpleConstraint(Pattern regex, String errmsg) {
 		this(0, regex, errmsg);
 	}
 
-	/** Constructs a constraint combining regular expression.
+	/** Constructs a constraint with flags and a regular expression.
+	 * The client receives the flags, the pattern and the message as is; it
+	 * builds a JavaScript regular expression from {@link Pattern#pattern()},
+	 * so the flags of the {@link Pattern} are not sent.
 	 *
 	 * @param flags a combination of {@link #NO_POSITIVE}, {@link #NO_NEGATIVE},
 	 * {@link #NO_ZERO}, and so on.
-	 * @param regex ignored if null or empty
-	 * @param errmsg the error message to display. Ignored if null or empty.
+	 * @param regex the pattern a string value must match entirely; null for
+	 * no regular expression
+	 * @param errmsg the error message to show instead of the default one;
+	 * ignored if null or empty
 	 * @since 8.0.1
 	 */
 	public SimpleConstraint(int flags, Pattern regex, String errmsg) {
@@ -171,11 +239,14 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		_raw = null;
 	}
 
-	/** Constructs a constraint with a list of constraints separated by comma.
+	/** Constructs a constraint from a constraint string, in the syntax described
+	 * in the class description.
+	 * The string is kept as is and parsed the first time {@link #validate} is
+	 * called, so {@link #getFlags} and {@link #getErrorMessage} reflect it only
+	 * after that, and an unknown item throws {@link UiException} then.
 	 *
-	 * @param constraint a list of constraints separated by comma.
-	 * Example: <code>no positive</code>, <code>no zero</code>, or use '/'
-	 * to enclose the regular expression as follows. {@code /.+@.+\.[a-z]+/: email only}
+	 * @param constraint a list of constraints separated by comma, such as
+	 * {@code no positive, no zero} or {@code /.+@.+\.[a-z]+/: email only}
 	 * @since 3.0.2
 	 */
 	public SimpleConstraint(String constraint) {
@@ -271,21 +342,26 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		}
 	}
 
-	/** Parses a list of constraints from a string to an integer
-	 * representing a combination of {@link #NO_POSITIVE} and other flags.
+	/** Returns a new constraint for a constraint string; the same as
+	 * {@link #SimpleConstraint(String)}.
 	 *
 	 * @param constraint a list of constraints separated by comma.
-	 * Example: no positive, no zero
+	 * Example: {@code no positive, no zero}
+	 * @return a new constraint
 	 */
 	public static SimpleConstraint getInstance(String constraint) {
 		return new SimpleConstraint(constraint);
 	}
 
-	/** Parses a constraint into an integer value.
+	/** Parses one item of the constraint string into a flag.
 	 * For example, "no positive" is parsed to {@link #NO_POSITIVE}.
 	 *
-	 * <p>Deriving classes might override this to provide more constraints.
+	 * <p>A subclass overrides it to support more items: handle the item and
+	 * return 0, or call the super method for the rest.
 	 *
+	 * @param constraint the item, trimmed and in lower case
+	 * @return the flag of the item, or 0 for an empty item
+	 * @throws UiException if the item is unknown
 	 * @since 3.0.2
 	 */
 	protected int parseConstraint(String constraint) throws UiException {
@@ -343,20 +419,45 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 	/**
 	 * Returns the constraint flags, i.e., a combination of
 	 * {@link #NO_POSITIVE}, {@link #NO_NEGATIVE}, {@link #STRICT} and others.
+	 * For a constraint created from a string, it returns 0 until the string
+	 * is parsed by the first {@link #validate}.
 	 *
+	 * @return the flags
 	 * @since 3.0.2
 	 */
 	public int getFlags() {
 		return _flags;
 	}
 
-	/** Returns the custom error message that shall be shown if an error occurs,
-	 * or null if no custom error message specified.
+	/** Returns the custom error message to show instead of the default one,
+	 * or null if none is specified.
+	 * For a constraint created from a string, it returns null until the string
+	 * is parsed by the first {@link #validate}.
+	 *
+	 * @param comp the component being validated; not used by this class
+	 * @return the custom error message, or null
 	 */
 	public String getErrorMessage(Component comp) {
 		return _errmsg;
 	}
 
+	/** Validates the value against the flags and the regular expression.
+	 * It parses the constraint string first if not parsed yet.
+	 * <ul>
+	 * <li>null: fails if {@link #NO_EMPTY} is set.</li>
+	 * <li>A {@link Number}: checked against {@link #NO_POSITIVE},
+	 * {@link #NO_NEGATIVE} and {@link #NO_ZERO}.</li>
+	 * <li>A {@link String}: checked against {@link #NO_EMPTY}, the regular
+	 * expression and, for a {@link Combobox}, {@link #STRICT}.</li>
+	 * <li>A {@link Date}: its date part is checked against {@link #NO_FUTURE},
+	 * {@link #NO_PAST} and {@link #NO_TODAY}.</li>
+	 * </ul>
+	 * Other types pass.
+	 *
+	 * @throws WrongValueException if the value is not acceptable; it carries
+	 * the custom error message if any, or else a localized default message
+	 * @throws UiException if the constraint string has an unknown item
+	 */
 	public void validate(Component comp, Object value) throws WrongValueException {
 		if (!_finishParseCst) {
 			if (_raw != null) parseCst(_raw);
@@ -463,6 +564,11 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		throw new InternalError();
 	}
 
+	/** Returns the client constraint. For a constraint created from a string, it
+	 * is the string, quoted, so the client widget parses the same string;
+	 * otherwise it is a {@code new zul.inp.SimpleConstraint(...)} expression
+	 * carrying the flags, the pattern and the error message.
+	 */
 	public String getClientConstraint() {
 		if (_raw != null)
 			return '\'' + Encode.forJavaScript(_raw) + '\'';
@@ -488,15 +594,17 @@ public class SimpleConstraint implements Constraint, ClientConstraint, java.io.S
 		return sb.append(')').toString();
 	}
 
-	/** Default: null (since it depends on zul.inp which is loaded for
-	* all input widgets).
+	/** Returns null: the client constraint needs only the {@code zul.inp}
+	 * package, which every input widget loads.
 	 */
 	public String getClientPackages() {
 		return null;
 	}
 
 	/**
-	 * Returns the raw value
+	 * Returns the constraint string this constraint was created from, or null
+	 * if it was created from flags or a pattern.
+	 * @return the constraint string, or null
 	 * @since 10.0.0
 	 */
 	public String getRawValue() {

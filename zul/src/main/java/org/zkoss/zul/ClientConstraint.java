@@ -17,64 +17,73 @@ Copyright (C) 2007 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * Addition interface implemented with {@link Constraint} to handle
- * the validation at the client.
+ * An additional interface for a {@link Constraint} that also validates at
+ * the client, so the user sees an error without a server round trip.
+ * The server still calls {@link Constraint#validate} when the value reaches it.
  *
- * <p>Note: this interface is ignored if {@link CustomConstraint}
- * is also implemented, since {@link CustomConstraint} causes
- * all validations are processed at the server.
+ * <p>This interface is ignored if the constraint also implements
+ * {@link CustomConstraint}: such a constraint is validated at the server only.
+ *
+ * <p>For example, a constraint that validates with a custom client validator,
+ * {@code foo.EvenValidator}, defined in the client package {@code foo}:
+ * <pre>{@code
+ * public class EvenConstraint implements Constraint, ClientConstraint {
+ *     public void validate(Component comp, Object value) throws WrongValueException {
+ *         if (value != null && ((Integer) value) % 2 != 0)
+ *             throw new WrongValueException(comp, "Only even numbers are allowed");
+ *     }
+ *     public String getClientConstraint() {
+ *         return "new foo.EvenValidator()";
+ *     }
+ *     public String getClientPackages() {
+ *         return "foo";
+ *     }
+ * }
+ * }</pre>
  *
  * @author tomyeh
  * @see Constraint
  * @see CustomConstraint
  */
 public interface ClientConstraint {
-	/** Returns the JavaScript snippet that will be evaluated at client
-	 * to return a validator, or null if no client constraint is supported.
-	 * The validator is later used to validate an input.
+	/** Returns the client-side validator, or null if this constraint validates
+	 * at the server only.
 	 *
-	 * <p>For example,
-	 * <pre><code>String getClientConstraint() {
-	 *  return "new foo.MyValidator()";
-	 *}</code></pre>
+	 * <p>The returned string is one of the following:
+	 * <ul>
+	 * <li>A JavaScript expression, such as {@code "new foo.MyValidator()"}.
+	 * The client evaluates it, after loading {@link #getClientPackages}, and
+	 * uses the result as the validator.</li>
+	 * <li>A JavaScript string literal enclosed in single or double quotes,
+	 * such as {@code "'no empty'"}. The client creates the widget's own simple
+	 * constraint from the enclosed string: {@code zul.inp.SimpleConstraint}, or a
+	 * subclass the widget picks, such as {@code zul.inp.SimpleDateConstraint} for a
+	 * datebox. The string uses the same syntax as
+	 * {@link SimpleConstraint#SimpleConstraint(String)}.</li>
+	 * </ul>
 	 *
-	 * <p>Instead of return the snippet of JavaScript codes, it can return
-	 * an instance of JavaScript string (enclosed with quotation),
-	 * if the validator is zul.inp.SimpleConstraint.
+	 * <p>A validator object has the following members. {@code validate} is
+	 * required; the others are optional.
+	 * <pre>{@code
+	 * String validate(Widget wgt, Object value);
+	 *     // the error message, or a falsy value if valid
+	 * boolean showCustomError(Widget wgt, String errmsg);
+	 *     // return true to suppress the default error box
+	 * boolean serverValidate;
+	 *     // true to have the server validate the value as soon as it passes validate
+	 * }</pre>
 	 *
-	 * <p>For example,
-	 * <pre><code>String getClientConstraint() {
-	 *  return "'no empty'";
-	 *}</code></pre>
-	 *
-	 * <p>The validator could implement the <code>validate</code>,
-	 * and <code>showCustomError</code> methods, and an optional property,
-	 * <code>serverValidate</code>
-	 * methods as follow. <code>validate</code> is required,
-	 * while <code>showCustomError</code> and <code>serverValidate</code> are optional.
-	 *
-	 * <pre><code>String validate(Widget wgt, String value);
-	 *Object showCustomError(Widget wgt, String errmsg);
-	 *boolean serverValidate;</code></pre>
-	 *
-	 * <p>Please refer to
-	 * <a href="http://www.zkoss.org/javadoc/latest/jsdoc/zul/inp/SimpleConstraint.html">zul.inp.SimpleConstraint</a>
-	 * for details.
-	 *
-	 * <p>Notice that {@link CustomConstraint} has the higher priority than
-	 * {@link ClientConstraint}. In other words, {@link ClientConstraint}
-	 * is ignored if both defined.
-	 *
-	 * @return the code snippet that will be evaluated at client to
-	 * return a validator.
+	 * @return the JavaScript expression or string literal described above, or
+	 * null (or an empty string) to validate at the server only
 	 * @since 5.0.0
 	 */
 	public String getClientConstraint();
 
-	/** Returns a list of packages separated by comma that ZK client
-	 * engine has to load before evaluating {@link #getClientConstraint}.
-	 * <p>For example,
-	 * <pre><code>com.foo,com.foo.more</code></pre>
+	/** Returns the client packages, separated by comma, that the client
+	 * loads before evaluating {@link #getClientConstraint}, or null if none
+	 * is needed.
+	 * <p>For example, {@code "com.foo,com.foo.more"}.
+	 * @return the package names separated by comma, or null if none is needed
 	 * @since 5.0.0
 	 */
 	public String getClientPackages();

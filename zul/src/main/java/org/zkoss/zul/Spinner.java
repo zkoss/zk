@@ -23,15 +23,20 @@ import org.zkoss.zul.impl.NumberInputElement;
 import org.zkoss.zul.mesg.MZul;
 
 /**
- * An edit box for holding a constrained integer.
+ * An input box for an {@link Integer} with spin buttons.
+ * The up and down arrow keys and the spin buttons increase and decrease the
+ * value by {@link #getStep}; a step that would pass the {@code min} or
+ * {@code max} of the constraint string leaves the value unchanged.
+ * An empty input has the value null.
+ *
+ * <p>The constraint string accepts {@code min} and {@code max} in addition to
+ * the items of {@link SimpleConstraint}; see {@link #setConstraint(String)}.
+ * <pre>{@code
+ * <spinner constraint="no empty, min 0 max 10" step="2"/>
+ * }</pre>
  *
  * <p>Default {@link #getZclass}: z-spinner.
  *
- * <p>spinner supports below key events.
- * <ul>
- *  <li>0-9 : set the value on the inner text box.
- * 	<li>delete : clear the value to empty (null)
- * </ul>
  * @author gracelin
  * @since 3.5.0
  */
@@ -39,25 +44,32 @@ public class Spinner extends NumberInputElement {
 	private int _step = 1;
 	private boolean _btnVisible = true;
 
+	/** Constructs a spinner with 11 columns and no value.
+	 */
 	public Spinner() {
 		setCols(11);
 	}
 
+	/** Constructs a spinner with 11 columns and the given value.
+	 * @param value the initial value
+	 */
 	public Spinner(int value) throws WrongValueException {
 		this();
 		setValue(new Integer(value));
 	}
 
-	/** Returns the value (in Integer), might be null unless
-	 * a constraint stops it.
-	 * @exception WrongValueException if user entered a wrong value
+	/** Returns the value, or null if the input is empty.
+	 * @return the value, or null if the input is empty
+	 * @exception WrongValueException if the user entered a wrong value, or the
+	 * value was not validated yet and the constraint rejects it
 	 */
 	public Integer getValue() throws WrongValueException {
 		return (Integer) getTargetValue();
 	}
 
-	/** Returns the value in integer. If null, zero is returned.
-	 * @exception WrongValueException if user entered a wrong value
+	/** Returns the value as an {@code int}, or 0 if the input is empty.
+	 * @return the value as an {@code int}, or 0 if the input is empty
+	 * @exception WrongValueException as {@link #getValue} throws
 	 */
 	public int intValue() throws WrongValueException {
 		final Object val = getTargetValue();
@@ -76,8 +88,12 @@ public class Spinner extends NumberInputElement {
 		throw showCustomError(new WrongValueException(this, MZul.INTEGER_REQUIRED, val));
 	}
 
-	/** Sets the value (in Integer).
-	 * @exception WrongValueException if value is wrong
+	/** Sets the value. The constraint, if any, validates it first.
+	 * If the value differs from the current one, or an error message is
+	 * shown, the value is sent to the client and the error message is cleared.
+	 * @param value the value, or null to clear the input
+	 * @exception WrongValueException if the constraint rejects the value
+	 * @see #getValue
 	 */
 	public void setValue(Integer value) throws WrongValueException {
 		validate(value);
@@ -85,14 +101,20 @@ public class Spinner extends NumberInputElement {
 	}
 
 	/**
-	 * Returns the step of spinner
+	 * Returns the amount the spin buttons and the up and down arrow keys add
+	 * to or subtract from the value.
+	 * <p>Default: 1.
+	 * @return the step
 	 */
 	public int getStep() {
 		return _step;
 	}
 
 	/**
-	 * Sets the step of spinner
+	 * Sets the amount the spin buttons and the up and down arrow keys add to
+	 * or subtract from the value.
+	 * @param step the step
+	 * @see #getStep
 	 */
 	public void setStep(int step) {
 		if (_step != step) {
@@ -101,14 +123,17 @@ public class Spinner extends NumberInputElement {
 		}
 	}
 
-	/** Returns whether the button (on the right of the spinner) is visible.
+	/** Returns whether the spin buttons (on the right of the input) are visible.
 	 * <p>Default: true.
+	 * @return whether the spin buttons are visible
 	 */
 	public boolean isButtonVisible() {
 		return _btnVisible;
 	}
 
-	/** Sets whether the button (on the right of the spinner) is visible.
+	/** Sets whether the spin buttons (on the right of the input) are visible.
+	 * @param visible whether to show the spin buttons
+	 * @see #isButtonVisible
 	 */
 	public void setButtonVisible(boolean visible) {
 		if (_btnVisible != visible) {
@@ -122,8 +147,12 @@ public class Spinner extends NumberInputElement {
 	}
 
 	/**
-	 * @param constr a list of constraints separated by comma.
-	 * Example: no positive, no zero
+	 * Sets the constraint from a constraint string by creating a
+	 * {@link SimpleSpinnerConstraint}: the items of {@link SimpleConstraint} plus
+	 * {@code min} and {@code max}, such as {@code "no empty, min 0 max 10"}. The client
+	 * widget parses the same string and also stops the spin buttons at the range.
+	 * @param constr a list of constraints separated by comma, or null to
+	 * remove the constraint
 	 */
 	public void setConstraint(String constr) {
 		setConstraint(constr != null ? new SimpleSpinnerConstraint(constr) : null); //Bug 2564298
