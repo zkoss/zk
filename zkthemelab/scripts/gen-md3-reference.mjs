@@ -18,7 +18,7 @@ const OUTPUT_FILE = path.join(ZKTHEMELAB_DIR, 'doc/md3-scheme-tonalspot.json');
 // tokens/_colors.css: the stock seed and the data-brand presets.
 const SEEDS = { stock: '#376fd0', slate: '#506274', copper: '#b45309' };
 // tokens/_colors.css light values of the status seeds; info is --zk-color-status-info.
-const CUSTOM_SEEDS = { error: '#d32f2f', warning: '#bd3f00', success: '#2e7d32', 'status-info': '#007fab' };
+const CUSTOM_SEEDS = { error: '#d32f2f', warning: '#ba4a00', success: '#007d4c', 'status-info': '#007fab' };
 
 const SCHEME_ROLES = {
   primary: 'primary', 'on-primary': 'onPrimary', 'primary-container': 'primaryContainer',

@@ -5,8 +5,8 @@
   "hct": "hue, chroma, tone of each role: Hct.fromInt (CAM16, default viewing conditions; tone = L*)",
   "customSeeds": {
     "error": "#d32f2f",
-    "warning": "#bd3f00",
-    "success": "#2e7d32",
+    "warning": "#ba4a00",
+    "success": "#007d4c",
     "status-info": "#007fab"
   },
   "seeds": {
@@ -182,52 +182,52 @@
           "tone": 89.979
         },
         "warning": {
-          "hex": "#ffb59b",
-          "hue": 38.217,
-          "chroma": 29.9,
-          "tone": 79.996
+          "hex": "#ffb695",
+          "hue": 43.371,
+          "chroma": 30.344,
+          "tone": 80.115
         },
         "on-warning": {
-          "hex": "#5b1a00",
-          "hue": 38.175,
-          "chroma": 45.221,
-          "tone": 19.895
+          "hex": "#571f00",
+          "hue": 43.493,
+          "chroma": 39.957,
+          "tone": 20.069
         },
         "warning-container": {
-          "hex": "#812800",
-          "hue": 37.975,
-          "chroma": 56.293,
-          "tone": 29.874
+          "hex": "#7b2f00",
+          "hue": 43.507,
+          "chroma": 49.385,
+          "tone": 30.02
         },
         "on-warning-container": {
-          "hex": "#ffdbcf",
-          "hue": 38.625,
-          "chroma": 13.083,
-          "tone": 90.058
+          "hex": "#ffdbcc",
+          "hue": 43.551,
+          "chroma": 13.411,
+          "tone": 89.99
         },
         "success": {
-          "hex": "#88d982",
-          "hue": 145.472,
-          "chroma": 52.748,
-          "tone": 79.882
+          "hex": "#77daa0",
+          "hue": 159.586,
+          "chroma": 48.07,
+          "tone": 79.956
         },
         "on-success": {
-          "hex": "#003909",
-          "hue": 145.525,
-          "chroma": 40.214,
-          "tone": 19.826
+          "hex": "#003920",
+          "hue": 159.75,
+          "chroma": 30.475,
+          "tone": 20.166
         },
         "success-container": {
-          "hex": "#005312",
-          "hue": 145.661,
-          "chroma": 49.72,
-          "tone": 29.986
+          "hex": "#005230",
+          "hue": 159.602,
+          "chroma": 37.591,
+          "tone": 30.03
         },
         "on-success-container": {
-          "hex": "#a3f69c",
-          "hue": 145.643,
-          "chroma": 52.664,
-          "tone": 89.905
+          "hex": "#93f7bb",
+          "hue": 159.768,
+          "chroma": 48.017,
+          "tone": 90.004
         },
         "status-info": {
           "hex": "#7ad0ff",
@@ -427,52 +427,52 @@
           "tone": 89.979
         },
         "warning": {
-          "hex": "#ffb59b",
-          "hue": 38.217,
-          "chroma": 29.9,
-          "tone": 79.996
+          "hex": "#ffb695",
+          "hue": 43.371,
+          "chroma": 30.344,
+          "tone": 80.115
         },
         "on-warning": {
-          "hex": "#5b1a00",
-          "hue": 38.175,
-          "chroma": 45.221,
-          "tone": 19.895
+          "hex": "#571f00",
+          "hue": 43.493,
+          "chroma": 39.957,
+          "tone": 20.069
         },
         "warning-container": {
-          "hex": "#812800",
-          "hue": 37.975,
-          "chroma": 56.293,
-          "tone": 29.874
+          "hex": "#7b2f00",
+          "hue": 43.507,
+          "chroma": 49.385,
+          "tone": 30.02
         },
         "on-warning-container": {
-          "hex": "#ffdbcf",
-          "hue": 38.625,
-          "chroma": 13.083,
-          "tone": 90.058
+          "hex": "#ffdbcc",
+          "hue": 43.551,
+          "chroma": 13.411,
+          "tone": 89.99
         },
         "success": {
-          "hex": "#88d982",
-          "hue": 145.472,
-          "chroma": 52.748,
-          "tone": 79.882
+          "hex": "#77daa0",
+          "hue": 159.586,
+          "chroma": 48.07,
+          "tone": 79.956
         },
         "on-success": {
-          "hex": "#003909",
-          "hue": 145.525,
-          "chroma": 40.214,
-          "tone": 19.826
+          "hex": "#003920",
+          "hue": 159.75,
+          "chroma": 30.475,
+          "tone": 20.166
         },
         "success-container": {
-          "hex": "#005312",
-          "hue": 145.661,
-          "chroma": 49.72,
-          "tone": 29.986
+          "hex": "#005230",
+          "hue": 159.602,
+          "chroma": 37.591,
+          "tone": 30.03
         },
         "on-success-container": {
-          "hex": "#a3f69c",
-          "hue": 145.643,
-          "chroma": 52.664,
-          "tone": 89.905
+          "hex": "#93f7bb",
+          "hue": 159.768,
+          "chroma": 48.017,
+          "tone": 90.004
         },
         "status-info": {
           "hex": "#7ad0ff",
@@ -672,52 +672,52 @@
           "tone": 89.979
         },
         "warning": {
-          "hex": "#ffb59b",
-          "hue": 38.217,
-          "chroma": 29.9,
-          "tone": 79.996
+          "hex": "#ffb695",
+          "hue": 43.371,
+          "chroma": 30.344,
+          "tone": 80.115
         },
         "on-warning": {
-          "hex": "#5b1a00",
-          "hue": 38.175,
-          "chroma": 45.221,
-          "tone": 19.895
+          "hex": "#571f00",
+          "hue": 43.493,
+          "chroma": 39.957,
+          "tone": 20.069
         },
         "warning-container": {
-          "hex": "#812800",
-          "hue": 37.975,
-          "chroma": 56.293,
-          "tone": 29.874
+          "hex": "#7b2f00",
+          "hue": 43.507,
+          "chroma": 49.385,
+          "tone": 30.02
         },
         "on-warning-container": {
-          "hex": "#ffdbcf",
-          "hue": 38.625,
-          "chroma": 13.083,
-          "tone": 90.058
+          "hex": "#ffdbcc",
+          "hue": 43.551,
+          "chroma": 13.411,
+          "tone": 89.99
         },
         "success": {
-          "hex": "#88d982",
-          "hue": 145.472,
-          "chroma": 52.748,
-          "tone": 79.882
+          "hex": "#77daa0",
+          "hue": 159.586,
+          "chroma": 48.07,
+          "tone": 79.956
         },
         "on-success": {
-          "hex": "#003909",
-          "hue": 145.525,
-          "chroma": 40.214,
-          "tone": 19.826
+          "hex": "#003920",
+          "hue": 159.75,
+          "chroma": 30.475,
+          "tone": 20.166
         },
         "success-container": {
-          "hex": "#005312",
-          "hue": 145.661,
-          "chroma": 49.72,
-          "tone": 29.986
+          "hex": "#005230",
+          "hue": 159.602,
+          "chroma": 37.591,
+          "tone": 30.03
         },
         "on-success-container": {
-          "hex": "#a3f69c",
-          "hue": 145.643,
-          "chroma": 52.664,
-          "tone": 89.905
+          "hex": "#93f7bb",
+          "hue": 159.768,
+          "chroma": 48.017,
+          "tone": 90.004
         },
         "status-info": {
           "hex": "#7ad0ff",
