@@ -26,13 +26,20 @@ import org.zkoss.io.Files;
 import org.zkoss.util.URLs;
 
 /**
- * A {@link Loader} that loads the resource by use URL.getContent()
- * if the source is URL, or loads into a String if the source is a File
- * (and assuming UTF-8).
+ * A {@link Loader} that loads the content of a URL or a File into a String
+ * (assuming UTF-8).
  *
  * @author tomyeh
  */
 public class ContentLoader extends AbstractLoader<Object, String> {
+	/** Loads the content of the source.
+	 *
+	 * @param src the source, which must be a URL or a File
+	 * @return the content in UTF-8
+	 * @exception NullPointerException if src is null
+	 * @exception IllegalArgumentException if src is neither a URL nor a File
+	 * @exception Exception if failed to read the source
+	 */
 	public String load(Object src) throws Exception {
 		final InputStream is;
 		if (src instanceof URL) {

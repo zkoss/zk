@@ -22,7 +22,7 @@ import java.util.Collections;
 import org.zkoss.lang.SystemException;
 
 /**
- * The factory of the image encodes.
+ * The factory of the image encoders.
  *
  * @author tomyeh
  * @since 3.0.7
@@ -41,6 +41,7 @@ public class ImageEncoders {
 	 *
      * @param format  The image format of the ZK image being encoded to.
      * It can be "png" or "jpeg".
+     * @return a new instance of the encoder
      * @exception IllegalArgumentException if the encoder of the specified
      * format is not found
      * @exception SystemException if failed to instantiate the encoder
@@ -74,6 +75,9 @@ public class ImageEncoders {
     }
     /** Returns the class of the image encoder for the specified format,
      * or null if not specified yet.
+     *
+     * @param format  The image format, such as "png" or "jpeg".
+     * @return the class of the encoder, or null if not specified
      */
     public static Class getEncoderClass(String format) {
     	return _encoders.get(format.toLowerCase(java.util.Locale.ENGLISH));

@@ -34,7 +34,13 @@ implements java.io.Serializable {
 	/** Returns a collection by combining two collections.
 	 * It checks whether any of them is null, or equals. And, returns
 	 * the non-null one if another is null.
-	 * If both null, it returns null.
+	 * If both null, it returns null. If both are the same instance, it returns
+	 * that instance.
+	 *
+	 * @param <M> the element type
+	 * @param first the first collection (might be null)
+	 * @param second the second collection (might be null)
+	 * @return a collection that combines them, or one of them as described above
 	 */
 	public static final <M>
 	Collection<M> combine(Collection<M> first, Collection<M> second) {
@@ -52,6 +58,9 @@ implements java.io.Serializable {
 	/** Constructor.
 	 * It is better to use {@link #combine} instead of this method
 	 * since it checks whether any of them is null or equals.
+	 *
+	 * @param first the first collection. Null is treated as an empty one.
+	 * @param second the second collection. Null is treated as an empty one.
 	 */
 	public DualCollection(Collection<T> first, Collection<T> second) {
 		if (first != null)

@@ -20,12 +20,12 @@ package org.zkoss.util;
 import java.util.Comparator;
 
 /**
- * The comparator uses == and System.identifyHashCode to compare two objects.
+ * The comparator uses == and System.identityHashCode to compare two objects.
  * It assumes if o1 != o2, then c1 != c2 where c1 = System.identityHashCode(o1).
  *
  * <p>This is useful if dynamic proxy is used with TreeSet or TreeMap
  * (so equals is expensive).
- * Reason: the speed of identifyHashCode is much faster than dynamic proxy
+ * Reason: the speed of identityHashCode is much faster than dynamic proxy
  * (150:1).
  *
  * <p>However, if possible, java.util.IdentityHashMap and {@link IdentityHashSet}
@@ -35,6 +35,8 @@ import java.util.Comparator;
  * @see IdentityHashSet
  */
 public class IdentityComparator<T> implements Comparator<T> {
+	/** Constructs a comparator that compares objects by their identities.
+	 */
 	public IdentityComparator() {
 	}
 

@@ -57,9 +57,16 @@ public class ClassLocator implements XMLResourcesLocator {
 	private static final Logger log = LoggerFactory.getLogger(ClassLocator.class);
 	private static final String[] ZK_MODULES = new String[]{"zkbind", "zkplus", "zk", "zul"};
 
+	/** Constructs a locator that searches the class loaders.
+	 */
 	public ClassLocator() {
 	}
 
+	/** Returns the resources of the given name found by the first of the
+	 * following class loaders that finds any: the context class loader of the
+	 * current thread, the class loader of this class, and the system class loader.
+	 * A leading '/' of the name is ignored.
+	 */
 	public Enumeration<URL> getResources(String name) throws IOException {
 		name = resolveName(name);
 

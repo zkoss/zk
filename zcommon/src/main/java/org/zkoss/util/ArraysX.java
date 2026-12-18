@@ -29,6 +29,9 @@ import java.util.List;
  */
 public class ArraysX {
 	/** Converts an array to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(Object[] array) {
 		if (array == null)
@@ -46,6 +49,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of int to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(int[] array) {
 		if (array == null)
@@ -60,6 +66,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of long to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(long[] array) {
 		if (array == null)
@@ -74,6 +83,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of short to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(short[] array) {
 		if (array == null)
@@ -88,6 +100,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of byte to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(byte[] array) {
 		if (array == null)
@@ -102,6 +117,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of char to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(char[] array) {
 		if (array == null)
@@ -116,6 +134,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of boolean to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(boolean[] array) {
 		if (array == null)
@@ -130,6 +151,9 @@ public class ArraysX {
 		return sb.append(']').toString();
 	}
 	/** Converts an array of float to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(float[] array) {
 		if (array == null)
@@ -143,7 +167,10 @@ public class ArraysX {
 		}
 		return sb.append(']').toString();
 	}
-	/** Converts an array of char to a readable string (for debugging purpose).
+	/** Converts an array of double to a readable string (for debugging purpose).
+	 *
+	 * @param array the array to convert. It might be null.
+	 * @return the string such as "[a, b]", or "null" if array is null
 	 */
 	public final static String toString(double[] array) {
 		if (array == null)
@@ -163,6 +190,7 @@ public class ArraysX {
 	 * value[value.length-1] the rightmost two digits.
 	 *
 	 * @param array the byte array
+	 * @return the hex string in lower case
 	 */
 	public final static String toHexString(byte[] array) {
 		StringBuffer sb = new StringBuffer(array.length*2 + 8);
@@ -183,6 +211,9 @@ public class ArraysX {
 	 * and value[value.length-1] the rightmost three digits.
 	 *
 	 * @param array the byte array
+	 * @param prefix the prefix prepended to the three digits of each byte,
+	 * or null for no prefix
+	 * @return the octal string
 	 */
 	public final static String toOctalString(byte[] array, String prefix) {
 		StringBuffer sb = new StringBuffer(array.length*
@@ -233,6 +264,7 @@ public class ArraysX {
 	 *
 	 * <p>The array could be an array of objects or primitives.
 	 *
+	 * @param <T> the element type
 	 * @param ary the array
 	 * @param jb the beginning index (included)
 	 * @param je the ending index (excluded)
@@ -257,6 +289,7 @@ public class ArraysX {
 	}
 	/**
 	 * Duplicates the specified generic array.
+	 * @param <T> the element type
 	 * @param ary the array
 	 * @return an array duplicated from ary
 	 * @exception IllegalArgumentException if ary is not any array
@@ -293,6 +326,7 @@ public class ArraysX {
 	 *
 	 * <p>The array could be an array of objects or primitives.
 	 *
+	 * @param <T> the element type
 	 * @param ary the array
 	 * @param ary1 the array
 	 * @return an array concatenating the ary and ary1
@@ -324,6 +358,7 @@ public class ArraysX {
 	 * Shrink the specified array. It is similar to duplicate, except
 	 * it returns the previous instance if je==length &amp;&amp; jb==0.
 	 *
+	 * @param <T> the element type
 	 * @param ary the array
 	 * @param jb the beginning index (included)
 	 * @param je the ending index (excluded)
@@ -338,10 +373,11 @@ public class ArraysX {
 	}
 
 	/**
-	 * Returns a mutable list.
+	 * Returns a mutable list holding the elements of the specified array.
 	 * <p> Never be null.
-	 * @param ary the data array
-	 * @return a list view of the specified array
+	 * @param <T> the element type
+	 * @param ary the data array. If null, an immutable empty list is returned.
+	 * @return a new list copied from the specified array (not a view of it)
 	 * @since 6.0.1
 	 */
 	@SuppressWarnings("unchecked")
@@ -355,10 +391,14 @@ public class ArraysX {
 	}
 	
 	/**
-	 * Returns a two dimensional mutable list.
+	 * Returns a two dimensional mutable list holding the elements of the
+	 * specified array.
 	 * <p> Never be null.
-	 * @param ary the two dimensional data array
-	 * @return a two dimensional list view of the specified array
+	 * @param <T> the element type
+	 * @param ary the two dimensional data array. If null, an immutable empty
+	 * list is returned.
+	 * @return a new two dimensional list copied from the specified array
+	 * (not a view of it)
 	 * @since 6.0.1
 	 * @see #asList(Object[])
 	 */
@@ -375,6 +415,13 @@ public class ArraysX {
 	/**
 	 * Resizes the specified array. Similar to {@link #shrink}, but
 	 * it can enlarge and it keeps elements from the first.
+	 * The new elements, if enlarged, are the default value of the component type.
+	 *
+	 * @param ary the array
+	 * @param size the new size
+	 * @return ary itself if the size is the same, or a new array of the size
+	 * @exception IllegalArgumentException if ary is not any array
+	 * @exception NegativeArraySizeException if size is negative
 	 */
 	public static final Object resize(Object ary, int size) {
 		final int oldsz = Array.getLength(ary);
@@ -387,6 +434,13 @@ public class ArraysX {
 	}
 	/**
 	 * Resizes the specified generic array.
+	 *
+	 * @param <T> the element type
+	 * @param ary the array
+	 * @param size the new size
+	 * @return ary itself if the size is the same, or a new array of the size
+	 * @exception NegativeArraySizeException if size is negative
+	 * @see #resize(Object, int)
 	 * @since 6.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -395,10 +449,13 @@ public class ArraysX {
 	}
 
 	/**
-	 * Returns a fixed-size boxed list backed by the specified primitive array.
+	 * Returns a fixed-size list of the boxed elements of the specified
+	 * primitive array. The elements are copied, so the list is not a view of
+	 * the array.
 	 *
 	 * @param primitiveArray A primitive array object
 	 * @return A List object
+	 * @exception IllegalArgumentException if primitiveArray is not any array
 	 * @since 9.6.0
 	 */
 	public static List<Object> asBoxedList(final Object primitiveArray) {

@@ -71,17 +71,25 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 	}
 
 	/** Returns the loader.
+	 *
+	 * @return the loader
 	 */
 	public Loader<K, V> getLoader() {
 		return _loader;
 	}
 	/** Returns how often to check (unit=milliseconds).
-	 * <p>Default: 5000
+	 * <p>Default: the library property called org.zkoss.util.resource.checkPeriod
+	 * (unit: second) times 1000, or 5000 if not specified.
+	 * A non-positive property value is used as is.
+	 *
+	 * @return how often to check, in milliseconds
 	 */
 	public int getCheckPeriod() {
 		return _checkPeriod;
 	}
 	/** Sets how often to check (unit=milliseconds).
+	 *
+	 * @param checkPeriod how often to check, in milliseconds
 	 * @return this object
 	 */
 	public ResourceCache setCheckPeriod(int checkPeriod) {
@@ -90,6 +98,16 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 	}
 	
 	/** Returns the resource, or null if not found.
+	 * If it is not cached (or is out of date), it is loaded by the loader and
+	 * cached unless it is null or the loader says it is not cacheable.
+	 * If another thread is loading the same source, it waits for that thread
+	 * (up to 5 minutes).
+	 *
+	 * @param src the source of the resource, which is passed to the loader
+	 * @return the resource, or null if not found
+	 * @exception PotentialDeadLockException if it waited too long for
+	 * another thread loading the same source
+	 * @exception SystemException if the loader throws an exception
 	 */
 	@SuppressWarnings("unchecked")
 	public V get(Object src) {
@@ -157,6 +175,10 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 		}
 	}
 	/** Don't use it.
+	 *
+	 * @param src the source of the resource
+	 * @param val the resource
+	 * @return never returns
 	 * @exception UnsupportedOperationException if called
 	 */
 	public Object put(Object src, Object val) {
@@ -164,6 +186,10 @@ public class ResourceCache<K, V> extends CacheMap<Object, Object> {
 	}
 	/** It is OK to remove the resource if you don't want to cache it.
 	 * It is thread safe.
+	 *
+	 * @param src the source of the resource
+	 * @return the removed entry, or null if not cached. It is not
+	 * the resource itself.
 	 */
 	public Object remove(Object src) {
 		synchronized (this) {

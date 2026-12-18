@@ -70,6 +70,14 @@ public class AAudio implements Audio, java.io.Serializable {
 	/** The name (usually filename). */
 	private final String _name;
 
+	/** Constructs an audio with a byte array.
+	 *
+	 * @param name the name (usually filename) of the audio.
+	 * It is also used to guess the format if the data is not recognized.
+	 * @param data the raw audio data. It is kept, not copied.
+	 * @exception IllegalArgumentException if data is null
+	 * @exception IOException not thrown by this implementation
+	 */
 	public AAudio(String name, byte[] data) throws IOException {
 		if (data == null)
 			throw new IllegalArgumentException("null data");
@@ -87,6 +95,11 @@ public class AAudio implements Audio, java.io.Serializable {
 	 *
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
+	 *
+	 * @param name the name (usually filename) of the audio, or null
+	 * @param isdata the input stream, or {@link #DYNAMIC_STREAM}
+	 * @exception IllegalArgumentException if isdata is null
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AAudio(String name, InputStream isdata) throws IOException {
 		if (isdata == null)
@@ -98,6 +111,11 @@ public class AAudio implements Audio, java.io.Serializable {
 		_file = null;
 	}
 	/** Constructs an audio with an URL.
+	 * The URL is opened each time {@link #getStreamData} is called.
+	 *
+	 * @param url the URL to read the audio from. The name is derived from
+	 * the path of the URL, the part after the last '/'.
+	 * @exception IllegalArgumentException if url is null
 	 */
 	public AAudio(URL url) {
 		if (url == null)
@@ -109,6 +127,11 @@ public class AAudio implements Audio, java.io.Serializable {
 		_file = null;
 	}
 	/** Constructs an audio with a file.
+	 * The file is opened each time {@link #getStreamData} is called.
+	 *
+	 * @param file the file to read the audio from. Its file name is used
+	 * as the name.
+	 * @exception IllegalArgumentException if file is null
 	 */
 	public AAudio(File file) {
 		if (file == null)
@@ -120,6 +143,9 @@ public class AAudio implements Audio, java.io.Serializable {
 		_url = null;
 	}
 	/** Constructs an audio with a file name.
+	 *
+	 * @param filename the name of the file to read the audio from
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AAudio(String filename) throws IOException {
 		this(new File(filename));
@@ -132,6 +158,10 @@ public class AAudio implements Audio, java.io.Serializable {
 	 *
 	 * <p>Note: the caller of {@link #getStreamData} has to close
 	 * the returned input stream.
+	 *
+	 * @param is the input stream, or {@link #DYNAMIC_STREAM}
+	 * @exception IllegalArgumentException if is is null
+	 * @exception IOException not thrown by this implementation
 	 */
 	public AAudio(InputStream is) throws IOException {
 		this(null, is);
@@ -171,6 +201,11 @@ public class AAudio implements Audio, java.io.Serializable {
 	public final boolean inMemory() {
 		return _data != null;
 	}
+	/** Returns the raw data in a byte array.
+	 *
+	 * @exception IllegalStateException if the data is not in memory
+	 * ({@link #inMemory} returns false)
+	 */
 	public byte[] getByteData() {
 		if (_data == null)
 			throw new IllegalStateException("Use getStreamData() instead");
@@ -185,6 +220,8 @@ public class AAudio implements Audio, java.io.Serializable {
 	 *
 	 * <p>Note: the caller has to invoke {@link InputStream#close}
 	 * after using the input stream returned by {@link #getStreamData}.
+	 *
+	 * @exception SystemException if failed to open the URL or the file
 	 */
 	public InputStream getStreamData() {
 		try {
@@ -215,6 +252,12 @@ public class AAudio implements Audio, java.io.Serializable {
 	public final String getName() {
 		return _name;
 	}
+	/** Returns the format name detected from the data, such as "wav",
+	 * or the extension of the name if the data is not recognized.
+	 *
+	 * @exception SystemException if failed to read the data, or the format
+	 * is neither recognized from the data nor from the extension of the name
+	 */
 	public String getFormat() {
 		if (_format == null) {
 			try {

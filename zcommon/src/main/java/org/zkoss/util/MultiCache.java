@@ -43,8 +43,10 @@ public class MultiCache<K, V> implements Cache<K, V>, java.io.Serializable, Clon
 	 * the max size and the lifetime.
 	 *
 	 * @param nCache the positive number of the internal caches.
-	 * The large the number the fast the performance.
+	 * The larger the number, the faster the performance.
 	 * @param maxSize the maximal allowed size of each cache
+	 * @param lifetime the minimal lifetime in milliseconds
+	 * @exception IllegalArgumentException if nCache is not positive
 	 */
 	@SuppressWarnings("unchecked")
 	public MultiCache(int nCache, int maxSize, int lifetime) {
@@ -61,7 +63,8 @@ public class MultiCache<K, V> implements Cache<K, V>, java.io.Serializable, Clon
 	 * ({@link #DEFAULT_MAX_SIZE} / 10).
 	 *
 	 * @param nCache the positive number of the internal caches.
-	 * The large the number the fast the performance.
+	 * The larger the number, the faster the performance.
+	 * @exception IllegalArgumentException if nCache is not positive
 	 */
 	public MultiCache(int nCache) {
 		this(nCache, DEFAULT_MAX_SIZE / 10, DEFAULT_LIFETIME);
@@ -106,6 +109,9 @@ public class MultiCache<K, V> implements Cache<K, V>, java.io.Serializable, Clon
 	 * If different threads of your application usually access
 	 * different keys, you can override this method to return
 	 * the hash code of the given key only.
+	 *
+	 * @param key the key to find the cache for
+	 * @return the integer to identify the internal cache
 	 * @since 6.0.0
 	 */
 	protected int getInnerCacheHashCode(Object key) {
