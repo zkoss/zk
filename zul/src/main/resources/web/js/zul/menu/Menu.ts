@@ -69,9 +69,10 @@ function _prevVisibleMenu(menu: zul.menu.Menu): zul.menu.Menu {
  * An element, much like a button, that is placed on a menu bar.
  * When the user clicks the menu element, the child {@link Menupopup}
  * of the menu will be displayed.
- * This element is also used to create submenus (of {@link Menupopup}.
+ * This element is also used to create submenus (of {@link Menupopup}).
  *
- * @defaultValue {@link getZclass}: z-mean.
+ * The corresponding Java class is `org.zkoss.zul.Menu`.
+ * The default ZCSS class is `z-menu`.
  */
 @zk.WrapClass('zul.menu.Menu')
 export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWithDisable {
@@ -79,7 +80,9 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	override parent!: zul.menu.Menubar | undefined;
 	override nextSibling!: zul.menu.Menu | undefined;
 	override previousSibling!: zul.menu.Menu | undefined;
-	// menupopup could be null as asserted in _doMouseEnter
+	/** The {@link Menupopup} this menu owns; `undefined` if none. It is set when the
+	 * child is added.
+	 */
 	menupopup?: zul.menu.Menupopup | undefined;
 	/** @internal */
 	_content?: string;
@@ -95,9 +98,11 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	_autodisable?: string;
 
 	/**
-	 * @returns the embedded content (i.e., HTML tags) that is shown as part of the description.
-	 * <p>It is useful to show the description in more versatile way.
-	 * @defaultValue empty ("").
+	 * Returns the embedded content (i.e., HTML tags) that is shown as part of the
+	 * description. It is useful to show the description in a more versatile way.
+	 * @returns the content; `undefined` if not set.
+	 * @defaultValue `undefined` (no content; the server's empty string)
+	 * @see {@link setContent}
 	 */
 	getContent(): string | undefined {
 		return this._content;
@@ -107,10 +112,18 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	 * Sets the embedded content (i.e., HTML tags) that is
 	 * shown as part of the description.
 	 *
-	 * <p>It is useful to show the description in more versatile way.
-	 *
-	 * <p>There is a way to create {@link zkex.inp.Colorbox} automatically by using
-	 * `#color=#RRGGBB`, usage example `setContent("#color=FFFFFF")`
+	 * The content is sanitized with DOMPurify and is popped up when the user clicks the
+	 * menu, if the menu has no {@link menupopup}. An empty content does not update
+	 * the content already shown. The menu is also re-rendered if the content popup is not
+	 * rendered yet. With the PE or EE edition, `#color=#RRGGBB` creates a
+	 * {@link zkex.inp.Colorbox} automatically.
+	 * @example
+	 * ```ts
+	 * menu.setContent('#color=#FFFFFF');
+	 * ```
+	 * @param content - the embedded content
+	 * @param opts - `force` to update even if the content is unchanged.
+	 * @see {@link getContent}
 	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
 		const o = this._content;
@@ -137,8 +150,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	/**
-	 * @returns whether it is disabled.
-	 * @defaultValue `false`.
+	 * Returns whether it is disabled.
+	 * @returns `true` if it is disabled.
+	 * @defaultValue `false`
+	 * @see {@link setDisabled}
 	 * @since 8.0.3
 	 */
 	isDisabled(): boolean {
@@ -147,6 +162,12 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 
 	/**
 	 * Sets whether it is disabled.
+	 *
+	 * If the menu is bound, the `disabled` and `tabindex` attributes of the anchor are
+	 * updated. A disabled menu ignores clicks and the mouse entering.
+	 * @param disabled - whether it is disabled
+	 * @param opts - `force` to update the DOM even if the value is unchanged.
+	 * @see {@link isDisabled}
 	 * @since 8.0.3
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
@@ -170,10 +191,21 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		return this;
 	}
 
+	/**
+	 * Returns the image URI.
+	 * @returns the image URI; `undefined` if not set.
+	 * @see {@link setImage}
+	 */
 	override getImage(): string | undefined {
 		return this._image;
 	}
 
+	/**
+	 * Sets the image URI, and re-renders the menu if it is changed.
+	 * @param image - the URI of the image
+	 * @param opts - `force` to update even if the image is unchanged.
+	 * @see {@link getImage}
+	 */
 	override setImage(image: string, opts?: Record<string, boolean>): this {
 		const o = this._image;
 		this._image = image;
@@ -188,8 +220,9 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 
 	/**
 	 * Opens the menupopup that belongs to the menu.
-	 * <p>
-	 * Note that this function is only applied when it is topmost menu, i.e. the parent of the menu is {@link Menubar}
+	 *
+	 * This function is only applied when it is the topmost menu, i.e. the parent of the
+	 * menu is {@link Menubar}; it does nothing otherwise.
 	 * @since 6.0.0
 	 */
 	open(): void {
@@ -205,12 +238,19 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	// since ZK 6.5.0 internal use only.
-	/** @internal */
+	/**
+	 * Returns the anchor element of the menu.
+	 * @internal
+	 */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML content of the menu: the image (or an empty placeholder), the
+	 * icon, the label, the separator and the arrow icon. The arrow points down for a
+	 * topmost menu of a horizontal menubar, and right otherwise.
+	 */
 	override domContent_(): string {
 		var label = '<span class="' + this.$s('text') + '">'
 					+ (zUtl.encodeXML(this.getLabel())) + '</span>',
@@ -236,20 +276,27 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	/**
-	 * @returns whether this is an top-level menu, i.e., not owning
-	 * by another {@link Menupopup}.
+	 * Returns whether this is a top-level menu, i.e., not owned by another
+	 * {@link Menupopup}.
+	 * @returns `true` if the parent is not a menupopup.
 	 */
 	isTopmost(): boolean {
 		return this._topmost;
 	}
 
-	/** @internal */
+	/**
+	 * Records whether it is a top-level menu: the new parent is not a {@link Menupopup}.
+	 */
 	override beforeParentChanged_(newParent: zk.Widget | undefined): void {
 		this._topmost = !!newParent && !(newParent instanceof zul.menu.Menupopup);
 		super.beforeParentChanged_(newParent);
 	}
 
-	/** @internal */
+	/**
+	 * Remembers the child {@link Menupopup}, and drops the content handler of
+	 * {@link setContent}, which is only for a menu without a menupopup; the menu is
+	 * re-rendered without the content popup.
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.menu.Menupopup) {
@@ -260,7 +307,9 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Forgets the removed {@link Menupopup}, and resumes the content handler, if any.
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.menupopup) {
@@ -272,7 +321,8 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	/**
-	 * @returns the {@link Menubar} that contains this menu, or null if not available.
+	 * Returns the {@link Menubar} that contains this menu.
+	 * @returns the menubar; `undefined` if not available.
 	 */
 	getMenubar(): zul.menu.Menubar | undefined {
 		for (var p: zk.Widget | undefined = this.parent; p; p = p.parent) {
@@ -285,22 +335,41 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		return undefined;
 	}
 
+	/**
+	 * Shows the content popup of {@link setContent}, if any. It is called when the user
+	 * clicks a menu that has no menupopup.
+	 * @see {@link setContent}
+	 */
 	onShow(): void {
 		if (this._contentHandler)
 			this._contentHandler.onShow();
 	}
 
+	/**
+	 * Hides the content popup of {@link setContent} unless the origin is inside this
+	 * menu. It is called by the `onFloatUp` watch.
+	 * @param ctl - the watch controller
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if (this._contentHandler)
 			this._contentHandler.onFloatUp(ctl);
 	}
 
+	/**
+	 * Hides the content popup of {@link setContent}, if any. It is called by the
+	 * `onHide` watch.
+	 */
 	onHide(): void {
 		if (this._contentHandler)
 			this._contentHandler.onHide();
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the anchor of the menu, or falls back to the default.
+	 * @param timeout - the delay, in milliseconds, before focusing
+	 * @param ignoreActive - `true` to skip the active (focus) effect of the menu
+	 * @returns `true` if the anchor is focused, or the result of the super method.
+	 */
 	override focus_(timeout?: number, ignoreActive?: boolean/* used for Menupopup.js*/): boolean {
 		// No isTopmost() gate, as in Menuitem: the root <li> is role="none" with no tabindex,
 		// so the Widget.focus_ fallback cannot focus a submenu row.
@@ -318,7 +387,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	// used for Menupopup.js
-	/** @internal */
+	/**
+	 * Returns the previous enabled and visible menu, wrapping around the menubar.
+	 * @internal
+	 */
 	_getPrevVisibleMenu(): zul.menu.Menu {
 		var prev = this.previousSibling;
 		if (!prev) {
@@ -330,7 +402,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	// used for Menupopup.js
-	/** @internal */
+	/**
+	 * Returns the next enabled and visible menu, wrapping around the menubar.
+	 * @internal
+	 */
 	_getNextVisibleMenu(): zul.menu.Menu {
 		var next = this.nextSibling;
 		if (!next) {
@@ -341,7 +416,14 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		return next ? _nextVisibleMenu(next) : this;
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys of a topmost menu: Up closes the menupopup and gives the menu
+	 * the focus effect, Down opens the menupopup and moves the focus into it, Enter and
+	 * Space click the menu (`onClick` is fired if listened, otherwise the menupopup is
+	 * toggled; the keys are rotated for a vertical menubar), and Tab removes the active
+	 * effect. Then calls the super method.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 
 		if (this.isTopmost()) {
@@ -401,14 +483,24 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Does not handle the arrow keys, so they reach the menupopup, and handles the other
+	 * keys as the super method does.
+	 * @param evt - the widget event
+	 * @param simulated - see the super method
+	 * @returns `false` for an arrow key; the result of the super method otherwise.
+	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		// ZK-5805, as in Menuitem: the arrows must reach the menupopup rather than be consumed
 		// as an ancestor's CtrlKey.
 		return evt.keyCode >= 37 && evt.keyCode <= 40 ? false : super.afterKeyDown_(evt, simulated);
 	}
 
-	/** @internal */
+	/**
+	 * Applies the focus effect to a topmost menu, removing that of the last target; then
+	 * calls the super method.
+	 * @param evt - the widget event
+	 */
 	override doFocus_(evt: zk.Event): void {
 		if (this.isTopmost()) {
 			var menubar = this.getMenubar(),
@@ -424,7 +516,11 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		super.doFocus_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the focus, blur and mouse enter and leave of
+	 * the anchor, and binds the content handler.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -444,7 +540,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			this._contentHandler.bind();
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also removes the listeners and the content handler.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var anc = this.getAnchor_()!;
 		this.domUnlisten_(anc, 'onFocus', 'doFocus_')
@@ -483,7 +582,12 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Opens or closes the menupopup, fires `onClick` (if listened) or shows the content,
+	 * unless disabled. The event is always stopped, so the click is not propagated.
+	 * @param evt - the widget event
+	 * @param popupOnly - not used by this implementation.
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (!this._disabled) {
 			if (this.menupopup) {
@@ -497,7 +601,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		evt.stop();
 	}
 
-	/** @internal */
+	/**
+	 * Shows the content popup of a non-topmost menu; then calls the super method.
+	 * @param evt - the widget event
+	 */
 	override doMouseOver_(evt: zk.Event): void {
 		if (!this.isTopmost()) {
 			this._showContentHandler();
@@ -577,6 +684,11 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 			(this.$class as typeof Menu)._rmActive(this);
 	}
 
+	/**
+	 * Returns the DOM node of the image: the first child of the anchor.
+	 * @returns the image node; `undefined` if there is no image or hover image, or the
+	 * widget is not bound.
+	 */
 	override getImageNode(): HTMLImageElement | undefined {
 		if (!this._eimg && (this._image || this._hoverImage)) {
 			var n = this.$n();
@@ -586,12 +698,21 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 		return this._eimg;
 	}
 
-	/** @internal */
+	/**
+	 * Returns `true` for a descendant {@link Menupopup}, so an `onFloatUp` fired by this
+	 * menu does not close its own menupopup.
+	 * @param des - the descendant widget
+	 * @returns `true` for a menupopup.
+	 */
 	override ignoreDescendantFloatUp_(des: zk.Widget): boolean {
 		return des && des instanceof zul.menu.Menupopup;
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether the menu is laid out vertically: it is topmost and its menubar is
+	 * vertical.
+	 * @internal
+	 */
 	isVertical_(): boolean {
 		if (this.isTopmost()) {
 			var bar = this.getMenubar();
@@ -640,7 +761,10 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	}
 
 	// Prior to TS migration, this method was accidentally declared in ContentHandler.
-	/** @internal */
+	/**
+	 * Renders a placeholder, in the form of an empty `li`, for the deferred rendering.
+	 * @param out - the array to push the HTML into
+	 */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<li', this.domAttrs_({domClass: true}), ' class="z-renderdefer"></li>');
 	}
@@ -657,12 +781,22 @@ export class ContentHandler extends zk.Object {
 	/** @internal */
 	_pp?: HTMLElement;
 
+	/**
+	 * Creates the content handler.
+	 * @param wgt - the menu that owns the content
+	 * @param content - the embedded content
+	 */
 	constructor(wgt: zul.menu.Menu, content: string) {
 		super();
 		this._wgt = wgt;
 		this._content = content;
 	}
 
+	/**
+	 * Sets the content, and re-renders the menu if it is changed.
+	 * @param content - the embedded content
+	 * @returns this handler
+	 */
 	setContent(content: string | undefined): this {
 		if (this._content != content || !this._pp) {
 			this._content = content;
@@ -671,6 +805,10 @@ export class ContentHandler extends zk.Object {
 		return this;
 	}
 
+	/**
+	 * Renders the content popup, with the content sanitized.
+	 * @param out - the array to push the HTML into
+	 */
 	redraw(out: string[]): void {
 		var wgt = this._wgt;
 
@@ -678,6 +816,10 @@ export class ContentHandler extends zk.Object {
 			'" style=""><div class="', wgt.$s('content-body'), '">', DOMPurify.sanitize(this._content!), '</div></div>');
 	}
 
+	/**
+	 * Binds the content popup: listens to the click of the menu (if it has no menupopup)
+	 * and to the mouse entering and leaving of the popup.
+	 */
 	bind(): void {
 		var wgt = this._wgt;
 		if (!wgt.menupopup) {
@@ -692,6 +834,7 @@ export class ContentHandler extends zk.Object {
 			.on('mouseleave', this.proxy(this._doMouseLeave));
 	}
 
+	/** Unbinds the content popup and removes the listeners. */
 	unbind(): void {
 		var wgt = this._wgt;
 		if (!wgt.menupopup) {
@@ -709,6 +852,10 @@ export class ContentHandler extends zk.Object {
 		this._pp = undefined;
 	}
 
+	/**
+	 * Returns whether the content popup is visible.
+	 * @returns `true` if it is visible.
+	 */
 	isOpen(): boolean {
 		var pp = this._pp;
 		return (!!pp && zk(pp).isVisible());
@@ -726,6 +873,7 @@ export class ContentHandler extends zk.Object {
 		if (menubar) menubar._bOver = false;
 	}
 
+	/** Shows the content popup at the position of {@link getPosition}. */
 	onShow(): void {
 		var wgt = this._wgt,
 			pp = this._pp;
@@ -740,6 +888,7 @@ export class ContentHandler extends zk.Object {
 		this.syncShadow();
 		}
 
+	/** Hides the content popup. */
 	onHide(): void {
 		var pp = this._pp;
 		if (!pp || !zk(pp).isVisible()) return;
@@ -751,26 +900,37 @@ export class ContentHandler extends zk.Object {
 		this.hideShadow();
 	}
 
+	/**
+	 * Hides the content popup unless the origin of the watch is inside the menu.
+	 * @param ctl - the watch controller
+	 */
 	onFloatUp(ctl: zk.ZWatchController): void {
 		if (!zUtl.isAncestor(this._wgt, ctl.origin))
 			this.onHide();
 	}
 
+	/** Creates the shadow of the content popup if required, and synchronizes it. */
 	syncShadow(): void {
 		if (!this._shadow)
 			this._shadow = new zk.eff.Shadow(this._wgt.$n_('cnt-pp'), {stackup: zk.useStackup as boolean});
 		this._shadow.sync();
 	}
 
+	/** Hides the shadow of the content popup. */
 	hideShadow(): void {
 		if (this._shadow)
 			this._shadow.hide();
 	}
 
+	/** Destroys the handler by re-rendering the menu without it. */
 	destroy(): void {
 		this._wgt.rerender();
 	}
 
+	/**
+	 * Returns the position of the content popup against the menu.
+	 * @returns `end_before` for a vertical menu; `after_start` otherwise.
+	 */
 	getPosition(): 'end_before' | 'after_start' {
 		var wgt = this._wgt;
 		return wgt.isVertical_() ? 'end_before' : 'after_start';

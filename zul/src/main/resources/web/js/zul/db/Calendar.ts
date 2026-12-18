@@ -17,9 +17,13 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 /** The date related widgets, such as datebox and calendar.
  */
 
+/** The options of marking (re-painting) the selected date of a calendar. */
 export interface MarkCalOptions {
+	/** Whether the date is in the same month as the currently shown one. */
 	sameMonth?: boolean;
+	/** Whether to skip focusing the anchor of the calendar after marking. */
 	silent?: boolean;
+	/** If truthy, Firefox defers the focus of the anchor to the next task. */
 	timeout?: number;
 }
 interface TimeZoneWidget extends zk.Widget {
@@ -49,35 +53,40 @@ function _getTimeZone(wgt: zul.db.Calendar): string | undefined {
 	return tz ? tz : wgt._defaultTzone;
 }
 
-/** @class zul.db.Renderer
+/**
  * The renderer used to render a calendar.
- * It is designed to be overridden
+ * It is designed to be overridden: replace a function of `zul.db.Renderer` to
+ * customize the look of every calendar (and of the calendar of a datebox).
  */
 export var Renderer = {
 	/**
-	 * @returns the HTML fragment representing a day cell.
+	 * Returns the HTML fragment representing a day cell.
 	 * By overriding this method, you could customize the look of a day cell.
-	 * @defaultValue day
 	 * @param cal - the calendar
 	 * @param y - the year
 	 * @param m - the month (between 0 to 11)
 	 * @param day - the day (between 1 to 31)
-	 * @param monthofs - the month offset. If the day is in the same month
+	 * @param monthofs - the month offset: `0` if the day is in the shown month, `-1`
+	 * for the previous month and `1` for the next month
+	 * @returns the HTML fragment
+	 * @defaultValue the day of the month, as a string
 	 * @since 5.0.3
 	 */
 	cellHTML(cal: zul.db.Calendar, y: number, m: number, day: number, monthofs: number): string {
 		return String(day);
 	},
 	/**
-	 * @returns the label of a date cell.
+	 * Returns the label of a date cell.
 	 * By overriding this method, you could customize the aria-label of a day cell.
-	 * @defaultValue dd MMMM, yyyy
 	 * @param cal - the calendar
 	 * @param y - the year
 	 * @param m - the month (between 0 to 11)
 	 * @param day - the day (between 1 to 31)
-	 * @param monthofs - the month offset. If the day is in the same month
+	 * @param monthofs - the month offset: `0` if the day is in the shown month, `-1`
+	 * for the previous month and `1` for the next month
 	 * @param dayofweek - the day of the week (between 0 to 6)
+	 * @returns the label
+	 * @defaultValue the day, the full month name and the year, such as `5 January, 2024`
 	 * @since 9.5.0
 	 */
 	cellAriaLabel(cal: zul.db.Calendar, y: number, m: number, day: number, monthofs: number, dayofweek: number): string {
@@ -85,8 +94,7 @@ export var Renderer = {
 		return day + ' ' + localizedSymbols.FMON![m] + ', ' + y;
 	},
 	/**
-	 * Called before {@link zul.db.Calendar#redraw} is invoked.
-	 * @defaultValue does nothing
+	 * Called before {@link zul.db.Calendar.redraw} is invoked. The default does nothing.
 	 * @param cal - the calendar
 	 * @since 5.0.3
 	 */
@@ -94,13 +102,15 @@ export var Renderer = {
 		// empty on purpose
 	},
 	/**
-	 * Tests if the specified date is disabled.
-	 * @defaultValue it depends on the constraint, if any
+	 * Tests if the specified date is disabled. The default checks the disabled dates,
+	 * the constraint (`no past`, `no future`, `no today`) and the begin and end dates of
+	 * the calendar.
 	 * @param cal - the calendar
 	 * @param y - the year
 	 * @param m - the month (between 0 to 11)
 	 * @param v - the day (between 1 to 31)
 	 * @param today - today
+	 * @returns `true` if the date is disabled
 	 * @since 5.0.3
 	 */
 	disabled(cal: zul.db.Calendar, y: number, m: number, v: number, today: DateImpl): boolean {
@@ -135,26 +145,28 @@ export var Renderer = {
 		return result;
 	},
 	/**
-	 * @returns the label of the week of year.
-	 * @defaultValue the string of the value
+	 * Returns the label of the week of year.
 	 * @param wgt - the calendar widget
 	 * @param val - number of the week of the value
+	 * @returns the label
+	 * @defaultValue the number as a string
 	 * @since 6.5.0
 	 */
 	labelOfWeekOfYear(wgt: zul.db.Calendar, val: number): string {
 		return String(val);
 	},
 	/**
-	 * @returns the title of the week of year.
-	 * @defaultValue 'Wk'
+	 * Returns the title of the week of year column.
 	 * @param wgt - the calendar widget
+	 * @returns the title
+	 * @defaultValue `'Wk'`
 	 * @since 6.5.0
 	 */
 	titleOfWeekOfYear(wgt: zul.db.Calendar): string {
 		return 'Wk';
 	},
 	/**
-	 * Generates the title of the content HTML.
+	 * Generates the title of the content HTML, according to the current view.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -217,7 +229,7 @@ export var Renderer = {
 		}
 	},
 	/**
-	 * Renderer the dayView for this calendar
+	 * Renders the day view (the grid of the days of a month) for this calendar.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -246,7 +258,7 @@ export var Renderer = {
 		out.push('</tbody></table>');
 	},
 	/**
-	 * Renderer the monthView for this calendar
+	 * Renders the month view (the grid of the twelve months) for this calendar.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -268,7 +280,7 @@ export var Renderer = {
 		out.push('</tbody></table>');
 	},
 	/**
-	 * Renderer the yearView for this calendar
+	 * Renders the year view (the grid of a decade of years) for this calendar.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -306,7 +318,7 @@ export var Renderer = {
 		out.push('</tbody></table>');
 	},
 	/**
-	 * Renderer the decadeView for this calendar
+	 * Renders the decade view (the grid of a century of decades) for this calendar.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -352,7 +364,9 @@ export var Renderer = {
 		out.push('</tbody></table>');
 	},
 	/**
-	 * Renderer the today link for this calendar
+	 * Renders the text of the today link for this calendar; the default is the label
+	 * of {@link zul.db.Calendar.getTodayLinkLabel}, or today formatted with the format of
+	 * the calendar.
 	 * @param wgt - the calendar widget
 	 * @param out - an array to output HTML fragments.
 	 * @param localizedSymbols - the symbols for localization
@@ -385,11 +399,24 @@ export var Renderer = {
 };
 zul.db.Renderer = Renderer;
 
+/** The data of the `onChange` event of a calendar. */
 export interface CalendarOnChangeData {
+	/** The selected date. */
 	value?: DateImpl;
+	/** Whether the popup holding the calendar shall be closed. */
 	shallClose: boolean;
+	/** Whether the view was shifted (such as by the arrow buttons) rather than a date
+	 * selected.
+	 */
 	shiftView: boolean;
 }
+/**
+ * A calendar to select a date.
+ *
+ * The corresponding Java class is `org.zkoss.zul.Calendar`.
+ * The default ZCSS class is `z-calendar`. It fires `onChange` when the user selects a
+ * date, and the calendar of a {@link Datebox} is a popup of this class.
+ */
 @zk.WrapClass('zul.db.Calendar')
 export class Calendar extends zul.Widget {
 	/** @internal */
@@ -420,20 +447,30 @@ export class Calendar extends zul.Widget {
 	_weekOfYear?: boolean;
 	/** @internal */
 	_showTodayLink?: boolean;
+	/** The hidden input holding the formatted value, created when {@link setName} is
+	 * used; `undefined` otherwise.
+	 */
 	efield?: HTMLInputElement;
 	/** @internal */
 	_fmt?: string;
 	/** @internal */
 	_todayLinkLabel?: string;
 
+	/**
+	 * Creates the calendar; it listens to its own `onChange` to update the hidden input.
+	 */
 	constructor() {
 		super();
 		this.listen({onChange: this}, -1000);
 	}
 
 	/**
-	 * Assigns a value to this component.
-	 * @param value - the date to assign. If null, today is assumed.
+	 * Assigns a value to this component, and re-renders it if it is changed.
+	 * @param value - the date to assign. The server never sends null (it substitutes
+	 * today). On the client, null throws unless the parent supplies a time zone, as a
+	 * datebox does.
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link getValue}
 	 */
 	setValue(value: DateImpl, opts?: Record<string, boolean>): this {
 		const o = this._value;
@@ -451,7 +488,11 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the value that is assigned to this component.
+	 * Returns the value that is assigned to this component.
+	 * @returns the value; `undefined` if not assigned (see {@link getTime}).
+	 * @defaultValue `undefined` until set; a server-side calendar always sends a value
+	 * (today by default)
+	 * @see {@link setValue}
 	 */
 	getValue(): DateImpl | undefined {
 		return this._value;
@@ -460,6 +501,7 @@ export class Calendar extends zul.Widget {
 	/**
 	 * Sets default time zone that this calendar belongs to.
 	 * @param defaultTzone - the time zone's ID, such as "America/Los_Angeles".
+	 * @see {@link getDefaultTzone}
 	 */
 	setDefaultTzone(defaultTzone: string): this {
 		this._defaultTzone = defaultTzone;
@@ -467,23 +509,33 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns default time zone that this calendar belongs to, such as "America/Los_Angeles".
+	 * Returns default time zone that this calendar belongs to, such as
+	 * "America/Los_Angeles". The time zone of the parent, such as a datebox, takes
+	 * precedence.
+	 * @returns the time zone's ID; `undefined` if not set.
+	 * @see {@link setDefaultTzone}
 	 */
 	getDefaultTzone(): string | undefined {
 		return this._defaultTzone;
 	}
 
 	/**
-	 * Set the date limit for this component with yyyyMMdd format,
-	 * such as 20100101 is mean Jan 01 2010
+	 * Sets the date limit for this component with yyyyMMdd format,
+	 * such as 20100101 is mean Jan 01 2010. The constraint may also be `no past`,
+	 * `no future` or `no today`.
 	 *
-	 * <dl>
-	 * <dt>Example:</dt>
-	 * <dd>between 20091201 and 20091231</dd>
-	 * <dd>before 20091201</dd>
-	 * <dd>after 20091231</dd>
-	 * </dl>
-	 *
+	 * The calendar is re-rendered if it is declared in a ZUL page (not as the popup of
+	 * a datebox).
+	 * @example
+	 * The following constraints are accepted:
+	 * ```ts
+	 * cal.setConstraint('between 20091201 and 20091231');
+	 * cal.setConstraint('before 20091201');
+	 * cal.setConstraint('after 20091231');
+	 * ```
+	 * @param constraint - the constraint; `undefined` to remove it
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getConstraint}
 	 */
 	setConstraint(constraint: string | undefined, opts?: Record<string, boolean>): this {
 		const o = this._constraint;
@@ -502,7 +554,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the constraint of this component.
+	 * Returns the constraint of this component.
+	 * @returns the constraint; `undefined` if none.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setConstraint}
 	 */
 	getConstraint(): string | undefined {
 		return this._constraint;
@@ -510,14 +565,18 @@ export class Calendar extends zul.Widget {
 
 	/**
 	 * Sets the name of this component.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
 	 *
 	 * @param name - the name of this component.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -532,14 +591,18 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the name of this component.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 * Returns the name of this component.
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
-	 * <p>Don't use this method if your application is purely based
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
-	 * @defaultValue `null`.
+	 * @returns the name; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setName}
 	 */
 	getName(): string | undefined {
 		return this._name;
@@ -547,7 +610,10 @@ export class Calendar extends zul.Widget {
 
 	/**
 	 * Sets whether enable to show the week number within the current year or
-	 * not. [ZK EE]
+	 * not. [ZK EE] The calendar is re-rendered only with the EE edition.
+	 * @param weekOfYear - whether to show the week number
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isWeekOfYear}
 	 * @since 6.5.0
 	 */
 	setWeekOfYear(weekOfYear: boolean, opts?: Record<string, boolean>): this {
@@ -563,8 +629,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether enable to show the week number within the current year or not.
+	 * Returns whether enable to show the week number within the current year or not.
+	 * @returns `true` if the week number is shown
 	 * @defaultValue `false`
+	 * @see {@link setWeekOfYear}
 	 * @since 6.5.0
 	 */
 	isWeekOfYear(): boolean {
@@ -573,6 +641,9 @@ export class Calendar extends zul.Widget {
 
 	/**
 	 * Sets whether enable to show the link that jump to today in day view
+	 * @param showTodayLink - whether to show the link
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isShowTodayLink}
 	 * @since 8.0.0
 	 */
 	setShowTodayLink(showTodayLink: boolean, opts?: Record<string, boolean>): this {
@@ -587,8 +658,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether enable to show the link that jump to today in day view
+	 * Returns whether enable to show the link that jump to today in day view
+	 * @returns `true` if the link is shown
 	 * @defaultValue `false`
+	 * @see {@link setShowTodayLink}
 	 * @since 8.0.0
 	 */
 	isShowTodayLink(): boolean {
@@ -597,6 +670,9 @@ export class Calendar extends zul.Widget {
 
 	/**
 	 * Sets the label of the link that jump to today in day view
+	 * @param todayLinkLabel - the label; empty to use today formatted with the format
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTodayLinkLabel}
 	 * @since 8.0.4
 	 */
 	setTodayLinkLabel(todayLinkLabel: string, opts?: Record<string, boolean>): this {
@@ -611,7 +687,11 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the label of the link that jump to today in day view
+	 * Returns the label of the link that jump to today in day view
+	 * @returns the label; `undefined` if not set, in which case today formatted with
+	 * the format of the calendar is shown.
+	 * @defaultValue `undefined`
+	 * @see {@link setTodayLinkLabel}
 	 * @since 8.0.4
 	 */
 	getTodayLinkLabel(): string | undefined {
@@ -619,7 +699,9 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry
+	 * with the Java component's `getValueInZonedDateTime`.
+	 * @returns the value; `undefined` if not assigned
 	 * @since 10.0.0
 	 */
 	getValueInZonedDateTime(): DateImpl | undefined {
@@ -627,7 +709,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInZonedDateTime`.
+	 * @param valueInZonedDateTime - the date to assign
+	 * @param opts - `force` to re-render even if the value is unchanged.
 	 * @since 10.0.0
 	 */
 	setValueInZonedDateTime(valueInZonedDateTime: DateImpl, opts?: Record<string, boolean>): this {
@@ -635,7 +720,9 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry
+	 * with the Java component's `getValueInLocalDateTime`.
+	 * @returns the value; `undefined` if not assigned
 	 * @since 10.0.0
 	 */
 	getValueInLocalDateTime(): DateImpl | undefined {
@@ -643,7 +730,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalDateTime`.
+	 * @param valueInLocalDateTime - the date to assign
+	 * @param opts - `force` to re-render even if the value is unchanged.
 	 * @since 10.0.0
 	 */
 	setValueInLocalDateTime(valueInLocalDateTime: DateImpl, opts?: Record<string, boolean>): this {
@@ -651,7 +741,9 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry
+	 * with the Java component's `getValueInLocalDate`.
+	 * @returns the value; `undefined` if not assigned
 	 * @since 10.0.0
 	 */
 	getValueInLocalDate(): DateImpl | undefined {
@@ -659,7 +751,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalDate`.
+	 * @param valueInLocalDate - the date to assign
+	 * @param opts - `force` to re-render even if the value is unchanged.
 	 * @since 10.0.0
 	 */
 	setValueInLocalDate(valueInLocalDate: DateImpl, opts?: Record<string, boolean>): this {
@@ -667,7 +762,9 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component getter symmetry, it will call getValue
+	 * Returns the value; it is {@link getValue} under another name, for the symmetry
+	 * with the Java component's `getValueInLocalTime`.
+	 * @returns the value; `undefined` if not assigned
 	 * @since 10.0.0
 	 */
 	getValueInLocalTime(): DateImpl | undefined {
@@ -675,23 +772,41 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * A method for component setter symmetry, it will call setValue
+	 * Sets the value; it is {@link setValue} under another name, for the symmetry with
+	 * the Java component's `setValueInLocalTime`.
+	 * @param valueInLocalTime - the date to assign
+	 * @param opts - `force` to re-render even if the value is unchanged.
 	 * @since 10.0.0
 	 */
 	setValueInLocalTime(valueInLocalTime: DateImpl, opts?: Record<string, boolean>): this {
 		return this.setValue(valueInLocalTime, opts);
 	}
 
+	/**
+	 * Renders the calendar, after calling {@link Renderer.beforeRedraw}.
+	 * @param out - the array to push the HTML into
+	 * @param skipper - the skipper
+	 */
 	override redraw(out: string[], skipper?: zk.Skipper): void {
 		Renderer.beforeRedraw(this);
 		super.redraw(out, skipper);
 	}
 
+	/**
+	 * Updates the hidden input of {@link setName} when the user selects a date. It is the
+	 * listener of the `onChange` event of this calendar.
+	 * @param evt - the event, whose data holds the selected `value`
+	 */
 	onChange(evt: zk.Event): void {
 		this._updFormData((evt.data as {value: DateImpl}).value);
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys: in the day view, the arrow keys move the selected date by a day
+	 * or a week; in the other views they step months or years. Page Up and Page Down
+	 * shift by a month (a year with Shift), and Space or Enter select the date.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 
 		const currentView = this._view;
@@ -877,7 +992,10 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the format of this component.
+	 * Returns the format of this component, which formats the hidden input of
+	 * {@link setName} and the today link.
+	 * @returns the format
+	 * @defaultValue `"yyyy/MM/dd"`
 	 */
 	getFormat(): string {
 		return this._fmt || 'yyyy/MM/dd';
@@ -895,7 +1013,11 @@ export class Calendar extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the anchor of the calendar and marks the selected date.
+	 * @param timeout - if truthy, Firefox defers the focus to the next task
+	 * @returns `true`
+	 */
 	override focus_(timeout: number): boolean {
 		if (this._view != 'decade')
 			this._markCal({timeout: timeout});
@@ -907,7 +1029,11 @@ export class Calendar extends zul.Widget {
 		return true;
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the clicks on the title, the days, the arrows
+	 * and the today link, and to the mouse wheel.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var node = this.$n(),
@@ -929,7 +1055,10 @@ export class Calendar extends zul.Widget {
 		this._updFormData(this.getTime());
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also removes the listeners.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var node = this.$n(),
 			title = this.$n('title'),
@@ -947,6 +1076,11 @@ export class Calendar extends zul.Widget {
 		this.efield = undefined;
 	}
 
+	/**
+	 * Re-renders the calendar; it also restores the arrow states after the redraw.
+	 * @param skipper - the skipper, or the delay in milliseconds
+	 * @returns this calendar
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		if (this.desktop) {
 			var s = this.$n()!.style,
@@ -1012,8 +1146,9 @@ export class Calendar extends zul.Widget {
 	}
 
 	/**
-	 * @returns the Date that is assigned to this component.
-	 *  <p>returns today if value is null
+	 * Returns the date that is assigned to this component.
+	 * @returns the value, or today (in the time zone of the calendar) if the value is
+	 * not assigned
 	 */
 	getTime(): DateImpl {
 		return this._value || zUtl.today(this.getFormat(), _getTimeZone(this));
@@ -1256,6 +1391,12 @@ export class Calendar extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Returns the symbols used for the localization, such as the names of the months and
+	 * the days of the week.
+	 * @returns the symbols of this calendar if set, otherwise the ones of the browser
+	 * locale
+	 */
 	getLocalizedSymbols(): zk.LocalizedSymbols {
 		return this._localizedSymbols || {
 			DOW_1ST: zk.DOW_1ST,
@@ -1422,7 +1563,11 @@ export class Calendar extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class names; it also adds the one of the week-of-year column.
+	 * @param no - the parts to exclude
+	 * @returns the CSS class names
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var cls = '';
 		if (this._weekOfYear)
@@ -1430,12 +1575,20 @@ export class Calendar extends zul.Widget {
 		return cls + super.domClass_(no);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the speed of the animation of shifting the view.
+	 * @returns `slow`, `fast` or the duration in milliseconds
+	 * @protected
+	 */
 	animationSpeed_(): 'slow' | 'fast' | number {
 		return zk(this).getAnimationSpeed();
 	}
 
-	/** @internal */
+	/**
+	 * Returns the anchor element of the calendar.
+	 * @returns the anchor; `undefined` if the calendar is not rendered.
+	 * @internal
+	 */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');
 	}

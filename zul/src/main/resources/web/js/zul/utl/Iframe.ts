@@ -18,9 +18,11 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * Includes an inline frame.
  *
- * <p>Unlike HTML iframe, this component doesn't have the frameborder
+ * Unlike HTML iframe, this component doesn't have the frameborder
  * property. Rather, use the CSS style to customize the border (like
  * any other components).
+ *
+ * The corresponding Java class is `org.zkoss.zul.Iframe`.
  */
 @zk.WrapClass('zul.utl.Iframe')
 export class Iframe extends zul.Widget<HTMLIFrameElement> {
@@ -36,16 +38,20 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	_autohide = false;
 
 	/**
-	 * @returns the src.
-	 * @defaultValue `null`.
+	 * Returns the src.
+	 * @returns the source URL; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setSrc}
 	 */
 	getSrc(): string | undefined {
 		return this._src;
 	}
 
 	/**
-	 * Sets the src.
+	 * Sets the src, which loads the page into the frame at once if the widget is bound.
 	 * @param src - the source URL. If null or empty, nothing is included.
+	 * @param opts - `force` to reload even if the value is unchanged.
+	 * @see {@link getSrc}
 	 */
 	setSrc(src: string, opts?: Record<string, boolean>): this {
 		const o = this._src;
@@ -60,8 +66,10 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	}
 
 	/**
-	 * @returns the scroll bars.
+	 * Returns the scroll bars.
+	 * @returns `true`, `false`, `yes`, `no` or `auto`
 	 * @defaultValue `"auto"`
+	 * @see {@link setScrolling}
 	 * @deprecated as of release 7.0.0, use CSS instead.
 	 */
 	getScrolling(): string | undefined {
@@ -69,9 +77,12 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	}
 
 	/**
-	 * Define scroll bars
-	 * @param scrolling - "true", "false", "yes" or "no" or "auto", "auto" by default
-	 * If null, "auto" is assumed.
+	 * Defines the scroll bars. The frame is updated in place on Firefox and Opera, and
+	 * re-rendered on the other browsers.
+	 * @param scrolling - `true`, `false`, `yes`, `no` or `auto`; if empty, `auto` is
+	 * assumed.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getScrolling}
 	 * @deprecated as of release 7.0.0, use CSS instead.
 	 */
 	setScrolling(scrolling: string, opts?: Record<string, boolean>): this {
@@ -94,8 +105,11 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 
 
 	/**
-	 * @returns the alignment.
-	 * @defaultValue `null` (use browser default).
+	 * Returns the alignment.
+	 * @returns the alignment; `undefined` if not set, in which case the browser default
+	 * is used.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setAlign}
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	getAlign(): string | undefined {
@@ -105,6 +119,9 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	/**
 	 * Sets the alignment: one of top, middle, bottom, left, right and
 	 * center.
+	 * @param align - the alignment
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getAlign}
 	 * @deprecated as of release 6.0.0, use CSS instead.
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
@@ -120,8 +137,11 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	}
 
 	/**
-	 * @returns the frame name.
-	 * @defaultValue `null` (use browser default).
+	 * Returns the frame name.
+	 * @returns the frame name; `undefined` if not set, in which case the browser default
+	 * is used.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setName}
 	 */
 	getName(): string | undefined {
 		return this._name;
@@ -129,6 +149,9 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 
 	/**
 	 * Sets the frame name.
+	 * @param name - the frame name
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -143,20 +166,20 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	}
 
 	/**
-	 * @returns whether to automatically hide this component if
+	 * Returns whether to automatically hide this component if
 	 * a popup or dropdown is overlapped with it.
 	 *
-	 * @defaultValue `false`.
-	 *
-	 * <p>If an iframe contains PDF or other non-HTML resource,
-	 * it is possible that it obscues the popup that shall be shown
-	 * above it. To resolve this, you have to specify autohide="true"
+	 * If an iframe contains PDF or other non-HTML resource,
+	 * it is possible that it obscures the popup that shall be shown
+	 * above it. To resolve this, you have to specify `autohide="true"`
 	 * to this component, and specify the following in the page:
-	 * ```html
-	 * <script content="zk.useStack='auto';"?>
+	 * @example
+	 * ```xml
+	 * <?script content="zk.useStack='auto';"?>
 	 * ```
-	 * <p>Refer to <a href="http://books.zkoss.org/wiki/ZK_Client-side_Reference/Customization/Stackup_and_Shadow">Stackup and Shadow</a>
-	 * for more information.
+	 * @returns `true` if the frame is hidden when a popup overlaps it.
+	 * @defaultValue `false`
+	 * @see {@link setAutohide}
 	 */
 	isAutohide(): boolean {
 		return this._autohide;
@@ -164,7 +187,11 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 
 	/**
 	 * Sets whether to automatically hide this component if
-	 * a popup or dropdown is overlapped with it.
+	 * a popup or dropdown is overlapped with it. Refer to {@link isAutohide} for more
+	 * information.
+	 * @param autohide - whether to hide it automatically
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isAutohide}
 	 */
 	setAutohide(autohide: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autohide;
@@ -178,7 +205,10 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; the `src` is loaded after the widget is bound.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this._src) {
@@ -186,7 +216,12 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns the DOM attributes; it also adds the `src` placeholder, the `scrolling`,
+	 * `align`, `name` and `z_autohide` attributes.
+	 * @param no - the attributes to exclude
+	 * @returns the DOM attributes
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ attr = super.domAttrs_(no)
 				+ ' src="' + /*safe*/ zjq.src0 + '" frameborder="0"',

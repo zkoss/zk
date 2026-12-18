@@ -179,18 +179,50 @@ function ignoredrag(dg: zk.Draggable, p: zk.Offset, evt: zk.Event): boolean {
 	return (dg.control as unknown as WScroll).edragBody != evt.domTarget;
 }
 
+/** The options of {@link WScroll}. */
 export interface WScrollOptions {
+	/** Either `'vertical'` or `'horizontal'`, to indicate that it can be scrolled only
+	 * in the vertical or horizontal direction. Defaults to `'horizontal'`.
+	 */
 	orient: 'vertical' | 'horizontal';
+	/** The start position according to the scrolling area, like the offset top for the
+	 * vertical scrolling and the offset left for the horizontal scrolling. Defaults to
+	 * `0`.
+	 */
 	startPosition: number;
+	/**
+	 * The start step of the scrolling. It is not meant to be negative. Defaults to `0`.
+	 */
 	startStep: number;
+	/** The offset for the scrolling step to shift when the callback functions
+	 * (`onScrollX` and `onScrollY`) are invoked. For example, if the offset is 2, the
+	 * steps passed to the callbacks start at 2. Defaults to `0`.
+	 */
 	offset: number;
 
+	/** The element that the scrollbar is appended to. Defaults to the parent node of
+	 * the control.
+	 */
 	anchor?: HTMLElement | null; // eslint-disable-line zk/noNull
+	/** How many steps are shown in the viewport. It is not meant to be negative. */
 	viewport: number;
+	/** How many steps there are for the scrolling. It is not meant to be negative. */
 	endStep: number;
+	/** The size of the viewport in pixels, like the offsetHeight for the vertical
+	 * scrolling and the offsetWidth for the horizontal scrolling. It is required.
+	 */
 	viewportSize: number;
+	/** Whether to sync the scrolling area size when the scrollbar is created; the
+	 * size is not synced unless it is true (no default).
+	 */
 	syncSize: boolean;
+	/** The callback of the horizontal scrolling, called when the user changes the
+	 * scrolling step; `this` is the widget and `delta` is the step plus `offset`.
+	 */
 	onScrollX?(this: zk.Widget, delta: number): void;
+	/** The callback of the vertical scrolling, called when the user changes the
+	 * scrolling step; `this` is the widget and `delta` is the step plus `offset`.
+	 */
 	onScrollY?(this: zk.Widget, delta: number): void;
 }
 
@@ -198,105 +230,62 @@ export interface WScrollOptions {
  * A wave Scrollbar used to scroll the specific content and provides four controls
  * to navigate the content, such as Home/Previous/Next/End, and also supports the
  * mousewheel control.
+ *
+ * @remarks
+ * It only reports the steps through `onScrollX` and `onScrollY` of the
+ * {@link WScrollOptions | options}; the owner scrolls the content itself.
  */
 @zk.WrapClass('zul.WScroll')
 export class WScroll extends zk.Object {
-	/** The control object for this scrolling that user can scroll the whole content
-	 * @type DOMElement
-	 */
-	//control: null,
-	/** The widget object that owns the control object.
-	 * @type zk.Widget
-	 */
-	//widget: null,
 	/**
-	 * The opts of this scrollbar controls.
-	 * <h4>startPosition</h4>
-	 * int startPosition
-	 * <p>Specifies the start position according to the scrolling area, like offset top for
-	 * the vertical scrolling and offset left for the horizental scrolling.
+	 * The options of this scrollbar.
 	 *
-	 * <h4>startStep</h4>
-	 * int startStep
-	 * <p>Specifies the start step for the scrolling.
-	 * <p>Note: it cannot be negative.
-	 *
-	 * <h4>endStep</h4>
-	 * int endStep
-	 * <p>Specifies how many steps for the scrolling.
-	 * <p>Note: it cannot be negative.
-	 *
-	 * <h4>viewport</h4>
-	 * int viewport
-	 * <p>Specifies how many steps will show in the viewport.
-	 * <p>Note: it cannot be negative.
-	 *
-	 * <h4>viewportSize</h4>
-	 * int viewportSize
-	 * <p>Specifies how many pixels for the viewport size, like offsetHeight for
-	 * vertical scrolling and offsetWidth for horizental scrolling.
-	 * <p>Note: it cannot be negative.
-	 *
-	 * <h4>orient</h4>
-	 * String orient
-	 * <p>Specifies either 'vertical' or 'horizontal' to indicate that it can be
-	 * scrolled only in the vertical or horizontal direction.
-	 * @defaultValue 'horizontal'
-	 *
-	 * <h4>anchor</h4>
-	 * DOMElement anchor
-	 * <p>Specifies the anchor that indicates the scrollbar will be its child node.
-	 * @defaultValue the parent node of the control.
-	 *
-	 * <h4>syncSize</h4>
-	 * boolean syncSize
-	 * <p>Specifies whether to sync the scrolling area size at initial phase.
-	 * @defaultValue `true`.
-	 *
-	 * <h4>onScrollY</h4>
-	 * ```ts
-	 * void onScrollY(int step);
-	 * ```
-	 * <p>Specifies the callback function for the vertical scrolling, when user
-	 * changes the vertical scrolling step.
-	 *
-	 * <h4>onScrollX</h4>
-	 * ```ts
-	 * void onScrollX(int step);
-	 * ```
-	 * <p>Specifies the callback function for the horizental scrolling, when user
-	 * changes the horizental scrolling step.
-	 *
-	 * <h4>offset</h4>
-	 * int offset
-	 * <p>Specifies the offset for the scrolling step to shift when the callback
-	 * functions (onScrollX and onScrollY) are invoked.
-	 * For example, if the offset is 2, then the steps in the onScrollX/Y event
-	 * will start at 2.
-	 * @defaultValue `0`
+	 * The options passed to the constructor, with `orient`, `startPosition`,
+	 * `startStep` and `offset` defaulting to `'horizontal'`, `0`, `0` and `0`.
+	 * `startStep` is updated when the user scrolls.
 	 */
 	opts: WScrollOptions;
 	/** @internal */
 	_gap = 0;
+	/** The control element that the user can scroll with the mouse wheel; the
+	 * scrollbar is appended to {@link anchor} on behalf of it.
+	 */
 	control: HTMLElement;
+	/** The widget that owns the control element. */
 	widget: zk.Widget & {_cols?: number};
 	/** @internal */
 	_scale!: number; // Initialized before use.
 	/** @internal */
 	_isVer: boolean;
+	/** The UUID of {@link widget}. */
 	uid: string;
+	/** The ZCSS class of {@link widget}. */
 	zcls: string;
+	/** The element that the scrollbar is appended to. */
 	anchor: HTMLElement;
 
 	// The following properties are initialized in _initDragdrop which is called
 	// by the constructor.
+	/** The root element of the scrollbar. */
 	node!: HTMLElement;
+	/** The draggable handle, which holds the home, previous, next and end buttons. */
 	edrag!: HTMLElement;
+	/** The body (the part between the buttons) of the handle. */
 	edragBody!: ChildNode;
+	/** The element showing the position while dragging. */
 	epos!: HTMLElement;
+	/** The element at the end of the scrolling area. */
 	eend!: HTMLElement;
+	/** The draggable of the handle. */
 	drag!: zk.Draggable;
 
+	/**
+	 * Creates the scrollbar of the control and appends it to the anchor.
+	 * @param control - the element to scroll with the mouse wheel; its widget owns the
+	 * scrollbar.
+	 * @param opts - the options; `viewportSize` is required, otherwise an error is
+	 * thrown.
+	 */
 	constructor(control: HTMLElement, opts: WScrollOptions) {
 		super();
 		this.control = control;
@@ -324,7 +313,10 @@ export class WScroll extends zk.Object {
 
 	/**
 	 * Syncs the scrolling area and control bar size.
-	 * @param opts - the opts can override the initail opts data for resizing.
+	 *
+	 * The scrollbar is hidden, and the scroll callback is called with the offset to
+	 * reset the scrolling, if all the steps fit in the viewport.
+	 * @param opts - the opts can override the initial opts data for resizing.
 	 */
 	syncSize(opts?: Record<string, unknown>): void {
 		if (opts) {
@@ -738,6 +730,10 @@ export class WScroll extends zk.Object {
 		jq(this.epos).hide();
 	}
 
+	/**
+	 * Destroys the scrollbar: removes the drag handler, the listeners and the DOM
+	 * elements. You cannot use this object any more.
+	 */
 	destroy(): void {
 		this.drag.destroy();
 		this._unlistenMouseEvent();
@@ -746,6 +742,11 @@ export class WScroll extends zk.Object {
 		this.node = this.edrag = this.epos = this.drag = undefined;
 	}
 
+	/**
+	 * Renders the scrollbar DOM elements: the handle with the home, previous, next and
+	 * end buttons, the position bar and the end bar.
+	 * @param p - the element to append the scrollbar to
+	 */
 	redraw(p: HTMLElement): void {
 		var orient = this._isVer ? 'v' : 'h',
 			ocls = this._isVer ? 'vertical' : 'horizontal',
@@ -774,9 +775,11 @@ export class WScroll extends zk.Object {
 	}
 
 	/**
-	 * Sets the easing animation function for the scrolling effects.
-	 * For more details, please refer to jquery's easing plugin.
-	 * http://gsgd.co.uk/sandbox/jquery/easing/
+	 * The easing function of the scrolling effects (Robert Penner's easeOutQuart), with
+	 * the signature
+	 * of a jQuery easing plugin function: `easing(x, t, b, c, d)`. `t` is the current
+	 * time, `b` the beginning value, `c` the change of the value and `d` the duration;
+	 * `x` is not used. It returns the eased value at `t`.
 	 */
 	static easing = easing;
 }

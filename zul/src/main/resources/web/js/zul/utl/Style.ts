@@ -14,12 +14,14 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * The style component used to specify CSS styles for the owner desktop.
- * <p>
- * Note: a style component can appear anywhere in a ZUML page, but it affects
+ *
+ * A style component can appear anywhere in a ZUML page, but it affects
  * all components in the same desktop.
- * <p>
- * Note: if the src and content properties are both set, the later one overrides
+ *
+ * If the `src` and `content` properties are both set, the later one overrides
  * the previous one.
+ *
+ * The corresponding Java class is `org.zkoss.zul.Style`.
  */
 @zk.WrapClass('zul.utl.Style')
 export class Style extends zk.Widget {
@@ -31,17 +33,23 @@ export class Style extends zk.Widget {
 	_media?: string;
 
 	/**
-	 * @returns the URI of an external style sheet.
-	 * @defaultValue `null`.
+	 * Returns the URI of an external style sheet.
+	 * @returns the URI; `undefined` if not set (or if the content is set later).
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setSrc}
 	 */
 	getSrc(): string | undefined {
 		return this._src;
 	}
 
 	/**
-	 * Sets the URI of an external style sheet.
-	 * <p>Calling this method implies setContent(null).
+	 * Sets the URI of an external style sheet, and re-renders the style if it is
+	 * changed.
+	 *
+	 * A changed `src` clears the content, as if `content` were not set.
 	 * @param src - the URI of an external style sheet
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getSrc}
 	 */
 	setSrc(src: string, opts?: Record<string, boolean>): this {
 		const o = this._src;
@@ -56,7 +64,10 @@ export class Style extends zk.Widget {
 	}
 
 	/**
-	 * @returns the content of this style tag.
+	 * Returns the content of this style tag.
+	 * @returns the content; `undefined` if not set (or if the `src` is set later).
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setContent}
 	 * @since 5.0.8
 	 */
 	getContent(): string | undefined {
@@ -64,9 +75,12 @@ export class Style extends zk.Widget {
 	}
 
 	/**
-	 * Sets the content of this style tag.
-	 * <p>Calling this method implies setSrc(null).
+	 * Sets the content of this style tag, and re-renders the style if it is changed.
+	 *
+	 * A changed `content` clears the `src`, as if `src` were not set.
 	 * @param content - the content of this style tag.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getContent}
 	 */
 	setContent(content: string, opts?: Record<string, boolean>): this {
 		const o = this._content;
@@ -81,9 +95,11 @@ export class Style extends zk.Widget {
 	}
 
 	/**
-	 * @returns the media dependencies for this style sheet.
-	 * @defaultValue `null`
-	 * <p>Refer to <a href="http://www.w3.org/TR/CSS2/media.html">media-depedent style sheet</a> for details.
+	 * Returns the media dependencies for this style sheet, such as `print`; it is the
+	 * `media` attribute of the HTML `style` or `link` element.
+	 * @returns the media; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setMedia}
 	 * @since 5.0.3
 	 */
 	getMedia(): string | undefined {
@@ -91,8 +107,11 @@ export class Style extends zk.Widget {
 	}
 
 	/**
-	 * Sets the media dependencies for this style sheet.
+	 * Sets the media dependencies for this style sheet; the DOM element is updated in
+	 * place.
 	 * @param media - the media of this style sheet.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getMedia}
 	 * @since 5.0.3
 	 */
 	setMedia(media: string, opts?: Record<string, boolean>): this {

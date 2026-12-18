@@ -16,13 +16,13 @@ it will be useful, but WITHOUT ANY WARRANTY.
  */
 
 /**
- * 	A ContainerWidget.
- *  <p>Note: it remains empty extension for compatibility after ZK-4894
- *  @see zul.wnd.Window
- *  @see zul.wnd.Panelchildren
- *  @see zul.wgt.Groupbox
- *  @see zul.tab.Tabpanel
+ * The base class of the container widgets: {@link zul.wnd.Window},
+ * {@link zul.wnd.Panelchildren}, {@link zul.wgt.Groupbox} and
+ * {@link zul.tab.Tabpanel}.
  *
+ * @remarks
+ * It adds nothing to {@link zul.Widget} any more; it remains an empty extension for
+ * compatibility.
  */
 @zk.WrapClass('zul.ContainerWidget')
 export class ContainerWidget extends zul.Widget {
