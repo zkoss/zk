@@ -19,11 +19,13 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The U tag.
- * 
+ * The {@code <u>} element: text with a non-textual annotation, such as a spelling error, usually
+ * rendered underlined.
+ *
  * @author jameschu
  */
 public class U extends AbstractTag {
+	/** Creates a {@code <u>} element. */
 	public U() {
 		super("u");
 	}

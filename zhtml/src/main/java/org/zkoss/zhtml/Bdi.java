@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The BDI tag.
- * 
+ * The {@code <bdi>} element: text isolated from the direction of the surrounding text.
+ *
  * @author jameschu
  */
 public class Bdi extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <bdi>} element.
+	 */
 	public Bdi() {
 		super("bdi");
 	}

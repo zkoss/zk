@@ -20,16 +20,21 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The INS tag.
- * 
+ * The {@code <ins>} element: text added to the document.
+ *
  * @author tomyeh
  */
 public class Ins extends AbstractTag {
+	/**
+	 * Constructs the {@code <ins>} element.
+	 */
 	public Ins() {
 		super("ins");
 	}
 	/**
-	 * Returns the cite of this ins tag.
+	 * Returns the {@code cite} attribute, the URL of a document that explains the insertion.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getCite() {
@@ -37,14 +42,19 @@ public class Ins extends AbstractTag {
 	}
 
 	/**
-	 * Sets the cite of this ins tag.
+	 * Sets the {@code cite} attribute.
+	 * @param cite the value, or {@code null} to remove the attribute
+	 * @see #getCite
 	 * @since 8.0.3
 	 */
 	public void setCite(String cite) throws WrongValueException {
 		setDynamicProperty("cite", cite);
 	}
 	/**
-	 * Returns the datetime of this ins tag.
+	 * Returns the {@code datetime} attribute, the date and time of the insertion, in a
+	 * machine-readable format.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getDatetime() {
@@ -52,7 +62,9 @@ public class Ins extends AbstractTag {
 	}
 
 	/**
-	 * Sets the datetime of this ins tag
+	 * Sets the {@code datetime} attribute.
+	 * @param datetime the value, or {@code null} to remove the attribute
+	 * @see #getDatetime
 	 * @since 8.0.3
 	 */
 	public void setDatetime(String datetime) throws WrongValueException {

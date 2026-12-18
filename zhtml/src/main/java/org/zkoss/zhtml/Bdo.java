@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The BDO tag.
- * 
+ * The {@code <bdo>} element: text whose direction is overridden by the {@code dir} attribute.
+ *
  * @author jameschu
  */
 public class Bdo extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <bdo>} element.
+	 */
 	public Bdo() {
 		super("bdo");
 	}

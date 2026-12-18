@@ -20,22 +20,31 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.sys.HtmlPageRenders;
 
 /**
- * The TITLE tag.
+ * The {@code <title>} element: the title of the document, shown in the browser's title bar or tab.
+ * <p>It must be placed inside {@link Head}.
  *
  * @author tomyeh
  */
 public class Title extends AbstractTag {
+	/**
+	 * Creates a {@code <title>} element.
+	 */
 	public Title() {
 		super("title");
 	}
 
 	/**
-	 * Don't generate the id attribute.
+	 * Returns {@code true}.
 	 */
 	protected boolean shallHideId() {
 		return true;
 	}
 
+	/**
+	 * Renders this component.
+	 * @throws UnsupportedOperationException if the page is not rendered as HTML, such as in an Ajax
+	 * update; a {@link Title} must be placed in {@link Head}
+	 */
 	public void redraw(java.io.Writer out) throws java.io.IOException {
 		if (!HtmlPageRenders.isDirectContent(null))
 			throw new UnsupportedOperationException("Parent of title must be head");

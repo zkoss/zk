@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The BR tag.
+ * The {@code <br>} element: a line break.
  *
  * @author tomyeh
  */
 public class Br extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <br>} element.
+	 */
 	public Br() {
 		super("br");
 	}

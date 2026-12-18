@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The ARTICLE tag.
- * 
+ * The {@code <article>} element: a self-contained composition, such as a blog post or a news story.
+ *
  * @author jameschu
  */
 public class Article extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <article>} element.
+	 */
 	public Article() {
 		super("article");
 	}

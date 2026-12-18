@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The TABLE tag.
- * 
+ * The {@code <table>} element: tabular data in rows ({@link Tr}) and cells ({@link Td},
+ * {@link Th}).
+ *
  * @author tomyeh
  */
 public class Table extends AbstractTag {
+	/**
+	 * Creates a {@code <table>} element.
+	 */
 	public Table() {
 		super("table");
 	}

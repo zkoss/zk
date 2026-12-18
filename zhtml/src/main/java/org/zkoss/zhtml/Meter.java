@@ -20,19 +20,20 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The METER tag.
- * 
+ * The {@code <meter>} element: a scalar value within a known range, such as disk usage.
+ *
  * @author jameschu
  */
 public class Meter extends AbstractTag {
+	/** Constructs a {@code <meter>} element. */
 	public Meter() {
 		super("meter");
 	}
 
 	/**
-	 * Returns the value of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code value} attribute, the current value.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getValue() {
@@ -40,18 +41,19 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the value of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code value} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param value the value, or {@code null} to remove the attribute
+	 * @see #getValue
 	 * @since 8.5.1
 	 */
 	public void setValue(Integer value) throws WrongValueException {
 		setDynamicProperty("value", value);
 	}
 	/**
-	 * Returns the min of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code min} attribute, the lower bound of the range.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getMin() {
@@ -59,18 +61,19 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the min of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code min} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param min the value, or {@code null} to remove the attribute
+	 * @see #getMin
 	 * @since 8.5.1
 	 */
 	public void setMin(Integer min) throws WrongValueException {
 		setDynamicProperty("min", min);
 	}
 	/**
-	 * Returns the max of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code max} attribute, the upper bound of the range.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getMax() {
@@ -78,18 +81,19 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the max of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code max} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param max the value, or {@code null} to remove the attribute
+	 * @see #getMax
 	 * @since 8.5.1
 	 */
 	public void setMax(Integer max) throws WrongValueException {
 		setDynamicProperty("max", max);
 	}
 	/**
-	 * Returns the low of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code low} attribute, the upper bound of the low range.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getLow() {
@@ -97,18 +101,19 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the low of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code low} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param low the value, or {@code null} to remove the attribute
+	 * @see #getLow
 	 * @since 8.5.1
 	 */
 	public void setLow(Integer low) throws WrongValueException {
 		setDynamicProperty("low", low);
 	}
 	/**
-	 * Returns the high of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code high} attribute, the lower bound of the high range.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getHigh() {
@@ -116,18 +121,19 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the high of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code high} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param high the value, or {@code null} to remove the attribute
+	 * @see #getHigh
 	 * @since 8.5.1
 	 */
 	public void setHigh(Integer high) throws WrongValueException {
 		setDynamicProperty("high", high);
 	}
 	/**
-	 * Returns the optimum of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code optimum} attribute, the optimal value.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getOptimum() {
@@ -135,18 +141,20 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the optimum of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code optimum} attribute.
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param optimum the value, or {@code null} to remove the attribute
+	 * @see #getOptimum
 	 * @since 8.5.1
 	 */
 	public void setOptimum(Integer optimum) throws WrongValueException {
 		setDynamicProperty("optimum", optimum);
 	}
 	/**
-	 * Returns the volume of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code volume} attribute. HTML defines no such attribute on {@code <meter>}, so
+	 * browsers ignore it.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public Integer getVolume() {
@@ -154,9 +162,10 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the volume of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code volume} attribute.
+	 * <p>The attribute is rendered as is, but browsers ignore it.
+	 * @param volume the value, or {@code null} to remove the attribute
+	 * @see #getVolume
 	 * @since 8.5.1
 	 */
 	public void setVolume(Integer volume) throws WrongValueException {
@@ -164,9 +173,10 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Returns the form of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns the {@code form} attribute. HTML does not associate a {@code <meter>} with a form,
+	 * so browsers ignore it.
+	 * <p>Default: {@code null}.
+	 * @return the attribute value, or {@code null} if it is not set
 	 * @since 8.5.1
 	 */
 	public String getForm() {
@@ -174,9 +184,10 @@ public class Meter extends AbstractTag {
 	}
 
 	/**
-	 * Sets the form of this meter tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets the {@code form} attribute.
+	 * <p>The attribute is rendered as is, but browsers ignore it.
+	 * @param form the value, or {@code null} to remove the attribute
+	 * @see #getForm
 	 * @since 8.5.1
 	 */
 	public void setForm(String form) throws WrongValueException {

@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The I tag.
- * 
+ * The {@code <i>} element: text set off from the normal prose, such as a technical term or a
+ * thought, usually rendered italic.
+ *
  * @author tomyeh
  */
 public class I extends AbstractTag {
+	/**
+	 * Constructs the {@code <i>} element.
+	 */
 	public I() {
 		super("i");
 	}

@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The RUBY tag.
- * 
+ * The {@code <ruby>} element: base text with small annotations, such as the pronunciation of East
+ * Asian characters.
+ *
  * @author jameschu
  */
 public class Ruby extends AbstractTag {
+	/**
+	 * Creates a {@code <ruby>} element.
+	 */
 	public Ruby() {
 		super("ruby");
 	}

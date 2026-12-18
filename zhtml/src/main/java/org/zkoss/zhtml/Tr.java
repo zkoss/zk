@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The TR tag.
- * 
+ * The {@code <tr>} element: a row of table cells ({@link Td}, {@link Th}).
+ *
  * @author tomyeh
  */
 public class Tr extends AbstractTag {
+	/**
+	 * Creates a {@code <tr>} element.
+	 */
 	public Tr() {
 		super("tr");
 	}

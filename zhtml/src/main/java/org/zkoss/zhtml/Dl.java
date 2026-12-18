@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The DL tag.
- * 
+ * The {@code <dl>} element: a description list of terms ({@link Dt}) and their descriptions
+ * ({@link Dd}).
+ *
  * @author tomyeh
  */
 public class Dl extends AbstractTag {
+	/**
+	 * Constructs a {@code <dl>} element.
+	 */
 	public Dl() {
 		super("dl");
 	}

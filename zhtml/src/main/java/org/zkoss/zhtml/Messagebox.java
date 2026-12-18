@@ -17,13 +17,11 @@ Copyright (C) 2005 Potix Corporation. All Rights Reserved.
 package org.zkoss.zhtml;
 
 /**
- * Represents the message box.
+ * A message box. It is the same as {@link org.zkoss.zul.Messagebox}; this class lets zscript code
+ * in a page of the {@code xhtml} language, which imports {@code org.zkoss.zhtml.*}, use it without
+ * importing {@code org.zkoss.zul}. It is not an XHTML element.
  *
- * <p>
- * You don't create {@link Messagebox} directly. Rather, use {@link #show}.
- * 
- * <p>
- * A non-XHTML extension.
+ * <p>Do not create a {@link Messagebox} directly; call {@link #show} instead.
  *
  * @author tomyeh
  */

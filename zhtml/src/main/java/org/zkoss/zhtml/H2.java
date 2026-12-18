@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The H2 tag.
- * 
+ * The {@code <h2>} element: a section heading of level 2.
+ *
  * @author tomyeh
  */
 public class H2 extends AbstractTag {
+	/**
+	 * Constructs a {@code <h2>} element.
+	 */
 	public H2() {
 		super("h2");
 	}

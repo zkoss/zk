@@ -25,15 +25,24 @@ import org.zkoss.zk.ui.Executions;
 import org.zkoss.zk.ui.UiException;
 
 /**
- * The BODY tag.
+ * The {@code <body>} element: the content of the document.
+ * <p>Its parent must be {@link Html}.
  *
  * @author tomyeh
  */
 public class Body extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <body>} element.
+	 */
 	public Body() {
 		super("body");
 	}
 
+	/**
+	 * Invalidates this component so that it is redrawn later.
+	 * @throws UnsupportedOperationException if called during an Ajax update of the page: the
+	 * {@code <body>} element can be rendered only when the page is loaded
+	 */
 	public void invalidate() {
 		final Execution exec = Executions.getCurrent();
 		if (exec != null && exec.isAsyncUpdate(getPage()))
@@ -41,6 +50,12 @@ public class Body extends AbstractTag {
 		super.invalidate();
 	}
 
+	/**
+	 * Renders this component. When the page is rendered as HTML, the CSS and JavaScript
+	 * declarations ZK needs are inserted right after the start tag, unless they have already been
+	 * generated, such as by {@link Head}; the message for browsers without JavaScript, if any, is
+	 * inserted before the end tag.
+	 */
 	public void redraw(java.io.Writer out) throws java.io.IOException {
 		final StringWriter bufout = new StringWriter();
 		super.redraw(bufout);
@@ -54,6 +69,10 @@ public class Body extends AbstractTag {
 		out.write('\n');
 	}
 
+	/**
+	 * Checks the new parent.
+	 * @throws UiException if the new parent is neither {@code null} nor an {@link Html}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Html))
 			throw new UiException("Body's parent must be Html, not " + parent);

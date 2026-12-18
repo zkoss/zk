@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The UL tag.
- * 
+ * The {@code <ul>} element: an unordered list of {@link Li} items.
+ *
  * @author tomyeh
  */
 public class Ul extends AbstractTag {
+	/** Creates a {@code <ul>} element. */
 	public Ul() {
 		super("ul");
 	}

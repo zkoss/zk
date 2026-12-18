@@ -19,11 +19,12 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The NAV tag.
- * 
+ * The {@code <nav>} element: a section of navigation links.
+ *
  * @author jameschu
  */
 public class Nav extends AbstractTag {
+	/** Constructs a {@code <nav>} element. */
 	public Nav() {
 		super("nav");
 	}

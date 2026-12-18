@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The H3 tag.
- * 
+ * The {@code <h3>} element: a section heading of level 3.
+ *
  * @author tomyeh
  */
 public class H3 extends AbstractTag {
+	/**
+	 * Constructs a {@code <h3>} element.
+	 */
 	public H3() {
 		super("h3");
 	}

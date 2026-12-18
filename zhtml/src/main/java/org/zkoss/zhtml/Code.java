@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The CODE tag.
- * 
+ * The {@code <code>} element: a fragment of computer code.
+ *
  * @author tomyeh
  */
 public class Code extends AbstractTag {
+	/**
+	 * Constructs a {@code <code>} element.
+	 */
 	public Code() {
 		super("code");
 	}

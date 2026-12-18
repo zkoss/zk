@@ -20,18 +20,23 @@ import org.zkoss.zhtml.impl.AbstractTag;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * The BUTTON tag.
- * 
+ * The {@code <button>} element: a clickable button, which can submit or reset a form.
+ *
  * @author tomyeh
  */
 public class Button extends AbstractTag {
+	/**
+	 * Constructs a {@code <button>} element.
+	 */
 	public Button() {
 		super("button");
 	}
 	/**
-	 * Returns the autofocus of this button tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Returns whether this control gets the focus when the page is loaded (the {@code autofocus}
+	 * attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the {@code autofocus} attribute is set to {@code true},
+	 * otherwise {@code false}
 	 * @since 8.0.3
 	 */
 	public boolean isAutofocus() {
@@ -40,16 +45,21 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the autofocus of this button tag.
-	 * <p>Notice that this attribute refers to the corresponding attribute of the HTML5 specification.
-	 * Hence, it would still be rendered to client-side as a DOM attribute even if the browser doesn’t support it.
+	 * Sets whether this control gets the focus when the page is loaded (the {@code autofocus}
+	 * attribute).
+	 * <p>The attribute is rendered as is, whether or not the browser supports it.
+	 * @param autofocus whether to render the attribute; {@code false} removes it
+	 * @see #isAutofocus
 	 * @since 8.0.3
 	 */
 	public void setAutofocus(boolean autofocus) throws WrongValueException {
 		setDynamicProperty("autofocus", autofocus ? Boolean.valueOf(autofocus) : null);
 	}
 	/**
-	 * Returns the disabled of this button tag.
+	 * Returns whether the control is disabled (the {@code disabled} attribute).
+	 * <p>Default: {@code false}.
+	 * @return {@code true} if the {@code disabled} attribute is set to {@code true},
+	 * otherwise {@code false}
 	 * @since 8.0.3
 	 */
 	public boolean isDisabled() {
@@ -58,14 +68,19 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the disabled of this button tag.
+	 * Sets whether the control is disabled (the {@code disabled} attribute).
+	 * @param disabled whether to render the attribute; {@code false} removes it
+	 * @see #isDisabled
 	 * @since 8.0.3
 	 */
 	public void setDisabled(boolean disabled) throws WrongValueException {
 		setDynamicProperty("disabled", disabled ? Boolean.valueOf(disabled) : null);
 	}
 	/**
-	 * Returns the name of this button tag.
+	 * Returns the {@code name} attribute, the name submitted with the value of the button as part
+	 * of the form data.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code name} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getName() {
@@ -73,14 +88,19 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the name of this button tag.
+	 * Sets the {@code name} attribute.
+	 * @param name the value, or {@code null} to remove the attribute
+	 * @see #getName
 	 * @since 8.0.3
 	 */
 	public void setName(String name) throws WrongValueException {
 		setDynamicProperty("name", name);
 	}
 	/**
-	 * Returns the type of this button tag.
+	 * Returns the {@code type} attribute, the behavior of the button: {@code "submit"},
+	 * {@code "reset"} or {@code "button"}.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code type} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getType() {
@@ -88,14 +108,19 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the type of this button tag.
+	 * Sets the {@code type} attribute.
+	 * @param type the value, or {@code null} to remove the attribute
+	 * @see #getType
 	 * @since 8.0.3
 	 */
 	public void setType(String type) throws WrongValueException {
 		setDynamicProperty("type", type);
 	}
 	/**
-	 * Returns the value of this button tag.
+	 * Returns the {@code value} attribute, the value submitted with the name of the button as part
+	 * of the form data.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code value} attribute, or {@code null} if it is not set
 	 * @since 8.0.3
 	 */
 	public String getValue() {
@@ -103,14 +128,20 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the value of this button tag.
+	 * Sets the {@code value} attribute.
+	 * @param value the value, or {@code null} to remove the attribute
+	 * @see #getValue
 	 * @since 8.0.3
 	 */
 	public void setValue(String value) throws WrongValueException {
 		setDynamicProperty("value", value);
 	}
 	/**
-	 * Returns the form of this button tag.
+	 * Returns the {@code form} attribute, the id of the {@code <form>} element this element belongs
+	 * to.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code form} attribute, or {@code null} if it is not set
+	 * @see #setForm
 	 * @since 10.0.0
 	 */
 	public String getForm() {
@@ -118,15 +149,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the form of this button tag.
-	 * <p> The {@literal <}form{@literal >} element to associate the button with (its form owner).
-	 * The value of this attribute must be the id of a {@literal <}form{@literal >} in the same document.
-	 * (If this attribute is not set, the {@literal <}button{@literal >} is associated with its ancestor {@literal <}form{@literal >}
-	 * element, if any.)
-	 * <p>
-	 * This attribute lets you associate {@literal <}button{@literal >} elements to {@literal <}form{@literal >}s anywhere
-	 * in the document, not just inside a {@literal <}form{@literal >}. It can also override
-	 * an ancestor {@literal <}form{@literal >} element.
+	 * Sets the {@code form} attribute.
+	 * <p>The value must be the id of a {@code <form>} element in the same document. That form
+	 * becomes the form owner of this element, even if this element is outside it or inside another
+	 * form. If not set, the form owner is the nearest ancestor {@code <form>}, if any.
+	 * @param form the value, or {@code null} to remove the attribute
+	 * @see #getForm
 	 * @since 10.0.0
 	 */
 	public void setForm(String form) throws WrongValueException {
@@ -134,7 +162,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Returns the formaction of this button tag.
+	 * Returns the {@code formaction} attribute, the URL that processes the form submitted by this
+	 * element.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code formaction} attribute, or {@code null} if it is not
+	 * set
+	 * @see #setFormaction
 	 * @since 10.0.0
 	 */
 	public String getFormaction() {
@@ -142,9 +175,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the formaction of this button tag.
-	 * <p>The URL that processes the information submitted by the button. Overrides
-	 * the {@code action} attribute of the button's form owner. Does nothing if there is no form owner.
+	 * Sets the {@code formaction} attribute.
+	 * <p>It applies only if this element is a submit button, that is, it is inside or associated
+	 * with a {@code <form>} and its {@code type} is neither {@code "button"} nor {@code "reset"}.
+	 * It then overrides the {@code action} attribute of the form owner.
+	 * @param formaction the value, or {@code null} to remove the attribute
+	 * @see #getFormaction
 	 * @since 10.0.0
 	 */
 	public void setFormaction(String formaction) throws WrongValueException {
@@ -152,7 +188,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Returns the formenctype of this button tag.
+	 * Returns the {@code formenctype} attribute, the MIME type used to encode the form data
+	 * submitted by this element.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code formenctype} attribute, or {@code null} if it is
+	 * not set
+	 * @see #setFormenctype
 	 * @since 10.0.0
 	 */
 	public String getFormenctype() {
@@ -160,9 +201,11 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Set the formenctype of this button tag.
-	 * <p>If the button is a submit button (it's inside/associated with a {@literal <}form{@literal >}
-	 * and doesn't have {@code type="button"}), specifies how to encode the form data that is submitted.
+	 * Sets the {@code formenctype} attribute.
+	 * <p>It applies only if this element is a submit button, that is, it is inside or associated
+	 * with a {@code <form>} and its {@code type} is neither {@code "button"} nor {@code "reset"}.
+	 * @param formenctype the value, or {@code null} to remove the attribute
+	 * @see #getFormenctype
 	 * @since 10.0.0
 	 */
 	public void setFormenctype(String formenctype) throws WrongValueException {
@@ -170,8 +213,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Returns the formmethod of this tag.
-	 *
+	 * Returns the {@code formmethod} attribute, the HTTP method used when this element submits
+	 * the form.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code formmethod} attribute, or {@code null} if it is not
+	 * set
+	 * @see #setFormmethod
 	 * @since 10.0.0
 	 */
 	public String getFormmethod() {
@@ -179,9 +226,11 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the formmethod of this tag.
-	 * <p>If the button is a submit button (it's inside/associated with a {@literal <}form{@literal >}
-	 * and doesn't have {@code type="button"}), this attribute specifies the HTTP method used to submit the form.
+	 * Sets the {@code formmethod} attribute.
+	 * <p>It applies only if this element is a submit button, that is, it is inside or associated
+	 * with a {@code <form>} and its {@code type} is neither {@code "button"} nor {@code "reset"}.
+	 * @param formmethod the value, or {@code null} to remove the attribute
+	 * @see #getFormmethod
 	 * @since 10.0.0
 	 */
 	public void setFormmethod(String formmethod) throws WrongValueException {
@@ -189,8 +238,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Returns the formnovalidate of this tag.
-	 *
+	 * Returns the {@code formnovalidate} attribute, which, when present, skips the validation of
+	 * the form submitted by this element.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code formnovalidate} attribute, or {@code null} if it is
+	 * not set
+	 * @see #setFormnovalidate
 	 * @since 10.0.0
 	 */
 	public String getFormnovalidate() {
@@ -198,11 +251,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the formnovalidate of this tag.
-	 * <p>If the button is a submit button, this Boolean attribute specifies that
-	 * the form is not to be validated when it is submitted. If this attribute is
-	 * specified, it overrides the novalidate attribute of the button's form owner.
-	 *
+	 * Sets the {@code formnovalidate} attribute.
+	 * <p>If this element is a submit button, the form is not validated when it is submitted,
+	 * whatever the {@code novalidate} attribute of the form owner. It is an HTML boolean attribute:
+	 * it takes effect whenever it is present.
+	 * @param formnovalidate the value, or {@code null} to remove the attribute
+	 * @see #getFormnovalidate
 	 * @since 10.0.0
 	 */
 	public void setFormnovalidate(String formnovalidate) throws WrongValueException {
@@ -210,8 +264,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Returns the formtarget of this tag.
-	 *
+	 * Returns the {@code formtarget} attribute, where to display the response of the form submitted
+	 * by this element.
+	 * <p>Default: {@code null}.
+	 * @return the value of the {@code formtarget} attribute, or {@code null} if it is not
+	 * set
+	 * @see #setFormtarget
 	 * @since 10.0.0
 	 */
 	public String getFormtarget() {
@@ -219,13 +277,12 @@ public class Button extends AbstractTag {
 	}
 
 	/**
-	 * Sets the formtarget of this tag.
-	 * <p>If the button is a submit button, this attribute is an author-defined name
-	 * or standardized, underscore-prefixed keyword indicating where to display
-	 * the response from submitting the form. This is the name of, or keyword for,
-	 * a browsing context (a tab, window, or {@literal <}iframe{@literal >}).
-	 * If this attribute is specified, it overrides the target attribute of the button's form owner.
-	 *
+	 * Sets the {@code formtarget} attribute.
+	 * <p>If this element is a submit button, the value is an author-defined name of a browsing
+	 * context (a tab, a window or an {@code <iframe>}) or an underscore-prefixed keyword, such as
+	 * {@code "_blank"}. It overrides the {@code target} attribute of the form owner.
+	 * @param formtarget the value, or {@code null} to remove the attribute
+	 * @see #getFormtarget
 	 * @since 10.0.0
 	 */
 	public void setFormtarget(String formtarget) throws WrongValueException {

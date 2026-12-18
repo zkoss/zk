@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The TFOOT tag.
- * 
+ * The {@code <tfoot>} element: the rows that summarize the columns of a {@link Table}.
+ *
  * @author tomyeh
  */
 public class Tfoot extends AbstractTag {
+	/**
+	 * Creates a {@code <tfoot>} element.
+	 */
 	public Tfoot() {
 		super("tfoot");
 	}

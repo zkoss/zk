@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The KBD tag.
- * 
+ * The {@code <kbd>} element: text that represents user input, such as keyboard keys.
+ *
  * @author tomyeh
  */
 public class Kbd extends AbstractTag {
+	/**
+	 * Constructs the {@code <kbd>} element.
+	 */
 	public Kbd() {
 		super("kbd");
 	}

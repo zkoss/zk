@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The ABBR tag.
- * 
+ * The {@code <abbr>} element: an abbreviation or acronym; the {@code title} attribute can give its
+ * expansion.
+ *
  * @author tomyeh
  */
 public class Abbr extends AbstractTag {
+	/**
+	 * Creates a component for the HTML {@code <abbr>} element.
+	 */
 	public Abbr() {
 		super("abbr");
 	}

@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The SPAN tag.
- * 
+ * The {@code <span>} element: a generic inline container.
+ *
  * @author tomyeh
  */
 public class Span extends AbstractTag {
+	/**
+	 * Creates a {@code <span>} element.
+	 */
 	public Span() {
 		super("span");
 	}

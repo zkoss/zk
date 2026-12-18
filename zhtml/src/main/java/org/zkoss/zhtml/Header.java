@@ -19,11 +19,15 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The HEADER tag.
- * 
+ * The {@code <header>} element: introductory content of the nearest sectioning content or of the
+ * page, such as a heading and navigation links.
+ *
  * @author jameschu
  */
 public class Header extends AbstractTag {
+	/**
+	 * Constructs a {@code <header>} element.
+	 */
 	public Header() {
 		super("header");
 	}

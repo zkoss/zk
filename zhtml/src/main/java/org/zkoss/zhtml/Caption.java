@@ -19,15 +19,22 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The CAPTION tag.
- * 
+ * The {@code <caption>} element: the title of a {@link Table}.
+ *
  * @author tomyeh
  */
 public class Caption extends AbstractTag {
+	/**
+	 * Constructs a {@code <caption>} element.
+	 */
 	public Caption() {
 		super("caption");
 	}
 
+	/**
+	 * Creates a caption that contains a {@link Text} of the given label.
+	 * @param label the caption text
+	 */
 	public Caption(String label) {
 		this();
 		new Text(label).setParent(this);

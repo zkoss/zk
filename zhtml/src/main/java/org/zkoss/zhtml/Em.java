@@ -19,11 +19,14 @@ package org.zkoss.zhtml;
 import org.zkoss.zhtml.impl.AbstractTag;
 
 /**
- * The EM tag.
- * 
+ * The {@code <em>} element: text with stress emphasis.
+ *
  * @author tomyeh
  */
 public class Em extends AbstractTag {
+	/**
+	 * Constructs a {@code <em>} element.
+	 */
 	public Em() {
 		super("em");
 	}
