@@ -11,17 +11,30 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 
 */
 /**
- * A FileuploadDlg.
- *
+ * The dialog of `Fileupload.get()`, to choose files and upload them. The files are
+ * listed by {@link ModalFileViewer}.
  */
 @zk.WrapClass('zul.fud.FileuploadDlg')
 export class FileuploadDlg extends zul.wnd.Window {
+	/**
+	 * The maximum number of files that can be uploaded; `undefined`, zero or less means
+	 * no limit. It is set by the server.
+	 */
 	max?: number;
 
+	/**
+	 * Returns the ZCSS class; it keeps the one of the window.
+	 * @returns the ZCSS class, `z-window` unless specified
+	 */
 	override getZclass(): string { // keep the window's zclass
 		return this._zclass == null ? 'z-window' : this._zclass;
 	}
 
+	/**
+	 * Cancels the upload in progress.
+	 * @param sendToServer - `true` to also send `onClose` to the server and detach the
+	 * dialog
+	 */
 	cancel(sendToServer?: boolean): void {
 		var fu = this.$f('fileupload');
 		if (fu) {
@@ -33,6 +46,10 @@ export class FileuploadDlg extends zul.wnd.Window {
 		}
 	}
 
+	/**
+	 * Cancels the upload in progress, sends `onClose` to the server with the result (to
+	 * submit the uploaded files) and detaches the dialog.
+	 */
 	submit(): void {
 		this.cancel();
 		zAu.send(new zk.Event(this, 'onClose', true));
@@ -40,15 +57,28 @@ export class FileuploadDlg extends zul.wnd.Window {
 	}
 }
 
+/**
+ * The viewer of the upload status used by {@link FileuploadDlg}: it shows each file
+ * with its progress and a cancel link, in place of the default
+ * {@link zul.UploadViewer}.
+ */
 @zk.WrapClass('zul.fud.ModalFileViewer')
 export class ModalFileViewer extends zk.Object {
+	/** Whether the total size has been shown. */
 	updated?: boolean;
 	/** @internal */
 	_finish?: boolean;
 	/** @internal */
 	_uplder: zul.Uploader;
+	/** The DOM element of the file item. */
 	viewer?: HTMLElement;
 
+	/**
+	 * Creates the viewer item for the file and appends it to the `uploaded` list of the
+	 * dialog.
+	 * @param uplder - the uploader of the file
+	 * @param filenm - the file name, with any path removed for display
+	 */
 	constructor(uplder: zul.Uploader, filenm: string) {
 		super();
 		this._uplder = uplder;
@@ -90,6 +120,11 @@ export class ModalFileViewer extends zk.Object {
 		});
 	}
 
+	/**
+	 * Updates the progress of the file item.
+	 * @param sent - how many percentage being sent
+	 * @param total - the size of the file in bytes
+	 */
 	update(sent: number, total: number): void {
 		jq('#' + this._uplder.id + '-sent').text(Math.round((total / 1024) * sent / 100) + msgzk.KBYTES);
 		if (!this.updated) {
@@ -98,6 +133,10 @@ export class ModalFileViewer extends zk.Object {
 		}
 	}
 
+	/**
+	 * Ends the file item: removes it if the upload is cancelled, or marks it as finished.
+	 * @param finish - whether the upload has finished
+	 */
 	destroy(finish: boolean): void {
 		if (this._finish) return;
 		this._finish = finish;

@@ -48,8 +48,12 @@ function _invoke2(wgt: zul.med.Audio, fn: 'pause' | 'play' | 'stop'): void {
 /**
  * An audio clip.
  *
- * <p>An extension to XUL.
+ * An extension to XUL.
  * Only works for browsers supporting HTML5 audio tag (since ZK 7.0.0).
+ *
+ * The corresponding Java class is `org.zkoss.zul.Audio`. It fires `onStateChange`
+ * to the server when the playing state changes: `0` stopped, `1` playing, `2` paused
+ * and `3` ended.
  */
 @zk.WrapClass('zul.med.Audio')
 export class Audio extends zul.Widget<HTMLAudioElement> {
@@ -69,15 +73,22 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	_isUnbinded?: boolean;
 
 	/**
-	 * @returns the src.
-	 * @defaultValue `null`.
+	 * Returns the src.
+	 * @returns the URLs of the audio sources; `undefined` if not set. Each one becomes a
+	 * `source` element, with the MIME type guessed from the extension (`mp3`, `ogg`,
+	 * otherwise `wav`).
+	 * @defaultValue `undefined` (the server's empty array)
+	 * @see {@link setSrc}
 	 */
 	getSrc(): string[] | undefined {
 		return this._src;
 	}
 
 	/**
-	 * Sets the src.
+	 * Sets the src, and re-renders the audio if it is changed.
+	 * @param src - the URLs of the audio sources
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link getSrc}
 	 */
 	setSrc(src: string[], opts?: Record<string, boolean>): this {
 		const o = this._src;
@@ -90,19 +101,32 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 		return this;
 	}
 
-	// for stateless to treat as "src" attribute at client side
+	/**
+	 * Returns the src; it is the `src` property under another name, for stateless to
+	 * treat the content as `src`.
+	 * @returns the URLs of the audio sources; `undefined` if not set.
+	 * @see {@link getSrc}
+	 */
 	getContent(): string[] | undefined {
 		return this.getSrc();
 	}
 
-	// for stateless to treat as "src" attribute at client side
+	/**
+	 * Sets the src; it is {@link setSrc} under another name, for stateless to treat the
+	 * content as `src`.
+	 * @param content - the URLs of the audio sources
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link getContent}
+	 */
 	setContent(content: string[], opts?: Record<string, boolean>): this {
 		return this.setSrc(content, opts);
 	}
 
 	/**
-	 * @returns whether to auto start playing the audio.
-	 * @defaultValue `false`.
+	 * Returns whether to auto start playing the audio.
+	 * @returns `true` if the audio starts playing automatically.
+	 * @defaultValue `false`
+	 * @see {@link setAutoplay}
 	 */
 	isAutoplay(): boolean {
 		return !!this._autoplay;
@@ -110,6 +134,9 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 
 	/**
 	 * Sets whether to auto start playing the audio.
+	 * @param autoplay - whether to play automatically
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isAutoplay}
 	 */
 	setAutoplay(autoplay: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autoplay;
@@ -124,8 +151,11 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * @returns whether and how the audio should be loaded.
-	 * @defaultValue `null`.
+	 * Returns whether and how the audio should be loaded.
+	 * @returns `none`, `metadata` or `auto`; `undefined` if not set, in which case the
+	 * browser decides.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setPreload}
 	 * @since 7.0.0
 	 */
 	getPreload(): string | undefined {
@@ -133,8 +163,13 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * Sets whether and how the audio should be loaded.
-	 * Refer to <a href="http://www.w3.org/TR/html5/embedded-content-0.html#attr-media-preload">Preload Attribute Description</a> for details.
+	 * Sets whether and how the audio should be loaded, as the `preload` attribute of the
+	 * HTML `audio` element.
+	 * @param preload - `none` to not load, `metadata` to load the metadata only or `auto`
+	 * to load the whole audio; an empty string leaves it to the browser. The server
+	 * normalizes any other value to `auto`.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getPreload}
 	 * @since 7.0.0
 	 */
 	setPreload(preload: 'none' | 'metadata' | 'auto' | '', opts?: Record<string, boolean>): this {
@@ -150,8 +185,10 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * @returns whether to display the audio controls.
-	 * @defaultValue `false`.
+	 * Returns whether to display the audio controls.
+	 * @returns `true` if the controls are displayed.
+	 * @defaultValue `false`
+	 * @see {@link setControls}
 	 * @since 7.0.0
 	 */
 	isControls(): boolean {
@@ -160,6 +197,9 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 
 	/**
 	 * Sets whether to display the audio controls.
+	 * @param controls - whether to display the controls
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isControls}
 	 * @since 7.0.0
 	 */
 	setControls(controls: boolean, opts?: Record<string, boolean>): this {
@@ -175,8 +215,10 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * @returns whether to play the audio repeatedly.
-	 * @defaultValue `false`.
+	 * Returns whether to play the audio repeatedly.
+	 * @returns `true` if the audio loops.
+	 * @defaultValue `false`
+	 * @see {@link setLoop}
 	 */
 	isLoop(): boolean {
 		return !!this._loop;
@@ -184,6 +226,9 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 
 	/**
 	 * Sets whether to play the audio repeatedly.
+	 * @param loop - whether to loop
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isLoop}
 	 */
 	setLoop(loop: boolean, opts?: Record<string, boolean>): this {
 		const o = this._loop;
@@ -198,8 +243,10 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * @returns whether to mute the audio.
-	 * @defaultValue `false`.
+	 * Returns whether to mute the audio.
+	 * @returns `true` if the audio is muted.
+	 * @defaultValue `false`
+	 * @see {@link setMuted}
 	 * @since 7.0.0
 	 */
 	isMuted(): boolean {
@@ -208,6 +255,9 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 
 	/**
 	 * Sets whether to mute the audio.
+	 * @param muted - whether to mute
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isMuted}
 	 * @since 7.0.0
 	 */
 	setMuted(muted: boolean, opts?: Record<string, boolean>): this {
@@ -223,14 +273,16 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	}
 
 	/**
-	 * Plays the audio at the client.
+	 * Plays the audio at the client, after a short delay unless the widget has been
+	 * unbound.
 	 */
 	play(): void {
 		_invoke(this, 'play');
 	}
 
 	/**
-	 * Stops the audio at the client.
+	 * Stops the audio at the client: pauses it and rewinds to the start, and fires
+	 * `onStateChange` with the stopped state.
 	 */
 	stop(): void {
 		_invoke(this, 'stop');
@@ -243,7 +295,11 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 		_invoke(this, 'pause');
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the play, pause and ended events of the audio
+	 * element to fire `onStateChange`.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		const n = this.$n_();
@@ -252,7 +308,10 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 		n.addEventListener('ended', this.proxy(this._audioOnEnded));
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also stops the audio and removes the listeners.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._isUnbinded = true;
 		this.stop();
@@ -263,7 +322,12 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the DOM attributes; it also adds `autoplay`, `preload`, `controls`, `loop`
+	 * and `muted` according to the properties.
+	 * @param no - the attributes to exclude
+	 * @returns the DOM attributes
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ attr = super.domAttrs_(no);
 		if (this._autoplay)
@@ -279,7 +343,10 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 		return attr;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML of the `source` elements of {@link getSrc}; called by the mold.
+	 * @internal
+	 */
 	domContent_(): string {
 		var src = this._src!,
 			length = src.length,

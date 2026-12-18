@@ -47,7 +47,7 @@ const darkHighlightStyle = HighlightStyle.define([
  * A code editor that loads and edits source code with syntax highlighting,
  * the client half of the server-side `org.zkoss.zul.Codeeditor` component.
  *
- * <p>The Community Edition build wraps a self-assembled CodeMirror 6 editor
+ * The Community Edition build wraps a self-assembled CodeMirror 6 editor
  * (line numbers, history, syntax highlighting, editable toggle) and reports
  * edits to the server as `onChanging` (while typing) and `onChange` (on blur).
  * The grammars for all supported languages are bundled into this package, so
@@ -93,6 +93,10 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns the editor content.
+	 * @returns the source code; the live editor's text is kept here while the user types
+	 * (CRLF and CR are normalized to LF once mounted).
+	 * @defaultValue `""`
+	 * @see {@link setValue}
 	 */
 	getValue(): string {
 		return this._value;
@@ -100,8 +104,12 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Sets the editor content.
+	 *
+	 * A `null` or `undefined` value is treated as an empty string. It is pushed to the
+	 * live editor, if mounted, without echoing it back as `onChanging`.
 	 * @param value - the source code.
 	 * @param opts - pass `{force: true}` to push the value even when unchanged.
+	 * @see {@link getValue}
 	 */
 	setValue(value: string, opts?: Record<string, boolean>): this {
 		const o = this._value;
@@ -113,6 +121,9 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns the syntax-highlight language.
+	 * @returns the language token
+	 * @defaultValue `"plain"`
+	 * @see {@link setLanguage}
 	 */
 	getLanguage(): string {
 		return this._language;
@@ -120,7 +131,12 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Sets the syntax-highlight language and reconfigures the live editor.
-	 * @param language - one of the supported grammar tokens, or `plain`.
+	 * @param language - one of `plain`, `html`, `xml`, `java`, `javascript`, `css`,
+	 * `json`, `sql` and `markdown`; an empty value means `plain`. The server rejects an
+	 * unknown token with `WrongValueException`; the client does not validate and shows
+	 * no highlighting for it.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link getLanguage}
 	 */
 	setLanguage(language: string, opts?: Record<string, boolean>): this {
 		const o = this._language;
@@ -132,6 +148,9 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns whether the editor is read-only.
+	 * @returns `true` if editing is forbidden
+	 * @defaultValue `false`
+	 * @see {@link setReadonly}
 	 */
 	isReadonly(): boolean {
 		return this._readonly;
@@ -140,6 +159,8 @@ export class Codeeditor extends zul.Widget {
 	/**
 	 * Sets whether the editor is read-only and reconfigures the live editor.
 	 * @param readonly - whether to forbid editing.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link isReadonly}
 	 */
 	setReadonly(readonly: boolean, opts?: Record<string, boolean>): this {
 		const o = this._readonly;
@@ -151,6 +172,9 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns whether the editor is disabled.
+	 * @returns `true` if it is disabled
+	 * @defaultValue `false`
+	 * @see {@link setDisabled}
 	 */
 	isDisabled(): boolean {
 		return this._disabled;
@@ -159,6 +183,8 @@ export class Codeeditor extends zul.Widget {
 	/**
 	 * Sets whether the editor is disabled: not editable, not focusable, dimmed.
 	 * @param disabled - whether to disable the editor.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -177,6 +203,9 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns whether the gutter line numbers are shown.
+	 * @returns `true` if the line numbers are shown
+	 * @defaultValue `true`
+	 * @see {@link setLineNumbers}
 	 */
 	isLineNumbers(): boolean {
 		return this._lineNumbers;
@@ -185,6 +214,8 @@ export class Codeeditor extends zul.Widget {
 	/**
 	 * Sets whether the gutter line numbers are shown and reconfigures the editor.
 	 * @param lineNumbers - whether to show the line-number gutter.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link isLineNumbers}
 	 */
 	setLineNumbers(lineNumbers: boolean, opts?: Record<string, boolean>): this {
 		const o = this._lineNumbers;
@@ -196,6 +227,9 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Returns the number of columns a tab character is rendered as.
+	 * @returns the column count
+	 * @defaultValue `4`
+	 * @see {@link setTabSize}
 	 */
 	getTabSize(): number {
 		return this._tabSize;
@@ -203,7 +237,11 @@ export class Codeeditor extends zul.Widget {
 
 	/**
 	 * Sets how many columns a tab character is rendered as and reconfigures the editor.
-	 * @param tabSize - a positive column count (default 4); the indent character itself stays a tab.
+	 * @param tabSize - a positive column count; the indent character itself stays a tab.
+	 * The server throws `WrongValueException` for a value less than 1; the client does
+	 * not validate it.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link getTabSize}
 	 */
 	setTabSize(tabSize: number, opts?: Record<string, boolean>): this {
 		const o = this._tabSize;
@@ -214,7 +252,10 @@ export class Codeeditor extends zul.Widget {
 	}
 
 	/**
-	 * Returns the editor color scheme. Defaults to `'light'`.
+	 * Returns the editor color scheme.
+	 * @returns `light` or `dark`
+	 * @defaultValue `"light"`
+	 * @see {@link setColorScheme}
 	 */
 	getColorScheme(): string {
 		return this._colorScheme;
@@ -223,7 +264,10 @@ export class Codeeditor extends zul.Widget {
 	/**
 	 * Sets the editor color scheme, the editor's own light/dark surface rather
 	 * than the page theme.
-	 * @param colorScheme - `light` (the default) or `dark`.
+	 * @param colorScheme - `light` (the default) or `dark`; the client treats any value
+	 * other than `dark` as the light surface, while the server rejects it.
+	 * @param opts - pass `{force: true}` to reconfigure even when unchanged.
+	 * @see {@link getColorScheme}
 	 */
 	setColorScheme(colorScheme: string, opts?: Record<string, boolean>): this {
 		const o = this._colorScheme;
@@ -235,7 +279,10 @@ export class Codeeditor extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; the CodeMirror editor is created after the page is mounted.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		// Read once and keep it: the page nonce is constant, and the bootstrap
@@ -246,7 +293,10 @@ export class Codeeditor extends zul.Widget {
 		zk.afterMount(() => this._mount()); // CM needs a stable DOM node
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also destroys the CodeMirror editor.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._cm) {
 			// null _cm BEFORE destroy: CM's destroy() blurs a focused contentDOM,
@@ -259,7 +309,12 @@ export class Codeeditor extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the editor.
+	 * @param timeout - the delay, in milliseconds, before focusing
+	 * @returns `true` if the editor is focused; `false` if it is disabled or not mounted
+	 * yet.
+	 */
 	override focus_(timeout?: number): boolean {
 		// disabled editors are not focusable; CM mounts async so _cm may be absent
 		if (this._disabled || !this._cm)

@@ -32,7 +32,8 @@ function _cleanUpld(wgt: zul.menu.Menuitem): void {
  * A single choice in a {@link Menupopup} element.
  * It acts much like a button but it is rendered on a menu.
  *
- * @defaultValue {@link getZclass}: z-menuitem.
+ * The corresponding Java class is `org.zkoss.zul.Menuitem`.
+ * The default ZCSS class is `z-menuitem`.
  */
 @zk.WrapClass('zul.menu.Menuitem')
 export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidgetWithAutodisable {
@@ -66,15 +67,21 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	_autodisable?: string;
 
 	/**
-	 * @returns whether the check mark shall be displayed in front of each item.
-	 * @defaultValue `false`.
+	 * Returns whether the check mark shall be displayed in front of each item.
+	 * @returns `true` if the check mark is displayed.
+	 * @defaultValue `false`
+	 * @see {@link setCheckmark}
 	 */
 	isCheckmark(): boolean {
 		return !!this._checkmark;
 	}
 
 	/**
-	 * Sets whether the check mark shall be displayed in front of each item.
+	 * Sets whether the check mark shall be displayed in front of each item, and
+	 * re-renders the menuitem if it is changed.
+	 * @param checkmark - whether to display the check mark
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link isCheckmark}
 	 */
 	setCheckmark(checkmark: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checkmark;
@@ -88,15 +95,23 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether it is disabled.
-	 * @defaultValue `false`.
+	 * Returns whether it is disabled.
+	 * @returns `true` if it is disabled.
+	 * @defaultValue `false`
+	 * @see {@link setDisabled}
 	 */
 	isDisabled(): boolean {
 		return !!this._disabled;
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether it is disabled, and re-renders the menuitem if it is changed.
+	 * @param disabled - whether it is disabled
+	 * @param opts - `adbs` is `true` when called by the autodisable mechanism (and
+	 * `false` when it re-enables the menuitem, which is ignored unless the menuitem was
+	 * disabled by it); `force` to re-render even if the value is unchanged; `skip` to
+	 * re-render immediately rather than with the shared rerender timer.
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -131,16 +146,21 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the href.
-	 * @defaultValue `null`. If null, the button has no function unless you
-	 * specify the onClick handler.
+	 * Returns the href, the URI to go to when the menuitem is clicked.
+	 * @returns the href; `undefined` if not set, in which case the menuitem has no
+	 * function unless you specify the `onClick` handler.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setHref}
 	 */
 	getHref(): string | undefined {
 		return this._href;
 	}
 
 	/**
-	 * Sets the href.
+	 * Sets the href, and re-renders the menuitem if it is changed.
+	 * @param href - the URI to go to when the menuitem is clicked
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link getHref}
 	 */
 	setHref(href: string, opts?: Record<string, boolean>): this {
 		const o = this._href;
@@ -154,8 +174,11 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the value.
-	 * @defaultValue `""`.
+	 * Returns the value, a piece of data that the application associates with the
+	 * menuitem.
+	 * @returns the value
+	 * @defaultValue `""`
+	 * @see {@link setValue}
 	 */
 	getValue(): string {
 		return this._value;
@@ -163,6 +186,8 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 
 	/**
 	 * Sets the value.
+	 * @param value - the value
+	 * @see {@link getValue}
 	 */
 	setValue(value: string): this {
 		this._value = value;
@@ -170,8 +195,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether it is checked.
-	 * @defaultValue `false`.
+	 * Returns whether it is checked.
+	 * @returns `true` if it is checked.
+	 * @defaultValue `false`
+	 * @see {@link setChecked}
 	 */
 	isChecked(): boolean {
 		return !!this._checked;
@@ -179,7 +206,13 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 
 	/**
 	 * Sets whether it is checked.
-	 * <p> This only applies when {@link isCheckmark} = true.
+	 *
+	 * Setting it to `true` also turns on the check mark; the check mark is shown only
+	 * when {@link isCheckmark} is `true`. The CSS classes are updated in place if the
+	 * menuitem is bound, is not topmost and has no image.
+	 * @param checked - whether it is checked
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isChecked}
 	 */
 	setChecked(checked: boolean, opts?: Record<string, boolean>): this {
 		const o = this._checked;
@@ -201,16 +234,22 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether the menuitem check mark will update each time the menu item is selected.
-	 * @defaultValue `false`.
+	 * Returns whether the menuitem check mark will update each time the menu item is
+	 * selected.
+	 * @returns `true` if the check mark toggles when the menuitem is clicked.
+	 * @defaultValue `false`
+	 * @see {@link setAutocheck}
 	 */
 	isAutocheck(): boolean {
 		return !!this._autocheck;
 	}
 
 	/**
-	 * Sets whether the menuitem check mark will update each time the menu item is selected.
-	 * <p> This only applies when {@link isCheckmark} = true.
+	 * Sets whether the menuitem check mark will update each time the menu item is
+	 * selected. Clicking toggles {@link isChecked} and fires `onCheck`; the check mark
+	 * is shown only when {@link isCheckmark} is `true`.
+	 * @param autocheck - whether the check mark toggles when clicked
+	 * @see {@link isAutocheck}
 	 */
 	setAutocheck(autocheck: boolean): this {
 		this._autocheck = autocheck;
@@ -218,18 +257,23 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the target frame or window.
-	 * <p>Note: it is useful only if href ({@link setHref}) is specified
-	 * (i.e., use the onClick listener).
-	 * @defaultValue `null`.
+	 * Returns the target frame or window.
+	 *
+	 * It is useful only if href ({@link setHref}) is specified.
+	 * @returns the name of the frame or window; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setTarget}
 	 */
 	getTarget(): string | undefined {
 		return this._target;
 	}
 
 	/**
-	 * Sets the target frame or window.
+	 * Sets the target frame or window; the anchor is updated in place if the menuitem
+	 * is bound.
 	 * @param target - the name of the frame or window to hyperlink.
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTarget}
 	 */
 	setTarget(target: string, opts?: Record<string, boolean>): this {
 		const o = this._target;
@@ -248,33 +292,31 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns a list of component IDs that shall be disabled when the user
+	 * Returns a list of component IDs that shall be disabled when the user
 	 * clicks this menuitem.
 	 *
-	 * <p>To represent the menuitem itself, the developer can specify `self`.
+	 * To represent the menuitem itself, the developer can specify `self`.
 	 * For example, `<menuitem id="ok" autodisable="self,cancel"/>`
 	 * is the same as `<menuitem id="ok" autodisable="ok,cancel"/>`
-	 * that will disable
-	 * both the ok and cancel menuitem when an user clicks it.
+	 * that will disable both the ok and cancel menuitem when an user clicks it.
 	 *
-	 * <p>The menuitem being disabled will be enabled automatically
+	 * The menuitem being disabled will be enabled automatically
 	 * once the client receives a response from the server.
 	 * In other words, the server doesn't notice if a menuitem is disabled
 	 * with this method.
 	 *
-	 * <p>However, if you prefer to enable them later manually, you can
-	 * prefix with '+'. For example,
-	 * `<menuitem id="ok" autodisable="+self,+cancel"/>`
-	 *
-	 * <p>Then, you have to enable them manually such as
+	 * However, if you prefer to enable them later manually, you can
+	 * prefix with `+`. For example, `<menuitem id="ok" autodisable="+self,+cancel"/>`.
+	 * Then, you have to enable them manually such as
 	 * ```ts
 	 * if (something_happened) {
 	 *  ok.setDisabled(false);
 	 *  cancel.setDisabled(false);
 	 * }
 	 * ```
-	 *
-	 * @defaultValue `null`.
+	 * @returns the list of component IDs; `undefined` if not set.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setAutodisable}
 	 * @since 5.0.7
 	 */
 	getAutodisable(): string | undefined {
@@ -282,7 +324,9 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * Sets whether to disable the button after the user clicks it.
+	 * Sets the component IDs to disable after the user clicks this menuitem.
+	 * @param autodisable - the list of component IDs, see {@link getAutodisable}
+	 * @see {@link getAutodisable}
 	 * @since 5.0.7
 	 */
 	setAutodisable(autodisable: string): this {
@@ -291,8 +335,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns non-null if this button is used for file upload, or null otherwise.
-	 * Refer to {@link setUpload} for more details.
+	 * Returns the upload setting, if this menuitem is used for file upload.
+	 * @returns the setting; `undefined` or `false` if not used for upload. Refer to
+	 * {@link setUpload} for more details.
+	 * @defaultValue `undefined` (the server's `null`)
 	 */
 	getUpload(): string | undefined {
 		return this._upload;
@@ -300,13 +346,14 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 
 	/**
 	 * Sets the JavaScript class at the client to handle the upload if this
-	 * button is used for file upload.
-	 * @defaultValue `null`.
-	 *
+	 * menuitem is used for file upload. The file upload is prepared or removed at once if
+	 * the menuitem is bound.
 	 * @param upload - a JavaScript class to handle the file upload
-	 * at the client, or "true" if the default class is used,
-	 * or null or "false" to disable the file download (and then
-	 * this button behaves like a normal button).
+	 * at the client, or `true` if the default class is used,
+	 * or `undefined` or `false` to disable the file upload (and then
+	 * this menuitem behaves like a normal menuitem).
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getUpload}
 	 */
 	setUpload(upload: string, opts?: Record<string, boolean>): this {
 		const o = this._upload;
@@ -324,7 +371,8 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the file(s) belongs to this button if any.
+	 * Returns the file(s) being uploaded by this menuitem.
+	 * @returns the files; `undefined` if there is none.
 	 * @since 10.0.0
 	 */
 	getFile(): FileList | undefined {
@@ -332,19 +380,29 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns whether this is an top-level menu, i.e., not owning by another {@link Menupopup}.
+	 * Returns whether this is a top-level menuitem, i.e., not owned by a
+	 * {@link Menupopup}.
+	 * @returns `true` if the parent is not a menupopup.
 	 */
 	isTopmost(): boolean {
 		return this._topmost;
 	}
 
-	/** @internal */
+	/**
+	 * Records whether it is a top-level menuitem: the new parent is not a
+	 * {@link Menupopup}.
+	 */
 	override beforeParentChanged_(newParent?: zk.Widget): void {
 		this._topmost = !!newParent && !(newParent instanceof zul.menu.Menupopup);
 		super.beforeParentChanged_(newParent);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class names; it also adds the ones of the disabled state and of the
+	 * check mark (`checkable`, `checked`) unless `no.zclass` is set.
+	 * @param no - the parts to exclude
+	 * @returns the CSS class names
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ scls = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -357,7 +415,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return scls;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML content of the menuitem: the image (or an empty placeholder), the
+	 * icon, the check icon (if {@link isCheckmark} or {@link isAutocheck}) and the label.
+	 */
 	override domContent_(): string {
 		var label = '<span class="' + this.$s('text') + '">'
 			+ (zUtl.encodeXML(this.getLabel())) + '</span>',
@@ -380,7 +441,8 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	}
 
 	/**
-	 * @returns the {@link Menubar} that contains this menuitem, or null if not available.
+	 * Returns the {@link Menubar} that contains this menuitem.
+	 * @returns the menubar; `undefined` if not available.
 	 */
 	getMenubar(): zul.menu.Menubar | undefined {
 		for (var p: zk.Widget | undefined = this.parent; p; p = p.parent)
@@ -389,7 +451,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the topmost menu that contains this menuitem.
+	 * @internal
+	 */
 	_getRootMenu(): zul.menu.Menu | undefined {
 		for (var p: zk.Widget | undefined = this.parent; p; p = p.parent)
 			if (p instanceof zul.menu.Menu && p.isTopmost())
@@ -397,7 +462,11 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; unless disabled, it also listens to the mouse entering and
+	 * leaving of the anchor, and prepares the file upload if {@link setUpload} is set.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -413,7 +482,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also stops the upload and removes the listeners.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (!this.isDisabled()) {
 			if (this._upload) _cleanUpld(this);
@@ -429,7 +501,15 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Handles a click: nothing happens for a disabled menuitem (the event is stopped).
+	 * Otherwise it autodisables the components, opens the file dialog for an upload,
+	 * toggles the check mark if {@link isAutocheck} and fires `onClick`, then closes the
+	 * ancestor menupopups and handles `mailto:` links.
+	 * @param evt - the widget event
+	 * @param popupOnly - not used by this implementation; it is passed to the super
+	 * method as `true`, so only the popup of the menuitem is handled there.
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean /* For inheritance */): void {
 		if (this._disabled)
 			evt.stop();
@@ -503,7 +583,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Clicks a topmost menuitem with the space or enter key; then calls the super method.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		if (this.isTopmost() && !this._disabled) {
 			var key = evt.key;
@@ -515,7 +598,13 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Does not handle the arrow keys, so they reach the menupopup even if an ancestor
+	 * handles control keys, and handles the other keys as the super method does.
+	 * @param evt - the widget event
+	 * @param simulated - see the super method
+	 * @returns `false` for an arrow key; the result of the super method otherwise.
+	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		// ZK-5805: Ancestor CtrlKeys takes priority over menupopup up/down navigation if menuitem holds onOK listener
 		// super.afterKeyDown_() returns true means event has been stopped and stop propagate to its parent
@@ -555,12 +644,21 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Renders a placeholder, in the form of an empty `td` (topmost) or `li`, for the
+	 * deferred rendering.
+	 * @param out - the array to push the HTML into
+	 */
 	override deferRedrawHTML_(out: string[]): void {
 		var tag = this.isTopmost() ? 'td' : 'li';
 		out.push('<', tag, this.domAttrs_({ domClass: true }), ' class="z-renderdefer"></', tag, '>');
 	}
 
+	/**
+	 * Returns the DOM node of the image: the first child of the anchor.
+	 * @returns the image node; `undefined` if there is no image or hover image, or the
+	 * widget is not bound.
+	 */
 	override getImageNode(): HTMLImageElement | undefined {
 		if (!this._eimg && (this._image || this._hoverImage)) {
 			var n = this.$n();
@@ -570,12 +668,19 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return this._eimg;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the anchor element of the menuitem.
+	 * @internal
+	 */
 	getAnchor_(): HTMLAnchorElement | undefined {
 		return this.$n('a');
 	}
 
-	/** @internal */
+	/**
+	 * Focuses the anchor of the menuitem, or falls back to the default.
+	 * @param timeout - the delay, in milliseconds, before focusing
+	 * @returns `true` if the anchor is focused, or the result of the super method.
+	 */
 	override focus_(timeout?: number): boolean {
 		if (zk(this.getAnchor_()).focus(timeout)) {
 			return true;
@@ -605,6 +710,10 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 		return jq(wgt.$n_()).removeClass(wgt.$s('hover')).removeClass(wgt.$s('focus'));
 	}
 
+	/**
+	 * Synchronizes the file input with the menuitem, if it is used for upload. It is
+	 * called by the `onShow` watch.
+	 */
 	onShow(): void {
 		if (this._uplder)
 			this._uplder.sync();

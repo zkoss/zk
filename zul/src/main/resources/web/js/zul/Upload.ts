@@ -85,15 +85,35 @@ if (zk.opera) {
 }
 
 /** Helper class for implementing the fileupload.
+ *
+ * An instance belongs to a widget, such as a button with `upload`, and appends an
+ * invisible file input next to it (or into the given parent). When the user chooses
+ * the files, an {@link Uploader} is created to send them to the server.
  */
 @zk.WrapClass('zul.Upload')
 export class Upload extends zk.Object {
+	/** The sequential number of the next uploader; it is increased each time the user
+	 * chooses files. Defaults to `0`.
+	 */
 	sid = 0;
+	/** The uploaders of this upload, keyed by {@link getKey}. */
 	uploaders: Record<string, Uploader>;
+	/** The error types that are not shown to the user; see {@link error}. Defaults to
+	 * an empty array.
+	 */
 	suppressedErrors: string[];
+	/** The maximum size, in kilobytes, of the files to upload, as the string given in
+	 * the option; `undefined` if no limit is given. The limit is checked against the
+	 * total size of the chosen files, if it is greater than zero.
+	 */
 	maxsize?: string;
+	/** `'true'` if the user can choose multiple files; `undefined` if not specified. */
 	multiple?: string;
+	/** The accepted file types, separated by `|`, as the `accept` of the file input;
+	 * `undefined` if not specified.
+	 */
 	accept?: string;
+	/** Whether the `native` option is specified; `undefined` if not. */
 	isNative?: boolean;
 	/** @internal */
 	_clsnm: string;
@@ -113,12 +133,14 @@ export class Upload extends zk.Object {
 	_aded?: zul.wgt.ADBS;
 
 	/**
+	 * Creates the upload and its file input.
 	 * @param wgt - the widget belongs to the file upload
-	 * @param parent - the element representing where the upload element
-	 * 		is appended
-	 * @param option - the upload option.
-	 *      It contains upload options like maxsize, multiple, and so on.
-	 *      It specifies the widget class name of the fileupload.
+	 * @param parent - the element representing where the upload element is appended;
+	 * if `undefined`, it is inserted after the widget's DOM element.
+	 * @param option - the upload option, a comma-separated list of `maxsize=`,
+	 * `multiple=`, `accept=` (file types separated by `|`), `suppressedErrors=`
+	 * (error types separated by `|`), `native`, and optionally the class name of the
+	 * {@link UploadViewer} to use (`true` is ignored).
 	 */
 	constructor(wgt: zk.Widget, parent: HTMLElement | undefined, option: string) {
 		super();
@@ -155,7 +177,9 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Synchronizes the visual states of the element with fileupload
+	 * Synchronizes the visual states of the element with fileupload: moves the file
+	 * input over the widget. It does nothing if the form has been detached for
+	 * uploading.
 	 */
 	sync(): void {
 		if (!this._formDetached) {
@@ -175,6 +199,11 @@ export class Upload extends zk.Object {
 		}
 	}
 
+	/**
+	 * Creates the file input (in a form) next to the widget, and listens to its
+	 * `change` event. It is called by the constructor and again after each choice of
+	 * files, so a new file input is ready for the next upload.
+	 */
 	initContent(): void {
 		var wgt = this._wgt!,
 			parent = this._parent,
@@ -221,7 +250,7 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * trigger file input's click to open file dialog
+	 * Triggers the click of the file input to open the file dialog.
 	 */
 	openFileDialog(): void {
 		jq(this._inp).click();
@@ -247,7 +276,10 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * @returns the uuid of the uploader with its sequential number
+	 * Returns the key of an uploader.
+	 * @param sid - the sequential number of the uploader
+	 * @returns the UUID of the widget (empty if destroyed), followed by `_uplder_` and
+	 * the sequential number.
 	 */
 	getKey(sid?: number): string {
 		return (this._wgt ? this._wgt.uuid : '') + '_uplder_' + sid;
@@ -269,6 +301,10 @@ export class Upload extends zk.Object {
 		_cancel(this, sid, true);
 	}
 
+	/**
+	 * Returns the files of the latest uploader.
+	 * @returns the files being uploaded; `undefined` if there is no such uploader.
+	 */
 	getFile(): FileList | undefined {
 		const uploader = this.uploaders[this.getKey(this.sid - 1)];
 		if (uploader) {
@@ -278,9 +314,14 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Shows the error message of the fileupload
+	 * Shows the error message of the fileupload, and then closes the upload.
+	 *
+	 * The message may start with an error type followed by a colon, such as
+	 * `size-limit-exceeded:`; the type is removed from the message, and the message is
+	 * not shown if the type is in {@link suppressedErrors}. It does nothing if there is
+	 * no such widget.
 	 * @param msg - the error message
-	 * @param uuid - the ID of the widget
+	 * @param uuid - the UUID of the widget
 	 * @param sid - the sequential number of the uploader
 	 */
 	static error(msg: string, uuid?: string, sid?: number): void {
@@ -302,8 +343,8 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Closes the fileupload
-	 * @param uuid - the ID of the widget
+	 * Closes the fileupload by cancelling the uploader.
+	 * @param uuid - the UUID of the widget
 	 * @param sid - the sequential number of the uploader
 	 */
 	static close(uuid?: string, sid?: number): void {
@@ -313,8 +354,8 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Sends the upload result to server.
-	 * @param uuid - the ID of the widget
+	 * Sends the upload result to server, after finishing the uploader.
+	 * @param uuid - the UUID of the widget
 	 * @param contentId - the ID of the content being uploaded
 	 * @param sid - the sequential number of the uploader
 	 */
@@ -330,8 +371,13 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * @returns the fileupload of the widget whether is finish or not.
+	 * Returns whether the upload of the widget has finished.
+	 *
+	 * It checks the uploader queue ({@link files}) for an uploader whose ID starts with
+	 * the UUID of the widget.
 	 * @param wgt - the widget
+	 * @returns `false` if the uploader being uploaded (the first in {@link files})
+	 * belongs to the widget; `true` otherwise.
 	 */
 	static isFinish(wgt: zk.Widget): boolean {
 		for (var key = (typeof wgt == 'string' ? wgt : wgt.uuid) + '_uplder_',
@@ -342,8 +388,11 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Starts the uploader to upload a file.
-	 * @param uplder - the uploader
+	 * Adds the uploader to the queue, and starts the first uploader in the queue if
+	 * none is started. Uploaders are run one after another.
+	 * @param uplder - the uploader to queue; `undefined` to just start the queue.
+	 * @returns `false` if the started uploader refused to start (such as exceeding the
+	 * maximum size); `true` otherwise.
 	 */
 	static start(uplder?: Uploader): boolean {
 		var files = zul.Upload.files;
@@ -357,7 +406,8 @@ export class Upload extends zk.Object {
 	}
 
 	/**
-	 * Destroys the uploader to upload
+	 * Removes the uploader from the queue, and then starts the next one.
+	 * @param uplder - the uploader to remove
 	 */
 	static destroy(uplder: Uploader): void {
 		for (var files = zul.Upload.files, i = files.length; i--;)
@@ -368,16 +418,25 @@ export class Upload extends zk.Object {
 		zul.Upload.start();
 	}
 
+	/** The queue of the uploaders of all the uploads; the first one is the one being
+	 * uploaded. Defaults to an empty array.
+	 */
 	static files: Uploader[] = [];
 }
 /**
- * @defaultValue file uploader for the upload widget.
- * <p> One upload widget can have multi-instance of uploader to upload multiple
- * files at the same time.
+ * The uploader of the files chosen by one action of the user.
+ *
+ * One {@link Upload} can have several uploaders, each with its own sequential
+ * number, and the queue {@link Upload.files} runs them one at a time. It shows the
+ * progress with an {@link UploadViewer}.
  */
 @zk.WrapClass('zul.Uploader')
 export class Uploader extends zk.Object {
+	/**
+	 * The ID of the uploader, that is, {@link Upload.getKey} of its sequential number.
+	 */
 	id: string;
+	/** The name of the file to be uploaded; several names are joined by a comma. */
 	flnm: string;
 	/** @internal */
 	_upload?: Upload;
@@ -389,13 +448,17 @@ export class Uploader extends zk.Object {
 	_sid: number;
 	/** @internal */
 	_wgt?: zk.Widget;
+	/** The viewer showing the progress of this uploader. */
 	viewer?: UploadViewer;
 	/** @internal */
 	_echo?: boolean;
 	/** @internal */
 	static _tmupload: boolean;
+	/** Whether it has been started by {@link Upload.start}. */
 	isStart?: boolean;
 	/**
+	 * Creates the uploader and its viewer.
+	 *
 	 * @param upload - the upload object belong to the file uploader
 	 * @param id - the ID of the uploader
 	 * @param form - the element representing where the uploader element is appended
@@ -421,19 +484,24 @@ export class Uploader extends zk.Object {
 		this.viewer = viewer;
 	}
 
+	/**
+	 * Returns the files to upload.
+	 * @returns the files; `undefined` if the uploader has been destroyed.
+	 */
 	getFile(): FileList | undefined {
 		return this._form ? (this._form[0] as HTMLInputElement).files as FileList | undefined : undefined;
 	}
 
 	/**
-	 * @returns the widget which the uploader belongs to.
+	 * Returns the widget which the uploader belongs to.
+	 * @returns the widget; `undefined` if the uploader has been destroyed.
 	 */
 	getWidget(): zk.Widget | undefined {
 		return this._wgt;
 	}
 
 	/**
-	 * Destroys the uploader to upload.
+	 * Destroys the uploader: ends it, removes its form and releases the references.
 	 * @param finish - if true, the upload is finish.
 	 */
 	destroy(finish?: boolean): void {
@@ -447,7 +515,12 @@ export class Uploader extends zk.Object {
 	}
 
 	/**
-	 * Starts the uploader to upload
+	 * Starts the uploader: fires the `onUpload` event of the widget to send the files
+	 * to the server, with callbacks reporting the progress to the viewer, and
+	 * auto-disables the widget if requested. The files are not sent if their total size
+	 * exceeds {@link Upload.maxsize}; the error is then shown and the uploader
+	 * destroyed.
+	 * @returns `false` if the maximum size is exceeded; `true` otherwise.
 	 */
 	start(): boolean {
 		var wgt = this._wgt!;
@@ -533,7 +606,7 @@ export class Uploader extends zk.Object {
 	}
 
 	/**
-	 * Cancels the uploader to upload.
+	 * Cancels the uploader, if the upload object still exists.
 	 */
 	cancel(): void {
 		if (this._upload)
@@ -544,6 +617,8 @@ export class Uploader extends zk.Object {
 	 * Updates the status of the file being uploaded.
 	 * @param sent - how many percentage being sent
 	 * @param total - the size of the file
+	 * @returns `true` if the caller shall keep asking for the status; `false` if the
+	 * upload has ended or the status is not available.
 	 */
 	update(sent: number, total: number): boolean {
 		var wgt = this.getWidget();
@@ -562,7 +637,8 @@ export class Uploader extends zk.Object {
 	}
 
 	/**
-	 * Ends the uploader to upload.
+	 * Ends the uploader: destroys the viewer, removes it from the queue (starting the
+	 * next one), and, if the widget was auto-disabled, restores it and its file input.
 	 * @param finish - whether the file is finish.
 	 */
 	end(finish?: boolean): void {
@@ -613,10 +689,6 @@ function _initUM(uplder: Uploader, flnm: string): void {
 		return _addUM(uplder, flnm);
 
 	zk.load('zul.wgt,zul.box', function () {
-		/**
-		 * @defaultValue file upload manager to manage the uploading files in a panel.
-		 * Users can add/delete the file upon the panel.
-		 */
 		class UploadManager extends zul.wgt.Popup {
 			/** @internal */
 			_files: Record<string, zul.wgt.Div>;
@@ -633,15 +705,17 @@ function _initUM(uplder: Uploader, flnm: string): void {
 			}
 
 			/**
-			 * @returns the file item.
+			 * Returns the file item.
 			 * @param id - the ID of the file or the ID of upload widget
+			 * @returns the file item
 			 */
 			getFileItem(id: string): zul.wgt.Div {
 				return this._files[id] || zk.Widget.$(id);
 			}
 
 			/**
-			 * Adds the file item to upload.
+			 * Adds the file item to upload, if it is not added yet.
+			 * @param uplder - the uploader of the file
 			 * @returns the file item {@link zul.wgt.Div} widget
 			 */
 			addFile(uplder: zul.Uploader): zul.wgt.Div {
@@ -682,8 +756,9 @@ function _initUM(uplder: Uploader, flnm: string): void {
 
 			/**
 			 * Updates the status of the file item.
+			 * @param uplder - the uploader of the file
 			 * @param val - how many percentage being uploaded
-			 * @param total - the size of the file
+			 * @param total - the size of the file, as text
 			 */
 			updateFile(uplder: zul.Uploader, val: number, total: string): void {
 				var id = uplder.id,
@@ -694,7 +769,8 @@ function _initUM(uplder: Uploader, flnm: string): void {
 			}
 
 			/**
-			 * Removes the file item.
+			 * Removes the file item; the manager is closed if no file item remains.
+			 * @param uplder - the uploader of the file
 			 */
 			removeFile(uplder: zul.Uploader): void {
 				var id = uplder.id,
@@ -710,7 +786,8 @@ function _initUM(uplder: Uploader, flnm: string): void {
 			/**
 			 * Opens the file manager to show.
 			 * @param wgt - the wgt where the file manager is shown
-			 * @param position - the position where the file manager is located
+			 * @param position - the position where the file manager is located; defaults
+			 * to `after_start`.
 			 */
 			// @ts-expect-error: signature doesn't match that of super
 			override open(wgt?: zk.Widget, position?: string): void {
@@ -725,27 +802,64 @@ function _initUM(uplder: Uploader, flnm: string): void {
 	});
 }
 
+/**
+ * The file upload manager that manages the uploading files in a panel (a popup).
+ * Users can cancel an uploading file upon the panel. It is created on demand when
+ * the first upload is viewed, so this is only a declaration of its members.
+ */
 @zk.WrapClass('zul.UploadManager')
 export declare class UploadManager extends zul.wgt.Popup {
+	/** Moves the manager to the top if it is visible. */
 	override onFloatUp(_ctl: zk.ZWatchController): void
+	/**
+	 * Returns the file item.
+	 * @param id - the ID of the file or the ID of upload widget
+	 * @returns the file item
+	 */
 	getFileItem(id: string): zul.wgt.Div
+	/**
+	 * Adds the file item to upload, if it is not added yet.
+	 * @param uplder - the uploader of the file
+	 * @returns the file item {@link zul.wgt.Div} widget
+	 */
 	addFile(uplder: zul.Uploader): zul.wgt.Div
+	/**
+	 * Updates the status of the file item.
+	 * @param uplder - the uploader of the file
+	 * @param val - how many percentage being uploaded
+	 * @param total - the size of the file, as text
+	 */
 	updateFile(uplder: zul.Uploader, val: number, total: string): void
+	/**
+	 * Removes the file item; the manager is closed if no file item remains.
+	 * @param uplder - the uploader of the file
+	 */
 	removeFile(uplder: zul.Uploader): void
+	/**
+	 * Opens the file manager to show.
+	 * @param wgt - the wgt where the file manager is shown
+	 * @param position - the position where the file manager is located; defaults to
+	 * `after_start`.
+	 */
 	// @ts-expect-error: signature doesn't match that of super
 	override open(wgt: zk.Widget | undefined, position?: string): void
 }
 
 /**
- * @defaultValue file viewer to see the upload status.
+ * The default viewer to see the upload status: it lists the uploading files in an
+ * {@link UploadManager}. A custom viewer can subclass it, and is named in the
+ * {@link Upload} option.
  */
 @zk.WrapClass('zul.UploadViewer')
 export class UploadViewer extends zk.Object {
 	/** @internal */
 	_uplder: Uploader;
+	/** The shared file manager that lists the uploading files. */
 	static flman: UploadManager;
 
 	/**
+	 * Creates the viewer and adds the file to the file manager.
+	 * @param uplder - the uploader to show
 	 * @param flnm - the name of the file to be uploaded
 	 */
 	constructor(uplder: zul.Uploader, flnm: string) {
@@ -770,7 +884,9 @@ export class UploadViewer extends zk.Object {
 	}
 
 	/**
-	 * Destroys the upload viewer.
+	 * Destroys the upload viewer: removes the file from the file manager.
+	 * @param _finish - whether the upload is finished; it is not used by this
+	 * implementation.
 	 */
 	destroy(_finish?: boolean): void {
 		var flman = zul.UploadViewer.flman;

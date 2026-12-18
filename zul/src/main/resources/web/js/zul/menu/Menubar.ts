@@ -28,7 +28,8 @@ function _closeOnOut(menubar: zul.menu.Menubar): void {
 /**
  * A container that usually contains menu elements.
  *
- * @defaultValue {@link getZclass}: z-menubar
+ * The corresponding Java class is `org.zkoss.zul.Menubar`.
+ * The default ZCSS class is `z-menubar`.
  */
 @zk.WrapClass('zul.menu.Menubar')
 export class Menubar extends zul.Widget {
@@ -54,16 +55,20 @@ export class Menubar extends zul.Widget {
 	_runId?: number;
 
 	/**
-	 * @returns the orient.
-	 * @defaultValue `"horizontal"`.
+	 * Returns the orient.
+	 * @returns either `horizontal` or `vertical`
+	 * @defaultValue `"horizontal"`
+	 * @see {@link setOrient}
 	 */
 	getOrient(): string {
 		return this._orient;
 	}
 
 	/**
-	 * Sets the orient.
-	 * @param orient - either horizontal or vertical
+	 * Sets the orient, and re-renders the menubar if it is changed.
+	 * @param orient - either `horizontal` or `vertical`
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link getOrient}
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
@@ -77,15 +82,23 @@ export class Menubar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the menubar scrolling is enabled.
-	 * @defaultValue `false`.
+	 * Returns whether the menubar scrolling is enabled.
+	 * @returns `true` if the scrolling is enabled; it only takes effect on a
+	 * horizontal menubar, see {@link checkScrollable}.
+	 * @defaultValue `false`
+	 * @see {@link setScrollable}
 	 */
 	isScrollable(): boolean {
 		return !!this._scrollable;
 	}
 
 	/**
-	 * Sets whether to enable the menubar scrolling
+	 * Sets whether to enable the menubar scrolling, with which the menus that do not
+	 * fit in the width are reached by the scroll buttons. The menubar is re-rendered if
+	 * the scrolling is in effect after the change (see {@link checkScrollable}).
+	 * @param scrollable - whether to enable the scrolling
+	 * @param opts - `force` to re-render even if the value is unchanged.
+	 * @see {@link isScrollable}
 	 */
 	setScrollable(scrollable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._scrollable;
@@ -100,28 +113,43 @@ export class Menubar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to automatically drop down menus if user moves mouse over it.
-	 * @defaultValue `false`.
+	 * Returns whether to automatically drop down menus if user moves mouse over it.
+	 * @returns `true` if the menus are dropped down automatically.
+	 * @defaultValue `false`
+	 * @see {@link setAutodrop}
 	 */
 	isAutodrop(): boolean {
 		return !!this._autodrop;
 	}
 
 	/**
-	 * Sets whether to automatically drop down menus if user moves mouse over it.
+	 * Sets whether to automatically drop down menus if user moves mouse over it. The
+	 * menus are also closed automatically a moment after the mouse leaves the menubar.
+	 * @param autodrop - whether to drop down automatically
+	 * @see {@link isAutodrop}
 	 */
 	setAutodrop(autodrop: boolean): this {
 		this._autodrop = autodrop;
 		return this;
 	}
 
+	/**
+	 * Sets the width, and then checks whether the scrolling is required.
+	 * @param width - the width, such as `100px`; `undefined` to clear it
+	 * @returns this menubar
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		this._checkScrolling();
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class names; it also adds the one of the orient (`horizontal` or
+	 * `vertical`) unless `no.zclass` is set.
+	 * @param no - the parts to exclude
+	 * @returns the CSS class names
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -130,7 +158,11 @@ export class Menubar extends zul.Widget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also removes the listeners of the mouse and the scroll
+	 * buttons.
+	 * @see {@link zk.Widget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.checkScrollable()) {
 			var left = this.$n('left'),
@@ -149,7 +181,11 @@ export class Menubar extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the mouse entering and leaving, and to the
+	 * scroll buttons if the scrolling is in effect.
+	 * @see {@link zk.Widget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n = this.$n_();
@@ -167,23 +203,35 @@ export class Menubar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the menubar scrolling is enabled in horizontal orient.
+	 * Returns whether the menubar scrolling is in effect.
+	 * @returns `true` if the scrolling is enabled and the menubar is horizontal.
 	 */
 	checkScrollable(): boolean {
 		return !!this._scrollable && !this.isVertical();
 	}
 
+	/**
+	 * Checks whether the scrolling is required, when the size is changed. It is called by
+	 * the `onSize` watch.
+	 */
 	override onSize(): void {
 		this._checkScrolling();
 	}
 
-	/** @internal */
+	/**
+	 * Checks whether the scrolling is required, after a menu is added.
+	 * @param child - the added child
+	 */
 	override onChildAdded_(child: zul.menu.Menu): void {
 		super.onChildAdded_(child);
 		this._checkScrolling();
 	}
 
-	/** @internal */
+	/**
+	 * Checks whether the scrolling is required, after a menu is removed (unless it is
+	 * replaced).
+	 * @param child - the removed child
+	 */
 	override onChildRemoved_(child: zul.menu.Menu): void {
 		super.onChildRemoved_(child);
 		if (!this.childReplacing_)
@@ -347,7 +395,12 @@ export class Menubar extends zul.Widget {
 		this._runId = undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Inserts the HTML of the child into the cave, and binds the child.
+	 * @param child - the child to insert
+	 * @param before - the child that the new one is inserted before; appended if omitted
+	 * @param desktop - the desktop
+	 */
 	override insertChildHTML_(child: zul.menu.Menu, before?: zk.Widget, desktop?: zk.Desktop): void {
 		var vert = this.isVertical();
 		if (before)
@@ -360,12 +413,23 @@ export class Menubar extends zul.Widget {
 		child.bind(desktop);
 	}
 
-	/** @internal */
+	/**
+	 * Removes the DOM of the child.
+	 * @param child - the child to remove
+	 * @param ignoreDom - whether to skip removing the DOM
+	 */
 	override removeChildHTML_(child: zul.menu.Menu, ignoreDom?: boolean): void {
 		super.removeChildHTML_(child, ignoreDom);
 	}
 
-	/** @internal */
+	/**
+	 * Renders the HTML of a child.
+	 * @param opts - `child` is the child to render, `vertical` tells whether the menubar
+	 * is vertical (it is not used by this implementation), and `out` is the array to push
+	 * the HTML into
+	 * @returns the HTML if `out` is not specified.
+	 * @internal
+	 */
 	encloseChildHTML_(opts: { child: zk.Widget; vertical: boolean; out?: string[] }): string | undefined {
 		var out = opts.out ?? new zk.Buffer(),
 			child = opts.child;
@@ -380,14 +444,21 @@ export class Menubar extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is a vertical menubar.
+	 * Returns whether it is a vertical menubar.
+	 * @returns `true` if the orient is `vertical`.
+	 * @see {@link getOrient}
 	 * @since 9.5.0
 	 */
 	isVertical(): boolean {
 		return 'vertical' == this.getOrient();
 	}
 
-	/** @internal */
+	/**
+	 * Moves the focus to the previous or next enabled menu with the arrow keys (left and
+	 * right for a horizontal menubar, up and down for a vertical one); then calls the
+	 * super method.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		var direction = 0,
 			isVertical = this.isVertical(),

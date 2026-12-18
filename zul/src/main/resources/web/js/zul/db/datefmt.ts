@@ -250,8 +250,32 @@ class LeapDay extends zk.Object {
 		return this._date.getTimeZone();
 	}
 }
+/**
+ * The date formatter and parser, also available as `zk.fmt.Date`. It follows the
+ * pattern letters of `java.text.SimpleDateFormat` (`G`, `y`, `M`, `w`, `W`, `D`, `d`,
+ * `F`, `E`, and the time letters), and is designed to be overridden for the
+ * locale-specific calendars.
+ */
 var DateFmt = {
 	_isoDateTimeFormat: new Intl.DateTimeFormat('en-US', { year: 'numeric' }),
+	/**
+	 * Parses the text into a date with the pattern.
+	 *
+	 * Missing parts take those of `refval` (if the day of `refval` does not exist in the
+	 * parsed month, the last day is used). An explicit out-of-range day rolls over, such
+	 * as Nov 31 to Dec 1, unless `nonLenient` or `strictDate` is set.
+	 * @param txt - the text
+	 * @param fmt - the pattern; `yyyy/MM/dd` if omitted
+	 * @param nonLenient - `true` to refuse invalid dates and any extra characters not in
+	 * the pattern
+	 * @param refval - the reference date that supplies the missing parts; the same object
+	 * is returned if the result equals it
+	 * @param localizedSymbols - the symbols for the localization; the browser ones if
+	 * omitted
+	 * @param tz - the time zone ID
+	 * @param strictDate - `true` to refuse invalid dates such as `Nov 31`
+	 * @returns the date; `undefined` if the text cannot be parsed
+	 */
 	// strictDate: No invalid date allowed (e.g., Jan 0 or Nov 31)
 	// nonLenient: strictDate + inputs must match this object's format (no additional character allowed)
 	parseDate(
@@ -555,6 +579,14 @@ var DateFmt = {
 		return +dt == +refval ? refval : dt as DateImpl;
 		//we have to use getTime() since dt == refVal always false
 	},
+	/**
+	 * Formats the date with the pattern.
+	 * @param val - the date
+	 * @param fmt - the pattern; `yyyy/MM/dd` if omitted
+	 * @param localizedSymbols - the symbols for the localization; the browser ones if
+	 * omitted
+	 * @returns the text
+	 */
 	formatDate(val: DateImpl, fmt?: string, localizedSymbols?: zk.LocalizedSymbols): string {
 		if (!fmt) fmt = 'yyyy/MM/dd';
 
@@ -677,9 +709,23 @@ var DateFmt = {
 		}
 		return txt;
 	},
+	/**
+	 * Returns the offset to add to the year of the date for the locale, such as 543 for
+	 * the Buddhist calendar; it is designed to be overridden.
+	 * @param date - the date
+	 * @param localeDateTimeFormat - the formatter of the locale
+	 * @returns the offset; `0` in this implementation
+	 */
 	getYDelta(date?: Date, localeDateTimeFormat?: Intl.DateTimeFormat): number { // override
 		return 0;
 	},
+	/**
+	 * Returns the short name of the era of the date, in the language of the locale.
+	 * @param date - the date
+	 * @param localizedSymbols - the symbols, whose `LAN_TAG` is the locale
+	 * @param localeDateTimeFormat - the formatter of the locale
+	 * @returns the era name
+	 */
 	getEraName(date: Date, localizedSymbols: zk.LocalizedSymbols, localeDateTimeFormat?: Intl.DateTimeFormat): string { // override
 		var langTag = localizedSymbols.LAN_TAG!.split('-').slice(0, 2).join('-'),
 			localeDateString = date.toLocaleDateString(langTag, { era: 'short', day: 'numeric' });
@@ -706,6 +752,12 @@ export class Calendar extends zk.Object {
 	/** @internal */
 	_date?: DateImpl;
 
+	/**
+	 * Creates the calendar helper.
+	 * @param date - the date to convert
+	 * @param localizedSymbols - the symbols for the localization, which supply the year
+	 * offset
+	 */
 	constructor(date?: DateImpl, localizedSymbols?: zk.LocalizedSymbols) {
 		super();
 		this._date = date;
@@ -715,24 +767,51 @@ export class Calendar extends zk.Object {
 		}
 	}
 
+	/**
+	 * Returns the date to convert.
+	 * @returns the date; `undefined` if not set
+	 */
 	getTime(): DateImpl | undefined {
 		return this._date;
 	}
 
+	/**
+	 * Sets the date to convert.
+	 * @param time - the date
+	 * @returns this object
+	 */
 	setTime(time: DateImpl): this {
 		this._date = time;
 		return this;
 	}
 
+	/**
+	 * Sets the offset added to the year, such as 543 for the Buddhist calendar.
+	 * @param yearOffset - the offset
+	 * @returns this object
+	 */
 	setYearOffset(yearOffset: number): this {
 		this._offset = yearOffset;
 		return this;
 	}
 
+	/**
+	 * Returns the offset added to the year; it is also updated by {@link formatDate}.
+	 * @returns the offset
+	 * @defaultValue `zk.YDELTA`
+	 */
 	getYearOffset(): number {
 		return this._offset;
 	}
 
+	/**
+	 * Formats the date with the pattern, applying the year offset of the locale to a leap
+	 * day of the Thai calendar.
+	 * @param val - the date
+	 * @param fmt - the pattern; `yyyy/MM/dd` if omitted
+	 * @param localizedSymbols - the symbols for the localization
+	 * @returns the text
+	 */
 	formatDate(val: DateImpl, fmt?: string, localizedSymbols?: zk.LocalizedSymbols): string {
 		var d: LeapDay | undefined;
 		if (localizedSymbols) {
@@ -749,6 +828,10 @@ export class Calendar extends zk.Object {
 		return zk.fmt.Date.formatDate((d ?? val) as DateImpl, fmt, localizedSymbols);
 	}
 
+	/**
+	 * Returns the real date of the converted one.
+	 * @returns the date; `undefined` if no date is set
+	 */
 	toUTCDate(): DateImpl | undefined {
 		if (this._date instanceof LeapDay)
 			return this._date.getRealDate();
@@ -758,6 +841,19 @@ export class Calendar extends zk.Object {
 		return d;
 	}
 
+	/**
+	 * Parses the text into a date with the pattern, as {@link Date.parseDate} does, and
+	 * updates the year offset from the locale.
+	 * @param txt - the text
+	 * @param fmt - the pattern
+	 * @param strict - `true` to refuse invalid dates and any extra characters not in the
+	 * pattern
+	 * @param refval - the reference date that supplies the missing parts
+	 * @param localizedSymbols - the symbols for the localization
+	 * @param tz - the time zone ID
+	 * @param strictDate - `true` to refuse invalid dates such as `Nov 31`
+	 * @returns the date; `undefined` if the text cannot be parsed
+	 */
 	parseDate(
 		txt: string,
 		fmt: string,
@@ -781,10 +877,21 @@ export class Calendar extends zk.Object {
 		return d;
 	}
 
+	/**
+	 * Returns the full year of the date to convert.
+	 * @returns the year
+	 */
 	getYear(): number {
 		return this._date!.getFullYear();
 	}
 
+	/**
+	 * Moves the date forward an hour if it fell on the repeated hour at the end of the
+	 * daylight saving time, which would show the previous day.
+	 * @param val - the date
+	 * @param tz - the time zone ID
+	 * @returns the adjusted date; `undefined` if no date is given
+	 */
 	// B70-ZK-2382: in Daylight Saving Time (DST), choose the last time at the end of this mechanism, it will display previous day.
 	// e.g. 2014/10/19 at Brasilia (UTC-03:00), it will show 2014/10/18 23:00:00
 	// so we need to increase a hour.

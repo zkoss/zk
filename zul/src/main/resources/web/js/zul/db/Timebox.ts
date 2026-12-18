@@ -29,6 +29,13 @@ var LEGAL_CHARS = 'ahKHksmz',
 	HOUR3_FIELD = 7,
 	globallocalizedSymbols: Record<string, zk.LocalizedSymbols> = {};
 
+/**
+ * An edit box for holding a time, with spin buttons to step the field at the caret.
+ *
+ * The corresponding Java class is `org.zkoss.zul.Timebox`. In the format, the
+ * letters `a`, `h`, `K`, `H`, `k`, `m`, `s` and `z` are fields; any other character is
+ * literal text, and quotes are removed.
+ */
 @zk.WrapClass('zul.db.Timebox')
 export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	/** @internal */
@@ -47,8 +54,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	static _unformater?: zul.db.Unformater;
 	/** @internal */
 	_changed?: boolean;
+	/** The field type of the handler being operated, used by the time handlers. */
 	type?: number;
+	/** The timer ID of the auto increment while a spin button is held down. */
 	timerId?: number;
+	/** The caret position cached when a spin button is pressed. */
 	lastPos?: number;
 	/** @internal */
 	_lastPos?: number;
@@ -59,15 +69,28 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	/** @internal which half of the spin button was pressed; used only when {@link shallStepOnRelease_} */
 	_stepUp?: boolean;
 
+	/** Creates the time box with the default format `HH:mm`. */
 	constructor() {
 		super();
 		Timebox._updFormat(this, this._format);
 	}
 
+	/**
+	 * Returns the abbreviation of the time zone, shown with the `z` letter of the format.
+	 * @returns the abbreviation
+	 * @defaultValue `""`
+	 * @see {@link setTimezoneAbbr}
+	 */
 	getTimezoneAbbr(): string {
 		return this._timezoneAbbr;
 	}
 
+	/**
+	 * Sets the abbreviation of the time zone, shown with the `z` letter of the format.
+	 * @param timezoneAbbr - the abbreviation
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTimezoneAbbr}
+	 */
 	setTimezoneAbbr(timezoneAbbr: string, opts?: Record<string, boolean>): this {
 		const o = this._timezoneAbbr;
 		this._timezoneAbbr = timezoneAbbr;
@@ -82,6 +105,8 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets the time zone ID that this time box belongs to.
 	 * @param timeZone - the time zone's ID, such as "America/Los_Angeles".
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getTimeZone}
 	 * @since 9.0.0
 	 */
 	setTimeZone(timeZone: string, opts?: Record<string, boolean>): this {
@@ -96,7 +121,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the time zone ID that this time box belongs to, such as "America/Los_Angeles".
+	 * Returns the time zone ID that this time box belongs to, such as
+	 * "America/Los_Angeles".
+	 * @returns the time zone's ID; `undefined` if not set.
+	 * @see {@link setTimeZone}
 	 * @since 9.0.0
 	 */
 	override getTimeZone(): string | undefined {
@@ -104,8 +132,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns whether the button (on the right of the textbox) is visible.
-	 * @defaultValue `true`.
+	 * Returns whether the button (on the right of the textbox) is visible.
+	 * @returns `true` if the button is visible.
+	 * @defaultValue `true`
+	 * @see {@link setButtonVisible}
 	 */
 	isButtonVisible(): boolean {
 		return this._buttonVisible;
@@ -113,6 +143,9 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/**
 	 * Sets whether the button (on the right of the textbox) is visible.
+	 * @param buttonVisible - whether the button is visible
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._buttonVisible;
@@ -126,8 +159,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * Sets the unformater function. This method is called from Server side.
+	 * Sets the unformater function, which parses what the user types (a shortcut) into a
+	 * date before the format does. This method is called from Server side.
 	 * @param unformater - the unformater function
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getUnformater}
 	 */
 	setUnformater(unformater: zul.db.Unformater, opts?: Record<string, boolean>): this {
 		const o = this._unformater;
@@ -141,16 +177,32 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the unformater.
+	 * Returns the unformater function, as its source text.
+	 * @returns the source text; `undefined` if not set.
+	 * @see {@link setUnformater}
 	 */
 	getUnformater(): string | undefined {
 		return this._unformater;
 	}
 
+	/**
+	 * Returns the symbols used for the localization of the AM/PM text.
+	 * @returns the symbols; `undefined` if not set, in which case the ones of the browser
+	 * locale are used.
+	 * @see {@link setLocalizedSymbols}
+	 */
 	getLocalizedSymbols(): zk.LocalizedSymbols | undefined {
 		return this._localizedSymbols;
 	}
 
+	/**
+	 * Sets the symbols used for the localization of the AM/PM text. The symbols are
+	 * shared by locale name.
+	 * @param localizedSymbols - a pair of the locale name and the symbols; `undefined`
+	 * leaves the current symbols unchanged
+	 * @returns this time box
+	 * @see {@link getLocalizedSymbols}
+	 */
 	setLocalizedSymbols(localizedSymbols?: [string, zk.LocalizedSymbols]): this {
 		if (localizedSymbols) {
 			if (!globallocalizedSymbols[localizedSymbols[0]])
@@ -161,8 +213,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * Sets the constraint.
-	 * @defaultValue `null` (means no constraint all all).
+	 * Sets the constraint, such as `no empty, between 0800 and 1700`.
+	 * @param constraint - the constraint; a constraint that the server prefixes with `[`
+	 * is applied by the server only
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @see {@link getConstraint}
 	 */
 	override setConstraint(constraint: string, opts?: Record<string, boolean>): this {
 		const o = this._constraint;
@@ -186,7 +241,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the constraint, or null if no constraint at all.
+	 * Returns the constraint.
+	 * @returns the constraint; `undefined` if there is no constraint at all.
+	 * @defaultValue `undefined` (the server's `null`)
+	 * @see {@link setConstraint}
 	 */
 	override getConstraint(): string | undefined {
 		return this._constraint;
@@ -259,6 +317,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	/**
 	 * Sets the time zone ID that this time box belongs to.
 	 * @param timezone - the time zone's ID, such as "America/Los_Angeles".
+	 * @returns this time box
 	 * @deprecated Use {@link setTimeZone} instead.
 	 */
 	setTimezone(timezone: string): this {
@@ -266,7 +325,9 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * @returns the time zone ID that this time box belongs to, such as "America/Los_Angeles"
+	 * Returns the time zone ID that this time box belongs to, such as
+	 * "America/Los_Angeles".
+	 * @returns the time zone's ID; `undefined` if not set.
 	 * @since 8.5.1
 	 * @deprecated Use {@link getTimeZone} instead.
 	 */
@@ -274,16 +335,35 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return this._timeZone;
 	}
 
+	/**
+	 * Returns whether the time box is rendered in the rounded mold.
+	 * @returns `true`
+	 */
 	override inRoundedMold(): boolean {
 		return true;
 	}
 
+	/**
+	 * Sets the format, removing the quotes and rebuilding the time handlers of the
+	 * fields.
+	 * @param format - the time format; the letters `a`, `h`, `K`, `H`, `k`, `m`, `s` and
+	 * `z` are fields and any other character is literal text
+	 * @param opts - `force` to update even if the value is unchanged.
+	 * @returns this time box
+	 */
 	override setFormat(format: string, opts?: Record<string, boolean> | undefined): this {
 		format = format ? format.replace(/'/g, '') : format;
 		Timebox._updFormat(this, format);
 		return super.setFormat(format, opts);
 	}
 
+	/**
+	 * Sets the value; it is converted to the time zone of the time box, if any.
+	 * @param value - the time
+	 * @param fromServer - whether the value comes from the server, in which case an empty
+	 * value shows an empty text
+	 * @returns this time box
+	 */
 	override setValue(value: DateImpl, fromServer?: boolean): this {
 		var tz = this.getTimeZone();
 		if (tz && value) value.tz(tz);
@@ -292,7 +372,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return super.setValue(value, fromServer);
 	}
 
-	/** @internal */
+	/**
+	 * Formats the time with the time handlers of the format.
+	 * @param date - the time
+	 * @returns the text; an empty string if there is no time and the user has not typed
+	 */
 	override coerceToString_(date?: DateImpl): string {
 		if (!this._changed && !date && arguments.length) return '';
 		var out = '', th: TimeHandler, text: string, offset: number | boolean;
@@ -308,7 +392,12 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return out;
 	}
 
-	/** @internal */
+	/**
+	 * Parses the text into a time, with the unformater first (see {@link setUnformater}),
+	 * then with the time handlers of the format.
+	 * @param val - the text
+	 * @returns the time; `undefined` for an empty text
+	 */
 	override coerceFromString_(val: string | undefined): DateImpl | undefined {
 		var unf = Timebox._unformater,
 			tz = this.getTimeZone();
@@ -362,6 +451,9 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return date;
 	}
 
+	/**
+	 * Fills the input with the value if it is empty. It is called by the `onSize` watch.
+	 */
 	override onSize(): void {
 		var inp = this.getInputNode();
 		if (inp && this._value && !inp.value)
@@ -371,14 +463,21 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	onHide = undefined;
 	validate = undefined;
 
-	/** @internal */
+	/**
+	 * Checks the caret position when the input is clicked; then calls the super method.
+	 * @param evt - the widget event
+	 * @param popupOnly - passed to the super method
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (evt.domTarget == this.getInputNode())
 			this._doCheckPos();
 		super.doClick_(evt, popupOnly);
 	}
 
-	/** @internal */
+	/**
+	 * Calls the super method (Opera swallows the key presses other than Tab).
+	 * @param evt - the widget event
+	 */
 	override doKeyPress_(evt: zk.Event): void {
 		if (zk.opera && evt.keyCode != 9) {
 			evt.stop();
@@ -413,7 +512,15 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Handles the keys inside the input. Nothing happens if the input is disabled or
+	 * read-only, and the keys below apply only when no unformater is set: Up and Down
+	 * step the field at the caret, Backspace and Delete clear a digit, Home, End, Left
+	 * and Right track the caret and return, and other printable keys are stopped (the
+	 * digits are typed by the `beforeinput` handler). Then calls the super method,
+	 * except for the keys that return above.
+	 * @param evt - the widget event
+	 */
 	override doKeyDown_(evt: zk.Event): void {
 		var inp = this.getInputNode()!;
 		if (inp.disabled || inp.readOnly)
@@ -484,7 +591,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		super.doKeyDown_(evt);
 	}
 
-	/** @internal */
+	/**
+	 * Handles the pasted text.
+	 * @param evt - the widget event
+	 */
 	override doPaste_(evt: zk.Event): void {
 		this._updateChanged();
 		super.doPaste_(evt);
@@ -556,7 +666,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * untouched (WCAG 2.5.2 Pointer Cancellation, Level A).
 	 *
 	 * @returns `false`; the za11y module overrides this to `true`.
-	 * @internal
+	 * @protected
 	 */
 	shallStepOnRelease_(): boolean {
 		return false;
@@ -661,6 +771,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		this.getTimeHandler().addTime(this, val);
 	}
 
+	/**
+	 * Returns the time handler of the field at the caret (or selection) of the input.
+	 * @returns the time handler
+	 */
 	getTimeHandler(): TimeHandler {
 		var sr = zk(this.getInputNode()).getSelectionRange(),
 			start = sr[0],
@@ -681,6 +795,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return hdler || this._fmthdler[0];
 	}
 
+	/**
+	 * Returns the handler of the next field, skipping the AM/PM field.
+	 * @param th - the current time handler
+	 * @returns the next time handler; `undefined` if there is none
+	 */
 	getNextTimeHandler(th: TimeHandler): TimeHandler {
 		var f = this._fmthdler,
 			index = f.$indexOf(th),
@@ -715,7 +834,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		jq('.' + this.$s('icon'), this.$n('btn')).removeClass(this.$s('active'));
 	}
 
-	/** @internal */
+	/**
+	 * Selects the field at the caret when the input gets the focus; then calls the super
+	 * method.
+	 * @param evt - the widget event
+	 */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 		var inp = this.getInputNode()!,
@@ -735,7 +858,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		zul.inp.RoundUtl.doFocus_(this);
 	}
 
-	/** @internal */
+	/**
+	 * Clears the input if it has no value and the user did not type; then calls the super
+	 * method.
+	 * @param evt - the widget event
+	 */
 	override doBlur_(evt: zk.Event): void {
 		// skip onchange, Bug 2936568
 		if (!this._value && !this._changed && !Timebox._unformater)
@@ -746,7 +873,13 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		zul.inp.RoundUtl.doBlur_(this);
 	}
 
-	/** @internal */
+	/**
+	 * For an inplace time box, adds the inplace style on Enter and removes it on other
+	 * keys, and then handles the control keys as the super method does.
+	 * @param evt - the widget event
+	 * @param simulated - see the super method
+	 * @returns `true` if the event has been processed
+	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		if (!simulated && this._inplace)
 			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
@@ -754,7 +887,11 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		return super.afterKeyDown_(evt, simulated);
 	}
 
-	/** @internal */
+	/**
+	 * Binds the widget; it also listens to the `beforeinput` of the input, the spin
+	 * buttons and the `onSize` watch.
+	 * @see {@link zul.inp.FormatWidget.bind_}
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var btn: HTMLElement | undefined;
@@ -766,7 +903,10 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		zWatch.listen({onSize: this});
 	}
 
-	/** @internal */
+	/**
+	 * Unbinds the widget; it also stops the auto increment and removes the listeners.
+	 * @see {@link zul.inp.FormatWidget.unbind_}
+	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.timerId) {
 			clearTimeout(this.timerId);
@@ -783,17 +923,28 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class of the icon of the up button; used by the mold.
+	 * @returns `z-icon-angle-up`
+	 * @internal
+	 */
 	getBtnUpIconClass_(): string {
 		return 'z-icon-angle-up';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class of the icon of the down button; used by the mold.
+	 * @returns `z-icon-angle-down`
+	 * @internal
+	 */
 	getBtnDownIconClass_(): string {
 		return 'z-icon-angle-down';
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether the HTML autocomplete of the input shall be turned off.
+	 * @returns `true` unless a custom HTML autocomplete is specified
+	 */
 	override shallHtmlAutocompleteOff_(): boolean {
 		return !this.hasCustomHtmlAutocomplete_();
 	}
@@ -894,15 +1045,34 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 }
 
+/**
+ * The handler of a field of the time format, such as the hour or the minute; it formats,
+ * parses and steps that field of a {@link Timebox}. Each letter of the format has one.
+ */
 @zk.WrapClass('zul.inp.TimeHandler')
 export class TimeHandler extends zk.Object {
+	/** The maximum value of the field. Defaults to `59`. */
 	maxsize = 59;
+	/** The minimum value of the field. Defaults to `0`. */
 	minsize = 0;
+	/**
+	 * The number of digits of the field; `1` if the format has a single letter. Defaults
+	 * to `2`.
+	 */
 	digits = 2;
+	/** The start and end positions of the field in the text. */
 	index: number[];
+	/** The field type, such as minute or second. */
 	type: number;
+	/** The time box that owns the handler. */
 	wgt: Timebox;
 
+	/**
+	 * Creates the handler of a field.
+	 * @param index - the start and end positions of the field in the text
+	 * @param type - the field type
+	 * @param wgt - the time box
+	 */
 	constructor(index: number[], type: number, wgt: Timebox) {
 		super();
 		this.index = index;
@@ -912,14 +1082,32 @@ export class TimeHandler extends zk.Object {
 		this.wgt = wgt;
 	}
 
+	/**
+	 * Formats the field of the date.
+	 * @param date - the date
+	 * @returns the text of the field; `00` in the base handler
+	 */
 	format(date?: DateImpl): string {
 		return '00';
 	}
 
+	/**
+	 * Applies the field of the text to the date.
+	 * @param date - the date to update
+	 * @param val - the whole text
+	 * @param opt - the options, such as `am` and `obeyCount`
+	 * @returns the updated date; the base handler returns the date unchanged
+	 */
 	unformat(date: DateImpl, val: string, opt: Record<string, unknown>): DateImpl | boolean {
 		return date;
 	}
 
+	/**
+	 * Increases or decreases the field in the input by one step, wrapping around the
+	 * limits.
+	 * @param wgt - the time box
+	 * @param up - positive to increase, otherwise decrease
+	 */
 	increase(wgt: Timebox, up: number): void {
 		var inp = wgt.getInputNode()!,
 			start = this.index[0],
@@ -957,6 +1145,11 @@ export class TimeHandler extends zk.Object {
 		zk(inp).setSelectionRange(start, end);
 	}
 
+	/**
+	 * Deletes a digit of the field at the caret.
+	 * @param wgt - the time box
+	 * @param backspace - `true` for Backspace, `false` for Delete
+	 */
 	deleteTime(wgt: Timebox, backspace: boolean): void {
 		var inp = wgt.getInputNode()!,
 			sel = zk(inp).getSelectionRange(),
@@ -1016,6 +1209,11 @@ export class TimeHandler extends zk.Object {
 		}
 	}
 
+	/**
+	 * Types a digit into the field at the caret.
+	 * @param wgt - the time box
+	 * @param num - the digit
+	 */
 	addTime(wgt: Timebox, num: number): void {
 		var inp = wgt.getInputNode()!,
 			sel = zk(inp).getSelectionRange(),
@@ -1097,6 +1295,12 @@ export class TimeHandler extends zk.Object {
 		zk(inp).setSelectionRange(pos, pos);
 	}
 
+	/**
+	 * Returns the text of this field.
+	 * @param val - the whole text
+	 * @param obeyCount - `false` to take everything from the start of the field
+	 * @returns the text of the field
+	 */
 	getText(val: string, obeyCount?: boolean): string {
 		var start = this.index[0],
 			end = this.index[1] + 1;
@@ -1115,10 +1319,22 @@ export class TimeHandler extends zk.Object {
 		}
 	}
 
+	/**
+	 * Returns whether the field is written with a single letter.
+	 * @returns `false` unless the field is written with a single letter; otherwise the
+	 * start minus the end position of the field; callers test it with `!== false`
+	 */
 	isSingleLength(): boolean | number {
 		return this.digits == 1 && (this.index[0] - this.index[1]);
 	}
 
+	/**
+	 * Parses the number of this field, shifting the positions of the following fields if
+	 * the text is longer or shorter than the format.
+	 * @param val - the whole text
+	 * @param opt - `obeyCount` to limit the text to the width of the field
+	 * @returns the number
+	 */
 	parse(val: string, opt: {obeyCount?: boolean}): number {
 		var text = this.getText(val, opt.obeyCount),
 			parsed = /^\s*\d*/.exec(text)!,
@@ -1198,6 +1414,7 @@ export class TimeHandler extends zk.Object {
 	}
 }
 
+/** The time handler of the hour in day (`H`, 0-23) field. */
 @zk.WrapClass('zul.inp.HourInDayHandler')
 export class HourInDayHandler extends zul.inp.TimeHandler {
 	override maxsize = 23;
@@ -1220,6 +1437,7 @@ export class HourInDayHandler extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the hour in day (`k`, 1-24) field. */
 @zk.WrapClass('zul.inp.HourInDayHandler2')
 export class HourInDayHandler2 extends zul.inp.TimeHandler {
 	override maxsize = 24;
@@ -1246,6 +1464,7 @@ export class HourInDayHandler2 extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the hour in AM/PM (`h`, 1-12) field. */
 @zk.WrapClass('zul.inp.HourHandler')
 export class HourHandler extends zul.inp.TimeHandler {
 	override maxsize = 12;
@@ -1273,6 +1492,7 @@ export class HourHandler extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the hour in AM/PM (`K`, 0-11) field. */
 @zk.WrapClass('zul.inp.HourHandler2')
 export class HourHandler2 extends zul.inp.TimeHandler {
 	override maxsize = 11;
@@ -1297,6 +1517,7 @@ export class HourHandler2 extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the minute (`m`) field. */
 @zk.WrapClass('zul.inp.MinuteHandler')
 export class MinuteHandler extends zul.inp.TimeHandler {
 	override format(date?: DateImpl): string {
@@ -1316,6 +1537,7 @@ export class MinuteHandler extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the second (`s`) field. */
 @zk.WrapClass('zul.inp.SecondHandler')
 export class SecondHandler extends zul.inp.TimeHandler {
 	override format(date?: DateImpl): string {
@@ -1335,6 +1557,7 @@ export class SecondHandler extends zul.inp.TimeHandler {
 	}
 }
 
+/** The time handler of the AM/PM marker (`a`) field. */
 @zk.WrapClass('zul.inp.AMPMHandler')
 export class AMPMHandler extends zul.inp.TimeHandler {
 	override format(date?: DateImpl): string {
