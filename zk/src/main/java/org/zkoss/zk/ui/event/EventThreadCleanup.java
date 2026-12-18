@@ -21,12 +21,12 @@ import java.util.List;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Used to clean the event processing thread.
+ * A listener to clean up the thread that processed an event, after the event is processed.
  *
- * <p>How this interface is used.
+ * <p>How this interface is used:
  * <ol>
  * <li>First, you specify a class that implements this interface
- * in WEB-INF/zk.xml as a listener.
+ * in WEB-INF/zk.xml as a listener ({@code <listener><listener-class>}).
  * </li>
  * <li>Then, an instance of the specified class is constructed and {@link #cleanup}
  * is invoked when the event processing thread has processed an event,
@@ -34,17 +34,17 @@ import org.zkoss.zk.ui.Component;
  * thread.</li>
  * </ol>
  *
- * <p>Thus, the typical use is to cleanup un-closed transactions
+ * <p>Thus, the typical use is to clean up unclosed transactions
  * when {@link #cleanup} is called.
  * 
  * @author tomyeh
  */
 public interface EventThreadCleanup {
 	/** Cleans up the event processing thread.
-	 * It is called, after a event processing thread has processed an event.
+	 * It is called after the event processing thread has processed an event.
 	 *
-	 * <p>If this method threw an exception and errs is empty, the exception will
-	 * be propagated back to the servlet thread and then reported to the user.
+	 * <p>If this method throws an exception and errs is empty, the exception is
+	 * propagated back to the servlet thread and then reported to the user.
 	 *
 	 * <p>Note: {@link #cleanup} is called first in the event processing thread,
 	 * and then {@link #complete} is called in the servlet thread.
@@ -54,21 +54,27 @@ public interface EventThreadCleanup {
 	 *
 	 * <p>If the use of the event thread is disabled
 	 * ({@link org.zkoss.zk.ui.util.Configuration#isEventThreadEnabled}
-	 * returns false), this method is also invoked in the Servlet thread.
+	 * returns false), this method is also invoked in the servlet thread.
 	 *
+	 * @param comp the component that the event targets
+	 * @param evt the event that was processed
 	 * @param errs a list of exceptions (java.lang.Throwable) if any exception
 	 * occurred before this method is called, or null if no exception at all.
 	 * Note: you can manipulate the list directly to add or clean up exceptions.
-	 * For example, if exceptions are fixed correctly, you can call errs.clear()
-	 * such that no error message will be displayed at the client.
+	 * For example, if the errors have been handled, you can call errs.clear()
+	 * so that no error message is displayed at the client.
+	 * @exception Exception if the cleanup fails
 	 */
 	public void cleanup(Component comp, Event evt, List<Throwable> errs) throws Exception;
 
-	/** Called in the serlvet thread to clean up.
+	/** Called in the servlet thread to clean up.
 	 * It is called after {@link #cleanup} is called.
 	 *
 	 * <p>Note: {@link #cleanup} is called first in the event processing thread,
 	 * and then {@link #complete} is called in the servlet thread.
+	 * @param comp the component that the event targets
+	 * @param evt the event that was processed
+	 * @exception Exception if the cleanup fails
 	 */
 	public void complete(Component comp, Event evt) throws Exception;
 }

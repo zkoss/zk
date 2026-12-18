@@ -22,53 +22,48 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.sys.ComponentsCtrl;
 
 /**
- * <p>An abstract event listener that you can extend and write intuitive onXxx event 
- * handler methods; this class dispatch event to the implemented onXxx event handler methods
- * automatically. It also provides a convenient method {@link #bindComponent} that you 
- * can bind a target event component to this event listener easily.</p>
- * <p>Following is an example. Whenever onOK or onCancel is posted (or sent) to this event
- * listener, it dispatch the control to the corresponding defined onOK() and onCancel() methods
- * respectively. Note how the bindComponent() method bind this event listener to the main
- * window.</p>
- *<pre><code>
- * &lt;window id="main"&gt;
- *     ...
- * &lt;/window&gt;
- * 
- * &lt;zscript&gt;&lt;!-- both OK in zscript or a compiled Java class --&gt;
- * public class MyEventListener extends GenericEventListener {
- *    public void onOK(Event evt) {
- *        //doOK!
- *        //...
- *    }
- *    public void onCancel() {
- *        //doCancel
- *        //...
- *    } 
+ * An abstract event listener that dispatches each event to the onXxx method of
+ * the same name, so you can write intuitive onXxx event handler methods
+ * instead of testing the event name in {@link #onEvent}.
+ * It also provides {@link #bindComponent}, which registers this listener to
+ * a component for every onXxx method.
+ *
+ * <p>For example, once the listener below is bound to {@code main} (such as a
+ * window), it calls its onOK or onCancel method whenever onOK or onCancel is
+ * posted (or sent) to {@code main}:
+ * <pre>{@code
+ * public class MyEventListener extends GenericEventListener<Event> {
+ *     public void onOK(Event evt) {
+ *         //handle onOK
+ *     }
+ *     public void onCancel() {
+ *         //handle onCancel
+ *     }
  * }
  *
  * new MyEventListener().bindComponent(main);
- * &lt;/zscript&gt;
- * </code></pre>
+ * }</pre>
+ * An onXxx method takes either no argument or the event as its only argument.
+ * {@link org.zkoss.zk.ui.util.GenericComposer} is based on this class.
  * @author robbiecheng
  * @since 3.0.1
  *
  */
 public abstract class GenericEventListener<T extends Event> implements SerializableEventListener<T> {
 
-	/* Process the event by forwarding the invocation to
-	 * the corresponding method called onXxx.
+	/** Processes the event by invoking the method of the controller
+	 * ({@link #getController}) named after the event, such as onOK; if there is
+	 * no such method, the event is ignored.
 	 *
 	 * <p>You rarely need to override this method.
-	 * Rather, provide corresponding onXxx method to handle the event.
-	 * 
-	 * <p>Since 3.0.8, this method treats ForwardEvent specially. If the 
-	 * event argument passed into this listener is a ForwardEvent and the
-	 * defined onXxx method specifies a specific event class
-	 * as its parameter rather than generic Event or ForwardEvent class, then this 
-	 * method will unwrap the ForwardEvent automatically 
+	 * Rather, provide the corresponding onXxx method to handle the event.
+	 *
+	 * <p>Since 3.0.8, if the event passed to this listener is a {@link ForwardEvent}
+	 * and the onXxx method declares a more specific event class than
+	 * {@link Event} or {@link ForwardEvent} as its parameter, this
+	 * method unwraps the forward event
 	 * (see {@link org.zkoss.zk.ui.event.ForwardEvent#getOrigin()})
-	 * and pass the original forwarded event to the onXxx method.</p>
+	 * and passes the original event to the onXxx method.
 	 *
 	 * @see org.zkoss.zk.ui.event.EventListener#onEvent(org.zkoss.zk.ui.event.Event)
 	 */
@@ -94,13 +89,13 @@ public abstract class GenericEventListener<T extends Event> implements Serializa
 	}
 
 	/**
-	 * A convenient method that help you register this event listener
-	 * to the specified target component.
+	 * Registers this event listener to the specified target component.
 	 *
-	 * <p>All public methods whose names start with "on" are considered
-	 * as event handlers and the corresponding event is listened.
-	 * For example, if the derived class has a method named onOK,
-	 * then the onOK event is listened and the onOK method is called
+	 * <p>Every public method of the controller ({@link #getController}) whose name
+	 * is a valid event name ({@link Events#isValid}) is considered an event handler,
+	 * and the corresponding event is listened to.
+	 * For example, if the controller has a method named onOK,
+	 * the onOK event is listened to, and the onOK method is called
 	 * when the event is received.
 	 *
 	 * @param comp the target component to register this event listener.
@@ -115,9 +110,8 @@ public abstract class GenericEventListener<T extends Event> implements Serializa
 	}
 
 	/**
-	 * A convenient method that help you remove this event listener from the
-	 * specified target component. This is a counter method of the {@link #bindComponent(Component)}
-	 * method.
+	 * Removes this event listener from the specified target component;
+	 * the counterpart of {@link #bindComponent(Component)}.
 	 *
 	 * @param comp the target component to remove this event listener.
 	 * @since 3.6.3
@@ -132,10 +126,12 @@ public abstract class GenericEventListener<T extends Event> implements Serializa
 	}
 
 	/**
-	 * Returns the controller that really implement the 
-	 * onXxx methods (default to this). It is intended to be overrode;
-	 * you shall not have to call this method directly.
-	 * @since 3.0.8 
+	 * Returns the controller that implements the
+	 * onXxx methods.
+	 * <p>Default: this listener itself. Override it to dispatch the events
+	 * to another object; you don't need to call this method directly.
+	 * @return the object that implements the onXxx methods
+	 * @since 3.0.8
 	 */
 	protected Object getController() {
 		return this;

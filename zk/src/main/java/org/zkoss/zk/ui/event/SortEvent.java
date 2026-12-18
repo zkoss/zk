@@ -23,7 +23,9 @@ import org.zkoss.zk.au.AuRequests;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event that indicates a sorting request to data.
+ * Represents an event that requests sorting, grouping or ungrouping data, such as when
+ * the user clicks a sortable column header; used with {@link Events#ON_SORT},
+ * {@link Events#ON_GROUP} and {@link Events#ON_UNGROUP}.
  * @author simonpai
  * @since 5.0.8
  */
@@ -33,6 +35,8 @@ public class SortEvent extends Event {
 
 	/**
 	 * Converts an AU request to a sort event.
+	 * @param request the AU request sent from the client
+	 * @return the sort event converted from the request
 	 */
 	public static SortEvent getSortEvent(AuRequest request) {
 		final Map<String, Object> data = request.getData();
@@ -41,7 +45,9 @@ public class SortEvent extends Event {
 
 	/**
 	 * Constructs a sort event.
-	 * @param ascending whether it is ascending.
+	 * @param name the event name, such as {@link Events#ON_SORT}
+	 * @param target the component that requests the sorting, such as a column
+	 * @param ascending whether to sort in ascending order.
 	 */
 	public SortEvent(String name, Component target, boolean ascending) {
 		super(name, target);
@@ -49,7 +55,9 @@ public class SortEvent extends Event {
 	}
 
 	/**
-	 * Returns true if the sorting request is ascending.
+	 * Returns whether the request is to sort in ascending order.
+	 * @return true if the request is for ascending order
+	 * (for onSort and onGroup), false for descending
 	 */
 	public final boolean isAscending() {
 		return _ascending;

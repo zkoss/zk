@@ -13,12 +13,12 @@ Copyright (C) 2010 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.event;
 
 /**
- * A serializable event listener that will be notified when an event occurs,
- * if it is registered to {@link org.zkoss.zk.ui.Component#addEventListener}.
+ * A serializable event listener that is notified when an event occurs,
+ * once it is registered with {@link org.zkoss.zk.ui.Component#addEventListener}.
  *
- * <p>It is the same as {@link EventListener} except it also extends
- * java.io.Serializable. It is useful for instantiating a serializable instance of
- * an anonymous class (so it could work in a clustering environment). For example,
+ * <p>It is the same as {@link EventListener}, except it also extends
+ * {@link java.io.Serializable}. It is useful for instantiating a serializable instance of
+ * an anonymous class, so that it works in a clustering environment. For example,
  * <pre><code>
  *comp.addEventListener("onSomething",
  *  new SerializableEventListener() {

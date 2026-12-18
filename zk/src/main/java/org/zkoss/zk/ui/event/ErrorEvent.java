@@ -23,8 +23,8 @@ import org.zkoss.zk.au.AuRequest;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event cause by user's entering a wrong data
- * or clearing the last wrong data.
+ * Represents an event caused by the user entering invalid data
+ * at the client, or clearing the previous invalid data.
  * 
  * @author tomyeh
  */
@@ -32,6 +32,9 @@ public class ErrorEvent extends InputEvent {
 	private final String _msg;
 
 	/** Converts an AU request to an error event.
+	 * @param request the AU request sent from the client
+	 * @param oldValue the previous value of the component
+	 * @return the event converted from the request
 	 * @since 5.0.4
 	 */
 	public static final ErrorEvent getErrorEvent(AuRequest request, Object oldValue) {
@@ -57,8 +60,9 @@ public class ErrorEvent extends InputEvent {
 		_msg = msg;
 	}
 
-	/** Returns the error message if this event is caused by a wrong data,
-	 * or null if it is to clear message.
+	/** Returns the error message if this event is caused by invalid data,
+	 * or null if it clears the previous error.
+	 * @return the error message, or null if the previous error is cleared
 	 */
 	public final String getMessage() {
 		return _msg;

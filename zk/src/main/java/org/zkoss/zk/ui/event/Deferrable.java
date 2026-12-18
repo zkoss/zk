@@ -17,30 +17,31 @@ Copyright (C) 2007 Potix Corporation. All Rights Reserved.
 package org.zkoss.zk.ui.event;
 
 /**
- * Used to decorate {@link EventListener} to denote whether the event
+ * Implemented by an {@link EventListener} to denote whether the event
  * for the listener can be deferred.
  *
  * <p>By default (without implementing {@link Deferrable}), the event is
  * sent to the server immediately when it is triggered at the client.
  *
- * <p>To make a listener deferrable, you have to implement {@link Deferrable}
- * and return true for {@link #isDeferrable}.
- * Then, the event won't be sent until another non-deferrable
- * event is about to send to the server.
+ * <p>To make a listener deferrable, implement {@link Deferrable}
+ * and return true from {@link #isDeferrable}.
+ * Then, the event is not sent until another non-deferrable
+ * event is about to be sent to the server.
  *
- * <p>The deferrable events are used to improve the performance by minimizing
+ * <p>Deferrable events improve performance by minimizing
  * the traffic between the clients and the server.
- * It is usually used
- * for event listeners that maintains the application states, rather
- * than generating visual responses.
+ * They are usually used
+ * for event listeners that maintain the application state, rather
+ * than generate visual responses.
  *
  * @author tomyeh
  * @see EventListener
  */
 public interface Deferrable {
 	/** Returns whether the event can be deferred for this listener.
-	 * If false is returned, it is the same as not implementing this
+	 * Returning false is the same as not implementing this
 	 * interface at all.
+	 * @return true if the event can be deferred
 	 */
 	public boolean isDeferrable();
 }

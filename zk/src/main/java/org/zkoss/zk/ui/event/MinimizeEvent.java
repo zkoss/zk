@@ -23,7 +23,8 @@ import org.zkoss.zk.au.AuRequests;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event caused by a component being minimized.
+ * Represents an event caused by the user minimizing or restoring a component,
+ * such as a window or a panel, at the client.
  *
  * @author jumperchen
  * @since 3.5.0
@@ -33,6 +34,8 @@ public class MinimizeEvent extends Event {
 	private final boolean _minimized;
 
 	/** Converts an AU request to a minimize event.
+	 * @param request the AU request sent from the client
+	 * @return the minimize event converted from the request
 	 * @since 5.0.0
 	 */
 	public static final MinimizeEvent getMinimizeEvent(AuRequest request) {
@@ -42,6 +45,15 @@ public class MinimizeEvent extends Event {
 				AuRequests.getBoolean(data, "minimized"));
 	}
 
+	/** Constructs a minimize event.
+	 * @param name the event name, usually {@link Events#ON_MINIMIZE}
+	 * @param target the component being minimized or restored
+	 * @param left the original left position of the component
+	 * @param top the original top position of the component
+	 * @param width the original width of the component
+	 * @param height the original height of the component
+	 * @param minimized whether the component is minimized (false means restored)
+	 */
 	public MinimizeEvent(String name, Component target, String left, String top, String width, String height,
 			boolean minimized) {
 		super(name, target);
@@ -53,30 +65,35 @@ public class MinimizeEvent extends Event {
 	}
 
 	/** Returns the width of the component, which is its original width.
+	 * @return the original width of the component
 	 */
 	public final String getWidth() {
 		return _width;
 	}
 
 	/** Returns the height of the component, which is its original height.
+	 * @return the original height of the component
 	 */
 	public final String getHeight() {
 		return _height;
 	}
 
 	/** Returns the left of the component, which is its original left.
+	 * @return the original left of the component
 	 */
 	public final String getLeft() {
 		return _left;
 	}
 
 	/** Returns the top of the component, which is its original top.
+	 * @return the original top of the component
 	 */
 	public final String getTop() {
 		return _top;
 	}
 
-	/** Returns whether to be minimized.
+	/** Returns whether the component is minimized; false means it is restored.
+	 * @return true if the component is minimized, false if it is restored
 	 */
 	public final boolean isMinimized() {
 		return _minimized;

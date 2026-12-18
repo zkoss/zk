@@ -24,7 +24,7 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Desktop;
 
 /**
- * Represents that user has uploaded one or several files from
+ * Represents the event sent when the user has uploaded one or more files from
  * the client to the server.
  * 
  * @author tomyeh
@@ -33,6 +33,8 @@ public class UploadEvent extends Event {
 	private final Media[] _meds;
 
 	/** Constructs the upload event.
+	 * @param name the event name, usually {@link Events#ON_UPLOAD}
+	 * @param target the component that receives the uploaded files
 	 * @param meds the media being uploaded, or null if no file is
 	 * uploaded. If a zero-length array is passed, null is assumed.
 	 */
@@ -43,6 +45,7 @@ public class UploadEvent extends Event {
 
 	/** Returns the first media being uploaded, or null if no file
 	 * is uploaded.
+	 * @return the first media, or null if no file is uploaded
 	 */
 	public final Media getMedia() {
 		return _meds != null ? _meds[0] : null;
@@ -50,15 +53,16 @@ public class UploadEvent extends Event {
 
 	/** Returns the array of media being uploaded, or null
 	 * if the user uploaded no file at all.
-	 * If non-null is returned, the array length must be at least one.
+	 * If not null, the array has at least one element.
+	 * @return the media array (at least one element), or null if no file is uploaded
 	 */
 	public final Media[] getMedias() {
 		return _meds;
 	}
 
 	/**
-	 * Creates an instance of {@link UploadEvent} based on the event name and component,
-	 * the {@link UploadEvent} contains the upload media(s) from user.
+	 * Creates an instance of {@link UploadEvent} based on the event name and component;
+	 * the event contains the media uploaded by the user.
 	 * Internal Use Only.
 	 *
 	 * @param name event name

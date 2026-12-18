@@ -25,8 +25,8 @@ import org.zkoss.zk.au.AuRequests;
 import org.zkoss.zk.ui.Component;
 
 /**
- * Represents an event cause by user's the active selection which is a
- * highlighted block of text.
+ * Represents an event caused by the user selecting (highlighting) a block of text
+ * in an input component.
  * 
  * @author jumperchen
  */
@@ -35,6 +35,8 @@ public class SelectionEvent extends Event {
 	private final String _txt;
 
 	/** Converts an AU request to a selection event.
+	 * @param request the AU request sent from the client
+	 * @return the selection event converted from the request
 	 * @since 5.0.0
 	 */
 	public static final SelectionEvent getSelectionEvent(AuRequest request) {
@@ -45,6 +47,11 @@ public class SelectionEvent extends Event {
 
 	/**
 	 * Constructs a selection event.
+	 * @param name the event name, usually {@link Events#ON_SELECTION}
+	 * @param target the input component
+	 * @param start the start position of the selected text
+	 * @param end the end position of the selected text
+	 * @param txt the selected text
 	 */
 	public SelectionEvent(String name, Component target, int start, int end, String txt) {
 		super(name, target);
@@ -72,8 +79,8 @@ public class SelectionEvent extends Event {
 	}
 
 	/**
-	 * Returns the selected text contained in this text. If the
-	 * selection is null or the document empty, returns empty string.
+	 * Returns the selected text, or an empty string if no text is selected.
+	 * @return the selected text
 	 */
 	public String getSelectedText() {
 		return _txt;

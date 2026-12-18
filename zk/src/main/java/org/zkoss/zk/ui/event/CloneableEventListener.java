@@ -18,17 +18,23 @@ package org.zkoss.zk.ui.event;
 
 import org.zkoss.zk.ui.util.ComponentCloneListener;
 
-/** A cloneable event listener that will be notified when an event occurs,
- * if it is registered to {@link org.zkoss.zk.ui.Component#addEventListener}.
+/** A cloneable event listener that is notified when an event occurs,
+ * once it is registered with {@link org.zkoss.zk.ui.Component#addEventListener}.
  *
- * <p>It is the same as {@link EventListener} except it also extends
- * {@link ComponentCloneListener}. It is useful for instantiating a cloneable instance of
- * an anonymous class (so it could work in a cloned environment). For example,
+ * <p>It is the same as {@link EventListener}, except it also extends
+ * {@link ComponentCloneListener}: when the component it is registered to is cloned,
+ * {@link ComponentCloneListener#willClone} decides whether the clone shares this
+ * listener, gets its own copy, or (if null is returned) has no such listener.
+ * It is useful for instantiating a cloneable instance of
+ * an anonymous class. For example,
  * <pre><code>
  *comp.addEventListener("onSomething",
  *  new CloneableEventListener() {
  *    public void onEvent(Event event) {
  *      //...
+ *    }
+ *    public Object willClone(Component comp) {
+ *      return this; //share this listener with the cloned component
  *    }
  *  });</code></pre>
  *
