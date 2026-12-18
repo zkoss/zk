@@ -24,25 +24,38 @@ import org.zkoss.zk.ui.WrongValueException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * The generic cell component to be embedded into {@link Row} or {@link Vbox}
- * or {@link Hbox} for fully control style and layout.
- * 
- * <p>Default {@link #getZclass}: z-cell.
+ * A table cell (an HTML {@code <td>}) in a {@link Row}, {@link Hbox} or {@link Vbox},
+ * used to control the alignment and the column or row span of its content.
+ * It must be attached to such a parent before its page is attached.
+ *
+ * <pre>{@code
+ * <row>
+ *     <cell colspan="2" align="center"><label value="Spans two columns"/></cell>
+ *     <label value="Third column"/>
+ * </row>
+ * }</pre>
+ *
+ * <p>Default {@link #getZclass}: "z-cell".
  * @author jumperchen
  * @since 5.0.0
  */
 public class Cell extends XulElement {
 	private AuxInfo _auxinf;
 
-	/** Returns the horizontal alignment.
-	 * <p>Default: null (system default: left unless CSS specified).
+	/** Returns the horizontal alignment of the content, applied as the CSS
+	 * {@code text-align} of the cell.
+	 * <p>Default: null, which leaves it to CSS.
+	 * @return the alignment, or null if it is left to CSS
+	 * @see #setAlign
 	 */
 	public String getAlign() {
 		return _auxinf != null ? _auxinf._align : null;
 	}
 
-	/** Sets the horizontal alignment.
-	 * Allowed values: left,right,center,justify,char. 
+	/** Sets the horizontal alignment of the content.
+	 * @param align a CSS {@code text-align} value, such as "left", "right", "center"
+	 * or "justify", or null to leave it to CSS. It is not validated.
+	 * @see #getAlign
 	 */
 	public void setAlign(String align) {
 		if (!Objects.equals(getAlign(), align)) {
@@ -51,15 +64,20 @@ public class Cell extends XulElement {
 		}
 	}
 
-	/** Returns the vertical alignment.
-	 * <p>Default: null (system default: top).
+	/** Returns the vertical alignment of the content, applied as the CSS
+	 * {@code vertical-align} of the cell.
+	 * <p>Default: null, which leaves it to CSS.
+	 * @return the vertical alignment, or null if it is left to CSS
+	 * @see #setValign
 	 */
 	public String getValign() {
 		return _auxinf != null ? _auxinf._valign : null;
 	}
 
-	/** Sets the vertical alignment of this grid.
-	 * Allowed values: 	top, middle, bottom, baseline
+	/** Sets the vertical alignment of the content.
+	 * @param valign a CSS {@code vertical-align} value, such as "top", "middle",
+	 * "bottom" or "baseline", or null to leave it to CSS. It is not validated.
+	 * @see #getValign
 	 */
 	public void setValign(String valign) {
 		if (!Objects.equals(getValign(), valign)) {
@@ -68,15 +86,20 @@ public class Cell extends XulElement {
 		}
 	}
 
-	/** Returns number of columns to span.
-	 * Default: 1.
+	/** Returns the number of columns the cell spans, like the {@code colspan}
+	 * attribute of an HTML {@code <td>}.
+	 * <p>Default: 1.
+	 * @return the number of columns the cell spans
+	 * @see #setColspan
 	 */
 	public int getColspan() {
 		return _auxinf != null ? _auxinf._colspan : 1;
 	}
 
-	/** Sets the number of columns to span.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	/** Sets the number of columns the cell spans.
+	 * @param colspan a positive number
+	 * @throws WrongValueException if colspan is zero or negative
+	 * @see #getColspan
 	 */
 	public void setColspan(int colspan) throws WrongValueException {
 		if (colspan <= 0)
@@ -87,15 +110,20 @@ public class Cell extends XulElement {
 		}
 	}
 
-	/** Returns number of rows to span.
-	 * Default: 1.
+	/** Returns the number of rows the cell spans, like the {@code rowspan}
+	 * attribute of an HTML {@code <td>}.
+	 * <p>Default: 1.
+	 * @return the number of rows the cell spans
+	 * @see #setRowspan
 	 */
 	public int getRowspan() {
 		return _auxinf != null ? _auxinf._rowspan : 1;
 	}
 
-	/** Sets the number of rows to span.
-	 * <p>It is the same as the rowspan attribute of HTML TD tag.
+	/** Sets the number of rows the cell spans.
+	 * @param rowspan a positive number
+	 * @throws WrongValueException if rowspan is zero or negative
+	 * @see #getRowspan
 	 */
 	public void setRowspan(int rowspan) throws WrongValueException {
 		if (rowspan <= 0)
@@ -117,6 +145,11 @@ public class Cell extends XulElement {
 		return clone;
 	}
 
+	/**
+	 * Checks the new parent.
+	 * @throws UiException if parent is not null and not a {@link Row}, {@link Hbox} or
+	 * {@link Vbox}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null)
 			if (!(parent instanceof Row) && !(parent instanceof Hbox) && !(parent instanceof Vbox))
@@ -136,6 +169,10 @@ public class Cell extends XulElement {
 		renderer.render("valign", getValign());
 	}
 
+	/**
+	 * Checks that the cell has a parent when it is attached to a page.
+	 * @throws UiException if the cell has no parent
+	 */
 	public void onPageAttached(Page newPage, Page oldPage) {
 		super.onPageAttached(newPage, oldPage);
 		if (getParent() == null)

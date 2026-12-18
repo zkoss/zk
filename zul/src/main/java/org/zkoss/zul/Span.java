@@ -19,15 +19,18 @@ package org.zkoss.zul;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * The same as HTML SPAN tag.
+ * An inline container rendered as an HTML {@code <span>} element.
  *
- * <p>An extension. It has the same effect as
- * <code>&lt;h:span xmlns:h="http://www.w3.org/1999/xhtml"&gt;</code>.
+ * <p>It has the same effect as
+ * {@code <h:span xmlns:h="http://www.w3.org/1999/xhtml">}.
  *
  * @author tomyeh
  * @since 3.5.0
  */
 public class Span extends XulElement {
+	/**
+	 * Constructs a span.
+	 */
 	public Span() {
 	}
 }

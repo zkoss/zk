@@ -25,8 +25,12 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A box.
- *<p>Default {@link #getZclass}: z-vbox.(since 3.5.0)
+ * Lays out its children in one row or one column of an HTML table, depending on
+ * {@link #getOrient}. A {@link Splitter} child lets the user resize the children
+ * on both sides of it. {@link Hlayout} and {@link Vlayout} are lighter alternatives.
+ *
+ * <p>Default {@link #getZclass}: "z-vbox" if vertical, "z-hbox" if horizontal (since
+ * 3.5.0).
  * @author tomyeh
  */
 public class Box extends XulElement {
@@ -36,31 +40,35 @@ public class Box extends XulElement {
 	private String[] _sizes;
 	private boolean _sizedByContent = true;
 
-	/** Default: vertical ({@link Vbox}).
+	/** Constructs a vertical box.
 	 */
 	public Box() {
 		this("vertical");
 	}
 
 	/**
-	 * @param orient either "horizontal" or "vertical".
+	 * Constructs a box with the given orient.
+	 * @param orient either "horizontal" or "vertical"
+	 * @throws WrongValueException if orient is another value or null
 	 */
 	public Box(String orient) {
 		setOrient(orient);
 	}
 
-	/** Constructor a box by assigning an array of children.
+	/** Constructs a vertical box and appends the given children to it.
 	 *
-	 * @param children an array of children to be added
+	 * @param children the children to append, or null for none
 	 * @since 2.4.0
 	 */
 	public Box(Component[] children) {
 		this("vertical", children);
 	}
 
-	/** Constructor a box by assigning an array of children.
+	/** Constructs a box with the given orient and appends the given children to it.
 	 *
-	 * @param children an array of children to be added
+	 * @param orient either "horizontal" or "vertical"
+	 * @param children the children to append, or null for none
+	 * @throws WrongValueException if orient is another value or null
 	 * @since 2.4.0
 	 */
 	public Box(String orient, Component[] children) {
@@ -72,6 +80,7 @@ public class Box extends XulElement {
 	}
 
 	/** Returns whether it is a horizontal box.
+	 * @return true if the orient is "horizontal"
 	 * @since 3.0.0
 	 */
 	public boolean isHorizontal() {
@@ -79,21 +88,27 @@ public class Box extends XulElement {
 	}
 
 	/** Returns whether it is a vertical box.
+	 * @return true if the orient is "vertical"
 	 * @since 3.0.0
 	 */
 	public boolean isVertical() {
 		return "vertical".equals(getOrient());
 	}
 
-	/** Returns the orient (the same as {@link #getMold}).
-	 * <p>Default: "vertical".
+	/** Returns the orient: "horizontal" or "vertical". It is the same as
+	 * {@link #getMold}.
+	 * <p>Default: "vertical" ("horizontal" for {@link Hbox}).
+	 * @return the orient, "horizontal" or "vertical"
+	 * @see #setOrient
 	 */
 	public String getOrient() {
 		return getMold();
 	}
 
-	/** Sets the orient.
-	 * @param orient either "horizontal" or "vertical".
+	/** Sets the orient, by setting the mold ({@link #setMold}).
+	 * @param orient either "horizontal" or "vertical"
+	 * @throws WrongValueException if orient is another value or null
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) throws WrongValueException {
 		if (!"horizontal".equals(orient) && !"vertical".equals(orient))
@@ -102,19 +117,14 @@ public class Box extends XulElement {
 		setMold(orient);
 	}
 
-	/** Returns the spacing between adjacent children, or null if the default
-	 * spacing is used.
+	/** Returns the spacing between adjacent children, or null to leave it to CSS.
+	 * The spacing is a separator cell between adjacent children, whose style class is
+	 * "z-hbox-separator" or "z-vbox-separator" (the zclass plus "-separator"), and
+	 * whose width (horizontal) or height (vertical) is the spacing.
 	 *
-	 * <p>The default spacing depends on the definition of the style class
-	 * called "xxx-sp", where xxx is
-	 *
-	 * <ol>
-	 *  <li>{@link #getSclass} if it is not null.</li>
-	 *  <li>hbox if {@link #getSclass} is null and it is a horizontal box.</li>
-	 *  <li>vbox if {@link #getSclass} is null and it is a vertical box.</li>
-	 * </ol>
-	 *
-	 * <p>Default: null (means to use the default spacing).
+	 * <p>Default: null (the separator cell is sized by CSS).
+	 * @return the spacing, or null if it is left to CSS
+	 * @see #setSpacing
 	 */
 	public String getSpacing() {
 		return _spacing;
@@ -122,8 +132,10 @@ public class Box extends XulElement {
 
 	/** Sets the spacing between adjacent children.
 	 * @param spacing the spacing (such as "0", "5px", "3pt" or "1em").
-	 * If null, empty ("") or "auto", the default spacing is used (i.e.,
-	 * controlled by CSS alone)
+	 * A value that starts with "0" and whose integer part is zero, such as "0", "0px"
+	 * or "0.5em" (not ".5em"), hides the separator cells.
+	 * If null, empty ("", stored as null) or "auto", the spacing is
+	 * controlled by CSS alone.
 	 * @see #getSpacing
 	 */
 	public void setSpacing(String spacing) {
@@ -138,7 +150,7 @@ public class Box extends XulElement {
 	/** Returns the alignment of cells of a box in the 'opposite' direction
 	 * (<i>null</i>, start, center, end).
 	 *
-	 * <p>Default: start</p>
+	 * <p>Default: "start".
 	 *
 	 * <p>The align attribute specifies how child elements of the box are aligned,
 	 * when the size of the box is larger than the total size of the children. For
@@ -165,6 +177,7 @@ public class Box extends XulElement {
 	 * <dd>Child elements are stretched to fill the box.</dd>
 	 * </dl>
 	 *
+	 * @return the alignment, or null if none is set
 	 * @since 3.0.0
 	 */
 	public String getAlign() {
@@ -174,12 +187,12 @@ public class Box extends XulElement {
 	/** Sets the alignment of cells of this box in the 'opposite' direction
 	 * (<i>start</i>, center, end, stretch).
 	 *
-	 * <p>Refer to {@link #getAlign} for more information
-	 * 
+	 * <p>Refer to {@link #getAlign} for more information.
+	 *
 	 * @param align the alignment in the 'opposite' direction.
-	 * Allowed values: start, center, end, stretch.
-	 * If empty or null, the browser's default is used
-	 * (IE center and FF left, if vertical).
+	 * Allowed values: start, center, end, stretch. They are not validated.
+	 * If empty or null, the browser's default is used.
+	 * @see #getAlign
 	 * @since 3.0.0
 	 */
 	public void setAlign(String align) {
@@ -194,14 +207,14 @@ public class Box extends XulElement {
 	/** Returns the pack alignment of cells of this box
 	 * (start, center, end) plus an indication <i>stretch</i> option.
 	 *
-	 * <p>Default: start.
+	 * <p>Default: "start".
 	 *
 	 * <p>The pack attribute specifies where child elements of the box are placed
-	 * when the box is larger that the size of the children. For boxes with
+	 * when the box is larger than the size of the children. For boxes with
 	 * horizontal orientation, it is used to indicate the position of children
 	 * horizontally. For boxes with vertical orientation, it is used to indicate
 	 * the position of children vertically. The align attribute 
-	 * ({@link #getAlign})is used to specify
+	 * ({@link #getAlign}) is used to specify
 	 * the position in the opposite direction.
 	 * 
 	 * <dl>
@@ -233,6 +246,7 @@ public class Box extends XulElement {
 	 * give "stretch" to this pack attribute then it is the same as "stretch,start"</dd> 
 	 * </dl>
 	 *
+	 * @return the pack alignment, or null, which is the same as "start"
 	 * @since 3.0.0
 	 */
 	public String getPack() {
@@ -257,13 +271,13 @@ public class Box extends XulElement {
 	}
 
 	/**
-	 * Sets whether sizing the cell's size by its content.
-	 * <p>Default: true. It means the cell's size is depended on its content.
-	 * 
-	 * <p> With {@link Splitter}, you can specify the sizedByContent to be false
+	 * Sets whether the size of each cell depends on its content.
+	 *
+	 * <p>With {@link Splitter}, you can specify the sizedByContent to be false
 	 * for resizing smoothly, if it contains a grid or other sophisticated
 	 * components.
-	 * @param byContent 
+	 * @param byContent whether the size of each cell depends on its content
+	 * @see #isSizedByContent
 	 * @since 5.0.4
 	 */
 	public void setSizedByContent(boolean byContent) {
@@ -274,8 +288,9 @@ public class Box extends XulElement {
 	}
 
 	/**
-	 * Returns whether sizing the cell's size by its content.
+	 * Returns whether the size of each cell depends on its content.
 	 * <p>Default: true.
+	 * @return true if the size of each cell depends on its content
 	 * @since 5.0.4
 	 * @see #setSizedByContent
 	 */

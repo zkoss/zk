@@ -40,39 +40,39 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A window.
+ * A container with an optional header (a title or a {@link Caption}) that can be
+ * embedded in the page or shown as an overlapped, popup, modal or highlighted
+ * window ({@link #setMode(String)}).
+ *
+ * <pre>{@code
+ * <window title="Edit" border="normal" closable="true" mode="modal" width="300px">
+ *     <textbox/>
+ * </window>
+ * }</pre>
  *
  * <p>Unlike other elements, each {@link Window} is an independent ID space
  * (by implementing {@link org.zkoss.zk.ui.IdSpace}).
- * It means a window and all its descendants forms a ID space and
+ * It means a window and all its descendants form an ID space and
  * the ID of each of them is unique in this space.
  * You could retrieve any of them in this space by calling {@link #getFellow}.
  *
  * <p>If a window X is a descendant of another window Y, X's descendants
- * are not visible in Y's space. To retrieve a descendant, say Z, of X, 
- * you have to invoke Y.getFellow('X').getFellow('Z').
+ * are not visible in Y's space. To retrieve a descendant, say Z, of X,
+ * you have to invoke {@code Y.getFellow("X").getFellow("Z")}.
  *
- * <p>Events:<br/>
- * onMove, onOpen, onMaximize, onMinimize, and onClose.<br/>
- * Note: to have better performance, onOpen is sent only if a
- * non-deferrable event listener is registered
- * (see {@link org.zkoss.zk.ui.event.Deferrable}).
- * 
- * <p><code>onMaximize</code> and <code>onMinimize</code> are supported. (since 3.5.0)
+ * <p>Events: onMove, onOpen, onSize, onZIndex, onMaximize, onMinimize and onClose.
  *
- * <p><code>onClose</code> is sent when the close button is pressed
- * (if {@link #isClosable} is true). The window has to detach or hide
- * the window. By default, {@link #onClose} detaches the window. To prevent
- * it from detached, you have to call {@link org.zkoss.zk.ui.event.Event#stopPropagation}
- * to prevent {@link #onClose} is called.
+ * <p>onClose is sent when the close button is clicked
+ * (if {@link #isClosable} is true). By default, {@link #onClose} detaches the window.
+ * To keep it, call {@link org.zkoss.zk.ui.event.Event#stopPropagation} in an onClose
+ * event listener, so {@link #onClose} is not called.
  *
- * <p>On the other hand, <code>onOpen</code> is sent when a popup
- * window (i.e., {@link #getMode} is popup) is closed due to user's activity
- * (such as press ESC). This event is only a notification.
- * In other words, the popup is hidden before the event is sent to the server.
- * The application cannot prevent the window from being hidden.
- * 
- * <p>Default {@link #getZclass}: z-window.(since 3.5.0)
+ * <p>onOpen is sent when a popup window (i.e., {@link #getMode} is popup) is
+ * hidden by the user, such as by clicking outside of it. This event is only a
+ * notification: the popup is hidden before the event is sent to the server,
+ * and the application cannot prevent it.
+ *
+ * <p>Default {@link #getZclass}: "z-window" (since 3.5.0).
  * @author tomyeh
  */
 public class Window extends XulElement implements Framable, IdSpace {
@@ -97,35 +97,37 @@ public class Window extends XulElement implements Framable, IdSpace {
 	private boolean _maximizable, _minimizable, _maximized, _minimized;
 	private int _minheight = 100, _minwidth = 200;
 
-	/** Embeds the window as normal component. */
+	/** Embeds the window in the page like other components (the default). */
 	public static final int EMBEDDED = 0;
-	/** Makes the window as a modal dialog. once {@link #doModal}
-	 * is called, the execution of the event processing thread
-	 * is suspended until one of the following occurs.
+	/** Shows the window as a modal dialog ({@link #doModal}): it floats above the page,
+	 * which is masked so the user cannot interact with the rest of it.
+	 *
+	 * <p>If the event processing thread is enabled (it is disabled by default),
+	 * {@link #doModal} suspends the calling event thread until one of the following
+	 * occurs:
 	 * <ol>
 	 * <li>{@link #setMode} is called with a mode other than MODAL.</li>
 	 * <li>Either {@link #doOverlapped}, {@link #doPopup},
 	 * {@link #doEmbedded}, or {@link #doHighlighted} is called.</li>
 	 * <li>{@link #setVisible} is called with false.</li>
-	 * <li>The window is detached from the window.</li>
+	 * <li>The window is detached from the page.</li>
 	 * </ol>
 	 *
-	 * <p>Note: In the last two cases, the mode becomes {@link #OVERLAPPED}.
-	 * In other words, one might say a modal window is a special overlapped window.
+	 * <p>In the last two cases, the mode becomes {@link #OVERLAPPED}.
 	 *
 	 * @see #HIGHLIGHTED
 	 */
 	public static final int MODAL = 1;
 	private static final int MODAL_EVENT_THREAD_DISABLED = -100;
-	/** Makes the window as overlapped other components.
+	/** Shows the window floating above the other components.
 	 */
 	public static final int OVERLAPPED = 2;
-	/** Makes the window as popup.
-	 * It is similar to {@link #OVERLAPPED}, except it is auto hidden
-	 * when user clicks outside of the window.
+	/** Shows the window as a popup.
+	 * It is similar to {@link #OVERLAPPED}, except it is hidden automatically
+	 * when the user clicks outside of the window.
 	 */
 	public static final int POPUP = 3;
-	/** Makes the window as highlighted.
+	/** Shows the window as highlighted.
 	 * Its visual effect is the same as {@link #MODAL}.
 	 * However, from the server side's viewpoint, it is similar to
 	 * {@link #OVERLAPPED}. The execution won't be suspended when
@@ -146,14 +148,18 @@ public class Window extends XulElement implements Framable, IdSpace {
 		addClientEvent(Window.class, Events.ON_MINIMIZE, CE_DUPLICATE_IGNORE | CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs an embedded window.
+	 */
 	public Window() {
 		setAttribute("z$is", Boolean.TRUE); //optional but optimized to mean no need to generate z$is since client handles it
 	}
 
 	/**
-	 * @param title the window title (see {@link #setTitle}).
-	 * @param border the border (see {@link #setBorder}).
-	 * @param closable whether it is closable (see {@link #setClosable}).
+	 * Constructs an embedded window with a title, a border and a close button setting.
+	 * @param title the window title (see {@link #setTitle})
+	 * @param border the border (see {@link #setBorder(String)})
+	 * @param closable whether it is closable (see {@link #setClosable})
 	 */
 	public Window(String title, String border, boolean closable) {
 		this();
@@ -164,6 +170,9 @@ public class Window extends XulElement implements Framable, IdSpace {
 
 	/**
 	 * Returns whether the window is maximized.
+	 * It is updated when the user maximizes or restores it.
+	 * <p>Default: false.
+	 * @see #setMaximized
 	 * @since 3.5.0
 	 */
 	public boolean isMaximized() {
@@ -171,15 +180,15 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets whether the window is maximized, and then the size of the window will depend 
-	 * on it to show a appropriate size. In other words, if true, the size of the
-	 * window will count on the size of its offset parent node whose position is
-	 * absolute (by not {@link #inEmbedded()}) or its parent node. Otherwise, its size
-	 * will be original size. Note that the maximized effect will run at client's
-	 * sizing phase not initial phase.
-	 * 
-	 * <p>Default: false.
-	 * @exception UiException if {@link #isMaximizable} is false.
+	 * Sets whether the window is maximized. A maximized window fills its offset
+	 * parent (if it is not {@link #inEmbedded()}) or its parent element; when it is
+	 * restored, it gets its original size back. The browser applies it when the window
+	 * is sized, not when it is first rendered.
+	 *
+	 * <p>Maximizing also makes the window visible and not minimized.
+	 * @param maximized true to maximize the window, false to restore it
+	 * @exception UiException if the value changes and {@link #isMaximizable} is false
+	 * @see #isMaximized
 	 * @since 3.5.0
 	 */
 	public void setMaximized(boolean maximized) {
@@ -197,9 +206,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Returns whether to display the maximizing button and allow the user to maximize
-	 * the window. 
+	 * Returns whether to display the maximize button and allow the user to maximize
+	 * the window.
 	 * <p>Default: false.
+	 * @see #setMaximizable
 	 * @since 3.5.0
 	 */
 	public boolean isMaximizable() {
@@ -207,13 +217,13 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets whether to display the maximizing button and allow the user to maximize
-	 * the window, when a window is maximized, the button will automatically
-	 * change to a restore button with the appropriate behavior already built-in
-	 * that will restore the window to its previous size.
-	 * <p>Default: false.
-	 * 
+	 * Sets whether to display the maximize button and allow the user to maximize
+	 * the window. While the window is maximized, the button restores it to its
+	 * previous size.
+	 *
 	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * @param maximizable true to display the maximize button
+	 * @see #isMaximizable
 	 * @since 3.5.0
 	 */
 	public void setMaximizable(boolean maximizable) {
@@ -225,7 +235,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 
 	/**
 	 * Returns whether the window is minimized.
+	 * It is updated when the user minimizes it.
 	 * <p>Default: false.
+	 * @return true if the window is minimized
+	 * @see #setMinimized
 	 * @since 3.5.0
 	 */
 	public boolean isMinimized() {
@@ -233,9 +246,12 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets whether the window is minimized.
-	 * <p>Default: false.
-	 * @exception UiException if {@link #isMinimizable} is false.
+	 * Sets whether the window is minimized. Minimizing hides the window (it becomes
+	 * invisible, see {@link #setVisible}) and clears {@link #isMaximized}; restoring
+	 * makes it visible again.
+	 * @param minimized true to minimize the window, false to restore it
+	 * @exception UiException if the value changes and {@link #isMinimizable} is false
+	 * @see #isMinimized
 	 * @since 3.5.0
 	 */
 	public void setMinimized(boolean minimized) {
@@ -254,9 +270,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Returns whether to display the minimizing button and allow the user to minimize
-	 * the window. 
+	 * Returns whether to display the minimize button and allow the user to minimize
+	 * the window.
 	 * <p>Default: false.
+	 * @see #setMinimizable
 	 * @since 3.5.0
 	 */
 	public boolean isMinimizable() {
@@ -264,14 +281,14 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets whether to display the minimizing button and allow the user to minimize
-	 * the window. Note that this button provides no implementation -- the behavior
-	 * of minimizing a window is implementation-specific, so the MinimizeEvent
-	 * event must be handled and a custom minimize behavior implemented for this
-	 * option to be useful.
-	 * 
-	 * <p>Default: false. 
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * Sets whether to display the minimize button and allow the user to minimize
+	 * the window. Clicking it hides the window and sends onMinimize
+	 * ({@link MinimizeEvent}); the application decides how the user gets it back, such as
+	 * by calling {@link #setMinimized} with false.
+	 *
+	 * <p>Note: the minimize button won't be displayed if no title or caption at all.
+	 * @param minimizable true to display the minimize button
+	 * @see #isMinimizable
 	 * @see MinimizeEvent
 	 * @since 3.5.0
 	 */
@@ -283,9 +300,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets the minimum height in pixels allowed for this window. If negative, 100 is assumed.
-	 * <p>Default: 100. 
-	 * <p>Note: Only applies when {@link #isSizable()} = true.
+	 * Sets the minimum height, in pixels, the user can resize this window to.
+	 * It applies only when {@link #isSizable()} is true.
+	 * @param minheight the minimum height; a negative value is replaced by 100
+	 * @see #getMinheight
 	 * @since 3.5.0
 	 */
 	public void setMinheight(int minheight) {
@@ -298,8 +316,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Returns the minimum height.
+	 * Returns the minimum height, in pixels, the user can resize this window to.
 	 * <p>Default: 100.
+	 * @return the minimum height in pixels
+	 * @see #setMinheight
 	 * @since 3.5.0
 	 */
 	public int getMinheight() {
@@ -307,9 +327,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Sets the minimum width in pixels allowed for this window. If negative, 200 is assumed.
-	 * <p>Default: 200. 
-	 * <p>Note: Only applies when {@link #isSizable()} = true.
+	 * Sets the minimum width, in pixels, the user can resize this window to.
+	 * It applies only when {@link #isSizable()} is true.
+	 * @param minwidth the minimum width; a negative value is replaced by 200
+	 * @see #getMinwidth
 	 * @since 3.5.0
 	 */
 	public void setMinwidth(int minwidth) {
@@ -322,32 +343,40 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Returns the minimum width.
+	 * Returns the minimum width, in pixels, the user can resize this window to.
 	 * <p>Default: 200.
+	 * @return the minimum width in pixels
+	 * @see #setMinwidth
 	 * @since 3.5.0
 	 */
 	public int getMinwidth() {
 		return _minwidth;
 	}
 
-	/** Returns the caption of this window.
+	/** Returns the caption of this window, or null if it has none.
+	 * @return the caption, or null if there is none
 	 */
 	public Caption getCaption() {
 		return _caption;
 	}
 
-	/** Returns the border.
+	/** Returns the border, such as "none" or "normal": the value given to
+	 * {@link #setBorder(String)}, with null, "0" and "false" stored as "none"
+	 * and "true" as "normal".
 	 *
 	 * <p>Default: "none".
+	 * @return the border, such as "none" or "normal"
+	 * @see #setBorder(String)
 	 */
 	public String getBorder() {
 		return _border;
 	}
 
-	/** Sets the border (either none or normal).
+	/** Sets the border.
 	 *
-	 * @param border the border. If null, "0" or "false", "none" is assumed.
-	 * If "true", "normal" is assumed (since 5.0.8).
+	 * @param border "none" or "normal". If null, "0" or "false", "none" is assumed.
+	 * If "true", "normal" is assumed (since 5.0.8). Other values are not validated.
+	 * @see #getBorder
 	 */
 	public void setBorder(String border) {
 		if (border == null || "0".equals(border) || "false".equals(border))
@@ -362,25 +391,27 @@ public class Window extends XulElement implements Framable, IdSpace {
 
 	/** Enables or disables the border.
 	 * @param border whether to have a border. If true is specified,
-	 * it is the same as <code>setBorder("normal")</code>.
+	 * it is the same as {@code setBorder("normal")}; otherwise {@code setBorder("none")}.
 	 * @since 5.0.8
 	 */
 	public void setBorder(boolean border) {
 		setBorder(border ? "normal" : "none");
 	}
 
-	/** Returns the title.
+	/** Returns the title shown in the header.
 	 * Besides this attribute, you could use {@link Caption} to define
-	 * a more sophisticated caption (a.k.a., title).
-	 * <p>If a window has a caption whose label ({@link Caption#getLabel})
-	 * is not empty, then this attribute is ignored.
-	 * <p>Default: empty.
+	 * a more sophisticated header; with a caption, the caption shows
+	 * "title - label".
+	 * <p>Default: "" (no title).
+	 * @see #setTitle
 	 */
 	public String getTitle() {
 		return _title;
 	}
 
 	/** Sets the title.
+	 * @param title the title; null is stored as ""
+	 * @see #getTitle
 	 */
 	public void setTitle(String title) {
 		if (title == null)
@@ -393,7 +424,10 @@ public class Window extends XulElement implements Framable, IdSpace {
 
 	/** Returns the current mode.
 	 * One of "modal", "embedded", "overlapped", "popup", and "highlighted".
+	 * <p>Default: "embedded".
+	 * @return "modal", "embedded", "overlapped", "popup" or "highlighted"
 	 * @see #getModeType
+	 * @see #setMode(String)
 	 */
 	public String getMode() {
 		return modeToString(_mode);
@@ -415,30 +449,29 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	/** Sets the mode.
+	/** Sets the mode, the same as {@link #setMode(String)} with the name of the mode.
+	 * @param mode the mode
 	 * @since 6.0.0
 	 */
 	public void setMode(Mode mode) {
 		setMode(mode.id);
 	}
 	
-	/** Sets the mode to overlapped, popup, modal, embedded or highlighted.
+	/** Sets the mode to overlapped, popup, modal, embedded or highlighted, by calling
+	 * {@link #doOverlapped}, {@link #doPopup}, {@link #doModal}, {@link #doEmbedded} or
+	 * {@link #doHighlighted}. Each of them also makes the window visible.
 	 *
-	 * <p>Notice: {@link Events#ON_MODAL} is posted if you specify
-	 * "modal" to this method.
-	 * Unlike {@link #doModal}, {@link Events#ON_MODAL} is posted, so
-	 * the window will become modal later (since 3.0.4).
-	 * In other words, setMode("modal") never suspends the execution
-	 * of the current thread. On the other hand, {@link #doModal} will
-	 * suspends the execution if executed in an event listener, or
-	 * throws an exception if <em>not</em> executed in an event listener.
-	 *
-	 * <p>Refer to <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Containers/Window">Overlapped, Popup, Modal, Highlighted and Embedded</a>
-	 * for more information.
+	 * <p>For "modal": if the event processing thread is enabled, an onModal event
+	 * ({@link Events#ON_MODAL}) is posted instead, so the window becomes modal later
+	 * in {@link #onModal} and the current thread is never suspended (since 3.0.4);
+	 * otherwise (the default), {@link #doModal} is called directly.
 	 *
 	 * @param name the mode which could be one of
 	 * "embedded", "overlapped", "popup", "modal", "highlighted".
-	 * Note: it cannot be "modal". Use {@link #doModal} instead.
+	 * @throws WrongValueException if name is another value or null
+	 * @throws UiException if the method it calls throws it, such as when the window
+	 * is draggable and the mode is not "embedded"
+	 * @see #getMode
 	 */
 	public void setMode(String name) {
 		if ("popup".equals(name))
@@ -460,6 +493,9 @@ public class Window extends XulElement implements Framable, IdSpace {
 	
 	/** Sets the mode to overlapped, popup, modal, embedded or highlighted.
 	 *
+	 * @param mode one of {@link #OVERLAPPED}, {@link #POPUP}, {@link #MODAL},
+	 * {@link #EMBEDDED} and {@link #HIGHLIGHTED}
+	 * @throws WrongValueException if mode is another value
 	 * @see #setMode(String)
 	 */
 	public void setMode(int mode) {
@@ -488,6 +524,7 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/** Returns the current mode.
+	 * @return the current mode
 	 * @see #getMode
 	 * @see #setMode(Mode)
 	 * @since 6.0.0
@@ -513,48 +550,58 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/** Returns whether this is a modal dialog.
+	 * @return true if the window is a modal dialog
+	 * @see #doModal
 	 */
 	public boolean inModal() {
 		return _mode == MODAL || _mode == MODAL_EVENT_THREAD_DISABLED;
 	}
 
 	/** Returns whether this is embedded with other components (Default).
+	 * @return true if the window is embedded
 	 * @see #doEmbedded
 	 */
 	public boolean inEmbedded() {
 		return _mode == EMBEDDED;
 	}
 
-	/** Returns whether this is a overlapped window.
+	/** Returns whether this is an overlapped window.
+	 * @return true if the window is overlapped
+	 * @see #doOverlapped
 	 */
 	public boolean inOverlapped() {
 		return _mode == OVERLAPPED;
 	}
 
 	/** Returns whether this is a popup window.
+	 * @return true if the window is a popup
+	 * @see #doPopup
 	 */
 	public boolean inPopup() {
 		return _mode == POPUP;
 	}
 
 	/** Returns whether this is a highlighted window.
+	 * @return true if the window is highlighted
+	 * @see #doHighlighted
 	 */
 	public boolean inHighlighted() {
 		return _mode == HIGHLIGHTED;
 	}
 
-	/** Makes this window as a modal dialog.
-	 * It will automatically center the window (ignoring {@link #getLeft} and
-	 * {@link #getTop}).
+	/** Makes this window a modal dialog and visible.
+	 * The window is centered (ignoring {@link #getLeft} and {@link #getTop}) unless
+	 * {@link #getPosition} says otherwise.
 	 *
-	 * <p>Notice: though both setMode("modal") and doModal() both
-	 * causes the window to become modal, they are a bit different.
-	 * doModal causes the event listener to suspend immediately,
-	 * while setMode("modal") posts an event ({@link Events#ON_MODAL}).
-	 * That is, {@link #setMode} won't suspend the execution immediately,
-	 * but {@link #doModal} will.
-	 * {@link #doModal} can be called only in an event listener,
-	 * while {@link #setMode} can be called anytime.
+	 * <p>If the event processing thread is disabled (the default), this method returns
+	 * immediately. If it is enabled, this method must be called in an event listener,
+	 * and it suspends the calling thread until the window leaves the modal mode
+	 * (see {@link #MODAL}); {@link #setMode(String)} with "modal" does not suspend.
+	 * @throws SuspendNotAllowedException if the window is not attached to a desktop, or,
+	 * with the event processing thread enabled, if it is not called in an event listener
+	 * or the thread cannot be suspended
+	 * @throws UiException if the window is draggable, or, with the event processing
+	 * thread enabled, if one of its ancestors is invisible
 	 * @since 3.0.4
 	 */
 	public void doModal() {
@@ -598,33 +645,37 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	/** Makes this window as overlapped with other components.
+	/** Makes this window overlapped with other components, and visible.
+	 * @throws UiException if the window is draggable
 	 */
 	public void doOverlapped() {
 		checkOverlappable(OVERLAPPED);
 		setNonModalMode(OVERLAPPED);
 	}
 
-	/** Makes this window as popup, which is overlapped with other component
-	 * and auto-hidden when user clicks outside of the window.
+	/** Makes this window a popup, which is overlapped with other components
+	 * and hidden automatically when the user clicks outside of the window. It also
+	 * makes the window visible.
+	 * @throws UiException if the window is draggable
 	 */
 	public void doPopup() {
 		checkOverlappable(POPUP);
 		setNonModalMode(POPUP);
 	}
 
-	/** Makes this window as highlighted. The visual effect is
-	 * the similar to the modal window, but, like overlapped,
+	/** Makes this window highlighted, and visible. The visual effect is
+	 * similar to the modal window, but, like overlapped,
 	 * it doesn't suspend (block) the execution at the server.
 	 * In other words, it is more like an overlapped window from the
 	 * server side's viewpoint.
+	 * @throws UiException if the window is draggable
 	 */
 	public void doHighlighted() {
 		checkOverlappable(HIGHLIGHTED);
 		setNonModalMode(HIGHLIGHTED);
 	}
 
-	/** Makes this window as embedded with other components (Default).
+	/** Makes this window embedded with other components (the default mode), and visible.
 	 */
 	public void doEmbedded() {
 		setNonModalMode(EMBEDDED);
@@ -689,21 +740,22 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/** Returns whether to show a close button on the title bar.
+	 * <p>Default: false.
+	 * @see #setClosable
 	 */
 	public boolean isClosable() {
 		return _closable;
 	}
 
 	/** Sets whether to show a close button on the title bar.
-	 * If closable, a button is displayed and the onClose event is sent
-	 * if an user clicks the button.
-	 *
-	 * <p>Default: false.
-	 *
-	 * <p>You can intercept the default behavior by either overriding
-	 * {@link #onClose}, or listening the onClose event.
+	 * If closable, the onClose event is sent when the user clicks the button,
+	 * and by default {@link #onClose} detaches the window. To keep it, override
+	 * {@link #onClose}, or call {@link org.zkoss.zk.ui.event.Event#stopPropagation}
+	 * in an onClose event listener.
 	 *
 	 * <p>Note: the close button won't be displayed if no title or caption at all.
+	 * @param closable true to show a close button on the title bar
+	 * @see #isClosable
 	 */
 	public void setClosable(boolean closable) {
 		if (_closable != closable) {
@@ -712,15 +764,18 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	/** Returns whether the window is sizable.
+	/** Returns whether the user can resize the window by dragging its edges.
+	 * <p>Default: false.
+	 * @return true if the user can resize the window
+	 * @see #setSizable
 	 */
 	public boolean isSizable() {
 		return _sizable;
 	}
 
-	/** Sets whether the window is sizable.
-	 * If true, an user can drag the border to change the window width.
-	 * <p>Default: false.
+	/** Sets whether the user can resize the window by dragging its edges.
+	 * @param sizable true to let the user resize the window
+	 * @see #isSizable
 	 */
 	public void setSizable(boolean sizable) {
 		if (_sizable != sizable) {
@@ -729,17 +784,21 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	/** Returns whether to show the shadow of an overlapped/popup/modal
-	 * window. It is meaningless if it is an embedded window.
+	/** Returns whether to show the shadow of an overlapped, popup, modal or
+	 * highlighted window. It is meaningless if it is an embedded window.
+	 * <p>Default: true.
+	 * @return true if the shadow is shown
+	 * @see #setShadow
 	 * @since 3.6.0
 	 */
 	public boolean isShadow() {
 		return _shadow;
 	}
 
-	/** Sets whether to show the shadow of an overlapped/popup/modal
-	 * window. It is meaningless if it is an embedded window.
-	 * <p>Default: true.
+	/** Sets whether to show the shadow of an overlapped, popup, modal or
+	 * highlighted window.
+	 * @param shadow true to show the shadow
+	 * @see #isShadow
 	 * @since 3.6.0
 	 */
 	public void setShadow(boolean shadow) {
@@ -755,6 +814,7 @@ public class Window extends XulElement implements Framable, IdSpace {
 	 * <p>Default: null which depends on {@link #getMode}:
 	 * If overlapped or popup, {@link #setLeft} and {@link #setTop} are
 	 * assumed. If modal or highlighted, it is centered.
+	 * @return the position, or null if it depends on the mode
 	 */
 	public String getPosition() {
 		return _pos;
@@ -763,6 +823,8 @@ public class Window extends XulElement implements Framable, IdSpace {
 	/** Sets how to position the window at the client screen.
 	 * It is meaningless if the embedded mode is used.
 	 *
+	 * <p>It is always sent to the client, even if the value is unchanged, since the
+	 * user might have moved the window.
 	 * @param pos how to position. It can be null (the default), or
 	 * a combination of the following values (by separating with comma).
 	 * <dl>
@@ -784,10 +846,11 @@ public class Window extends XulElement implements Framable, IdSpace {
 	 * <dt>parent</dt>
 	 * <dd>Position the window relative to its parent.
 	 * That is, the left and top ({@link #getTop} and {@link #getLeft})
-	 * is an offset to his parent's let-top corner. (since 3.0.2)</dd>
+	 * is an offset to its parent's left-top corner. (since 3.0.2)</dd>
 	 * </dl>
 	 * <p>For example, "left,center" means to position it at the center of
 	 * the left edge.
+	 * @see #getPosition
 	 */
 	public void setPosition(String pos) {
 		//Note: we always update since the window might be dragged by an user
@@ -795,28 +858,32 @@ public class Window extends XulElement implements Framable, IdSpace {
 		smartUpdate("position", pos);
 	}
 
-	/** Process the onClose event sent when the close button is pressed.
-	 * <p>Default: detach itself.
+	/** Processes the onClose event sent when the close button is clicked.
+	 * <p>Default: detaches itself.
 	 */
 	public void onClose() {
 		detach();
 	}
 
-	/** Process the onModal event by making itself a modal window.
+	/** Processes the onModal event, posted by {@link #setMode(String)}, by calling
+	 * {@link #doModal}.
 	 */
 	public void onModal() {
 		doModal();
 	}
 
-	/** Returns the CSS style for the content block of the window.
+	/** Returns the CSS style of the content block of the window.
+	 * <p>Default: null.
+	 * @return the CSS style, or null if none
+	 * @see #setContentStyle
 	 */
 	public String getContentStyle() {
 		return _cntStyle;
 	}
 
-	/** Sets the CSS style for the content block of the window.
-	 *
-	 * <p>Default: null.
+	/** Sets the CSS style of the content block of the window.
+	 * @param style the CSS style, or null for none
+	 * @see #getContentStyle
 	 */
 	public void setContentStyle(String style) {
 		if (!Objects.equals(_cntStyle, style)) {
@@ -825,16 +892,18 @@ public class Window extends XulElement implements Framable, IdSpace {
 		}
 	}
 
-	/** Returns the style class used for the content block.
-	 *
+	/** Returns the style class of the content block.
+	 * <p>Default: null.
+	 * @return the style class, or null if none
 	 * @see #setContentSclass
 	 */
 	public String getContentSclass() {
 		return _cntSclass;
 	}
 
-	/** Sets the style class used for the content block.
+	/** Sets the style class of the content block.
 	 *
+	 * @param scls the style class, or null for none
 	 * @see #getContentSclass
 	 * @since 3.0.0
 	 */
@@ -892,6 +961,11 @@ public class Window extends XulElement implements Framable, IdSpace {
 		return _zclass == null ? "z-window" : _zclass;
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is a {@link Caption} and the window already has
+	 * another caption, or if refChild is the caption
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -926,17 +1000,15 @@ public class Window extends XulElement implements Framable, IdSpace {
 			leaveModal(OVERLAPPED);
 	}
 
-	/** Changes the visibility of the window.
+	/** Changes the visibility of the window. A change also resets
+	 * {@link #isMaximized} and {@link #isMinimized} to false.
 	 *
-	 * <p>Note if you turned on the event thread:<br/>
-	 * If a modal dialog becomes invisible, the modal state
-	 * will be ended automatically. In other words, the mode ({@link #getMode})
-	 * will become {@link #OVERLAPPED} and the suspending thread is resumed.
-	 * In other words, the modal window ({@link #MODAL}) can not be invisible
-	 * (while a window in other modes could be invisible).
-	 * <p>However, if the event thread is not enabled (default), there is no
-	 * such limitation. In other words, it remains the same mode when becoming
-	 * invisible.
+	 * <p>If the event processing thread is enabled and a modal window becomes invisible,
+	 * the modal state ends: the mode ({@link #getMode}) becomes {@link #OVERLAPPED}
+	 * and the suspended thread is resumed. In other words, a modal window
+	 * ({@link #MODAL}) cannot be invisible.
+	 * <p>If the event processing thread is disabled (the default), the window keeps
+	 * its mode when it becomes invisible.
 	 */
 	public boolean setVisible(boolean visible) {
 		if (visible == isVisible())
@@ -955,6 +1027,12 @@ public class Window extends XulElement implements Framable, IdSpace {
 		return super.setVisible(visible);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 * <p>Only an embedded window can be draggable.
+	 * @throws UiException if the window is not embedded and draggable is neither
+	 * null, empty nor "false"
+	 */
 	public void setDraggable(String draggable) {
 		if (_mode != EMBEDDED) {
 			if (draggable != null && (draggable.length() > 0 && !"false".equals(draggable)))
@@ -989,7 +1067,9 @@ public class Window extends XulElement implements Framable, IdSpace {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * it also handles onOpen (it sets the visibility), onMaximize and onMinimize:
+	 * it updates the state of this window and posts the event. Minimizing a modal
+	 * window with the event processing thread enabled ends its modal state.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {
@@ -1026,49 +1106,37 @@ public class Window extends XulElement implements Framable, IdSpace {
 	}
 
 	/**
-	 * Always return false.
+	 * Returns false: a window cannot be collapsed.
 	 * @since 3.6.2
 	 */
 	public boolean isCollapsible() {
 		return false;
 	}
 
-	/** The window's mode used with {@link Window#setMode(Mode)}.
+	/** The modes of a window, used with {@link Window#setMode(Mode)} and returned by
+	 * {@link Window#getModeType}.
 	 * @since 6.0.0
 	 */
 	public static enum Mode {
-		/** Embeds the window as normal component. */
+		/** Embeds the window in the page like other components (the default). */
 		EMBEDDED(Window.EMBEDDED),
-		/** Makes the window as a modal dialog. once {@link #doModal}
-		 * is called, the execution of the event processing thread
-		 * is suspended until one of the following occurs.
-		 * <ol>
-		 * <li>{@link #setMode(Mode)} is called with a mode other than MODAL.</li>
-		 * <li>Either {@link #doOverlapped}, {@link #doPopup},
-		 * {@link #doEmbedded}, or {@link #doHighlighted} is called.</li>
-		 * <li>{@link #setVisible} is called with false.</li>
-		 * <li>The window is detached from the window.</li>
-		 * </ol>
-		 *
-		 * <p>Note: In the last two cases, the mode becomes {@link #OVERLAPPED}.
-		 * In other words, one might say a modal window is a special overlapped window.
-		 *
-		 * @see #HIGHLIGHTED
+		/** Shows the window as a modal dialog; see {@link Window#MODAL} and
+		 * {@link Window#doModal}.
 		 */
 		MODAL(Window.MODAL),
-		/** Makes the window as overlapped other components.
+		/** Shows the window floating above the other components.
 		 */
 		OVERLAPPED(Window.OVERLAPPED),
-		/** Makes the window as popup.
-		 * It is similar to {@link #OVERLAPPED}, except it is auto hidden
-		 * when user clicks outside of the window.
+		/** Shows the window as a popup.
+		 * It is similar to {@link #OVERLAPPED}, except it is hidden automatically
+		 * when the user clicks outside of the window.
 		 */
 		POPUP(Window.POPUP),
-		/** Makes the window as highlighted.
+		/** Shows the window as highlighted.
 		 * Its visual effect is the same as {@link #MODAL}.
 		 * However, from the server side's viewpoint, it is similar to
 		 * {@link #OVERLAPPED}. The execution won't be suspended when
-		 * {@link #doHighlighted} is called.
+		 * {@link Window#doHighlighted} is called.
 		 *
 		 * @see #MODAL
 		 * @see #OVERLAPPED

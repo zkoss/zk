@@ -31,7 +31,7 @@ import org.zkoss.zul.impl.XulElement;
  * <p>Default {@link #getZclass}: z-anchorchildren.
  * @author peterkuo
  * @since 6.0.0
- * @deprecated since 10.0.0 please use {@link Vlayout} and {@link Hlayout} instead.
+ * @deprecated As of release 10.0.0, use {@link Vlayout} and {@link Hlayout} instead.
  */
 @Deprecated
 public class Anchorchildren extends XulElement {
@@ -39,9 +39,16 @@ public class Anchorchildren extends XulElement {
 	/** accept number, percent, space separated*/
 	private String _anchor = "";
 
+	/**
+	 * Constructs an anchor children with no anchor.
+	 */
 	public Anchorchildren() {
 	}
 
+	/**
+	 * Constructs an anchor children with the given anchor.
+	 * @param anchor the anchor (see {@link #setAnchor})
+	 */
 	public Anchorchildren(String anchor) {
 		super();
 		_anchor = anchor;
@@ -49,6 +56,7 @@ public class Anchorchildren extends XulElement {
 
 	/**
 	 * Returns the anchor setting.
+	 * @return the anchor setting
 	 */
 	public String getAnchor() {
 		return _anchor;
@@ -61,9 +69,9 @@ public class Anchorchildren extends XulElement {
 	 * The first argument is for width, and second for height.
 	 * For example, "50% 50%" means the anchorchildren width and height is 50%
 	 * of {@link Anchorlayout}.
-	 * "-30 20%" means the width is 20px less than parent, and height is 20% of parent.
-	 * "50%" means the width is 50% of parent, and the height is no assumed. 
-	 * @param anchor
+	 * "-30 20%" means the width is 30px less than parent, and height is 20% of parent.
+	 * "50%" means the width is 50% of parent, and the height is not set.
+	 * @param anchor the anchor; null is stored as ""
 	 */
 	public void setAnchor(String anchor) {
 		if (anchor == null)

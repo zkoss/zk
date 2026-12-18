@@ -19,13 +19,18 @@ package org.zkoss.zul;
 import org.zkoss.zk.ui.WrongValueException;
 
 /**
- * Space is a {@link Separator} with the orient default to "vertical".
+ * A {@link Separator} whose orient defaults to "vertical", so it adds horizontal
+ * space between the components before and after it on the same line.
  *
- * <p>In other words, &lt;space&gt; is equivalent to &lt;separator orient="vertical"&gt;
+ * <p>In other words, {@code <space/>} is equivalent to
+ * {@code <separator orient="vertical"/>}.
  *
  * @author tomyeh
  */
 public class Space extends Separator {
+	/**
+	 * Constructs a space whose orient is "vertical".
+	 */
 	public Space() {
 		try {
 			setOrient("vertical");
