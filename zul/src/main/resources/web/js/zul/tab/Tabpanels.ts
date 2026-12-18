@@ -29,9 +29,10 @@ function _syncSelectedPanels(panels: zul.tab.Tabpanels): void {
 }
 
 /**
- * A collection of tab panels.
+ * The container of the tab panels ({@link Tabpanel}) of a {@link Tabbox}.
+ * Its parent must be a {@link Tabbox}, and its children must be {@link Tabpanel}.
  *
- * @defaultValue {@link getZclass}: z-tabpanels.
+ * The default {@link getZclass} is `z-tabpanels`.
  */
 @zk.WrapClass('zul.tab.Tabpanels')
 export class Tabpanels extends zul.Widget {
@@ -43,43 +44,61 @@ export class Tabpanels extends zul.Widget {
 	_shallSync?: boolean;
 
 	/**
-	 * @returns the tabbox owns this component.
+	 * Returns the tabbox that owns this component, i.e., its parent.
+	 * @returns the tabbox, or `undefined` if there is no parent
 	 */
 	getTabbox(): zul.tab.Tabbox | undefined {
 		return this.parent;
 	}
 
+	/**
+	 * Sets the vertical flex. Tabpanels supports only `"min"`: any other value
+	 * cancels the flex.
+	 * @param vflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setVflex(vflex?: boolean | string): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
+	/**
+	 * Sets the horizontal flex. Tabpanels supports only `"min"`: any other value
+	 * cancels the flex.
+	 * @param hflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setHflex(hflex?: boolean | string): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onResponse: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onResponse: this});
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Marks the selected panel to be synchronized after the response.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		this._shallSync = true;
 	}
 
-	/** @internal */
+	/**
+	 * Marks the selected panel to be synchronized after the response, unless the
+	 * tabbox is an accordion and the panel is collapsed.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		// sync select status if tabbox not in accordion mold or
@@ -91,6 +110,10 @@ export class Tabpanels extends zul.Widget {
 			this._shallSync = true;
 	}
 
+	/**
+	 * Synchronizes the visibility of the panels with the selected tab, once after all
+	 * the children added or removed in a response.
+	 */
 	onResponse(): void {
 		//bug B65-ZK-1785 synchronize selection only once in the end after all removes have finished
 		if (this._shallSync) {

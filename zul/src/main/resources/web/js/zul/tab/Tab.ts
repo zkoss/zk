@@ -30,8 +30,14 @@ function _logId(wgt: zul.tab.Tab): void {
 	}
 }
 /**
- * A tab.
- * @defaultValue {@link getZclass}: z-tab.
+ * A tab of a {@link Tabbox}, showing a label and an image. Its parent must be a
+ * {@link Tabs}; the n-th tab is linked to the n-th {@link Tabpanel}
+ * ({@link getLinkedPanel}), which is shown while the tab is selected.
+ *
+ * Events: `onSelect` when the user selects the tab, and `onClose` when the user
+ * clicks its close button ({@link setClosable}).
+ *
+ * The default {@link getZclass} is `z-tab`.
  */
 @zk.WrapClass('zul.tab.Tab')
 export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWithDisable {
@@ -44,24 +50,32 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	/** @internal */
 	_disabled?: boolean;
 
+	/**
+	 * Constructs a tab. It listens to its own `onClose` event with the lowest
+	 * priority, so that {@link onClose} runs after the other client listeners.
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this.listen({ onClose: this }, -1000);
 	}
 
 	/**
-	 * @returns whether this tab is closable. If closable, a button is displayed
-	 * and the onClose event is sent if an user clicks the button.
-	 * @defaultValue `false`.
+	 * Returns whether this tab is closable. If closable, a close button is displayed
+	 * and the `onClose` event is sent if an user clicks the button, unless the tab
+	 * is disabled.
+	 * @returns whether this tab is closable
+	 * @defaultValue `false`
 	 */
 	isClosable(): boolean {
 		return !!this._closable;
 	}
 
 	/**
-	 * Sets whether this tab is closable. If closable, a button is displayed and
-	 * the onClose event is sent if an user clicks the button.
-	 * @defaultValue `false`.
+	 * Sets whether this tab is closable. The tab is redrawn if it changed.
+	 * @param closable - whether this tab is closable
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isClosable
 	 */
 	setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		const o = this._closable;
@@ -74,10 +88,21 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		return this;
 	}
 
+	/**
+	 * Returns the image URI of this tab.
+	 * @returns the URI of the image, or `undefined` if none
+	 */
 	override getImage(): string | undefined {
 		return this._image;
 	}
 
+	/**
+	 * Sets the image URI of this tab. The tab is redrawn if it changed.
+	 * @param image - the URI of the image, or `undefined` or empty for none
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getImage
+	 */
 	override setImage(image: string, opts?: Record<string, boolean>): this {
 		const o = this._image;
 		this._image = image;
@@ -91,17 +116,23 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	}
 
 	/**
-	 * @returns whether this tab is disabled.
-	 * @defaultValue `false`.
+	 * Returns whether this tab is disabled. The user can neither select nor
+	 * close a disabled tab, but the application still can.
+	 * @returns whether this tab is disabled
+	 * @defaultValue `false`
 	 */
 	isDisabled(): boolean {
 		return !!this._disabled;
 	}
 
 	/**
-	 * Sets whether this tab is disabled. If a tab is disabled, then it cann't
+	 * Sets whether this tab is disabled. If a tab is disabled, then it can't
 	 * be selected or closed by user, but it still can be controlled by server
-	 * side program.
+	 * side program. The tab is redrawn if it changed.
+	 * @param disabled - whether this tab is disabled
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -115,7 +146,9 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	}
 
 	/**
-	 * @returns whether this tab is selected.
+	 * Returns whether this tab is selected, i.e., it is the selected tab of its
+	 * tabbox.
+	 * @returns whether this tab is selected, `false` if it is not in a tabbox
 	 */
 	isSelected(): boolean {
 		const tabbox = this.getTabbox();
@@ -123,7 +156,14 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	}
 
 	/**
-	 * Sets whether this tab is selected.
+	 * Selects this tab, with {@link Tabbox.setSelectedTab}, which deselects the
+	 * previously selected tab. `false` does nothing: select another tab instead.
+	 * It does nothing if this tab is not in a tabbox.
+	 * @param selected - `true` to select this tab
+	 * @param fromServer - whether the call comes from the server, so that no
+	 * `onSelect` event is sent back
+	 * @returns this widget
+	 * @see isSelected
 	 */
 	setSelected(selected: boolean, fromServer?: boolean): this {
 		const tabbox = this.getTabbox();
@@ -134,21 +174,25 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 	}
 
 	/**
-	 * @returns the tabbox owns this component.
+	 * Returns the tabbox that owns this component.
+	 * @returns the tabbox, or `undefined` if this tab is not in one
 	 */
 	getTabbox(): zul.tab.Tabbox | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
 	/**
-	 * @returns the index of this panel, or -1 if it doesn't belong to any tabs.
+	 * Returns the index of this tab.
+	 * @returns the index of this tab among the tabs, or -1 if it doesn't belong to
+	 * any tabs
 	 */
 	getIndex(): number {
 		return this.getChildIndex();
 	}
 
 	/**
-	 * @returns the panel associated with this tab.
+	 * Returns the tab panel at the same index as this tab.
+	 * @returns the linked tab panel, or `undefined` if there is none
 	 */
 	getLinkedPanel(): zul.tab.Tabpanel | undefined {
 		return this.getTabbox()?.getTabpanels()?.getChildAt<zul.tab.Tabpanel>(this.getIndex());
@@ -208,6 +252,11 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 			this.fire('onSelect', { items: [this], reference: this });
 	}
 
+	/**
+	 * Sets the height of this tab, and re-calculates the height of the tab bar.
+	 * @param height - the height, such as `"50px"`
+	 * @returns this widget
+	 */
 	override setHeight(height: string | undefined): this {
 		super.setHeight(height);
 		if (this.desktop) {
@@ -217,6 +266,12 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		return this;
 	}
 
+	/**
+	 * Sets the width of this tab, and re-sizes the tabs. Unlike the server, the client
+	 * does not reject it if the tabbox is vertical.
+	 * @param width - the width, such as `"100px"`
+	 * @returns this widget
+	 */
 	override setWidth(width: string | undefined): this {
 		super.setWidth(width);
 		if (this.desktop)
@@ -244,8 +299,13 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		}
 	}
 
-	//protected
-	/** @internal */
+	/**
+	 * Selects this tab when it is clicked, unless it is disabled or the tabbox is
+	 * animating, then lets the base class handle the event.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle only the `popup` of the widget
+	 * @protected
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (this._disabled) return;
 		/* ZK-1441
@@ -256,7 +316,11 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		super.doClick_(evt, popupOnly);
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style classes `z-tab-disabled` and `z-tab-selected` for a disabled
+	 * and a selected tab.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let sclsHTML = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -266,7 +330,12 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		return sclsHTML;
 	}
 
-	/** @internal */
+	/**
+	 * Returns the HTML content of the tab: the image, the icon and the encoded
+	 * label (a blank if there is none).
+	 * @returns the HTML content
+	 * @protected
+	 */
 	override domContent_(): string {
 		let label = zUtl.encodeXML(this.getLabel()),
 			img = this.getImage();
@@ -282,19 +351,30 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		return label ? img + ' ' + label : img;
 	}
 
+	/**
+	 * Sets the vertical flex. A tab supports only `"min"`: any other value cancels
+	 * the flex.
+	 * @param vflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setVflex(vflex: boolean | string | undefined): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
+	/**
+	 * Sets the horizontal flex. A tab supports only `"min"`: any other value cancels
+	 * the flex.
+	 * @param hflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setHflex(hflex: boolean | string | undefined): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		const closebtn = this.isClosable() ? this.$n('cls') : undefined;
@@ -308,7 +388,6 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		this.parent!._shallCheck = true;
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		const closebtn = this.$n('cls');
 		// ZK-886
@@ -319,18 +398,31 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Re-sizes the tabbox when a tab of an accordion is closed. The event is sent to
+	 * the server afterwards, which removes the tab.
+	 */
 	onClose(): void {
 		if (this.getTabbox()!.inAccordionMold()) {
 			this.getTabbox()!._syncSize();
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Draws the placeholder of the tab (an `li`, or a `div` in an accordion)
+	 * while its content is not rendered yet.
+	 * @protected
+	 */
 	override deferRedrawHTML_(out: string[]): void {
 		const tag = this.getTabbox()!.inAccordionMold() ? 'div' : 'li';
 		out.push(`<${tag} ${this.domAttrs_({ domClass: true })} class="z-renderdefer"></${tag}>`);
 	}
 
+	/**
+	 * Redraws this tab.
+	 * @param skipper - the skipper, or the timeout in milliseconds
+	 * @returns this widget
+	 */
 	override rerender(skipper?: number | zk.Skipper): this {
 		// ZK-886
 		if (this.desktop)
@@ -339,19 +431,26 @@ export class Tab extends zul.LabelImageWidget implements zul.LabelImageWidgetWit
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Draws the content of the tab: a `span` holding the image, the icon and the
+	 * label. It is called by the `tab` mold.
+	 * @param out - an array to append the HTML to
+	 * @internal
+	 */
 	contentRenderer_(out: string[]): void {
 		out.push(`<span id="${this.uuid}-cnt" class="${this.$s('text')}">`, this.domContent_(), '</span>');
 	}
 }
-/** @class zul.tab.TabRenderer
- * The renderer used to render a Tab.
- * It is designed to be overriden
+/**
+ * The renderer used to render a {@link Tab}.
+ * It is designed to be overridden.
  * @since 5.0.5
  */
 export var TabRenderer = {
 	/**
-	 * Check the Tab whether to render the frame
+	 * Returns whether the tab requires a frame to be rendered. Nothing in
+	 * ZK calls it for a tab.
+	 * @returns `false`
 	 */
 	isFrameRequired(): boolean {
 		return false;

@@ -14,11 +14,14 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * An anchorlayout lays out a container which can resize
- * it's children base on its width and height<br>
+ * its children based on its width and height. Its children must be
+ * {@link Anchorchildren}.
  *
- * @defaultValue {@link getZclass}: z-anchorlayout.
+ * The default {@link getZclass} is `z-anchorlayout`.
  *
  * @author peterkuo
+ * @deprecated As of release 10.0.0, use {@link zul.box.Vlayout} and
+ * {@link zul.box.Hlayout} instead.
  * @since 6.0.0
  */
 @zk.WrapClass('zul.layout.Anchorlayout')
