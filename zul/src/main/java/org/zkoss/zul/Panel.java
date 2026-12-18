@@ -30,26 +30,32 @@ import org.zkoss.zul.impl.Utils;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Panel is a container that has specific functionality and structural components
- * that make it the perfect building block for application-oriented user interfaces.
- * The Panel contains bottom, top, and foot toolbars, along with separate header,
- * footer and body sections. It also provides built-in collapsible, closable,
- * maximizable, and minimizable behavior, along with a variety of pre-built tool
- * buttons that can be wired up to provide other customized behavior. Panels can
- * be easily embedded into any kind of ZUL component that is allowed to have children
- * or layout component. Panels also provide specific features like float and move.
- * Unlike {@link Window}, Panels can only be floated and moved inside its parent
- * node, which is not using zk.setVParent() function at client side. In other words,
- * if Panel's parent node is an relative position, the floated panel is only inside
- * its parent, not the whole page.
- * The second difference of {@link Window} is that Panel is not an independent ID
- * space (by implementing {@link IdSpace}), so the ID of each child can be used
- * throughout the panel.
+ * A container with a header (a title or a {@link Caption}), a body
+ * ({@link Panelchildren}) and up to three toolbars: a top toolbar above the body,
+ * a bottom toolbar below it and a foot toolbar at the bottom of the panel. The header
+ * can show buttons to collapse ({@link #setCollapsible}), minimize, maximize and
+ * close the panel.
  *
- * <p>Events:<br/>
- * onMove, onOpen, onZIndex, onMaximize, onMinimize, and onClose.<br/>
+ * <pre>{@code
+ * <panel title="Orders" border="normal" collapsible="true" width="400px">
+ *     <toolbar><button label="New"/></toolbar>
+ *     <panelchildren>
+ *         <label value="Content"/>
+ *     </panelchildren>
+ *     <toolbar><button label="Save"/></toolbar>
+ * </panel>
+ * }</pre>
+ * A {@link Toolbar} added before the {@link Panelchildren} becomes the top toolbar;
+ * the first one added after it becomes the bottom toolbar and the next one the foot
+ * toolbar ({@link #addToolbar} names them explicitly).
  *
- * <p>Default {@link #getZclass}: z-panel.
+ * <p>Unlike {@link Window}, a panel is not an ID space ({@link IdSpace}), and a
+ * floating panel ({@link #setFloatable}) stays inside the DOM element of its parent
+ * instead of being moved to the document body.
+ *
+ * <p>Events: onMove, onOpen, onSize, onZIndex, onMaximize, onMinimize and onClose.
+ *
+ * <p>Default {@link #getZclass}: "z-panel".
  *
  * @author jumperchen
  * @since 3.5.0
@@ -76,15 +82,20 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns whether this Panel is open.
+	 * Returns whether this panel is open, that is, its body is shown.
+	 * It is updated when the user opens or collapses it.
 	 * <p>Default: true.
+	 * @return true if the panel is open
+	 * @see #setOpen
 	 */
 	public boolean isOpen() {
 		return _open;
 	}
 
 	/**
-	 * Opens or closes this Panel.
+	 * Opens or collapses this panel. It does not send onOpen.
+	 * @param open true to open the panel, false to collapse it
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -94,10 +105,10 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Sets whether to move the panel to display it inline where it is rendered.
-	 *
-	 * <p>Default: false;
-	 * <p>Note that this method only applied when {@link #isFloatable()} is true.
+	 * Sets whether the user can move the panel by dragging its header.
+	 * It applies only when {@link #isFloatable()} is true.
+	 * @param movable true to let the user move the panel
+	 * @see #isMovable
 	 */
 	public void setMovable(boolean movable) {
 		if (_movable != movable) {
@@ -107,21 +118,30 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns whether to move the panel to display it inline where it is rendered.
+	 * Returns whether the user can move the panel by dragging its header.
 	 * <p>Default: false.
+	 * @return true if the user can move the panel
+	 * @see #setMovable
 	 */
 	public boolean isMovable() {
 		return _movable;
 	}
 
 	/**
-	 * Returns whether to float the panel to display it inline where it is rendered.
+	 * Returns whether the panel floats, that is, it is absolutely positioned
+	 * above the other components.
 	 * <p>Default: false.
+	 * @return true if the panel floats
+	 * @see #setFloatable
 	 */
 	public boolean isFloatable() {
 		return _floatable;
 	}
 
+	/**
+	 * Sets whether the panel is visible. A change also resets {@link #isMaximized}
+	 * and {@link #isMinimized} to false.
+	 */
 	public boolean setVisible(boolean visible) {
 		if (visible == isVisible())
 			return visible;
@@ -134,15 +154,14 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Sets whether to float the panel to display it inline where it is rendered.
+	 * Sets whether the panel floats, that is, it is absolutely positioned.
 	 *
-	 * <p>Note that by default, setting floatable to true will cause the
-	 * panel to display at default offsets, which depend on the offsets of
-	 * the embedded panel from its element to <i>document.body</i> -- because the panel
-	 * is absolute positioned, the position must be set explicitly by {@link #setTop(String)}
-	 * and {@link #setLeft(String)}. Also, when floatable a panel you should always
-	 * assign a fixed width, otherwise it will be auto width and will expand to fill
-	 * to the right edge of the viewport.
+	 * <p>If {@link #setLeft(String)} or {@link #setTop(String)} is not set, both are
+	 * replaced by the panel's offset from the document body, so set both to place it.
+	 * Give a floating panel a fixed width;
+	 * otherwise it may expand to the right edge of the viewport.
+	 * @param floatable true to make the panel float
+	 * @see #isFloatable
 	 */
 	public void setFloatable(boolean floatable) {
 		if (_floatable != floatable) {
@@ -153,21 +172,24 @@ public class Panel extends XulElement implements Framable {
 
 	/**
 	 * Returns whether the panel is maximized.
+	 * It is updated when the user maximizes or restores it.
+	 * <p>Default: false.
+	 * @see #setMaximized
 	 */
 	public boolean isMaximized() {
 		return _maximized;
 	}
 
 	/**
-	 * Sets whether the panel is maximized, and then the size of the panel will depend
-	 * on it to show an appropriate size. In other words, if true, the size of the
-	 * panel will count on the size of its offset parent node whose position is
-	 * absolute (by {@link #isFloatable()}) or its parent node. Otherwise, its size
-	 * will be original size. Note that the maximized effect will run at client's
-	 * sizing phase not initial phase.
+	 * Sets whether the panel is maximized. A maximized panel fills its offset
+	 * parent (if {@link #isFloatable()}) or its parent element; when it is restored,
+	 * it gets its original size back. The browser applies it when the panel is sized,
+	 * not when it is first rendered.
 	 *
-	 * <p>Default: false.
-	 * @exception UiException if {@link #isMaximizable} is false.
+	 * <p>Maximizing also makes the panel visible and not minimized.
+	 * @param maximized true to maximize the panel, false to restore it
+	 * @exception UiException if the value changes and {@link #isMaximizable} is false
+	 * @see #isMaximized
 	 */
 	public void setMaximized(boolean maximized) {
 		if (_maximized != maximized) {
@@ -184,22 +206,23 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns whether to display the maximizing button and allow the user to maximize
+	 * Returns whether to display the maximize button and allow the user to maximize
 	 * the panel.
 	 * <p>Default: false.
+	 * @see #setMaximizable
 	 */
 	public boolean isMaximizable() {
 		return _maximizable;
 	}
 
 	/**
-	 * Sets whether to display the maximizing button and allow the user to maximize
-	 * the panel, when a panel is maximized, the button will automatically
-	 * change to a restore button with the appropriate behavior already built-in
-	 * that will restore the panel to its previous size.
-	 * <p>Default: false.
+	 * Sets whether to display the maximize button and allow the user to maximize
+	 * the panel. While the panel is maximized, the button restores it to its
+	 * previous size.
 	 *
 	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * @param maximizable true to display the maximize button
+	 * @see #isMaximizable
 	 */
 	public void setMaximizable(boolean maximizable) {
 		if (_maximizable != maximizable) {
@@ -210,16 +233,21 @@ public class Panel extends XulElement implements Framable {
 
 	/**
 	 * Returns whether the panel is minimized.
+	 * It is updated when the user minimizes it.
 	 * <p>Default: false.
+	 * @return true if the panel is minimized
+	 * @see #setMinimized
 	 */
 	public boolean isMinimized() {
 		return _minimized;
 	}
 
 	/**
-	 * Sets whether the panel is minimized.
-	 * <p>Default: false.
-	 * @exception UiException if {@link #isMinimizable} is false.
+	 * Sets whether the panel is minimized. Minimizing hides the panel (it becomes
+	 * invisible) and clears {@link #isMaximized}; restoring makes it visible again.
+	 * @param minimized true to minimize the panel, false to restore it
+	 * @exception UiException if the value changes and {@link #isMinimizable} is false
+	 * @see #isMinimized
 	 */
 	public void setMinimized(boolean minimized) {
 		if (_minimized != minimized) {
@@ -237,23 +265,24 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns whether to display the minimizing button and allow the user to minimize
+	 * Returns whether to display the minimize button and allow the user to minimize
 	 * the panel.
 	 * <p>Default: false.
+	 * @see #setMinimizable
 	 */
 	public boolean isMinimizable() {
 		return _minimizable;
 	}
 
 	/**
-	 * Sets whether to display the minimizing button and allow the user to minimize
-	 * the panel. Note that this button provides no implementation -- the behavior
-	 * of minimizing a panel is implementation-specific, so the MinimizeEvent
-	 * event must be handled and a custom minimize behavior implemented for this
-	 * option to be useful.
+	 * Sets whether to display the minimize button and allow the user to minimize
+	 * the panel. Clicking it hides the panel and sends onMinimize
+	 * ({@link MinimizeEvent}); the application decides how the user gets it back, such
+	 * as by calling {@link #setMinimized} with false.
 	 *
-	 * <p>Default: false.
-	 * <p>Note: the maximize button won't be displayed if no title or caption at all.
+	 * <p>Note: the minimize button won't be displayed if no title or caption at all.
+	 * @param minimizable true to display the minimize button
+	 * @see #isMinimizable
 	 * @see MinimizeEvent
 	 */
 	public void setMinimizable(boolean minimizable) {
@@ -264,18 +293,21 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns whether to show a toggle button on the title bar.
+	 * Returns whether to show a button on the title bar that lets the user collapse
+	 * and open the panel.
 	 * <p>Default: false.
+	 * @see #setCollapsible
 	 */
 	public boolean isCollapsible() {
 		return _collapsible;
 	}
 
 	/**
-	 * Sets whether to show a toggle button on the title bar.
-	 * <p>Default: false.
-	 * <p>Note: the toggle button won't be displayed if no title or caption at all.
-	 * <p>Note: onOpen event will be sent when you click the toggle button
+	 * Sets whether to show a button on the title bar that lets the user collapse
+	 * and open the panel. Clicking it sends onOpen ({@link OpenEvent}).
+	 * <p>Note: the button won't be displayed if no title or caption at all.
+	 * @param collapsible true to display the collapse button
+	 * @see #isCollapsible
 	 */
 	public void setCollapsible(boolean collapsible) {
 		if (_collapsible != collapsible) {
@@ -285,21 +317,22 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/** Returns whether to show a close button on the title bar.
+	 * <p>Default: false.
+	 * @see #setClosable
 	 */
 	public boolean isClosable() {
 		return _closable;
 	}
 
 	/** Sets whether to show a close button on the title bar.
-	 * If closable, a button is displayed and the onClose event is sent
-	 * if an user clicks the button.
-	 *
-	 * <p>Default: false.
-	 *
-	 * <p>You can intercept the default behavior by either overriding
-	 * {@link #onClose}, or listening the onClose event.
+	 * If closable, the onClose event is sent when the user clicks the button,
+	 * and by default {@link #onClose} detaches the panel. To keep it, override
+	 * {@link #onClose}, or call {@link org.zkoss.zk.ui.event.Event#stopPropagation}
+	 * in an onClose event listener.
 	 *
 	 * <p>Note: the close button won't be displayed if no title or caption at all.
+	 * @param closable true to display the close button
+	 * @see #isClosable
 	 */
 	public void setClosable(boolean closable) {
 		if (_closable != closable) {
@@ -309,9 +342,10 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Sets the minimum height in pixels allowed for this panel. If negative, 100 is assumed.
-	 * <p>Default: 100.
-	 * <p>Note: Only applies when {@link #isSizable()} = true.
+	 * Sets the minimum height, in pixels, the user can resize this panel to.
+	 * It applies only when {@link #isSizable()} is true.
+	 * @param minheight the minimum height; a negative value is replaced by 100
+	 * @see #getMinheight
 	 * @since 5.0.0
 	 */
 	public void setMinheight(int minheight) {
@@ -324,8 +358,10 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns the minimum height.
+	 * Returns the minimum height, in pixels, the user can resize this panel to.
 	 * <p>Default: 100.
+	 * @return the minimum height, in pixels
+	 * @see #setMinheight
 	 * @since 5.0.0
 	 */
 	public int getMinheight() {
@@ -333,9 +369,10 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Sets the minimum width in pixels allowed for this panel. If negative, 200 is assumed.
-	 * <p>Default: 200.
-	 * <p>Note: Only applies when {@link #isSizable()} = true.
+	 * Sets the minimum width, in pixels, the user can resize this panel to.
+	 * It applies only when {@link #isSizable()} is true.
+	 * @param minwidth the minimum width; a negative value is replaced by 200
+	 * @see #getMinwidth
 	 * @since 5.0.0
 	 */
 	public void setMinwidth(int minwidth) {
@@ -348,24 +385,29 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns the minimum width.
+	 * Returns the minimum width, in pixels, the user can resize this panel to.
 	 * <p>Default: 200.
+	 * @return the minimum width, in pixels
+	 * @see #setMinwidth
 	 * @since 5.0.0
 	 */
 	public int getMinwidth() {
 		return _minwidth;
 	}
 
-	/** Returns whether the panel is sizable.
+	/** Returns whether the user can resize the panel by dragging its edges.
+	 * <p>Default: false.
+	 * @return true if the user can resize the panel
+	 * @see #setSizable
 	 * @since 5.0.0
 	 */
 	public boolean isSizable() {
 		return _sizable;
 	}
 
-	/** Sets whether the panel is sizable.
-	 * If true, an user can drag the border to change the panel width.
-	 * <p>Default: false.
+	/** Sets whether the user can resize the panel by dragging its edges.
+	 * @param sizable true to let the user resize the panel
+	 * @see #isSizable
 	 * @since 5.0.0
 	 */
 	public void setSizable(boolean sizable) {
@@ -375,26 +417,27 @@ public class Panel extends XulElement implements Framable {
 		}
 	}
 
-	/** Returns the caption of this panel.
+	/** Returns the caption of this panel, or null if it has none.
+	 * @return the caption, or null if there is none
 	 */
 	public Caption getCaption() {
 		return _caption;
 	}
 
-	/** Returns the border.
+	/** Returns the border: "none" or "normal".
 	 *
 	 * <p>Default: "none".
+	 * @return the border, "none" or "normal"
+	 * @see #setBorder(String)
 	 */
 	public String getBorder() {
 		return _border;
 	}
 
 	/** Sets the border.
-	 * Allowed values include <code>none</code> (default), <code>normal</code>.
-	 * For more information, please refer to
-	 * <a href="http://books.zkoss.org/wiki/ZK_Component_Reference/Containers/Panel#Border">ZK Component Reference: Panel</a>.
-	 * @param border the border. If null, "0" or "false", "none" is assumed.
-	 * If "true", "normal" is assumed (since 5.0.8).
+	 * @param border "none" or "normal". If null, "0" or "false", "none" is assumed.
+	 * If "true", "normal" is assumed (since 5.0.8). Other values are not validated.
+	 * @see #getBorder
 	 */
 	public void setBorder(String border) {
 		if (border == null || "0".equals(border) || "false".equals(border))
@@ -406,7 +449,8 @@ public class Panel extends XulElement implements Framable {
 
 	/** Enables or disables the border.
 	 * @param border whether to have a border. If true is specified,
-	 * it is the same as <code>setBorder("normal")</code>.
+	 * it is the same as {@code setBorder("normal")}; otherwise
+	 * {@code setBorder("none")}.
 	 * @since 5.0.8
 	 */
 	public void setBorder(boolean border) {
@@ -421,18 +465,20 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Returns the title.
+	 * Returns the title shown in the header.
 	 * Besides this attribute, you could use {@link Caption} to define
-	 * a more sophisticated caption (a.k.a., title).
-	 * <p>If a panel has a caption whose label ({@link Caption#getLabel})
-	 * is not empty, then this attribute is ignored.
-	 * <p>Default: empty.
+	 * a more sophisticated header; with a caption, the caption shows
+	 * "title - label".
+	 * <p>Default: "" (no title).
+	 * @see #setTitle
 	 */
 	public String getTitle() {
 		return _title;
 	}
 
 	/** Sets the title.
+	 * @param title the title; null is stored as ""
+	 * @see #getTitle
 	 */
 	public void setTitle(String title) {
 		if (title == null)
@@ -444,11 +490,14 @@ public class Panel extends XulElement implements Framable {
 	}
 
 	/**
-	 * Adds the toolbar of the panel by these names, "tbar", "bbar", and "fbar".
-	 * "tbar" is the name of top toolbar, and "bbar" the name of bottom toolbar,
-	 * and "fbar" the name of foot toolbar.
+	 * Adds a toolbar to the panel in the given place: "tbar" for the top toolbar,
+	 * "bbar" for the bottom toolbar and "fbar" for the foot toolbar.
 	 *
-	 * @param name "tbar", "bbar", and "fbar".
+	 * @param name "tbar", "bbar" or "fbar"
+	 * @param toolbar the toolbar to add
+	 * @return whether the toolbar was added
+	 * @throws UiException if name is another value, or the panel already has a toolbar
+	 * in that place
 	 */
 	public boolean addToolbar(String name, Toolbar toolbar) {
 		Component refChild = null;
@@ -483,36 +532,40 @@ public class Panel extends XulElement implements Framable {
 		return false;
 	}
 
-	/** Process the onClose event sent when the close button is pressed.
-	 * <p>Default: detach itself.
+	/** Processes the onClose event sent when the close button is clicked.
+	 * <p>Default: detaches itself.
 	 */
 	public void onClose() {
 		detach();
 	}
 
 	/**
-	 * Returns the top toolbar of this panel.
+	 * Returns the top toolbar of this panel, or null if it has none.
+	 * @return the top toolbar, or null if there is none
 	 */
 	public Toolbar getTopToolbar() {
 		return _tbar;
 	}
 
 	/**
-	 * Returns the bottom toolbar of this panel.
+	 * Returns the bottom toolbar of this panel, or null if it has none.
+	 * @return the bottom toolbar, or null if there is none
 	 */
 	public Toolbar getBottomToolbar() {
 		return _bbar;
 	}
 
 	/**
-	 * Returns the foot toolbar of this panel.
+	 * Returns the foot toolbar of this panel, or null if it has none.
+	 * @return the foot toolbar, or null if there is none
 	 */
 	public Toolbar getFootToolbar() {
 		return _fbar;
 	}
 
 	/**
-	 * Returns the panelchildren of this panel.
+	 * Returns the panelchildren of this panel, or null if it has none.
+	 * @return the panelchildren, or null if there is none
 	 */
 	public Panelchildren getPanelchildren() {
 		return _panelchildren;
@@ -527,6 +580,12 @@ public class Panel extends XulElement implements Framable {
 		return Utils.testAttribute(this, "org.zkoss.zul.nativebar", true, true);
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if the child is not a {@link Caption}, {@link Panelchildren}
+	 * or {@link Toolbar}, or the panel already has one in its place, or refChild is the
+	 * caption
+	 */
 	public void beforeChildAdded(Component newChild, Component refChild) {
 		if (newChild instanceof Caption) {
 			if (_caption != null && _caption != newChild)
@@ -663,7 +722,8 @@ public class Panel extends XulElement implements Framable {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * it also handles onOpen, onMaximize and onMinimize: it updates the state of
+	 * this panel and posts the event.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

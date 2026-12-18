@@ -21,13 +21,14 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * Panelchildren is used for {@link Panel} component to manage each child who will
- * be shown in the body of Panel.
- * Note that the size of Panelchildren is automatically calculated by Panel so
- * {@link #setWidth(String)}, {@link #setHeight(String)}, {@link #setHflex(String)}
- * and {@link #setVflex(String)} are read-only.
+ * The body of a {@link Panel}: it holds the components shown in the panel.
+ * Its parent must be a {@link Panel}.
  *
- * <p>Default {@link #getZclass}: z-panelchildren.
+ * <p>Its size is calculated from the panel, so {@link #setWidth(String)},
+ * {@link #setHeight(String)}, {@link #setHflex(String)} and {@link #setVflex(String)}
+ * throw {@link UnsupportedOperationException}; set them on the panel instead.
+ *
+ * <p>Default {@link #getZclass}: "z-panelchildren".
  *
  * @author jumperchen
  * @since 3.5.0
@@ -41,31 +42,40 @@ public class Panelchildren extends XulElement {
 	}
 
 	/**
-	 * This method is unsupported. Please use {@link Panel#setWidth(String)} instead.
+	 * Unsupported; use {@link Panel#setWidth(String)} instead.
+	 * @throws UnsupportedOperationException always
 	 */
 	public void setWidth(String width) {
 		throw new UnsupportedOperationException("readonly");
 	}
 
 	/**
-	 * This method is unsupported. Please use {@link Panel#setHeight(String)} instead.
+	 * Unsupported; use {@link Panel#setHeight(String)} instead.
+	 * @throws UnsupportedOperationException always
 	 */
 	public void setHeight(String height) {
 		throw new UnsupportedOperationException("readonly");
 	}
 
+	/**
+	 * Returns the hflex of the parent panel, or null if it has no parent.
+	 */
 	public String getHflex() {
 		Component parent = getParent();
 		return parent == null ? null : ((Panel) parent).getHflex();
 	}
 
+	/**
+	 * Returns the vflex of the parent panel, or null if it has no parent.
+	 */
 	public String getVflex() {
 		Component parent = getParent();
 		return parent == null ? null : ((Panel) parent).getVflex();
 	}
 
 	/**
-	 * This method is unsupported. Please use {@link Panel#setHflex(String)} instead.
+	 * Unsupported; use {@link Panel#setHflex(String)} instead.
+	 * @throws UnsupportedOperationException always
 	 * @since 6.0.0
 	 */
 	public void setHflex(String flex) {
@@ -73,7 +83,8 @@ public class Panelchildren extends XulElement {
 	}
 
 	/**
-	 * This method is unsupported. Please use {@link Panel#setVflex(String)} instead.
+	 * Unsupported; use {@link Panel#setVflex(String)} instead.
+	 * @throws UnsupportedOperationException always
 	 * @since 6.0.0
 	 */
 	public void setVflex(String flex) {

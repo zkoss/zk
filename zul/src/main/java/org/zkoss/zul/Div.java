@@ -19,13 +19,13 @@ package org.zkoss.zul;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * The same as HTML DIV tag.
+ * A block container rendered as an HTML {@code <div>} element.
  *
- * <p>An extension. It has the same effect as
- * <code>&lt;h:div xmlns:h="http://www.w3.org/1999/xhtml"&gt;</code>.
- * Note: a {@link Window} without title and caption has the same visual effect
- * as {@link Div}, but {@link Div} doesn't implement IdSpace.
- * In other words, {@link Div} won't affect the uniqueness of identifiers.
+ * <p>It has the same effect as
+ * {@code <h:div xmlns:h="http://www.w3.org/1999/xhtml">}.
+ * Unlike {@link Window} and {@link Idspace}, a div is not an ID space
+ * ({@link org.zkoss.zk.ui.IdSpace}), so the IDs of its children must be unique
+ * in the ID space that contains the div.
  *
  * @author tomyeh
  */

@@ -33,14 +33,17 @@ import org.zkoss.zk.ui.event.SelectEvent;
 import org.zkoss.zul.impl.LabelImageElement;
 
 /**
- * A tab.
- * <p>
- * Default {@link #getZclass}: z-tab. (since 3.5.0)
+ * A tab of a {@link Tabbox}, showing a label and an image. Its parent must be a
+ * {@link Tabs}; the n-th tab is linked to the n-th {@link Tabpanel}
+ * ({@link #getLinkedPanel}), which is shown while the tab is selected.
  *
- * <h2>Support child component</h2>
- * {@link Caption} child component is allowed.
- * [ZK EE]
- * [Since 6.5.0]
+ * <p>Events: onSelect ({@link SelectEvent}) when the user selects the tab, and
+ * onClose when the user clicks its close button ({@link #setClosable}).
+ *
+ * <p>A tab accepts one {@link Caption} child (since 6.5.0), which is rendered only
+ * in ZK EE.
+ *
+ * <p>Default {@link #getZclass}: "z-tab" (since 3.5.0).
  *
  * @author tomyeh
  */
@@ -61,21 +64,34 @@ public class Tab extends LabelImageElement {
 		addClientEvent(Tab.class, Events.ON_SELECT, CE_IMPORTANT);
 	}
 
+	/**
+	 * Constructs a tab with no label and no image.
+	 */
 	public Tab() {
 	}
 
+	/**
+	 * Constructs a tab with a label.
+	 * @param label the label, or null for no label
+	 */
 	public Tab(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs a tab with a label and an image.
+	 * @param label the label, or null for no label
+	 * @param image the URI of the image, or null for no image
+	 */
 	public Tab(String label, String image) {
 		super(label, image);
 	}
 
-	/** Returns the value.
+	/** Returns the value, an application-defined object kept at the server only.
 	 * <p>Default: null.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	 * @param <T> the type to cast the value to
+	 * @return the value, or null if none is set
+	 * @see #setValue
 	 * @since 7.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -83,10 +99,10 @@ public class Tab extends LabelImageElement {
 		return (T) _value;
 	}
 
-	/** Sets the value.
-	 * @param value the value.
-	 * <p>Note: the value is application dependent, you can place
-	 * whatever value you want.
+	/** Sets the value, an application-defined object. It is not sent to the client.
+	 * @param value the value, or null
+	 * @param <T> the type of the value
+	 * @see #getValue
 	 * @since 7.0.0
 	 */
 	public <T> void setValue(T value) {
@@ -95,13 +111,19 @@ public class Tab extends LabelImageElement {
 		}
 	}
 
-	/** Returns the caption of this tab.
+	/** Returns the caption of this tab, or null if it has none.
+	 * @return the caption, or null
 	 * @since 6.5.0
 	 */
 	public Caption getCaption() {
 		return _caption;
 	}
 
+	/**
+	 * Sets the width.
+	 * @throws UnsupportedOperationException if the tabbox is vertical; set the
+	 * width of {@link Tabs} instead
+	 */
 	public void setWidth(String width) {
 		Tabbox tb = getTabbox();
 		if (tb != null && tb.isVertical())
@@ -110,27 +132,28 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns whether this tab is closable. If closable, a button is displayed
-	 * and the onClose event is sent if a user clicks the button.
+	 * Returns whether this tab is closable. If closable, a close button is displayed,
+	 * and the onClose event is sent when the user clicks it, unless the tab is disabled.
 	 * <p>
 	 * Default: false.
+	 * @return whether this tab is closable
+	 * @see #setClosable
 	 */
 	public boolean isClosable() {
 		return _closable;
 	}
 
 	/**
-	 * Sets whether this tab is closable. If closable, a button is displayed and
-	 * the onClose event is sent if a user clicks the button.
-	 * <p>
-	 * Default: false.
-	 * <p>
-	 * You can intercept the default behavior by either overriding
-	 * {@link #onClose}, or listening the onClose event.
+	 * Sets whether this tab is closable.
 	 *
-	 * <p>If {@link Tabbox#getModel()} is assigned, there is no an action to do with {@link #onClose},
-	 * i.e. developer has to listen onClose event to delete that item in model not
-	 * component itself. (since 7.0.0)
+	 * <p>By default, {@link #onClose} closes the tab ({@link #close}). To keep it open,
+	 * override {@link #onClose}, or call
+	 * {@link org.zkoss.zk.ui.event.Event#stopPropagation} in an onClose event listener.
+	 *
+	 * <p>If {@link Tabbox#getModel()} is assigned, closing does not remove the tab;
+	 * listen to onClose and remove the item from the model instead (since 7.0.0).
+	 * @param closable whether this tab is closable
+	 * @see #isClosable
 	 */
 	public void setClosable(boolean closable) {
 		if (_closable != closable) {
@@ -140,17 +163,21 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Process the onClose event sent when the close button is pressed.
+	 * Processes the onClose event sent when the close button is clicked.
 	 * <p>
-	 * Default: invoke {@link #close} to detach itself and the corresponding {@link Tabpanel}.
+	 * Default: invokes {@link #close}.
 	 */
 	public void onClose() {
 		close();
 	}
 
-	/** Closes this tab and the linked tabpanel.
-	 * This method detaches this component and the linked {@link Tabpanel}), only if
-	 * {@link Tabbox#getModel()} is null. (since 7.0.0)
+	/** Closes this tab and its linked tab panel.
+	 *
+	 * <p>If this tab is selected, it first selects the next tab that is not disabled
+	 * (or, if there is none, the previous one) and posts an onSelect event
+	 * ({@link SelectEvent}) to that tab. Then, if {@link Tabbox#getModel()} is null,
+	 * it detaches this tab and the linked {@link Tabpanel}; with a model, nothing is
+	 * detached (since 7.0.0).
 	 * @since 5.0.0
 	 */
 	public void close() {
@@ -199,7 +226,8 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns the tabbox owns this component.
+	 * Returns the tabbox that owns this component, or null if it is not in a tabbox.
+	 * @return the tabbox, or null if this tab is not in one
 	 */
 	public Tabbox getTabbox() {
 		final Tabs tabs = (Tabs) getParent();
@@ -207,7 +235,8 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns the panel associated with this tab.
+	 * Returns the tab panel at the same index as this tab, or null if there is none.
+	 * @return the linked tab panel, or null if there is none
 	 */
 	public Tabpanel getLinkedPanel() {
 		final int j = getIndex();
@@ -223,14 +252,24 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns whether this tab is selected.
+	 * Returns whether this tab is selected. It is updated when the user selects a tab.
+	 * <p>Default: false.
+	 * @return whether this tab is selected
+	 * @see #setSelected
 	 */
 	public boolean isSelected() {
 		return _selected;
 	}
 
 	/**
-	 * Sets whether this tab is selected.
+	 * Sets whether this tab is selected. It does not send onSelect.
+	 *
+	 * <p>In a tabbox, true selects this tab with {@link Tabbox#setSelectedTab}, which
+	 * deselects the previously selected tab; false deselects this tab at the server if
+	 * it is selected, leaving no tab selected, but this is not sent to the client, so
+	 * select another tab as well.
+	 * @param selected whether to select this tab
+	 * @see #isSelected
 	 */
 	public void setSelected(boolean selected) {
 		final Tabbox tabbox = (Tabbox) getTabbox();
@@ -252,10 +291,12 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns whether this tab is disabled.
+	 * Returns whether this tab is disabled. The user can neither select nor
+	 * close a disabled tab, but the application still can.
 	 * <p>
 	 * Default: false.
-	 *
+	 * @return whether this tab is disabled
+	 * @see #setDisabled
 	 * @since 3.0.0
 	 */
 	public boolean isDisabled() {
@@ -263,10 +304,9 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Sets whether this tab is disabled. If a tab is disabled, then it cann't
-	 * be selected or closed by user, but it still can be controlled by server
-	 * side program.
-	 *
+	 * Sets whether this tab is disabled.
+	 * @param disabled whether this tab is disabled
+	 * @see #isDisabled
 	 * @since 3.0.0
 	 */
 	public void setDisabled(boolean disabled) {
@@ -284,7 +324,8 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Returns the index of this panel, or -1 if it doesn't belong to any tabs.
+	 * Returns the index of this tab, or -1 if it doesn't belong to any tabs.
+	 * @return the index of this tab among the tabs, or -1 if it has no parent
 	 */
 	public int getIndex() {
 		final Tabs tabs = (Tabs) getParent();
@@ -301,13 +342,18 @@ public class Tab extends LabelImageElement {
 	}
 
 	/**
-	 * Child is allowed, {@link Caption} only.
+	 * Returns true: a tab accepts a {@link Caption} child.
 	 * @since 6.5.0
 	 */
 	protected boolean isChildable() {
 		return true;
 	}
 
+	/**
+	 * Checks the new child.
+	 * @throws UiException if child is not a {@link Caption} or a {@link Label},
+	 * or if the tab already has another caption
+	 */
 	public void beforeChildAdded(Component child, Component refChild) {
 		if (child instanceof Caption) {
 			if (_caption != null && _caption != child)
@@ -323,7 +369,9 @@ public class Tab extends LabelImageElement {
 	private transient Label _tmpLabel;
 
 	/**
-	 * Internal use only
+	 * Internal use only. It moves the value of a {@link Label} child, if any,
+	 * to the label of this tab and removes that child.
+	 * @param evt the onCreate event
 	 * @since 6.5.0
 	 */
 	public void onCreate(Event evt) {
@@ -359,6 +407,10 @@ public class Tab extends LabelImageElement {
 		super.onChildRemoved(child);
 	}
 
+	/**
+	 * Checks the new parent.
+	 * @throws UiException if parent is not null and not a {@link Tabs}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Tabs))
 			throw new UiException("Wrong parent: " + parent);
@@ -390,7 +442,7 @@ public class Tab extends LabelImageElement {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link LabelImageElement#service},
-	 * it also handles onSelect.
+	 * it also handles onSelect: it selects this tab and posts the {@link SelectEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

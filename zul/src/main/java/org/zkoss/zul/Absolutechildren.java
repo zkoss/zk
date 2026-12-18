@@ -21,13 +21,12 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * <p>A container component that can contain any other ZK component and can only 
- * be contained as direct child of Absolutelayout component. It can be absolutely
- * positioned within Absolutelayout component by either setting "x" and "y"
- * attribute or calling {@link #setX(int)} and {@link #setY(int)} methods.
- * 
- * <p>Default {@link #getZclass}: z-absolutechildren.
- * 
+ * A container of any components that is positioned absolutely inside its parent,
+ * which must be an {@link Absolutelayout}, at the offsets {@link #getX} and
+ * {@link #getY}.
+ *
+ * <p>Default {@link #getZclass}: "z-absolutechildren".
+ *
  * @author ashish
  * @since 6.0.0
  */
@@ -37,9 +36,9 @@ public class Absolutechildren extends XulElement {
 	private int _y;
 
 	/**
-	 * Sets current "x" position within parent container component.
-	 * <p>Default: 0
-	 * @param x the x position
+	 * Sets the horizontal offset, in pixels, from the left edge of the parent.
+	 * @param x the x position in pixels
+	 * @see #getX
 	 */
 	public void setX(int x) {
 		if (_x != x) {
@@ -49,9 +48,9 @@ public class Absolutechildren extends XulElement {
 	}
 
 	/**
-	 * Sets current "y" position within parent container component.
-	 * <p>Default: 0
-	 * @param y the y position
+	 * Sets the vertical offset, in pixels, from the top edge of the parent.
+	 * @param y the y position in pixels
+	 * @see #getY
 	 */
 	public void setY(int y) {
 		if (_y != y) {
@@ -61,14 +60,22 @@ public class Absolutechildren extends XulElement {
 	}
 
 	/**
-	 * Returns the current "x" position within parent container component
+	 * Returns the horizontal offset, in pixels, from the left edge of the parent
+	 * {@link Absolutelayout}.
+	 * <p>Default: 0.
+	 * @return the horizontal offset in pixels
+	 * @see #setX
 	 */
 	public int getX() {
 		return _x;
 	}
 
 	/**
-	 * Returns current "y" position within parent container component
+	 * Returns the vertical offset, in pixels, from the top edge of the parent
+	 * {@link Absolutelayout}.
+	 * <p>Default: 0.
+	 * @return the vertical offset in pixels
+	 * @see #setY
 	 */
 	public int getY() {
 		return _y;

@@ -24,19 +24,25 @@ import org.zkoss.zk.ui.event.OpenEvent;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * The detail component is used to display a detailed section where a master row and 
- * multiple detail rows are on the same row.
+ * An expandable detail section of a grid {@link Row}: the row shows a toggle icon,
+ * and its children are shown in an extra row below the row while it is open.
+ * Its parent must be a {@link Row}.
+ *
+ * <pre>{@code
+ * <row>
+ *     <detail>
+ *         <label value="More information about this row"/>
+ *     </detail>
+ *     <label value="Summary"/>
+ * </row>
+ * }</pre>
+ *
  * <p>Available in ZK PE and ZK EE.
- * <p>Event:
- * <ol>
- * <li>onOpen is sent when this component is opened or closed by user.</li>
- * </ol>
- * 
- * <p>Default {@link #getZclass}: z-detail.
- * 
- * <p>Default {@link #getWidth}: 18px. It depends on the width of the icon of
- * the detail.
- * 
+ *
+ * <p>Events: onOpen ({@link OpenEvent}) is sent when the user opens or closes it.
+ *
+ * <p>Default {@link #getZclass}: "z-detail".
+ *
  * @author jumperchen
  * @since 3.5.0
  */
@@ -49,17 +55,20 @@ public class Detail extends XulElement {
 		addClientEvent(Detail.class, Events.ON_OPEN, CE_IMPORTANT);
 	}
 
-	/** 
-	 * Returns the CSS style for the content block of the window.
+	/**
+	 * Returns the CSS style of the block that holds the children.
+	 * <p>Default: null.
+	 * @return the CSS style, or null if none is set
+	 * @see #setContentStyle
 	 */
 	public String getContentStyle() {
 		return _cntStyle;
 	}
 
-	/** 
-	 * Sets the CSS style for the content block of the window.
-	 *
-	 * <p>Default: null.
+	/**
+	 * Sets the CSS style of the block that holds the children.
+	 * @param style the CSS style, or null for none
+	 * @see #getContentStyle
 	 */
 	public void setContentStyle(String style) {
 		if (!Objects.equals(_cntStyle, style)) {
@@ -68,15 +77,20 @@ public class Detail extends XulElement {
 		}
 	}
 
-	/** 
-	 * Returns the style class used for the content block.
+	/**
+	 * Returns the style class of the block that holds the children.
+	 * <p>Default: null.
+	 * @return the style class, or null if none is set
+	 * @see #setContentSclass
 	 */
 	public String getContentSclass() {
 		return _cntscls;
 	}
 
 	/**
-	 * Sets the style class used for the content block.
+	 * Sets the style class of the block that holds the children.
+	 * @param scls the style class, or null for none
+	 * @see #getContentSclass
 	 */
 	public void setContentSclass(String scls) {
 		if (!Objects.equals(_cntscls, scls)) {
@@ -86,7 +100,9 @@ public class Detail extends XulElement {
 	}
 
 	/**
-	 * Sets whether the detail is open.
+	 * Opens or closes the detail. It does not send onOpen.
+	 * @param open whether to show the children
+	 * @see #isOpen
 	 */
 	public void setOpen(boolean open) {
 		if (_open != open) {
@@ -96,7 +112,11 @@ public class Detail extends XulElement {
 	}
 
 	/**
-	 * Returns whether the detail is open.
+	 * Returns whether the detail is open, that is, its children are shown.
+	 * It is updated when the user opens or closes the detail.
+	 * <p>Default: false.
+	 * @return true if the detail is open
+	 * @see #setOpen
 	 */
 	public boolean isOpen() {
 		return _open;
@@ -114,6 +134,10 @@ public class Detail extends XulElement {
 		render(renderer, "contentStyle", this.getContentStyle());
 	}
 
+	/**
+	 * Checks the new parent.
+	 * @throws UiException if parent is not null and not a {@link Row}
+	 */
 	public void beforeParentChanged(Component parent) {
 		if (parent != null && !(parent instanceof Row))
 			throw new UiException("Unsupported parent for detail: " + parent);
@@ -123,7 +147,8 @@ public class Detail extends XulElement {
 	/** Processes an AU request.
 	 *
 	 * <p>Default: in addition to what are handled by {@link XulElement#service},
-	 * it also handles onOpen.
+	 * it also handles onOpen: it updates {@link #isOpen} and posts the
+	 * {@link OpenEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

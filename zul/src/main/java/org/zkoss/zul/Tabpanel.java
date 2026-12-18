@@ -23,23 +23,31 @@ import org.zkoss.zk.ui.UiException;
 import org.zkoss.zul.impl.XulElement;
 
 /**
- * A tab panel.
- * <p>Default {@link #getZclass}: z-tabpanel. (since 3.5.0)
+ * The content of a tab in a {@link Tabbox}. Its parent must be a {@link Tabpanels};
+ * the n-th tab panel belongs to the n-th {@link Tab} ({@link #getLinkedTab}), and
+ * it is shown only while that tab is selected.
+ *
+ * <p>Default {@link #getZclass}: "z-tabpanel" (since 3.5.0).
  *
  * @author tomyeh
  */
 public class Tabpanel extends XulElement {
+	/**
+	 * Constructs a tab panel.
+	 */
 	public Tabpanel() {
 	}
 
-	/** Returns the tabbox owns this component.
+	/** Returns the tabbox that owns this component, or null if it is not in a tabbox.
+	 * @return the tabbox, or null if this panel is not in one
 	 */
 	public Tabbox getTabbox() {
 		final Tabpanels panels = (Tabpanels) getParent();
 		return panels != null ? panels.getTabbox() : null;
 	}
 
-	/** Returns the tab associated with this tab panel.
+	/** Returns the tab at the same index as this tab panel, or null if there is none.
+	 * @return the linked tab, or null if there is none
 	 */
 	public Tab getLinkedTab() {
 		final int j = getIndex();
@@ -54,7 +62,8 @@ public class Tabpanel extends XulElement {
 		return null;
 	}
 
-	/** Returns whether this tab panel is selected.
+	/** Returns whether the linked tab ({@link #getLinkedTab}) is selected.
+	 * @return true if the linked tab exists and is selected
 	 */
 	public boolean isSelected() {
 		final Tab tab = getLinkedTab();
@@ -63,6 +72,7 @@ public class Tabpanel extends XulElement {
 
 	/** Returns the index of this panel, or -1 if it doesn't belong to any
 	 * tabpanels.
+	 * @return the index of this panel among the tab panels, or -1 if it has no parent
 	 */
 	public int getIndex() {
 		final Tabpanels tabpanels = (Tabpanels) getParent();
@@ -75,13 +85,17 @@ public class Tabpanel extends XulElement {
 	}
 
 	/** Returns the style class.
-	 *
+	 * <p>Default: "z-tabpanel".
 	 * @since 3.5.0
 	 */
 	public String getZclass() {
 		return _zclass == null ? "z-tabpanel" : _zclass;
 	}
 
+	/**
+	 * Returns whether this tab panel is visible: it must be visible itself and
+	 * selected ({@link #isSelected}).
+	 */
 	public boolean isVisible() {
 		return super.isVisible() && isSelected();
 	}
