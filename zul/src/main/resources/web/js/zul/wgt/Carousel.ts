@@ -58,12 +58,18 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns the zero-based index of the currently active slide.
+	 * @returns the index of the active slide
 	 * @defaultValue `0`.
 	 */
 	getActiveIndex(): number { return this._activeIndex; }
 	/**
-	 * Sets the index of the currently active slide. An out-of-range value is clamped into `[0, slideCount-1]` (a warning is logged) rather than rejected.
+	 * Sets the index of the currently active slide. An out-of-range value is clamped
+	 * into `[0, slideCount-1]` (an error is logged) rather than rejected; the server
+	 * throws instead.
 	 * @param activeIndex - the zero-based index of the slide to activate.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getActiveIndex
 	 */
 	setActiveIndex(activeIndex: number, opts?: Record<string, boolean>): this {
 		var count = this.nChildren;
@@ -84,12 +90,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether the carousel advances through its slides automatically.
+	 * @returns whether autoplay is on
 	 * @defaultValue `false`.
 	 */
 	isAutoplay(): boolean { return this._autoplay; }
 	/**
 	 * Sets whether the carousel advances through its slides automatically, using the interval (see {@link setInterval}).
 	 * @param autoplay - true to start advancing slides automatically, false to leave navigation manual.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isAutoplay
 	 */
 	setAutoplay(autoplay: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autoplay;
@@ -105,12 +115,18 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns the autoplay interval in milliseconds.
+	 * @returns the interval, in milliseconds
 	 * @defaultValue `5000`.
 	 */
 	getInterval(): number { return this._interval; }
 	/**
-	 * Sets the autoplay interval in milliseconds. Values below 500 are clamped to 500 (a warning is logged), since a tighter window cannot reliably finish the animation or announce the slide change.
+	 * Sets the autoplay interval in milliseconds. Values below 500 are clamped to 500
+	 * (an error is logged), since a tighter
+	 * window cannot reliably finish the animation or announce the slide change.
 	 * @param interval - the autoplay interval in milliseconds.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getInterval
 	 */
 	setInterval(interval: number, opts?: Record<string, boolean>): this {
 		if (interval < 500) {
@@ -131,12 +147,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether the previous/next navigation arrows are shown.
+	 * @returns whether the arrows are shown
 	 * @defaultValue `true`.
 	 */
 	isShowArrows(): boolean { return this._showArrows; }
 	/**
 	 * Sets whether the previous/next navigation arrows are shown.
 	 * @param showArrows - true to display the navigation arrows, false to hide them.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isShowArrows
 	 */
 	setShowArrows(showArrows: boolean, opts?: Record<string, boolean>): this {
 		const o = this._showArrows;
@@ -147,12 +167,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether the slide indicators (the position dots) are shown.
+	 * @returns whether the indicators are shown
 	 * @defaultValue `true`.
 	 */
 	isShowIndicators(): boolean { return this._showIndicators; }
 	/**
 	 * Sets whether the slide indicators (the position dots) are shown.
 	 * @param showIndicators - true to display the indicators, false to hide them.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isShowIndicators
 	 */
 	setShowIndicators(showIndicators: boolean, opts?: Record<string, boolean>): this {
 		const o = this._showIndicators;
@@ -163,12 +187,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether the carousel wraps around from the last slide back to the first (and vice versa).
+	 * @returns whether the carousel wraps around
 	 * @defaultValue `true`.
 	 */
 	isLoop(): boolean { return this._loop; }
 	/**
 	 * Sets whether the carousel wraps around from the last slide back to the first (and vice versa).
 	 * @param loop - true to wrap around continuously, false to stop at the ends.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isLoop
 	 */
 	setLoop(loop: boolean, opts?: Record<string, boolean>): this {
 		const o = this._loop;
@@ -185,12 +213,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether autoplay pauses while the cursor hovers over the carousel.
+	 * @returns whether autoplay pauses on hover
 	 * @defaultValue `true`.
 	 */
 	isPause(): boolean { return this._pause; }
 	/**
 	 * Sets whether autoplay pauses while the cursor hovers over the carousel.
 	 * @param pause - true to pause autoplay on hover, false to keep advancing.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isPause
 	 */
 	setPause(pause: boolean, opts?: Record<string, boolean>): this {
 		const o = this._pause;
@@ -207,12 +239,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns whether the carousel reacts to arrow keys when focused.
+	 * @returns whether keyboard navigation is enabled
 	 * @defaultValue `true`.
 	 */
 	isKeyboard(): boolean { return this._keyboard; }
 	/**
 	 * Sets whether the carousel reacts to arrow keys when focused.
 	 * @param keyboard - true to enable arrow-key navigation, false to disable it.
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isKeyboard
 	 */
 	setKeyboard(keyboard: boolean, opts?: Record<string, boolean>): this {
 		const o = this._keyboard;
@@ -222,12 +258,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns the orientation along which the slides advance.
+	 * @returns the orientation, either `"horizontal"` or `"vertical"`
 	 * @defaultValue `"horizontal"`.
 	 */
 	getOrient(): string { return this._orient; }
 	/**
 	 * Sets the orientation along which the slides advance.
 	 * @param orient - either "horizontal" or "vertical".
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getOrient
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		if (orient == null) orient = 'horizontal';
@@ -244,12 +284,16 @@ export class Carousel extends zul.Widget {
 
 	/**
 	 * Returns the transition effect used when moving between slides.
+	 * @returns the effect, one of `"slide"`, `"fade"` and `"none"`
 	 * @defaultValue `"slide"`.
 	 */
 	getEffect(): string { return this._effect; }
 	/**
 	 * Sets the transition effect used when moving between slides.
 	 * @param effect - one of "slide", "fade" or "none".
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getEffect
 	 */
 	setEffect(effect: string, opts?: Record<string, boolean>): this {
 		// Mirror Java's null→default coercion (Carousel.setEffect): a null push
@@ -321,14 +365,18 @@ export class Carousel extends zul.Widget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-carousel`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-carousel' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the orientation and effect style classes.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -338,12 +386,19 @@ export class Carousel extends zul.Widget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Appends `tabindex="0"`, so that the carousel takes keyboard focus.
+	 * @protected
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		return super.domAttrs_(no) + ' tabindex="0"';
 	}
 
-	/** @internal */
+	/**
+	 * Installs the wrap-around clones, shows the active slide, starts autoplay if
+	 * {@link isAutoplay} and listens to the arrows, indicators, hover, keys and drag.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._installClones();
@@ -365,7 +420,6 @@ export class Carousel extends zul.Widget {
 		document.addEventListener('visibilitychange', this.proxy(this._onVisibilityChange));
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._stopTimer();
 		this._cancelWrap();
@@ -391,13 +445,11 @@ export class Carousel extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		this._refreshClones();
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		var total = this._count();

@@ -28,14 +28,19 @@ export class Avatargroup extends zul.Widget {
 
 	/**
 	 * Returns the maximum number of visible avatars. 0 means unlimited.
-	 * @defaultValue `0`.
+	 * @returns the maximum number of visible avatars
+	 * @defaultValue `0` (unlimited).
 	 */
 	getMaxItems(): number { return this._maxItems; }
 	/**
 	 * Sets the maximum number of visible avatars. Excess avatars are hidden and
 	 * replaced with a "+N" overflow indicator; 0 means unlimited. A negative
-	 * value is clamped to 0 (unlimited).
-	 * @param maxItems - the maximum number of visible avatars, or 0 for unlimited.
+	 * value is clamped to 0 (unlimited), after an error is logged (the server
+	 * throws instead).
+	 * @param maxItems - the maximum number of visible avatars, or 0 for unlimited
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getMaxItems
 	 */
 	setMaxItems(maxItems: number, opts?: Record<string, boolean>): this {
 		if (maxItems < 0) {
@@ -52,13 +57,18 @@ export class Avatargroup extends zul.Widget {
 	/**
 	 * Returns the size override applied to all child avatars, or undefined if not
 	 * overriding.
+	 * @returns the size, or `undefined` if each avatar keeps its own
 	 * @defaultValue `undefined`.
 	 */
 	getSize(): string | undefined { return this._size; }
 	/**
 	 * Sets a uniform size for all child avatars. Applies via a CSS cascade class
 	 * on the group element; the individual avatar's size is not changed.
-	 * @param size - "small", "medium" or "large".
+	 * @param size - `"small"`, `"medium"` or `"large"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSize
 	 */
 	setSize(size: string, opts?: Record<string, boolean>): this {
 		const o = this._size;
@@ -73,13 +83,18 @@ export class Avatargroup extends zul.Widget {
 	/**
 	 * Returns the shape override applied to all child avatars, or undefined if not
 	 * overriding.
+	 * @returns the shape, or `undefined` if each avatar keeps its own
 	 * @defaultValue `undefined`.
 	 */
 	getShape(): string | undefined { return this._shape; }
 	/**
 	 * Sets a uniform shape for all child avatars. Applies via a CSS cascade class
 	 * on the group element.
-	 * @param shape - either "circle" or "square".
+	 * @param shape - either `"circle"` or `"square"`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getShape
 	 */
 	setShape(shape: string, opts?: Record<string, boolean>): this {
 		const o = this._shape;
@@ -92,14 +107,18 @@ export class Avatargroup extends zul.Widget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-avatargroup`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-avatargroup' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the size and shape style classes if they are set on the group.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -109,25 +128,25 @@ export class Avatargroup extends zul.Widget {
 		return sc;
 	}
 
-	/** @internal */
+	/**
+	 * Hides the avatars beyond {@link getMaxItems} and appends the "+N" indicator.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._applyOverflow();
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._removeOverflow();
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.desktop) this._applyOverflow();
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (this.desktop) this._applyOverflow();

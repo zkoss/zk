@@ -84,10 +84,9 @@ function _redudant(group: zul.wgt.Radiogroup, radio: zul.wgt.Radio): boolean {
 /**
  * A radio group.
  *
- * <p>Note: To support the versatile layout, a radio group accepts any kind of
- * children, including {@link Radio}. On the other hand, the parent of
+ * Note: To support the versatile layout, a radio group accepts any kind of
+ * children, including {@link zul.wgt.Radio}. On the other hand, the parent of
  * a radio, if any, must be a radio group.
- *
  */
 @zk.WrapClass('zul.wgt.Radiogroup')
 export class Radiogroup extends zul.Widget {
@@ -104,19 +103,30 @@ export class Radiogroup extends zul.Widget {
 	/** @internal */
 	_externs: zul.wgt.Radio[];
 
+	/**
+	 * Creates a radio group with no external radio buttons.
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this._externs = [];
 	}
 
 	/**
-	 * @returns the orient.
+	 * Returns the orientation of the radio buttons.
+	 * @returns the orient, either `"horizontal"` or `"vertical"`
 	 * @defaultValue `"horizontal"`.
 	 */
 	getOrient(): string {
 		return this._orient;
 	}
 
+	/**
+	 * Sets the orientation of the radio buttons. The group is rerendered.
+	 * @param orient - either `"horizontal"` or `"vertical"`
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getOrient
+	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
 		this._orient = orient;
@@ -129,11 +139,13 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * @returns the name of this group of radio buttons.
-	 * All child radio buttons shared the same name ({@link Radio#getName}).
-	 * @defaultValue automatically generated an unique name
-	 * <p>Don't use this method if your application is purely based
+	 * Returns the name of this group of radio buttons.
+	 * All child radio buttons shared the same name ({@link zul.wgt.Radio.getName}).
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
+	 * @returns the name, or `undefined` if it is not set (the server then sends an
+	 * automatically generated unique name)
 	 */
 	getName(): string | undefined {
 		return this._name;
@@ -141,9 +153,14 @@ export class Radiogroup extends zul.Widget {
 
 	/**
 	 * Sets the name of this group of radio buttons.
-	 * All child radio buttons shared the same name ({@link Radio#getName}).
-	 * <p>Don't use this method if your application is purely based
+	 * All child radio buttons shared the same name ({@link zul.wgt.Radio.getName}).
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
+	 * @param name - the name
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see getName
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -158,8 +175,12 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is disabled.
-	 * @defaultValue `false`.
+	 * Sets whether to disable all radios.
+	 * @param disabled - whether to disable all radios
+	 * @param opts - set `force` to `true` to apply it even if the value is unchanged;
+	 * `fromServer` leaves alone the radios that the server renders itself
+	 * @returns this widget
+	 * @see isDisabled
 	 * @since 10.0.0
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
@@ -178,7 +199,8 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether to disable all radios.
+	 * Returns whether it is disabled.
+	 * @returns whether it is disabled
 	 * @defaultValue `false`.
 	 * @since 10.0.0
 	 */
@@ -186,6 +208,10 @@ export class Radiogroup extends zul.Widget {
 		return !!this._disabled;
 	}
 
+	/**
+	 * Sets whether to disable all radios, as the server (or the stateless mode) does.
+	 * @param disabled - whether to disable all radios
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
 	set_disabled(disabled: boolean): void {
 		this._srvRadios = true;
@@ -193,28 +219,36 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * @returns the radio button at the specified index.
+	 * Returns the radio button at the specified index.
+	 * @param index - the index of the radio button, 0 based
+	 * @returns the radio button, or `undefined` if the index is negative or out of
+	 * range
 	 */
 	getItemAtIndex(index: number): zul.wgt.Radio | undefined {
 		return index >= 0 ? _getAt(this, {value: 0}, index) : undefined;
 	}
 
 	/**
-	 * @returns (int) the number of radio buttons in this group.
+	 * Returns the number of radio buttons in this group.
+	 * @returns the number of radio buttons
 	 */
 	getItemCount(): number {
 		return this.getItems().length;
 	}
 
 	/**
-	 * @returns the all of radio buttons in this group.
+	 * Returns all of the radio buttons in this group, including those that belong to it
+	 * through {@link zul.wgt.Radio.setRadiogroup}.
+	 * @returns the radio buttons
 	 */
 	getItems(): zul.wgt.Radio[] {
 		return _concatItem(this);
 	}
 
 	/**
-	 * @returns (int) the index of the selected radio button (-1 if no one is selected).
+	 * Returns the index of the selected radio button.
+	 * @returns the index, or -1 if no one is selected
+	 * @defaultValue `-1`.
 	 */
 	getSelectedIndex(): number {
 		return this._jsel;
@@ -223,6 +257,10 @@ export class Radiogroup extends zul.Widget {
 	/**
 	 * Deselects all the currently selected radio button and selects
 	 * the radio button with the given index.
+	 * @param selectedIndex - the index of the radio button; a negative value
+	 * deselects all
+	 * @returns this widget
+	 * @see getSelectedIndex
 	 */
 	setSelectedIndex(selectedIndex: number): this {
 		if (selectedIndex < 0) selectedIndex = -1;
@@ -240,7 +278,8 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * @returns the selected radio button.
+	 * Returns the selected radio button.
+	 * @returns the selected radio button, or `undefined` if no one is selected
 	 */
 	getSelectedItem(): zul.wgt.Radio | undefined {
 		return this._jsel >= 0 ? this.getItemAtIndex(this._jsel) : undefined;
@@ -249,6 +288,9 @@ export class Radiogroup extends zul.Widget {
 	/**
 	 * Deselects all of the currently selected radio buttons and selects
 	 * the given radio button.
+	 * @param selectedItem - the radio button, or `undefined` to deselect all
+	 * @returns this widget
+	 * @see getSelectedItem
 	 */
 	setSelectedItem(selectedItem?: zul.wgt.Radio): this {
 		if (selectedItem == null)
@@ -258,6 +300,12 @@ export class Radiogroup extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Appends a radio button to this group.
+	 * @param label - the label of the radio button
+	 * @param value - the value of the radio button
+	 * @returns the new radio button
+	 */
 	appendItem(label: string, value: string): zul.wgt.Radio {
 		var item = new zul.wgt.Radio();
 		item.setLabel(label);
@@ -267,8 +315,9 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	/**
-	 * Removes the child radio button in the list box at the given index.
-	 * @returns Radio the removed radio button.
+	 * Removes the radio button at the given index from this group.
+	 * @param index - the index of the radio button
+	 * @returns the removed radio button, or `undefined` if there is none at the index
 	 */
 	removeItemAt(index: number): zul.wgt.Radio | undefined {
 		var item = this.getItemAtIndex(index);
@@ -324,7 +373,10 @@ export class Radiogroup extends zul.Widget {
 	}
 
 	// ZK-4989
-	/** @internal */
+	/**
+	 * Adds the style class of the orientation.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var sclsHTML = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -334,18 +386,20 @@ export class Radiogroup extends zul.Widget {
 		return sclsHTML;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this.listen({onCheck: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this.unlisten({onCheck: this});
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Updates the selected index when a radio button of this group is checked.
+	 * @param evt - the `onCheck` event
+	 */
 	onCheck(evt: zk.Event): void {
 		this._fixSelectedIndex();
 	}

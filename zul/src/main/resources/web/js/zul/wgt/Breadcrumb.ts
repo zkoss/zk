@@ -45,13 +45,18 @@ export class Breadcrumb extends zul.Widget {
 
 	/**
 	 * Returns the separator between items.
-	 * @defaultValue `/`.
+	 * @returns the separator text or icon spec
+	 * @defaultValue `"/"`.
 	 */
 	getSeparator(): string { return this._separator; }
 	/**
 	 * Sets the separator between items. Also accepts the icon form
-	 * "icon:z-icon-chevron-right".
-	 * @param separator - the separator text or icon spec.
+	 * `"icon:z-icon-chevron-right"`. A `null` or empty value restores `"/"`.
+	 * The widget is rerendered.
+	 * @param separator - the separator text or icon spec
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getSeparator
 	 */
 	setSeparator(separator: string, opts?: Record<string, boolean>): this {
 		// Mirror Breadcrumb.java#setSeparator: a null/empty separator falls back
@@ -67,14 +72,20 @@ export class Breadcrumb extends zul.Widget {
 	/**
 	 * Returns the maximum number of items to display before collapsing. 0 means
 	 * no limit.
-	 * @defaultValue `0`.
+	 * @returns the maximum number of items
+	 * @defaultValue `0` (no limit).
 	 */
 	getMaxItems(): number { return this._maxItems; }
 	/**
 	 * Sets the maximum number of items to display before collapsing. Use 0 to
 	 * disable collapse; a non-zero value must be at least 2, since the collapse
-	 * always keeps the first and last item.
-	 * @param maxItems - the maximum number of items, or 0 to disable collapse.
+	 * always keeps the first and last item. A negative value is coerced to 0 and 1 to
+	 * 2, after an error is logged (the server throws instead). The widget is
+	 * rerendered.
+	 * @param maxItems - the maximum number of items, or 0 to disable collapse
+	 * @param opts - set `force` to `true` to rerender even if the value is unchanged
+	 * @returns this widget
+	 * @see getMaxItems
 	 */
 	setMaxItems(maxItems: number, opts?: Record<string, boolean>): this {
 		if (maxItems < 0 || maxItems === 1) {
@@ -90,14 +101,19 @@ export class Breadcrumb extends zul.Widget {
 	}
 
 	/**
-	 * @returns the widget's CSS class.
+	 * Returns the widget's CSS class.
+	 * @returns the style class prefix
 	 * @defaultValue `z-breadcrumb`.
 	 */
 	override getZclass(): string {
 		return this._zclass == null ? 'z-breadcrumb' : this._zclass;
 	}
 
-	/** @internal */
+	/**
+	 * Collapses the middle items if {@link getMaxItems} is exceeded and listens to the
+	 * arrow keys.
+	 * @protected
+	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._expanded = false;
@@ -107,7 +123,6 @@ export class Breadcrumb extends zul.Widget {
 		if (root) this.domListen_(root, 'onKeyDown', '_onKeyDown');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		this._collapseReady = false;
 		var root = this.$n();
@@ -217,7 +232,7 @@ export class Breadcrumb extends zul.Widget {
 	 * @internal
 	 * Hides the middle items when {@link _maxItems} is exceeded and inserts
 	 * an ellipsis (`…`) plus a synthetic separator in their place. Visible
-	 * shape: <code>[first] / [...] / [last (maxItems-1)]</code>. The hidden
+	 * shape: `[first] / [...] / [last (maxItems-1)]`. The hidden
 	 * widgets remain bound — only `display:none` is toggled — so dynamic
 	 * `setLabel`/`setHref` on a hidden item keeps working when it later
 	 * becomes visible again.
