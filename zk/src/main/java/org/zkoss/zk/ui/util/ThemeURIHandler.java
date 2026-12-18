@@ -22,6 +22,8 @@ import org.zkoss.zk.ui.Execution;
  * be called before {@link ThemeProvider} to allow developer to add CSS/WCS files.
  * The earlier the ThemeURIHandler being added to Configuration is processed earlier.
  * (first-in-first-out).
+ * A handler is specified with the <code>theme-uri-handler-class</code> element
+ * in WEB-INF/zk.xml.
  *
  * Note: {@link ThemeProvider} still has the final decision.
  * ThemeURIHandler will always be executed.

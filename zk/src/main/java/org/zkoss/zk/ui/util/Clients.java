@@ -62,6 +62,10 @@ import org.zkoss.zk.ui.select.Selectors;
  * thus the formatting of messages at 'client-side' is allowed.
  * User input should be escaped carefully especially when using {@link #evalJavaScript(String)} to execute dynamically concatenated JavaScript code.
  *
+ * <p>Unless otherwise noted, a method sends an AU response of the current
+ * execution ({@link Executions#getCurrent}), so it has to be called
+ * when an execution is available.
+ *
  * @author tomyeh
  * @see org.zkoss.zk.ui.event.ClientInfoEvent
  */
@@ -69,6 +73,7 @@ public class Clients {
 	/** Sends an AU response ({@link AuResponse}) to the client.
 	 * It is the same as <code>response(response.getOverrideKey(), response)</code>.
 	 *
+	 * @param response the AU response to send
 	 * @since 3.0.0
 	 */
 	public static final void response(AuResponse response) {
@@ -83,6 +88,7 @@ public class Clients {
 	 * In other words, the previous one will be dropped.
 	 * If null is specified, the response is simply appended to the end
 	 * without overriding any previous one.
+	 * @param response the AU response to send
 	 * @since 3.0.4
 	 * @see #response
 	 */
@@ -109,6 +115,7 @@ public class Clients {
 	 * It works and looks similar to {@link org.zkoss.zul.Messagebox}.
 	 * However, it is not customizable (at the server), but it is
 	 * much faster and light-weighted.
+	 * @param msg the message to display
 	 * @since 5.0.3
 	 */
 	public static final void alert(String msg) {
@@ -119,8 +126,8 @@ public class Clients {
 	 * It is similar to {@link org.zkoss.zul.Messagebox}.
 	 * @param msg the message to display.
 	 * @param title the title of the message box
-	 * @param icon the icon to show. It could null,
-	 "QUESTION", "EXCLAMATION", "INFORMATION", "ERROR", "NONE".
+	 * @param icon the icon to show. It could be null,
+	 * "QUESTION", "EXCLAMATION", "INFORMATION", "ERROR", "NONE".
 	 * If null, "ERROR" is assumed
 	 * @since 5.0.3
 	 */
@@ -131,6 +138,8 @@ public class Clients {
 	/** Shows an error message for the specified component, if any,
 	 * at the browser.
 	 * <p>You have to clear the error message manually with {@link #clearWrongValue}.
+	 * @param comp the component to show the error message for
+	 * @param msg the error message
 	 * @since 5.0.0
 	 */
 	public static final void wrongValue(Component comp, String msg) {
@@ -139,6 +148,7 @@ public class Clients {
 
 	/** Closes the error message of the specified component, if any,
 	 * at the browser.
+	 * @param comp the component whose error message is closed
 	 * @since 5.0.0
 	 */
 	public static final void clearWrongValue(Component comp) {
@@ -147,6 +157,7 @@ public class Clients {
 
 	/** Closes the error message of the specified components, if any,
 	 * at the browser.
+	 * @param comps the components whose error messages are closed
 	 * @since 5.0.0
 	 */
 	public static final void clearWrongValue(List<Component> comps) {
@@ -155,6 +166,7 @@ public class Clients {
 
 	/** Closes the error message of the specified components, if any,
 	 * at the browser.
+	 * @param comps the components whose error messages are closed
 	 * @since 5.0.0
 	 */
 	public static final void clearWrongValue(Component[] comps) {
@@ -162,6 +174,9 @@ public class Clients {
 	}
 
 	/** Submits the form with the specified ID.
+	 *
+	 * @param formId the ID of the (HTML) form to submit, i.e., the value of
+	 * the id attribute of the form at the browser
 	 */
 	public static final void submitForm(String formId) {
 		response(new AuSubmitForm(formId));
@@ -169,6 +184,8 @@ public class Clients {
 
 	/** Submits the form with the specified form.
 	 * It assumes the form component is a HTML form.
+	 *
+	 * @param form the form component, whose UUID is used as the form ID
 	 */
 	public static final void submitForm(Component form) {
 		submitForm(form.getUuid());
@@ -181,6 +198,7 @@ public class Clients {
 	}
 
 	/** Scrolls the ancestor elements to make the specified element visible.
+	 * @param cmp the component to make visible
 	 * @since 3.6.1
 	 */
 	public static final void scrollIntoView(Component cmp) {
@@ -192,7 +210,8 @@ public class Clients {
 	 * Note: The Selector will locate the components in the first page of current Desktop.
 	 * @see Selectors#find(org.zkoss.zk.ui.Page, String)
 	 * @see Selectors#find(Component, String)
-	 * @param selector the selector string
+	 * @param selector the selector string. Ignored if null or empty.
+	 * @throws ComponentNotFoundException if no component matches the selector
 	 * @since 9.5.0
 	 */
 	public static final void scrollIntoView(String selector) {
@@ -203,6 +222,8 @@ public class Clients {
 	/** Scrolls the current desktop (a.k.a., browser window) by the specified number of pixels.
 	 * If the number passed is positive, the desktop is scrolled down.
 	 * If negative, it is scrolled up.
+	 * @param x the horizontal distance in pixels
+	 * @param y the vertical distance in pixels
 	 * @see #scrollTo
 	 */
 	public static final void scrollBy(int x, int y) {
@@ -211,6 +232,8 @@ public class Clients {
 
 	/** Scrolls the current desktop (a.k.a., browser window) to the specified location (in pixels).
 	 *
+	 * @param x the horizontal location in pixels
+	 * @param y the vertical location in pixels
 	 * @see #scrollBy
 	 */
 	public static final void scrollTo(int x, int y) {
@@ -221,6 +244,8 @@ public class Clients {
 	 * If the numbers passed are positive, the desktop size is increased.
 	 * Negative numbers reduce the size of the desktop.
 	 *
+	 * @param x the change of the width in pixels
+	 * @param y the change of the height in pixels
 	 * @see #resizeTo
 	 */
 	public static final void resizeBy(int x, int y) {
@@ -229,6 +254,8 @@ public class Clients {
 
 	/** Resizes the current desktop (a.k.a., browser window) to the specified size (in pixels).
 	 *
+	 * @param x the width in pixels
+	 * @param y the height in pixels
 	 * @see #resizeBy
 	 */
 	public static final void resizeTo(int x, int y) {
@@ -238,6 +265,8 @@ public class Clients {
 	/** Moves the current desktop (a.k.a., browser window) by the specified number of pixels.
 	 * If the number passed is positive, the desktop is moved down.
 	 * If negative, it is moved up.
+	 * @param x the horizontal distance in pixels
+	 * @param y the vertical distance in pixels
 	 * @see #moveTo
 	 */
 	public static final void moveBy(int x, int y) {
@@ -246,6 +275,8 @@ public class Clients {
 
 	/** Moves the current desktop (a.k.a., browser window) to the specified location (in pixels).
 	 *
+	 * @param x the horizontal location in pixels
+	 * @param y the vertical location in pixels
 	 * @see #moveBy
 	 */
 	public static final void moveTo(int x, int y) {
@@ -520,6 +551,7 @@ public class Clients {
 	 * if the size of a component with flex=min is changed. For example,
 	 * If another component is added to it and causes the size changed.
 	 * In this case, you could use this method to enforce the re-calculation.
+	 * @param comp the component to re-calculate its size
 	 * @since 5.0.8
 	 */
 	public static final void resize(Component comp) {
@@ -540,6 +572,7 @@ public class Clients {
 	 * @param locale the locale. If null, {@link org.zkoss.util.Locales#getCurrent}
 	 * is assumed.
 	 * @exception UnsupportedOperationException if the device is not ajax.
+	 * @throws java.io.IOException if failed to reload the messages
 	 * @since 3.6.3
 	 */
 	public static final void reloadMessages(Locale locale) throws java.io.IOException {
@@ -547,7 +580,7 @@ public class Clients {
 	}
 
 	/** Logs the message to the client.
-	 *  <p>data[0]: the title
+	 * @param msg the message to log
 	 * @since 5.0.8
 	 */
 	public static final void log(String msg) {
@@ -633,6 +666,7 @@ public class Clients {
 
 	/**
 	 * Focus the component (HtmlBasedComponent)
+	 * It does nothing if the component is not an {@link HtmlBasedComponent}.
 	 * @param component target component
 	 * @since 9.5.0
 	 */
@@ -647,6 +681,7 @@ public class Clients {
 	 * @see Selectors#find(org.zkoss.zk.ui.Page, String)
 	 * @see Selectors#find(Component, String)
 	 * @param selector the selector string
+	 * @throws ComponentNotFoundException if no component matches the selector
 	 * @since 9.5.0
 	 */
 	public static final void focus(String selector) {

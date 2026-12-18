@@ -19,7 +19,7 @@ package org.zkoss.zk.ui.util;
 import org.zkoss.zk.ui.WebApp;
 
 /**
- * Used to initialize a ZK application when it about to be destroyed.
+ * Used to clean up a ZK application when it is about to be destroyed.
  *
  * <p>How this interface is used.
  * <ol>
@@ -37,6 +37,8 @@ public interface WebAppCleanup {
 	 *
 	 * <p>If this method throws an exception, the error message is
 	 * only logged (user won't see it).
+	 * @param wapp the ZK application that is about to be destroyed
+	 * @throws Exception if the cleanup fails; it is logged and ignored
 	 */
 	public void cleanup(WebApp wapp) throws Exception;
 }

@@ -42,13 +42,13 @@ public interface CspProvider {
      */
     public void setCspHeader(Execution exec, Configuration config);
 
-    /** Returns the current CSP nonce for use in inline scripts
-     * if no nonce is available.
+    /** Returns the CSP nonce of the current execution, for use in inline scripts.
      *
      * <p>If a nonce has already been generated for the current execution,
      * it is returned; otherwise, a new cryptographically secure, Base64-encoded
      * nonce is generated. The nonce is typically used for inline script tags
      * in strict-dynamic mode but can be retrieved regardless of the mode.
+     * The current execution is {@link org.zkoss.zk.ui.Executions#getCurrent}.
      *
      * @return the current CSP nonce
      * @since 10.3.0

@@ -75,6 +75,7 @@ public class ConventionWires {
 	 *
 	 * @param idspace the id space to be bound
 	 * @param controller the controller Java object to be injected the fellow components.
+	 * @see #wireFellows(IdSpace, Object, char)
 	 */
 	public static final void wireFellows(IdSpace idspace, Object controller) {
 		new ConventionWire(controller).wireFellows(idspace);
@@ -86,6 +87,9 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke this method to use '_' as
 	 * the separator.
+	 * @param idspace the id space to be bound
+	 * @param controller the controller Java object to be injected the fellow components.
+	 * @param separator the separator used to separate the component ID and event name.
 	 * @see #wireFellows(IdSpace, Object)
 	 */
 	public static final void wireFellows(IdSpace idspace, Object controller, char separator) {
@@ -93,6 +97,8 @@ public class ConventionWires {
 	}
 
 	/** Wire fellow components and space owner with full control.
+	 * @param idspace the id space to be bound
+	 * @param controller the controller Java object to be injected the fellow components.
 	 * @param separator the separator used to separate the component ID and event name.
 	 * @param ignoreZScript whether to ignore variables defined in zscript when wiring
 	 * a member.
@@ -146,6 +152,10 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke this method to use '_' as
 	 * the separator.
+	 * @param comp the reference component to wire variables
+	 * @param controller the controller Java object to be injected the
+	 * accessible variable objects.
+	 * @param separator the separator used to separate the component ID and event name.
 	 * @see #wireVariables(Component, Object)
 	 */
 	public static final void wireVariables(Component comp, Object controller, char separator) {
@@ -153,6 +163,9 @@ public class ConventionWires {
 	}
 
 	/** Wire controller as a variable objects of the specified component with full control.
+	 * @param comp the reference component to wire variables
+	 * @param controller the controller Java object to be injected the
+	 * accessible variable objects.
 	 * @param separator the separator used to separate the component ID and event name.
 	 * @param ignoreZScript whether to ignore variables defined in zscript when wiring
 	 * a member.
@@ -205,6 +218,10 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke this method to use '_' as
 	 * the separator.
+	 * @param page the reference page to wire variables
+	 * @param controller the controller Java object to be injected the
+	 * accessible variable objects.
+	 * @param separator the separator used to separate the component ID and event name.
 	 * @see #wireVariables(Page, Object)
 	 */
 	public static final void wireVariables(Page page, Object controller, char separator) {
@@ -212,6 +229,9 @@ public class ConventionWires {
 	}
 
 	/** Wire accessible variable objects of the specified page with complete control.
+	 * @param page the reference page to wire variables
+	 * @param controller the controller Java object to be injected the
+	 * accessible variable objects.
 	 * @param separator the separator used to separate the component ID and event name.
 	 * @param ignoreZScript whether to ignore variables defined in zscript when wiring
 	 * a member.
@@ -230,6 +250,10 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke {@link #wireController(Component, Object, char)}
 	 * to use '_' as the separator.
+	 *
+	 * @param comp the component to hold the controller as attributes
+	 * @param controller the controller object
+	 * @see #wireController(Component, Object, char)
 	 */
 	public static final void wireController(Component comp, Object controller) {
 		wireController(comp, controller, '$');
@@ -240,6 +264,18 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke this method to use '_' as
 	 * the separator.
+	 *
+	 * <p>The controller is stored as attributes of the component, named
+	 * {@code <separator>composer}, {@code <id><separator>composer} and
+	 * {@code <id><separator><the class name without its package>}, where
+	 * id is the component's ID. If the component has a String attribute
+	 * {@code composerName} that is not empty, the controller is also stored
+	 * under that name.
+	 *
+	 * @param comp the component to hold the controller as attributes
+	 * @param controller the controller object
+	 * @param separator the separator used to separate the component ID and the
+	 * controller
 	 */
 	public static final void wireController(Component comp, Object controller, char separator) {
 		//feature #3326788: support custom name
@@ -277,8 +313,10 @@ public class ConventionWires {
 	 * <p>Developer can specify the <code>org.zkoss.zk.ui.jsonServiceParamConverter.class</code>
 	 * in zk.xml or lang-addon.xml to provide a specific JSON converter which implements {@link Converter}
 	 * </p>
-	 * @param comp
-	 * @param controller
+	 * @param comp the component whose AuService is set to handle the commands
+	 * @param controller the controller whose methods annotated with
+	 * {@code Command} are wired
+	 * @throws UiException if a method annotated with {@code Command} is static
 	 * @since 8.0.0
 	 */
 	public static final void wireServiceCommand(final Component comp, final Object controller) {
@@ -392,6 +430,7 @@ public class ConventionWires {
 	 *
 	 * @param comp the targetComponent
 	 * @param controller the controller code with onXxx$myid event handler methods
+	 * @see #addForwards(Component, Object, char)
 	 */
 	public static void addForwards(Component comp, Object controller) {
 		addForwards(comp, controller, '$');
@@ -403,6 +442,11 @@ public class ConventionWires {
 	 * By default, it is '$'. However, for Groovy or other environment that
 	 * '$' is not applicable, you can invoke this method to use '_' as
 	 * the separator.
+	 * @param comp the targetComponent
+	 * @param controller the controller code with onXxx$myid event handler methods
+	 * @param separator the separator used to separate the component ID and event name.
+	 * @throws UiException if the component ID of an event handler method name is
+	 * missing or the separator is consecutive
 	 * @see #addForwards(Component, Object)
 	 */
 	public static void addForwards(Component comp, Object controller, char separator) {

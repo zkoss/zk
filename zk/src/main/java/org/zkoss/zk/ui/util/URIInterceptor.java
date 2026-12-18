@@ -57,6 +57,11 @@ public interface URIInterceptor {
 	 * If you want to redirect to another page, you can configure it
 	 * with  &lt;error-page&gt; by specifying the corresponding page and exception
 	 * in WEB-INF/zk.xml.
+	 *
+	 * @param uri the URI of the page being requested
+	 * @throws Exception to deny the access. It is wrapped in a
+	 * {@link org.zkoss.zk.ui.UiException} and propagated to the caller that loads
+	 * the page definition.
 	 */
 	public void request(String uri) throws Exception;
 }

@@ -46,6 +46,7 @@ public interface DesktopRecycle {
 	 * from a new window, or it is caused by user's refreshing.
 	 *
 	 * @param exec the current execution.
+	 * @param desktop the desktop to be removed
 	 * @param cause the cause. It is reserved for the future extension.
 	 * @return whether to recycle the desktop. If true is returned, the desktop
 	 * won't be removed. It is the implementation's job to remove it
@@ -90,6 +91,8 @@ public interface DesktopRecycle {
 	 *
 	 * <p>When this method is called, there might be no execution available
 	 * ({@link org.zkoss.zk.ui.Executions#getCurrent} might return null).
+	 *
+	 * @param desktop the desktop that serves the request
 	 */
 	public void afterService(Desktop desktop);
 }

@@ -60,9 +60,17 @@ public class ForEachImpl implements ForEach {
 	 * <li>length == 1: it iterates thru the content of expr[0].
 	 * For example, if expr[0] is an array, all items in this array will
 	 * be iterated.</li>
-	 * <li>length &gt; 1, it will iterate thru expr[0]</li>
+	 * <li>length &gt; 1, it iterates thru the values of all the expressions,
+	 * one item per expression</li>
 	 * <li>length == 0 or expr is null, null is returned</li>
 	 * </ol>
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @return the iterator, or null if expr is null or empty
 	 * @since 3.0.6
 	 */
 	public static ForEach getInstance(EvaluatorRef evalr, Component comp, ExValue[] expr, ExValue begin, ExValue end) {
@@ -77,9 +85,17 @@ public class ForEachImpl implements ForEach {
 	 * <li>length == 1: it iterates thru the content of expr[0].
 	 * For example, if expr[0] is an array, all items in this array will
 	 * be iterated.</li>
-	 * <li>length &gt; 1, it will iterate thru expr[0]</li>
+	 * <li>length &gt; 1, it iterates thru the values of all the expressions,
+	 * one item per expression</li>
 	 * <li>length == 0 or expr is null, null is returned</li>
 	 * </ol>
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @return the iterator, or null if expr is null or empty
 	 * @since 3.0.6
 	 */
 	public static ForEach getInstance(EvaluatorRef evalr, Page page, ExValue[] expr, ExValue begin, ExValue end) {
@@ -94,9 +110,18 @@ public class ForEachImpl implements ForEach {
 	 * <li>length == 1: it iterates thru the content of expr[0].
 	 * For example, if expr[0] is an array, all items in this array will
 	 * be iterated.</li>
-	 * <li>length &gt; 1, it will iterate thru expr[0]</li>
+	 * <li>length &gt; 1, it iterates thru the values of all the expressions,
+	 * one item per expression</li>
 	 * <li>length == 0 or expr is null, null is returned</li>
 	 * </ol>
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @param step the expression of the step between two rounds, or null if not specified
+	 * @return the iterator, or null if expr is null or empty
 	 * @since 8.0.0
 	 */
 	public static ForEach getInstance(EvaluatorRef evalr, Component comp, ExValue[] expr, ExValue begin, ExValue end,
@@ -114,9 +139,18 @@ public class ForEachImpl implements ForEach {
 	 * <li>length == 1: it iterates thru the content of expr[0].
 	 * For example, if expr[0] is an array, all items in this array will
 	 * be iterated.</li>
-	 * <li>length &gt; 1, it will iterate thru expr[0]</li>
+	 * <li>length &gt; 1, it iterates thru the values of all the expressions,
+	 * one item per expression</li>
 	 * <li>length == 0 or expr is null, null is returned</li>
 	 * </ol>
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @param step the expression of the step between two rounds, or null if not specified
+	 * @return the iterator, or null if expr is null or empty
 	 * @since 8.0.0
 	 */
 	public static ForEach getInstance(EvaluatorRef evalr, Page page, ExValue[] expr, ExValue begin, ExValue end,
@@ -130,6 +164,13 @@ public class ForEachImpl implements ForEach {
 	 * specified collection, or null if expr is null or empty.
 	 *
 	 * @param expr an EL expression that shall return a collection of objects.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param begin the EL expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the EL expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @return the iterator, or null if expr is null or empty
 	 * @see #getInstance(EvaluatorRef, Component, ExValue[], ExValue, ExValue)
 	 */
 	public static ForEach getInstance(EvaluatorRef evalr, Component comp, String expr, String begin, String end) {
@@ -142,6 +183,13 @@ public class ForEachImpl implements ForEach {
 	 * specified collection, or null if expr is null or empty.
 	 *
 	 * @param expr an EL expression that shall return a collection of objects.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param begin the EL expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the EL expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @return the iterator, or null if expr is null or empty
 	 * @since 3.0.0
 	 * @see #getInstance(EvaluatorRef, Page, ExValue[], ExValue, ExValue)
 	 */
@@ -154,6 +202,15 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, ExValue[], ExValue, ExValue, ExValue)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param expr the expressions to iterate thru. If null or empty,
+	 * nothing is iterated
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @param step the expression of the step between two rounds, or null if not specified
 	 * @exception IllegalArgumentException if comp or evalr is null
 	 * @since 8.0.0
 	 */
@@ -173,6 +230,15 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, ExValue[], ExValue, ExValue, ExValue)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param expr the expressions to iterate thru. If null or empty,
+	 * nothing is iterated
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
+	 * @param step the expression of the step between two rounds, or null if not specified
 	 * @exception IllegalArgumentException if page or evalr is null
 	 * @since 8.0.0
 	 */
@@ -192,6 +258,14 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, ExValue[], ExValue, ExValue)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param expr the expressions to iterate thru. If null or empty,
+	 * nothing is iterated
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
 	 * @exception IllegalArgumentException if comp or evalr is null
 	 * @since 3.0.6
 	 */
@@ -211,6 +285,14 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, ExValue[], ExValue, ExValue)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param expr the expressions to iterate thru. If null or empty,
+	 * nothing is iterated
+	 * @param begin the expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the expression of the index to end at,
+	 * or null to iterate to the last element
 	 * @exception IllegalArgumentException if page or evalr is null
 	 * @since 3.0.6
 	 */
@@ -230,6 +312,13 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, String, String, String)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param comp the component used as the self variable and to look up variables
+	 * @param expr an EL expression that shall return a collection of objects
+	 * @param begin the EL expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the EL expression of the index to end at,
+	 * or null to iterate to the last element
 	 * @exception IllegalArgumentException if comp or evalr is null
 	 * @since 3.0.0
 	 * @see #ForEachImpl(EvaluatorRef, Component, ExValue[], ExValue, ExValue)
@@ -250,6 +339,13 @@ public class ForEachImpl implements ForEach {
 	/** Constructor.
 	 * In most cases, use {@link #getInstance(EvaluatorRef, Component, String, String, String)}
 	 * instead of this constructor.
+	 * @param evalr the evaluator reference used to evaluate the expressions
+	 * @param page the page used as the self variable and to look up variables
+	 * @param expr an EL expression that shall return a collection of objects
+	 * @param begin the EL expression of the index to begin at (0-based),
+	 * or null to begin at 0. A negative value is treated as 0
+	 * @param end the EL expression of the index to end at,
+	 * or null to iterate to the last element
 	 * @exception IllegalArgumentException if page or evalr is null
 	 * @since 3.0.0
 	 * @see #ForEachImpl(EvaluatorRef, Page, ExValue[], ExValue, ExValue)

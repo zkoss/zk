@@ -29,12 +29,14 @@ public interface Condition {
 	/** Used to evaluate whether it is effective.
 	 *
 	 * @param comp used as the self variable. Ignored if null.
+	 * @return whether it is effective
 	 */
 	public boolean isEffective(Component comp);
 
 	/** Used to evaluate whether it is effective.
 	 *
 	 * @param page used as the self variable. Ignored if null.
+	 * @return whether it is effective
 	 */
 	public boolean isEffective(Page page);
 }

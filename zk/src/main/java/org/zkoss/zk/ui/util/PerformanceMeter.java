@@ -28,11 +28,14 @@ import org.zkoss.zk.ui.Execution;
  *
  * <p>There are two kind of requests: loading a page (regular HTTP requests)
  * and AU updates (a.k.a., Ajax requests).
- * When loading a page, {@link #requestStartAtClient} might not be called
+ * When loading a page, {@link #requestStartAtClient} is not called
  * (since the browser doesn't carry the initial time in the request),
  * and the request ID will be the desktop's ID.
- * For AU updates, {@link #requestStartAtClient} must be called
- * and the request ID a desktop-wide unique ID to identify a request.
+ * For AU updates, {@link #requestStartAtClient} is called
+ * with the desktop-wide unique ID that the client assigned to the request,
+ * if the client sent the start time of the request.
+ *
+ * <p>An exception thrown by a method of this interface is ignored (and normally logged).
  *
  * <p>To monitor the performance of each event and execution, you
  * can also implement {@link ExecutionMonitor}.
@@ -78,7 +81,7 @@ public interface PerformanceMeter {
 	 * in this method since it is not safe (exec is not activated).
 	 * @param time the time representing the number of milliseconds
 	 * between midnight January 1, 1970 (UTC) to when the client has
-	 * completed the process. It is client's time, not server's.
+	 * received the response. It is client's time, not server's.
 	 * @since 3.0.8
 	 */
 	public void requestReceiveAtClient(String requestId, Execution exec, long time);

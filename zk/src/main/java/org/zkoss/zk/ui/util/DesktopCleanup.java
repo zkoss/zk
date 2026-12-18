@@ -41,6 +41,9 @@ public interface DesktopCleanup {
 	 *
 	 * <p>If this method throws an exception, the error message is
 	 * only logged (user won't see it).
+	 *
+	 * @param desktop the desktop to be destroyed
+	 * @throws Exception any exception thrown here is only logged
 	 */
 	public void cleanup(Desktop desktop) throws Exception;
 }

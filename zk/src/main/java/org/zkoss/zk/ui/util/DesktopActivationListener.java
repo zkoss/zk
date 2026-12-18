@@ -32,11 +32,15 @@ import org.zkoss.zk.ui.Desktop;
 public interface DesktopActivationListener {
 	/** Called when a session has just been activated
 	 * (and its value has been deserialized).
+	 *
+	 * @param desktop the desktop that holds this object
 	 */
 	public void didActivate(Desktop desktop);
 
 	/** Called when a session is about to be passivated
 	 * (and then serialize its value).
+	 *
+	 * @param desktop the desktop that holds this object
 	 */
 	public void willPassivate(Desktop desktop);
 }

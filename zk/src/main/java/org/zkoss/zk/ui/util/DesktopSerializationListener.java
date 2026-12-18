@@ -34,10 +34,14 @@ import org.zkoss.zk.ui.Desktop;
  */
 public interface DesktopSerializationListener {
 	/** Called when a desktop is going to serialize this object.
+	 *
+	 * @param desktop the desktop that holds this object
 	 */
 	public void willSerialize(Desktop desktop);
 
 	/** Called when a desktop has de-serialized this object back.
+	 *
+	 * @param desktop the desktop that holds this object
 	 */
 	public void didDeserialize(Desktop desktop);
 }

@@ -26,7 +26,10 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 
 /**
  * <p>A skeletal composer that you can extend and write intuitive onXxx event handler methods;
- * this class will registers onXxx events to the supervised component automatically.</p>
+ * this class will register onXxx events to the supervised component automatically.
+ * Every public method (declared or inherited) whose name starts with "on" followed
+ * by an upper case letter is registered as an event listener of the component
+ * in {@link #doAfterCompose}.</p>
  *
  * <P>Alternatives: in most cases, you don't extend from {@link GenericComposer} directly.
  * Rather, you can extend from one of the following skeletons.
@@ -37,7 +40,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * <dt>{@link GenericForwardComposer}</dt>
  * <dd>It supports the autowiring based on naming convention.
  * You don't need to specify annotations explicitly, but it is error-prone if
- * it is used properly.</dd>
+ * it is used improperly.</dd>
  * </dl>
  *
  * <p>The following is an example. The onOK and onCancel event listener is registered into 
@@ -66,7 +69,7 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * If the applied component id is "xwin" and this composer class is 
  * org.zkoss.MyComposer, then the variable name would be "xwin$MyComposer". You can
  * reference this composer with {@link Component#getAttributeOrFellow} or via EL as ${xwin$MyComposer}
- * of via annotate data binder as @{xwin$MyComposer}, etc. If this composer is the 
+ * or via annotate data binder as @{xwin$MyComposer}, etc. If this composer is the 
  * first composer applied to the component, a shorter variable name
  * composed of the component id and a String "composer" would be also available for use. 
  * Per the above example, you can also reference this composer with the name "xwin$composer".
@@ -82,9 +85,11 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 public abstract class GenericComposer<T extends Component> extends GenericEventListener
 		implements Composer<T>, ComposerExt<T>, java.io.Serializable {
 	private static final long serialVersionUID = 20091006115555L;
+	/** The UUID of the applied component. It is set by {@link #doAfterCompose}. */
 	protected String _applied; //uuid of the applied component (for serialization back)
 
 	/** Returns the current page.
+	 * @return the current page, or null if there is none
 	 * @since 5.0.10
 	 */
 	protected Page getPage() {
@@ -96,6 +101,8 @@ public abstract class GenericComposer<T extends Component> extends GenericEventL
 	 * Registers onXxx events to the supervised component; a subclass that override
 	 * this method should remember to call super.doAfterCompose(comp) or it will not 
 	 * work.
+	 * @param comp the supervised component
+	 * @throws Exception if the registration fails
 	 */
 	public void doAfterCompose(T comp) throws Exception {
 		_applied = comp.getUuid();

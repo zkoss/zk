@@ -20,7 +20,7 @@ import org.zkoss.zk.ui.Session;
 
 /**
  * Used to notify an object stored in a session, when the session
- * is going to be serialized or has been deserialized.
+ * is going to be serialized.
  *
  * <p>When a session is going to be serialized, it checks every
  * attribute ({@link Session#setAttribute})
@@ -32,6 +32,7 @@ import org.zkoss.zk.ui.Session;
  */
 public interface SessionSerializationListener {
 	/** Called when a session is going to serialize this object.
+	 * @param session the session that is serializing this object
 	 */
 	public void willSerialize(Session session);
 }
