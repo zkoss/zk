@@ -99,7 +99,6 @@
     "zk/src/main/java/org/zkoss/zk/ui/util/Configuration.java": {"R1":2},
     "zk/src/main/java/org/zkoss/zk/ui/util/ConventionWire.java": {"R1":1},
     "zk/src/main/java/org/zkoss/zk/xel/impl/ExecutionResolver.java": {"R1":1},
-    "zk/src/main/resources/web/js/zk/aaas/aaas.ts": {"R1":1},
     "zk/src/main/resources/web/js/zk/anima.ts": {"R1":1},
     "zk/src/main/resources/web/js/zk/au.ts": {"R1":4,"R6":1},
     "zk/src/main/resources/web/js/zk/bookmark.ts": {"R1":1},

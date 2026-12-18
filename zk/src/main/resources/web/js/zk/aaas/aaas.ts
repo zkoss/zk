@@ -10,6 +10,5 @@
 Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 
 */
-/** An empty package used to bootstrap Ajax-As-a-Service modules
- * <p>Refer to <a href="http://blog.zkoss.org/index.php/2009/08/16/experiment-on-eai-mashup-and-ajax-as-a-service/">Experiment on EAI, Mashup and Ajax-as-a-Service</a>
- */
+/** An empty package (`zk.aaas`) used to bootstrap Ajax-As-a-Service modules;
+ * it declares no member. */
