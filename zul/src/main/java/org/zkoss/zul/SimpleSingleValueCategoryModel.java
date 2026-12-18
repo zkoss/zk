@@ -29,6 +29,10 @@ import org.zkoss.zul.event.ChartDataEvent;
 /**
  * A Pie chart data model implementation of {@link SingleValueCategoryModel}.
  * SimpleSingleValueCategoryModel used by PieChart and FunnelChart is a series of (Category, singleValue) data objects.
+ * A {@link org.zkoss.zul.event.ChartDataEvent} is fired when a value is added,
+ * changed or removed, or when the model is cleared. Setting a value equal to the
+ * current one fires nothing. The collection returned by {@link #getCategories()}
+ * is a live view, don't modify it directly.
  *
  * @author henrichen, rwenzel
  * @see SingleValueCategoryModel

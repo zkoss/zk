@@ -70,6 +70,10 @@ public class Captcha extends org.zkoss.zul.Image {
 	private boolean _noise, _frame;
 	private CaptchaEngine _engine;
 
+	/** Constructs a captcha of 200px x 50px, with a generated text value of
+	 * {@link #getLength} characters. The image is drawn when the event
+	 * processing of the current request ends.
+	 */
 	public Captcha() {
 		setWidth("200px");
 		setHeight("50px");
@@ -78,7 +82,9 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/**
-	 * Gets fonts list, default provide two fonts.
+	 * Gets the list of the fonts added by {@link #addFont}.
+	 * @return the fonts added by {@link #addFont}, empty if none; it is a live list,
+	 * and the default fonts are used when it is empty
 	 */
 	public List<Font> getFonts() {
 		return _fonts;
@@ -86,6 +92,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Gets the default font list.
+	 * @return the default fonts, bold Arial 30 and bold Courier 30
 	 */
 	public Font[] getDefaultFonts() {
 		return DEFAULT_FONTS;
@@ -93,6 +100,10 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get nth Font.
+	 * @param j the index (0 based) of the font
+	 * @return the font at the index among the added fonts, or among the default fonts
+	 * if no font was added
+	 * @throws IndexOutOfBoundsException if the index is out of range
 	 */
 	public Font getFont(int j) {
 		if (_fonts.isEmpty()) {
@@ -104,7 +115,8 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Add fonts into fonts list. If you did not add fonts, the default implementation
-	 * would use the default fonts; i.e. bold Arial 35, and bold courier 35.
+	 * would use the default fonts; i.e. bold Arial 30, and bold courier 30.
+	 * @param font the font to add
 	 */
 	public void addFont(Font font) {
 		_fonts.add(font);
@@ -113,6 +125,10 @@ public class Captcha extends org.zkoss.zul.Image {
 	/**
 	 * Set font color.
 	 * Allowed value format: #RRGGBB
+	 * @param color the font color; default to "#508093"
+	 * @throws UiException if the color is not of the form #RRGGBB (a value with
+	 * non-hexadecimal digits throws NumberFormatException)
+	 * @see #getFontColor
 	 */
 	public void setFontColor(String color) {
 		if (Objects.equals(color, _fontColor)) {
@@ -129,6 +145,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Gets font color.
+	 * @return the font color in #RRGGBB format, or null
 	 */
 	public String getFontColor() {
 		return _fontColor;
@@ -136,14 +153,18 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get the font color in int array (0: red, 1: green, 2:blue).
+	 * @return the font color as 0xRRGGBB (not an array); 0 if the color is null
 	 */
 	public int getFontRGB() {
 		return _fontRGB;
 	}
 
 	/**
-	 * Set the background color of the chart.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * Set the background color of the captcha.
+	 * @param color in #RRGGBB format (hexadecimal); default to "#FFFFFF".
+	 * @throws UiException if the color is not of the form #RRGGBB (a value with
+	 * non-hexadecimal digits throws NumberFormatException)
+	 * @see #getBgColor
 	 */
 	public void setBgColor(String color) {
 		if (Objects.equals(color, _bgColor)) {
@@ -160,7 +181,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get the background color of the captcha box (in string as #RRGGBB).
-	 * null means default.
+	 * @return the background color, or null
 	 */
 	public String getBgColor() {
 		return _bgColor;
@@ -168,7 +189,8 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get the background color in int array (0: red, 1: green, 2:blue).
-	 * null means default.
+	 * @return the background color as 0xRRGGBB (not an array); 0 (black) if the
+	 * color is null
 	 */
 	public int getBgRGB() {
 		return _bgRGB;
@@ -176,6 +198,9 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Override super class to prepare the int width.
+	 * @param w the width, an integer optionally followed by px, pt or em
+	 * @throws NumberFormatException if the width is in another format, such as a
+	 * percentage
 	 */
 	public void setWidth(String w) {
 		if (Objects.equals(w, getWidth())) {
@@ -187,6 +212,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/** Overrides the method in HtmlBasedComponent, not to check using hflex and width at the same time
+	 * @param flex the horizontal flex
 	 * @since 8.0.1
 	 */
 	@Override
@@ -196,6 +222,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get the captcha int width in pixel; to be used by the derived subclass.
+	 * @return the width in pixel
 	 */
 	public int getIntWidth() {
 		return _intWidth;
@@ -203,6 +230,9 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Override super class to prepare the int height.
+	 * @param h the height, an integer optionally followed by px, pt or em
+	 * @throws NumberFormatException if the height is in another format, such as a
+	 * percentage
 	 */
 	public void setHeight(String h) {
 		if (Objects.equals(h, getHeight())) {
@@ -214,6 +244,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/** Overrides the method in HtmlBasedComponent, not to check using vflex and height at the same time
+	 * @param flex the vertical flex
 	 * @since 8.0.1
 	 */
 	@Override
@@ -223,6 +254,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Get the captcha int height in pixel; to be used by the derived subclass.
+	 * @return the height in pixel
 	 */
 	public int getIntHeight() {
 		return _intHeight;
@@ -233,6 +265,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	 * <p>Default: an empty string.
 	 * <p>Deriving class can override it to return whatever it wants
 	 * other than null.
+	 * @return the text value
 	 */
 	public String getValue() {
 		return _value;
@@ -241,6 +274,8 @@ public class Captcha extends org.zkoss.zul.Image {
 	/**
 	 * Sets the text value to be shown as the distortion captcha.
 	 * @param text the captcha text value
+	 * @throws WrongValueException if the text is null, empty or blank
+	 * @see #getValue
 	 */
 	public void setValue(String text) throws WrongValueException {
 		if (Strings.isBlank(text))
@@ -252,6 +287,9 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/** Set length of the autogenerated text value; default to 5.
+	 * It generates a new text value if the length is changed.
+	 * @param len the length
+	 * @see #getLength
 	 */
 	public void setLength(int len) {
 		if (len == _len) {
@@ -264,6 +302,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/** Get length of the autogenerated text value; default to 5.
+	 * @return the length
 	 */
 	public int getLength() {
 		return _len;
@@ -272,6 +311,9 @@ public class Captcha extends org.zkoss.zul.Image {
 	/** Set exclude characters that will not be generated. Note that only digit and character is used
 	 * in generating text value. If you leave exclude null, the default exclude list will be applied; 
 	 * i.e.,  0123456789IilOo (only character (no digits) are used except I, i, l, O(big O), o(small o))
+	 * It generates a new text value if the exclude is changed.
+	 * @param exclude the characters to exclude, or null to use the default exclude list
+	 * @see #getExclude
 	 */
 	public void setExclude(String exclude) {
 		if (Objects.equals(_exclude, exclude))
@@ -284,18 +326,23 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/** Get exclude characters.
+	 * @return the characters to exclude, or null if the default exclude list is used
 	 */
 	public String getExclude() {
 		return _exclude;
 	}
 
 	/** Sets whether generate noise; default to false. (@since 5.0.0)
+	 * It does not redraw the captcha; it takes effect at the next redraw.
+	 * @param b whether to generate noise
+	 * @see #isNoise
 	 */
 	public void setNoise(boolean b) {
 		_noise = b;
 	}
 
 	/** Returns whether generate noise; default to false. (@since 5.0.0)
+	 * @return whether to generate noise
 	 */
 	public boolean isNoise() {
 		return _noise;
@@ -303,6 +350,9 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/** Sets whether generate border.
 	 * <p> Default to false.
+	 * It does not redraw the captcha; it takes effect at the next redraw.
+	 * @param frame whether to generate border
+	 * @see #isFrame
 	 * @since 5.0.4
 	 */
 	public void setFrame(boolean frame) {
@@ -311,6 +361,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/** Returns whether generate border.
 	 * <p> Default to false.
+	 * @return whether to generate border
 	 * @since 5.0.4
 	 */
 	public boolean isFrame() {
@@ -319,6 +370,7 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/**
 	 * Regenerates new captcha text value and redraw.
+	 * @return the new text value
 	 */
 	public String randomValue() {
 		String exclude = _exclude == null ? EXCLUDE : _exclude;
@@ -338,6 +390,15 @@ public class Captcha extends org.zkoss.zul.Image {
 
 	/** Sets the captcha engine by use of a class name.
 	 * It creates an instance automatically.
+	 * @param clsnm the class name of the engine, which must implement
+	 * {@link CaptchaEngine}; nothing happens if null
+	 * @throws ClassNotFoundException if the class is not found
+	 * @throws NoSuchMethodException if the class has no public no-argument constructor
+	 * @throws IllegalAccessException if the class or its constructor is not accessible
+	 * @throws InstantiationException if the class cannot be instantiated
+	 * @throws java.lang.reflect.InvocationTargetException if the constructor throws
+	 * @throws ClassCastException if the class does not implement {@link CaptchaEngine}
+	 * @see #getCaptchaEngine
 	 */
 	public void setEngine(String clsnm) throws ClassNotFoundException, NoSuchMethodException, IllegalAccessException,
 			InstantiationException, java.lang.reflect.InvocationTargetException {
@@ -347,7 +408,10 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/**
-	 * Set the captcha engine.
+	 * Set the captcha engine and redraw the captcha.
+	 * @param engine the engine, or null to use the default engine when drawing
+	 * ({@link #newCaptchaEngine})
+	 * @see #getCaptchaEngine
 	 */
 	public void setEngine(CaptchaEngine engine) {
 		if (_engine != engine) {
@@ -360,6 +424,8 @@ public class Captcha extends org.zkoss.zul.Image {
 	/**
 	 * Get the captcha engine.
 	 *
+	 * @return the engine set by {@link #setEngine}, or the default one
+	 * instantiated by {@link #newCaptchaEngine} on first use
 	 * @exception UiException if failed to load the engine.
 	 */
 	public CaptchaEngine getCaptchaEngine() throws UiException {
@@ -382,6 +448,7 @@ public class Captcha extends org.zkoss.zul.Image {
 	 * <p>Derived class might override this method to provide your
 	 * own default class.
 	 *
+	 * @return the new engine
 	 * @exception UiException if failed to instantiate the engine
 	 * @since 3.0.0
 	 */
@@ -403,7 +470,9 @@ public class Captcha extends org.zkoss.zul.Image {
 	}
 
 	/**
-	 * mark a draw flag to inform that this Chart needs update.
+	 * mark a draw flag to inform that this Captcha needs update.
+	 * The captcha is drawn once by the engine in the "onSmartDrawCaptcha" event
+	 * posted by this method, however many times it is called before.
 	 */
 	protected void smartDrawCaptcha() {
 		if (_smartDrawCaptcha) {

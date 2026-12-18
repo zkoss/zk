@@ -20,7 +20,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * A catetory chart data model.
+ * A category chart data model: n series of (category, value) data objects.
+ * Each value is identified by its (series, category) pair.
  *
  * @author henrichen
  * @see Chart
@@ -28,22 +29,28 @@ import java.util.List;
  */
 public interface CategoryModel extends ChartModel {
 	/**
-	 * Get a series of the specified index;
+	 * Returns the series of the specified index.
+	 * @param index the index of the series (0 based)
+	 * @return the series
 	 */
 	public Comparable<?> getSeries(int index);
 	
 	/**
-	 * Get all series as a collection.
+	 * Returns all series as a collection.
+	 * @return the series
 	 */
 	public Collection<Comparable<?>> getSeries();
 
 	/**
-	 * Get a category of the specified index;
+	 * Returns the category of the specified index.
+	 * @param index the index of the category (0 based)
+	 * @return the category
 	 */
 	public Comparable<?> getCategory(int index);
 
 	/**
-	 * Get categories of a specified series as a collection.
+	 * Returns the categories of all series as a collection.
+	 * @return the categories
 	 */
 	public Collection<Comparable<?>> getCategories();
 
@@ -52,6 +59,7 @@ public interface CategoryModel extends ChartModel {
 	 * value is a collection of List where list.get(0) is the 
 	 * series, list.get(1) is the category, in the order the {@link #setValue} is 
 	 * called.
+	 * @return the (series, category) pairs
 	 */
 	public Collection<List<Comparable<?>>> getKeys();
 
@@ -59,6 +67,7 @@ public interface CategoryModel extends ChartModel {
 	 * Get value of the specified series and category.
 	 * @param series the series
 	 * @param category the category.
+	 * @return the value, or null if there is none for the pair
 	 */
 	public Number getValue(Comparable<?> series, Comparable<?> category);
 
@@ -67,6 +76,7 @@ public interface CategoryModel extends ChartModel {
 	 * @param series the series
 	 * @param category the category.
 	 * @param value the value
+	 * @see #getValue
 	 */
 	public void setValue(Comparable<?> series, Comparable<?> category, Number value);
 

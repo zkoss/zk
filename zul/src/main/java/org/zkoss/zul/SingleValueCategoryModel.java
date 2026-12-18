@@ -20,7 +20,8 @@ package org.zkoss.zul;
 import java.util.Collection;
 
 /**
- * A Pie chart data model.
+ * A chart data model of one series of (category, single value) data objects,
+ * such as the data of a pie chart.
  *
  * @author henrichen
  * @see Chart
@@ -30,17 +31,20 @@ public interface SingleValueCategoryModel extends ChartModel {
 	/**
 	 * Get category of the specified index (0 based).
 	 * @param index the index of the category.
+	 * @return the category
 	 */
 	public Comparable<?> getCategory(int index);
 
 	/**
 	 * Get categories as a collection.
+	 * @return the categories
 	 */
 	public Collection<Comparable<?>> getCategories();
 
 	/**
 	 * Get value of the specified category.
 	 * @param category the pie category.
+	 * @return the value, or null if there is none for the category
 	 */
 	public Number getValue(Comparable<?> category);
 
@@ -48,6 +52,7 @@ public interface SingleValueCategoryModel extends ChartModel {
 	 * add or update the value of a specified category.
 	 * @param category the pie category.
 	 * @param value the pie value.
+	 * @see #getValue
 	 */
 	public void setValue(Comparable<?> category, Number value);
 

@@ -24,7 +24,8 @@ import org.zkoss.zul.event.ChartDataEvent;
 import org.zkoss.zul.event.DialChartDataEvent;
 
 /**
- * Color range to be marked in {@link DialModelScale}.
+ * Color range to be marked in {@link DialModelScale}. You cannot new a
+ * DialModelRange directly; use {@link DialModelScale#newRange} instead.
  * @author henrichen
  *
  */
@@ -45,9 +46,11 @@ public class DialModelRange implements Serializable {
 	 * Setup the DailModel range.
 	 * @param lower the lower bound of the range in the scale.
 	 * @param upper the upper bound of the range in the scale.
-	 * @param color the color in #RRGGBB format (hexadecimal); default to blue.
-	 * @param innerRadius the inner radius percentage(0 ~ 1) of the range; default to 0.7.
-	 * @param outerRadius the outer radius percentage(0 ~ 1) of the range; default to 0.8;
+	 * @param color the color in #RRGGBB format (hexadecimal); null means blue.
+	 * @param innerRadius the inner radius percentage(0 ~ 1) of the range.
+	 * @param outerRadius the outer radius percentage(0 ~ 1) of the range.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
 	 */
 	public void setRange(double lower, double upper, String color, double innerRadius, double outerRadius) {
 		_lower = lower;
@@ -59,7 +62,10 @@ public class DialModelRange implements Serializable {
 
 	/**
 	 * Set the range color of the dial range.
-	 * @param color in #RRGGBB format (hexadecimal).
+	 * @param color in #RRGGBB format (hexadecimal); null means blue.
+	 * @throws org.zkoss.zk.ui.UiException if the color is not of the form #RRGGBB
+	 * (a value with non-hexadecimal digits throws NumberFormatException)
+	 * @see #getRangeColor
 	 */
 	public void setRangeColor(String color) {
 		if (Objects.equals(color, _color)) {
@@ -76,24 +82,28 @@ public class DialModelRange implements Serializable {
 	}
 
 	/**
-	 * Get the background color of the dial frame (in string as #RRGGBB).
+	 * Get the color of the dial range (in string as #RRGGBB).
 	 * null means default.
+	 * @return the color, or null if not set
 	 */
 	public String getRangeColor() {
 		return _color;
 	}
 
 	/**
-	 * Get the background color of the dial frame in int array (0: red, 1: green, 2:blue).
+	 * Get the color of the dial range in int array (0: red, 1: green, 2:blue).
 	 * null means default.
+	 * @return the color components; {0, 0, 255} (blue) until the color is set, and
+	 * null once it was set to a color and then to null
 	 */
 	public int[] getRangeRGB() {
 		return _RGB;
 	}
 
 	/**
-	 * Sets the inner radius percentage(0 ~ 1) of the dial range; default to 0.7.
-	 * @param radius the inner radius percentage(0 ~ 1) of the dial range; default to 0.7.
+	 * Sets the inner radius percentage(0 ~ 1) of the dial range.
+	 * @param radius the inner radius percentage(0 ~ 1) of the dial range.
+	 * @see #getInnerRadius
 	 */
 	public void setInnerRadius(double radius) {
 		_innerRadius = radius;
@@ -101,16 +111,17 @@ public class DialModelRange implements Serializable {
 	}
 
 	/**
-	 * Return the inner radius percentage(0 ~ 1) of the dial range; default to 0.7.
-	 * @return the inner radius percentage(0 ~ 1) of the dial range; default to 0.7.
+	 * Return the inner radius percentage(0 ~ 1) of the dial range.
+	 * @return the inner radius percentage(0 ~ 1) of the dial range; 0 until it is set.
 	 */
 	public double getInnerRadius() {
 		return _innerRadius;
 	}
 
 	/**
-	 * Sets the outer radius percentage(0 ~ 1) of the dial range; default to 0.8.
-	 * @param radius the outer radius percentage(0 ~ 1) of the dial range; default to 0.8.
+	 * Sets the outer radius percentage(0 ~ 1) of the dial range.
+	 * @param radius the outer radius percentage(0 ~ 1) of the dial range.
+	 * @see #getOuterRadius
 	 */
 	public void setOuterRadius(double radius) {
 		_outerRadius = radius;
@@ -118,8 +129,8 @@ public class DialModelRange implements Serializable {
 	}
 
 	/**
-	 * Return the outer radius percentage(0 ~ 1) of the dial range; default to 0.8.
-	 * @return the outer radius percentage(0 ~ 1) of the dial range; default to 0.8.
+	 * Return the outer radius percentage(0 ~ 1) of the dial range.
+	 * @return the outer radius percentage(0 ~ 1) of the dial range; 0 until it is set.
 	 */
 	public double getOuterRadius() {
 		return _outerRadius;
@@ -136,6 +147,7 @@ public class DialModelRange implements Serializable {
 	/**
 	 * Sets the lower bound in scale of this colored range.
 	 * @param lower the specified lower bound in the scale.
+	 * @see #getLowerBound
 	 */
 	public void setLowerBound(double lower) {
 		if (Double.compare(_lower, lower) != 0) {
@@ -156,6 +168,7 @@ public class DialModelRange implements Serializable {
 	 * Sets the upper bound in scale of this colored range.
 	 * 
 	 * @param upper the upper bound
+	 * @see #getUpperBound
 	 */
 	public void setUpperBound(double upper) {
 		if (Double.compare(_upper, upper) != 0) {

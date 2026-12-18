@@ -26,6 +26,8 @@ import org.zkoss.zul.event.ChartDataEvent;
  * A HiLo data model implementation of {@link HiLoModel}.
  * A HiLo model is an model generally used in stock market to hold 
  * (date, open, high, low, close, volume) tuple data objects .
+ * A {@link org.zkoss.zul.event.ChartDataEvent} is fired when a tuple is added,
+ * replaced or removed, or when the model is cleared.
  *
  * @author henrichen
  * @see HiLoModel
