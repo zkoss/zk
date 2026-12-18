@@ -29,6 +29,9 @@ import org.zkoss.zk.ui.Component;
  *
  * <p>ZK Update Engine detects this interface and then ignores any update to
  * components that don't have counterpart at the client.
+ * While {@link #isCropper} returns true, the component-name stub-only policies
+ * ({@link org.zkoss.zk.ui.Component#setStubonlyDescendants}) don't apply to the
+ * component and its descendants.
  *
  * @author tomyeh
  */
@@ -42,6 +45,8 @@ public interface Cropper {
 	 *
 	 * <p>The result of returning false is the same as not declaring
 	 * with {@link Cropper}.
+	 *
+	 * @return true if cropping is applied
 	 */
 	public boolean isCropper();
 
@@ -57,6 +62,8 @@ public interface Cropper {
 	 * <p>Note: the components in the returned set can have different
 	 * parents. It is useful if you want to implement multi-level cropping,
 	 * such as tree. Refer to {@link #getCropOwner}.
+	 *
+	 * @return the components available at the client, or null if all are
 	 */
 	public Set<? extends Component> getAvailableAtClient();
 
@@ -64,7 +71,7 @@ public interface Cropper {
 	 * In most cases, {@link #getAvailableAtClient} returns only the
 	 * available direct children of this component,
 	 * and this method returns this component.
-	 * It is so-called a single-level cropping, such as listbox and tree.
+	 * It is so-called a single-level cropping, such as listbox and grid.
 	 *
 	 * <p>If you want to implement multi-level cropping, such as tree,
 	 * you can consider the whole tree as a cropping scope.
@@ -72,6 +79,7 @@ public interface Cropper {
 	 * not just the child of this component. In additions, 
 	 * this method returns the tree.
 	 *
+	 * @return the owner of the cropping scope
 	 * @since 3.6.3
 	 */
 	public Component getCropOwner();

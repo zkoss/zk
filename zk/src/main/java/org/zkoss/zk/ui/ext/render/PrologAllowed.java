@@ -43,6 +43,8 @@ public interface PrologAllowed {
 	 *
 	 * <p>Note: the prolog is one-shot only. Once the component is
 	 * generated, the prolog is gone.
+	 *
+	 * @param prolog the prolog content, such as the whitespaces in a ZUML page
 	 */
 	public void setPrologContent(String prolog);
 }

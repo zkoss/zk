@@ -34,6 +34,9 @@ public interface Evaluator extends java.io.Serializable {
 	 * @param expression the expression to be prepared for being evaluated
 	 * later.
 	 * @param expectedType the expected type of the result of the evaluation
+	 * @return the prepared expression, to be evaluated with
+	 * {@link #evaluate(Page, Expression)} or {@link #evaluate(Component, Expression)}
+	 * @throws XelException if the expression is invalid
 	 */
 	public Expression parseExpression(String expression, Class<?> expectedType) throws XelException;
 
@@ -41,6 +44,9 @@ public interface Evaluator extends java.io.Serializable {
 	 * Evaluates the expression.
 	 *
 	 * @param page the page, or null to ignore
+	 * @param expression the expression returned by {@link #parseExpression}
+	 * @return the result of the evaluation
+	 * @throws XelException if failed to evaluate the expression
 	 */
 	public Object evaluate(Page page, Expression expression) throws XelException;
 
@@ -48,6 +54,9 @@ public interface Evaluator extends java.io.Serializable {
 	 * Evaluates the expression.
 	 *
 	 * @param comp the component, or null to ignore
+	 * @param expression the expression returned by {@link #parseExpression}
+	 * @return the result of the evaluation
+	 * @throws XelException if failed to evaluate the expression
 	 */
 	public Object evaluate(Component comp, Expression expression) throws XelException;
 }

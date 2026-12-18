@@ -24,11 +24,14 @@ public interface Readonly {
 	 * Returns whether it is readonly.
 	 * <p>
 	 * Default: false.
+	 * @return true if it is readonly
 	 */
 	public boolean isReadonly();
 
 	/**
 	 * Sets whether it is readonly.
+	 * @param readonly true to make it readonly
+	 * @see #isReadonly
 	 */
 	public void setReadonly(boolean readonly);
 }

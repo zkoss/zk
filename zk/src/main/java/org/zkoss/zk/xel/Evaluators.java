@@ -28,9 +28,21 @@ import org.zkoss.zk.ui.Page;
  */
 public class Evaluators {
 	/** Evaluates the specified expression (which might or might not
-	 * contain ${ or #{).
+	 * contain ${).
+	 * If the expression doesn't contain <code>${</code>, it is not parsed
+	 * and is simply converted to the expected class.
 	 *
+	 * @param eval the evaluator to parse and evaluate the expression
 	 * @param comp the component to represent the self variable
+	 * @param expr the expression, or null
+	 * @param expectedClass the expected class of the result
+	 * @return the result of the evaluation, or the coerced expr if it is not
+	 * an expression
+	 * @throws org.zkoss.xel.XelException if failed to parse or evaluate
+	 * the expression
+	 * @throws ClassCastException if expr is not an expression and has no
+	 * conversion to expectedClass (a malformed number string makes the
+	 * conversion throw NumberFormatException instead)
 	 */
 	public static Object evaluate(Evaluator eval, Component comp, String expr, Class<?> expectedClass) {
 		if (expr != null && expr.indexOf("${") >= 0) {
@@ -41,9 +53,21 @@ public class Evaluators {
 	}
 
 	/** Evaluates the specified expression (which might or might not
-	 * contain ${ or #{}).
+	 * contain ${).
+	 * If the expression doesn't contain <code>${</code>, it is not parsed
+	 * and is simply converted to the expected class.
 	 *
+	 * @param eval the evaluator to parse and evaluate the expression
 	 * @param page the page to represent the self variable
+	 * @param expr the expression, or null
+	 * @param expectedClass the expected class of the result
+	 * @return the result of the evaluation, or the coerced expr if it is not
+	 * an expression
+	 * @throws org.zkoss.xel.XelException if failed to parse or evaluate
+	 * the expression
+	 * @throws ClassCastException if expr is not an expression and has no
+	 * conversion to expectedClass (a malformed number string makes the
+	 * conversion throw NumberFormatException instead)
 	 */
 	public static Object evaluate(Evaluator eval, Page page, String expr, Class<?> expectedClass) {
 		if (expr != null && expr.indexOf("${") >= 0) {

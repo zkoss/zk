@@ -40,7 +40,8 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 /**
  * Utilities to manage the current scope ({@link Scope}).
  *
- * <p> Since 10.0.0, there two library properties to control the scope lock cache:
+ * <p> Since 10.0.0, there are two library properties to control the scope lock cache,
+ * both read once when this class is loaded:
  * <ol>
  *     <li>org.zkoss.zk.ui.ext.Scopes.maxLockSize: the maximum number of locks to be cached. (Default: 10,000)</li>
  *     <li>org.zkoss.zk.ui.ext.Scopes.maxTimeout: the maximum time a lock can be cached in minutes after accessing it. (Default: 60 minutes)</li>
@@ -74,14 +75,18 @@ public class Scopes {
 	 * Returns a consistent lock for a given scope, if available.
 	 *
 	 * <p> The method returns a lock object specific to the provided scope,
-	 * allowing for fine-grained synchronization control. If no lock is associated
-	 * with the scope, the method returns a fallback lock instead.
+	 * allowing for fine-grained synchronization control. A lock is created on the
+	 * first call for a scope and cached, so the same scope gets the same lock
+	 * until the cache drops it (see the library properties in {@link Scopes}).
+	 * A static fallback lock, shared by all scopes, is returned only if the lock
+	 * cannot be created.
 	 * <p> Usage of this method is preferred over manual synchronization or lock management,
 	 * as it provides a standardized approach to handling concurrency in a scope-based context.
 	 *
-	 * @param scope The scope for which the lock is to be acquired.
-	 * @return The lock object associated with the given scope, if any; otherwise,
+	 * @param scope The scope for which the lock is to be acquired (never null).
+	 * @return The lock object associated with the given scope; otherwise,
 	 * a static fallback lock.
+	 * @throws NullPointerException if scope is null
 	 * @since 10.0.0
 	 */
 	public static Object getLockForScopeIfAny(Scope scope) {
@@ -120,7 +125,7 @@ public class Scopes {
 	try {
 	constr.validate(comp); //if constr might be an instance of a class implemented in zscript
 	} finally {
-	Scopess.afterInterpret();
+	Scopes.afterInterpret();
 	}
 	</code></pre>
 	 *
@@ -128,7 +133,14 @@ public class Scopes {
 	 * {@link #setImplicit} between {@link #beforeInterpret}
 	 * and {@link #afterInterpret}.
 	 *
-	 * @param scope the scope, never null.
+	 * <p>It also sets the implicit variables <code>self</code> (the scope),
+	 * <code>arg</code> (the argument map of the current execution, or null
+	 * if there is none), and, if the scope is a component,
+	 * <code>componentScope</code> (its attributes).
+	 * The scope becomes the current scope ({@link #getCurrent}) until
+	 * {@link #afterInterpret} is called.
+	 *
+	 * @param scope the scope. If null, a temporary scope is created.
 	 * @return the scope used for interpretation. It is the same as the scope
 	 * parameter if it is not null. Otherwise, a temporary scope is created.
 	 */
@@ -165,6 +177,8 @@ public class Scopes {
 
 	/** Used with {@link #beforeInterpret} to clean up implicit
 	 * variables.
+	 * It shall be called once for each {@link #beforeInterpret}, in a
+	 * <code>finally</code> block, and in the same thread.
 	 */
 	public static final void afterInterpret() {
 		_implicits.get().remove(0);
@@ -179,7 +193,10 @@ public class Scopes {
 
 	/** Sets an implicit object.
 	 * It can be called only between {@link #beforeInterpret} and
-	 * {@link #afterInterpret}.
+	 * {@link #afterInterpret}; otherwise a {@link NullPointerException} is thrown.
+	 *
+	 * @param name the variable name
+	 * @param value the value of the variable
 	 */
 	public static void setImplicit(String name, Object value) {
 		_implicits.get().get(0).setImplicit(name, value);
@@ -191,9 +208,13 @@ public class Scopes {
 	 * and also searches the system implicit objects by use of
 	 * {@link Components#getImplicit(Page, Component, String)}.
 	 *
+	 * <p>A variable that was set to null with {@link #setImplicit} is
+	 * returned as null, not as defValue.
+	 *
 	 * @param name the variable to retrieve
-	 * @param defValue the default vale that is used if the implicit
+	 * @param defValue the default value that is used if the implicit
 	 * object is not defined.
+	 * @return the value of the implicit object, or defValue if not defined
 	 */
 	public static Object getImplicit(String name, Object defValue) {
 		final List<Implicit> implicits = _implicits.get();
@@ -211,16 +232,18 @@ public class Scopes {
 	}
 
 	/** Returns the current scope.
-	 * The current scope is the event target's scope if this thread
-	 * is processing an event ({@link org.zkoss.zk.ui.event.Event#getTarget}.
-	 * Otherwise, the scope of the page specified is assumed.
+	 * The current scope is the one passed to the innermost {@link #beforeInterpret}
+	 * that has not been closed by {@link #afterInterpret} in this thread.
+	 * If there is none, the specified page is returned.
 	 *
 	 * <p>This method is used only to implement {@link org.zkoss.zk.scripting.Interpreter}.
 	 * You rarely need to access it other than implementing an interpreter.
 	 *
 	 * @param page the page. It is used if {@link #beforeInterpret}
-	 * is not called before. If null, the current page ({@link ExecutionCtrl#getCurrentPage}
-	 * is assumed.
+	 * is not called before. If null, the current page
+	 * ({@link ExecutionCtrl#getCurrentPage}) of the current execution is assumed.
+	 * @return the current scope, or null if no scope is pushed and neither
+	 * the page nor the current execution is available
 	 */
 	public static final Scope getCurrent(Page page) {
 		final List<Scope> nss = _scopes.get();

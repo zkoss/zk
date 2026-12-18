@@ -35,12 +35,21 @@ import org.zkoss.zk.ui.util.Clients;
  * @since 2.4.0
  */
 public class AjaxDevice extends GenericDevice {
-	/** Return false to indicate it is not cacheable.
+	/** Returns false: the output of this device cannot be cached by the client.
+	 * @return false
 	 */
 	public boolean isCacheable() {
 		return false;
 	}
 
+	/** Returns Boolean.TRUE if the user agent contains (case-insensitive)
+	 * {@code mozilla}, {@code msie }, {@code gecko/}, {@code safari} or
+	 * {@code opera}, or null (unknown) otherwise.
+	 * It never returns Boolean.FALSE.
+	 *
+	 * @param userAgent the user-agent header (never null)
+	 * @return Boolean.TRUE if the user agent is recognized, or null if unknown
+	 */
 	public Boolean isCompatible(String userAgent) {
 		userAgent = userAgent.toLowerCase(java.util.Locale.ENGLISH);
 		return userAgent.indexOf("mozilla") >= 0 || userAgent.indexOf("msie ") >= 0 || userAgent.indexOf("gecko/") >= 0
@@ -48,12 +57,14 @@ public class AjaxDevice extends GenericDevice {
 	}
 
 	/** Returns <code>text/html</code>
+	 * @return {@code text/html}
 	 */
 	public String getContentType() {
 		return "text/html";
 	}
 
 	/** Returns <code>&lt;!DOCTYPE html&gt;</code>. (since 7.0.0)
+	 * @return <code>&lt;!DOCTYPE html&gt;</code>
 	 */
 	public String getDocType() {
 		return "<!DOCTYPE html>";
@@ -62,6 +73,8 @@ public class AjaxDevice extends GenericDevice {
 	/** Converts a package to a path that can be accessible by the class loader
 	 * (classpath).
 	 * <p>Default: "/js/" + pkg + ".wpd";
+	 * @param pkg the package name
+	 * @return the absolute path of the package
 	 * @since 5.0.4
 	 */
 	public String packageToPath(String pkg) {
@@ -73,6 +86,7 @@ public class AjaxDevice extends GenericDevice {
 	 * <p>Default: "/js/" + path (if path doesn't start with '/' or '~').
 	 * @param path the path (never null).
 	 * It is assumed to be a relative path if not starting with '/' or '~'.
+	 * @return the absolute path
 	 * @since 5.0.4
 	 */
 	public String toAbsolutePath(String path) {
@@ -80,6 +94,16 @@ public class AjaxDevice extends GenericDevice {
 		return cc != '/' && cc != '~' ? "/js/" + path : path;
 	}
 
+	/** Reloads the client-side messages in the specified locale.
+	 * It sends the messages of ZK Client Engine, the locale-dependent number
+	 * and date strings, and the messages loaded by the message loaders of the
+	 * language definitions of this device type (such as those of ZUL), in a
+	 * {@code zk.reload} response.
+	 * It has to be called in an execution.
+	 *
+	 * @param locale the locale. If null, {@link Locales#getCurrent} is assumed.
+	 * @throws IOException if it fails to load the messages
+	 */
 	public void reloadMessages(Locale locale) throws IOException {
 		if (locale == null)
 			locale = Locales.getCurrent();

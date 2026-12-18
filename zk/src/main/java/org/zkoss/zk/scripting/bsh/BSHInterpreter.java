@@ -61,8 +61,9 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  * scopes ({@link HierarchicalAware}).
  * That is, it uses an independent BeanShell NameSpace
  * (a.k.a. interpreter's scope) to store the variables/classes/methods
- * defined in BeanShell script for each ZK scope ({@link Scope}).
- * Since one-to-one relationship between BeanShell's scope and ZK scope,
+ * defined in BeanShell script for each ID space ({@link org.zkoss.zk.ui.IdSpace}),
+ * and one for the page.
+ * Since one-to-one relationship between BeanShell's scope and ID space,
  * the invocation of BeanShell methods can execute correctly without knowing
  * what scope it is.
  * However, if you want your codes portable across different interpreters,
@@ -73,14 +74,20 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
  *
  * <h2>How serialization work?</h2>
  *
- * <p>First, all NameSpace objects have to serialize. Second,
- * the top-level namespace (GlobalNS) is wrapped with NSWrap, which
- * is not serializable. It is serialized when {@link SerializableAware#write}
- * is called (triggered by PageImpl's write).
+ * <p>BeanShell's NameSpace objects are not serialized directly.
+ * The top-level namespace (of the page) is not stored as an attribute.
+ * It is serialized when {@link SerializableAware#write}
+ * is called (triggered by the page being serialized).
  *
- * <p>On the other hand, all non-top-level namespaces (NS) are wrapped with
- * NSWrapSR which is serializable, so they are serialized with
- * the attributes of a ID space owner being serialized.
+ * <p>On the other hand, the namespace of each other ID space is stored
+ * in an attribute of the ID space owner, in a serializable wrapper, so it is
+ * serialized with the attributes of the ID space owner.
+ *
+ * <p>A namespace writes its variables, methods and imported classes and packages.
+ * A variable is skipped if its value is not serializable or is a component,
+ * or its name is an implicit one such as {@code page} and {@code desktop}.
+ * Methods are skipped if the library property
+ * {@code org.zkoss.zk.scripting.bsh.method.serializable} is {@code false}.
  *
  * @author tomyeh
  */
@@ -102,6 +109,8 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 			//  X(String v) {x = v;}
 	}*/
 
+	/** Constructs the interpreter. It is initialized by {@link #init}.
+	 */
 	public BSHInterpreter() {
 	}
 
@@ -118,6 +127,7 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 	 *  bshns.importCommands("/bsh/commands");
 	 *}</code></pre>
 	 *
+	 * @param bshns the top-level BeanShell namespace
 	 * @since 3.0.2
 	 */
 	protected void loadDefaultImports(NameSpace bshns) {
@@ -272,10 +282,9 @@ public class BSHInterpreter extends GenericInterpreter implements SerializableAw
 		super.destroy();
 	}
 
-	/** Returns the native interpreter, or null if it is not initialized
-	 * or destroyed.
-	 * From application's standpoint, it never returns null, and the returned
-	 * object must be an instance of {@link bsh.Interpreter}
+	/** Returns the native interpreter, an instance of {@code bsh.Interpreter},
+	 * or null if it is not initialized or destroyed.
+	 *
 	 * @since 3.0.2
 	 */
 	public Object getNativeInterpreter() {

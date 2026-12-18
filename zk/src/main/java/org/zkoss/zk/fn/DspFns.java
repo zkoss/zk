@@ -40,8 +40,11 @@ public class DspFns {
 	 * a non-ZUML page (DSP), you can invoke this method at
 	 * the location you want (such as inside the HTML HEAD tag).
 	 *
-	 * @return the string holding the HTML tags, or null if already generated.
 	 * @param deviceType the device type. If null, ajax is assumed.
+	 * It is ignored if there is a current execution, whose desktop's device
+	 * type (ajax if no desktop) is used.
+	 * @return the string holding the HTML tags, or null if already generated
+	 * in the current execution.
 	 */
 	public static String outZkHtmlTags(String deviceType) {
 		Execution exec = Executions.getCurrent();
@@ -58,6 +61,12 @@ public class DspFns {
 	 * <p>Notice that it generates the content, while
 	 * {@link #outDeviceStyleSheets} generates the HTML tag that
 	 * will include the content.
+	 * It reads the CSS files of the language definitions of the device
+	 * type through the current servlet request and response. A file that fails
+	 * to load is logged and skipped.
+	 *
+	 * @param deviceType the device type, such as ajax
+	 * @return the CSS content, or an empty string if there is none
 	 * @since 5.0.0
 	 */
 	public static String outDeviceCSSContent(String deviceType) {
@@ -70,7 +79,13 @@ public class DspFns {
 	 * for the current application (never null).
 	 *
 	 * <p>This method is used for DSP pages.
+	 *
 	 * @param deviceType the device type. If null, ajax is assumed.
+	 * It is ignored if there is a current execution, whose desktop's device
+	 * type (ajax if no desktop) is used.
+	 * @return the HTML tags. If there is a current execution, it is an empty
+	 * string if they are already generated in the execution or the execution is
+	 * an asynchronous update.
 	 */
 	public static final String outDeviceStyleSheets(String deviceType) {
 		final Execution exec = Executions.getCurrent();
@@ -84,6 +99,13 @@ public class DspFns {
 
 	/** Returns HTML tags to include JavaScript files of the specified
 	 * device for the current application (never null).
+	 *
+	 * @param deviceType the device type. If null, ajax is assumed.
+	 * It is ignored if there is a current execution, whose desktop's device
+	 * type (ajax if no desktop) is used.
+	 * @return the HTML tags. If there is a current execution, it is an empty
+	 * string if they are already generated in the execution or the execution is
+	 * an asynchronous update.
 	 * @since 5.0.0
 	 */
 	public static final String outDeviceJavaScripts(String deviceType) {
@@ -96,13 +118,17 @@ public class DspFns {
 				(HttpServletResponse) ServletFns.getCurrentResponse(), deviceType);
 	}
 
-	/** Sets the Cache-Control and Expires headers for the response.
+	/** Sets the Cache-Control, Expires and Last-Modified headers for the
+	 * current response. If the library property
+	 * {@code org.zkoss.web.classWebResource.cache.etag} is {@code true},
+	 * it also sets the ETag header, and answers 304 (not modified) if the
+	 * request's If-None-Match header matches it.
 	 *
-	 * @param prop the name of the property to check if the headers
+	 * @param prop the name of the library property to check if the headers
 	 * shall be generated. If null, it is always generated.
 	 * If "false" is specified with this property, this method won't
 	 * generate anything. In other words, "false" means to disable the cache.
-	 * If It is used for debugging/developing purpose.
+	 * This is for debugging/developing purposes.
 	 * @param hours the number of hours the client is allowed to cache the
 	 * resource
 	 * @since 3.6.3
@@ -119,9 +145,10 @@ public class DspFns {
 	 * <p>It first check if <code>org.zkoss.web.classWebResource.cache</code>
 	 * is turned off, and then check how many hours specified in
 	 * <code>org.zkoss.web.classWebResource.cache.CSS.hours</code>.
-	 * If it is turned off or the value of hours is non-positive, nothing is generated
-	 * Otherwise, it generates the header with the specified hours
-	 * (default: 8760).
+	 * If it is turned off or the value of hours is non-positive, nothing is generated.
+	 * Otherwise, it generates the headers, as {@link #setCacheControl} does,
+	 * with the specified hours (default: 8760, also used if the value is
+	 * not an integer).
 	 * @see #setCWRCacheControl
 	 * @since 3.6.3
 	 */
@@ -133,7 +160,8 @@ public class DspFns {
 
 	/** Sets the Cache-Control and Expires headers for class Web resources.
 	 * It checks if <code>org.zkoss.web.classWebResource.cache</code>
-	 * is turned off. If not, it generates the headers.
+	 * is turned off. If not, it generates the headers, as {@link #setCacheControl}
+	 * does, for 8760 hours.
 	 * <p>Notice that, for the CSS files, please use {@link #setCSSCacheControl}
 	 * instead.
 	 * @since 3.6.3

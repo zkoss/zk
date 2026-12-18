@@ -30,12 +30,20 @@ public interface SerializableAware {
 	 * <p>If the variable's value is not serializable, it won't be written.
 	 *
 	 * <p>To read back, use {@link #read}.
+	 *
+	 * @param s the stream to write to
+	 * @param filter the filter to decide which variables to write.
+	 * If null, all variables are candidates.
+	 * @throws java.io.IOException if it fails to write to the stream
 	 */
 	public void write(java.io.ObjectOutputStream s, Filter filter) throws java.io.IOException;
 
 	/** Reads the name and value of the variable from the specified input
 	 * stream.
 	 *
+	 * @param s the stream to read from
+	 * @throws java.io.IOException if it fails to read from the stream
+	 * @throws ClassNotFoundException if the class of an object read is not found
 	 * @see #write
 	 */
 	public void read(java.io.ObjectInputStream s) throws java.io.IOException, ClassNotFoundException;
@@ -44,6 +52,10 @@ public interface SerializableAware {
 	 */
 	public interface Filter {
 		/** Whether to accept the specified variable name and its value.
+		 *
+		 * @param name the variable name
+		 * @param value the variable value
+		 * @return true to write the variable, false to skip it
 		 */
 		public boolean accept(String name, Object value);
 	}
