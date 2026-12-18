@@ -17,28 +17,31 @@ Copyright (C) 2007 Potix Corporation. All Rights Reserved.
 package org.zkoss.zul;
 
 /**
- * Provides additional control to {@link ComboitemRenderer}.
- * @author jumperchen
+ * Lets a {@link ComboitemRenderer} create the {@link Comboitem}s that a
+ * {@link Combobox} renders from its model, for example to use a subclass of
+ * {@link Comboitem}. The renderer implements both interfaces.
  *
+ * @author jumperchen
  */
 public interface ComboitemRendererExt {
-	/** Creates an instance of {@link Comboitem} for rendering.
-	 * The created component will be passed to {@link ComboitemRenderer#render}.
+	/**
+	 * Creates a comboitem for rendering an element of the model. The combobox adds
+	 * the returned item as its child and then passes it to
+	 * {@link ComboitemRenderer#render}, so do not call {@link Comboitem#setParent}.
 	 *
-	 * <p>Note: remember to invoke {@link Comboitem#applyProperties} to initialize
-	 * the properties, defined in the component definition, properly.
+	 * <p>Call {@link Comboitem#applyProperties} on the new item so that it gets the
+	 * properties defined in its component definition. If null is returned, the
+	 * combobox creates the item as follows:
 	 *
-	 * <p>If null is returned, the default comboitem is created as follow.
-	<pre><code>
-	final Comboitem item = new Comboitem();
-	item.applyProperties();
-	return item;
-	</code></pre>
+	 * <pre>{@code
+	 * final Comboitem item = new Comboitem();
+	 * item.applyProperties();
+	 * return item;
+	 * }</pre>
 	 *
-	 * <p>Note: DO NOT call {@link Comboitem#setParent}.
-	 * 
-	 * @return the comboitem if you'd like to create it differently, or null
-	 * if you want {@link Comboitem} to create it for you
+	 * @param combobox the combobox that the item is created for
+	 * @return the new comboitem, or null to let the combobox create a
+	 * {@link Comboitem}
 	 */
 	public Comboitem newComboitem(Combobox combobox);
 }

@@ -27,18 +27,17 @@ import org.zkoss.zk.ui.util.Callback;
 import org.zkoss.zul.impl.Utils;
 
 /**
- * A radio button.
+ * A radio button. A radio belongs to a {@link Radiogroup}: the one assigned
+ * with {@link #setRadiogroup}, or else its nearest ancestor radiogroup. At most
+ * one radio of a group is selected, so selecting one deselects the others. A
+ * radio that belongs to no radiogroup forms a group of its own.
  *
- * <p>Radio buttons without a ancestor {@link Radiogroup} is considered
- * as the same group.
- * The nearest ancestor {@link Radiogroup} is the group that the radio
- * belongs to. See also {@link #getRadiogroup}.
+ * <p>Events: onCheck, onFocus and onBlur. A
+ * {@link org.zkoss.zk.ui.event.CheckEvent} is sent to the radio when the user
+ * selects it; the browser sends it to its radiogroup too
+ * ({@link Radiogroup#service}).
  *
- * <p>Event:
- * <ol>
- * <li>{@link org.zkoss.zk.ui.event.CheckEvent} is sent when a checkbox
- * is checked or unchecked by user.</li>
- * </ol>
+ * <p>Default {@link #getZclass}: "z-radio" (since 3.5.1).
  *
  * @author tomyeh
  */
@@ -51,23 +50,36 @@ public class Radio extends Checkbox {
 	private boolean _attachExternal = false;
 	private boolean _explictGroup = false;
 
+	/**
+	 * Constructs an unselected radio with no label.
+	 */
 	public Radio() {
 	}
 
+	/**
+	 * Constructs an unselected radio with a label.
+	 * @param label the label, see {@link #setLabel}
+	 */
 	public Radio(String label) {
 		super(label);
 	}
 
+	/**
+	 * Constructs an unselected radio with a label and an image.
+	 * @param label the label, see {@link #setLabel}
+	 * @param image the URI of the image, see {@link #setImage}
+	 */
 	public Radio(String label, String image) {
 		super(label, image);
 	}
 
-	/** Returns {@link Radiogroup} that this radio button belongs to.
-	 * It is the nearest ancestor {@link Radiogroup}.
-	 * In other words, it searches up the parent, parent's parent
-	 * and so on for any {@link Radiogroup} instance.
-	 * If found this radio belongs the found radiogroup.
-	 * If not, this radio itself is a group.
+	/**
+	 * Returns the {@link Radiogroup} that this radio belongs to: the one assigned
+	 * with {@link #setRadiogroup}, or else the nearest ancestor radiogroup, or null
+	 * if there is none, in which case the radio forms a group of its own.
+	 * @return the radiogroup, or null if there is none
+	 * @throws WrongValueException if a radiogroup assigned by ID
+	 * ({@link #setRadiogroup(String)}) cannot be found
 	 */
 	public Radiogroup getRadiogroup() {
 		resolveGroup(false);
@@ -82,10 +94,16 @@ public class Radio extends Checkbox {
 		}
 	}
 
-	/** Associates the radiogroup to this radio component.
-	 * The radio automatically belongs to the nearest ancestral radiogroup.
-	 * Use this method only if the radio group is not one of its ancestors.
+	/**
+	 * Assigns the radiogroup that this radio belongs to. A radio belongs to its
+	 * nearest ancestor radiogroup by itself, so this is needed only for a
+	 * radiogroup that is not an ancestor, for example to place the radios of a
+	 * group in different cells of a grid. Such a radio is counted after the radios
+	 * inside the radiogroup ({@link Radiogroup#getItems}).
+	 * @param radiogroup the radiogroup, or null to belong to the nearest ancestor
+	 * radiogroup again
 	 * @since 5.0.4
+	 * @see #getRadiogroup
 	 */
 	public void setRadiogroup(Radiogroup radiogroup) {
 		boolean inGroup = _groupId != null;
@@ -108,11 +126,14 @@ public class Radio extends Checkbox {
 		}
 	}
 
-	/** Associates the radiogroup to this radio component by giving ID.
-	 * The radio automatically belongs to the nearest ancestral radiogroup.
-	 * Use this method only if the radio group is not one of its ancestors.
-	 * @param radiogroupId the ID of the radiogroup. To specify UUID,
-	 * use the format: <code>uuid(comp_uuid)</code>.
+	/**
+	 * Assigns the radiogroup that this radio belongs to by its ID, as
+	 * {@link #setRadiogroup(Radiogroup)} does. The ID is resolved in the ID space
+	 * of this radio; if the radiogroup is not found yet, it is looked up again when
+	 * the radio is rendered or {@link #getRadiogroup} is called, which then throws
+	 * {@link WrongValueException} if it is still missing.
+	 * @param radiogroupId the ID of the radiogroup, or {@code uuid(comp_uuid)} for
+	 * its UUID; null to belong to the nearest ancestor radiogroup again
 	 * @since 5.0.4
 	 */
 	public void setRadiogroup(String radiogroupId) {
@@ -146,24 +167,33 @@ public class Radio extends Checkbox {
 		return true;
 	}
 
-	/** Returns whether it is selected.
+	/**
+	 * Returns whether this radio is selected. It is the same as {@link #isChecked};
+	 * a subclass overrides {@link #isChecked}, not this method.
+	 *
 	 * <p>Default: false.
-	 * <p>Don't override this. Override {@link #isChecked} instead.
+	 * @return whether this radio is selected
 	 */
 	public boolean isSelected() {
 		return isChecked();
 	}
 
-	/** Sets whether it is selected.
-	 * <p>Don't override this. Override {@link #setChecked} instead.
-	 * <p>The same as {@link #setChecked}.
+	/**
+	 * Sets whether this radio is selected. It is the same as {@link #setChecked};
+	 * a subclass overrides {@link #setChecked}, not this method.
+	 * @param selected whether to select the radio
+	 * @see #isSelected
 	 */
 	public void setSelected(boolean selected) {
 		setChecked(selected);
 	}
 
-	/** Sets the radio is checked and unchecked the others in the same radio
-	 * group ({@link Radiogroup}.
+	/**
+	 * Sets whether this radio is selected. Selecting it deselects the other radio
+	 * of its radiogroup, if any, and both update {@link Radiogroup#getSelectedIndex}
+	 * and the selection of the model of the radiogroup, if any. No onCheck event
+	 * is sent.
+	 * @param checked whether to select the radio
 	 */
 	public void setChecked(boolean checked) {
 		if (checked != isChecked()) {
@@ -191,27 +221,33 @@ public class Radio extends Checkbox {
 		}
 	}
 
-	/** Returns the name of this radio button.
-	 * <p>Don't use this method if your application is purely based
-	 * on ZK's event-driven model.
-	 * <p>It is readonly, and it is generated automatically
-	 * to be the same as its parent's name ({@link Radiogroup#getName}).
+	/**
+	 * Returns the name of the HTML input element, which is the name of its
+	 * radiogroup ({@link Radiogroup#getName}), or the UUID of this radio if it
+	 * belongs to no radiogroup. It does not return the name set by
+	 * {@link #setName}; a {@link #setName} after the radio is rendered still
+	 * renames its input element, until the radio is rendered again or its
+	 * radiogroup changes.
 	 */
 	public String getName() {
 		final Radiogroup group = getRadiogroup();
 		return group != null ? group.getName() : getUuid();
 	}
 
-	/** Returns the Style of radio label
+	/**
+	 * Returns the ZK Cascading Style class of this radio.
 	 *
-	 * <p>Default: "z-radio"
-	 * <p>Since 3.5.1
-	 *
+	 * <p>Default: "z-radio" (since 3.5.1).
 	 */
 	public String getZclass() {
 		return _zclass == null ? "z-radio" : _zclass;
 	}
 
+	/**
+	 * Sets the parent. If this moves the radio to another radiogroup, the selected
+	 * index of both groups is updated, and the radio is disabled if the new group
+	 * is disabled ({@link Radiogroup#isDisabled}).
+	 */
 	public void setParent(Component parent) {
 		Radiogroup oldgp = null;
 
@@ -254,8 +290,10 @@ public class Radio extends Checkbox {
 		render(renderer, "radiogroup", _group);
 	}
 
-	/** Processes an AU request.
-	 *
+	/**
+	 * Processes an AU request. It handles onCheck: it updates the selection of
+	 * the radio, of its radiogroup and of the model of the radiogroup, if any, and
+	 * posts the {@link CheckEvent}.
 	 * @since 5.0.0
 	 */
 	public void service(org.zkoss.zk.au.AuRequest request, boolean everError) {

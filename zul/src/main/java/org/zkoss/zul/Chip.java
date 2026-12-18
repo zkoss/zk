@@ -22,15 +22,24 @@ import org.zkoss.zul.impl.LabelImageElement;
 import org.zkoss.zul.impl.Utils;
 
 /**
- * A display-only chip used to show categories, statuses, or keywords,
- * with an optional close button and a severity theme.
+ * A small display-only label for a category, a status or a keyword, with an
+ * optional icon, an optional close button and a color set by its severity
+ * ({@link #setSeverity}). It cannot have children.
  *
- * <p><b>There is no {@code color} attribute on this component.</b> To
- * customize appearance, either set the {@code style} attribute (e.g.
- * {@code style="--zk-chip-background-color: #6366f1;"}) or override the CSS
- * custom properties {@code --zk-chip-background-color} /
- * {@code --zk-chip-color} / {@code --zk-chip-border-color} declared in
- * {@code chip.less}.
+ * <pre>{@code
+ * <chip label="Approved" severity="success" rounded="true"/>
+ * <chip label="Draft" closable="true"/>
+ * }</pre>
+ *
+ * <p>Events: onClose, sent when the user clicks the close button; by default the
+ * chip is removed ({@link #onClose}).
+ *
+ * <p>There is no attribute for the color. To use another color, override the
+ * CSS custom properties of the chip in its {@code style} or a stylesheet. Their
+ * names depend on the theme: {@code --zk-chip-bg}, {@code --zk-chip-border} and
+ * {@code --zk-chip-color} in Marble, the default theme, for example
+ * {@code style="--zk-chip-bg: #6366f1;"}; {@code --zk-chip-background-color},
+ * {@code --zk-chip-border-color} and {@code --zk-chip-color} in IceBlue.
  *
  * <p>Default {@link #getZclass}: "z-chip".
  *
@@ -52,23 +61,38 @@ public class Chip extends LabelImageElement implements Disable {
 	private boolean _closable;
 	private boolean _disabled;
 
+	/**
+	 * Constructs a chip with no label.
+	 */
 	public Chip() {
 	}
 
+	/**
+	 * Constructs a chip with a label.
+	 * @param label the label, see {@link #setLabel}
+	 */
 	public Chip(String label) {
 		super(label);
 	}
 
-	/** Returns the severity (color theme).
+	/**
+	 * Returns the severity, which sets the color of the chip: "info", "success",
+	 * "warning", "error" or "neutral".
+	 *
 	 * <p>Default: "info".
+	 * @return the severity
 	 */
 	public String getSeverity() {
 		return _severity;
 	}
 
-	/** Sets the severity.
-	 * @param severity one of "info", "success", "warning", "error", "neutral".
-	 *        Pass null to reset to the default ("info").
+	/**
+	 * Sets the severity, which sets the color of the chip.
+	 * @param severity one of "info", "success", "warning", "error" and "neutral";
+	 * null is the same as "info"
+	 * @throws WrongValueException if severity is not null and not one of the
+	 * values above
+	 * @see #getSeverity
 	 */
 	public void setSeverity(String severity) throws WrongValueException {
 		severity = Utils.checkEnum(severity, DEFAULT_SEVERITY,
@@ -80,16 +104,23 @@ public class Chip extends LabelImageElement implements Disable {
 		}
 	}
 
-	/** Returns the size of this chip.
-	 * <p>Default: "medium". One of "small" or "medium"; medium maps to the
-	 * default 22px row, small reduces the row height for dense layouts.
+	/**
+	 * Returns the size of the chip: "medium", or "small", which is shorter and
+	 * uses a smaller font, for dense layouts.
+	 *
+	 * <p>Default: "medium".
+	 * @return the size
 	 */
 	public String getSize() {
 		return _size;
 	}
 
-	/** Sets the chip size.
-	 * @param size "small" or "medium". Pass null to reset to the default ("medium").
+	/**
+	 * Sets the size of the chip.
+	 * @param size "small" or "medium"; null is the same as "medium"
+	 * @throws WrongValueException if size is not null and not one of the values
+	 * above
+	 * @see #getSize
 	 */
 	public void setSize(String size) throws WrongValueException {
 		size = Utils.checkEnum(size, DEFAULT_SIZE, "size must be small or medium: ", "small", "medium");
@@ -99,16 +130,20 @@ public class Chip extends LabelImageElement implements Disable {
 		}
 	}
 
-	/** Whether this chip is non-interactive. Disabled chips ignore close
-	 * clicks and render at reduced opacity.
+	/**
+	 * Returns whether this chip is disabled: it is shown faded, its close button
+	 * is disabled, and {@link #onClose} does not remove it.
+	 *
+	 * <p>Default: false.
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
-	/** Sets whether this chip is non-interactive. Disabled chips ignore close
-	 * clicks and render at reduced opacity.
-	 * @param disabled whether the chip is disabled. Calls smartUpdate when changed.
+	/**
+	 * Sets whether this chip is disabled.
+	 * @param disabled whether to disable the chip
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -117,13 +152,20 @@ public class Chip extends LabelImageElement implements Disable {
 		}
 	}
 
-	/** Whether this chip is rounded (pill-shaped). */
+	/**
+	 * Returns whether this chip has fully rounded ends (pill-shaped).
+	 *
+	 * <p>Default: false.
+	 * @return whether the chip has fully rounded ends
+	 */
 	public boolean isRounded() {
 		return _rounded;
 	}
 
-	/** Sets whether this chip is rounded (pill-shaped).
-	 * @param rounded whether the chip is rounded. Calls smartUpdate when changed.
+	/**
+	 * Sets whether this chip has fully rounded ends (pill-shaped).
+	 * @param rounded whether to round the chip
+	 * @see #isRounded
 	 */
 	public void setRounded(boolean rounded) {
 		if (_rounded != rounded) {
@@ -132,13 +174,21 @@ public class Chip extends LabelImageElement implements Disable {
 		}
 	}
 
-	/** Whether this chip displays a close button. */
+	/**
+	 * Returns whether this chip shows a close button, which sends onClose when
+	 * clicked.
+	 *
+	 * <p>Default: false.
+	 * @return whether the close button is shown
+	 */
 	public boolean isClosable() {
 		return _closable;
 	}
 
-	/** Sets whether this chip displays a close button.
-	 * @param closable whether the chip displays a close button. Calls smartUpdate when changed.
+	/**
+	 * Sets whether this chip shows a close button.
+	 * @param closable whether to show the close button
+	 * @see #isClosable
 	 */
 	public void setClosable(boolean closable) {
 		if (_closable != closable) {
@@ -167,11 +217,13 @@ public class Chip extends LabelImageElement implements Disable {
 			render(renderer, "disabled", _disabled);
 	}
 
-	/** Handles the onClose event sent when the close button is clicked.
-	 * <p>Default: detach this chip. Override or use {@code event.stopPropagation()}
-	 * to keep the chip visible. Follows the same pattern as
-	 * {@link Window#onClose} — the framework's event-dispatch machinery
-	 * skips the default handler when a prior listener stops propagation.
+	/**
+	 * Handles the onClose event, sent when the user clicks the close button:
+	 * detaches this chip, unless it is disabled ({@link #isDisabled}).
+	 *
+	 * <p>To keep the chip, override this method, or stop the propagation of the
+	 * event in an onClose listener ({@code event.stopPropagation()}): a listener
+	 * runs before this method, which is then skipped.
 	 * @since 11.0.0
 	 */
 	public void onClose() {
@@ -183,6 +235,9 @@ public class Chip extends LabelImageElement implements Disable {
 		detach();
 	}
 
+	/**
+	 * Returns false: a chip cannot have children.
+	 */
 	@Override
 	public boolean isChildable() {
 		return false;

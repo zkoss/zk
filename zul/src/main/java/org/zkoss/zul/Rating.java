@@ -29,15 +29,19 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A rating component provides a icon based rating input.
- * The default icon is Unicode \u2605 star icon.
- * Icons could be set to unicode icons by specifying Unicode.
- * (for example: \u260E)
- * Or even Font Awesome icons with the prefix z-icon.
- * (for example: z-icon-home)
+ * An input that lets the user rate by clicking one of a row of icons, stars by
+ * default. The rating ({@link #getRating}) is the number of highlighted icons,
+ * from 0 to {@link #getMax}.
  *
- * The selectedIndex decides the rating input of this component.
- * <p>Default {@link #getZclass}: z-rating.
+ * <pre>{@code
+ * <rating max="10" rating="7" cancelable="false"/>
+ * }</pre>
+ *
+ * <p>Events: onChange, sent when the user changes the rating; {@link #getRating}
+ * holds the new rating when the event is processed. While the rating is disabled
+ * or read-only, the user cannot change it.
+ *
+ * <p>Default {@link #getZclass}: null, in which case the browser uses "z-rating".
  *
  * @author wenninghsu
  * @since 8.6.0
@@ -63,16 +67,21 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	private String _iconSclass = "z-icon-star";
 
 	/**
-	 * Returns the iconSclass name of this rating.
-	 * @return the iconSclass name
+	 * Returns the CSS class of the icons, such as "z-icon-heart" for another icon
+	 * of the icon font.
+	 *
+	 * <p>Default: "z-icon-star".
+	 * @return the CSS class of the icons
 	 */
 	public String getIconSclass() {
 		return _iconSclass;
 	}
 
 	/**
-	 * Sets the iconSclass name of this rating.
-	 * @param iconSclass String
+	 * Sets the CSS class of the icons.
+	 * @param iconSclass the CSS class of the icons; null shows the default star
+	 * icon
+	 * @see #getIconSclass
 	 */
 	public void setIconSclass(String iconSclass) {
 		if (!Objects.equals(_iconSclass, iconSclass)) {
@@ -82,18 +91,22 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns the orientation of this rating component.
-	 * Default: horizontal if not specified.
-	 * @return vertical or horizontal.
+	 * Returns how the icons are arranged: "horizontal", in a row filled from the
+	 * left, or "vertical", in a column filled from the bottom.
+	 *
+	 * <p>Default: "horizontal".
+	 * @return the orientation of the icons
 	 */
 	public String getOrient() {
 		return _orient;
 	}
 
 	/**
-	 * Sets the orientation of this rating component.
-	 * Default: horizontal if not specified.
-	 * @param orient vertical or horizontal.
+	 * Sets how the icons are arranged. The value is not checked: any value other
+	 * than "horizontal", null included, is stored as given but rendered as
+	 * "vertical". A change redraws the whole component.
+	 * @param orient "horizontal" or "vertical"
+	 * @see #getOrient
 	 */
 	public void setOrient(String orient) {
 		if (!Objects.equals(_orient, orient)) {
@@ -103,16 +116,25 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns the rating.
-	 * @return the rating input
+	 * Returns the rating: the number of highlighted icons, from 0 (no rating) to
+	 * {@link #getMax}.
+	 *
+	 * <p>Default: 0.
+	 * @return the rating, from 0 to the maximal rating
 	 */
 	public int getRating() {
 		return _rating;
 	}
 
 	/**
-	 * Sets the rating.
-	 * @param rating
+	 * Sets the rating. No onChange event is sent. Until the component is first
+	 * rendered, the value is not checked here, so the order of the rating and
+	 * max attributes does not matter; rendering then throws {@link UiException}
+	 * if it is greater than {@link #getMax}.
+	 * @param rating the rating, from 0 to {@link #getMax}
+	 * @throws UiException if the component has been rendered and rating is
+	 * negative or greater than {@link #getMax}
+	 * @see #getRating
 	 */
 	public void setRating(int rating) {
 		if (isInitialized() && (rating > _max || rating < 0)) {
@@ -125,20 +147,21 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns whether this rating component is cancelable.
-	 * If true, the rating could be cancelled by clicking the rated rating again.
-	 * Default: true
-	 * @return true if enabled
+	 * Returns whether the user can clear the rating by clicking the icon of the
+	 * current rating again, which sets the rating to 0.
+	 *
+	 * <p>Default: true.
+	 * @return whether clicking the current rating clears it
 	 */
 	public boolean isCancelable() {
 		return _cancelable;
 	}
 
 	/**
-	 * Sets whether to enable the cancel feature.
-	 * If true, the rating could be cancel by clicking the rated rating again.
-	 * Default: true
-	 * @param cancelable
+	 * Sets whether the user can clear the rating by clicking the icon of the
+	 * current rating again.
+	 * @param cancelable whether the rating can be cleared
+	 * @see #isCancelable
 	 */
 	public void setCancelable(boolean cancelable) {
 		if (_cancelable != cancelable) {
@@ -148,18 +171,22 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns the max rating of this rating component.
-	 * Default: 5
-	 * @return max rate
+	 * Returns the maximal rating, which is also the number of icons.
+	 *
+	 * <p>Default: 5.
+	 * @return the maximal rating
 	 */
 	public int getMax() {
 		return _max;
 	}
 
 	/**
-	 * Sets the max rate of this rating component.
-	 * Default: 5
-	 * @param max
+	 * Sets the maximal rating, which is also the number of icons. A change
+	 * redraws the whole component.
+	 * @param max the maximal rating, greater than 0
+	 * @throws UiException if max is not positive, or if the component has been
+	 * rendered and max is less than {@link #getRating}
+	 * @see #getMax
 	 */
 	public void setMax(int max) {
 		if (max <= 0)
@@ -174,16 +201,20 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns if this rating component is disabled.
-	 * @return boolean
+	 * Returns whether this component is disabled, so the user cannot change the
+	 * rating.
+	 *
+	 * <p>Default: false.
 	 */
 	public boolean isDisabled() {
 		return _disabled;
 	}
 
 	/**
-	 * Sets whether this component is disabled, means the rating is not changeable.
- 	 * @param disabled
+	 * Sets whether this component is disabled, so the user cannot change the
+	 * rating.
+	 * @param disabled whether to disable the component
+	 * @see #isDisabled
 	 */
 	public void setDisabled(boolean disabled) {
 		if (_disabled != disabled) {
@@ -193,16 +224,20 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 	}
 
 	/**
-	 * Returns if this rating component is readonly.
-	 * @return boolean
+	 * Returns whether this component is read-only, so the user cannot change the
+	 * rating. Unlike {@link #isDisabled}, it is not shown as disabled.
+	 *
+	 * <p>Default: false.
 	 */
 	public boolean isReadonly() {
 		return _readonly;
 	}
 
 	/**
-	 * Sets whether this component is readonly.
-	 * @param readonly
+	 * Sets whether this component is read-only, so the user cannot change the
+	 * rating.
+	 * @param readonly whether to make the component read-only
+	 * @see #isReadonly
 	 */
 	public void setReadonly(boolean readonly) {
 		if (_readonly != readonly) {
@@ -283,6 +318,11 @@ public class Rating extends HtmlBasedComponent implements Disable, Readonly {
 		return super.getPropertyAccess(prop);
 	}
 
+	/**
+	 * Processes an AU request. In addition to what
+	 * {@link HtmlBasedComponent#service} handles, it handles onChange: it updates
+	 * {@link #getRating} from the request and posts the onChange event.
+	 */
 	public void service(AuRequest request, boolean everError) {
 		final String cmd = request.getCommand();
 		final Map data = request.getData();
