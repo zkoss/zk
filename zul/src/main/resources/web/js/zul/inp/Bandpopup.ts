@@ -15,11 +15,15 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /**
  * The popup that belongs to a {@link Bandbox} instance.
  *
- * <p>Developer usually listen to the onOpen event that is sent to
- * {@link Bandbox} and then creates proper components as children
+ * Developers usually listen to the `onOpen` event that is sent to
+ * {@link Bandbox} and then create proper components as children
  * of this component.
  *
- * <p>z-class: z-bandpopup
+ * It closes the popup when the focus moves out of the popup, to the band box's
+ * input included.
+ * The popup width follows its `hflex="min"` size when it has one.
+ *
+ * @defaultValue z-class: z-bandpopup
  */
 @zk.WrapClass('zul.inp.Bandpopup')
 export class Bandpopup extends zul.Widget {
@@ -29,7 +33,6 @@ export class Bandpopup extends zul.Widget {
 	/** @internal */
 	_shallClosePopup?: boolean;
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		jq(this.$n())
@@ -37,7 +40,6 @@ export class Bandpopup extends zul.Widget {
 			.on('focusout', this._focusout.bind(this));
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		jq(this.$n())
 			.off('focusout', this._focusout.bind(this))
@@ -87,7 +89,6 @@ export class Bandpopup extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override afterChildrenMinFlex_(orient: zk.FlexOrient): void {
 		if (orient == 'w') {
 			const pp = this.parent?.$n('pp');
@@ -99,7 +100,6 @@ export class Bandpopup extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		if (evt.domTarget == this.$n())
 			this.parent!.focus();

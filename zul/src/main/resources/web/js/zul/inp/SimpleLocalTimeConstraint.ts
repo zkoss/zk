@@ -14,10 +14,19 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * A simple time constraint.
+ *
+ * @remarks
+ * It adds the following items, times in `HHmmss`, to the constraint string of
+ * {@link SimpleConstraint}, such as `between 090000 and 180000`:
+ * - `between t1 and t2`: only the times from `t1` to `t2`, inclusive;
+ * - `before t`, `after t`: only the times up to, or from, `t`, inclusive.
+ *
+ * Only the time of the day is compared, not the date.
  * @since 9.0.0
  */
 @zk.WrapClass('zul.inp.SimpleLocalTimeConstraint')
 export class SimpleLocalTimeConstraint extends zul.inp.SimpleConstraint {
+	/** The format of the times in the constraint string, which is fixed. */
 	readonly format = 'HHmmss';
 	/** @internal */
 	_wgt: zul.inp.FormatWidget<DateImpl>;
@@ -29,9 +38,11 @@ export class SimpleLocalTimeConstraint extends zul.inp.SimpleConstraint {
 	_end?: DateImpl;
 	
 	/**
-	 * It can be String or number, the number or name of flag,
-	 * such as "no positive", 0x0001.
-	 * @param wgt - datebox
+	 * Creates a time constraint.
+	 * @param a - a constraint string, a number of flags that is compatible with the
+	 * server, or an object of flags.
+	 * @param wgt - the widget that the constraint belongs to (such as a timebox); its
+	 * time zone and symbols are used to read the times.
 	 */
 	constructor(a: unknown, wgt: zul.inp.FormatWidget<DateImpl>) {
 		super(a);
@@ -39,7 +50,11 @@ export class SimpleLocalTimeConstraint extends zul.inp.SimpleConstraint {
 		this._localizedSymbols = wgt._localizedSymbols;
 	}
 
-	/** @internal */
+	/**
+	 * Parses `between`, `before` and `after`; the other items are left to
+	 * {@link SimpleConstraint.parseConstraint_}.
+	 * @param constraint - one item of the constraint, trimmed and in lower case.
+	 */
 	override parseConstraint_(constraint: string): void {
 		var len = this.format.length + 1,
 			arr = this._cstArr,
@@ -67,6 +82,13 @@ export class SimpleLocalTimeConstraint extends zul.inp.SimpleConstraint {
 		return super.parseConstraint_(constraint);
 	}
 
+	/**
+	 * Validates a value against the flags, and a date by its time of the day against
+	 * the allowed range.
+	 * @param wgt - the widget that holds the value.
+	 * @param val - the value: a string, a number or a date.
+	 * @returns the error message, or `undefined` if the value is valid.
+	 */
 	override validate(wgt: zk.Widget, val: unknown): zul.inp.SimpleConstraintErrorMessages | string | undefined {
 		var result = super.validate(wgt, val);
 		if (val instanceof DateImpl) {
@@ -86,7 +108,9 @@ export class SimpleLocalTimeConstraint extends zul.inp.SimpleConstraint {
 	}
 
 	/**
-	 * @returns the message about out of range value
+	 * Returns the message about the out of range value, with the allowed range
+	 * formatted in the format of the widget.
+	 * @returns the message.
 	 */
 	outOfRangeValue(): string {
 		var format = this._wgt._format,

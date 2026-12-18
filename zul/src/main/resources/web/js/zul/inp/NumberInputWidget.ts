@@ -22,6 +22,10 @@ zk.load('zul.lang', function () {
 });
 /**
  * A skeletal implementation for number-type input box.
+ *
+ * @remarks
+ * Only the characters of a number (digits, the minus, percent and grouping symbols)
+ * can be typed or pasted; {@link Decimalbox} and {@link Doublebox} allow more.
  * @since 5.0.8
  */
 @zk.WrapClass('zul.inp.NumberInputWidget')
@@ -36,45 +40,55 @@ export class NumberInputWidget<ValueType> extends zul.inp.FormatWidget<ValueType
 	_max?: number;
 
 	/**
-	 * @returns the rounding mode.
-	 * <ul>
-	 * <li>0: ROUND_UP</li>
-	 * <li>1: ROUND_DOWN</li>
-	 * <li>2: ROUND_CEILING</li>
-	 * <li>3: ROUND_FLOOR</li>
-	 * <li>4: ROUND_HALF_UP</li>
-	 * <li>5: ROUND_HALF_DOWN</li>
-	 * <li>6: ROUND_HALF_EVEN</li>
-	 * <li>7: ROUND_UNNECESSARY</li>
-	 * </ul>
+	 * Returns the rounding mode:
+	 * - 0: ROUND_UP
+	 * - 1: ROUND_DOWN
+	 * - 2: ROUND_CEILING
+	 * - 3: ROUND_FLOOR
+	 * - 4: ROUND_HALF_UP
+	 * - 5: ROUND_HALF_DOWN
+	 * - 6: ROUND_HALF_EVEN
+	 * - 7: ROUND_UNNECESSARY (the server decides whenever rounding is required)
+	 * @returns the rounding mode, or `undefined` until the server sends it.
+	 * @defaultValue `undefined` (ROUND_HALF_EVEN, 6, on the server)
 	 */
 	getRounding(): number | undefined {
 		return this._rounding;
 	}
 
 	/**
-	 * Sets the rounding mode.
-	 * <ul>
-	 * <li>0: ROUND_UP</li>
-	 * <li>1: ROUND_DOWN</li>
-	 * <li>2: ROUND_CEILING</li>
-	 * <li>3: ROUND_FLOOR</li>
-	 * <li>4: ROUND_HALF_UP</li>
-	 * <li>5: ROUND_HALF_DOWN</li>
-	 * <li>6: ROUND_HALF_EVEN</li>
-	 * <li>7: ROUND_UNNECESSARY</li>
-	 * </ul>
-	 * @param rounding - mode
+	 * Sets the rounding mode. See {@link getRounding} for the modes.
+	 * @param rounding - the mode, from 0 to 7.
+	 * @returns this widget.
+	 * @see {@link getRounding}
 	 */
 	setRounding(rounding: number): this {
 		this._rounding = rounding;
 		return this;
 	}
 
+	/**
+	 * Returns the symbols of the locale that this widget uses to read and show a
+	 * number (minus, percent, grouping and decimal separators).
+	 * @returns the symbols, or `undefined` for the symbols of the browser's language
+	 * that `zk` holds.
+	 * @defaultValue `undefined` (`null` on the server, the current locale)
+	 */
 	getLocalizedSymbols(): zk.LocalizedSymbols | undefined {
 		return this._localizedSymbols;
 	}
 
+	/**
+	 * Sets the symbols of the locale of this widget, and re-renders it.
+	 * @param localizedSymbols - the JSON text of `[localeName, symbols]` that the
+	 * server sends; the symbols of a locale are kept and shared. An empty value
+	 * means no symbols.
+	 * @param opts - it re-renders the widget whenever symbols are given, as the
+	 * comparison with the previous symbols object never matches, so `force` adds
+	 * nothing.
+	 * @returns this widget.
+	 * @see {@link getLocalizedSymbols}
+	 */
 	setLocalizedSymbols(localizedSymbols?: string, opts?: Record<string, boolean>): this {
 		const o = this._localizedSymbols;
 
@@ -99,15 +113,17 @@ export class NumberInputWidget<ValueType> extends zul.inp.FormatWidget<ValueType
 	}
 
 	/**
-	 * @returns a string of keystrokes that are allowed.
+	 * Returns the keystrokes that are allowed: a string of the characters that can be
+	 * typed or pasted. Override it to allow more, as {@link Doublebox} allows the
+	 * decimal separator and `e`.
+	 * @returns the allowed characters.
+	 * @protected
 	 * @since 5.0.8
-	 * @internal
 	 */
 	getAllowedKeys_(): string {
 		return this._allowKeys ?? _allowKeys;
 	}
 
-	/** @internal */
 	override doKeyPress_(evt: zk.Event): void {
 		//Bug ZK-1373: ALTGR + 3 key in Spanish keyboard is a combination of Ctrl + Alt + 3 for € sign.
 		if (evt.ctrlKey && evt.altKey)
@@ -116,7 +132,6 @@ export class NumberInputWidget<ValueType> extends zul.inp.FormatWidget<ValueType
 			super.doKeyPress_(evt);
 	}
 
-	/** @internal */
 	override doPaste_(evt: zk.Event): void {
 		//Bug ZK-3838: add a paste event dealer
 		var inp = this.getInputNode(),
@@ -129,11 +144,15 @@ export class NumberInputWidget<ValueType> extends zul.inp.FormatWidget<ValueType
 		super.doPaste_(evt);
 	}
 
+	/**
+	 * Returns the type of the input element.
+	 * @returns the type, such as `text`.
+	 * @defaultValue `text`
+	 */
 	override getType(): string {
 		return this._type;
 	}
 
-	/** @internal */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ attr = super.domAttrs_(no);
 		if ((!no || !no.text) && zk.mobile)

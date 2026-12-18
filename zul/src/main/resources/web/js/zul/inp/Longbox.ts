@@ -13,13 +13,23 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An edit box for holding an integer.
+ * An edit box for holding a long integer.
+ *
+ * @remarks
+ * The value is a `zk.Long`, from -9223372036854775808 to 9223372036854775807, so
+ * that it does not lose digits as a `number` does.
+ *
  * @defaultValue {@link getZclass}: z-longbox.
  */
 @zk.WrapClass('zul.inp.Longbox')
 export class Longbox extends zul.inp.NumberInputWidget<zk.Long> {
-	//bug #2997037, cannot enter large long integer into longbox
-	/** @internal */
+	/**
+	 * Coerces the text into a `zk.Long`. Bug #2997037: a large long integer can be
+	 * entered.
+	 * @param value - the text.
+	 * @returns `undefined` for an empty text; an error for a text that is not an
+	 * integer or is out of the range of 64 bits; otherwise the value.
+	 */
 	override coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | zk.Long | undefined {
 		if (!value) return undefined;
 
@@ -35,7 +45,6 @@ export class Longbox extends zul.inp.NumberInputWidget<zk.Long> {
 		return val;
 	}
 
-	/** @internal */
 	override coerceToString_(value?: zk.Long | string): string {
 		var fmt = this._format;
 		return value != null ? typeof value == 'string' ? value :
@@ -62,12 +71,10 @@ export class Longbox extends zul.inp.NumberInputWidget<zk.Long> {
 		return false;
 	}
 
-	/** @internal */
 	override marshall_(val: zk.Long | undefined): string | undefined {
 		return val ? val.$toString() : val;
 	}
 
-	/** @internal */
 	override unmarshall_(val: string | number): zk.Long | '' | 0 {
 		return val ? new zk.Long(val) : val as '' | 0;
 	}

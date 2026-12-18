@@ -41,6 +41,13 @@ function _updateFixedDigits(wgt: Doublespinner, val?: number): void {
 /**
  * An edit box for holding a constrained double.
  *
+ * @remarks
+ * The user can step the value by the Up and Down keys, and by pressing the buttons
+ * (which keep stepping while pressed, unless the za11y module is loaded). A value
+ * that would go beyond the constraint's `min` or `max` is not applied. The number of
+ * decimal digits is kept as that of the step or the value, whichever has more, so
+ * `0.1 + 0.2` shows `0.3`.
+ *
  * @defaultValue {@link getZclass}: z-doublespinner.
  * @since 5.0.6
  */
@@ -50,6 +57,7 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	_step = 1;
 	/** @internal */
 	_buttonVisible = true;
+	/** The id of the interval that keeps stepping while a button is pressed, if any. */
 	timerId?: number;
 	/** @internal */
 	_currentbtn?: HTMLElement;
@@ -59,14 +67,21 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	_fixedDigits?: number;
 
 	/**
-	 * @returns the step of double spinner
+	 * Returns the step of the double spinner: how much one step by a button or a key
+	 * adds to, or subtracts from, the value.
+	 * @returns the step.
+	 * @defaultValue `1`
 	 */
 	getStep(): number {
 		return this._step;
 	}
 
 	/**
-	 * Set the step of dobule spinner
+	 * Sets the step of the double spinner.
+	 * @param step - the step.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getStep}
 	 */
 	setStep(step: number, opts?: Record<string, boolean>): this {
 		const o = this._step;
@@ -80,7 +95,8 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	}
 
 	/**
-	 * @returns whether the button (on the right of the textbox) is visible.
+	 * Returns whether the button (on the right of the textbox) is visible.
+	 * @returns `true` if the button is shown.
 	 * @defaultValue `true`.
 	 */
 	isButtonVisible(): boolean {
@@ -89,6 +105,10 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 
 	/**
 	 * Sets whether the button (on the right of the textbox) is visible.
+	 * @param buttonVisible - whether to show the button.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
 		const o = this._buttonVisible;
@@ -101,17 +121,29 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		return this;
 	}
 
+	/**
+	 * Returns whether the widget is in the rounded mold.
+	 * @returns always `true`.
+	 */
 	override inRoundedMold(): boolean {
 		return true;
 	}
 
 	/**
-	 * @returns the value in double. If null, zero is returned.
+	 * Returns the value in double.
+	 * @returns the value, or `undefined` if there is none (unlike the server side,
+	 * which returns zero).
 	 */
 	doubleValue(): number | undefined {
 		return super.getValue();
 	}
 
+	/**
+	 * Sets the constraint. A string that does not start with `[` is parsed as a
+	 * {@link SimpleDoubleSpinnerConstraint}, and its `min` and `max` bound the stepping.
+	 * @param constraint - the constraint, such as `no negative, min 0 max 10`.
+	 * @returns this widget.
+	 */
 	override setConstraint(constraint: string): this {
 		if (typeof constraint == 'string' && !constraint.startsWith('[')/*by server*/) {
 			var simpleDoubleSpinnerConstraint = new zul.inp.SimpleDoubleSpinnerConstraint(constraint);
@@ -123,7 +155,13 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Coerces the text into a `number`, as {@link Doublebox} does, and keeps the number
+	 * of the decimal digits for stepping.
+	 * @param value - the text.
+	 * @returns `undefined` for an empty text; an error for a text that is not a
+	 * number or is too long to keep its digits; otherwise the number.
+	 */
 	override coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | number | undefined {//copy from doublebox
 		// B50-3322816
 		if (!value) return undefined;
@@ -175,7 +213,13 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		return val;
 	}
 
-	/** @internal */
+	/**
+	 * Coerces the value into text. A whole number is shown with the same number of
+	 * decimal digits as the step has, and at least one (step 1: 3 gives `3.0`).
+	 * If a format is set, the format is used.
+	 * @param value - the value.
+	 * @returns the text, formatted if a format is specified.
+	 */
 	override coerceToString_(value?: number | string): string {//copy from intbox
 		var fmt = this._format,
 			DECIMAL = this._localizedSymbols ? this._localizedSymbols.DECIMAL : zk.DECIMAL;
@@ -198,7 +242,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	onHide = undefined; // FIXME: requires further observation
 	validate = undefined; // FIXME: requires further observation
 
-	/** @internal */
 	override doKeyDown_(evt: zk.Event): void {
 		var inp = this.getInputNode()!;
 		if (inp.disabled || inp.readOnly)
@@ -262,7 +305,7 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	 * untouched (WCAG 2.5.2 Pointer Cancellation, Level A).
 	 *
 	 * @returns `false`; the za11y module overrides this to `true`.
-	 * @internal
+	 * @protected
 	 */
 	shallStepOnRelease_(): boolean {
 		return false;
@@ -286,7 +329,9 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 	}
 
 	/**
-	 * Sets bound value if the value out of range
+	 * Fills the input with a start value if it is empty: `0` if it is within the
+	 * constraint's `min` and `max`, otherwise `min` (or `max` if only `max` is set).
+	 * It does nothing if the input has a text.
 	 */
 	checkValue(): void {
 		var inp = this.getInputNode()!,
@@ -370,20 +415,17 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		jq('.' + this.$s('icon'), this.$n('btn')).removeClass(this.$s('active'));
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 
 		zul.inp.RoundUtl.doFocus_(this);
 	}
 
-	/** @internal */
 	override doBlur_(evt: zk.Event): void {
 		super.doBlur_(evt);
 		zul.inp.RoundUtl.doBlur_(this);
 	}
 
-	/** @internal */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		if (!simulated && this._inplace)
 			jq(this.$n()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
@@ -391,7 +433,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		return super.afterKeyDown_(evt, simulated);
 	}
 
-	/** @internal */
 	override getAllowedKeys_(): string {
 		var symbols = this._localizedSymbols;
 		return super.getAllowedKeys_()
@@ -399,7 +440,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		//supports scientific expression such as 1e2
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -411,7 +451,6 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		zWatch.listen({onSize: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.timerId) {
 			clearTimeout(this.timerId);
@@ -426,17 +465,26 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class of the icon of the up button.
+	 * @returns the icon class.
+	 * @defaultValue `'z-icon-angle-up'`
+	 * @protected
+	 */
 	getBtnUpIconClass_(): string {
 		return 'z-icon-angle-up';
 	}
 
-	/** @internal */
+	/**
+	 * Returns the CSS class of the icon of the down button.
+	 * @returns the icon class.
+	 * @defaultValue `'z-icon-angle-down'`
+	 * @protected
+	 */
 	getBtnDownIconClass_(): string {
 		return 'z-icon-angle-down';
 	}
 
-	/** @internal */
 	override shallHtmlAutocompleteOff_(): boolean {
 		return !this.hasCustomHtmlAutocomplete_();
 	}

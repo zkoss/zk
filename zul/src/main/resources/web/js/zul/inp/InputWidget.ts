@@ -15,12 +15,18 @@ it will be useful, but WITHOUT ANY WARRANTY.
 /** The input related widgets, such as textbox and combobox.
  */
 
+/** The result of {@link InputWidget.coerceFromString_} for a text it cannot coerce. */
 export interface CoerceFromStringResult {
+	/** Whether the server has to coerce and validate the text. */
 	server?: boolean;
+	/** The error message, if the text is not acceptable. */
 	error?: string;
 }
+/** The result of validating the text of an input widget. */
 export interface InputValidationResult<ValueType> extends CoerceFromStringResult {
+	/** The coerced value, if the text is valid. */
 	value?: ValueType;
+	/** The text as typed, when only the server can coerce it. */
 	rawValue?: string;
 }
 
@@ -37,7 +43,13 @@ var _keyIgnorable = zk.opera ? function (code: number) {
  * @since 5.0.7
  */
 export var RoundUtl = {
-	// @since 7.0.0
+	/**
+	 * Shows or hides the button of a rounded input, and widens the input box when
+	 * it is hidden.
+	 * @param wgt - the input widget that has a button (`-btn`).
+	 * @param v - whether the button is visible.
+	 * @since 7.0.0
+	 */
 	buttonVisible<T>(wgt: InputWidget<T>, v: boolean): void {
 		var n = wgt.$n('btn');
 		if (n) {
@@ -78,14 +90,22 @@ export var RoundUtl = {
 zul.inp.RoundUtl = RoundUtl;
 
 /**
- * A skeletal implementation for a input widget.
+ * A skeletal implementation for an input widget.
  *
- * <p>The delay to send the onChanging event is controlled by
+ * The delay to send the `onChanging` event is controlled by
  * {@link onChangingDelay}, which is default to 350.
  * To change it, you can specify the following in a ZUL file.
  * ```html
  * <script content="zk.afterLoad('zul.inp',function(){zul.inp.InputWidget.onChangingDelay=1000;})"?>
  * ```
+ *
+ * @remarks
+ * When the user leaves the input, the widget validates the text with the constraint
+ * ({@link setConstraint}) and, if it is valid and changed, sends `onChange` to the
+ * server. An invalid text shows an error box and is not sent, unless the server
+ * has to validate it. The widget sends `onChanging` while typing if the event is
+ * listened to, `onChange` too while typing if `instant` is set, and `onError` when
+ * the validation fails.
  */
 @zk.WrapClass('zul.inp.InputWidget')
 export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElement> {
@@ -152,14 +172,17 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	_inplace?: boolean;
 
 	/**
-	 * @returns the name of this component.
-	 * @defaultValue `null`.
-	 * <p>Don't use this method if your application is purely based
+	 * Returns the name of this component.
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
+	 * @returns the name, or `undefined` if not set.
+	 * @defaultValue `undefined` (`null` on the server)
 	 */
 	getName(): string | undefined {
 		return this._name;
@@ -167,14 +190,19 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets the name of this component.
-	 * <p>Don't use this method if your application is purely based
+	 *
+	 * Don't use this method if your application is purely based
 	 * on ZK's event-driven model.
-	 * <p>The name is used only to work with "legacy" Web application that
+	 *
+	 * The name is used only to work with "legacy" Web application that
 	 * handles user's request by servlets.
 	 * It works only with HTTP/HTML-based browsers. It doesn't work
 	 * with other kind of clients.
 	 *
 	 * @param name - the name of this component.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getName}
 	 */
 	setName(name: string, opts?: Record<string, boolean>): this {
 		const o = this._name;
@@ -190,7 +218,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns whether it is disabled.
+	 * Returns whether it is disabled.
+	 * @returns `true` if the input is disabled.
 	 * @defaultValue `false`.
 	 */
 	isDisabled(): boolean {
@@ -199,6 +228,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets whether it is disabled.
+	 * @param disabled - whether it is disabled.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
@@ -217,7 +250,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns whether it is readonly.
+	 * Returns whether it is readonly.
+	 * @returns `true` if the user cannot change the text.
 	 * @defaultValue `false`.
 	 */
 	isReadonly(): boolean {
@@ -226,6 +260,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets whether it is readonly.
+	 * @param readonly - whether it is readonly.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isReadonly}
 	 */
 	setReadonly(readonly: boolean, opts?: Record<string, boolean>): this {
 		const o = this._readonly;
@@ -245,6 +283,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
+	 * Returns the cols, the visible width in characters.
 	 * @returns the cols.
 	 * @defaultValue `0` (non-positive means the same as browser's default).
 	 */
@@ -253,7 +292,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Sets the cols.
+	 * Sets the cols, which determines the visible width, in characters.
+	 * @param cols - the cols; non-positive removes it.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getCols}
 	 */
 	setCols(cols: number, opts?: Record<string, boolean>): this {
 		const o = this._cols;
@@ -279,15 +322,20 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
+	 * Returns the maxlength, the maximum number of characters the user can type.
 	 * @returns the maxlength.
-	 * @defaultValue `0` (non-postive means unlimited).
+	 * @defaultValue `0` (no limit).
 	 */
 	getMaxlength(): number {
 		return this._maxlength;
 	}
 
 	/**
-	 * Sets the maxlength.
+	 * Sets the maxlength. The length includes the format, if specified.
+	 * @param maxlength - the maxlength, a positive number.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getMaxlength}
 	 */
 	setMaxlength(maxlength: number, opts?: Record<string, boolean>): this {
 		const o = this._maxlength;
@@ -303,15 +351,22 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the tab order of this component.
-	 * @defaultValue `0` (means the same as browser's default).
+	 * Returns the tab order of this component.
+	 * @returns the tab order, or `undefined` if not set, which means the same as
+	 * browser's default.
+	 * @defaultValue `undefined` (`0` on the server)
 	 */
 	override getTabindex(): number | undefined {
 		return this._tabindex;
 	}
 
 	/**
-	 * Sets the tab order of this component.
+	 * Sets the tab order of this component. It applies to the input element; a
+	 * `null` removes the attribute.
+	 * @param tabindex - the tab order.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getTabindex}
 	 */
 	override setTabindex(tabindex: number, opts?: Record<string, boolean>): this {
 		const o = this._tabindex;
@@ -331,7 +386,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns whether enable the inplace-editing.
+	 * Returns whether the inplace-editing is enabled.
+	 * @returns `true` if the input looks like a label until it is focused.
 	 * @defaultValue `false`.
 	 */
 	isInplace(): boolean {
@@ -340,7 +396,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets to enable the inplace-editing function that the look and feel is
-	 * like a label.
+	 * like a label. It re-renders the widget.
+	 * @param inplace - whether to enable it.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link isInplace}
 	 */
 	setInplace(inplace: boolean, opts?: Record<string, boolean>): this {
 		const o = this._inplace;
@@ -354,7 +414,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the placeholder text
+	 * Returns the placeholder text, which is displayed when the input is empty.
+	 * @returns the placeholder, or `undefined` if none.
+	 * @defaultValue `undefined` (`null` on the server)
 	 * @since 6.5.0
 	 */
 	getPlaceholder(): string | undefined {
@@ -363,7 +425,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets the placeholder text that is displayed when input is empty.
-	 * Only works for browsers supporting HTML5.
+	 * Only works for browsers supporting HTML5. It re-renders the widget.
+	 * @param placeholder - the placeholder text.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getPlaceholder}
 	 * @since 6.5.0
 	 */
 	setPlaceholder(placeholder: string, opts?: Record<string, boolean>): this {
@@ -378,7 +444,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the additional attributes which is set by setinputAttributes(inputAttributes).
+	 * Returns the additional attributes of the input element, set by
+	 * {@link setInputAttributes}.
+	 * @returns the attributes as a map from name to value, or `undefined` if none.
+	 * @defaultValue `undefined` (`null` on the server)
 	 * @since 8.6.1
 	 */
 	getInputAttributes(): Record<string, string> | undefined {
@@ -387,7 +456,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets some additional attributes to the input html tag in the component.
-	 * this will only reset the additional attributes that are set by this method.
+	 * This will only reset the additional attributes that are set by this method.
+	 * @param inputAttributes - the attributes as a map from name to value.
+	 * @param opts - `force: true` applies the value even if it is unchanged.
+	 * @returns this widget.
+	 * @see {@link getInputAttributes}
 	 * @since 8.6.1
 	 */
 	setInputAttributes(inputAttributes: Record<string, string>, opts?: Record<string, boolean>): this {
@@ -414,8 +487,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns whether to send onChange event as soon as user types in the
-	 * input.
+	 * Returns whether to send the `onChange` event as soon as the user types in
+	 * the input.
+	 * @returns `true` if `onChange` is sent while typing (after the `onChanging` delay).
 	 * @defaultValue `false`.
 	 * @since 6.0.0
 	 */
@@ -424,7 +498,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Sets whether to send onChange event as soon as user types in the input.
+	 * Sets whether to send the `onChange` event as soon as the user types in the input.
+	 * @param instant - whether to send it while typing.
+	 * @returns this widget.
+	 * @see {@link isInstant}
 	 * @since 6.0.0
 	 */
 	setInstant(instant: boolean): this {
@@ -433,8 +510,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the custom style class name applied to the errorbox, if any.
-	 * @defaultValue `null`.
+	 * Returns the custom style class name applied to the errorbox, if any.
+	 * @returns the style class name, or `undefined` if none.
+	 * @defaultValue `undefined` (`null` on the server)
 	 * @since 8.0.1
 	 */
 	getErrorboxSclass(): string | undefined {
@@ -443,6 +521,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets the custom style class name to be applied to the errorbox.
+	 * @param errorboxSclass - the style class name.
+	 * @returns this widget.
+	 * @see {@link getErrorboxSclass}
 	 * @since 8.0.1
 	 */
 	setErrorboxSclass(errorboxSclass: string): this {
@@ -451,8 +532,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the custom style icon class name applied to the errorbox, if any.
-	 * @defaultValue `null`.
+	 * Returns the custom style icon class name applied to the errorbox, if any.
+	 * @returns the icon style class name, or `undefined` if none.
+	 * @defaultValue `undefined` (`null` on the server)
 	 * @since 8.0.1
 	 */
 	getErrorboxIconSclass(): string | undefined {
@@ -461,6 +543,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets the custom style icon class name to be applied to the errorbox.
+	 * @param errorboxIconSclass - the icon style class name.
+	 * @returns this widget.
+	 * @see {@link getErrorboxIconSclass}
 	 * @since 8.0.1
 	 */
 	setErrorboxIconSclass(errorboxIconSclass: string): this {
@@ -469,15 +554,19 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the CSS style of inplace if inplace is not null
+	 * Returns the CSS class that gives the inplace look.
+	 * @returns the inplace class (`z-...-inplace`) if the inplace-editing is enabled,
+	 * or an empty string otherwise.
 	 */
 	getInplaceCSS(): string {
 		return this._inplace ? this.$s('inplace') : '';
 	}
 
 	/**
-	 * Selects the whole text in this input.
-	 * @param start - the starting index of the selection range
+	 * Selects the text in this input, and moves the focus to it if it does not
+	 * have the focus yet. It does nothing if the widget is not rendered.
+	 * @param start - the starting index of the selection range. If both `start`
+	 * and `end` are `null` or `undefined`, the whole text is selected.
 	 * @param end - the ending index of the selection range (excluding).
 	 * 		In other words, the text between start and (end-1) is selected.
 	 */
@@ -496,15 +585,17 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the type.
-	 * @defaultValue text.
+	 * Returns the type of the input element.
+	 * @returns the type, such as `text` or `password`.
+	 * @defaultValue `text`
 	 */
 	getType(): string {
 		return this._type;
 	}
 
 	/**
-	 * @returns whether it is multiline.
+	 * Returns whether it is multiline.
+	 * @returns `true` if the input is a text area.
 	 * @defaultValue `false`.
 	 */
 	isMultiline(): boolean {
@@ -512,8 +603,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns whether is in rounded mold or not.
-	 * @defaultValue `false`, only combo component are true
+	 * Returns whether the widget is in the rounded mold, i.e. the input box and its
+	 * button look as one rounded box.
+	 * @returns `true`; no widget in `zul.inp` overrides it to return `false`.
 	 * @since 7.0.0
 	 */
 	inRoundedMold(): boolean {
@@ -521,8 +613,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the text representing the value in the given format,
-	 * or an empty etring if value is null
+	 * Returns the text representing the value in the given format.
+	 * @returns the text, or an empty string if the value is null.
 	 * @since 5.0.5
 	 */
 	getText(): string {
@@ -530,8 +622,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Sets the text representing the value in the given format.
+	 * Sets the text representing the value in the given format. The text is
+	 * coerced by {@link coerceFromString_} first, then set as the value.
 	 * @param text - the text
+	 * @returns this widget.
+	 * @see {@link getText}
 	 * @since 5.0.5
 	 */
 	setText(text: string): this {
@@ -539,20 +634,27 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the value in the String format.
+	 * Returns the value, in the type this widget holds (a string for a
+	 * {@link Textbox}).
+	 * @returns the value, or `undefined` if there is none.
 	 */
 	getValue(): ValueType | undefined {
 		return this._value;
 	}
 
 	/**
-	 * Sets the value in the String format(assumes no locale issue).
-	 * <p>Notice that the invocation of {@link getValue} won't fire
-	 * the onChange event. To fire it, you have to invoke {@link fireOnChange}
-	 * explicitly.
-	 * @param value - the value.
+	 * Sets the value (assumes no locale issue), and shows it in the input.
+	 *
+	 * Notice that the invocation of this method won't fire
+	 * the `onChange` event. To fire it, you have to invoke {@link fireOnChange}
+	 * explicitly. A value from the user side (not `fromServer`) is validated by the
+	 * constraint first and ignored if it is invalid.
+	 * @param value - the value. A number or a string is taken as the marshalled
+	 * form and converted by {@link unmarshall_}.
 	 * @param fromServer - whether it is called from the server.
 	 * The error message will be cleared if true
+	 * @returns this widget.
+	 * @see {@link getValue}
 	 */
 	setValue(value: ValueType | number | string, fromServer?: boolean): this {
 		var vi: InputValidationResult<ValueType> | undefined;
@@ -579,14 +681,22 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return this;
 	}
 
-	//value object set from server(smartUpdate, renderProperites)
+	/**
+	 * Sets the value that the server sends (`smartUpdate` or the initial render
+	 * of the `value` property): the same as {@link setValue}, after
+	 * {@link unmarshall_}.
+	 * @param value - the marshalled value.
+	 * @param fromServer - whether it is called from the server.
+	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
 	set_value(value: string | number, fromServer?: boolean): void {
 		this.setValue(this.unmarshall_(value), fromServer);
 	}
 
 	/**
-	 * @returns the input node of this widget
+	 * Returns the DOM element of the input.
+	 * @returns the `-real` element if any, or the root element otherwise; `undefined`
+	 * if this widget is not rendered.
 	 */
 	override getInputNode(): HTMLInputElement | undefined {
 		return this.$n('real') ?? this.$n();
@@ -596,7 +706,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return this.getInputNode();
 	}
 
-	/** @internal */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var attrHTML = super.domAttrs_(no);
 		if (!no || !no.text)
@@ -605,10 +714,12 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Attributes for the text control.
+	 * Returns the attributes for the text control: the value, type, size, maxlength,
+	 * tabindex, name, state attributes, placeholder, the input attributes and the
+	 * style.
 	 * Called automatically by {@link domAttrs_} unless `{text:true}` is specified
-	 * @returns String
-	 * @internal
+	 * @returns the HTML attributes, which are encoded.
+	 * @protected
 	 */
 	textAttrs_(): string {
 		var html = '', vHTML;
@@ -650,7 +761,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	 * `autocomplete="off"` when a purpose token was set — otherwise the two attributes
 	 * collide and the token is dropped (WCAG 1.3.5 Identify Input Purpose).
 	 * @returns whether an `autocomplete` entry exists in the input attributes.
-	 * @internal
+	 * @protected
 	 */
 	hasCustomHtmlAutocomplete_(): boolean {
 		return !!this._inputAttributes && 'autocomplete' in this._inputAttributes;
@@ -662,7 +773,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	 * @returns `false`; widgets whose popup or buttons the browser's autofill would
 	 * cover (combobox, spinner) override it to return `true` unless
 	 * {@link hasCustomHtmlAutocomplete_}.
-	 * @internal
+	 * @defaultValue `false`
+	 * @protected
 	 */
 	shallHtmlAutocompleteOff_(): boolean {
 		return false;
@@ -680,7 +792,15 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 
 	/**
 	 * Sets the constraint.
-	 * @defaultValue `null` (means no constraint all all).
+	 *
+	 * A string that does not start with `[` is parsed as a {@link SimpleConstraint}
+	 * (flags such as `no empty`, or a regular expression). The server sends `[s`
+	 * when it alone validates, and `[c` for a custom constraint, in which case the
+	 * server shows the error.
+	 * @param constraint - the constraint, or `undefined` for none. A non-empty one
+	 * makes the current text to be validated the next time.
+	 * @returns this widget.
+	 * @see {@link getConstraint}
 	 */
 	setConstraint(constraint: zul.inp.SimpleConstraint | string | undefined): this {
 		if (typeof constraint == 'string' && !constraint.startsWith('[')/*by server*/)
@@ -693,13 +813,15 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the constraint, or null if no constraint at all.
+	 * Returns the constraint.
+	 * @returns the constraint: a {@link SimpleConstraint}, or a string (`[s` or `[c`)
+	 * if the server validates it, or `undefined` if no constraint at all.
+	 * @defaultValue `undefined` (`null` on the server)
 	 */
 	getConstraint(): zul.inp.SimpleConstraint | string | undefined {
 		return this._cst;
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 
@@ -726,7 +848,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		}
 	}
 
-	/** @internal */
 	override doBlur_(evt: zk.Event): void {
 		InputWidget._stopOnChanging(this, true);
 		if (!zk.alerting && this.shallUpdate_(zk.currentFocus!)) {
@@ -790,7 +911,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns shall be update or not
+	 * Returns whether to send the changes when the input loses the focus.
+	 * @param focus - the widget that gets the focus, if any.
+	 * @returns `true` unless the focus moves to a descendant of this widget (such as
+	 * the popup of a combo widget).
 	 * @internal
 	 */
 	shallUpdate_(focus: zk.Widget): boolean {
@@ -798,42 +922,35 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * @returns the error message that is caused when user entered invalid value,
-	 * or null if no error at all.
-	 *
-	 * <p>
-	 * The error message is set when user has entered a wrong value, or setValue
-	 * is called with a wrong value. It is cleared once a correct value is
-	 * assigned.
-	 *
-	 * <p>
-	 * If the error message is set, we say this input is in the error mode.
-	 * @deprecated use getErrorMessage() instead.
+	 * Returns the error message (misspelled; use {@link getErrorMessage}).
+	 * @returns the error message, or `undefined` if no error at all.
+	 * @deprecated use {@link getErrorMessage} instead.
 	 */
 	getErrorMesssage(): string | undefined {
 		return this.getErrorMessage();
 	}
 
 	/**
-	 * @returns the error message that is caused when user entered invalid value,
-	 * or null if no error at all.
+	 * Returns the error message that is caused when the user entered an invalid value.
 	 *
-	 * <p>
 	 * The error message is set when user has entered a wrong value, or setValue
 	 * is called with a wrong value. It is cleared once a correct value is
 	 * assigned.
 	 *
-	 * <p>
 	 * If the error message is set, we say this input is in the error mode.
+	 * @returns the error message, or `undefined` if no error at all.
 	 */
 	getErrorMessage(): string | undefined {
 		return this._errmsg;
 	}
 
 	/**
-	 * Marks this widget's value is wrong and show the error message.
-	 * <p>It is usually called by {@link zk.AuCmd0#wrongValue} (from the sever)
-	 * @param msg - the error message
+	 * Marks this widget's value is wrong and shows the error message.
+	 *
+	 * It is usually called by {@link zk.AuCmd0.wrongValue} (from the server).
+	 * It does not send `onError`.
+	 * @param errorMessage - the error message
+	 * @returns this widget.
 	 */
 	setErrorMessage(errorMessage: string): this {
 		this.clearErrorMessage(true, true);
@@ -842,8 +959,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Clears the error message and the error status.
-	 * <p>It is also called by {@link zk.AuCmd0#clearWrongValue} (from the server).
+	 * Closes the error box and, unless `remainError`, clears the error message and
+	 * the error status.
+	 *
+	 * It is also called by {@link zk.AuCmd0.clearWrongValue} (from the server).
 	 * @param revalidate - whether to re-validate the value next time
 	 * onblur occurs
 	 * @param remainError - whether the input widget remains in the
@@ -865,36 +984,38 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Coerces the value passed to {@link setValue}.
+	 * Coerces the text of the input into the value of this widget.
 	 *
-	 * <p>Deriving note:<br>
+	 * Deriving note:<br/>
 	 * If you want to store the value in other type, say BigDecimal,
 	 * you have to override {@link coerceToString_} and {@link coerceFromString_}
 	 * to convert between a string and your targeting type.
 	 *
-	 * <p>Moreover, when {@link zul.inp.Textbox} is called, it calls this method
+	 * Moreover, when {@link zul.inp.Textbox} is called, it calls this method
 	 * with value = null. Derives shall handle this case properly.
 	 *
 	 * @param value - the string to coerce from
-	 * @returns String
-	 * @internal
+	 * @returns the value in the type of this widget; a {@link CoerceFromStringResult}
+	 * with `error` for a text that cannot be coerced, or with `server: true` if the
+	 * server has to coerce it.
+	 * @defaultValue the string itself
+	 * @protected
 	 */
 	coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | ValueType | undefined {
 		return value as unknown as ValueType;
 	}
 
 	/**
-	 * Coerces the value passed to {@link setValue}.
+	 * Coerces the value of this widget into the text of the input.
 	 *
-	 * @defaultValue convert null to an empty string.
-	 *
-	 * <p>Deriving note:<br>
+	 * Deriving note:<br/>
 	 * If you want to store the value in other type, say BigDecimal,
 	 * you have to override {@link coerceToString_} and {@link coerceFromString_}
 	 * to convert between a string and your targeting type.
 	 * @param value - the value that will be coerced to a string
-	 * @returns String
-	 * @internal
+	 * @returns the text, which is the empty string for an empty value.
+	 * @defaultValue converts a falsy value to an empty string, else the value itself.
+	 * @protected
 	 */
 	coerceToString_(value: ValueType | undefined): string {
 		return (value as unknown as string | undefined) || '';
@@ -925,10 +1046,12 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Make the {@link zul.inp.SimpleConstraint} calls the validate for val,
-	 * if {@link zul.inp.SimpleConstraint} is exist
-	 * @param val - a String, a number, or a date,the number or name of flag,
-	 * such as 'no positive", 0x0001.
+	 * Validates the value with the constraint ({@link zul.inp.SimpleConstraint}),
+	 * if there is one.
+	 * @param val - the value to validate: a string, a number or a date.
+	 * @returns the error message if the value is invalid; `false` if the server has
+	 * to validate it (a server-side constraint, or one that is validated at both
+	 * sides); `undefined` if the value is valid or there is no constraint.
 	 * @internal
 	 */
 	validate_(val: unknown): string | boolean | undefined {
@@ -1006,9 +1129,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Create a {@link zul.inp.Errorbox} widget, and show the error message
+	 * Creates a {@link zul.inp.Errorbox} widget, and shows the error message.
 	 * @param msg - the error message
-	 * @see zul.inp.Errorbox#show
+	 * @returns the error box.
+	 * @see {@link zul.inp.Errorbox.show}
 	 * @internal
 	 */
 	showError_(msg: string): zul.inp.Errorbox {
@@ -1017,6 +1141,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return eb;
 	}
 
+	/**
+	 * Watch callback of `onShow`: shows the error box again, if any, when this
+	 * widget becomes visible.
+	 */
 	onShow(): void {
 		if (this.__ebox) {
 			this.setFloating_(true);
@@ -1029,20 +1157,38 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return a == b || this.marshall_(a) == this.marshall_(b);
 	}
 
-	/** @internal */
+	/**
+	 * Marshalls the value to be sent to the server (`onChange`), and to compare two
+	 * values. Override it if the value is not a JSON compatible one.
+	 * @param val - the value to send.
+	 * @returns the marshalled value.
+	 * @defaultValue the value itself
+	 * @protected
+	 */
 	marshall_(val: ValueType | undefined): string | undefined {
 		return val as never;
 	}
 
-	/** @internal */
+	/**
+	 * Unmarshalls the value that the server sends. Override it if the value is not a
+	 * JSON compatible one.
+	 * @param val - the value from the server.
+	 * @returns the unmarshalled value.
+	 * @defaultValue the value itself
+	 * @protected
+	 */
 	unmarshall_(val: string | number): ValueType | '' | 0 {
 		return val as never;
 	}
 
 	/**
-	 * Updates the change to server by firing onChange if necessary.
-	 * @returns boolean
-	 * @internal
+	 * Updates the change to server by firing `onChange` if necessary: the text is
+	 * validated, shown in its coerced form, and sent if it differs from the value
+	 * (or an error is being fixed). It is called when the input loses the focus.
+	 * @returns `false` if nothing is checked: a validation is under way, or the text
+	 * is unchanged and needs no re-validation; `true` otherwise, even if the text
+	 * is invalid and so not sent.
+	 * @protected
 	 */
 	updateChange_(): boolean {
 		if (zul.inp.validating) return false; //avoid deadloop (when both focus and blur fields invalid)
@@ -1088,10 +1234,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	}
 
 	/**
-	 * Fires the onChange event.
+	 * Fires the `onChange` event, with the current value, without validating.
 	 * If the widget is created at the server, the event will be sent
 	 * to the server too.
-	 * @param opts - the options. Refer to {@link zk.Event#opts}
+	 * @param opts - the options. Refer to {@link zk.Event.opts}
 	 * @since 5.0.5
 	 */
 	fireOnChange(opts?: zk.EventOptions): void {
@@ -1109,13 +1255,11 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		}
 	}
 
-	/** @internal */
 	override focus_(timeout?: number): boolean {
 		zk(this.getInputNode()).focus(timeout);
 		return true;
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if ((!no || !no.zclass) && this._disabled)
@@ -1131,7 +1275,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return sc;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n: HTMLInputElement | HTMLFormElement = this.getInputNode()!;
@@ -1153,7 +1296,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		zWatch.listen({onShow: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onShow: this});
 		InputWidget._stopOnChanging(this);
@@ -1176,7 +1318,13 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		super.unbind_(skipper, after, keepRod);
 	}
 
-	/** @internal */
+	/**
+	 * Called when the input element fires `input` (typing, pasting, dropping or a
+	 * predictive text). It starts the `onChanging` timer if it is needed, and sends
+	 * the change when the focus was lost without a blur event.
+	 * @param evt - the event.
+	 * @internal
+	 */
 	doInput_(evt: zk.Event): void {
 		//ZK-2757, fire onChange when native drag'n' drop in different browsers
 		var wgt = this;
@@ -1189,7 +1337,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		this._updateValue();
 	}
 
-	/** @internal */
 	override resetSize_(orient: zk.FlexOrient): void {
 		var n: HTMLInputElement | undefined;
 		if (this.$n() != (n = this.getInputNode()))
@@ -1197,7 +1344,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		super.resetSize_(orient);
 	}
 
-	/** @internal */
 	override doKeyDown_(evt: zk.Event): void {
 		var keyCode = evt.keyCode;
 		this._lastKeyDown = keyCode;
@@ -1249,7 +1395,6 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 			InputWidget._startOnChanging(this);
 	}
 
-	/** @internal */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
 		if (!simulated && this._inplace) {
 			if (!this._multiline && evt.keyCode == 13) {
@@ -1264,12 +1409,10 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return false;
 	}
 
-	/** @internal */
 	override beforeCtrlKeys_(evt: zk.Event): void {
 		this.updateChange_();
 	}
 
-	/** @internal */
 	override shallIgnoreClick_(evt: zk.Event): boolean {
 		return this.isDisabled();
 	}
@@ -1278,7 +1421,8 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	 * Inserts the text at the current cursor position.
 	 * It would trigger focus and change event.
 	 *
-	 * @param insertedText - the text to be inserted
+	 * @param insertedText - the text to be inserted; nothing happens if it is empty.
+	 * @returns this widget.
 	 * @since 8.5.1
 	 */
 	setInsertedText(insertedText: string): this {
@@ -1302,15 +1446,17 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		return this;
 	}
 
-	/** The delay for sending the onChanging event (unit: milliseconds).
-	 * The onChanging event will be sent after the specified delay once
+	/**
+	 * The delay for sending the `onChanging` event (unit: milliseconds).
+	 * The `onChanging` event will be sent after the specified delay once
 	 * the user pressed a keystroke (and changed the value).
 	 * @defaultValue `350`
 	 * @since 5.0.1
 	 */
 	static onChangingDelay = 350;
 
-	/** Whether to send at least one the onChanging event if it is listened
+	/**
+	 * Whether to send at least one `onChanging` event if it is listened to
 	 * and the content is ever changed.
 	 * @defaultValue `true`
 	 * @since 5.0.1
@@ -1396,22 +1542,27 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
  */
 export var InputCtrl = {
 	/**
-	 * @returns whether to preserve the focus state.
+	 * Returns whether to preserve the focus state.
 	 * @param wgt - a widget
+	 * @returns `true` by default.
 	 */
 	isPreservedFocus(wgt: zk.Widget): boolean {
 		return true;
 	},
 	/**
-	 * @returns whether to preserve the mousemove state.
+	 * Returns whether to preserve the mousemove state.
 	 * @param wgt - a widget
+	 * @returns `true` by default.
 	 */
 	isPreservedMouseMove(wgt: zk.Widget): boolean {
 		return true;
 	},
 	/**
-	 * @returns whether to ignore the dragdrop for errorbox
+	 * Returns whether to ignore the dragdrop for errorbox.
 	 * @param dg - the drag object
+	 * @param pointer - the position of the pointer.
+	 * @param evt - the event.
+	 * @returns `true` if the drag starts at the close button of the error box.
 	 */
 	isIgnoredDragForErrorbox(dg: zk.Draggable, pointer: zk.Offset, evt: zk.Event): boolean {
 		var c = (dg.control as zk.Widget).$n('c');
