@@ -29,16 +29,27 @@ import org.zkoss.zk.xel.EvaluatorRef;
  * @see WidgetListener
  */
 public class WidgetOverride extends WidgetListener {
-	/**
-	 * @param evalr the evaluator reference used to evaluate the condition.
-	 * @param name the the method name, such as setValue.
-	 * @exception IllegalArgumentException if script is null
+	/** Constructs a method or property override of the peer widget.
+	 *
+	 * @param evalr the evaluator reference used to evaluate the script and
+	 * the condition. It cannot be null if cond is not null.
+	 * @param name the method or property name, such as setValue.
+	 * @param script the function declaration (e.g.,
+	 * <code>function (value) {...}</code>), or a value. EL is allowed.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name or script is null
 	 * or (cond is not null but evalr is null)
 	 */
 	public WidgetOverride(EvaluatorRef evalr, String name, String script, ConditionImpl cond) {
 		super(evalr, name, script, cond);
 	}
 
+	/** Assigns the script to the specified component as a widget method or
+	 * property override ({@link Component#setWidgetOverride}).
+	 * It does nothing if the condition is not effective.
+	 *
+	 * @param comp the component to assign to
+	 */
 	public void assign(Component comp) {
 		if (isEffective(comp))
 			comp.setWidgetOverride(_name, getScript(comp));

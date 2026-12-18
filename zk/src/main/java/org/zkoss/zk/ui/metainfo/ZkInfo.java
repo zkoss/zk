@@ -33,12 +33,17 @@ public class ZkInfo extends ForEachBranchInfo {
 	private ExValue[] _case;
 
 	/** Constructs a ZK info.
+	 *
+	 * @param parent the parent node, or null if none
+	 * @param cond the effectiveness condition, or null if always effective
 	 */
 	public ZkInfo(NodeInfo parent, ConditionImpl cond) {
 		super(parent, cond);
 	}
 
 	/** Returns whether the switch condition is defined.
+	 *
+	 * @return true if the switch condition is set (see {@link #setSwitch})
 	 */
 	public boolean withSwitch() {
 		return _switch != null;
@@ -46,9 +51,11 @@ public class ZkInfo extends ForEachBranchInfo {
 
 	/** Sets the switch condition.
 	 * @param switchc the switch condition; EL allowed.
-	 * Ignored if null.
+	 * If null, the switch condition is cleared.
 	 * Note: if it is an empty string, the switch condition
 	 * (returned by {@link #resolveSwitch}) is an empty string.
+	 * @throws IllegalStateException if the case condition is set and switchc
+	 * is not null
 	 */
 	public void setSwitch(String switchc) {
 		if (_case != null && switchc != null)
@@ -59,18 +66,32 @@ public class ZkInfo extends ForEachBranchInfo {
 	/** Returns the switch condition's value; evaluate EL expression if any.
 	 * <p>Note: unlike {@link #resolveCase}, it might return null
 	 * even if {@link #withSwitch} is true.
+	 *
+	 * @param page the page used to evaluate the EL expression if comp is null
+	 * @param comp the component used to evaluate the EL expression, or null
+	 * to evaluate against page
+	 * @return the value of the switch condition, or null if it is not set
+	 * or evaluated to null
 	 */
 	public Object resolveSwitch(Page page, Component comp) {
 		return _switch == null ? null : comp != null ? _switch.getValue(_evalr, comp) : _switch.getValue(_evalr, page);
 	}
 
 	/** Returns whether the case condition is defined.
+	 *
+	 * @return true if the case condition is set (see {@link #setCase})
 	 */
 	public boolean withCase() {
 		return _case != null;
 	}
 
 	/** Sets the case condition.
+	 *
+	 * @param casec the case condition; EL allowed. It is a comma-separated
+	 * list, and each item is evaluated by {@link #resolveCase}. If null, the
+	 * case condition is cleared.
+	 * @throws IllegalStateException if the switch condition is set and casec
+	 * is not null
 	 */
 	public void setCase(String casec) {
 		if (_switch != null && casec != null)
@@ -79,8 +100,14 @@ public class ZkInfo extends ForEachBranchInfo {
 	}
 
 	/** Returns the case condition's value, or null if no case is
-	 * specified (i.e., {@link #withCase} is false.
+	 * specified (i.e., {@link #withCase} is false).
 	 * It evaluates EL expression if any.
+	 *
+	 * @param page the page used to evaluate the EL expressions if comp is null
+	 * @param comp the component used to evaluate the EL expressions, or null
+	 * to evaluate against page
+	 * @return the evaluated values of the items of the case condition, in
+	 * order, or null if the case condition is not set
 	 */
 	public Object[] resolveCase(Page page, Component comp) {
 		if (_case == null)

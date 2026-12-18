@@ -47,7 +47,7 @@ abstract class ForEachBranchInfo extends BranchInfo {
 	/** Returns the forEach object if the forEach attribute is defined
 	 * (or {@link ForEachBranchInfo#setForEach} is called).
 	 *
-	 * <p>If comp is not null, both pagedef and page are ignored.
+	 * <p>If comp is not null, page is ignored.
 	 * If comp is null, page must be specified.
 	 *
 	 * @param page the page. It is used only if comp is null.
@@ -70,7 +70,12 @@ abstract class ForEachBranchInfo extends BranchInfo {
 
 	/** Sets the forEach attribute, which is usually an expression.
 	 * @param expr the expression to return a collection of objects, or
-	 * null/empty to denote no iteration.
+	 * null to denote no iteration. Note that an empty string is not
+	 * the same as null: it is iterated once, with an empty value.
+	 * @param begin the expression returning the index of the first
+	 * element to iterate. Ignored if null or empty.
+	 * @param end the expression returning the index of the last
+	 * element to iterate. Ignored if null or empty.
 	 */
 	public void setForEach(String expr, String begin, String end) {
 		_forEach = Utils.parseList(expr, Object.class, false);
@@ -83,7 +88,14 @@ abstract class ForEachBranchInfo extends BranchInfo {
 
 	/** Sets the forEach attribute, which is usually an expression.
 	 * @param expr the expression to return a collection of objects, or
-	 * null/empty to denote no iteration.
+	 * null to denote no iteration. Note that an empty string is not
+	 * the same as null: it is iterated once, with an empty value.
+	 * @param begin the expression returning the index of the first
+	 * element to iterate. Ignored if null or empty.
+	 * @param end the expression returning the index of the last
+	 * element to iterate. Ignored if null or empty.
+	 * @param step the expression returning the step between two iterations.
+	 * Ignored if null or empty.
 	 * @since 8.0.0
 	 */
 	public void setForEach(String expr, String begin, String end, String step) {
@@ -97,6 +109,8 @@ abstract class ForEachBranchInfo extends BranchInfo {
 	}
 
 	/** Returns whether the forEach condition is defined.
+	 * @return true if {@link #setForEach} was called with a non-null
+	 * expression
 	 */
 	public boolean withForEach() {
 		return _forEach != null;

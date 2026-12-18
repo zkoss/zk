@@ -55,6 +55,9 @@ import org.zkoss.zk.xel.impl.SimpleEvaluator;
  *
  * <p>Note: it is not serializable.
  *
+ * <p>As a {@link NodeInfo}, it is the root of the ZUML tree; its children are
+ * the top-level elements of the page.
+ *
  * @author tomyeh
  * @see ComponentDefinition
  */
@@ -98,6 +101,8 @@ public class PageDefinition implements NodeInfo {
 	 * @param langdef the default language which is used if no namespace
 	 * is specified. Note: a page might have components from different
 	 * languages.
+	 * @param locator the locator used to locate taglib and other resources
+	 * @exception IllegalArgumentException if langdef or locator is null
 	 */
 	public PageDefinition(LanguageDefinition langdef, Locator locator) {
 		if (langdef == null)
@@ -117,6 +122,8 @@ public class PageDefinition implements NodeInfo {
 	 * @param id the identifier. See {@link #setId}.
 	 * @param title the title. See {@link #setTitle}.
 	 * @param style the CSS style. See {@link #setStyle}.
+	 * @param locator the locator used to locate taglib and other resources
+	 * @exception IllegalArgumentException if langdef or locator is null
 	 */
 	public PageDefinition(LanguageDefinition langdef, String id, String title, String style, Locator locator) {
 		this(langdef, locator);
@@ -126,12 +133,16 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the language definition that this page is default to be.
+	 *
+	 * @return the default language definition (never null)
 	 */
 	public LanguageDefinition getLanguageDefinition() {
 		return _langdef;
 	}
 
 	/** Returns the locator associated with this page definition.
+	 *
+	 * @return the locator (never null)
 	 */
 	public Locator getLocator() {
 		return _locator;
@@ -141,6 +152,8 @@ public class PageDefinition implements NodeInfo {
 	 * a zscript element doesn't specify any language.
 	 *
 	 * <p>Default: Java.
+	 *
+	 * @return the default scripting language (never null)
 	 */
 	public String getZScriptLanguage() {
 		return _zslang;
@@ -150,6 +163,7 @@ public class PageDefinition implements NodeInfo {
 	 * a zscript element doesn't specify any language.
 	 *
 	 * @param zslang the default scripting language.
+	 * @exception IllegalArgumentException if zslang is null or empty
 	 */
 	public void setZScriptLanguage(String zslang) {
 		if (zslang == null || zslang.length() == 0)
@@ -160,6 +174,8 @@ public class PageDefinition implements NodeInfo {
 	/** Returns the identifier that will be assigned to pages created from
 	 * this definition, or null if the identifier shall be generated automatically.
 	 * <p>Note: the returned value might contain EL expressions.
+	 *
+	 * @return the identifier, or null if it is generated automatically
 	 */
 	public String getId() {
 		return _id;
@@ -178,6 +194,8 @@ public class PageDefinition implements NodeInfo {
 	/** Returns the title that will be assigned to pages created from
 	 * this definition, or null if no title is assigned at the beginning.
 	 * <p>Note: the returned value might contain EL expressions.
+	 *
+	 * @return the title, or null if no title is assigned at the beginning
 	 */
 	public String getTitle() {
 		return _title;
@@ -194,6 +212,8 @@ public class PageDefinition implements NodeInfo {
 	/** Returns the CSS style that will be assigned to pages created from
 	 * this definition, or null if no style is assigned at the beginning.
 	 * <p>Note: the returned value might contain EL expressions.
+	 *
+	 * @return the CSS style, or null if no style is assigned at the beginning
 	 */
 	public String getStyle() {
 		return _style;
@@ -208,8 +228,10 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the viewport that will be assigned to pages created from
-	 * this definition, or "auto" if no viewport is assigned at the beginning.
+	 * this definition, or null if {@link #setViewport} has not been called
+	 * (a page then keeps its own default, "auto").
 	 * <p>Note: the returned value might contain EL expressions.
+	 * @return the viewport, or null if it has never been set
 	 * @since 6.5.0
 	 */
 	public String getViewport() {
@@ -217,8 +239,9 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Sets the viewport that will be assigned to pages created from
-	 * this definition, or "auto" if no viewport is assigned at the beginning.
-	 * @param viewport the viewport setting. If empty, "auto" is assumed.
+	 * this definition. If it is never set, {@link #getViewport} returns null
+	 * and the page keeps its own default.
+	 * @param viewport the viewport setting. If null or empty, "auto" is assumed.
 	 * @since 6.5.0
 	 */
 	public void setViewport(String viewport) {
@@ -226,6 +249,8 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the widget class of the given page, or null if the default is used.
+	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the widget class (after evaluation), or null if the default is used
 	 * @since 5.0.5
 	 */
 	public String getWidgetClass(Page page) {
@@ -246,12 +271,16 @@ public class PageDefinition implements NodeInfo {
 	 * <p>It is the same as the servlet path
 	 * (javax.servlet.http.HttpServletRequest's getServletPath), if ZK is running
 	 * at a servlet container.
+	 *
+	 * @return the request path, or "" if not available (never null)
 	 */
 	public String getRequestPath() {
 		return _path;
 	}
 
 	/** Sets the request path of this page definition.
+	 *
+	 * @param path the request path. If null, "" is assumed.
 	 */
 	public void setRequestPath(String path) {
 		_path = path != null ? path : "";
@@ -261,12 +290,14 @@ public class PageDefinition implements NodeInfo {
 	 *
 	 * @param pgdef the page definition to import from.
 	 * @param directives an array of the directive names to import.
-	 * If null, {"init", "component"} is assumed, i.e., only the init
+	 * If null, only the imported classes ("import"), the init
 	 * directives and component definitions are imported.<br/>
-	 * Importable directives include "component", "init", "meta",
-	 * "taglib", "variable-resolver", and "xel-method".
+	 * Importable directives include "import", "component", "init", "meta",
+	 * "taglib", "variable-resolver", "function-mapper", "xel-method" and
+	 * "header". The names are case-insensitive.
 	 * If "*", all of them are imported.
-	 * Note: "meta" implies "link".
+	 * Note: "meta" imports all the header elements (link, meta, script and
+	 * style), and "header" the response headers.
 	 * @since 3.0.2
 	 */
 	public void imports(PageDefinition pgdef, String[] directives) {
@@ -320,6 +351,7 @@ public class PageDefinition implements NodeInfo {
 	 *
 	 * <p>It is the same as imports(pgdef, null).
 	 *
+	 * @param pgdef the page definition to import from.
 	 * @since #imports(PageDefinition, String[])
 	 */
 	public void imports(PageDefinition pgdef) {
@@ -340,6 +372,8 @@ public class PageDefinition implements NodeInfo {
 	 * 
 	 * @param clsptn the class's fully-qualified name, e.g., <code>com.foo.FooComposer</code>,
 	 * a wildcard representing all classes of the give package, e.g., <code>com.foo.*</code>.
+	 * @exception ClassNotFoundException if the class is not found
+	 * @exception IllegalArgumentException if clsptn is null or empty
 	 * @since 6.0.0
 	 */
 	public void addImportedClass(String clsptn) throws ClassNotFoundException {
@@ -347,6 +381,7 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns a readonly list of the imported class names.
+	 * @return the imported class names, as added by {@link #addImportedClass}
 	 * @since 6.0.0
 	 */
 	public List<String> getImportedClasses() {
@@ -354,13 +389,18 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the class resolver represented by {@link #getImportedClasses}.
+	 * @return the class resolver (never null)
 	 * @since 6.0.0
 	 */
 	public ClassResolver getImportedClassResolver() {
 		return _clsresolver;
 	}
 
-	/** Adds a definition of {@link Initiator}. */
+	/** Adds a definition of {@link Initiator}.
+	 *
+	 * @param init the definition to add
+	 * @exception IllegalArgumentException if init is null
+	 */
 	public void addInitiatorInfo(InitiatorInfo init) {
 		if (init == null)
 			throw new IllegalArgumentException("null");
@@ -373,6 +413,12 @@ public class PageDefinition implements NodeInfo {
 	/** Returns a list of all {@link Initiator} and invokes
 	 * its {@link Initiator#doInit} before returning.
 	 * It never returns null.
+	 *
+	 * @param page the page used to evaluate the class names and arguments
+	 * @return the initiators created, in the order the definitions were added.
+	 * A definition that resolves to no initiator is skipped.
+	 * @exception UiException if failed to create an initiator, or
+	 * {@link Initiator#doInit} throws an exception
 	 */
 	public List<Initiator> doInit(Page page) {
 		if (_initdefs == null)
@@ -392,6 +438,9 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds a definition of {@link VariableResolver}.
+	 *
+	 * @param resolver the definition to add
+	 * @exception IllegalArgumentException if resolver is null
 	 */
 	public void addVariableResolverInfo(VariableResolverInfo resolver) {
 		if (resolver == null)
@@ -403,6 +452,8 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds a definition of {@link FunctionMapper}.
+	 * @param mapper the definition to add
+	 * @exception IllegalArgumentException if mapper is null
 	 * @since 3.5.0
 	 */
 	public void addFunctionMapperInfo(FunctionMapperInfo mapper) {
@@ -419,6 +470,9 @@ public class PageDefinition implements NodeInfo {
 	 * @param prefix the prefix of the method name
 	 * @param name the method name. The final name is "prefix:name"
 	 * @param func the function.
+	 * @exception IllegalStateException if {@link #getEvaluator} or
+	 * {@link #getTaglibMapper} has been called
+	 * @exception IllegalArgumentException if prefix, name or func is null
 	 * @since 3.0.0
 	 */
 	public void addXelMethod(String prefix, String name, Function func) {
@@ -431,6 +485,8 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds a response header.
+	 * @param header the response header to add
+	 * @exception IllegalArgumentException if header is null
 	 * @since 5.0.2
 	 */
 	public void addResponseHeaderInfo(ResponseHeaderInfo header) {
@@ -441,12 +497,17 @@ public class PageDefinition implements NodeInfo {
 		_hdResDefs.add(header);
 	}
 
-	/** Returns a map of response headers (never null).
-	 * The value of each entry is a two-element object array. The
-	 * first element of the array is the value which is an instance of {@link java.util.Date}
-	 * or {@link String} (and never null).
-	 * The second element indicates whether to add (rather than set)
+	/** Returns a collection of response headers (never null).
+	 * Each element is a three-element object array. The first element is the
+	 * header's name (a {@link String}). The second element is the value which
+	 * is an instance of {@link java.util.Date} or {@link String} (and never null).
+	 * The third element indicates whether to add (rather than set)
 	 * header. It is an instance of Boolean (and never null).
+	 * The values are evaluated each time this method is called.
+	 *
+	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the response headers in the order they were added, or an empty
+	 * collection if none was added
 	 */
 	public Collection<Object[]> getResponseHeaders(Page page) {
 		final List<Object[]> headers = new LinkedList<Object[]>();
@@ -461,6 +522,8 @@ public class PageDefinition implements NodeInfo {
 	/** Adds a header definition ({@link HeaderInfo}).
 	 * @param before whether to place the header <b>before</b> ZK's
 	 * CSS/JS headers. If false, it is placed after ZK's CSS/JS headers.
+	 * @param header the header definition to add
+	 * @exception IllegalArgumentException if header is null
 	 * @since 3.6.1
 	 */
 	public void addHeaderInfo(HeaderInfo header, boolean before) {
@@ -481,6 +544,8 @@ public class PageDefinition implements NodeInfo {
 	/** Adds a header definition ({@link HeaderInfo}).
 	 * It places the meta headers before ZK's CSS/JS headers,
 	 * and others after ZK's CSS/JS headers.
+	 *
+	 * @param header the header definition to add
 	 */
 	public void addHeaderInfo(HeaderInfo header) {
 		addHeaderInfo(header, "meta".equals(header.getName()));
@@ -493,6 +558,9 @@ public class PageDefinition implements NodeInfo {
 	 * <p>Since it is generated before ZK's default tags (such as CSS and JS),
 	 * it cannot override ZK's default behaviors.
 	 *
+	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the tags, each followed by a line break, or an empty string
+	 * if none
 	 * @see #getAfterHeadTags
 	 * @since 5.0.5
 	 */
@@ -507,6 +575,9 @@ public class PageDefinition implements NodeInfo {
 	 * <p>Since it is generated after ZK's default tags (such as CSS and JS),
 	 * it could override ZK's default behaviors.
 	 *
+	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the tags, each followed by a line break, or an empty string
+	 * if none
 	 * @see #getBeforeHeadTags
 	 * @since 5.0.5
 	 */
@@ -528,6 +599,9 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds a forward definition ({@link ForwardInfo}).
+	 *
+	 * @param forward the forward definition to add
+	 * @exception IllegalArgumentException if forward is null
 	 */
 	public void addForwardInfo(ForwardInfo forward) {
 		if (forward == null)
@@ -543,6 +617,10 @@ public class PageDefinition implements NodeInfo {
 	 * one-by-one, if any, to see whether to forward.
 	 * Returns null if no forward definition, or no forward definition's
 	 * condition is satisfied.
+	 *
+	 * @param page the page used to evaluate the conditions and URIs
+	 * @return the URI of the first forward definition that is effective,
+	 * or null if not to forward
 	 */
 	public String getForwardURI(Page page) {
 		if (_forwdefs == null)
@@ -560,6 +638,7 @@ public class PageDefinition implements NodeInfo {
 	 * or null to use the device default.
 	 *
 	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the content type, or null to use the device default
 	 * @since 3.0.0
 	 */
 	public String getContentType(Page page) {
@@ -571,6 +650,7 @@ public class PageDefinition implements NodeInfo {
 	 * <p>Default: null (use the device default).
 	 *
 	 * @param contentType the content type. It may contain EL expressions.
+	 * If null or empty, the device default is used.
 	 * @since 3.0.0
 	 */
 	public void setContentType(String contentType) {
@@ -581,6 +661,8 @@ public class PageDefinition implements NodeInfo {
 	 * or null to use the device default.
 	 *
 	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the doc type, or null to use the device default (an empty
+	 * string means no doc type is generated)
 	 * @since 3.0.0
 	 */
 	public String getDocType(Page page) {
@@ -607,6 +689,7 @@ public class PageDefinition implements NodeInfo {
 	 * <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code>
 	 *
 	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the first line, or null if nothing to generate
 	 * @since 3.0.0
 	 */
 	public String getFirstLine(Page page) {
@@ -616,6 +699,8 @@ public class PageDefinition implements NodeInfo {
 	/** Sets the first line to be generated to the output.
 	 *
 	 * <p>Default: null (i.e., nothing generated)
+	 * @param firstLine the first line. It may contain EL expressions.
+	 * If null or empty, nothing is generated.
 	 * @since 3.0.0
 	 */
 	public void setFirstLine(String firstLine) {
@@ -625,6 +710,8 @@ public class PageDefinition implements NodeInfo {
 	/** Returns if the client can cache the rendered result, or null
 	 * to use the device default.
 	 *
+	 * @return whether the client can cache the rendered result, or null to
+	 * use the device default
 	 * @since 3.0.0
 	 */
 	public Boolean getCacheable() {
@@ -634,6 +721,8 @@ public class PageDefinition implements NodeInfo {
 	/** Sets if the client can cache the rendered result.
 	 *
 	 * <p>Default: null (use the device default).
+	 * @param cacheable whether the client can cache the rendered result, or
+	 * null to use the device default
 	 * @since 3.0.0
 	 */
 	public void setCacheable(Boolean cacheable) {
@@ -642,6 +731,8 @@ public class PageDefinition implements NodeInfo {
 
 	/** Returns whether to automatically redirect to the timeout URI.
 	 *
+	 * @return whether to redirect automatically, or null to use the device
+	 * default
 	 * @see #setAutomaticTimeout
 	 * @since 3.6.3
 	 */
@@ -654,6 +745,8 @@ public class PageDefinition implements NodeInfo {
 	 * <p>Default: null (use the device default).
 	 * Refer to {@link org.zkoss.zk.ui.util.Configuration#setAutomaticTimeout}
 	 * for details.
+	 * @param autoTimeout whether to redirect automatically, or null to use the
+	 * device default
 	 * @since 3.6.3
 	 */
 	public void setAutomaticTimeout(Boolean autoTimeout) {
@@ -671,6 +764,7 @@ public class PageDefinition implements NodeInfo {
 	 * <p>If you have a page that has a complete HTML page and
 	 * it is included by other page, you have to specify the complete flag
 	 * to be true.
+	 * @return true if the page is a complete page
 	 * @since 3.0.4
 	 */
 	public boolean isComplete() {
@@ -695,8 +789,10 @@ public class PageDefinition implements NodeInfo {
 	/** Adds a root attribute.
 	 * The previous attribute of the same name will be replaced.
 	 *
+	 * @param name the attribute name (never null or empty)
 	 * @param value the value. If null, the attribute is removed.
 	 * It can be an EL expression.
+	 * @exception IllegalArgumentException if name is null or empty
 	 * @since 3.0.0
 	 */
 	public void setRootAttribute(String name, String value) {
@@ -715,9 +811,14 @@ public class PageDefinition implements NodeInfo {
 			_rootAttrs.put(name, new ExValue(value, String.class));
 	}
 
-	/** Converts the header definitions (added by {@link #setRootAttribute})
+	/** Converts the root attributes (added by {@link #setRootAttribute})
 	 * to the attributes of the root element.
 	 * For HTML, the root element is the HTML element.
+	 * An attribute whose value is evaluated to null or an empty string is
+	 * omitted.
+	 * @param page the page used to evaluate EL expressions, if any
+	 * @return the attributes, each preceded by a space (e.g.,
+	 * <code> lang="en"</code>), or an empty string if none
 	 * @since 3.0.0
 	 */
 	public String getRootAttributes(Page page) {
@@ -735,6 +836,8 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the map of component definition (never null).
+	 *
+	 * @return the component definitions that belong to this page definition only
 	 */
 	public ComponentDefinitionMap getComponentDefinitionMap() {
 		return _compdefs;
@@ -743,7 +846,11 @@ public class PageDefinition implements NodeInfo {
 	/** Adds a component definition belonging to this page definition only.
 	 *
 	 * <p>It is the same as calling {@link ComponentDefinitionMap#add} 
-	 * against {@link #getComponentDefinitionMap}
+	 * against {@link #getComponentDefinitionMap}, after checking the device type.
+	 *
+	 * @param compdef the component definition to add
+	 * @exception UiException if the device type of the component definition's
+	 * language differs from that of this page definition's language
 	 */
 	public void addComponentDefinition(ComponentDefinition compdef) {
 		final LanguageDefinition langdef = compdef.getLanguageDefinition();
@@ -760,10 +867,13 @@ public class PageDefinition implements NodeInfo {
 	 * if not found.
 	 *
 	 * <p>Note: unlike {@link LanguageDefinition#getComponentDefinition},
-	 * this method doesn't throw ComponentNotFoundException if not found.
+	 * this method doesn't throw {@link DefinitionNotFoundException} if not found.
 	 * It just returns null.
 	 *
+	 * @param name the name of the component definition
 	 * @param recurse whether to look up the component from {@link #getLanguageDefinition}
+	 * (the shadow definitions of the language are looked up too)
+	 * @return the component definition, or null if not found
 	 */
 	public ComponentDefinition getComponentDefinition(String name, boolean recurse) {
 		ComponentDefinition compdef = _compdefs.get(name);
@@ -780,10 +890,13 @@ public class PageDefinition implements NodeInfo {
 	 * if not found.
 	 *
 	 * <p>Note: unlike {@link LanguageDefinition#getComponentDefinition},
-	 * this method doesn't throw ComponentNotFoundException if not found.
+	 * this method doesn't throw {@link DefinitionNotFoundException} if not found.
 	 * It just returns null.
 	 *
+	 * @param cls the implementation class of the component definition
 	 * @param recurse whether to look up the component from {@link #getLanguageDefinition}
+	 * (the shadow definitions of the language are looked up too)
+	 * @return the component definition, or null if not found
 	 */
 	public ComponentDefinition getComponentDefinition(Class cls, boolean recurse) {
 		ComponentDefinition compdef = _compdefs.get(cls);
@@ -796,7 +909,13 @@ public class PageDefinition implements NodeInfo {
 		return compdef;
 	}
 
-	/** Adds a tag lib. */
+	/** Adds a tag lib.
+	 *
+	 * @param taglib the tag lib to add
+	 * @exception IllegalStateException if {@link #getEvaluator} or
+	 * {@link #getTaglibMapper} has been called
+	 * @exception IllegalArgumentException if taglib is null
+	 */
 	public void addTaglib(Taglib taglib) {
 		checkXelModifiable();
 		if (taglib == null)
@@ -808,6 +927,11 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds an imported class to the expression factory.
+	 * @param nm the name that the class is referred to in expressions
+	 * @param cls the class
+	 * @exception IllegalStateException if {@link #getEvaluator} or
+	 * {@link #getTaglibMapper} has been called
+	 * @exception IllegalArgumentException if nm or cls is null
 	 * @since 3.0.0
 	 */
 	public void addExpressionImport(String nm, Class<?> cls) {
@@ -835,6 +959,8 @@ public class PageDefinition implements NodeInfo {
 	 * If null is specified, the class defined in
 	 * {@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}
 	 * @exception IllegalArgumentException if expfcls does not implement ExpressionFactory
+	 * @exception IllegalStateException if {@link #getEvaluator} or
+	 * {@link #getTaglibMapper} has been called
 	 * @since 3.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -850,6 +976,7 @@ public class PageDefinition implements NodeInfo {
 	 * {@link org.zkoss.zk.ui.util.Configuration#getExpressionFactoryClass}
 	 * is used.
 	 *
+	 * @return the expression factory class, or null to use the default
 	 * @see #setExpressionFactoryClass
 	 * @since 3.0.0
 	 */
@@ -884,6 +1011,11 @@ public class PageDefinition implements NodeInfo {
 	 *
 	 * <p>Note: it doesn't include the function mapper defined added by
 	 * {@link #addFunctionMapperInfo}.
+	 *
+	 * <p>The mapper is created when this method is called the first time, and
+	 * after that taglibs, XEL methods and imported classes can no longer be added.
+	 * @return the function mapper, or null if no taglib, XEL method or imported
+	 * class is defined
 	 * @since 3.5.0
 	 */
 	public FunctionMapper getTaglibMapper() {
@@ -896,9 +1028,10 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Adds a template info
-	 * The previous src of the same name will be replaced.
+	 * The previous template info of the same name will be replaced.
 	 *
-	 * @param info the src. If null, the attribute is removed.
+	 * @param info the template info to add (never null)
+	 * @exception IllegalArgumentException if info is null
 	 * @since 8.0.0
 	 */
 	public void addTemplateInfo(TemplateInfo info) {
@@ -912,6 +1045,8 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Gets templates info map
+	 * @return the map of template names to template infos added by
+	 * {@link #addTemplateInfo}, or null if none was added
 	 * @since 8.0.0
 	 */
 	public Map<String, TemplateInfo> getTemplatesInfo() {
@@ -922,7 +1057,12 @@ public class PageDefinition implements NodeInfo {
 	 * this page definition.
 	 * <p>It is called before {@link Initiator#doInit} and {@link #init}.
 	 *
+	 * It adds the imported class resolver, the function mappers and the
+	 * variable resolvers of this definition to the page.
+	 *
 	 * @param page the page to initialize the context. It cannot be null.
+	 * @exception UiException if failed to create a function mapper or a
+	 * variable resolver
 	 */
 	public void preInit(Page page) {
 		page.addClassResolver(_clsresolver);
@@ -957,6 +1097,13 @@ public class PageDefinition implements NodeInfo {
 	/** Initializes a page after execution is activated.
 	 * It setup the identifier and title, and adds it to desktop.
 	 * <p>It is called after {@link #preInit} and {@link Initiator#doInit}.
+	 *
+	 * @param page the page to initialize
+	 * @param evalHeaders whether to evaluate the head tags and response headers
+	 * and pass them to the page. If false, the page gets empty ones.
+	 * The root attributes, content type, doc type, first line, widget class,
+	 * cacheable flag, automatic timeout, expression factory class and
+	 * complete flag are always passed to the page (if specified).
 	 */
 	public void init(final Page page, final boolean evalHeaders) {
 		final PageCtrl pageCtrl = (PageCtrl) page;
@@ -1026,12 +1173,16 @@ public class PageDefinition implements NodeInfo {
 	}
 
 	/** Returns the parent (always null).
+	 *
+	 * @return null
 	 */
 	public NodeInfo getParent() {
 		return null;
 	}
 
 	/** Returns the page definition (always this).
+	 *
+	 * @return this page definition
 	 */
 	public PageDefinition getPageDefinition() {
 		return this;

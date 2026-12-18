@@ -55,12 +55,17 @@ public class ZScript implements java.io.Serializable {
 	 * <p>For example, "javascript:var m = 0;" returns "javascript", while
 	 * "var m = 0;" returns null.
 	 *
-	 * <p>Note: if the language doesn't exist, null is returned.
+	 * <p>Note: if the language doesn't exist, a warning is logged and the
+	 * content is kept intact.
 	 * Reason: the above syntax may be conflict with some scripting languages.
 	 *
 	 * <p>Note: no space is allowed.
 	 *
 	 * @param content the content of zscript codes
+	 * @return the zscript. If the content starts with the name of an existing
+	 * scripting language and a colon, that name is its language and the content
+	 * is the rest; otherwise the content is kept as is (an unknown name before
+	 * the colon is also kept as the language, after a warning).
 	 * @since 3.0.0
 	 */
 	public static final ZScript parseContent(String content) {
@@ -75,7 +80,13 @@ public class ZScript implements java.io.Serializable {
 	 *
 	 * @param content the content of zscript codes
 	 * @param lineno the line number of the first line. Ignored if
-	 * zero (or negative).
+	 * zero (or negative). If it is greater than one and the content, after the
+	 * language prefix is removed, is not empty, <code>lineno - 1</code> line
+	 * breaks are prepended to the content.
+	 * @return the zscript. If the content starts with the name of an existing
+	 * scripting language and a colon, that name is its language and the content
+	 * is the rest; otherwise the content is kept as is (an unknown name before
+	 * the colon is also kept as the language, after a warning).
 	 * @since 3.6.1
 	 */
 	public static final ZScript parseContent(String content, int lineno) {
@@ -128,6 +139,11 @@ public class ZScript implements java.io.Serializable {
 	}
 
 	/** Creates a zscript with an URL that is used to load the content.
+	 *
+	 * @param zslang the scripting language. If null, it is the same as
+	 * {@link org.zkoss.zk.ui.Page#getZScriptLanguage}.
+	 * @param url the URL to load the content from
+	 * @throws IllegalArgumentException if url is null
 	 */
 	public ZScript(String zslang, URL url) {
 		if (url == null)
@@ -140,7 +156,12 @@ public class ZScript implements java.io.Serializable {
 	}
 
 	/** Creates a zscript with an URL that is used to load the content.
-	 * @param evalr the evaluator used to evaluate
+	 * @param evalr the evaluator reference used to evaluate the URL
+	 * @param zslang the scripting language. If null, it is the same as
+	 * {@link org.zkoss.zk.ui.Page#getZScriptLanguage}.
+	 * @param url the URL, or an EL expression evaluated to the path that
+	 * {@code locator} resolves
+	 * @param locator the locator used to locate the zscript file
 	 * @exception IllegalArgumentException if url or locator is null, or
 	 * url contains EL and evalr is null.
 	 */
@@ -161,6 +182,8 @@ public class ZScript implements java.io.Serializable {
 
 	/** Returns the scripting language, or null if the default scripting language
 	 * is preferred.
+	 *
+	 * @return the scripting language, or null if the default one is preferred
 	 */
 	public String getLanguage() {
 		return _zslang;
@@ -177,7 +200,7 @@ public class ZScript implements java.io.Serializable {
 
 	/** Returns the raw content.
 	 * It is the content specified in the constructor
-	 * ({@link #ZScript(String, String)}.
+	 * ({@link #ZScript(String, String)}).
 	 * If URL is specified in the constructor, null is returned.
 	 *
 	 * <p>On the other hand, {@link #getContent} will load the content
@@ -198,7 +221,9 @@ public class ZScript implements java.io.Serializable {
 	 * Used only if this object is constructed with {@link #ZScript(EvaluatorRef, String, String, Locator)}.
 	 * @param comp the component when this zscript is interpreted.
 	 * Used only if this object is constructed with {@link #ZScript(EvaluatorRef, String, String, Locator)}.
-	 * @exception UiException if failed to load the content
+	 * @return the content of the zscript
+	 * @exception UiException if failed to load the content, or the URL is
+	 * evaluated to null or an empty string
 	 */
 	public String getContent(Page page, Component comp) {
 		if (_cnt != null)
