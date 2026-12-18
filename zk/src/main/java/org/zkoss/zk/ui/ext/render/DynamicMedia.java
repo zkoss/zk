@@ -27,7 +27,7 @@ import org.zkoss.util.media.Media;
  *
  * <ol>
  * <li>DynamicMedia component first invoke {@link org.zkoss.zk.ui.Desktop#getDynamicMediaURI}
- * to retrieve a URI and generate proper HTML (or any client language).<li>
+ * to retrieve a URI and generate proper HTML (or any client language).</li>
  * <li>Then, client will send a request to the URI</li>
  * <li> {@link org.zkoss.zk.au.http.DHtmlUpdateServlet} interprets it
  * and call {@link #getMedia} to retrieve the media and return it the client</li>
@@ -47,6 +47,10 @@ public interface DynamicMedia {
 	 * It is what you passed to
 	 * {@link org.zkoss.zk.ui.Desktop#getDynamicMediaURI}.
 	 * It is never null. It must start with "/" or be empty.
+	 * If no path info was passed to that method, the servlet passes "/"
+	 * followed by an internal token of the URI instead.
+	 * @return the media, or null if it is not available, in which case the
+	 * servlet responds with the HTTP status 410 (gone)
 	 */
 	public Media getMedia(String pathInfo);
 }

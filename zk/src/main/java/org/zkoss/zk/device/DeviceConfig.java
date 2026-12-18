@@ -31,7 +31,10 @@ public interface DeviceConfig {
 	public String getUnavailableMessage();
 
 	/** Returns the class that implements the server-push feature
-	 * ({@link org.zkoss.zk.ui.sys.ServerPush}) for this device, or null if the default is used.
+	 * ({@link org.zkoss.zk.ui.sys.ServerPush}) for this device,
+	 * or null if none is specified.
+	 *
+	 * @return the server-push class, or null if none is specified
 	 * @since 3.0.0
 	 */
 	public Class getServerPushClass();
@@ -39,6 +42,7 @@ public interface DeviceConfig {
 	/** Returns the content that shall be embedded to the output being
 	 * generated to the client, or null if no embedded content.
 	 *
+	 * @return the embedded content, or null if no embedded content
 	 * @since 3.0.6
 	 */
 	public String getEmbedded();

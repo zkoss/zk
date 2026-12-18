@@ -16,6 +16,8 @@ package org.zkoss.zk.ui.ext;
  * Implemented by a component if it wants to know when ZK loader created it.
  * If this interface is implemented, {@link #beforeCompose} is called
  * before ZK loader sets any property or creates any child components.
+ * It is called only for a component the loader instantiates from a ZUML
+ * element, not for one created with {@code new}.
  * <p>On the other hand, {@link AfterCompose#afterCompose} is called
  * after all properties are set and child components are created.
  * 
@@ -25,7 +27,9 @@ package org.zkoss.zk.ui.ext;
  */
 public interface BeforeCompose {
 	/** Called by ZK Loader before it sets any properties, and before
-	 * creates any child component.
+	 * it creates any child component.
+	 * The component has already been instantiated; for a component element
+	 * it is also attached to its parent or page.
 	 */
 	public void beforeCompose();
 }
