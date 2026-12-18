@@ -24,8 +24,13 @@ import org.zkoss.xel.ExpressionX;
  */
 public interface PropertyBinding extends Binding {
 	/**
-	 * Returns the associated _converter with this binding. 
-	 * @return the associated _converter with this binding.
+	 * Returns the associated converter with this binding.
+	 * The converter expression is evaluated on each call; if it yields a string,
+	 * the converter registered under that name in the binder is returned; the
+	 * binder throws if no converter is registered under that name.
+	 * @return the associated converter with this binding; null if none is specified.
+	 * @throws ClassCastException if the converter expression yields neither a
+	 * {@link Converter} nor a string
 	 */
 	public Converter getConverter();
 
@@ -36,8 +41,8 @@ public interface PropertyBinding extends Binding {
 	public String getFieldName();
 
 	/**
-	 * Returns the associated command name of this binding; null if not speicified.
-	 * @return the associated command name of this binding; null if not speicified.
+	 * Returns the associated command name of this binding; null if not specified.
+	 * @return the associated command name of this binding; null if not specified.
 	 */
 	public String getCommandName();
 
@@ -49,12 +54,14 @@ public interface PropertyBinding extends Binding {
 
 	/**
 	 * Returns the condition type of this binding
+	 * @return the condition type of this binding
 	 */
 	public ConditionType getConditionType();
 
 	/**
 	 * Returns an argument {@code <tags, object>} pairs map for converter.
-	 * @return an argument {@code <tags, object>} pairs map for converter.
+	 * @return an argument {@code <tags, object>} pairs map for converter; null if
+	 * no argument is specified.
 	 */
 	public Map<String, Object> getConverterArgs();
 

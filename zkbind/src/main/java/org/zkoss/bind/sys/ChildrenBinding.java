@@ -33,6 +33,7 @@ public interface ChildrenBinding extends Binding {
 
 	/**
 	 * Returns the condition type of this binding
+	 * @return the condition type of this binding
 	 */
 	public ConditionType getConditionType();
 }

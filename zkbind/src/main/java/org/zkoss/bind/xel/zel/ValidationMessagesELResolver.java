@@ -25,8 +25,12 @@ import org.zkoss.zel.PropertyNotWritableException;
 import org.zkoss.zk.ui.Component;
 
 /**
- * ELResolver for {@link ValidationMessages}. It doesn't handle vmsgs.texts[...]. To use vmsgs.texts[...] you could use 
- * <code>org.zkoss.zkmax.bind.impl.ValidationMessageELResolver</code>
+ * ELResolver for {@link ValidationMessages}. It resolves {@code vmsgs[comp]},
+ * {@code vmsgs['key']} and {@code vmsgs[comp]['attr']} to the first message;
+ * {@code vmsgs.texts}, {@code vmsgs.texts[comp]}, {@code vmsgs.texts['key']} and
+ * {@code vmsgs.texts[comp]['attr']} to the message arrays; and
+ * {@code vmsgs.texts[index]} and {@code vmsgs.texts[comp][index]} to the single
+ * message at that index. It is read-only.
  * @author dennis
  * @since 6.0.1
  */
@@ -99,14 +103,28 @@ public class ValidationMessagesELResolver extends ELResolver {
 		return null;
 	}
 
+	/** Resolves the next property of a partially resolved validation messages path. */
 	protected static interface ValueResolver {
+		/**
+		 * Resolves a property.
+		 * @param context the EL context
+		 * @param property the property to resolve
+		 * @param numOfKids the number of the remaining kids of the expression
+		 * @return the value; null if not resolved
+		 */
 		public Object getValue(ELContext context, Object property, int numOfKids);
 	}
 
+	/** The base class of the resolvers that read a {@link ValidationMessages}. */
 	protected abstract static class AbstractValueResolver implements Serializable, ValueResolver {
 		private static final long serialVersionUID = 1L;
+		/** The validation messages to read. */
 		protected final ValidationMessages _vms;
 
+		/**
+		 * Constructs the resolver.
+		 * @param vms the validation messages to read
+		 */
 		protected AbstractValueResolver(ValidationMessages vms) {
 			this._vms = vms;
 		}
@@ -137,6 +155,14 @@ public class ValidationMessagesELResolver extends ELResolver {
 		}
 	}
 
+	/**
+	 * Resolves {@code vmsgs.texts}.
+	 * @param base the validation messages
+	 * @param numOfKids the number of the remaining kids of the expression; if 0, the
+	 * result is all the messages
+	 * @return all the messages if there is no kid, otherwise a resolver of the
+	 * next property
+	 */
 	protected Object handleTexts(ValidationMessages base, int numOfKids) {
 		if (numOfKids == 0) { //case vmsgs.texts
 			return base.getMessages();
