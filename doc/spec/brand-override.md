@@ -206,10 +206,12 @@ within a small, verified ΔE; the status tints are lighter than the legacy conta
 The `warning-container` takes the amber accent because a tint of the orange seed reads as the same
 peach as `error-container` side by side. `color.spec.ts` guards the hue gap between the two.
 
-Two seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
+Three seeds are intentionally not at their legacy hex, so the "reproduces the previous look"
 claim does not cover them: `secondary` is derived from primary rather than set as a teal
-literal, and `--zk-color-warning` is a darker seed than the legacy `#ed6c02`, because the
-seed is used as text and `#ed6c02` measured 3.11:1 on white.
+literal; `--zk-color-warning` is a darker, slightly redder seed than the legacy `#ed6c02`, and
+`--zk-color-success` an emerald instead of the legacy green, because both seeds are used as
+text and must hold 4.5:1 on white and on their own hover tint (`#ed6c02` measured 3.11:1 on
+white).
 
 **Browser support:** relative-color `oklch(from …)` with `l` and `h` arithmetic computes
 correctly in Chrome 122+, Safari 18+ and Firefox 128+, Marble's browser baseline; Chrome 119–121

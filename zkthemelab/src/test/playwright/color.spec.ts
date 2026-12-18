@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { contrast, cssToRgba, readTokens, Rgba, setScheme } from './dark-scan';
+import { contrast, cssToRgba, over, readTokens, Rgba, setScheme } from './dark-scan';
 
 // Colour: a component takes its container's text colour, warning and error containers keep distinct hues,
 // and status surfaces keep legible pairs in both schemes. Each component keeps its fixture inside its describe.
@@ -195,4 +195,50 @@ test.describe('errorbox', () => {
     });
     expect(text).toBe(token);
   });
+});
+
+// The success and warning seeds hold 4.5:1 as text on the surface and on their own hover tint, and under a filled label.
+// Fixture: web/pv/button-status-color-guard.zul
+test.describe('button', () => {
+  const SEEDS = { success: [0, 125, 76], warning: [186, 74, 0] } as const;
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto('/pv/button-status-color-guard.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+  });
+
+  test('button — the light success and warning seeds are #007d4c and #ba4a00', { tag: '@ZK-6431' }, async ({ page }) => {
+    await setScheme(page, null);
+    const tokens = await readTokens(page, ['--zk-color-success', '--zk-color-warning']);
+    for (const tone of ['success', 'warning'] as const)
+      expect(tokens[`--zk-color-${tone}`], tone).toEqual([...SEEDS[tone], 1]);
+  });
+
+  for (const scheme of SCHEMES) {
+    for (const tone of ['success', 'warning'] as const) {
+      test(`button — ${schemeName(scheme)} ${tone}: text holds 4.5:1 on the surface and on its hover tint, the filled label 4.5:1 on its fill`, { tag: '@ZK-6431' }, async ({ page }) => {
+        await setScheme(page, scheme);
+        const surface = (await readTokens(page, ['--zk-color-surface']))['--zk-color-surface'];
+        for (const variant of ['outlined', 'text']) {
+          const btn = page.locator(`.z-button-${variant}-${tone}`);
+          const fg = await cssToRgba(page, await btn.evaluate(el => getComputedStyle(el).color));
+          expect(contrast(fg, surface), `${variant}: text on the surface`).toBeGreaterThanOrEqual(4.5);
+          await btn.hover();
+          const layer = await btn.evaluate(el => {
+            const cs = getComputedStyle(el, '::before');
+            return { bg: cs.backgroundColor, opacity: parseFloat(cs.opacity) };
+          });
+          expect(layer.opacity, `${variant}: the hover state layer shows`).toBeGreaterThan(0);
+          const [r, g, b, a] = await cssToRgba(page, layer.bg);
+          const tint = over([r, g, b, a * layer.opacity], surface);
+          expect(contrast(fg, tint), `${variant}: text on the hover tint`).toBeGreaterThanOrEqual(4.5);
+          await page.mouse.move(0, 0);
+        }
+        const filled = await page.locator(`.z-button-${tone}`).evaluate(el =>
+          ({ fg: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
+        expect(contrast(await cssToRgba(page, filled.fg), await cssToRgba(page, filled.bg)), 'filled: label on the fill')
+          .toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
 });

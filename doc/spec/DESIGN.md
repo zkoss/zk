@@ -23,7 +23,7 @@ Primary text is `--zk-color-on-surface`; secondary text uses `--zk-color-on-surf
 
 Reasons (not in the token file):
 
-- **Warning** is one tone for text *and* fill, because the former `#ed6c02` failed 4.5:1 contrast as text.
+- **Warning** is one seed for text *and* fill, because the former `#ed6c02` failed 4.5:1 contrast as text. The **success** and **warning** seeds (an emerald and a deep orange) hold 4.5:1 as text on white and on their own hover tint.
 - **On-status** (`--zk-color-on-status`) is the text color on a capped status fill, used by `.z-bg-info`, `.z-button-info` and the info and neutral badges. A badge takes the fill and label pair of the filled button of its severity, so it reads as a small filled button in both schemes.
 - **Secondary** is derived from the primary seed, and every `*-container` from its own role, except the warning and info ones, which are tints of `--zk-color-status-warning` and `--zk-color-status-info` (see Brand-color override below). None is set by hand.
 

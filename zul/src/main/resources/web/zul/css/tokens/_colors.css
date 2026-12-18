@@ -79,19 +79,19 @@
     --zk-color-error-container: color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface));    /* ≈ #fef0ee */
     --zk-color-on-error-container: oklch(from var(--zk-color-error) 0.375 calc(c * 0.77) h); /* ≈ #7f0000 */
 
-    /* Warning (seed, non-standard MD3): fills and text, so 4.5:1 on white and on its 8% hover tint; status-warning is the
+    /* Warning (seed, non-standard MD3): fills and text, so 4.5:1 on white (5.16:1) and on its 8% hover tint (4.61:1); status-warning is the
        lighter accent. The containers are 8% (light) and 22% (dark) tints of their accent over the surface. */
-    --zk-color-warning: #bd3f00;
+    --zk-color-warning: #ba4a00;
     --zk-color-on-warning: #ffffff;
     --zk-color-warning-container: color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface));    /* ≈ #fff7f0 */
-    --zk-color-on-warning-container: oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h); /* ≈ #7a361e */
+    --zk-color-on-warning-container: oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h); /* ≈ #763a1d */
 
-    /* Success (seed): fills and text, so 4.5:1 on white and on its 8% hover tint; status-success #4caf50 stays the
-       lighter chip accent. */
-    --zk-color-success: #2e7d32;
+    /* Success (seed): fills and text, an emerald holding 4.5:1 on white (5.20:1) and on its 8% hover tint (4.66:1);
+       status-success #4caf50 stays the lighter chip accent. */
+    --zk-color-success: #007d4c;
     --zk-color-on-success: #ffffff;
-    --zk-color-success-container: color-mix(in oklab, var(--zk-color-success) 8%, var(--zk-color-surface));    /* ≈ #eef4ee */
-    --zk-color-on-success-container: oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h); /* ≈ #1b5e20 */
+    --zk-color-success-container: color-mix(in oklab, var(--zk-color-success) 8%, var(--zk-color-surface));    /* ≈ #edf4f0 */
+    --zk-color-on-success-container: oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h); /* ≈ #00512d */
 
     /* Neutral (light/dark filled-control variants — e.g. .z-button-light/-dark) */
     --zk-color-light: #f5f5f5;
@@ -243,12 +243,12 @@
     --zk-color-error-container: light-dark(color-mix(in oklab, var(--zk-color-error) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-error) 22%, var(--zk-color-surface)));
     --zk-color-on-error-container: light-dark(oklch(from var(--zk-color-error) 0.375 calc(c * 0.77) h), oklch(from var(--zk-color-error) 0.92 calc(c * 0.47) h));
 
-    --zk-color-warning: light-dark(#bd3f00, oklch(from #bd3f00 0.84 calc(c * 0.55) calc(h + 35)));
+    --zk-color-warning: light-dark(#ba4a00, oklch(from #ba4a00 0.84 calc(c * 0.55) calc(h + 35)));
     --zk-color-on-warning: light-dark(#ffffff, oklch(from var(--zk-color-warning) clamp(0.32, (0.6 - l) * 1e9, 1) calc(c * 1.07 * clamp(0, (l - 0.6) * 1e9, 1)) h));
     --zk-color-warning-container: light-dark(color-mix(in oklab, var(--zk-color-status-warning) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-status-warning) 22%, var(--zk-color-surface)));
     --zk-color-on-warning-container: light-dark(oklch(from var(--zk-color-warning) 0.42 calc(c * 0.59) h), oklch(from var(--zk-color-warning) 0.92 calc(c * 0.46) h));
 
-    --zk-color-success: light-dark(#2e7d32, oklch(from #2e7d32 0.81 calc(c * 1.06) h));
+    --zk-color-success: light-dark(#007d4c, oklch(from #007d4c 0.81 calc(c * 1.06) h));
     --zk-color-on-success: light-dark(#ffffff, oklch(from var(--zk-color-success) clamp(0.3, (0.6 - l) * 1e9, 1) calc(c * 0.66 * clamp(0, (l - 0.6) * 1e9, 1)) h));
     --zk-color-success-container: light-dark(color-mix(in oklab, var(--zk-color-success) 8%, var(--zk-color-surface)), color-mix(in oklab, var(--zk-color-success) 22%, var(--zk-color-surface)));
     --zk-color-on-success-container: light-dark(oklch(from var(--zk-color-success) 0.38 calc(c * 0.78) h), oklch(from var(--zk-color-success) 0.9 c h));
