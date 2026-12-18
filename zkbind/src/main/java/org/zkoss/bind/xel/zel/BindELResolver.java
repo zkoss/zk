@@ -51,15 +51,26 @@ import org.zkoss.zk.ui.Component;
  * @since 6.0.0
  */
 public class BindELResolver extends XelELResolver {
+	/** The composite resolver that {@link #getELResolver()} returns. */
 	protected CompositeELResolver _resolver;
+	/** The resolver that records the path of an expression; first in the chain. */
 	protected PathELResolver _pathResolver;
 	private ImplicitObjectELResolver _implicitResolver;
 
+	/**
+	 * Constructs the resolver.
+	 * @param ctx the XEL context
+	 */
 	public BindELResolver(XelContext ctx) {
 		super(ctx);
 		init();
 	}
 
+	/**
+	 * Builds the composite resolver: the path, form, list model, tree model,
+	 * validation messages, implicit object and dynamic-properties resolvers, then
+	 * the super one. A subclass may override it to change the chain.
+	 */
 	protected void init() {
 		_resolver = new CompositeELResolver();
 		if (_pathResolver == null)
@@ -76,20 +87,45 @@ public class BindELResolver extends XelELResolver {
 		_resolver.add(getSuperELResolver());
 	}
 
+	/**
+	 * Returns the resolver of the super class, the last one of the chain.
+	 * @return the resolver of the super class
+	 */
 	protected ELResolver getSuperELResolver() {
 		return super.getELResolver();
 	}
 
+	/**
+	 * Returns the composite resolver built by {@link #init()}.
+	 * @return the composite resolver
+	 */
 	protected ELResolver getELResolver() {
 		return _resolver;
 	}
 
+	/**
+	 * Returns the resolver of the implicit objects, created on first call.
+	 * @return the implicit object resolver
+	 */
 	protected ImplicitObjectELResolver getImplicitResolver() {
 		if (_implicitResolver == null)
 			_implicitResolver = new ImplicitObjectELResolver();
 		return _implicitResolver;
 	}
 
+	/**
+	 * Resolves the property of the base and ties the value to the tracker.
+	 * A {@link ReferenceBinding} value is replaced by its referenced value, unless
+	 * {@link BinderCtrl#IGNORE_REF_VALUE} is true in the context.
+	 * @param ctx the EL context
+	 * @param base the base object; null to resolve a top-level name
+	 * @param property the property name
+	 * @return the value; null if not resolved
+	 * @throws PropertyNotFoundException if the property is not found
+	 * @throws ELException if the evaluation fails
+	 * @throws RuntimeException if the property is the same as the expression of
+	 * the reference binding it resolves to
+	 */
 	public Object getValue(ELContext ctx, Object base, Object property) throws PropertyNotFoundException, ELException {
 		Object value = null;
 		if (base == null) {
@@ -157,6 +193,18 @@ public class BindELResolver extends XelELResolver {
 		return value;
 	}
 
+	/**
+	 * Invokes the method of the base and ties the result to the tracker.
+	 * A {@link ReferenceBinding} result is handled as in
+	 * {@link #getValue(ELContext, Object, Object)}.
+	 * @param ctx the EL context
+	 * @param base the base object
+	 * @param method the method name
+	 * @param paramTypes the parameter types of the method
+	 * @param params the arguments
+	 * @return the result of the method
+	 * @throws MethodNotFoundException if the method is not found
+	 */
 	@Override
 	public Object invoke(ELContext ctx, Object base, Object method, Class[] paramTypes, Object[] params)
 			throws MethodNotFoundException {
@@ -200,6 +248,18 @@ public class BindELResolver extends XelELResolver {
 		return value;
 	}
 
+	/**
+	 * Sets the property of the base, then ties the value to the tracker.
+	 * If the target is a {@link ReferenceBinding}, the value is set to its
+	 * referenced object.
+	 * @param ctx the EL context
+	 * @param base the base object; null to set a top-level name
+	 * @param property the property name
+	 * @param value the value to set
+	 * @throws PropertyNotFoundException if the property is not found
+	 * @throws PropertyNotWritableException if the property is read-only
+	 * @throws ELException if the evaluation fails
+	 */
 	public void setValue(ELContext ctx, Object base, Object property, Object value)
 			throws PropertyNotFoundException, PropertyNotWritableException, ELException {
 
@@ -254,7 +314,15 @@ public class BindELResolver extends XelELResolver {
 		}
 	}
 
-	//update dependency and notify changed
+	/**
+	 * Updates the dependency in the tracker and, for a save binding, collects the
+	 * properties to notify. Nothing is done if the context ignores the tracker.
+	 * @param elCtx the EL context
+	 * @param base the base object
+	 * @param property the property name
+	 * @param value the value of the property
+	 * @param allownotify whether to collect the properties to notify
+	 */
 	protected void tieValue(ELContext elCtx, Object base, Object property, Object value, boolean allownotify) {
 		//in order to support more complex case, ex: .stream().filter(x -> x.contains(vm.value))
 		final BindELContext ctx;

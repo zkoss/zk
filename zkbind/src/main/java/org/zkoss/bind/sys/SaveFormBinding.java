@@ -26,7 +26,8 @@ public interface SaveFormBinding extends FormBinding, SaveBinding {
 	/**
 	 * Returns {@link Property}s to be validated, includes the member field of the form
 	 * @param ctx the binding runtime context
-	 * @return {@link Property} to be validated.
+	 * @return the {@link Property}s to be validated; collection fields and fields
+	 * without a value reference are skipped.
 	 */
 	public Set<Property> getValidates(BindContext ctx);
 }

@@ -29,6 +29,9 @@ import org.zkoss.zk.ui.ext.DynamicPropertied;
  */
 public class DynamicPropertiedELResolver extends BeanELResolver {
 
+	/**
+	 * Constructs a read-write resolver.
+	 */
 	public DynamicPropertiedELResolver() {
 		super(false);
 	}

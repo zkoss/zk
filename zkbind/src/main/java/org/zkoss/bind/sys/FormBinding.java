@@ -28,7 +28,7 @@ public interface FormBinding extends Binding {
 
 	/**
 	 * Returns the associated form id of this Binding.
-	 * @return the associated attribute name of this component.
+	 * @return the associated form id of this binding.
 	 */
 	public String getFormId();
 
@@ -46,17 +46,28 @@ public interface FormBinding extends Binding {
 
 	/**
 	 * Returns the condition type of this binding
+	 * @return the condition type of this binding
 	 */
 	public ConditionType getConditionType();
 
 	/**
-	 * Returns the field expression from the given field.
+	 * Returns the expression of the given field of the bean that this binding is
+	 * bound to, i.e. the property expression followed by the field.
+	 * The expression is parsed once and cached.
+	 * @param eval the evaluator to parse the expression
+	 * @param field the field name, or a bracketed field such as {@code [0]}
+	 * @return the expression of the field
 	 * @since 8.0.0
 	 */
 	public ExpressionX getFieldExpression(BindEvaluatorX eval, String field);
 
 	/**
-	 * Returns the form expression from the given field.
+	 * Returns the expression of the given field of the form, i.e. the form id
+	 * followed by the field.
+	 * The expression is parsed once and cached.
+	 * @param eval the evaluator to parse the expression
+	 * @param field the field name, or a bracketed field such as {@code [0]}
+	 * @return the expression of the field of the form
 	 * @since 8.0.0
 	 */
 	public ExpressionX getFormExpression(BindEvaluatorX eval, String field);

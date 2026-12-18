@@ -25,15 +25,16 @@ import org.zkoss.bind.sys.ReferenceBinding;
  */
 public interface TrackerNode {
 	/**
-	 * Returns all dependent nodes of this node.
-	 * @return all precedent nodes of this node.
+	 * Returns all dependent nodes of this node, including the nodes reached
+	 * through the dependent and associated nodes.
+	 * @return all dependent nodes of this node.
 	 */
 	public Set<TrackerNode> getDependents();
 	
 	/**
 	 * Returns all associated TrackerNodes of the associated field script of this tracker node.
 	 * @param script field script to get the dependent 
-	 * @return all linked TrackerNodes
+	 * @return a new set of the linked TrackerNodes; empty if none
 	 * @since 8.0.0
 	 */
 	public Set<TrackerNode> getDependents(Object script);
@@ -53,7 +54,7 @@ public interface TrackerNode {
 	/**
 	 * Returns the associated TrackerNode of the associated field script of this tracker node.
 	 * @param script field script to get the dependent 
-	 * @return the linked TrackerNode
+	 * @return the linked TrackerNode; null if none
 	 */
 	public TrackerNode getDependent(Object script);
 
@@ -72,7 +73,8 @@ public interface TrackerNode {
 	public TrackerNode removeDependent(Object script);
 
 	/** add associated Binding with this node
-	 * @param binding
+	 * @param binding the binding to add; a {@link ReferenceBinding} is kept
+	 * apart from the {@link LoadBinding}s
 	 */
 	public void addBinding(Binding binding);
 
@@ -113,28 +115,29 @@ public interface TrackerNode {
 	public Object getFieldScript();
 
 	/** add associated TrackerNode with this node
-	 * @param srcnode
+	 * @param srcnode the node to associate
 	 * @since 6.5.5
 	 */
 	public void addAssociate(TrackerNode srcnode);
 
 	/**
 	 * tie property with tracker node of this node.
-	 * @param propName
-	 * @param trackerNode
+	 * @param propName the property name; if null, nothing is tied
+	 * @param trackerNode the tracker node to tie to the property
 	 * @since 6.5.5
 	 */
 	public void tieProperty(Object propName, TrackerNode trackerNode);
 
 	/**
 	 * get property, tracker node mapping map
+	 * @return the mapping from property name to tracker node
 	 * @since 6.5.5
 	 */
 	public Map<Object, ?> getPropNameMapping();
 
 	/**
 	 * Internal used only
-	 * @param trackerNode
+	 * @param trackerNode the tracker node to look up
 	 * @return boolean is the tracker node with specific propName in bracket mapped or not
 	 * @since 9.6.0
 	 */
