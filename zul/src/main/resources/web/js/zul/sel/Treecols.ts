@@ -13,7 +13,7 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A treecols.
+ * The column headers of a {@link Tree}; its children are {@link Treecol}.
  * @defaultValue {@link getZclass}: z-treecols
  */
 @zk.WrapClass('zul.sel.Treecols')
@@ -23,12 +23,18 @@ export class Treecols extends zul.mesh.HeadWidget {
 	override lastChild!: zul.sel.Treecol | undefined;
 
 	/**
-	 * @returns the tree that it belongs to.
+	 * @returns the tree that it belongs to, or `undefined` if it has no parent.
 	 */
 	getTree(): zul.sel.Tree | undefined {
 		return this.parent;
 	}
 
+	/**
+	 * Shows or hides the headers and, only when the value changes, re-renders the
+	 * whole tree.
+	 * @param visible - whether to show the headers
+	 * @param opts - the options passed to `super`
+	 */
 	override setVisible(visible: boolean, opts?: Record<string, boolean>): this {
 		if (this._visible != visible) {
 			super.setVisible(visible, opts);

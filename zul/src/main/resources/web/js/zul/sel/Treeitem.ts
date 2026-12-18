@@ -77,15 +77,14 @@ function _compareTreePath(thisPath: number[], itemPath: number[]): 1 | -1 {
 }
 
 /**
- * A treeitem.
+ * A treeitem: an item of a {@link Tree}, which holds a {@link Treerow} and, to
+ * make it a container, a {@link Treechildren} of its child items. It is not
+ * rendered itself; its row is.
  *
- * <p>Event:
- * <ol>
- * <li>onOpen is sent when a tree item is opened or closed by user.</li>
- * <li>onDoubleClick is sent when user double-clicks the treeitem.</li>
- * <li>onRightClick is sent when user right-clicks the treeitem.</li>
- * </ol>
- *
+ * Events:
+ * - `onOpen` is sent when a tree item is opened or closed by user.
+ * - `onDoubleClick` is sent when user double-clicks the treeitem.
+ * - `onRightClick` is sent when user right-clicks the treeitem.
  */
 @zk.WrapClass('zul.sel.Treeitem')
 export class Treeitem extends zul.sel.ItemWidget {
@@ -97,7 +96,9 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 	/** @internal */
 	_open = true;
+	/** The {@link Treerow} child, or `undefined` if there is none. */
 	treerow?: zul.sel.Treerow | undefined;
+	/** The {@link Treechildren} child, or `undefined` if the item is not a container. */
 	treechildren?: zul.sel.Treechildren | undefined;
 
 	/**
@@ -109,7 +110,16 @@ export class Treeitem extends zul.sel.ItemWidget {
 	}
 
 	/**
-	 * Sets whether this container is open.
+	 * Sets whether this container is open. If its open icon is rendered and no
+	 * ancestor is closed, its children are shown or hidden, `onOpen` is sent (unless
+	 * the change comes from the server; sent to the server only in the paging mold
+	 * or with a model), and the tree is re-sized.
+	 * Otherwise only the icon and the state change.
+	 * @param open - whether this container is open
+	 * @param fromServer - whether the change comes from the server, so no `onOpen`
+	 * is fired
+	 * @param opts - `force` to apply the change even if the value is unchanged
+	 * @see {@link isOpen}
 	 */
 	setOpen(open: boolean, fromServer?: boolean, opts?: Record<string, boolean>): this {
 		const o = this._open;
@@ -191,24 +201,26 @@ export class Treeitem extends zul.sel.ItemWidget {
 			}
 	}
 
-	/** @internal */
+	/** @returns always `false`: the rows of a tree are not striped. */
 	override isStripeable_(): boolean {
 		return false;
 	}
 
 	/**
-	 * @returns the mesh widget. i.e. {@link Tree}
+	 * @returns the mesh widget, i.e. the {@link Tree}, or `undefined` if it is not
+	 * attached to one.
 	 */
 	override getMeshWidget(): zul.sel.Tree | undefined {
 		return this.parent ? this.parent.getTree() : undefined;
 	}
 
 	/**
+	 * The same as {@link getMeshWidget}.
 	 * @returns the {@link Tree}.
-	 * @see {@link getMeshWidget}
 	 */
 	getTree = Treeitem.prototype.getMeshWidget;
 
+	/** @returns the style class of its row; it is not used, since the item has no DOM. */
 	override getZclass(): string {
 		// NOTE: Dead code. Treeitem is not rendered. A treerow is rendered instead,
 		// so this function will not be called.
@@ -216,6 +228,12 @@ export class Treeitem extends zul.sel.ItemWidget {
 		return '';
 	}
 
+	/**
+	 * Returns the DOM element of its {@link Treerow}, since the item has none of its
+	 * own.
+	 * @param nm - the sub-name of the element
+	 * @returns the element, or `undefined` if there is no row.
+	 */
 	override $n(): HTMLTableRowElement | undefined
 	override $n(nm?: string): HTMLElement | undefined
 	override $n(nm?: string): HTMLElement | undefined {
@@ -226,21 +244,21 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 	/**
 	 * @returns whether the element is to act as a container
-	 * which can have child elements.
+	 * which can have child elements, i.e. it has a {@link Treechildren}.
 	 */
 	isContainer(): boolean {
 		return this.treechildren != null;
 	}
 
 	/**
-	 * @returns whether this element contains no child elements.
+	 * @returns whether this element contains no child items.
 	 */
 	isEmpty(): boolean {
 		return !this.treechildren || !this.treechildren.nChildren;
 	}
 
 	/**
-	 * @returns the level this cell is. The root is level 0.
+	 * @returns the level of this item. The top-level item is level 0.
 	 */
 	getLevel(): number {
 		var level = 0;
@@ -256,7 +274,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 	}
 
 	/**
-	 * @returns the label of the {@link Treecell} it contains, or null
+	 * @returns the label of the first {@link Treecell} it contains, or `undefined`
 	 * if no such cell.
 	 */
 	override getLabel(): string | undefined {
@@ -266,7 +284,8 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 	/**
 	 * Sets the label of the {@link Treecell} it contains.
-	 * <p>If it is not created, we automatically create it.
+	 * If it is not created, we automatically create it.
+	 * @param label - the label
 	 */
 	setLabel(label: string): this {
 		this._autoFirstCell().setLabel(label);
@@ -274,7 +293,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 	}
 
 	/**
-	 * @returns the first treecell.
+	 * @returns the first treecell, or `undefined` if there is no row or cell.
 	 */
 	getFirstCell(): zul.sel.Treecell | undefined {
 		return this.treerow ? this.treerow.firstChild : undefined;
@@ -294,7 +313,8 @@ export class Treeitem extends zul.sel.ItemWidget {
 	}
 
 	/**
-	 * @returns the image of the {@link Treecell} it contains.
+	 * @returns the image of the first {@link Treecell} it contains, or `undefined`
+	 * if no such cell.
 	 */
 	getImage(): string | undefined {
 		var cell = this.getFirstCell();
@@ -303,7 +323,8 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 	/**
 	 * Sets the image of the {@link Treecell} it contains.
-	 * <p>If it is not created, we automatically create it.
+	 * If it is not created, we automatically create it.
+	 * @param image - the URI of the image
 	 */
 	setImage(image: string): this {
 		this._autoFirstCell().setImage(image);
@@ -312,7 +333,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 
 	/**
 	 * @returns the parent tree item,
-	 * or null if this item is already the top level of the tree.
+	 * or `undefined` if this item is already the top level of the tree.
 	 * The parent tree item is actually the grandparent if any.
 	 */
 	getParentItem(): zul.sel.Treeitem | undefined {
@@ -340,6 +361,10 @@ export class Treeitem extends zul.sel.ItemWidget {
 		return p._isVisibleInTree(); // timing issue, does not concern open state
 	}
 
+	/**
+	 * Shows or hides the item, its row and its descendants in the DOM.
+	 * @param visible - whether to show the item
+	 */
 	override setVisible(visible: boolean): this {
 		if (this.isVisible() != visible) {
 			super.setVisible(visible);
@@ -350,7 +375,11 @@ export class Treeitem extends zul.sel.ItemWidget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Tells the old and the new tree that this item leaves or joins, so as to
+	 * maintain their selection.
+	 * @param newParent - the new parent; omitted if it is detached
+	 */
 	override beforeParentChanged_(newParent?: zul.sel.Treechildren): void {
 		var oldtree = this.getTree();
 		if (oldtree)
@@ -364,6 +393,7 @@ export class Treeitem extends zul.sel.ItemWidget {
 		super.beforeParentChanged_(newParent);
 	}
 
+	/** @returns always `false`: it has no DOM element of its own. */
 	override isRealElement(): boolean {
 		return false; // fixed for ZK Client selector issue
 	}
@@ -398,7 +428,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 		}
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.treerow) {
@@ -410,7 +439,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 		}
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.childReplacing_)
@@ -419,7 +447,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 			this._fixOnAdd(child, true); // fixed dynamically change treerow. B65-ZK-1608
 	}
 
-	/** @internal */
 	override removeHTML_(n: HTMLElement | HTMLElement[]): void {
 		for (var w: zk.Widget | undefined = this.firstChild; w; w = w.nextSibling) {
 			const cn = w.$n();
@@ -483,7 +510,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 		}
 	}
 
-	/** @internal */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		const nodeOfBefore = before ? before.getFirstNode_() : undefined;
 		if (nodeOfBefore)
@@ -494,7 +520,6 @@ export class Treeitem extends zul.sel.ItemWidget {
 		child.bind(desktop);
 	}
 
-	/** @internal */
 	override getOldWidget_(n: HTMLElement | string): zk.Widget | undefined {
 		var old = super.getOldWidget_(n);
 		if (old && old instanceof zul.sel.Treerow)
@@ -518,7 +543,11 @@ export class Treeitem extends zul.sel.ItemWidget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Compares the position of the given item with this item in display order.
+	 * @param item - the item to compare with
+	 * @returns -1 if item is before this object, 0 if the same, 1 if after.
+	 */
 	override compareItemPos_(item: zul.sel.Treeitem): number {
 		if (this == item)
 			return 0;

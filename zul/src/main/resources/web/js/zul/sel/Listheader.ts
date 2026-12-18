@@ -17,11 +17,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * of a list box.
  * Its parent must be {@link Listhead}.
  *
- * <p>Difference from XUL:
- * <ol>
- * <li>There is no listcol in ZUL because it is merged into {@link Listheader}.
- * Reason: easier to write Listbox.</li>
- * </ol>
+ * Unlike XUL, there is no `listcol` because it is merged into {@link Listheader}.
  * @defaultValue {@link getZclass}: z-listheader.
  */
 @zk.WrapClass('zul.sel.Listheader')
@@ -31,7 +27,7 @@ export class Listheader extends zul.mesh.SortWidget {
 	_maxlength?: number;
 
 	/**
-	 * @returns the listbox that this belongs to.
+	 * @returns the listbox that this belongs to, or `undefined` if it has no parent.
 	 */
 	getListbox(): zul.sel.Listbox | undefined {
 		return this.parent ? this.parent.parent : undefined;
@@ -43,11 +39,17 @@ export class Listheader extends zul.mesh.SortWidget {
 	}
 
 	/**
+	 * The same as {@link getListbox}.
 	 * @returns the mesh body that this belongs to.
 	 */
 	getMeshBody = Listheader.prototype.getListbox;
 
-	/** @internal */
+	/**
+	 * Returns whether the client may sort in the given direction: no if the list box
+	 * is missing or has groups, otherwise what the super class decides.
+	 * @param ascending - whether to sort ascending
+	 * @returns whether the sort can be done at the client.
+	 */
 	override checkClientSort_(ascending: boolean): boolean {
 		const body = this.getMeshBody();
 		return !(!body || body.hasGroup())
@@ -55,15 +57,22 @@ export class Listheader extends zul.mesh.SortWidget {
 	}
 
 	/**
-	 * @returns the maximal length of each item's label.
-	 * @defaultValue `0` (no limit).
+	 * Returns the maximal length of each item's label.
+	 * @returns the maximal length; `0` means no limit.
+	 * @defaultValue `undefined` until set, which is taken as `0` (no limit).
 	 */
 	getMaxlength(): number | undefined {
 		return this._maxlength;
 	}
 
 	/**
-	 * Sets the maximal length of each item's label.
+	 * Sets the maximal length of each item's label. The header and the cells of this
+	 * column are re-rendered if it is attached to a desktop and the value changes or
+	 * `opts.force` is set.
+	 * @param maxlength - the maximal length; a missing or negative value is taken
+	 * as `0` (no limit)
+	 * @param opts - `force` to re-render even if the value is unchanged
+	 * @see {@link getMaxlength}
 	 */
 	setMaxlength(maxlength: number, opts?: Record<string, boolean>): this {
 		const o = this._maxlength;
@@ -79,6 +88,12 @@ export class Listheader extends zul.mesh.SortWidget {
 		return this;
 	}
 
+	/**
+	 * Shows or hides the column header (the super class re-renders it) and, if
+	 * attached to a desktop, also sends the new visibility to the server
+	 * (`smartUpdate`).
+	 * @param visible - whether to show the header
+	 */
 	//B70-ZK-1816, also add in zk 8, ZK-2660
 	override setVisible(visible: boolean): this {
 		if (this.isVisible() != visible) {
@@ -91,15 +106,16 @@ export class Listheader extends zul.mesh.SortWidget {
 
 	/**
 	 * Groups and sorts the items ({@link Listitem}) based on
-	 * {@link getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
+	 * {@link getSortAscending}. It does nothing and returns `false` if the
+	 * corresponding comparator is not set, if it is already sorted in that direction,
+	 * if the list box has a model (the server sorts then), or if the extended
+	 * edition's `Listgroup` is not available. If the comparator is `none`, it also
+	 * stops the event and returns `false`.
 	 *
-	 * @param ascending - whether to use {@link getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
+	 * @param ascending - whether to use {@link getSortAscending}, or
+	 * {@link getSortDescending} if `false`.
 	 * @param evt - the event causes the group
-	 * @returns boolean whether the items are grouped.
+	 * @returns whether the items are grouped.
 	 * @since 6.5.0
 	 */
 	group(ascending: boolean, evt: zk.Event): boolean {
@@ -202,6 +218,7 @@ export class Listheader extends zul.mesh.SortWidget {
 	/**
 	 * It invokes {@link group} to group list items and maintain
 	 * {@link getSortDirection}.
+	 * @param evt - the event that causes the group
 	 * @since 6.5.0
 	 */
 	onGroup(evt: zk.Event): void {
@@ -215,7 +232,8 @@ export class Listheader extends zul.mesh.SortWidget {
 	}
 
 	/**
-	 * Updates the cells according to the listheader
+	 * Re-renders the cells (and the footer cell) of this column in every item. It
+	 * does nothing if there is no list box or it is in the `select` mold.
 	 * @internal
 	 */
 	updateCells_(): void {
@@ -234,7 +252,7 @@ export class Listheader extends zul.mesh.SortWidget {
 			w.getChildAt(jcol)!.rerender();
 	}
 	
-	/** @internal */
+	/** Binds the widget and registers the check mark and the hover handlers. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var cm = this.$n('cm'),
@@ -252,7 +270,7 @@ export class Listheader extends zul.mesh.SortWidget {
 			this.domListen_(btn, 'onClick', '_doMenuClick');
 	}
 
-	/** @internal */
+	/** Unregisters the handlers that {@link bind_} registered. */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var cm = this.$n('cm'),
 			n = this.$n();
@@ -302,7 +320,12 @@ export class Listheader extends zul.mesh.SortWidget {
 		box.fire('onCheckSelectAll', this._checked, {toServer: true});
 	}
 
-	/** @internal */
+	/**
+	 * Ignores a click on the check mark (so as not to sort) and leaves the others
+	 * to the super class.
+	 * @param evt - the click event
+	 * @param popupOnly - whether to handle the popup only
+	 */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		var box = this.getListbox(),
 			cm = this.$n('cm');
@@ -314,7 +337,10 @@ export class Listheader extends zul.mesh.SortWidget {
 		super.doClick_(evt, popupOnly);
 	}
 
-	/** @internal */
+	/**
+	 * Returns the content, prefixed with the select-all check mark if it is the
+	 * first visible header of a multiple, checkmark list box.
+	 */
 	override domContent_(): string {
 		var /*safe*/ s = super.domContent_(),
 			box = this.getListbox()!;
@@ -340,12 +366,12 @@ export class Listheader extends zul.mesh.SortWidget {
 			&& box._checkmark && box._multiple && !box._listbox$noSelectAll);  // B50-ZK-873
 	}
 
-	/** @internal */
+	/** Returns the encoded label, truncated by the maximal length. */
 	override domLabel_(): string {
 		return zUtl.encodeXML(this.getLabel(), {maxlength: this._maxlength});
 	}
 
-	/** @internal */
+	/** Returns the width of the content, including the paddings and borders. */
 	override getContentWidth_(): number {
 		var $cv = zk(this.$n('cave')),
 			isTextOnly = !this.nChildren && !this._iconSclass && !this._hasCheckbox(),
