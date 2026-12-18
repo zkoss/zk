@@ -26,7 +26,8 @@ package org.zkoss.zul.event;
  * @since 3.5.0
  */
 public interface GroupsDataListener {
-	/** Sent when the contents of the list has changed.
+	/** Sent when the contents of the groups model has changed.
+	 * @param event the event that describes the change
 	 */
 	public void onChange(GroupsDataEvent event);
 }

@@ -27,6 +27,7 @@ package org.zkoss.zul.event;
  */
 public interface TreeDataListener {
 	/** Sent when the contents of the tree has changed.
+	 * @param event the event that describes the change
 	 */
 	public void onChange(TreeDataEvent event);
 }

@@ -21,7 +21,7 @@ import org.zkoss.web.theme.ThemeResolver;
 
 /**
  * A standard implementation of ThemeResolver
- * Retrieves and stores theme names via cookie
+ * Retrieves and stores theme names via cookie named "zktheme".
  *
  * ZK CE/PE/EE
  * @author neillee
@@ -33,7 +33,9 @@ public class CookieThemeResolver implements ThemeResolver {
 
 	/**
 	 * Retrieves theme name from Cookie
-	 * @param request
+	 * <p>A cookie value that is blank or contains any of the characters
+	 * <code>/ \ . : ? &amp; = % #</code> or a space is ignored.
+	 * @param request the request that carries the cookies
 	 * @return theme name stored in Cookie, or "" if not found
 	 * @since 6.5.2
 	 */
@@ -64,8 +66,11 @@ public class CookieThemeResolver implements ThemeResolver {
 
 	/**
 	 * Stores theme name in Cookie
-	 * @param request
-	 * @param response
+	 * <p>The cookie is HTTP-only, secure if the request is secure, valid for 30 days
+	 * and its path is the context path ("/" for the root context). The theme
+	 * name is not validated here, but {@link #getTheme} ignores an invalid one.
+	 * @param request the current request
+	 * @param response the response to add the cookie to
 	 * @param themeName theme name to be stored in Cookie
 	 * @since 6.5.2
 	 */

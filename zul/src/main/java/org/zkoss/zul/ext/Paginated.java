@@ -36,18 +36,22 @@ package org.zkoss.zul.ext;
 public interface Paginated {
 	/** Returns the paging position if the component contains a paging
 	 * component.
-	 * <p>Possible values: top, bottom and both.
+	 * <p>Possible values: "top", "bottom" and "both".
+	 * @return the paging position
 	 * @since 3.0.7
 	 */
 	public String getPagingPosition();
 
 	/** Returns whether the Paging component of this component is disabled.
 	 * <p>Default: false.
+	 * @return whether the Paging component is disabled
 	 * @since 8.0.3
 	 */
 	public boolean isPagingDisabled();
 
 	/** Sets whether the Paging component of this component is disabled.
+	 * @param pagingDisabled true to disable the Paging component
+	 * @see #isPagingDisabled
 	 * @since 8.0.3
 	 */
 	public void setPagingDisabled(boolean pagingDisabled);

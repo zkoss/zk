@@ -60,6 +60,11 @@ public class ColSizeEvent extends Event {
 	public static final int SHIFT_KEY = MouseEvent.SHIFT_KEY;
 
 	/** Converts an AU request to a size event.
+	 * <p>If the request carries the widths of all columns, the returned event
+	 * provides them (see {@link #getWidth(int)}); otherwise it holds only the
+	 * width of the resized column.
+	 * @param request the AU request of the onColSize command
+	 * @return the size event
 	 * @since 5.0.0
 	 */
 	@SuppressWarnings("unchecked")
@@ -76,8 +81,15 @@ public class ColSizeEvent extends Event {
 						wdlist.toArray(new String[wdlist.size()]), AuRequests.parseKeys(data));
 	}
 
-	/** Constructs an instance of {@link ColSizeEvent}.
+	/** Constructs an instance of {@link ColSizeEvent} without a new width.
+	 * {@link #getWidth()} returns null.
 	 *
+	 * @param evtnm the event name
+	 * @param target the event target, usually the parent of the columns
+	 * @param icol the index of the column whose width is changed
+	 * @param col the component of the column
+	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
+	 * and {@link #ALT_KEY}, or 0
 	 * @see #ColSizeEvent(String, Component, int, Component, String, int)
 	 */
 	public ColSizeEvent(String evtnm, Component target, int icol, Component col, int keys) {
@@ -86,9 +98,15 @@ public class ColSizeEvent extends Event {
 
 	/**
 	 * Constructs an instance of {@link ColSizeEvent}.
+	 * <p>The previous width is the width of <code>col</code> when this event
+	 * is constructed, or null if it is not an {@link HtmlBasedComponent}.
+	 * @param evtnm the event name
+	 * @param target the event target, usually the parent of the columns
 	 * @param icol the index of the first column whose width is changed.
 	 * @param col the component of the column
 	 * @param width the width of the column that trigger this event.
+	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
+	 * and {@link #ALT_KEY}, or 0
 	 * @since 5.0.0
 	 */
 	public ColSizeEvent(String evtnm, Component target, int icol, Component col, String width, int keys) {
@@ -104,9 +122,17 @@ public class ColSizeEvent extends Event {
 
 	/**
 	 * Constructs an instance of {@link ColSizeEvent} that provide width of all columns.
+	 * <p>The previous widths are those of the children of <code>target</code>
+	 * when this event is constructed.
+	 * @param evtnm the event name
+	 * @param target the event target, usually the parent of the columns
 	 * @param icol the index of the column whose width is changed and trigger this event.
 	 * @param col the component of the column
-	 * @param widths the width of all columns
+	 * @param widths the width of all columns. Its length must be larger than
+	 * <code>icol</code> and not smaller than the number of children of
+	 * <code>target</code>.
+	 * @param keys a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
+	 * and {@link #ALT_KEY}, or 0
 	 * @since 5.0.6
 	 */
 	public ColSizeEvent(String evtnm, Component target, int icol, Component col, String[] widths, int keys) {
@@ -126,7 +152,8 @@ public class ColSizeEvent extends Event {
 	}
 
 	/**
-	 * Returns the column width
+	 * Returns the new width of the column ({@link #getColumn}).
+	 * @return the width, or null if the event was constructed without a width
 	 * @since 5.0.0
 	 */
 	public String getWidth() {
@@ -134,8 +161,10 @@ public class ColSizeEvent extends Event {
 	}
 
 	/**
-	 * Returns the column width of the specified column index.
+	 * Returns the new width of the specified column index.
+	 * <p>It is available only if the event provides the widths of all columns.
 	 * @param col the column index
+	 * @return the width of the column
 	 * @since 5.0.6
 	 */
 	public String getWidth(int col) {
@@ -143,7 +172,10 @@ public class ColSizeEvent extends Event {
 	}
 
 	/**
-	 * Returns the previous column width
+	 * Returns the previous width of the column ({@link #getColumn}), i.e. the
+	 * width before the new one is applied.
+	 * @return the previous width, or null if the column has no width or is not
+	 * an {@link HtmlBasedComponent}
 	 * @since 5.0.4
 	 */
 	public String getPreviousWidth() {
@@ -151,23 +183,26 @@ public class ColSizeEvent extends Event {
 	}
 
 	/**
-	 * Returns the previous column width of the specified column index.
+	 * Returns the previous width of the specified column index.
+	 * <p>It is available only if the event provides the widths of all columns.
 	 * @param col the column index
+	 * @return the previous width of the column
 	 * @since 5.0.6
 	 */
 	public String getPreviousWidth(int col) {
 		return _oldWds[col];
 	}
 
-	/** Return the column index of the first column whose width is changed.
-	 * The other column is the returned index plus one.
-	 * <p>In other words, it is the index (starting from 0) of {@link #getColumn}.
+	/** Returns the index (starting from 0) of the column whose width is changed,
+	 * i.e. the index of {@link #getColumn}.
+	 * @return the column index
 	 */
 	public int getColIndex() {
 		return _icol;
 	}
 
 	/** Returns the column whose width is changed.
+	 * @return the column component
 	 * @since 3.0.0
 	 */
 	public Component getColumn() {
@@ -178,6 +213,7 @@ public class ColSizeEvent extends Event {
 	 * none of them was pressed.
 	 * It is a combination of {@link #CTRL_KEY}, {@link #SHIFT_KEY}
 	 * and {@link #ALT_KEY}.
+	 * @return the pressed keys, or 0
 	 */
 	public final int getKeys() {
 		return _keys;

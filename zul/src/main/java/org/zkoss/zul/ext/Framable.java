@@ -27,32 +27,38 @@ package org.zkoss.zul.ext;
 public interface Framable {
 	/**
 	 * Returns whether to show a close button.
+	 * @return whether the close button is shown
 	 */
 	public boolean isClosable();
 
 	/**
 	 * Returns whether to display the maximizing button.
+	 * @return whether the maximizing button is displayed
 	 */
 	public boolean isMaximizable();
 
 	/**
 	 * Returns whether to display the minimizing button.
+	 * @return whether the minimizing button is displayed
 	 */
 	public boolean isMinimizable();
 
 	/**
 	 * Returns whether to show a toggle button.
+	 * @return whether the toggle button is shown
 	 */
 	public boolean isCollapsible();
 
 	/**
-	 * Returns whether is maximized.
+	 * Returns whether it is maximized.
+	 * @return whether it is maximized
 	 * @since 3.6.3
 	 */
 	public boolean isMaximized();
 
 	/**
 	 * Returns the title.
+	 * @return the title
 	 * @since 3.6.3
 	 */
 	public String getTitle();

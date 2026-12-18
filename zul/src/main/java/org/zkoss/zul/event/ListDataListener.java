@@ -26,6 +26,7 @@ package org.zkoss.zul.event;
  */
 public interface ListDataListener {
 	/** Sent when the contents of the list has changed.
+	 * @param event the event that describes the change
 	 */
 	public void onChange(ListDataEvent event);
 }

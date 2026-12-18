@@ -72,7 +72,9 @@ public final class MarbleDensity {
 			this.token = token;
 		}
 
-		/** The {@code data-density} attribute value for this density. */
+		/** Returns the {@code data-density} attribute value for this density.
+		 * @return the attribute value
+		 */
 		public String token() {
 			return token;
 		}

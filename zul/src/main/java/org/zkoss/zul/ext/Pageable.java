@@ -48,24 +48,36 @@ import org.zkoss.zk.ui.WrongValueException;
  */
 public interface Pageable {
 	/** Returns the number of items per page.
-	 * <p>Default: 20.
+	 * <p>Default: depends on the implementation (20 for
+	 * {@link org.zkoss.zul.Paging}).
+	 * @return the number of items per page
 	 */
 	public int getPageSize();
 
 	/** Sets the number of items per page.
+	 * @param size the number of items per page
+	 * @throws WrongValueException if the implementation rejects the size,
+	 * e.g., {@link org.zkoss.zul.Paging} rejects a non-positive one
+	 * @see #getPageSize
 	 */
 	public void setPageSize(int size) throws WrongValueException;
 
 	/** Returns the number of pages.
 	 * Note: there is at least one page even no item at all.
+	 * @return the number of pages
 	 */
 	public int getPageCount();
 
 	/** Returns the active page (starting from 0).
+	 * @return the index of the active page
 	 */
 	public int getActivePage();
 
 	/** Sets the active page (starting from 0).
+	 * @param pg the index of the page to activate
+	 * @throws WrongValueException if the implementation rejects the index,
+	 * e.g., {@link org.zkoss.zul.Paging} rejects one outside of its pages
+	 * @see #getActivePage
 	 */
 	public void setActivePage(int pg) throws WrongValueException;
 }

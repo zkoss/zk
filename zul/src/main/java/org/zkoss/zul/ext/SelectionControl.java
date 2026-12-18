@@ -14,24 +14,27 @@ package org.zkoss.zul.ext;
 import java.io.Serializable;
 
 /**
- * Indicate a selection control for {@link Selectable}
+ * Indicates a selection control for {@link Selectable}
  * @author jumperchen
  * @since 8.0.0
  */
 public interface SelectionControl<E> extends Serializable {
 	/**
 	 * Returns whether the element can be selected.
-	 * @param e
+	 * @param e the element to test
+	 * @return whether the element can be selected
 	 */
 	public boolean isSelectable(E e);
 
 	/**
 	 * Sets to select all elements or deselect all elements.
+	 * @param selectAll true to select all elements, false to deselect all of them
 	 */
 	public void setSelectAll(boolean selectAll);
 
 	/**
-	 * Returns whether it's all elements selected
+	 * Returns whether all elements are selected
+	 * @return whether all elements are selected
 	 */
 	public boolean isSelectAll();
 }

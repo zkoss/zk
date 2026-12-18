@@ -32,7 +32,7 @@ public class DesktopThemeRegistry implements ThemeRegistry {
 	private Map<String, Theme> _registry = new HashMap<String, Theme>();
 
 	/**
-	 * Initialize the registry with the default theme (a.k.a Breeze).
+	 * Initializes the registry with the default theme (Marble).
 	 * 
 	 * @since 6.5.2
 	 */
@@ -41,10 +41,10 @@ public class DesktopThemeRegistry implements ThemeRegistry {
 	}
 
 	/**
-	 * Register a desktop theme.
+	 * Registers a desktop theme. A theme registered with the same name is replaced.
 	 * 
 	 * @param theme an instance of StandardTheme
-	 * @return true if registration is successful; false if failed
+	 * @return always true
 	 */
 	public boolean register(Theme theme) {
 		_registry.put(theme.getName(), theme);
@@ -52,17 +52,17 @@ public class DesktopThemeRegistry implements ThemeRegistry {
 	}
 
 	/**
-	 * Remove a theme from the list of available desktop themes
+	 * Removes the theme of the same name from the available desktop themes
 	 * @param theme the theme to be removed
-	 * @return true if the theme is successfully removed; false if failed
+	 * @return true if the theme is removed; false if no theme has that name
 	 */
 	public boolean deregister(Theme theme) {
 		return (_registry.remove(theme.getName()) != null);
 	}
 
 	/**
-	 * Returns a list of currently registered desktop themes
-	 * @return the list of currently registered desktop themes
+	 * Returns the currently registered desktop themes, in no particular order
+	 * @return a new array of the currently registered desktop themes
 	 */
 	public Theme[] getThemes() {
 		Collection<Theme> themes = _registry.values();
@@ -70,7 +70,8 @@ public class DesktopThemeRegistry implements ThemeRegistry {
 	}
 
 	/**
-	 * Check if a dekstop theme with the given name is available to use
+	 * Checks if a desktop theme with the given name is available to use
+	 * @param themeName theme name
 	 * @return true if theme is found; false otherwise
 	 */
 	public boolean hasTheme(String themeName) {

@@ -31,23 +31,27 @@ public interface GroupingInfo {
 	/** Indicates the data is an element of a group. */
 	public static final byte ELEMENT = 2;
 
-	/** The type of the data.
+	/** Returns the type of the data.
 	 * It is one of {@link #GROUP}, {@link #GROUPFOOT} and {@link #ELEMENT}.
+	 * @return the type of the data
 	 */
 	public int getType();
 
 	/**
 	 * Returns the index of this group
+	 * @return the index of the group
 	 */
 	public int getGroupIndex();
 
-	/** The offset of an element in a group.
+	/** Returns the offset of an element in a group.
 	 * It is meaningful only if {@link #getType} is {@link #ELEMENT}.
+	 * @return the offset of the element in its group
 	 */
 	public int getOffset();
 
-	/** Whether the group is opened.
+	/** Returns whether the group is opened.
 	 * It is meaningful only if {@link #getType} is {@link #GROUP}.
+	 * @return whether the group is opened
 	 */
 	public boolean isOpen();
 
