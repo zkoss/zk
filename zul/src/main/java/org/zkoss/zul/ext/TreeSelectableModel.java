@@ -20,7 +20,7 @@ import org.zkoss.zul.Tree;
 import org.zkoss.zul.TreeModel;
 
 /**
- * Indicate a tree model that supports selection. It is typically used with
+ * Indicates a tree model that supports selection. It is typically used with
  * {@link TreeModel} and {@link Tree}.
  * 
  * @author jumperchen
@@ -30,12 +30,14 @@ public interface TreeSelectableModel {
 
 	/**
 	 * Sets the selection mode to be multiple.
+	 * @param multiple true for the multiple selection mode
 	 */
 	public void setMultiple(boolean multiple);
 
 	/**
 	 * Returns whether the current selection mode is multiple.
 	 * 
+	 * @return whether the selection mode is multiple
 	 * @see #setMultiple
 	 */
 	public boolean isMultiple();
@@ -65,8 +67,7 @@ public interface TreeSelectableModel {
 	 * TreeDataListeners are notified. This has no effect if <code>path</code>
 	 * is null.
 	 * 
-	 * @param path
-	 *            the path to remove from the selection
+	 * @param path the path to remove from the selection
 	 * @return true if it was unselected successfully
 	 */
 	public boolean removeSelectionPath(int[] path);
@@ -76,19 +77,21 @@ public interface TreeSelectableModel {
 	 * <code>paths</code> are in the selection, the TreeDataListeners are
 	 * notified. This method has no effect if <code>paths</code> is null.
 	 * 
-	 * @param paths
-	 *            the path to remove from the selection
+	 * @param paths the paths to remove from the selection
 	 * @return true if one of the paths was unselected successfully
 	 */
 	public boolean removeSelectionPaths(int[][] paths);
 
 	/**
 	 * Returns true if the path, <code>path</code>, is in the current selection.
+	 * @param path the path to test
+	 * @return whether the path is in the current selection
 	 */
 	public boolean isPathSelected(int[] path);
 
 	/**
 	 * Returns true if the selection is currently empty.
+	 * @return whether nothing is selected
 	 */
 	public boolean isSelectionEmpty();
 
@@ -101,17 +104,20 @@ public interface TreeSelectableModel {
 	/**
 	 * Returns the first path in the selection. How first is defined is up to
 	 * implementors.
+	 * @return the first selected path
 	 */
 	public int[] getSelectionPath();
 
 	/**
 	 * Returns the paths in the selection. This will return null (or an empty
 	 * array) if nothing is currently selected.
+	 * @return the selected paths
 	 */
 	public int[][] getSelectionPaths();
 
 	/**
 	 * Returns the number of paths that are selected.
+	 * @return the number of selected paths
 	 */
 	public int getSelectionCount();
 

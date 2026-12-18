@@ -19,7 +19,8 @@ package org.zkoss.zul.event;
 import org.zkoss.zul.TreeModel;
 
 /**
- * Defines an event that encapsulates changes to a tree. 
+ * Defines an event that encapsulates changes to a tree. It is sent to the
+ * {@link TreeDataListener}s of the {@link org.zkoss.zul.TreeModel}.
  *
  * @author Jeff Liu
  * @since 3.0.0
@@ -29,7 +30,7 @@ public class TreeDataEvent {
 	public static final int CONTENTS_CHANGED = 0;
 	/** Identifies the addition of children to a node. */
 	public static final int INTERVAL_ADDED = 1;
-	/** Identifies the removal of children to a node. */
+	/** Identifies the removal of children from a node. */
 	public static final int INTERVAL_REMOVED = 2;
 	/** Identifies the structure of the tree has changed. @since 5.0.6  */
 	public static final int STRUCTURE_CHANGED = 3;
@@ -37,23 +38,24 @@ public class TreeDataEvent {
 	public static final int SELECTION_CHANGED = 4;
 	/** Identifies the open status of the tree has changed. @since 6.0.0  */
 	public static final int OPEN_CHANGED = 5;
-	/** Identified the state of {@link org.zkoss.zul.ext.Selectable#isMultiple} is changed.
+	/** Identifies that the state of {@link org.zkoss.zul.ext.Selectable#isMultiple}
+	 * is changed.
 	 * @since 6.0.0
 	 */
 	public static final int MULTIPLE_CHANGED = 6;
 
 	/**
-	 * Identified the state of partial selection in a tristate checkbox is changed.
+	 * Identifies that the state of partial selection in a tristate checkbox is changed.
 	 * @since 10.0.0
 	 */
 	public static final int TRISTATE_CHANGED = 8;
 	/**
-	 * Identified the state that Component's client update to be disabled
+	 * Identifies that the client update of the component is disabled.
 	 * @since 8.0.0
 	 */
 	public static final int DISABLE_CLIENT_UPDATE = 11;
 	/**
-	 * Identified the state that Component's client update to be enabled
+	 * Identifies that the client update of the component is enabled.
 	 * @since 8.0.0
 	 */
 	public static final int ENABLE_CLIENT_UPDATE = 12;
@@ -66,8 +68,10 @@ public class TreeDataEvent {
 	private final int[] _affectedPath;
 	private final int[][] _affectedPaths;
 
-	/** Constructor.
+	/** Constructor. {@link #getAffectedPath} and {@link #getAffectedPaths}
+	 * return null.
 	 *
+	 * @param model the tree model that fires this event
 	 * @param type one of {@link #CONTENTS_CHANGED},
 	 * {@link #INTERVAL_ADDED}, {@link #INTERVAL_REMOVED}, {@link #SELECTION_CHANGED},
 	 * {@link #OPEN_CHANGED}, {@link #STRUCTURE_CHANGED} or {@link #MULTIPLE_CHANGED}.
@@ -91,6 +95,7 @@ public class TreeDataEvent {
 
 	/** Constructor.
 	 *
+	 * @param model the tree model that fires this event
 	 * @param type one of {@link #CONTENTS_CHANGED},
 	 * {@link #INTERVAL_ADDED}, {@link #INTERVAL_REMOVED}, {@link #SELECTION_CHANGED},
 	 * {@link #OPEN_CHANGED}, {@link #STRUCTURE_CHANGED} or {@link #MULTIPLE_CHANGED}.
@@ -115,6 +120,7 @@ public class TreeDataEvent {
 
 	/** Constructor.
 	 *
+	 * @param model the tree model that fires this event
 	 * @param type one of {@link #CONTENTS_CHANGED},
 	 * {@link #INTERVAL_ADDED}, {@link #INTERVAL_REMOVED}, {@link #SELECTION_CHANGED},
 	 * {@link #OPEN_CHANGED}, {@link #STRUCTURE_CHANGED} or {@link #MULTIPLE_CHANGED}.
@@ -143,13 +149,16 @@ public class TreeDataEvent {
 	}
 
 	/** Returns the tree model that fires this event.
+	 * @return the tree model
 	 */
 	public TreeModel getModel() {
 		return _model;
 	}
 
-	/** Returns the event type. One of {@link #CONTENTS_CHANGED},
-	 * {@link #INTERVAL_ADDED}, or {@link #INTERVAL_REMOVED}.
+	/** Returns the event type, i.e. one of the type constants of this class,
+	 * such as {@link #CONTENTS_CHANGED}, {@link #INTERVAL_ADDED} or
+	 * {@link #INTERVAL_REMOVED}.
+	 * @return the event type
 	 */
 	public int getType() {
 		return _type;
@@ -161,14 +170,14 @@ public class TreeDataEvent {
 	 * it is the parent node. If {@link #SELECTION_CHANGED} or {@link #OPEN_CHANGED},
 	 * it is the node being selected or opened.
 	 * If {@link #STRUCTURE_CHANGED} or {@link #MULTIPLE_CHANGED}, it is null.
-	 * @return the parent node that one of its children being modified 
+	 * @return the path of the affected node, or null
 	 */
 	public int[] getPath() {
 		return _nodePath;
 	}
 
 	/**
-	 * Return the lower index of the change range
+	 * Returns the lower index of the change range
 	 * @return the lower index of the change range
 	 */
 	public int getIndexFrom() {
@@ -176,7 +185,7 @@ public class TreeDataEvent {
 	}
 
 	/**
-	 * Return the upper index of the change range
+	 * Returns the upper index of the change range
 	 * @return the upper index of the change range
 	 */
 	public int getIndexTo() {
@@ -184,15 +193,18 @@ public class TreeDataEvent {
 	}
 
 	/**
-	 * Return the path of removed node
-	 * @return the node that is removed 
+	 * Returns the path of the node that is added or removed.
+	 * For an event constructed with multiple paths, it is the first one.
+	 * @return the path, or null if the event has none
 	 */
 	public int[] getAffectedPath() {
 		return _affectedPath;
 	}
 
 	/**
-	 * Return the paths of removed nodes, if any.
+	 * Returns the paths of the nodes that are added or removed, if any.
+	 * @return the paths, or null if the event was constructed with the constructor
+	 * that takes no affected paths
 	 * @since 10.0.0
 	 */
 	public int[][] getAffectedPaths() {

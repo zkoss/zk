@@ -21,13 +21,15 @@ import org.zkoss.zul.GroupsModel;
  */
 public interface GroupsSelectableModel<E> extends Selectable<E> {
 	/**
-	 * Sets the groups are selectable
-	 * @param groupSelectable
+	 * Sets whether the groups are selectable
+	 * @param groupSelectable true if the groups are selectable
+	 * @see #isGroupSelectable
 	 */
 	public void setGroupSelectable(boolean groupSelectable);
 
 	/**
 	 * Returns whether the groups are selectable
+	 * @return whether the groups are selectable
 	 */
 	public boolean isGroupSelectable();
 }

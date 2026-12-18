@@ -19,18 +19,20 @@ package org.zkoss.zul.ext;
 import org.zkoss.zul.Constraint;
 
 /**
- * Decorates a component that its value is constrainted by
- * {@link Constraint}.
+ * Decorates a component whose value is constrained by a {@link Constraint}.
  *
  * @author tomyeh
  */
 public interface Constrainted {
 	/** Sets the constraint.
-	 * <p>Default: null (means no constraint all all).
+	 * <p>Default: null (means no constraint at all).
+	 * @param constr the constraint, or null to remove the constraint
+	 * @see #getConstraint
 	 */
 	public void setConstraint(Constraint constr);
 
 	/** Returns the constraint, or null if no constraint at all.
+	 * @return the constraint, or null
 	 */
 	public Constraint getConstraint();
 }

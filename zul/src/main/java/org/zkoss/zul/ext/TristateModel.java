@@ -14,7 +14,7 @@ package org.zkoss.zul.ext;
 import java.util.Set;
 
 /**
- * Indicate a model that supports tristate checkbox.
+ * Indicates a model that supports tristate checkbox.
  * @author jumperchen
  * @since 10.0.0
  */
@@ -49,12 +49,14 @@ public interface TristateModel<E> {
 
 	/**
 	 * Returns the current partial selection.
+	 * @return the partially selected items
 	 */
 	Set<E> getPartials();
 
 	/**
 	 * Returns whether the item is partially selected.
 	 * @param item a data item
+	 * @return whether the item is partially selected
 	 */
 	boolean isPartial(E item);
 }

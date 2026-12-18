@@ -42,8 +42,9 @@ public class Themes {
 	/**
 	 * Sets the theme name using the current theme resolution strategy
 	 * Default strategy is to use cookies
+	 * <p>The execution must wrap a servlet request and response.
 	 * 
-	 * @param exe Execution
+	 * @param exe the current execution
 	 * @param themeName the new intended theme name
 	 */
 	public static void setTheme(Execution exe, String themeName) {
@@ -57,7 +58,10 @@ public class Themes {
 	 * Returns the theme specified using the current theme resolution strategy
 	 * Default strategy is to use cookies
 	 * 
-	 * @param exe Execution
+	 * <p>The returned name is what the resolver finds in the request, which is not
+	 * necessarily registered. Use {@link #getCurrentTheme} for the theme in effect.
+	 * 
+	 * @param exe the current execution
 	 * @return the name of the theme or a fall back theme name determined by the
 	 * theme resolution strategy used.
 	 */
@@ -68,7 +72,11 @@ public class Themes {
 	}
 
 	/**
-	 * Returns the current theme name
+	 * Returns the name of the theme in effect. It is the theme the resolver finds
+	 * in the request (see {@link #getTheme}) if registered; otherwise the theme of
+	 * the library property <code>org.zkoss.theme.preferred</code> if registered;
+	 * otherwise the registered theme of the highest priority, or the default theme
+	 * (Marble) if there is none.
 	 * @return the current theme name
 	 */
 	public static String getCurrentTheme() {
@@ -86,7 +94,7 @@ public class Themes {
 	}
 
 	/**
-	 * Returns an array of registered theme names
+	 * Returns an array of registered theme names, in no particular order
 	 * @return an array of registered theme names
 	 */
 	public static String[] getThemes() {
@@ -100,7 +108,7 @@ public class Themes {
 	}
 
 	/**
-	 * Register the theme, so it becomes available in the theme list
+	 * Registers the theme, so it becomes available in the theme list
 	 * 
 	 * @param themeName the name of the theme to be registered
 	 * Since 6.5.2, to register additional tablet themes, just prepend 
@@ -114,8 +122,10 @@ public class Themes {
 	}
 
 	/**
-	 * Register the theme, and specifies its origin (e.g. from JAR or from FOLDER)
-	 * Please use <code>Themes.register("custom", Themes.ThemeOrigin.FOLDER)</code> 
+	 * Registers the theme, and specifies its origin (for example from a JAR or
+	 * from a folder).
+	 * Please use
+	 * <code>Themes.register("custom", StandardTheme.ThemeOrigin.FOLDER)</code>
 	 * to make your custom theme available if the theme resource is inside a folder
 	 * 
 	 * @param themeName theme name
@@ -148,9 +158,10 @@ public class Themes {
 	}
 
 	/**
-	 * Register the theme, its display name, its priority; and also specifies 
-	 * its origin (e.g. from JAR or from FOLDER). Please use 
-	 * <code>Themes.register("custom", "Custom Theme", 100, Themes.ThemeOrigin.FOLDER)</code> 
+	 * Registers the theme, its display name and its priority, and specifies
+	 * its origin (for example from a JAR or from a folder). Please use
+	 * <code>Themes.register("custom", "Custom Theme", 100,
+	 * StandardTheme.ThemeOrigin.FOLDER)</code>
 	 * to make your custom theme available if the theme resource is inside a folder.
 	 * 
 	 * @param themeName theme name
@@ -169,7 +180,8 @@ public class Themes {
 	}
 
 	/**
-	 * Set the display name (human name) of the theme
+	 * Sets the display name (human name) of the theme.
+	 * It has no effect if the theme is not registered.
 	 * 
 	 * @param themeName theme name
 	 * Since 6.5.2, to identify tablet themes for changing display names, 
@@ -187,7 +199,9 @@ public class Themes {
 	}
 
 	/**
-	 * Return the display name (human name) of the theme
+	 * Returns the display name (human name) of the theme.
+	 * If the theme is not registered or has no display name, the theme name with
+	 * its first letter capitalized is returned.
 	 *
 	 * @param themeName theme name
 	 * Since 6.5.2, to identify tablet themes for getting display names, 
@@ -207,12 +221,13 @@ public class Themes {
 	}
 
 	/**
-	 * Set the priority of the theme.
+	 * Sets the priority of the theme.
+	 * It has no effect if the theme is not registered.
 	 * @param themeName theme name
 	 * Since 6.5.2, to identify tablet themes for changing priorities, 
 	 * just prepend theme names with the "tablet:" prefix (ZK EE only). 
 	 * For example, <code>Themes.setPriority("tablet:dark", 100)</code> would 
-	 * change the display name for the tablet theme with the name "dark".
+	 * change the priority for the tablet theme with the name "dark".
 	 * @param priority Priority is higher if the value the smaller
 	 */
 	public static void setPriority(String themeName, int priority) {
@@ -225,14 +240,15 @@ public class Themes {
 	}
 
 	/**
-	 * Return the priority of the given theme
+	 * Returns the priority of the given theme
 	 * 
 	 * @param themeName theme name
 	 * Since 6.5.2, to identify tablet themes for getting priorities, 
 	 * just prepend theme names with the "tablet:" prefix (ZK EE only). 
-	 * For example, <code>Themes.getDisplayName("tablet:dark")</code> would 
+	 * For example, <code>Themes.getPriority("tablet:dark")</code> would 
 	 * return the priority for the tablet theme with the name "dark".
-	 * @return the priority of the given theme
+	 * @return the priority of the given theme, or {@link Integer#MAX_VALUE} if the
+	 * theme is not registered or has no priority
 	 */
 	public static int getPriority(String themeName) {
 		ThemeRegistry themeRegistry = ThemeFns.getThemeRegistry();

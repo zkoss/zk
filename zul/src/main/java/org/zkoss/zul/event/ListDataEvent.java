@@ -21,9 +21,11 @@ import java.io.Serializable;
 import org.zkoss.zul.ListModel;
 
 /**
- * Defines an event that encapsulates changes to a list. 
+ * Defines an event that encapsulates changes to a list. It is sent to the
+ * {@link ListDataListener}s of the {@link org.zkoss.zul.ListModel}.
  *
- * Note: Since 10.0.0, it should be serializable
+ * <p>Since 10.0.0, it is serializable if its model is serializable; otherwise
+ * serializing it throws {@link java.io.NotSerializableException}.
  * @author tomyeh
  */
 public class ListDataEvent implements java.io.Serializable {
@@ -44,17 +46,18 @@ public class ListDataEvent implements java.io.Serializable {
 	 * @since 6.0.0
 	 */
 	public static final int SELECTION_CHANGED = 4;
-	/** Identified the state of {@link org.zkoss.zul.ext.Selectable#isMultiple} is changed.
+	/** Identifies that the state of {@link org.zkoss.zul.ext.Selectable#isMultiple}
+	 * is changed.
 	 * @since 6.0.0
 	 */
 	public static final int MULTIPLE_CHANGED = 6;
 	/**
-	 * Identified the state that Component's client update to be disabled
+	 * Identifies that the client update of the component is disabled.
 	 * @since 8.0.0
 	 */
 	public static final int DISABLE_CLIENT_UPDATE = 11;
 	/**
-	 * Identified the state that Component's client update to be enabled
+	 * Identifies that the client update of the component is enabled.
 	 * @since 8.0.0
 	 */
 	public static final int ENABLE_CLIENT_UPDATE = 12;
@@ -64,6 +67,7 @@ public class ListDataEvent implements java.io.Serializable {
 
 	/** Constructor.
 	 *
+	 * @param model the list model that fires this event (never null)
 	 * @param type one of {@link #CONTENTS_CHANGED},
 	 * {@link #INTERVAL_ADDED}, {@link #INTERVAL_REMOVED}.
 	 * @param index0 the lower index of the change range.
@@ -71,6 +75,7 @@ public class ListDataEvent implements java.io.Serializable {
 	 * -1 means the first element (the same as 0).
 	 * @param index1 the upper index of the change range.
 	 * -1 means the last element.
+	 * @throws IllegalArgumentException if model is null
 	 */
 	public ListDataEvent(ListModel model, int type, int index0, int index1) {
 		if (model == null)
@@ -82,13 +87,16 @@ public class ListDataEvent implements java.io.Serializable {
 	}
 
 	/** Returns the list model that fires this event.
+	 * @return the list model
 	 */
 	public ListModel getModel() {
 		return _model;
 	}
 
-	/** Returns the event type. One of {@link #CONTENTS_CHANGED},
-	 * {@link #INTERVAL_ADDED}, {@link #INTERVAL_REMOVED}.
+	/** Returns the event type, i.e. one of the type constants of this class,
+	 * such as {@link #CONTENTS_CHANGED}, {@link #INTERVAL_ADDED} or
+	 * {@link #INTERVAL_REMOVED}.
+	 * @return the event type
 	 */
 	public int getType() {
 		return _type;
@@ -97,6 +105,7 @@ public class ListDataEvent implements java.io.Serializable {
 	/** Returns the lower index of the change range.
 	 * For a single element, this value is the same as that returned by
 	 * {@link #getIndex1}.
+	 * @return the lower index of the change range
 	 */
 	public int getIndex0() {
 		return _index0;
@@ -105,6 +114,7 @@ public class ListDataEvent implements java.io.Serializable {
 	/** Returns the upper index of the change range.
 	 * For a single element, this value is the same as that returned by
 	 * {@link #getIndex0}.
+	 * @return the upper index of the change range
 	 */
 	public int getIndex1() {
 		return _index1;

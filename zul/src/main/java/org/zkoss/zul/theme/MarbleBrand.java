@@ -73,7 +73,9 @@ public final class MarbleBrand {
 			this.token = token;
 		}
 
-		/** The {@code data-brand} attribute value for this preset. */
+		/** Returns the {@code data-brand} attribute value for this preset.
+		 * @return the attribute value
+		 */
 		public String token() {
 			return token;
 		}

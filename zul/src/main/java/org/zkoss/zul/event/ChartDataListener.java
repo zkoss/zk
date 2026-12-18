@@ -25,7 +25,8 @@ package org.zkoss.zul.event;
  * @see ChartDataEvent
  */
 public interface ChartDataListener {
-	/** Sent when the contents of the list has changed.
+	/** Sent when the contents of the chart model has changed.
+	 * @param event the event that describes the change
 	 */
 	public void onChange(ChartDataEvent event);
 }

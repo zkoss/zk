@@ -19,7 +19,9 @@ package org.zkoss.zul.event;
 import org.zkoss.zul.Area;
 
 /**
- * Identifies area inside a chart that can be customized.
+ * A callback to customize each area (hot spot) of a {@link org.zkoss.zul.Chart},
+ * for example to set up a drilldown. It is registered with
+ * {@link org.zkoss.zul.Chart#setAreaListener(ChartAreaListener)}.
  *
  * @author henrichen
  * @see org.zkoss.zul.Chart
@@ -32,7 +34,11 @@ public interface ChartAreaListener {
 	 * @param area the area that cutting a chart.
 	 * Note: when this method is called, the area has been initiated with
 	 * its default value already.
-	 * @param data generic data used to pass data from {@link org.zkoss.zul.impl.ChartEngine}.
+	 * @param data engine-specific data the area is derived from, passed on by the
+	 * {@link org.zkoss.zul.impl.ChartEngine}. The JFreeChart engine passes the
+	 * chart entity of the area.
+	 * @throws Exception any exception the implementation raises. The JFreeChart
+	 * engine wraps it with a {@link org.zkoss.zk.ui.UiException}.
 	 */
 	public void onRender(Area area, Object data) throws Exception;
 }

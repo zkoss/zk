@@ -36,7 +36,12 @@ public class PagingEvent extends Event {
 	private final Pageable _pgi;
 	private final int _actpg;
 
-	/** Converts an AU request to a render event.
+	/** Converts an AU request to a paging event.
+	 * <p>The active page is taken from the request and limited to the range
+	 * from 0 to the last page of the target.
+	 * @param request the AU request, whose component must implement {@link Pageable}
+	 * @return the paging event
+	 * @throws ClassCastException if the component does not implement {@link Pageable}
 	 * @since 5.0.0
 	 */
 	public static final PagingEvent getPagingEvent(AuRequest request) {
@@ -59,9 +64,11 @@ public class PagingEvent extends Event {
 
 	/** Construct a paging event.
 	 *
+	 * @param name the event name
 	 * @param target the target must be a paginal component, i.e.,
 	 * implements {@link Pageable}.
 	 * @param actpg the active page
+	 * @throws ClassCastException if the target does not implement {@link Pageable}
 	 */
 	public PagingEvent(String name, Component target, int actpg) {
 		super(name, target);
@@ -72,9 +79,11 @@ public class PagingEvent extends Event {
 	/** Construct a paging event that the target is different
 	 * from the page controller.
 	 *
+	 * @param name the event name
 	 * @param target the event target
 	 * @param pageable the paging controller. In other words,
 	 * it is usually {@link Paginal}.
+	 * @param actpg the active page
 	 */
 	public PagingEvent(String name, Component target, Pageable pageable, int actpg) {
 		super(name, target);
@@ -83,6 +92,7 @@ public class PagingEvent extends Event {
 	}
 
 	/** Returns the pageable controller.
+	 * @return the pageable controller
 	 * @since 2.4.1
 	 */
 	public Pageable getPageable() {
@@ -94,6 +104,7 @@ public class PagingEvent extends Event {
 	 *
 	 * <p>To get the index of the first visible item, use<br/>
 	 * <code>{@link #getActivePage} * {@link Pageable#getPageSize}</code>.
+	 * @return the active page
 	 */
 	public int getActivePage() {
 		return _actpg;
