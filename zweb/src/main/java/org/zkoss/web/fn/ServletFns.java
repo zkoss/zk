@@ -38,9 +38,15 @@ import org.zkoss.web.theme.Theme;
 /**
  * Providing servlet relevant functions for EL.
  *
+ * <p>Except {@link #getCurrentContext} and {@link #render}, the functions need
+ * the current {@link RequestContext} (see {@link RequestContexts#push}) and
+ * throw a NullPointerException if there is none. The exception is a null URL
+ * passed to {@link #resolveThemeURL} or {@link #encodeThemeURL}: it returns null.
+ *
  * @author tomyeh
  */
 public class ServletFns {
+	/** Constructor for subclasses; all functions of this class are static. */
 	protected ServletFns() {
 	}
 
@@ -59,21 +65,26 @@ public class ServletFns {
 	 * a browser code and the second with a proper locale.
 	 * The browser code depends on what browser
 	 * the user are used to visit the web site.
-	 * Currently, the code for Internet Explorer is "ie", Safari is "saf",
-	 * Opera is "opr" and all others are "moz".
+	 * Currently, the code for Safari is "saf", Opera is "opr" and all
+	 * others are "moz".
 	 * Thus, in the above example, if the resource is named "ab**.cd"
 	 * and Firefox is used, then it searches "abmoz_zh_TW.cd", "abmoz_zh.cd"
 	 * and then "abmoz.cd", until any of them is found.
+	 * @param uri the URI to encode; null and empty are returned as is by the default
+	 * encoder
+	 * @return the encoded URL; see {@link Encodes#encodeURL}
+	 * @throws ServletException if the URI cannot be encoded
 	 */
 	public static String encodeURL(String uri) throws ServletException {
 		return Encodes.encodeURL(getCurrentServletContext(), getCurrentRequest(), getCurrentResponse(), uri);
 	}
 
 	/**
-	 * Encodes a URL with theme key injected. 
+	 * Encodes a URL with theme key injected: it resolves the URL with
+	 * {@link #resolveThemeURL} and then encodes it with {@link #encodeURL}.
 	 * @param s the string to encode
 	 * @return the encoded string or null if s is null
-	 * @throws ServletException
+	 * @throws ServletException if the URL cannot be encoded
 	 * @since 6.0.0
 	 */
 	public static final String encodeThemeURL(String s) throws ServletException {
@@ -86,9 +97,17 @@ public class ServletFns {
 	private static final String THEME_FOLDER_ROOT = "org.zkoss.theme.folder.root";
 
 	/**
-	 * Resolves a URL to point to resource served by the current theme. 
+	 * Resolves a URL to point to resource served by the current theme.
+	 *
+	 * <p>The URL is returned unchanged if the current theme is
+	 * {@link StandardTheme#DEFAULT_NAME} or has a blank name. Otherwise, the first
+	 * "~./" is replaced with "~./&lt;theme&gt;/" for a theme packaged in a JAR,
+	 * or with "/&lt;root&gt;/&lt;theme&gt;/" for a theme served from a folder, where
+	 * root is the library property <code>org.zkoss.theme.folder.root</code>
+	 * (default: "theme").
 	 * @param url the default theme url to resolve
-	 * @return the resolved url or null if url is null
+	 * @return the resolved url, or null if url is null or the current theme
+	 * is not a {@link StandardTheme}
 	 * @since 6.5.2
 	 */
 	public static final String resolveThemeURL(String url) {
@@ -114,27 +133,38 @@ public class ServletFns {
 		return resolved;
 	}
 
-	/** Returns the current EL context. */
+	/** Returns the current EL context.
+	 * @return the current context, or null if none has been pushed
+	 */
 	public static RequestContext getCurrentContext() {
 		return RequestContexts.getCurrent();
 	}
 
-	/** Returns the current output. */
+	/** Returns the current output.
+	 * @return the writer of the current context
+	 * @throws IOException if the writer cannot be obtained
+	 */
 	public static Writer getCurrentOut() throws IOException {
 		return getCurrentContext().getOut();
 	}
 
-	/** Returns the current servlet context, or null if not available. */
+	/** Returns the current servlet context, or null if not available.
+	 * @return the servlet context of the current context, or null if it has none
+	 */
 	public static ServletContext getCurrentServletContext() {
 		return getCurrentContext().getServletContext();
 	}
 
-	/** Returns the current servlet request, or null if not available. */
+	/** Returns the current servlet request, or null if not available.
+	 * @return the request of the current context, or null if it has none
+	 */
 	public static ServletRequest getCurrentRequest() {
 		return getCurrentContext().getRequest();
 	}
 
-	/** Returns the current servlet response, or null if not available. */
+	/** Returns the current servlet response, or null if not available.
+	 * @return the response of the current context, or null if it has none
+	 */
 	public static ServletResponse getCurrentResponse() {
 		return getCurrentContext().getResponse();
 	}
@@ -142,6 +172,7 @@ public class ServletFns {
 	/** Renders the DSP fragment from EL.
 	 *
 	 * @param ac the action context; never null.
+	 * @throws IOException if it fails to write the output
 	 */
 	public static void render(ActionContext ac) throws DspException, IOException {
 		ac.renderFragment(null);

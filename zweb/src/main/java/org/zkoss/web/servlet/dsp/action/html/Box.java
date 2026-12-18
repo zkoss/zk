@@ -26,6 +26,8 @@ import org.zkoss.web.servlet.dsp.action.ActionContext;
 
 /**
  * Generates a box that has a caption and a border enclosing other tags.
+ * It is rendered by including the DSP page <code>~./dsp/action/html/box.dsp</code>,
+ * which shows the nested content in a bordered <code>div</code>.
  *
  * @author tomyeh
  */
@@ -38,20 +40,25 @@ public class Box extends AbstractAction {
 	private boolean _shadow = false;
 
 	/** Returns the horizontal alignment.
-	 * Default: null.
+	 * <p>Default: null.
+	 * It is passed to the box template, which does not use it.
+	 * @return the horizontal alignment
 	 */
 	public String getAlign() {
 		return _align;
 	}
 
 	/** Sets the horizontal alignment.
+	 * @param align the horizontal alignment
+	 * @see #getAlign
 	 */
 	public void setAlign(String align) {
 		_align = align;
 	}
 
-	/** Returns the color.
-	 * Default: black.
+	/** Returns the color, which is the background color of the box.
+	 * <p>Default: black.
+	 * @return the color
 	 */
 	public String getColor() {
 		return _color;
@@ -59,58 +66,73 @@ public class Box extends AbstractAction {
 
 	/** Sets the color.
 	 * <p>You might use any string that HTML supports.
+	 * @param color the color
+	 * @see #getColor
 	 */
 	public void setColor(String color) {
 		_color = color;
 	}
 
 	/** Returns whether this box has the shadow effect.
-	 * Default: false.
+	 * <p>Default: false.
+	 * @return whether to show the shadow
 	 */
 	public boolean isShadow() {
 		return _shadow;
 	}
 
 	/** Sets whether this box has the shadow effect.
+	 * @param shadow whether to show the shadow
+	 * @see #isShadow
 	 */
 	public void setShadow(boolean shadow) {
 		_shadow = shadow;
 	}
 
 	/** Returns the spacing.
-	 * Default: 3.
+	 * <p>Default: 3.
+	 * It is passed to the box template, which does not use it.
+	 * @return the spacing
 	 */
 	public String getSpacing() {
 		return _spacing;
 	}
 
 	/** Sets the spacing.
+	 * @param spacing the spacing
+	 * @see #getSpacing
 	 */
 	public void setSpacing(String spacing) {
 		_spacing = spacing;
 	}
 
 	/** Returns the width.
-	 * Default: 100%.
+	 * <p>Default: 100%.
+	 * @return the width, which is a CSS width
 	 */
 	public String getWidth() {
 		return _width;
 	}
 
 	/** Sets the width.
+	 * @param width the width, which is a CSS width
+	 * @see #getWidth
 	 */
 	public void setWidth(String width) {
 		_width = width;
 	}
 
 	/** Returns the caption.
-	 * Default: null (no caption at all).
+	 * <p>Default: null (no caption at all).
+	 * @return the caption, which is shown above the nested content
 	 */
 	public String getCaption() {
 		return _caption;
 	}
 
 	/** Sets the caption.
+	 * @param caption the caption; it is shown as a text, i.e., it is escaped
+	 * @see #getCaption
 	 */
 	public void setCaption(String caption) {
 		_caption = caption;

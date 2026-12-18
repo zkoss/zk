@@ -23,11 +23,17 @@ package org.zkoss.web.servlet.dsp.action;
  * @author tomyeh
  */
 public interface LoopStatus {
-	/** Retrieves the index of the current round of the iteration (0-based).
+	/** Retrieves the index of the current round of the iteration.
+	 * For an array, or if no items are specified (counting from
+	 * {@link ForEach#getBegin} to {@link ForEach#getEnd}), it is the index of
+	 * the current item, so it starts at the begin index. For other kinds of
+	 * items, it counts the rendered items and starts at 0.
+	 * @return the index of the current round
 	 */
 	public int getIndex();
 
 	/** Retrieves the current item in the iteration.
+	 * @return the current item; an Integer if no items are specified
 	 */
 	public Object getCurrent();
 }

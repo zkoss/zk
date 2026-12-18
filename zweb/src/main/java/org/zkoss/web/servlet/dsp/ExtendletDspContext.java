@@ -37,6 +37,16 @@ public class ExtendletDspContext extends ServletDspContext {
 	private final ExtendletContext _webctx;
 	private final String _dir;
 
+	/** Constructs a context that encodes and includes URIs by an extendlet context.
+	 * @param webctx the extendlet context, which also provides the servlet context and
+	 * the locator
+	 * @param request the request
+	 * @param response the response
+	 * @param path the path of the page being interpreted, or null. If it contains a "/"
+	 * after its first character, a relative URI to include is resolved against its
+	 * directory
+	 * @param out the output to generate the result, or null to use response.getWriter()
+	 */
 	public ExtendletDspContext(ExtendletContext webctx, HttpServletRequest request, HttpServletResponse response,
 			String path, Writer out) {
 		super(webctx.getServletContext(), request, response, out, webctx.getLocator());

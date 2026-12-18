@@ -23,6 +23,8 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * The remove action used to remove an attribute.
+ * It throws a DspException if it has nested content or if the variable name
+ * is not specified.
  * 
  * @author tomyeh
  */
@@ -30,22 +32,35 @@ public class Remove extends AbstractAction {
 	private int _scope = ActionContext.PAGE_SCOPE;
 	private String _var;
 
-	/** Returns the scope. */
+	/** Returns the scope.
+	 * <p>Default: {@link ActionContext#PAGE_SCOPE}.
+	 * @return the scope constant of {@link ActionContext}
+	 */
 	public int getScope() {
 		return _scope;
 	}
 
-	/** Sets the scope. */
+	/** Sets the scope.
+	 * @param scope one of "page", "request", "session" and "application".
+	 * Any other value, including null, is treated as "page".
+	 * @see #getScope
+	 */
 	public void setScope(String scope) {
 		_scope = toScope(scope);
 	}
 
-	/** Returns the attribute name. */
+	/** Returns the attribute name.
+	 * <p>Default: null.
+	 * @return the name of the attribute to remove
+	 */
 	public String getVar() {
 		return _var;
 	}
 
-	/** Sets the attribute name. */
+	/** Sets the attribute name.
+	 * @param var the name of the attribute to remove, which is required
+	 * @see #getVar
+	 */
 	public void setVar(String var) {
 		_var = var;
 	}

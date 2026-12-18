@@ -27,6 +27,9 @@ import javax.servlet.ServletRequest;
 public class RequestScope extends AttributesMap {
 	private final ServletRequest _request;
 
+	/** Constructs a map that reads and writes the attributes of the request.
+	 * @param request the request
+	 */
 	public RequestScope(ServletRequest request) {
 		_request = request;
 	}

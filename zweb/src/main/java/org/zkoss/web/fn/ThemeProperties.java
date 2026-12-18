@@ -57,7 +57,19 @@ public class ThemeProperties {
 	private static final String CORE_FN_URL = "http://www.zkoss.org/dsp/web/core";
 
 	/**
-	 * Loads a properties file and apply them into the request scope
+	 * Loads a properties file and applies the properties into the request scope.
+	 *
+	 * <p>Each property with a non-blank value is set as a request attribute and
+	 * into the map returned by <code>getPropertyMap(req, "_theme")</code>.
+	 * A value containing "${" is evaluated as an EL expression first, where
+	 * the request attributes and the earlier properties are the variables.
+	 * @param req the request; it must be an HttpServletRequest if the file is not
+	 * found as a resource of the class path
+	 * @param bundleName the path of the properties file. If it is not found
+	 * as a resource, it is looked up in the servlet context, after every
+	 * occurrence of the context path of the request is removed from it.
+	 * @return true if the properties are loaded; false if the file is not found
+	 * or cannot be read
 	 */
 	public static boolean loadProperties(ServletRequest req, String bundleName) {
 		final Locators.StreamLocation loc = Locators.locateAsStream(bundleName, null, Locators.getDefault());
@@ -75,7 +87,13 @@ public class ThemeProperties {
 	}
 
 	/**
-	 * Loads a properties file and apply them into the request scope
+	 * Loads a properties file and applies the properties into the request scope.
+	 * It is the same as {@link #loadProperties(ServletRequest, String)}, except
+	 * that the file is read from the given stream.
+	 * @param req the request
+	 * @param in the stream to read the properties from
+	 * @return true if the properties are loaded; false if an I/O error occurs
+	 * while reading the stream
 	 */
 	public static boolean loadProperties(ServletRequest req, InputStream in) {
 		Map<String, Object> pmap = new LinkedHashMap<String, Object>(); // preserve order
@@ -106,6 +124,14 @@ public class ThemeProperties {
 		return true;
 	}
 
+	/** Returns the map of properties stored in the request attribute of the given key.
+	 * If there is no such attribute, a map is created, filled with the current
+	 * attributes of the request and stored as that attribute.
+	 * @param req the request
+	 * @param key the name of the request attribute holding the map
+	 * @return the map of properties
+	 * @throws IllegalStateException if the attribute exists but is not a Map
+	 */
 	@SuppressWarnings("unchecked")
 	public static Map<String, Object> getPropertyMap(ServletRequest req, String key) {
 		Object obj = req.getAttribute(key);

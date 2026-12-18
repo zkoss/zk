@@ -23,6 +23,9 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * Provides the context for mutually exclusive conditional execution.
+ * Its children are {@link When} actions and an optional {@link Otherwise}
+ * action. Only the first {@link When} whose test is true, or else
+ * {@link Otherwise}, renders its content.
  *
  * @author tomyeh
  */
@@ -39,13 +42,18 @@ public class Choose extends AbstractAction {
 		_matched = matched;
 	}
 
-	/** Returns whether to trim the result. */
+	/** Returns whether to trim the result, i.e., to remove the leading and
+	 * trailing white spaces of the rendered content.
+	 * <p>Default: false.
+	 * @return whether to trim the result
+	 */
 	public boolean isTrim() {
 		return _trim;
 	}
 
 	/** Sets whether to trim the result.
-	 * <p>Default: true.
+	 * @param trim whether to trim the result
+	 * @see #isTrim
 	 */
 	public void setTrim(boolean trim) {
 		_trim = trim;

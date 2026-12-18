@@ -97,8 +97,12 @@ public class ThemeFns {
 	}
 
 	/**
-	 * Generates a specific of browser CSS color gradient rules String.
-	 * 
+	 * Generates the CSS rules of a color gradient for the current browser.
+	 *
+	 * <p>For a browser that is not recognized, the result is a single fallback
+	 * rule with the first color. Otherwise, it is the rule for that browser
+	 * followed by the standard rule.
+	 *
 	 * @param direction
 	 *            "ver", "hor", "diag-", "diag+", "rad"
 	 * @param colors
@@ -106,6 +110,9 @@ public class ThemeFns {
 	 *        For example,
 	 *        <pre><code>ThemeFns.gradient("ver", "#fefefe 0%; #eeeeee 100%");</code></pre>
 	 * @return A specific CSS gradient rules String
+	 * @throws IllegalArgumentException if direction is not one of the listed values,
+	 * less than two colors are given, or a color has no stop position or is
+	 * malformed (needed for the WebKit and IE9 syntaxes)
 	 */
 	public static String gradient(String direction, String colors) {
 		Browser temp = getBrowser();
@@ -123,7 +130,7 @@ public class ThemeFns {
 
 	/**
 	 * Generates a specific CSS color gradient value only.
-	 * 
+	 *
 	 * @param direction
 	 *            "ver", "hor", "diag-", "diag+", "rad"
 	 * @param colors
@@ -132,6 +139,9 @@ public class ThemeFns {
 	 *        <pre><code>ThemeFns.gradValue("ver", "#fefefe 0%; #eeeeee 100%");</code></pre>
 	 * @return A specific CSS gradient rules String without the words
 	 *         "background:".
+	 * @throws IllegalArgumentException if direction is not one of the listed values,
+	 * less than two colors are given, or a color has no stop position or is
+	 * malformed (needed for the WebKit and IE9 syntaxes)
 	 */
 	public static String gradValue(String direction, String colors) {
 		return grad(direction, getBrowser(), colors.split(";")).replace(";", "");
@@ -210,12 +220,16 @@ public class ThemeFns {
 
 	/**
 	 * Generates a set of cross-browser CSS color gradient rules String.
-	 * 
+	 *
 	 * @param direction
 	 *            "ver", "hor", "diag-", "diag+", "rad"
 	 * @param colors
 	 *            the colors, which are separated by semicolon ";"
 	 * @return A set of cross-browser CSS gradient rules String
+	 * @throws IllegalArgumentException if direction is not one of the listed values,
+	 * less than two colors are given, or a color has no stop position or is
+	 * malformed (the stop is always needed here, as the WebKit and IE9 syntaxes
+	 * are included)
 	 */
 	public static String gradients(String direction, String colors) {
 		StringBuilder sb = new StringBuilder();
@@ -288,7 +302,13 @@ public class ThemeFns {
 	/**
 	 * Generates a specific browser CSS rule string for box model with two pair
 	 * styles.
-	 * 
+	 *
+	 * @param styleName the name of the first style, like <code>box-orient</code>
+	 * @param styleValue the value of the first style
+	 * @param styleName2 the name of the second style, like <code>box-pack</code>
+	 * @param styleValue2 the value of the second style
+	 * @return a specific browser CSS rule string, as {@link #box} returns it with both
+	 * styles
 	 * @see #box(String, String)
 	 */
 	public static String box2(String styleName, String styleValue, String styleName2, String styleValue2) {
@@ -304,7 +324,15 @@ public class ThemeFns {
 	/**
 	 * Generates a specific browser CSS rule string for box model with three pair
 	 * styles.
-	 * 
+	 *
+	 * @param styleName the name of the first style, like <code>box-orient</code>
+	 * @param styleValue the value of the first style
+	 * @param styleName2 the name of the second style, like <code>box-pack</code>
+	 * @param styleValue2 the value of the second style
+	 * @param styleName3 the name of the third style
+	 * @param styleValue3 the value of the third style
+	 * @return a specific browser CSS rule string, as {@link #box} returns it with all
+	 * three styles
 	 * @see #box(String, String)
 	 * @see #box2(String, String, String, String)
 	 */
@@ -430,6 +458,7 @@ public class ThemeFns {
 
 	/**
 	 * Loads a theme properties and apply them into the request scope.
+	 * If the file cannot be loaded, an error is logged.
 	 * @param path a file path
 	 */
 	public static void loadProperties(String path) {
@@ -523,7 +552,7 @@ public class ThemeFns {
 	/**
 	 * Returns the current theme registry
 	 * 
-	 * @return the current theme registry
+	 * @return the current theme registry, or null if none has been set
 	 * @since 6.5.2
 	 */
 	public static ThemeRegistry getThemeRegistry() {
@@ -543,7 +572,7 @@ public class ThemeFns {
 	/**
 	 * Returns the current theme resolver
 	 * 
-	 * @return the current theme resolver
+	 * @return the current theme resolver, or null if none has been set
 	 * @since 6.5.2
 	 */
 	public static ThemeResolver getThemeResolver() {
@@ -562,8 +591,20 @@ public class ThemeFns {
 	private static final String THEME_PREFERRED_KEY = "org.zkoss.theme.preferred";
 
 	/**
-	 * Returns the current theme name
-	 * 
+	 * Returns the current theme name.
+	 *
+	 * <p>It is the first of the following that is found in the theme registry:
+	 * <ol>
+	 * <li>the theme name given by the theme resolver for the current request
+	 * ({@link StandardTheme#DEFAULT_NAME} if the request is not an
+	 * HttpServletRequest);</li>
+	 * <li>the library property <code>org.zkoss.theme.preferred</code>;</li>
+	 * <li>the name of the registered {@link StandardTheme} that sorts first by
+	 * {@link StandardTheme#getComparator()}.</li>
+	 * </ol>
+	 * If none is found, it is {@link StandardTheme#DEFAULT_NAME}.
+	 * The registry and the resolver must have been set.
+	 *
 	 * @return the current theme name
 	 * @since 6.5.2
 	 */

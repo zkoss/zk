@@ -23,18 +23,26 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * Includes another URL.
+ * It throws a DspException if it has nested content or if the page is not specified.
  *
  * @author tomyeh
  */
 public class Include extends AbstractAction {
 	private String _page;
 
-	/** Returns the page (URI). */
+	/** Returns the page (URI).
+	 * <p>Default: null.
+	 * @return the URI to include
+	 */
 	public String getPage() {
 		return _page;
 	}
 
-	/** Sets the page (URI). */
+	/** Sets the page (URI).
+	 * @param page the URI to include, which is required. It is handled as
+	 * {@link ActionContext#include} does
+	 * @see #getPage
+	 */
 	public void setPage(String page) {
 		_page = page;
 	}
