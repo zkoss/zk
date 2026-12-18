@@ -10,26 +10,33 @@
 Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 
 */
-/** Canvas - 2D command-based drawing.
- * Specifying this package in the depends attribute if one of your packages
- * would like to use the canvas function. For example,
+/**
+ * Canvas - 2D command-based drawing.
+ * Specify this package (`zk.canvas`) in the `depends` attribute if one of your
+ * packages would like to use the canvas function. For example,
  * ```xml
  * //zk.wpd
  * <package name="foo.whatever" language="xul/html" depends="zk.canvas">
  * ```
  */
-/** @class zk.canvas.Canvas
+/**
+ * @class zk.canvas.Canvas
  * Utilities to create and manipulate the canvas element.
  * @since 5.0.2
  */
 export var Canvas = {
 	/**
 	 * Creates a canvas element.
-	 * <p>For example,
-	 *```ts
+	 * The element is not attached to the document; the caller appends it.
+	 * A `width` or `height` that is omitted or `0` leaves the browser default
+	 * (300 x 150) in place.
+	 *
+	 * @example
+	 * Drawing on a new canvas
+	 * ```ts
 	 * var main = jq("#main");
-	 * main.append(canvas);
 	 * var canvas = zk.canvas.Canvas.create(main.clientWidth, main.clientHeight);
+	 * main.append(canvas);
 	 * var ctx = canvas.getContext("2d");
 	 * ctx.fillStyle = "rgb(200,0,0)";
 	 * ctx.fillRect (10, 10, 55, 50);
@@ -38,10 +45,11 @@ export var Canvas = {
 	 * ctx.fillRect (30, 30, 255, 50);
 	 * ```
 	 *
-	 * @param width - the width. Ignored if not specified.
+	 * @param width - the width in pixels. Ignored if not specified.
 	 * Notice that it accepts only integer (unlike other DOM element)
-	 * @param height - the height. Ignored if not specified.
+	 * @param height - the height in pixels. Ignored if not specified.
 	 * Notice that it accepts only integer (unlike other DOM element)
+	 * @returns the new `canvas` element
 	 */
 	create(width?: number, height?: number): HTMLCanvasElement {
 		var el = document.createElement('canvas');
