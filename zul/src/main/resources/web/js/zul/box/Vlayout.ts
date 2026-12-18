@@ -13,18 +13,19 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A vertical layout.
- * @defaultValue {@link getZclass}: z-vlayout.
+ * A layout that stacks its children vertically, one below another, with
+ * {@link getSpacing} between adjacent children. Each child is wrapped in its own
+ * `div`.
+ *
+ * The default {@link getZclass} is `z-vlayout`.
  * @since 5.0.4
  */
 @zk.WrapClass('zul.box.Vlayout')
 export class Vlayout extends zul.box.Layout {
-    /** @internal */
     override isVertical_(): boolean {
 		return true;
 	}
 
-    /** @internal */
     override getFlexDirection_(): string {
 		return 'column';
 	}

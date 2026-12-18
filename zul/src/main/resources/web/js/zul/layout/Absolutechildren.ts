@@ -14,12 +14,11 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 /**
- * <p>A container component that can contain any other ZK component and can only
- * be contained as direct child of Absolutelayout component. It can be absolutely
- * positioned within Absolutelayout component by either setting "x" and "y"
- * attribute or calling {@link setX} and {@link setY} methods.
+ * A container of any components that is positioned absolutely inside its parent,
+ * which must be an {@link Absolutelayout}, at the offsets {@link getX} and
+ * {@link getY}.
  *
- * @defaultValue {@link getZclass}: z-absolutechildren.
+ * The default {@link getZclass} is `z-absolutechildren`.
  *
  * @author ashish
  * @since 6.0.0
@@ -32,9 +31,13 @@ export class Absolutechildren extends zul.Widget {
     _y = 0;
 
     /**
-     * Sets current "x" position within parent container component.
-     * @defaultValue `0`
-     * @param x - the x position
+     * Sets the horizontal offset, in pixels, from the left edge of the parent. The
+     * widget moves at once if it is bound to the desktop.
+     * @param x - the x position in pixels
+     * @param opts - set `force` to `true` to update the DOM even if the value is
+     * unchanged
+     * @returns this widget
+     * @see getX
      */
     setX(x: number, opts?: Record<string, boolean>): this {
         const o = this._x;
@@ -50,16 +53,23 @@ export class Absolutechildren extends zul.Widget {
     }
 
     /**
-     * @returns the current "x" position within parent container component
+     * Returns the horizontal offset, in pixels, from the left edge of the parent
+     * {@link Absolutelayout}.
+     * @returns the horizontal offset in pixels
+     * @defaultValue `0`
      */
     getX(): number | undefined {
         return this._x;
     }
 
     /**
-     * Sets current "y" position within parent container component.
-     * @defaultValue `0`
-     * @param y - the y position
+     * Sets the vertical offset, in pixels, from the top edge of the parent. The
+     * widget moves at once if it is bound to the desktop.
+     * @param y - the y position in pixels
+     * @param opts - set `force` to `true` to update the DOM even if the value is
+     * unchanged
+     * @returns this widget
+     * @see getY
      */
     setY(y: number, opts?: Record<string, boolean>): this {
         const o = this._y;
@@ -75,7 +85,10 @@ export class Absolutechildren extends zul.Widget {
     }
 
     /**
-     * @returns the current "y" position within parent container component
+     * Returns the vertical offset, in pixels, from the top edge of the parent
+     * {@link Absolutelayout}.
+     * @returns the vertical offset in pixels
+     * @defaultValue `0`
      */
     getY(): number | undefined {
         return this._y;
@@ -97,7 +110,6 @@ export class Absolutechildren extends zul.Widget {
 		jq(this.$n()).css('top', this._y);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._rePositionBoth();

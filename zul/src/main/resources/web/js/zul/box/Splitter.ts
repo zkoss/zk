@@ -83,16 +83,17 @@ function _setOpen(wgt: Splitter, open: boolean, opts?: {sendOnOpen?: boolean}): 
 }
 /**
  * An element which should appear before or after an element inside a box
- * ({@link Box}).
+ * ({@link Box}, such as `vbox` and `hbox`).
  *
- * <p>When the splitter is dragged, the sibling elements of the splitter are
- * resized. If {@link getCollapse} is true, a grippy in placed
+ * When the splitter is dragged, the sibling elements of the splitter are
+ * resized. If {@link getCollapse} is not `none`, a grippy is placed
  * inside the splitter, and one sibling element of the splitter is collapsed
  * when the grippy is clicked.
  *
+ * The default {@link getZclass} is `z-splitter`.
  *
- * @defaultValue {@link getZclass}: z-splitter.
- *
+ * Events: `onOpen`, sent to the server when the user opens or collapses the splitter.
+ * @deprecated As of release 10.3.0, use `zkmax.layout.Splitlayout` instead.
  */
 @zk.WrapClass('zul.box.Splitter')
 export class Splitter extends zul.Widget {
@@ -108,7 +109,14 @@ export class Splitter extends zul.Widget {
 
 	/**
 	 * Opens or collapses the splitter.
-	 * Meaningful only if {@link getCollapse} is not "none".
+	 * Meaningful only if {@link getCollapse} is not `"none"`. The sibling widget is
+	 * shown or hidden at once if the splitter is bound to the desktop.
+	 * @param open - `true` to open the splitter, `false` to collapse it
+	 * @param opts - the `onOpen` event is sent to the server unless `opts` is given
+	 * without `sendOnOpen` (the update from the server passes `true`); set `force`
+	 * to `true` to apply it even if the value is unchanged
+	 * @returns this widget
+	 * @see isOpen
 	 */
 	setOpen(open: boolean, opts?: Record<string, boolean>): this {
 		const o = this._open;
@@ -123,16 +131,19 @@ export class Splitter extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is open (i.e., not collapsed.
-	 * Meaningful only if {@link getCollapse} is not "none".
-	 * @defaultValue `true`.
+	 * Returns whether it is open (i.e., not collapsed).
+	 * Meaningful only if {@link getCollapse} is not `"none"`.
+	 * @returns `true` if the splitter is open
+	 * @defaultValue `true`
 	 */
 	isOpen(): boolean {
 		return this._open;
 	}
 
 	/**
-	 * @returns if it is a vertical box.
+	 * Returns if the orientation of this splitter is vertical, i.e., the same as its
+	 * parent box. It is `true` if this splitter has no parent.
+	 * @returns `true` if the orientation is vertical
 	 */
 	isVertical(): boolean {
 		var p = this.parent;
@@ -140,8 +151,10 @@ export class Splitter extends zul.Widget {
 	}
 
 	/**
-	 * @returns the orient.
-	 * It is the same as the parent's orientation ({@link Box#getOrient}).
+	 * Returns the orientation of the splitter.
+	 * It is the same as the parent's orientation ({@link Box.getOrient}), or
+	 * `"vertical"` if this splitter has no parent.
+	 * @returns `"horizontal"` or `"vertical"`
 	 */
 	getOrient(): string {
 		var p = this.parent;
@@ -149,14 +162,35 @@ export class Splitter extends zul.Widget {
 	}
 
 	/**
-	 * @returns the collapse of this button.
+	 * Returns which side of the splitter is collapsed when its grippy
+	 * is clicked. If it is `"none"`, the splitter will not cause a collapse.
+	 * If it is collapsed, {@link isOpen} returns `false`.
+	 *
+	 * - `none`: no collapsing occurs.
+	 * - `before`: when the grippy is clicked, the element immediately
+	 *   before the splitter in the same parent is collapsed so that
+	 *   its width or height is 0.
+	 * - `after`: when the grippy is clicked, the element immediately
+	 *   after the splitter in the same parent is collapsed so that
+	 *   its width or height is 0.
+	 *
+	 * You don't have to put a so-called grippy component as a child of the
+	 * splitter. Any value other than `"none"` and `"before"` collapses the element
+	 * after the splitter; unlike the server, the client does not validate it.
+	 * @returns `"none"`, `"before"` or `"after"`
+	 * @defaultValue `"none"`
 	 */
 	getCollapse(): string {
 		return this._collapse;
 	}
 
 	/**
-	 * Sets the collapse of this button.
+	 * Sets which side of the splitter is collapsed when its grippy
+	 * is clicked. When bound, the grippy button and the DOM are updated at once.
+	 * The open or collapsed state is kept, without sending `onOpen`.
+	 * @param collapse - one of `"none"`, `"before"` and `"after"`
+	 * @returns this widget
+	 * @see getCollapse
 	 */
 	setCollapse(collapse: string): this {
 		if (this._collapse != collapse) {
@@ -176,7 +210,11 @@ export class Splitter extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class `z-splitter-vertical` or `z-splitter-horizontal`
+	 * according to {@link getOrient}, unless the zclass is excluded.
+	 * @protected
+	 */
 	override domClass_(no?: Partial<zk.DomClassOptions>): string {
 		var /*safe*/ sc = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -192,7 +230,6 @@ export class Splitter extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -228,7 +265,6 @@ export class Splitter extends zul.Widget {
 			//3077716: next sibling is not bound yet
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onSize: this, beforeSize: this});
 
@@ -321,10 +357,18 @@ export class Splitter extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Fixes the size and the grippy position of the splitter, and collapses it if it
+	 * was bound closed.
+	 */
 	override onSize(): void {
 		this._fixsz();
 	}
 
+	/**
+	 * Clears the size and the grippy position fixed by {@link onSize}, before this
+	 * widget is resized.
+	 */
 	beforeSize(): void {
 		this.$n()!.style[this.isVertical() ? 'width' : 'height'] = '';
 		this.$n('btn')!.style[this.isVertical() ? 'margin-left' : 'margin-top'] = '';
@@ -342,6 +386,11 @@ export class Splitter extends zul.Widget {
 		else this._fixsz();
 	}
 
+	/**
+	 * The click listener of the grippy: it opens or collapses the splitter, unless
+	 * {@link getCollapse} is `"none"`.
+	 * @param evt - the click event of the grippy
+	 */
 	static onclick(evt: JQuery.Event): void {
 		var wgt = zk.Widget.$<Splitter>(evt)!,
 			colps = wgt.getCollapse();

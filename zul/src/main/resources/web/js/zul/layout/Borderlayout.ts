@@ -68,20 +68,31 @@ function _getRegionSize(wgt?: zul.layout.LayoutRegion, hor?: boolean, ext?: bool
  * Each region may
  * contain no more than one component, and is identified by a corresponding
  * constant: `NORTH`, `SOUTH`, `EAST`,
- * `WEST`, and `CENTER`.
+ * `WEST`, and `CENTER`. The north and south regions span the full width; the west
+ * and east regions take the height between them, and the center region takes the
+ * space left.
  *
- * @defaultValue {@link getZclass}: z-borderlayout.
+ * The regions are absolutely positioned inside the layout, so the layout does not
+ * grow with their content: give it a height, such as `height="100%"` or `vflex="1"`.
  *
+ * The default {@link getZclass} is `z-borderlayout`.
+ *
+ * Its children must be {@link LayoutRegion}, at most one of each kind.
  */
 @zk.WrapClass('zul.layout.Borderlayout')
 export class Borderlayout extends zul.Widget {
 	override firstChild?: zul.layout.LayoutRegion;
 	override lastChild?: zul.layout.LayoutRegion;
 
+	/** The north region, or `undefined` if there is none. */
 	north?: zul.layout.North;
+	/** The south region, or `undefined` if there is none. */
 	south?: zul.layout.South;
+	/** The center region, or `undefined` if there is none. */
 	center?: zul.layout.Center;
+	/** The west region, or `undefined` if there is none. */
 	west?: zul.layout.West;
+	/** The east region, or `undefined` if there is none. */
 	east?: zul.layout.East;
 	/** @internal */
 	_shallResize?: boolean;
@@ -90,13 +101,20 @@ export class Borderlayout extends zul.Widget {
 	/** @internal */
 	_animationDisabled = false;
 
+	/**
+	 * Re-sizes this layout component. The server calls it to ask the browser to
+	 * recalculate the regions; it is the same as {@link resize}.
+	 * @returns this widget
+	 */
 	setResize(): this {
 		this.resize();
 		return this;
 	}
 	/**
-	 * @returns whether disable animation effects
-	 * @defaultValue `false`.
+	 * Returns whether the animation effects when a region is collapsed or opened
+	 * are disabled.
+	 * @returns `true` if the animation effects are disabled
+	 * @defaultValue `false`
 	 * @since 5.0.8
 	 */
 	isAnimationDisabled(): boolean {
@@ -104,7 +122,10 @@ export class Borderlayout extends zul.Widget {
 	}
 
 	/**
-	 * Sets to disable animation effects.
+	 * Sets whether to disable the animation effects.
+	 * @param animationDisabled - `true` to disable the animation effects
+	 * @returns this widget
+	 * @see isAnimationDisabled
 	 * @since 5.0.8
 	 */
 	setAnimationDisabled(animationDisabled: boolean): this {
@@ -114,19 +135,33 @@ export class Borderlayout extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the width and re-sizes the regions.
+	 * @param width - the width, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		this.resize();
 		return this;
 	}
 
+	/**
+	 * Sets the height and re-sizes the regions.
+	 * @param height - the height, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		this.resize();
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Remembers the child as the region of its position, and marks the layout to be
+	 * re-sized.
+	 * @protected
+	 */
 	override onChildAdded_(child: zul.layout.LayoutRegion): void {
 		super.onChildAdded_(child);
 		switch (child.getPosition()) {
@@ -149,7 +184,11 @@ export class Borderlayout extends zul.Widget {
 		this._shallResize = true;
 	}
 
-	/** @internal */
+	/**
+	 * Forgets the removed region, and marks the layout to be re-sized unless the
+	 * child is being replaced.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.north)
@@ -166,24 +205,32 @@ export class Borderlayout extends zul.Widget {
 			this._shallResize = true;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({ onSize: this, onCommandReady: this });
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onSize: this, onCommandReady: this });
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Re-sizes the layout once the commands of a response are done, if a region was
+	 * added or removed meanwhile.
+	 */
 	onCommandReady(): void {
 		if (this._shallResize)
 			this.resize();
 	}
 
-	/** @internal */
+	/**
+	 * Returns the minimum width or height of the layout, calculated from the sizes
+	 * of its regions.
+	 * @param o - `"w"` for the width or `"h"` for the height
+	 * @returns the minimum width or height in pixels
+	 * @protected
+	 */
 	override beforeMinFlex_(o: string): number {
 		// B50-ZK-309
 		var east = this.east,
@@ -203,8 +250,12 @@ export class Borderlayout extends zul.Widget {
 				_getRegionSize(center));
 	}
 
-	//@Override, region with vflex/hflex, must wait flex resolved then do resize
-	/** @internal */
+	/**
+	 * Re-sizes the layout again if the last resize came from onSize, so that the
+	 * resolved flex sizes of the regions are used (`_resize` postpones itself while
+	 * the flex of a region is unknown).
+	 * @protected
+	 */
 	override afterChildrenFlex_(): void {
 		//region's min vflex/hflex resolved and try the border resize
 		//@see #_resize
@@ -213,7 +264,8 @@ export class Borderlayout extends zul.Widget {
 	}
 
 	/**
-	 * Re-sizes this layout component.
+	 * Re-sizes this layout component, i.e., recalculates the size and position of
+	 * the regions. It does nothing if the layout is not bound to the desktop.
 	 */
 	resize(): void {
 		if (this.desktop)
@@ -367,6 +419,9 @@ export class Borderlayout extends zul.Widget {
 		return false;
 	}
 
+	/**
+	 * Re-sizes the regions when the layout is resized.
+	 */
 	override onSize(): void {
 		this._resize(true);
 	}

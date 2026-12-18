@@ -13,7 +13,9 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A skeleton of Vlayout and Hlayout.
+ * The base widget of {@link Vlayout} and {@link Hlayout}, which lay out their
+ * children in one column or one row with a spacing between adjacent children.
+ * Each child is wrapped in its own `div`.
  * @since 5.0.4
  */
 @zk.WrapClass('zul.box.Layout')
@@ -24,12 +26,15 @@ export class Layout extends zul.Widget {
 	_shallSize = false;
 
 	/**
-	 * Sets the spacing between adjacent children.
-	 * @param spacing - the spacing (such as "0", "5px", "3pt" or "1em"),
-	 * or null to use the default spacing. If the spacing is set to "auto",
-	 * the DOM style is left intact, so the spacing can be customized from
-	 * CSS.
-	 * @see {@link getSpacing}
+	 * Sets the spacing between adjacent children. The padding of the `div` wrapping
+	 * each child but the last one is updated at once, without redrawing.
+	 * @param spacing - the spacing (such as `"0"`, `"5px"`, `"3pt"` or `"1em"`).
+	 * If null, empty or `"auto"`, no inline padding is set, so the spacing can be
+	 * customized from CSS.
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see getSpacing
 	 */
 	setSpacing(spacing: string, opts?: Record<string, boolean>): this {
 		const o = this._spacing;
@@ -47,9 +52,14 @@ export class Layout extends zul.Widget {
 	}
 
 	/**
-	 * @returns the spacing between adjacent children, or null if the default
-	 * spacing is used.
-	 * @defaultValue `0.3em` (means to use the default spacing).
+	 * Returns the spacing between adjacent children. It is applied as the right
+	 * padding (in {@link Hlayout}) or the bottom padding (in {@link Vlayout}) of the
+	 * `div` wrapping each child except the last one.
+	 *
+	 * The server does not send its default `"0.3em"`, so the widget created
+	 * by the server uses the client default, `"5px"`.
+	 * @returns the spacing, or a falsy value or `"auto"` if it is left to CSS
+	 * @defaultValue `"5px"`
 	 */
 	getSpacing(): string {
 		return this._spacing;
@@ -60,7 +70,12 @@ export class Layout extends zul.Widget {
 		return child.$n('chdex') || child.$n();
 	}
 
-	/** @internal */
+	/**
+	 * Inserts the HTML of the child before the wrapper of `before`, or appends it
+	 * at the end. When appending, the spacing is also applied to the wrapper of the
+	 * current last child.
+	 * @protected
+	 */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		if (before)
 			jq(this._chdextr(before)).before(/*safe*/ this.encloseChildHTML_(child));
@@ -73,20 +88,19 @@ export class Layout extends zul.Widget {
 		child.bind(desktop);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onResponse: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onResponse: this});
 		super.unbind_(skipper, after, keepRod);
 	}
 
 	/**
-	 * Synchronizes the size immediately.
+	 * Synchronizes the size immediately, by firing a size event if any child has
+	 * a flex.
 	 * This method is called automatically if the widget is created
 	 * at the server (i.e., {@link inServer} is true).
 	 * You have to invoke this method only if you create this widget
@@ -105,13 +119,20 @@ export class Layout extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Synchronizes the size ({@link syncSize}) after a response, if a child was
+	 * added, removed or changed its visibility.
+	 */
 	onResponse(): void {
 		if (this._shallSize)
 			this.syncSize();
 	}
 
 	//Bug ZK-1579: should resize if child's visible state changed.
-	/** @internal */
+	/**
+	 * Marks the size to be synchronized, and shows or hides the wrapper of the child.
+	 * @protected
+	 */
 	override onChildVisible_(child: zk.Widget): void {
 		super.onChildVisible_(child);
 		if (this.desktop) {
@@ -122,7 +143,10 @@ export class Layout extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Marks the size to be synchronized, and shows or hides the wrapper of the child.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (this.desktop) {
@@ -133,14 +157,21 @@ export class Layout extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Marks the size to be synchronized.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (this.desktop)
 			this._shallSize = true;
 	}
 
-	/** @internal */
+	/**
+	 * Removes the HTML of the child with its wrapper. If the child is the last
+	 * one, the spacing of the new last child is cleared.
+	 * @protected
+	 */
 	override removeChildHTML_(child: zk.Widget, ignoreDom?: boolean): void {
 		super.removeChildHTML_(child, ignoreDom);
 		jq(child.uuid + '-chdex', zk).remove();
@@ -149,11 +180,15 @@ export class Layout extends zul.Widget {
 	}
 
 	/**
-	 * Enclose child with HTML tag such as DIV,
-	 * and return a HTML code or add HTML fragments in out array.
+	 * Encloses the child with a `div`, which carries the spacing as a padding unless
+	 * the child is the last one, the child or its next sibling is a popup, or the
+	 * spacing is empty or `"auto"`.
+	 * It is called by the `layout` mold and when a child is inserted.
+	 * Override it to change how a child is wrapped.
 	 * @param child - the child which will be enclosed
-	 * @param out - an array of HTML fragments.
-	 * @internal
+	 * @param out - an array to append the HTML to, in addition to returning it
+	 * @returns the HTML of the enclosed child
+	 * @protected
 	 */
 	encloseChildHTML_(child: zk.Widget, out?: string[]): string {
 		var oo = new zk.Buffer(),
@@ -183,8 +218,11 @@ export class Layout extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the layout is vertical
-	 * @internal
+	 * Returns whether the layout is vertical, i.e., whether the children are stacked
+	 * from top to bottom. Override it in a subclass; the layout of this class is
+	 * horizontal.
+	 * @returns `true` if the children are stacked vertically
+	 * @protected
 	 */
 	isVertical_(): boolean {
 		return false;
@@ -222,7 +260,11 @@ export class Layout extends zul.Widget {
 	}
 
 	//bug#3296056
-	/** @internal */
+	/**
+	 * Clears the width or height of the wrappers of the children in the direction
+	 * `orient`, and gives them a minimum width of 1px.
+	 * @protected
+	 */
 	override afterResetChildSize_(orient: string): void {
 		for (var kid = this.firstChild; kid; kid = kid.nextSibling) {
 			var chdex = kid.$n('chdex');
@@ -237,7 +279,11 @@ export class Layout extends zul.Widget {
 	}
 
 	//bug#3042306
-	/** @internal */
+	/**
+	 * Clears the height (`orient` is `"h"`) or the width (`"w"`) of the wrappers of
+	 * the children that have a flex along the layout direction, other than `min`.
+	 * @protected
+	 */
 	override resetSize_(orient: zk.FlexOrient): void { ////@Overrid zk.Widget#resetSize_, called when beforeSize
 		super.resetSize_(orient);
 		var vert = this.isVertical_();
@@ -256,7 +302,15 @@ export class Layout extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Returns the minimum size of the child: the min width of the child itself (or,
+	 * for a child with hflex in a vertical layout, the largest min width of its
+	 * following siblings without hflex), or the content height of its wrapper.
+	 * @param attr - `"w"` for the width or `"h"` for the height
+	 * @param wgt - the child
+	 * @returns the minimum size in pixels
+	 * @protected
+	 */
 	override getChildMinSize_(attr: string, wgt: zk.Widget): number { //'w' for width or 'h' for height
 		var el = wgt.$n()!; //Bug ZK-1578: should get child size instead of chdex size
 		//If child uses hflex="1" when parent has hflex="min"
@@ -278,7 +332,13 @@ export class Layout extends zul.Widget {
 	}
 
 	//Bug ZK-1577: should consider spacing size of all chdex node
-	/** @internal */
+	/**
+	 * Returns the total vertical padding of the wrappers of all children, i.e., the
+	 * spacing.
+	 * @param height - the current calculated height
+	 * @returns the total padding in pixels
+	 * @protected
+	 */
 	override getContentEdgeHeight_(height: number): number {
 		var h = 0;
 		for (var kid = this.firstChild; kid; kid = kid.nextSibling)
@@ -288,7 +348,13 @@ export class Layout extends zul.Widget {
 	}
 
 	//Bug ZK-1577: should consider spacing size of all chdex node
-	/** @internal */
+	/**
+	 * Returns the total horizontal padding of the wrappers of all children, i.e.,
+	 * the spacing.
+	 * @param width - the current calculated width
+	 * @returns the total padding in pixels
+	 * @protected
+	 */
 	override getContentEdgeWidth_(width: number): number {
 		var w = 0;
 		for (var kid = this.firstChild; kid; kid = kid.nextSibling)
@@ -297,7 +363,14 @@ export class Layout extends zul.Widget {
 		return w;
 	}
 
-	/** @internal */
+	/**
+	 * Calculates the flex sizes of all children at once, taking the size of their
+	 * wrappers into account. It always returns `false` to skip the default flex
+	 * handling.
+	 * @param child - the child that triggers the flex calculation
+	 * @returns `false`, always
+	 * @protected
+	 */
 	override beforeChildrenFlex_(child: zk.Widget): boolean {
 		// optimized for performance
 		this._shallSize = false;
@@ -465,7 +538,12 @@ export class Layout extends zul.Widget {
 		return false; //to skip original _fixFlex
 	}
 
-	/** @internal */
+	/**
+	 * Sizes this layout to fit its children after they were laid out with a `min` flex
+	 * in the direction `opts`.
+	 * @param opts - `"h"` for the height or `"w"` for the width
+	 * @protected
+	 */
 	override afterChildrenMinFlex_(opts: string): void {
 		var n = this.$n()!;
 		if (opts == 'h') {

@@ -13,16 +13,18 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A center region of a borderlayout.
- * <strong>Note:</strong> This component doesn't support the following method,
- * including {@link setSplittable}, {@link setOpen},
- * {@link setCollapsible}, {@link setMaxsize},
- * {@link setMinsize}, {@link setHeight},
- * {@link setWidth}, {@link getSize}, {@link setSize},
- * {@link setSlide}, {@link setSlidable}, {@link setClosable}
- * and {@link setVisible}.
+ * The center region of a {@link Borderlayout}: it takes the space left by the
+ * other regions, so it cannot be sized, split, collapsed or hidden.
  *
- * @defaultValue {@link getZclass}: z-center.
+ * **Note:** this widget ignores the following methods, which do nothing and
+ * return this widget (the server component throws `UnsupportedOperationException`
+ * for all of them): {@link setCmargins}, {@link setSplittable}, {@link setOpen},
+ * {@link setCollapsible}, {@link setMaxsize}, {@link setMinsize}, {@link setHeight},
+ * {@link setWidth}, {@link setSize}, {@link setSlide}, {@link setSlidable},
+ * {@link setClosable} and {@link setVisible}. It does not react to the mouse
+ * over, out or click either.
+ *
+ * The default {@link getZclass} is `z-center`.
  */
 @zk.WrapClass('zul.layout.Center')
 export class Center extends zul.layout.LayoutRegion {
@@ -36,110 +38,144 @@ export class Center extends zul.layout.LayoutRegion {
 	override _closable = false;
 
 	/**
-	 * The height can't be specified in this component because its height is
-	 * determined by other region components ({@link North} or {@link South}).
+	 * Does nothing: the height can't be specified in this component because its
+	 * height is determined by other region components ({@link North} or
+	 * {@link South}).
+	 * @param height - ignored
+	 * @returns this widget
 	 */
 	override setHeight(height: string): this {
 		return this;
 	}
 
 	/**
-	 * The width can't be specified in this component because its width is
-	 * determined by other region components ({@link West} or {@link East}).
+	 * Does nothing: the width can't be specified in this component because its
+	 * width is determined by other region components ({@link West} or
+	 * {@link East}).
+	 * @param width - ignored
+	 * @returns this widget
 	 */
 	override setWidth(width: string): this {
 		return this;
 	}
 
 	/**
-	 * This component can't be hidden.
+	 * Does nothing: this component can't be hidden.
+	 * @param visible - ignored
+	 * @returns this widget
 	 */
 	override setVisible(visible: boolean): this {
 		return this;
 	}
 
 	/**
-	 * The size can't be returned in this component.
+	 * Returns nothing: the size is not available in this component. Note that the
+	 * method is named `getSizegetSize`, so `getSize` is not defined for the
+	 * center region.
+	 * @returns `undefined`, always
 	 */
 	getSizegetSize(): string | undefined { return; }
 
 	/**
-	 * The size can't be specified in this component.
+	 * Does nothing: the size can't be specified in this component.
+	 * @param size - ignored
+	 * @returns this widget
 	 */
 	setSize(size: string): this { return this;}
 
 	/**
-	 * Center region can't be enabled the collapsed margin functionality.
+	 * Does nothing: the center region has no collapsed margins.
+	 * @param cmargins - ignored
+	 * @returns this widget
 	 */
 	override setCmargins(cmargins: string): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be enabled the split functionality.
+	 * Does nothing: the center region has no splitter.
+	 * @param splittable - ignored
+	 * @param opts - ignored
+	 * @returns this widget
 	 */
 	override setSplittable(splittable: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be closed.
+	 * Does nothing: the center region cannot be collapsed.
+	 * @param open - ignored
+	 * @param opts - ignored
+	 * @returns this widget
 	 */
 	override setOpen(open: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be enabled the collapse functionality.
+	 * Does nothing: the center region cannot be collapsed.
+	 * @param collapsible - ignored
+	 * @param opts - ignored
+	 * @returns this widget
 	 */
 	override setCollapsible(collapsible: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be enabled the maxsize.
+	 * Does nothing: the center region cannot be resized by the user.
+	 * @param maxsize - ignored
+	 * @returns this widget
 	 */
 	override setMaxsize(maxsize: number): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be enabled the minsize.
+	 * Does nothing: the center region cannot be resized by the user.
+	 * @param minsize - ignored
+	 * @returns this widget
 	 */
 	override setMinsize(minsize: number): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be slided.
+	 * Does nothing: the center region cannot be collapsed, so cannot slide.
+	 * @param slide - ignored
+	 * @param opts - ignored
+	 * @returns this widget
 	 */
 	override setSlide(slide: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be slided.
+	 * Does nothing: the center region cannot be collapsed, so cannot slide.
+	 * @param slidable - ignored
+	 * @returns this widget
 	 */
 	override setSlidable(slidable: boolean): this {
 		return this;
 	}
 
 	/**
-	 * Center region can't be closed.
+	 * Does nothing: the center region cannot be collapsed.
+	 * @param closable - ignored
+	 * @param opts - ignored
+	 * @returns this widget
 	 */
 	override setClosable(closable: boolean, opts?: Record<string, boolean>): this {
 		return this;
 	}
 
-	/** @internal */
 	override doMouseOver_(evt: zk.Event): void { return; }
-	/** @internal */
 	override doMouseOut_(evt: zk.Event): void { return; }
-	/** @internal */
 	override doClick_(evt: zk.Event): void { return; }
 
 	/**
-	 * @returns The value {@link zul.layout.Borderlayout.CENTER}.
+	 * Returns the position of this region.
+	 * @returns the value {@link zul.layout.Borderlayout.CENTER}
 	 */
 	override getPosition(): string {
 		return zul.layout.Borderlayout.CENTER;

@@ -14,16 +14,21 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 
 /**
- * <p>An Absolutelayout component can contain absolute positioned multiple
- * absolutechildren components.
+ * A container whose children, which must be {@link Absolutechildren}, are
+ * positioned absolutely at the offsets given by {@link Absolutechildren.setX}
+ * and {@link Absolutechildren.setY}.
  *
- * @defaultValue {@link getZclass}: z-absolutelayout.
+ * The default {@link getZclass} is `z-absolutelayout`.
  *
  * @author ashish
  * @since 6.0.0
  */
 @zk.WrapClass('zul.layout.Absolutelayout')
 export class Absolutelayout extends zul.Widget {
+	/**
+	 * Draws a `div` with the children inside.
+	 * @param out - an array to append the HTML to
+	 */
 	static redraw(this: zk.Widget, out: string[]): void {
 		out.push('<div ', this.domAttrs_(), '>');
 		for (var w = this.firstChild; w; w = w.nextSibling)

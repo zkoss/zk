@@ -30,28 +30,21 @@ class TabboxSkipper extends zk.Skipper {
 }
 
 /**
- * A tabbox.
+ * A tabbox: a set of {@link Tab}s ({@link Tabs}) and the {@link Tabpanel}s
+ * ({@link Tabpanels}) they show. The n-th tab is linked to the n-th tab panel.
  *
- * <p>
- * Event:
- * <ol>
- * <li>onSelect is sent when user changes the tab.</li>
- * </ol>
+ * Events: `onSelect` is sent when the user selects a tab; the tabbox receives the
+ * `onSelect` events of its tabs.
  *
- * <p>
- * Mold:
- * <dl>
- * <dt>default</dt>
- * <dd>The default tabbox.</dd>
- * <dt>accordion</dt>
- * <dd>The accordion tabbox.</dd>
- * </dl>
+ * Molds:
+ * - `default`: the tabs are placed on one side of the panels ({@link setOrient}).
+ * - `accordion` (and `accordion-lite`): each tab is placed above its panel, like
+ *   an accordion. Only the horizontal orient is supported.
  *
- * <p>{@link Toolbar} only works in the horizontal default mold and
+ * A {@link zul.wgt.Toolbar} only works in the horizontal default mold and
  * the {@link isTabscroll} to be true.
  *
- * @defaultValue {@link getZclass}: z-tabbox.
- * @import zul.wgt.Toolbar
+ * The default {@link getZclass} is `z-tabbox`.
  */
 @zk.WrapClass('zul.tab.Tabbox')
 export class Tabbox extends zul.Widget {
@@ -71,8 +64,11 @@ export class Tabbox extends zul.Widget {
 	_nativebar = true;
 	/** @internal */
 	_panelSpacing?: string;
+	/** The tabs of this tabbox, or `undefined` if there is none. */
 	tabs?: zul.tab.Tabs;
+	/** The tab panels of this tabbox, or `undefined` if there is none. */
 	tabpanels?: zul.tab.Tabpanels;
+	/** The auxiliary toolbar of this tabbox, or `undefined` if there is none. */
 	toolbar?: zul.wgt.Toolbar;
 	/** @internal */
 	_selTab?: zul.tab.Tab;
@@ -84,15 +80,21 @@ export class Tabbox extends zul.Widget {
 	_shallSize?: boolean;
 
 	/**
-	 * @returns whether the tab scrolling is enabled.
-	 * @defaultValue `true`.
+	 * Returns whether the tab scrolling is enabled: when the tabs do not fit in the
+	 * tab bar, scroll buttons are shown.
+	 * @returns whether the tab scrolling is enabled
+	 * @defaultValue `true`
 	 */
 	isTabscroll(): boolean {
 		return this._tabscroll;
 	}
 
 	/**
-	 * Sets whether to eable the tab scrolling
+	 * Sets whether to enable the tab scrolling. The tabbox is redrawn if it changed.
+	 * @param tabscroll - whether to enable the tab scrolling
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isTabscroll
 	 */
 	setTabscroll(tabscroll: boolean, opts?: Record<string, boolean>): this {
 		const o = this._tabscroll;
@@ -106,20 +108,28 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns the orient.
-	 * @defaultValue `"top"`.
-	 * <p>
+	 * Returns the side of the panels where the tabs are placed: `"top"`, `"bottom"`,
+	 * `"left"` or `"right"`.
+	 *
 	 * Note: only the default mold supports it (not supported if accordion).
+	 * @returns the orient
+	 * @defaultValue `"top"`
 	 */
 	getOrient(): string {
 		return this._orient;
 	}
 
 	/**
-	 * Sets the orient.
+	 * Sets the side of the panels where the tabs are placed. The tabbox is redrawn if
+	 * it changed. Unlike the server, the client does not validate it.
 	 *
-	 * @param orient - either "top", "left", "bottom or "right".
-	 * @since 7.0.0 "horizontal" is renamed to "top" and "vertical" is renamed to "left".
+	 * Since 7.0.0, `"horizontal"` is stored as `"top"` and `"vertical"` as `"left"`.
+	 * @param orient - `"top"`, `"left"`, `"bottom"` or `"right"` (`"horizontal"`
+	 * and `"vertical"` are also accepted)
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getOrient
+	 * @since 7.0.0
 	 */
 	setOrient(orient: string, opts?: Record<string, boolean>): this {
 		const o = this._orient;
@@ -137,8 +147,11 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether to use maximum height of all tabpanel in initial phase or not.
-	 * @defaultValue `false`.
+	 * Returns whether every tab panel gets the height of the tallest one when the
+	 * tabbox is first shown, so the tabbox keeps its height when the selection
+	 * changes.
+	 * @returns whether every tab panel gets the height of the tallest one
+	 * @defaultValue `false`
 	 * @since 7.0.0
 	 */
 	isMaximalHeight(): boolean {
@@ -146,9 +159,14 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether to use maximum height of all tabpanel in initial phase or not.
-	 * <p>
-	 * The Client ROD feature will be disabled if it is set to true.
+	 * Sets whether every tab panel gets the height of the tallest one. The tabbox is
+	 * redrawn if it changed.
+	 *
+	 * The Client ROD feature will be disabled if it is set to `true`.
+	 * @param maximalHeight - whether every tab panel gets the height of the tallest one
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see isMaximalHeight
 	 * @since 7.0.0
 	 */
 	setMaximalHeight(maximalHeight: boolean, opts?: Record<string, boolean>): this {
@@ -163,17 +181,22 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns the spacing between {@link Tabpanel}. This is used by certain
-	 * molds, such as accordion.
-	 * @defaultValue `null` (no spacing).
+	 * Returns the spacing between {@link Tabpanel}s. The molds of this release do
+	 * not use it.
+	 * @returns the spacing, or `undefined` if there is none
+	 * @defaultValue `undefined` (the server's `null`; no spacing)
 	 */
 	getPanelSpacing(): string | undefined {
 		return this._panelSpacing;
 	}
 
 	/**
-	 * Sets the spacing between {@link Tabpanel}. This is used by certain molds,
-	 * such as accordion.
+	 * Sets the spacing between {@link Tabpanel}s. The tabbox is redrawn if it
+	 * changed.
+	 * @param panelSpacing - the spacing
+	 * @param opts - set `force` to `true` to redraw even if the value is unchanged
+	 * @returns this widget
+	 * @see getPanelSpacing
 	 */
 	setPanelSpacing(panelSpacing: string, opts?: Record<string, boolean>): this {
 		const o = this._panelSpacing;
@@ -187,27 +210,34 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns the tabs that this tabbox owns.
+	 * Returns the tabs that this tabbox owns.
+	 * @returns the tabs, or `undefined` if there is none
 	 */
 	getTabs(): zul.tab.Tabs | undefined {
 		return this.tabs;
 	}
 
 	/**
-	 * @returns the tabpanels that this tabbox owns.
+	 * Returns the tabpanels that this tabbox owns.
+	 * @returns the tabpanels, or `undefined` if there is none
 	 */
 	getTabpanels(): zul.tab.Tabpanels | undefined {
 		return this.tabpanels;
 	}
 
 	/**
-	 * @returns the auxiliary toolbar that this tabbox owns.
+	 * Returns the auxiliary toolbar that this tabbox owns.
+	 * @returns the toolbar, or `undefined` if there is none
 	 */
 	getToolbar(): zul.wgt.Toolbar | undefined {
 		return this.toolbar;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the style class of the orient (such as `z-tabbox-top`), or
+	 * `z-tabbox-accordion` for an accordion mold.
+	 * @protected
+	 */
 	override domClass_(no?: zk.DomClassOptions): string {
 		let scHTML = super.domClass_(no);
 		if (!no || !no.zclass) {
@@ -219,7 +249,9 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is a horizontal tabbox.
+	 * Returns whether it is a horizontal tabbox: the orient is `"top"` or `"bottom"`
+	 * (or the legacy `"horizontal"`).
+	 * @returns `true` if it is a horizontal tabbox
 	 */
 	isHorizontal(): boolean {
 		var orient = this.getOrient();
@@ -227,7 +259,8 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is the top orientation.
+	 * Returns whether it is the top orientation.
+	 * @returns `true` if the orient is `"top"` (or the legacy `"horizontal"`)
 	 */
 	isTop(): boolean {
 		var orient = this.getOrient();
@@ -235,14 +268,17 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is the bottom orientation.
+	 * Returns whether it is the bottom orientation.
+	 * @returns `true` if the orient is `"bottom"`
 	 */
 	isBottom(): boolean {
 		return 'bottom' == this.getOrient();
 	}
 
 	/**
-	 * @returns whether it is a vertical tabbox.
+	 * Returns whether it is a vertical tabbox: the orient is `"left"` or `"right"`
+	 * (or the legacy `"vertical"`).
+	 * @returns `true` if it is a vertical tabbox
 	 */
 	isVertical(): boolean {
 		var orient = this.getOrient();
@@ -250,14 +286,16 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is the right orientation.
+	 * Returns whether it is the right orientation.
+	 * @returns `true` if the orient is `"right"`
 	 */
 	isRight(): boolean {
 		return 'right' == this.getOrient();
 	}
 
 	/**
-	 * @returns whether it is the left orientation.
+	 * Returns whether it is the left orientation.
+	 * @returns `true` if the orient is `"left"` (or the legacy `"vertical"`)
 	 */
 	isLeft(): boolean {
 		var orient = this.getOrient();
@@ -265,21 +303,28 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether it is in the accordion mold.
+	 * Returns whether it is in an accordion mold (`accordion` or `accordion-lite`).
+	 * @returns `true` if the mold contains `accordion`
 	 */
 	inAccordionMold(): boolean {
 		return this.getMold().includes('accordion');
 	}
 
 	/**
-	 * @returns the selected index.
+	 * Returns the index of the selected tab.
+	 * @returns the index of the selected tab, or -1 if none
+	 * @see setSelectedIndex
 	 */
 	getSelectedIndex(): number {
 		return this._selTab ? this._selTab.getIndex() : -1;
 	}
 
 	/**
-	 * Sets the selected index.
+	 * Selects the tab at the given index, as {@link setSelectedTab} does. It does
+	 * nothing if the tabbox has no tabs. The index is not validated.
+	 * @param selectedIndex - the index of the tab
+	 * @returns this widget
+	 * @see getSelectedIndex
 	 */
 	setSelectedIndex(selectedIndex: number): this {
 		if (this.tabs)
@@ -288,14 +333,20 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns the selected tab panel.
+	 * Returns the tab panel of the selected tab.
+	 * @returns the tab panel, or `undefined` if no tab is selected
 	 */
 	getSelectedPanel(): zul.tab.Tabpanel | undefined {
 		return this._selTab ? this._selTab.getLinkedPanel() : undefined;
 	}
 
 	/**
-	 * Sets the selected tab panel.
+	 * Selects the tab linked to the given tab panel, as {@link setSelectedTab} does.
+	 * It does nothing if the panel does not belong to this tabbox or has no linked
+	 * tab.
+	 * @param selectedPanel - the tab panel
+	 * @returns this widget
+	 * @see getSelectedPanel
 	 */
 	setSelectedPanel(selectedPanel: zul.tab.Tabpanel | undefined): this {
 		if (selectedPanel && selectedPanel.getTabbox() != this)
@@ -307,14 +358,24 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * @returns the selected tab.
+	 * Returns the selected tab.
+	 * @returns the selected tab, or `undefined` if no tab is selected
+	 * @see setSelectedTab
 	 */
 	getSelectedTab(): zul.tab.Tab | undefined {
 		return this._selTab;
 	}
 
 	/**
-	 * Sets the selected tab.
+	 * Selects the given tab and deselects the previously selected one. The `onSelect`
+	 * event is fired unless `fromServer` is `true` (it reaches the server only if
+	 * listened, and only when bound and not animating). An out-of-range or
+	 * `undefined` tab clears the selection without deselecting the old tab.
+	 * @param selectedTab - the tab
+	 * @param fromServer - `true` if the call comes from the server, so that no
+	 * `onSelect` event is sent back
+	 * @returns this widget
+	 * @see getSelectedTab
 	 */
 	setSelectedTab(selectedTab: zul.tab.Tab | undefined, fromServer?: boolean): this {
 		if (this._selTab != selectedTab) {
@@ -324,7 +385,6 @@ export class Tabbox extends zul.Widget {
 		return this;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, new TabboxSkipper(skipper), after); // F61-ZK-970.zul
 
@@ -358,7 +418,6 @@ export class Tabbox extends zul.Widget {
 		});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onResponse: this});
 		for (var key = ['right', 'left', 'down', 'up'], le = key.length; le--;) {
@@ -439,7 +498,7 @@ export class Tabbox extends zul.Widget {
 	}
 
 	/**
-	 * Synchronizes the size immediately.
+	 * Synchronizes the size immediately, by firing a size event.
 	 * This method is called automatically if the widget is created
 	 * at the server (i.e., {@link inServer} is true).
 	 * You have to invoke this method only if you create this widget
@@ -452,6 +511,10 @@ export class Tabbox extends zul.Widget {
 			zUtl.fireSized(this, -1); //no beforeSize
 	}
 
+	/**
+	 * Synchronizes the size after a response in an accordion mold if it is needed,
+	 * or re-sizes the tabs if the width of the toolbar changed.
+	 */
 	onResponse(): void {
 		if (this.inAccordionMold()) {
 			if (this._shallSize)
@@ -471,12 +534,22 @@ export class Tabbox extends zul.Widget {
 			this._shallSize = true;
 	}
 
-	/** @internal */
+	/**
+	 * Selects, in the new tabs, the tab at the index of the selected one of the old
+	 * tabs.
+	 * @param oldTabs - the tabs to be replaced
+	 * @param newTabs - the new tabs
+	 * @protected
+	 */
 	override beforeChildReplaced_(oldTabs: zul.tab.Tabs, newTabs: zul.tab.Tabs): void {
 		// NOTE: At this point, `this.tabs === oldTabs`. Thus, `this.setSelectedIndex()` will set for `oldTabs` not `newTabs`.
 		newTabs.getChildAt<zul.tab.Tab>(this.getSelectedIndex())!.setSelected(true);
 	}
-	/** @internal */
+	/**
+	 * Remembers the child as the toolbar, the tabs or the tab panels, and redraws
+	 * the tabbox.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (child instanceof zul.wgt.Toolbar)
@@ -489,7 +562,11 @@ export class Tabbox extends zul.Widget {
 		this.rerender();
 	}
 
-	/** @internal */
+	/**
+	 * Forgets the removed toolbar, tabs or tab panels, and redraws the tabbox unless
+	 * the child is being replaced.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.toolbar)
@@ -502,6 +579,11 @@ export class Tabbox extends zul.Widget {
 			this.rerender();
 	}
 
+	/**
+	 * Sets the width, and fires a size event if bound.
+	 * @param width - the width, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.desktop)
@@ -509,6 +591,11 @@ export class Tabbox extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the height, and fires a size event if bound.
+	 * @param height - the height, such as `"100%"` or `"300px"`
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop)

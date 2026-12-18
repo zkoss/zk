@@ -15,9 +15,11 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 }}IS_RIGHT
 */
 /**
- * A collection of tabs ({@link Tab}).
+ * The container of the tabs ({@link Tab}) of a {@link Tabbox}. Its parent must be a
+ * {@link Tabbox}, and its children must be {@link Tab}. It also scrolls the tabs
+ * when they do not fit in the tab bar ({@link Tabbox.isTabscroll}).
  *
- * @defaultValue {@link getZclass}: z-tabs.
+ * The default {@link getZclass} is `z-tabs`.
  */
 @zk.WrapClass('zul.tab.Tabs')
 export class Tabs extends zul.Widget {
@@ -37,12 +39,18 @@ export class Tabs extends zul.Widget {
 	_checkedTabsSize?: number;
 
 	/**
-	 * @returns the tabbox owns this component.
+	 * Returns the tabbox that owns this component, i.e., its parent.
+	 * @returns the tabbox, or `undefined` if there is no parent
 	 */
 	getTabbox(): zul.tab.Tabbox | undefined {
 		return this.parent;
 	}
 
+	/**
+	 * Returns the width. If no width is set and the tabbox is vertical,
+	 * it returns `"50px"`.
+	 * @returns the width, or `undefined` if none
+	 */
 	override getWidth(): string | undefined {
 		var wd = this._width;
 		if (!wd) {
@@ -52,6 +60,9 @@ export class Tabs extends zul.Widget {
 		return wd;
 	}
 
+	/**
+	 * Fixes the size of the tabs, and checks again whether the tabs need scrolling.
+	 */
 	override onSize(): void {
 		this._fixSize();
 
@@ -95,6 +106,10 @@ export class Tabs extends zul.Widget {
 		return size;
 	}
 
+	/**
+	 * Clears the fixed width of the tabs before they are resized, if the tabbox is
+	 * a horizontal one that is sized by its content or a percentage.
+	 */
 	beforeSize(): void {
 		var tabbox = this.getTabbox()!,
 			width = tabbox.getWidth(),
@@ -109,7 +124,11 @@ export class Tabs extends zul.Widget {
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Inserts the HTML of the tab after the previous tab, or before the given tab,
+	 * or at the start of the tab bar if there is no tab yet.
+	 * @protected
+	 */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		var last = child.previousSibling,
 			outHTML;
@@ -130,25 +149,35 @@ export class Tabs extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Sets the vertical flex. Tabs supports only `"min"`: any other value cancels
+	 * the flex.
+	 * @param vflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setVflex(vflex: boolean | string | undefined): this {
 		if (vflex != 'min') vflex = false;
 		return super.setVflex(vflex);
 	}
 
+	/**
+	 * Sets the horizontal flex. Tabs supports only `"min"`: any other value cancels
+	 * the flex.
+	 * @param hflex - `"min"`, or anything else to cancel the flex
+	 * @returns this widget
+	 */
 	//bug #3014664
 	override setHflex(hflex: boolean | string | undefined): this {
 		if (hflex != 'min') hflex = false;
 		return super.setHflex(hflex);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({onSize: this, onResponse: this, beforeSize: this, _onFontsLoaded: this});
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({onSize: this, onResponse: this, beforeSize: this, _onFontsLoaded: this});
 		this._pendingScrollcheck = undefined;
@@ -474,18 +503,31 @@ export class Tabs extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Checks whether the tabs need scrolling after a response, if a tab was added or
+	 * removed.
+	 */
 	onResponse(): void {
 		if (this._shallCheck) {
 			this._scrollcheck('init');
 		}
 	}
 
-	/** @internal */
+	/**
+	 * Selects the new tab if the old one is selected.
+	 * @param oldTab - the tab to be replaced
+	 * @param newTab - the new tab
+	 * @protected
+	 */
 	override beforeChildReplaced_(oldTab: zul.tab.Tab, newTab: zul.tab.Tab): void {
 		newTab.setSelected(oldTab.isSelected());
 	}
 
-	/** @internal */
+	/**
+	 * Forgets the selected tab if it is the removed child, and marks the tabs to be
+	 * checked for scrolling.
+	 * @protected
+	 */
 	override onChildRemoved_(child: zk.Widget): void {
 		var p = this.parent;
 		if (p && child == p._selTab) {
@@ -496,14 +538,21 @@ export class Tabs extends zul.Widget {
 		super.onChildRemoved_(child);
 	}
 
-	/** @internal */
+	/**
+	 * Marks the tabs to be checked for scrolling.
+	 * @protected
+	 */
 	override onChildAdded_(child: zk.Widget): void {
 		if (this.desktop)
 			this._shallCheck = true;
 		super.onChildAdded_(child);
 	}
 
-	/** @internal */
+	/**
+	 * Re-sizes an accordion tabbox that has a height, then lets the base class
+	 * handle the change.
+	 * @protected
+	 */
 	override onChildVisible_(child: zk.Widget): void {
 		if (this.desktop) {
 			var tabbox = this.getTabbox()!;
@@ -514,7 +563,13 @@ export class Tabs extends zul.Widget {
 		super.onChildVisible_(child);
 	}
 
-	/** @internal */
+	/**
+	 * Returns whether to ignore the flex size in the direction `attr`: the height of a
+	 * vertical tabbox, or the width of a horizontal one.
+	 * @param attr - `"w"` for the width or `"h"` for the height
+	 * @returns `true` to ignore the flex size in that direction
+	 * @protected
+	 */
 	override ignoreFlexSize_(attr: zk.FlexOrient): boolean {
 		var p = this.getTabbox()!;
 		return (p.isVertical() && 'h' == attr)
