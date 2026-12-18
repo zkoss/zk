@@ -17,10 +17,21 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker annotation to identify the name of a parameter of a method. <br/>
- * By default, the {@linkplain #scopes()} is  {@link Scope#AUTO}. <br/>
- * You could arrange another sequence by setting the {@linkplain #scopes()}. <br/>
- * 
+ * Binds a parameter of a view model method to an attribute looked up by name in the scopes of
+ * {@link #scopes()}. With the default {@link Scope#AUTO}, the binder searches the execution, the
+ * component and its ancestors, the page, the desktop, the session and the web application in turn;
+ * with explicit scopes, it searches them in the given order. The first value found is converted to the
+ * type of the parameter; the parameter is {@code null} if none is found,
+ * unless a positional or name-matched binding argument, or {@link Default}, supplies a value;
+ * a primitive parameter must have one, or the call fails.
+ * <p>Example:
+ * <pre><code>
+ * &#64;Command
+ * public void cmd(&#64;ScopeParam("sessionScopeVar") String fromAnyScope,
+ *         &#64;ScopeParam(value = "applicationScopeVar", scopes = Scope.APPLICATION) String fromApp) {
+ * }
+ * </code></pre>
+ *
  * @see Init
  * @see Command
  * @see Scope
@@ -31,15 +42,19 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ScopeParam {
 	/**
-	 * name of the parameter.
-	 * Since 9.5.0, it can be omitted if name is the same as the annotated parameter.
-	 * @return name of the parameter
+	 * The name of the attribute. If empty, the name of the annotated parameter is used
+	 * (since 9.5.0); the class must then be compiled with {@code -parameters} or {@code -g},
+	 * otherwise the binder throws a {@link org.zkoss.zk.ui.UiException}.
+	 * <p>Default: {@code ""}.
+	 * @return the name of the attribute, or {@code ""} to use the parameter name
 	 */
 	String value() default "";
 
 	/**
-	 * the scopes to evaluate.
-	 * @return the scopes, default {@linkplain Scope#AUTO}
+	 * The scopes to search, in order. {@link Scope#AUTO} cannot be combined with other scopes; the
+	 * binder throws a {@link org.zkoss.zk.ui.UiException} if it is.
+	 * <p>Default: {@link Scope#AUTO}.
+	 * @return the scopes
 	 */
 	Scope[] scopes() default { Scope.AUTO };
 }

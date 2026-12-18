@@ -17,12 +17,22 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marker annotation to identify a default command method. 
- * When a command send to a view model, it will check Command method first, if no Command method was found, then it will check
- * DefaultCommand method.<br/>
- * A DefaultCommand method could also use with {@link BindingParam} and others to assign a binding argument as its parameter, 
- * and {@link Default} to assign a default value if the argument is null.
- * 
+ * Marks the public view model method that handles a command no other method of the view model
+ * handles, for example to report unknown commands. For a command, the binder calls the
+ * {@link Command} method of that name if there is one, else a public method named after the command
+ * with as many parameters as the command has arguments, and the {@code @DefaultCommand} method only
+ * if it finds neither. A view model can have at most one {@code @DefaultCommand} method; the binder
+ * throws a {@link org.zkoss.zk.ui.UiException} if it finds more. The parameters can be bound like
+ * those of a {@code @Command} method, and {@code @ContextParam(ContextType.COMMAND_NAME)} gives the
+ * name of the command.
+ * <p>Example:
+ * <pre><code>
+ * &#64;DefaultCommand
+ * public void unknownCommand(&#64;ContextParam(ContextType.COMMAND_NAME) String cmdName) {
+ *     Clients.log(String.format("Command [%s] unknown!", cmdName));
+ * }
+ * </code></pre>
+ *
  * @see Command
  * @see BindingParam
  * @see ExecutionParam

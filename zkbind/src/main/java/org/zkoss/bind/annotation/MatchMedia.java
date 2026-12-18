@@ -17,21 +17,31 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * <p>Marker annotation to identify a MatchMedia method in View Model. <br/>
- * A MatchMedia method could also use with {@link ContextParam} to get the {@link org.zkoss.zk.ui.event.ClientInfoEvent}. <br/>
- * The annotated methods are not in any particular order if the intervals are overlapping.<br/>
- * </p>
- * <p>This annotation is for RWD in zk mvvm.
- * </p>
- * <p>Example:<br/>
- * <code>@MatchMedia("all and (max-width: 500px)")</code><br/>
- * <code>public void method(@ContextParam(ContextType.TRIGGER_EVENT) ClientInfoEvent event)</code>
- * </p>
- * <p>When the media query matches the value in the annotation, it'll trigger a {@link org.zkoss.zk.ui.event.ClientInfoEvent} and the annotated method in the viewmodel will be invoked .<br/>
- * You could get the client's information by {@link ContextParam}
- * </p>
- * <p>The values of this annotation should be unique in each viewmodel, and has to follow the criteria which is listed in <a href="http://www.w3schools.com/cssref/css3_pr_mediaquery.asp">this media query's spec</a>
- * </p>
+ * Marks a public view model method that the binder calls when a CSS media query of {@link #value()}
+ * starts to match in the browser: when the view is rendered, if the query matches already, and each
+ * time the query changes from not matching to matching. The query uses the syntax of the browser's
+ * {@code window.matchMedia()}, such as {@code "all and (max-width: 500px)"}.
+ * <p>{@code @ContextParam(ContextType.TRIGGER_EVENT)} gives the
+ * {@link org.zkoss.zk.ui.event.ClientInfoEvent}, which describes the browser window; the method can
+ * change the view for a responsive design, and {@link NotifyChange} on it is honoured.
+ * <p>A media query can be handled by only one method of a view model; the binder throws a
+ * {@link org.zkoss.zk.ui.UiException} if it finds a duplicate. When several queries match at once, the
+ * order of the calls is not specified.
+ * <p>Example:
+ * <pre><code>
+ * &#64;MatchMedia("all and (min-width: 501px)")
+ * &#64;NotifyChange("*")
+ * public void min501() {
+ *     templateName = "a";
+ * }
+ *
+ * &#64;MatchMedia("screen and (max-width: 500px)")
+ * &#64;NotifyChange("*")
+ * public void max500(&#64;ContextParam(ContextType.TRIGGER_EVENT) ClientInfoEvent evt) {
+ *     templateName = "b";
+ *     text = "browser width = " + evt.getDesktopWidth() + "px";
+ * }
+ * </code></pre>
  *
  * @author wenninghsu
  * @since 8.0.2
@@ -39,5 +49,9 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MatchMedia {
+    /**
+     * The media queries that trigger the method.
+     * @return the media queries
+     */
     String[] value();
 }

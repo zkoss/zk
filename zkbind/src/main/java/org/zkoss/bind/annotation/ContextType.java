@@ -22,59 +22,62 @@ import org.zkoss.zk.ui.Session;
 import org.zkoss.zk.ui.WebApp;
 
 /**
- * To define the context object type for {@link ContextParam}
+ * The context objects that {@link ContextParam} can pass to a view model method. An object that does
+ * not exist when the method is called is passed as {@code null}, such as the trigger event of an
+ * {@link Init} method.
  * @author dennis
  * @see ContextParam
  * @since 6.0.0
  */
 public enum ContextType {
-	/**  
-	 * The current bind context, the type is {@link BindContext}
+	/**
+	 * The current bind context, a {@link BindContext}.
 	 */
 	BIND_CONTEXT,
-	/**  
-	 * The current binder, the type is {@link Binder}
+	/**
+	 * The binder that calls the method, a {@link Binder}.
 	 */
 	BINDER,
-	/**  
-	 * The current execution, the type is {@link Execution}
+	/**
+	 * The current execution, an {@link Execution}.
 	 */
 	EXECUTION,
-	/**  
-	 * The current component, the type is subclass of the {@link Component} 
+	/**
+	 * The component of the current bind context, a {@link Component} or a subclass.
 	 */
 	COMPONENT,
-	/**  
-	 * The space owner of the current component, the type is {@link IdSpace} 
+	/**
+	 * The ID space owner of the current component, an {@link IdSpace}.
 	 */
 	SPACE_OWNER,
-	/**  
-	 * The view of binder, the type is {@link Component}  
+	/**
+	 * The view component of the binder, which declares the view model, a {@link Component}.
 	 */
 	VIEW,
-	/**  
-	 * The page of the current component, the type is {@link Page} 
+	/**
+	 * The page of the current component, a {@link Page}.
 	 */
 	PAGE,
-	/**  
-	 * The desktop of the current component, the type is {@link Desktop} 
+	/**
+	 * The desktop of the current component, a {@link Desktop}.
 	 */
 	DESKTOP,
-	/**  
-	 * The session, the type is {@link Session} 
+	/**
+	 * The current session, a {@link Session}.
 	 */
 	SESSION,
-	/**  
-	 * The web application, the type is {@link WebApp} 
+	/**
+	 * The web application, a {@link WebApp}.
 	 */
 	APPLICATION,
 	/**
-	 * The trigger event of a command
+	 * The event that fired the command, an {@link org.zkoss.zk.ui.event.Event}.
 	 * @since 6.0.1
 	 */
 	TRIGGER_EVENT,
 	/**
-	 * The command name
+	 * The name of the command being executed, a {@link String}; useful in a {@link DefaultCommand}
+	 * or {@link DefaultGlobalCommand} method.
 	 * @since 6.0.1
 	 */
 	COMMAND_NAME

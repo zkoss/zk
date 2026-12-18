@@ -18,44 +18,53 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * <p>
- * Marker annotation to identify a life-cycle method in View Model. this method will be called after host component composition has been done (AfterCompose).<br>
- * Only one method could be tagged with this annotation.<br>
- * </p>
- * <p><b>Inheritance:</b>
- * If you want binder to call super calss's afterCompose method also, you have to set 
- * {@link #superclass()} to true, and super class's afterCompose method will be called first.<br>
- * 
- * In the other hand, if target bean class doesn't has an afterCompose method but it's super has, 
- * you'll have to annotate {@link AfterCompose} on the bean type. 
- * </p>
- *  
- * <p> 
- * For example, in class hierarchy A(has @AfterCompose) &lt;- B(has @AfterCompose, superclass true) &lt;- C(no @AfterCompose) &lt;- D (has @AfterCompose, superclass false).  D is the last one. <br/> 
- * If D is the view model, will call D.afterCompose only<br/>
- * If C is the view model, no method will be called <br/> 
- * If B is the view model, will call A.afterCompose then B.afterCompose  <br/> 
- * If A is the view model, will call A.afterCompose  <br/> 
- * </p>
- * 
- * <p> <b>Exception</b>: if {@link #superclass()} was been set to true and your afterCompose method 
- * is an overridden method to it's super's afterCompose method, ex:<br>
- * <code> X.m1() &lt;- Y.m1() </code><br>
- * then Binder will throw an exception due to the conflict of java language's overriding nature.<br> 
- * </p>
- * 
- * <p> <b>Parameter Binding</b>: for convenience, afterCompose method support several kinds of 
- * Parameter Annotations.  Binder will weave it's context(Zul page annotation, Java EE Context) 
- * with method's parameters while invocation.<br>
- * The difference between @AfterCompose and @Init is - afterCompose has no zul declaration's part 
- * by it's self. Instead, it will share BindingParam's with @init declaration in zul. 
- * An example of afterCompose method signature might be looks like this:<br>
- * 
- * <code>viewModel="@id('vm') @init('BlaBlaVM', a='b')"</code><br>
- * <code>@AfterCompose public void doAfterCompose(@BindingParam("a") String a)</code><br>
- * 
- * 
- * 
+ * Marks the view model method that the binder calls after the view component and its children
+ * are composed and their bindings are created. Use it for work that needs the composed
+ * components, such as wiring them or setting them up. The bindings are not loaded yet; the binder loads
+ * them into the components after the method returns, so a value the method sets on a component with a
+ * {@code @load} binding is overwritten.
+ * <p>The method receives the binding arguments of the {@code @init} annotation of the view, like the
+ * {@link Init} method does, through {@link BindingParam}; {@link ContextParam} and the other parameter
+ * annotations listed below are supported as well.
+ * <p>A class can carry at most one {@code @AfterCompose}, either on one method or on the class itself;
+ * the binder throws a {@link org.zkoss.zk.ui.UiException} if it finds more.
+ * <p><b>Inheritance:</b> the binder starts with the class of the view model and, as long as the
+ * {@code @AfterCompose} found there has {@link #superclass()} set to {@code true}, continues with the
+ * superclass; it stops at the first class with no {@code @AfterCompose} or with {@code superclass} set to
+ * {@code false}. The methods found are called superclass first. A class that has no such method of its own
+ * can still have its superclass's called by carrying {@code @AfterCompose(superclass = true)} on the class.
+ * <p>Given {@code D extends C extends B extends A}, where A has
+ * {@code @AfterCompose}, B has {@code @AfterCompose(superclass = true)}, C has none and D has
+ * {@code @AfterCompose}:
+ * <ul>
+ * <li>D as the view model: only D's method is called.</li>
+ * <li>C as the view model: no method is called.</li>
+ * <li>B as the view model: A's method, then B's.</li>
+ * <li>A as the view model: A's method.</li>
+ * </ul>
+ * <p>If a method found this way overrides the {@code @AfterCompose} method of a superclass that is also
+ * found, the binder logs a warning; since Java dispatches both calls to the overriding method, that
+ * method is called twice.
+ * <p>Example: the view passes {@code label} to the view model, which wires a component and sets it.
+ * <pre>{@code
+ * <window viewModel="@id('vm') @init('com.example.HeaderVM', label='This is a label')">
+ *     <label id="headerLb"/>
+ * </window>
+ * }</pre>
+ * <pre><code>
+ * public class HeaderVM {
+ *     &#64;Wire
+ *     private Label headerLb;
+ *
+ *     &#64;AfterCompose
+ *     public void afterCompose(&#64;BindingParam("label") String label,
+ *             &#64;ContextParam(ContextType.VIEW) Component view) {
+ *         Selectors.wireComponents(view, this, false);
+ *         headerLb.setValue(label);
+ *     }
+ * }
+ * </code></pre>
+ *
  * @see BindingParam
  * @see ExecutionParam
  * @see ExecutionArgParam
@@ -65,14 +74,19 @@ import java.lang.annotation.Target;
  * @see ScopeParam
  * @see ContextParam
  * @see Default
- * 
+ *
  * @see Init
- * 
+ *
  * @author Ian Y.T Tsai(zanyking)
  * @since 6.0.2
  */
 @Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface AfterCompose {
+	/**
+	 * Whether the binder also calls the {@code @AfterCompose} method of the superclass, before this one.
+	 * <p>Default: {@code false}.
+	 * @return {@code true} to continue with the superclass
+	 */
 	boolean superclass() default false;
 }
