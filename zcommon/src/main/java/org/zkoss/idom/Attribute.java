@@ -47,8 +47,14 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	 * <p>Note: According to W3/DOM, the namespace of attributes must
 	 * have a prefix if the uri is not empty.
 	 *
-	 * @param nsURI the namespace URI
-	 * @param tname the tag name
+	 * @param nsURI the namespace URI; empty for no namespace. Null is accepted
+	 * only if tname has no prefix
+	 * @param tname the tag name, i.e., the local name optionally prefixed
+	 * with the namespace prefix and a colon
+	 * @param value the value; null is considered as empty
+	 * @exception DOMException if the URI is not empty but tname has no prefix,
+	 * or tname has a prefix but the URI is empty (NAMESPACE_ERR),
+	 * or if the name or the value is not valid in XML
 	 */
 	public Attribute(String nsURI, String tname, String value) {
 		int kp = tname.indexOf(':');
@@ -61,8 +67,11 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	/**
 	 * Constructor.
 	 *
-	 * @param ns the namespace
+	 * @param ns the namespace; null for {@link Namespace#NO_NAMESPACE}
 	 * @param lname the local name
+	 * @param value the value; null is considered as empty
+	 * @exception DOMException if the namespace has a URI but no prefix, or
+	 * if the name or the value is not valid in XML
 	 */
 	public Attribute(Namespace ns, String lname, String value) {
 		setNamespace(ns);
@@ -70,13 +79,19 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		setValue(value);
 	}
 	/**
-	 * Constructor.
+	 * Constructor of an attribute that is not in any namespace.
+	 *
+	 * @param lname the local name
+	 * @param value the value; null is considered as empty
+	 * @exception DOMException if the name or the value is not valid in XML
 	 */
 	public Attribute(String lname, String value) {
 		this(Namespace.NO_NAMESPACE, lname, value);
 	}
 	/**
-	 * Constructor.
+	 * Constructor of an attribute without a name or a value, in no namespace.
+	 * It is for the deriving classes, which have to assign the name and the
+	 * value later.
 	 */
 	protected Attribute() {
 		_ns = Namespace.NO_NAMESPACE;
@@ -84,6 +99,9 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 
 	/**
 	 * Gets the value of this attribute.
+	 *
+	 * @return the value; never null unless it has never been assigned
+	 * (see the protected constructor)
 	 */
 	public final String getValue() {
 		return _value;
@@ -97,6 +115,8 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	 * (i.e., consider it as CDATA).
 	 *
 	 * @param value the new value; null is considered as empty
+	 * @exception DOMException if the value contains a character that is not
+	 * allowed in XML
 	 */
 	public final void setValue(String value) {
 		if (value == null)
@@ -113,6 +133,8 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 
 	/**
 	 * Gets the item that owns this attribute.
+	 *
+	 * @return the owner; null if this attribute has not been added to any item
 	 */
 	public final Item getOwner() {
 		return _owner;
@@ -123,6 +145,11 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	 * <p><b><i>DO NOT</i></b> call this method. It is used internally.
 	 * For user's point of view, the owner item is maintained
 	 * automatically, so user never needs to update it.
+	 *
+	 * @param owner the owner; null to clear it
+	 * @exception DOMException if the owner is an element, and the prefix of
+	 * this attribute's namespace is not declared there or is bound to
+	 * another URI
 	 */
 	public final void setOwner(Item owner) {
 		if (_owner != owner) {
@@ -146,6 +173,13 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	}
 
 	/** Sets the namespace.
+	 *
+	 * @param prefix the namespace prefix; empty for no prefix
+	 * @param nsURI the namespace URI; empty for no URI.
+	 * If both are empty (or null), {@link Namespace#NO_NAMESPACE} is used
+	 * @exception DOMException if only one of them is empty, or if the
+	 * namespace conflicts with the one declared by the owner element
+	 * @exception NullPointerException if only one of them is null
 	 */
 	public final void setNamespace(String prefix, String nsURI) {
 		setNamespace(
@@ -157,6 +191,11 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 	 * Sets the namespace.
 	 * <p>According W3C/DOM, unlike element, an attribute doesn't allow
 	 * a namespace that has an URI but without a prefix.
+	 *
+	 * @param ns the namespace; null or a namespace without a prefix for
+	 * {@link Namespace#NO_NAMESPACE}
+	 * @exception DOMException if the namespace has a URI but no prefix, or if
+	 * it conflicts with the one declared by the owner element
 	 */
 	public final void setNamespace(Namespace ns) {
 		if (ns != null && ns.getPrefix().length() == 0
@@ -244,6 +283,14 @@ public class Attribute extends AbstractItem implements Namespaceable, Attr {
 		}
 		return this;
 	}
+	/**
+	 * Always throws DOMException, because an attribute has no parent item.
+	 * Use {@link #getOwner} for the item that owns it. Note that this method
+	 * overloads, rather than overrides, {@link Item#setParent(Group)}.
+	 *
+	 * @param parent ignored
+	 * @exception DOMException always, with INVALID_ACCESS_ERR
+	 */
 	public void setParent(Item parent) {
 		throw new DOMException(DOMException.INVALID_ACCESS_ERR,
 			"Attributes do not have parent", getLocator());

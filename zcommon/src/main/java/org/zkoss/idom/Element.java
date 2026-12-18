@@ -37,7 +37,11 @@ import org.zkoss.idom.impl.FacadeNodeList;
 import org.zkoss.util.NotableLinkedList;
 
 /**
- * The iDOM element.
+ * The iDOM element. It can have attributes (see {@link Attributable}),
+ * namespaces (see {@link Namespaceable}) and children (see {@link Group}).
+ * Besides, an element has an iDOM-specific <i>content</i>, accessible
+ * with {@link #getContent()} and {@link #setContent(Object)}, which can
+ * be any object.
  *
  * @author tomyeh
  * @see Attribute
@@ -56,8 +60,10 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	/**
 	 * Constructor.
 	 *
-	 * @param nsURI the namespace URI
-	 * @param tname the tag name
+	 * @param nsURI the namespace URI; null is considered as empty
+	 * @param tname the tag name, i.e., the local name optionally prefixed
+	 * with the namespace prefix and a colon
+	 * @exception DOMException if the name or the namespace is not valid
 	 */
 	public Element(String nsURI, String tname) {
 		int kp = tname.indexOf(':');
@@ -72,6 +78,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * @param ns the namespace; if null, the default namespace is assumed
 	 * (not necessary {@link Namespace#NO_NAMESPACE}).
 	 * @param lname the local name
+	 * @exception DOMException if the name is not valid
 	 */
 	public Element(Namespace ns, String lname) {
 		setNamespace(ns);
@@ -81,13 +88,14 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * Constructor without a namespace (i.e., {@link Namespace#NO_NAMESPACE}).
 	 *
 	 * @param lname the local name
+	 * @exception DOMException if the name is not valid
 	 */
 	public Element(String lname) {
 		this(Namespace.NO_NAMESPACE, lname);
 	}
 	/**
-	 * Constructor.
-	 * Unlike other constructors, it doesn't set the modification flag.
+	 * Constructor of an element without a name, in no namespace.
+	 * It is for the deriving classes, which have to assign the name later.
 	 */
 	protected Element() {
 		_ns = Namespace.NO_NAMESPACE;
@@ -98,6 +106,8 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * the owning document.
 	 *
 	 * <p>Note: false is returned if it doesn't has any parent.
+	 *
+	 * @return true if the parent is a {@link Document}
 	 */
 	public final boolean isRootElement() {
 		return getParent() instanceof Document;
@@ -114,6 +124,10 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * (due XML, an attribute without prefix is NO_NAMESPACE)
 	 *
 	 * @param prefix namespace prefix to look up; null for empty
+	 * @return the namespace in scope; null if not found. For an empty
+	 * prefix, {@link Namespace#NO_NAMESPACE} is returned if no default
+	 * namespace is declared. The prefixes <code>xml</code> and
+	 * <code>xmlns</code> are always found
 	 */
 	public final Namespace getNamespace(String prefix) {
 		if (prefix == null)
@@ -139,15 +153,18 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		return prefix.length() > 0 ? null: Namespace.NO_NAMESPACE;
 	}
 	/**
-	 * Returns namespace declared on this element.
+	 * Returns namespace declared on this element, i.e., the additional
+	 * namespaces added by {@link #addDeclaredNamespace} (the parser calls it
+	 * for each <code>xmlns</code> declaration of the element).
 	 *
-	 * <p>It is <i>not</i> a "live" representation. Also, it is read-only.
+	 * <p>Treat it as read-only. It is a view, so it may or may not reflect
+	 * the declarations added later.
 	 *
 	 * <p>Note: Namespace.equals compares namespace's URI. However,
 	 * the distinction here is the prefix, because it is mainly for
 	 * getNamespace(prefix).
 	 *
-	 * @return the namespace declarations.
+	 * @return the namespace declarations; empty if none.
 	 */
 	public final Collection<Namespace> getDeclaredNamespaces() {
 		if (_addNamespaces != null)
@@ -156,8 +173,11 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	}
 	/**
 	 * Adds a namespace to the namespace declaration.
+	 * It doesn't change the namespace of this element.
 	 *
-	 * @return true if the namespace is added
+	 * @param ns the namespace to declare
+	 * @return true if the namespace is added; false if the same one
+	 * (same prefix and URI) has been declared
 	 * @exception DOMException if the name space with the same prefix
 	 * already exists but with different URI
 	 */
@@ -180,8 +200,10 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	/**
 	 * Gets the content of this element.
 	 *
-	 * <p>The content of an element is the first Binary or Text child of
-	 * the element. Each element can has zero or one content.
+	 * <p>The content of an element is the first Binary, Text or CData child
+	 * of the element. Each element can have zero or one content.
+	 * It is the text of a Text or CData child (a String), or the value of
+	 * a Binary child (any object).
 	 *
 	 * <p>Note: {@link #getText} returns the concatenation of all Text
 	 * children, not just the first one.
@@ -205,23 +227,30 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	/**
 	 * Sets the content of this element.
 	 *
-	 * <p>All existent Binary or Text children of this element are removed
-	 * first. If the object is a String, a Text item is created to hold
-	 * it. Otherwise, a Binary item is created to hold it.
+	 * <p>All existent Binary, Text and CData children of this element are
+	 * replaced with one child that holds the object: a Text item if the
+	 * object is a String, or a Binary item otherwise. An existent child
+	 * of the same kind is reused; if there is none, the new child is inserted
+	 * as the first child.
 	 *
-	 * <p>Non-Binary/Text children are preserved.
+	 * <p>Other children are preserved.
 	 *
 	 * <p>If obj is a {@link Item} or an array/collection of {@link Item},
-	 * this method will add them as child vertices rather than
-	 * being the content.
-	 * Moreover, if the first item of the array/collection is {@link Item},
-	 * it is assumed to be all valid component to being has valid vertices.
-	 * If not, an exception is thrown.
+	 * this method will add them as child vertices (appended to the children)
+	 * rather than being the content, nothing is removed and null is returned.
+	 * Only the first item of the array/collection is tested: if it is an
+	 * {@link Item}, all the others must be {@link Item} too, otherwise
+	 * ClassCastException is thrown. If the first item is not an
+	 * {@link Item}, or the array/collection is empty, it becomes the
+	 * content itself.
 	 *
 	 * <p>Thus, getContent might not return the object being set by setContent.
 	 *
-	 * @param obj the object to set; null is OK
-	 * @return the previous content
+	 * @param obj the object to set; null is OK, which removes the content
+	 * @return the previous content; null if there was none, or if obj is
+	 * added as child items
+	 * @exception DOMException if obj is added as child items that are not
+	 * allowed there, e.g., an item that already has a parent
 	 * @see #getContent()
 	 */
 	public final Object setContent(Object obj) {
@@ -293,9 +322,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 *
 	 * <p>Note that there might be more than one child with the same path
 	 * in an iDOM tree; this method simply picks the first one that matches and
-	 * returns its content. To access certain one, you might use [n] to
-	 * [@attr = value] specify which one to access.
-	 *
+	 * returns its content. There is no way to specify which one to access yet.
 	 *
 	 * <p>To know whether the child element exists or content is null,
 	 * use {@link #hasContent}.
@@ -313,11 +340,13 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * <p>Example:<br>
 	 * <code>Object o = element.getContent("abc/def");<br>
 	 * String s = Objects.toString(element.getContent("ab/cd"));<br>
-	 * element.setContent("t:ab/cd/f:ef", new Integer(10));</code>
+	 * element.setContent("t:ab/cd/f:ef", Integer.valueOf(10));</code>
 	 *
 	 * <p>TODO: support [n] and [@attr = value]
 	 *
 	 * @param path a path; e.g., "b", "a/b", "t:a/t:b"
+	 * @return the content of the child element; null if there is no such
+	 * child element or it has no content
 	 * @see #getContent()
 	 */
 	public final Object getContent(String path) {
@@ -343,6 +372,9 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * this method simply tell you that "yes", at least on such path exist.
 	 *
 	 * To get the content, use {@link #getContent(String)}.
+	 *
+	 * @param path a path; e.g., "b", "a/b", "t:a/t:b"
+	 * @return true if the child element exists (regardless of its content)
 	 */
 	public final boolean hasContent(String path) {
 		Element e = this;
@@ -379,7 +411,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * and consecutive '/' will be ignored.
 	 *
 	 * <p>If any element in the path is not found, it will be created
-	 * automatically.
+	 * automatically, in the namespace URI of its parent.
 	 *
 	 * @param path a path; e.g., "b", "a/b", "t:a/t:b"
 	 * @param obj the object to set; null is acceptable
@@ -419,7 +451,9 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	 * <i>excluding</i> this element. Thus, removeContent(path)
 	 * could undo setContent(path, v).
 	 *
-	 * @return the previous content
+	 * @param path a path; e.g., "b", "a/b", "t:a/t:b"
+	 * @return the previous content; null if there was none or the child
+	 * element doesn't exist
 	 * @see #setContent(String, Object)
 	 */
 	public final Object removeContent(String path) {
@@ -461,9 +495,12 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	/**
 	 * Sets the namespace.
 	 * If ns is null, the default namespace is assumed (not necessary
-	 * {@link Namespace#NO_NAMESPACE}.
-	 * <p>According W3C/DOM, unlike element, an attribute doesn't allow
-	 * a namespace that has an URI but without a prefix.
+	 * {@link Namespace#NO_NAMESPACE}): this element is left unchanged if it
+	 * has no prefix, or else takes the default namespace in scope.
+	 * If the namespace in scope with the same prefix has the same URI,
+	 * that one is used.
+	 *
+	 * @param ns the namespace; null for the default namespace
 	 */
 	public final void setNamespace(Namespace ns) {
 		if (ns == null) {
@@ -479,6 +516,11 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		_ns = ns;
 	}
 	/** Sets the namespace.
+	 *
+	 * @param prefix the namespace prefix; empty for none
+	 * @param nsURI the namespace URI; null is considered as empty
+	 * @exception DOMException if the prefix or the URI is invalid, or if the
+	 * prefix is not empty but the URI is empty
 	 */
 	public final void setNamespace(String prefix, String nsURI) {
 		if (nsURI == null) nsURI = "";
@@ -530,8 +572,13 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	}
 
 	/** Returns the concatenation of {@link Textual} children; never null.
+	 * Only the children that are part of the parent's text (see
+	 * {@link Textual#isPartOfParentText}) are concatenated, i.e.,
+	 * Text, CData and Binary, but not Comment.
 	 * Note: both &lt;tag/&gt; and &lt;tag&gt;&lt;/tag&gt; returns an
 	 * empty string. To tell the difference, check the number of children.
+	 *
+	 * @return the text of this element; an empty string if none
 	 * @see #getText(boolean)
 	 */
 	public final String getText() {
@@ -546,6 +593,7 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 	/** Returns the concatenation of {@link Textual} children; never null.
 	 *
 	 * @param trim whether to trim before returning
+	 * @return the text of this element; an empty string if none
 	 * @see #getText()
 	 */
 	public final String getText(boolean trim) {
@@ -559,6 +607,10 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		return _attrs;
 	}
 	/** Creates an empty list of attributes.
+	 *
+	 * @return a list that owns the attributes added to it, and rejects an
+	 * attribute that already has an owner or that has the same tag name
+	 * as an existent one
 	 */
 	protected List<Attribute> newAttrArray() {
 		return new AttrArray();
@@ -805,7 +857,13 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		//Level 3 not yet
 	}
 
+	/** The list of the attributes of an element, created by
+	 * {@link #newAttrArray}. It maintains the owner of the attributes added
+	 * to it, and throws {@link DOMException} if the attribute belongs to
+	 * another item or has the same tag name as an existent one.
+	 */
 	protected class AttrArray extends NotableLinkedList<Attribute> {
+		/** Constructs an empty list. */
 		protected AttrArray() {
 		}
 
@@ -845,7 +903,12 @@ implements Attributable, Namespaceable, org.w3c.dom.Element {
 		}
 
 	}
+	/** The W3C/DOM map of the attributes of an element, returned by
+	 * {@link #getAttributes()}. It is a live view: it reads and modifies
+	 * the attributes of the element.
+	 */
 	protected class AttrMap implements NamedNodeMap {
+		/** Constructs a map of the attributes of the element. */
 		protected AttrMap() {
 		}
 

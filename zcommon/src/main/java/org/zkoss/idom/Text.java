@@ -25,11 +25,15 @@ import org.zkoss.idom.impl.AbstractTextual;
  */
 public class Text extends AbstractTextual implements org.w3c.dom.Text {
 	/** Constructor.
+	 *
+	 * @param text the text; null is considered as empty
+	 * @exception DOMException if the text contains a character that is not
+	 * allowed in XML
 	 */
 	public Text(String text) {
 		super(text);
 	}
-	/** Constructor.
+	/** Constructor that creates a text item with empty text.
 	 */
 	public Text() {
 	}

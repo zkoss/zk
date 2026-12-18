@@ -29,10 +29,14 @@ package org.zkoss.idom;
 public interface Binable {
 	/**
 	 * Gets the value of a item that accepts any type as its value.
+	 *
+	 * @return the value; null if not assigned
 	 */
 	public Object getValue();
 	/**
 	 * Sets the value of a item that accepts any type as its value.
+	 *
+	 * @param value the new value; any object, or null to clear it
 	 */
 	public void setValue(Object value);
 }
