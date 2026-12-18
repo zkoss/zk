@@ -13,11 +13,17 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * A band box. A bank box consists of an input box ({@link Textbox} and
+ * A band box. A band box consists of an input box ({@link Textbox}) and
  * a popup window {@link Bandpopup}.
  * It is similar to {@link Combobox} except the popup window could have
  * any kind of children. For example, you could place a textbox in
  * the popup to let user search particular items.
+ *
+ * @remarks
+ * The popup is the first child ({@link Bandpopup}). Without it, {@link open} opens
+ * nothing, though it still sends `onOpen` if asked to. The widget sends `onOpen` to
+ * the server when the user opens or closes the popup, if the server listens to it,
+ * so the application can create the content of the popup on demand.
  *
  * @defaultValue {@link getZclass}: z-bandbox.
  */
@@ -28,7 +34,13 @@ export class Bandbox extends zul.inp.ComboWidget {
 	/** @internal */
 	override _iconSclass = 'z-icon-search';
 
-	/** @internal */
+	/**
+	 * Returns the size of the popup: the min-flex size of the {@link Bandpopup}
+	 * (plus the padding and border of the popup) when it has `hflex`/`vflex`
+	 * `min`, otherwise its width and height.
+	 * @param pp - the DOM element of the popup.
+	 * @returns `[width, height]`; `'auto'` for a side that is not specified.
+	 */
 	override getPopupSize_(pp: HTMLElement): zul.inp.PopupSize {
 		var bp = this.firstChild, //bandpopup
 			w, h;
@@ -39,11 +51,20 @@ export class Bandbox extends zul.inp.ComboWidget {
 		return [w || 'auto', h || 'auto'];
 	}
 
+	/**
+	 * Returns the DOM element that holds the children: the popup, or the root
+	 * element if the popup is not rendered.
+	 * @returns the DOM element for the children.
+	 */
 	override getCaveNode(): HTMLElement | undefined {
 		return this.$n('pp') ?? this.$n();
 	}
 
-	/** @internal */
+	/**
+	 * Renders the popup, a `dialog` that holds the {@link Bandpopup} (and its siblings
+	 * rendered after it) and is labelled by it.
+	 * @param out - an array of HTML fragments.
+	 */
 	override redrawpp_(out: string[]): void {
 		var fc = this.firstChild;
 		out.push('<div id="', this.uuid, '-pp" class="', this.$s('popup'),
@@ -56,6 +77,12 @@ export class Bandbox extends zul.inp.ComboWidget {
 		out.push('</div>');
 	}
 
+	/**
+	 * Drops down the popup. If there is no {@link Bandpopup}, nothing is shown,
+	 * but `onOpen` is still sent (if the server listens to it) when `opts.sendOnOpen`
+	 * is set.
+	 * @param opts - the options, see {@link ComboWidget.open}.
+	 */
 	override open(opts?: zul.inp.OpenOptions): void {
 		if (!this.firstChild) {
 			// ignore when <bandpopup> is absent, but event is still fired
@@ -66,7 +93,10 @@ export class Bandbox extends zul.inp.ComboWidget {
 		super.open(opts);
 	}
 
-	/** @internal */
+	/**
+	 * Fits the {@link Bandpopup} first if it has `hflex`/`vflex` `min`.
+	 * @returns `true` if it has, so the popup size is queried again.
+	 */
 	override presize_(): boolean {
 		var bp = this.firstChild;
 		if (bp && (bp._hflex == 'min' || bp._vflex == 'min')) {
@@ -76,14 +106,17 @@ export class Bandbox extends zul.inp.ComboWidget {
 		return false;
 	}
 
-	/** @internal */
+	/**
+	 * Closes the popup on enter, only if the enter is pressed in the input, not in
+	 * the children of the popup.
+	 * @param evt - the key event.
+	 */
 	override enterPressed_(evt: zk.Event): void {
 		//bug 3280506: do not close when children press enter.
 		if (evt.domTarget == this.getInputNode())
 			super.enterPressed_(evt);
 	}
 
-	/** @internal */
 	override doKeyUp_(evt: zk.Event): void {
 		//bug 3287082: do not fire onChanging when children typing.
 		if (evt.domTarget == this.getInputNode())
@@ -103,7 +136,6 @@ export class Bandbox extends zul.inp.ComboWidget {
 		}
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		var target = evt.domTarget;
 		if (!(target != this.getInputNode() && target != this.$n('btn'))) super.doFocus_(evt);

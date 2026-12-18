@@ -20,19 +20,37 @@ var _dirMap = {
 	'r': 'right'
 };
 /**
- * A error message box that is displayed as a popup.
+ * An error message box that is displayed as a popup.
+ *
+ * @remarks
+ * An {@link InputWidget} creates one to show the error of its value (see
+ * `InputWidget.showError_`) and destroys it when the error is cleared.
+ * The box points to the input, can be dragged, and is closed by its close button,
+ * which clears the error status of the input. It is shown only while the input is
+ * in view.
  */
 @zk.WrapClass('zul.inp.Errorbox')
 export class Errorbox extends zul.wgt.Notification {
 	override parent: zul.inp.InputWidget | undefined;
 	/** @internal */
 	_defaultPos = 'end_before';
+	/** The error message. */
 	msg: string;
+	/** The custom style class of the box, from {@link InputWidget.getErrorboxSclass}. */
 	sclass?: string;
+	/**
+	 * The style class of the icon, from {@link InputWidget.getErrorboxIconSclass}, or
+	 * `z-icon-exclamation-triangle` if none.
+	 */
 	iconSclass: string;
 	/** @internal */
 	__ebox?: Errorbox;
 
+	/**
+	 * Creates an error box for the input widget; it becomes the `__ebox` of the owner.
+	 * @param owner - the input widget that the error belongs to.
+	 * @param msg - the error message.
+	 */
 	constructor(owner: zul.inp.InputWidget, msg: string) {
 		super(msg, { ref: owner });
 		this.parent = owner;
@@ -42,7 +60,6 @@ export class Errorbox extends zul.wgt.Notification {
 		this.iconSclass = owner._errorboxIconSclass || 'z-icon-exclamation-triangle';
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var sclass = this.sclass,
 			/*safe*/ s = super.domClass_(no);
@@ -52,7 +69,10 @@ export class Errorbox extends zul.wgt.Notification {
 	}
 
 	/**
-	 * Opens the popup.
+	 * Opens the popup, below or beside the input, after a short delay and only if the
+	 * input is visible and in view. It follows the position of the constraint
+	 * if specified, otherwise `end_before`.
+	 * @returns this widget.
 	 * @see {@link zul.wgt.Popup.open}
 	 */
 	override show(): this {
@@ -73,7 +93,7 @@ export class Errorbox extends zul.wgt.Notification {
 	}
 
 	/**
-	 * Destroys the errorbox
+	 * Destroys the errorbox: closes and removes it, and detaches it from its owner.
 	 */
 	destroy(): void {
 		if (this.parent) {
@@ -86,6 +106,10 @@ export class Errorbox extends zul.wgt.Notification {
 		this.parent = undefined;
 	}
 
+	/**
+	 * Watch callback of `onHide` of the owner: closes the box. `zWatch` calls it with
+	 * the owner input widget as `this`, which is why it reads the box from `__ebox`.
+	 */
 	onParentHide(): void {
 		if (this.__ebox) {
 			this.__ebox.setFloating_(false);
@@ -93,7 +117,6 @@ export class Errorbox extends zul.wgt.Notification {
 		}
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		this._drag = new zk.Draggable(this, undefined, {
@@ -105,7 +128,6 @@ export class Errorbox extends zul.wgt.Notification {
 		zWatch.listen({ onMove: this });
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		// bug ZK-1143
 		var drag = this._drag;
@@ -121,10 +143,18 @@ export class Errorbox extends zul.wgt.Notification {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Returns the DOM element of the owner, which the box is anchored to.
+	 * @returns the element of the owner, or `undefined` once the box is destroyed.
+	 */
 	override getInputNode(): HTMLInputElement | undefined {
 		return this.parent ? this.parent.$n() : undefined;
 	}
 
+	/**
+	 * Watch callback of `onMove`: keeps the box at its place and its pointer on
+	 * the owner while the box is open.
+	 */
 	onMove(): void {
 		if (this.isOpen()) {
 			this.reposition();
@@ -132,20 +162,21 @@ export class Errorbox extends zul.wgt.Notification {
 		}
 	}
 
+	/**
+	 * Watch callback of `onSize`: fixes the pointer of the box while it is open.
+	 */
 	override onSize(): void {
 		super.onSize();
 		if (this.isOpen())
 			this._fixarrow();
 	}
 
-	/** @internal */
 	override setDomVisible_(domVisible: HTMLElement, visible: boolean, opts?: zk.DomVisibleOptions): void {
 		super.setDomVisible_(domVisible, visible, opts);
 		const stackup = this._stackup;
 		if (stackup) stackup.style.display = visible ? '' : 'none';
 	}
 
-	/** @internal */
 	override doClick_(evt: zk.Event, popupOnly?: boolean): void {
 		interface WidgetErrorMessage extends zk.Widget {
 			clearErrorMessage?(revalidate: boolean, remainError?: boolean): void;
@@ -163,18 +194,28 @@ export class Errorbox extends zul.wgt.Notification {
 		}
 	}
 
+	/**
+	 * Opens the box at the position, brings it to the top and fixes the pointer.
+	 * @param ref - the widget to position against, the owner.
+	 * @param offset - the offset from the position.
+	 * @param position - the position, such as `end_before`.
+	 * @param opts - the options of {@link zul.wgt.Popup.open}.
+	 */
 	override open(ref: zk.Widget, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
 		super.open(ref, offset, position, opts);
 		this.setTopmost();
 		this._fixarrow();
 	}
 
-	/** @internal */
 	override afterCloseAnima_(opts?: zul.wgt.PopupOptions): void {
 		opts = zk.copy(opts, { keepVisible: true });
 		super.afterCloseAnima_(opts);
 	}
 
+	/**
+	 * Renders the box: the pointer, the icon, the message and the close button.
+	 * @param out - an array of HTML fragments.
+	 */
 	override redraw(out: string[]): void {
 		var uuidHTML = this.uuid,
 			icon = this.$s('icon'),
@@ -192,6 +233,12 @@ export class Errorbox extends zul.wgt.Notification {
 			' z-icon-times"></i></div></div>');
 	}
 
+	/**
+	 * Watch callback of `onFloatUp`: brings the box to the top if it is the one that
+	 * floats up; otherwise moves it away if the floating widget, a sibling, covers it.
+	 * @param ctl - the controller of the watch; `ctl.origin` is the widget that floats
+	 * up.
+	 */
 	override onFloatUp(ctl: zk.ZWatchController): void {
 		var wgt = ctl.origin as zk.Widget | undefined;
 		if (wgt == this) {
@@ -315,12 +362,10 @@ export class Errorbox extends zul.wgt.Notification {
 		jq(pointer).show();
 	}
 
-	/** @internal */
 	override isInView_(): boolean {
 		return zul.inp.InputWidget._isInView(this);
 	}
 
-	/** @internal */
 	override getPositionArgs_(): zul.wgt.PositionArgs {
 		var p = this.parent, cstp = p ? p._cst && (p._cst as zul.inp.SimpleConstraint)._pos : false;
 		return [p, undefined, cstp || 'end_before', { dodgeRef: !cstp }];

@@ -14,9 +14,21 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * A simple date constraint.
+ *
+ * @remarks
+ * It adds the following items, dates in `yyyyMMdd`, to the constraint string of
+ * {@link SimpleConstraint}, such as `between 20240101 and 20241231`:
+ * - `between d1 and d2`: only the dates from `d1` to `d2`, inclusive;
+ * - `before d`, `after d`: only the dates up to, or from, `d`, inclusive;
+ * - `not d`, `not between d1 and d2`: not the date, or the dates.
+ *
+ * A date that is not allowed is told by the message after the item, or by the
+ * range (for `between`, `before` and `after`). `not` always shows the standard
+ * message.
  */
 @zk.WrapClass('zul.inp.SimpleDateConstraint')
 export class SimpleDateConstraint extends zul.inp.SimpleConstraint {
+	/** The format of the dates in the constraint string, which is fixed. */
 	readonly format = 'yyyyMMdd';
 	/** @internal */
 	_wgt: zul.db.Datebox;
@@ -30,9 +42,11 @@ export class SimpleDateConstraint extends zul.inp.SimpleConstraint {
 	_disabledDates?: DateImpl[];
 
 	/**
-	 * It can be String or number, the number or name of flag,
-	 * such as "no positive", 0x0001.
-	 * @param wgt - datebox
+	 * Creates a date constraint.
+	 * @param a - a constraint string, a number of flags that is compatible with the
+	 * server (such as `0x0001` for no future), or an object of flags.
+	 * @param wgt - the datebox that the constraint belongs to; its time zone and
+	 * symbols are used to read the dates.
 	 * @since 5.0.8
 	 */
 	constructor(a: unknown, wgt: zul.db.Datebox) {
@@ -42,7 +56,11 @@ export class SimpleDateConstraint extends zul.inp.SimpleConstraint {
 		this._disabledDates = [];
 	}
 
-	/** @internal */
+	/**
+	 * Parses `between`, `before`, `after` and `not`; the other items are left to
+	 * {@link SimpleConstraint.parseConstraint_}.
+	 * @param constraint - one item of the constraint, trimmed and in lower case.
+	 */
 	override parseConstraint_(constraint: string): void {
 		var len = this.format.length + 1,
 			arr = this._cstArr,
@@ -100,6 +118,13 @@ export class SimpleDateConstraint extends zul.inp.SimpleConstraint {
 		return [beg!, end!];
 	}
 
+	/**
+	 * Validates a value against the flags, and a date against the allowed range and
+	 * the dates that are not allowed.
+	 * @param wgt - the widget that holds the value.
+	 * @param val - the value: a string, a number or a date.
+	 * @returns the error message, or `undefined` if the value is valid.
+	 */
 	override validate(wgt: zk.Widget, val: unknown): zul.inp.SimpleConstraintErrorMessages | string | undefined {
 		var result = super.validate(wgt, val);
 		if (val instanceof window.DateImpl) {
@@ -124,7 +149,9 @@ export class SimpleDateConstraint extends zul.inp.SimpleConstraint {
 	}
 
 	/**
-	 * @returns the message about out of range value
+	 * Returns the message about the out of range value, with the allowed range
+	 * formatted in the format of the datebox.
+	 * @returns the message.
 	 */
 	outOfRangeValue(): string {
 		var format = this._wgt._format,
