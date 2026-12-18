@@ -13,7 +13,8 @@ This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
- * An auxiliary header.
+ * An auxiliary header, i.e. a header cell of an {@link Auxhead} that can span
+ * several columns or rows.
  * @defaultValue {@link getZclass}: z-auxheader.
  */
 @zk.WrapClass('zul.mesh.Auxheader')
@@ -33,7 +34,14 @@ export abstract class Auxheader extends zul.mesh.HeaderWidget {
 
 	/**
 	 * Sets the number of columns to span this header.
-	 * <p>It is the same as the colspan attribute of HTML TD tag.
+	 * It is the same as the colspan attribute of HTML TD tag.
+	 * The DOM is updated at once if the header is bound.
+	 *
+	 * @param colspan - the number of columns to span
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getColspan}
 	 */
 	setColspan(colspan: number, opts?: Record<string, boolean>): this {
 		const o = this._colspan;
@@ -59,7 +67,14 @@ export abstract class Auxheader extends zul.mesh.HeaderWidget {
 
 	/**
 	 * Sets the number of rows to span this header.
-	 * <p>It is the same as the rowspan attribute of HTML TD tag.
+	 * It is the same as the rowspan attribute of HTML TD tag.
+	 * The DOM is updated at once if the header is bound.
+	 *
+	 * @param rowspan - the number of rows to span
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getRowspan}
 	 */
 	setRowspan(rowspan: number, opts?: Record<string, boolean>): this {
 		const o = this._rowspan;
@@ -75,7 +90,12 @@ export abstract class Auxheader extends zul.mesh.HeaderWidget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Adds the `colspan` and `rowspan` attributes if they are not `1`.
+	 *
+	 * @param no - the options to exclude some attributes
+	 * @returns the HTML attributes
+	 */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		var /*safe*/ s = super.domAttrs_(no);
 		if (this._colspan != 1)

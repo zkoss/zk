@@ -23,9 +23,13 @@ function _isUnsignedInteger(s: string | number): boolean {
 	return s.toString().search(/^[0-9]+$/) == 0;
 }
 
+/** The focus of a page input to restore after the paging is rerendered. */
 export interface PagingFocusInfo {
+	/** The UUID of the paging that has the focus. */
 	uuid: string;
+	/** The selection range of the input. */
 	lastPos?: [number, number];
+	/** The index of the focused input, if the paging has several (position `both`). */
 	inpIdx?: number;
 }
 
@@ -64,7 +68,13 @@ export class Paging extends zul.Widget {
 	_navWidth?: number;
 
 	/**
-	 * Sets the total number of items.
+	 * Sets the total number of items and updates the page count and the detailed
+	 * information accordingly.
+	 *
+	 * @param totalSize - the total number of items
+	 * @param opts - set `force` to `true` to update even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getTotalSize}
 	 */
 	setTotalSize(totalSize: number, opts?: Record<string, boolean>): this {
 		const o = this._totalSize;
@@ -89,6 +99,7 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * @returns the total number of items.
+	 * @defaultValue `0`.
 	 */
 	getTotalSize(): number {
 		return this._totalSize;
@@ -96,7 +107,7 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * @returns the number of page anchors shall appear at the client.
-	 * @defaultValue `10`.
+	 * @defaultValue `10`, or `5` on a mobile device.
 	 */
 	getPageIncrement(): number {
 		return this._pageIncrement;
@@ -104,6 +115,13 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * Sets the number of page anchors shall appear at the client.
+	 * This widget is rerendered if the value changes.
+	 *
+	 * @param pageIncrement - the number of page anchors
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getPageIncrement}
 	 */
 	setPageIncrement(pageIncrement: number, opts?: Record<string, boolean>): this {
 		const o = this._pageIncrement;
@@ -118,6 +136,7 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * @returns whether to show the detailed info, such as {@link getTotalSize}.
+	 * @defaultValue `false`.
 	 */
 	isDetailed(): boolean {
 		return this._detailed;
@@ -125,6 +144,13 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * Sets whether to show the detailed info, such as {@link getTotalSize}.
+	 * This widget is rerendered if the value changes.
+	 *
+	 * @param detailed - `true` to show the detailed info
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isDetailed}
 	 */
 	setDetailed(detailed: boolean, opts?: Record<string, boolean>): this {
 		const o = this._detailed;
@@ -140,14 +166,23 @@ export class Paging extends zul.Widget {
 	/**
 	 * @returns the number of pages.
 	 * Note: there is at least one page even no item at all.
+	 * @defaultValue `1`.
 	 */
 	getPageCount(): number {
 		return this._pageCount;
 	}
 
 	/**
-	 * Sets the number of pages.
+	 * Sets the number of pages. It is normally calculated from the total size and
+	 * the page size ({@link setTotalSize}). This widget is rerendered if the value
+	 * changes.
 	 * Note: there is at least one page even no item at all.
+	 *
+	 * @param pageCount - the number of pages
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getPageCount}
 	 */
 	setPageCount(pageCount: number, opts?: Record<string, boolean>): this {
 		const o = this._pageCount;
@@ -162,13 +197,25 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * @returns the active page (starting from 0).
+	 * @defaultValue `0`.
 	 */
 	getActivePage(): number {
 		return this._activePage;
 	}
 
 	/**
-	 * Sets the active page (starting from 0).
+	 * Sets the active page (starting from 0) and rerenders this widget if it
+	 * changes. If `opts` is omitted, an `onPaging` event is also fired (an
+	 * important event, sent to the server unless a client listener stops it) so
+	 * that a client-side MVVM can follow.
+	 * The page number is not validated at the client.
+	 *
+	 * @param activePage - the active page, starting from 0
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged; a boolean (such as `true` from {@link go}) suppresses the
+	 * `onPaging` event
+	 * @returns this widget
+	 * @see {@link getActivePage}
 	 */
 	setActivePage(activePage: number, opts?: Record<string, boolean> | boolean): this {
 		const o = this._activePage;
@@ -188,13 +235,21 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * @returns the page size, aka., the number rows per page.
+	 * @defaultValue `20`.
 	 */
 	getPageSize(): number {
 		return this._pageSize;
 	}
 
 	/**
-	 * Sets the page size, aka., the number rows per page.
+	 * Sets the page size, aka., the number of rows per page, and recalculates the
+	 * number of pages. The value is not validated at the client.
+	 *
+	 * @param pageSize - the number of rows per page
+	 * @param opts - set `force` to `true` to recalculate even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getPageSize}
 	 */
 	setPageSize(pageSize: number, opts?: Record<string, boolean>): this {
 		const o = this._pageSize;
@@ -218,7 +273,12 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * Sets whether to automatically hide this component if there is only one
-	 * page available.
+	 * page available. This widget is rerendered if there is only one page.
+	 *
+	 * @param autohide - `true` to hide it automatically
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link isAutohide}
 	 */
 	setAutohide(autohide: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autohide;
@@ -241,7 +301,14 @@ export class Paging extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether it is disabled.
+	 * Sets whether it is disabled. The buttons and the inputs are updated at once
+	 * if this widget is bound.
+	 *
+	 * @param disabled - `true` to disable it
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isDisabled}
 	 * @since 8.0.3
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
@@ -256,7 +323,7 @@ export class Paging extends zul.Widget {
 	}
 
 	/**
-	 * @returns the associated {@link zul.mesh.MeshWidget} if any.
+	 * @returns the associated {@link zul.mesh.MeshWidget} if any, or `undefined`.
 	 * @since 10.0.0
 	 */
 	getMeshWidget(): zul.mesh.MeshWidget | undefined {
@@ -265,6 +332,10 @@ export class Paging extends zul.Widget {
 
 	/**
 	 * Sets the associated {@link zul.mesh.MeshWidget}.
+	 *
+	 * @param meshWidget - the mesh widget, or `undefined` to detach
+	 * @returns this widget
+	 * @see {@link getMeshWidget}
 	 * @since 10.0.0
 	 */
 	setMeshWidget(meshWidget?: zul.mesh.MeshWidget): this {
@@ -322,7 +393,8 @@ export class Paging extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the paging is in both mold. i.e. Top and Bottom
+	 * @returns whether the paging is in both mold. i.e. Top and Bottom, that is the
+	 * paging position of the parent mesh widget is `both`.
 	 */
 	isBothPaging(): boolean {
 		return !!this.parent && this.parent.getPagingPosition
@@ -455,6 +527,14 @@ export class Paging extends zul.Widget {
 		return out.join('');
 	}
 
+	/**
+	 * Appends the HTML of a page anchor.
+	 *
+	 * @param out - the array to push the HTML fragments to
+	 * @param label - the label of the anchor: a page number or a navigation text
+	 * @param val - the page index (starting from 0) that the anchor goes to
+	 * @param seld - whether the anchor is the selected (active) page
+	 */
 	appendAnchor(out: string[], label: string | number, val: number, seld?: boolean): void {
 		let cls = this.$s('button'),
 			navCls = '';
@@ -470,19 +550,23 @@ export class Paging extends zul.Widget {
 			'" href="javascript:;" data-paging="', val as unknown as string, '"', seld ? ' aria-current="page"' : '', '>', label as string, '</a></li>');
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		const /*safe*/ cls = super.domClass_(no),
 			added = 'os' == this.getMold() ? ' ' + this.$s('os') : '';
 		return cls + added;
 	}
 
+	/**
+	 * Returns whether this widget is visible.
+	 * @param strict - see {@link zk.Widget.isVisible}
+	 * @returns whether this widget is visible. It is not visible if
+	 * {@link isAutohide} is `true` and there is only one page.
+	 */
 	override isVisible(strict?: boolean): boolean {
 		const visible = super.isVisible(strict);
 		return visible && (this.getPageCount() > 1 || !this._autohide);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		zWatch.listen({ onSize: this });
@@ -539,7 +623,6 @@ export class Paging extends zul.Widget {
 			jq(this.parent!.$n_('pgib')).find('.' + this.$s())[0].id = '';
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		const uuid = this.uuid;
 		if (this.getMold() == 'os') {
@@ -707,6 +790,10 @@ export class Paging extends zul.Widget {
 		Paging._callWgtDoAfterGo(this, evt.currentTarget, 'last');
 	}
 
+	/**
+	 * Hides the first and last page anchors (in the default mold only) if the
+	 * width is too narrow, and hides the detailed info if it overlaps the anchors.
+	 */
 	override onSize(): void {
 		if (this.desktop) {
 			// There are two nodes if using pagingPosition="both"
@@ -732,9 +819,14 @@ export class Paging extends zul.Widget {
 	}
 
 	/**
-	 * Goes to the active page according to the page number.
-	 * @param anc - the anchor of the page number
-	 * @param pgno - the page number
+	 * Goes to the given page: if it differs from the active page, it sets the
+	 * active page at the client and fires `onPaging` (an important event, sent to
+	 * the server unless a client listener stops it).
+	 *
+	 * @param anc - the paging widget, or the anchor of the page number
+	 * @param pgno - the page number (starting from 0)
+	 * @param inp - the page input that triggers it, if any, whose focus is kept
+	 * after the paging is rerendered
 	 */
 	static go(anc: Paging | HTMLAnchorElement, pgno: number, inp?: HTMLInputElement): void {
 		const wgt = anc instanceof zk.Widget ? anc : zk.Widget.$<Paging>(anc);

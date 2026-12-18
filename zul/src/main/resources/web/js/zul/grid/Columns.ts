@@ -22,12 +22,21 @@ export class Columns extends zul.mesh.ColumnMenuWidget {
 	override parent?: zul.grid.Grid;
 
 	/**
-	 * @returns the grid that contains this columns.
+	 * @returns the grid that contains this columns, or `undefined` if it has no
+	 * parent. It is the same as `parent`.
 	 */
 	getGrid(): zul.grid.Grid | undefined {
 		return this.parent;
 	}
 
+	/**
+	 * Rerenders the grid that contains this columns, since the columns are drawn
+	 * as a part of the grid, or this widget itself if it has no parent.
+	 * It does nothing if this widget is not bound to a desktop.
+	 *
+	 * @param skipper - ignored if the parent grid is rerendered
+	 * @returns this widget
+	 */
 	override rerender(skipper?: zk.Skipper | number): this {
 		if (this.desktop) {
 			if (this.parent)
@@ -38,12 +47,17 @@ export class Columns extends zul.mesh.ColumnMenuWidget {
 		return this;
 	}
 
-	/** @internal */
+	/**
+	 * Returns `zkex.grid`, the package that provides grouping (ZK PE/EE).
+	 */
 	override getGroupPackage_(): string {
 		return 'zkex.grid';
 	}
 
-	/** @internal */
+	/**
+	 * Always returns `true`: the `onSize` of this widget is fired after the
+	 * pending AU commands are processed ({@link onCommandReady}).
+	 */
 	override shallFireSizedLaterWhenAddChd_(): boolean {
 		zWatch.listen({
 			onCommandReady: this
@@ -52,6 +66,9 @@ export class Columns extends zul.mesh.ColumnMenuWidget {
 	}
 
 	// ZK-4008
+	/**
+	 * Fires `onSize` on this widget and then stops listening to `onCommandReady`.
+	 */
 	onCommandReady(): void {
 		zUtl.fireSized(this);
 		zWatch.unlisten({
