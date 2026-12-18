@@ -14,13 +14,10 @@ it will be useful, but WITHOUT ANY WARRANTY.
 */
 /**
  * A single column in a {@link Columns} element.
- * Each child of the {@link Column} element is placed in each successive
- * cell of the grid.
- * The column with the most child elements determines the number of rows
- * in each column.
  *
- * <p>The use of column is mainly to define attributes for each cell
- * in the grid.
+ * It is the header cell of one grid column. Its children, if any, are rendered
+ * inside that header cell, and its attributes (such as the width, the alignment
+ * and the sorter) define the behavior of the whole column.
  *
  * @defaultValue {@link getZclass}: z-column.
  */
@@ -29,42 +26,55 @@ export class Column extends zul.mesh.SortWidget {
 	override parent!: zul.grid.Columns | undefined;
 
 	/**
-	 * @returns the grid that contains this column.
+	 * @returns the grid that contains this column, or `undefined` if it has no
+	 * parent.
 	 */
 	getGrid(): zul.grid.Grid | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
+	/**
+	 * Creates a column and registers {@link onGroup} as its `onGroup` listener
+	 * (priority -1000).
+	 */
 	constructor() {
 		super(); // FIXME: params?
 		this.listen({onGroup: this}, -1000);
 	}
 
 	/**
-	 * @returns the rows of the grid that contains this column.
+	 * @returns the rows ({@link Rows}) of the grid that contains this column, or
+	 * `undefined` if there is no such grid or it has no rows.
 	 */
 	getMeshBody(): zul.grid.Rows | undefined {
 		var grid = this.getGrid();
 		return grid ? grid.rows : undefined;
 	}
 
-	/** @internal */
+	/**
+	 * Additionally refuses to sort at the client if the grid has no
+	 * {@link Rows} or the rows contain a group.
+	 */
 	override checkClientSort_(ascending: boolean): boolean {
 		const body = this.getMeshBody();
 		return !(!body || body.hasGroup()) && super.checkClientSort_(ascending);
 	}
 
 	/**
-	 * Groups and sorts the rows ({@link Row}) based on
-	 * {@link getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
+	 * Groups and sorts the rows ({@link Row}) of the grid at the client based on
+	 * {@link getSortAscending} or {@link getSortDescending}.
 	 *
-	 * @param ascending - whether to use {@link getSortAscending}.
-	 * If the corresponding comparator is not set, it returns false
-	 * and does nothing.
-	 * @param evt - the event causes the group
-	 * @returns boolean whether the rows are grouped.
+	 * It does nothing and returns `false` if the grid has no {@link Rows}, if
+	 * {@link getSortDirection} is already the requested direction, if the
+	 * corresponding sorter is `fromServer`, if the grid is in model mode, or if the
+	 * grouping package `zkex.grid` (ZK PE/EE) is not loaded. If the sorter is
+	 * `none`, it also stops `evt`. Otherwise, it stops `evt`, regroups the rows and
+	 * updates {@link getSortDirection}.
+	 *
+	 * @param ascending - `true` to use {@link getSortAscending}, `false` to use
+	 * {@link getSortDescending}.
+	 * @param evt - the event that causes the grouping
+	 * @returns whether the rows are grouped.
 	 */
 	group(ascending: boolean, evt: zk.Event): boolean {
 		var dir = this.getSortDirection();
@@ -165,6 +175,15 @@ export class Column extends zul.mesh.SortWidget {
 		return true;
 	}
 
+	/**
+	 * Sets the label and asks the parent {@link Columns} to synchronize its column
+	 * menu.
+	 *
+	 * @param label - the label
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 */
 	override setLabel(label: string, opts?: Record<string, boolean>): this {
 		super.setLabel(label, opts);
 		if (this.parent)
@@ -172,6 +191,13 @@ export class Column extends zul.mesh.SortWidget {
 		return this;
 	}
 
+	/**
+	 * Shows or hides the column and, if the visibility changes, asks the parent
+	 * {@link Columns} to synchronize its column menu.
+	 *
+	 * @param visible - whether the column is visible
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this.isVisible() != visible) {
 			super.setVisible(visible);
@@ -182,7 +208,13 @@ export class Column extends zul.mesh.SortWidget {
 	}
 
 	/**
-	 * It invokes {@link group} to group list items and maintain {@link getSortDirection}.
+	 * Handles the `onGroup` event by invoking {@link group} to group the rows.
+	 *
+	 * If {@link getSortDirection} is `ascending`, it groups descending, if it is
+	 * `descending`, it groups ascending. Otherwise, it tries ascending first and
+	 * then descending.
+	 *
+	 * @param evt - the `onGroup` event
 	 */
 	onGroup(evt: zk.Event): void {
 		var dir = this.getSortDirection();
@@ -194,7 +226,6 @@ export class Column extends zul.mesh.SortWidget {
 			this.group(false, evt);
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n = this.$n_();
@@ -205,7 +236,6 @@ export class Column extends zul.mesh.SortWidget {
 			this.domListen_(btn, 'onClick', '_doMenuClick');
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var n = this.$n_();
 		this.domUnlisten_(n, 'onMouseOver')

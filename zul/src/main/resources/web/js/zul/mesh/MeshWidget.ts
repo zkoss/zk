@@ -12,13 +12,14 @@ Copyright (C) 2009 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
-/** The two-dimensional mesh related widgets.
- * A mesh widget is a two-dimensional widgets, such as grid, listbox and tree.
- * Classes in this package is the skeletal implementation that can be used
- * to simplify the implementation of grid, listbox and tree.
+/**
+ * The minimum widths of the columns of a mesh widget, calculated from the content
+ * of the header, the body and the footer.
  */
 export interface MeshWidth {
+	/** The total width of all columns, in pixels. */
 	width: number;
+	/** The width of each column, in pixels. */
 	wds: number[];
 }
 
@@ -434,6 +435,7 @@ function unlistenOnFitSize(wgt: MeshWidget): void {
 	}
 }
 
+/** A body item of a mesh widget, such as a row, a listitem or a treeitem. */
 export interface Item extends zul.Widget<HTMLTableRowElement> {
 	/** @internal */
 	_loaded?: boolean;
@@ -441,16 +443,31 @@ export interface Item extends zul.Widget<HTMLTableRowElement> {
 	_index?: number;
 }
 
+/** An iterator over the body items of a mesh widget. */
 export interface ItemIterator<TItem extends zul.mesh.Item = zul.mesh.Item> {
+	/**
+	 * Returns whether the iteration has more items.
+	 * @returns whether the iteration has more items.
+	 */
 	hasNext(): boolean;
+	/**
+	 * Returns the next item.
+	 * @returns the next item, or `undefined` if there is none.
+	 */
 	next(): TItem | undefined;
+	/** The number of items, if the iterator knows it. */
 	length?: number;
 }
 /**
- *  A skeletal implementation for a mesh widget.
- *  @see zul.grid.Grid
- *  @see zul.sel.Tree
- *  @see zul.sel.Listbox
+ * A skeletal implementation for a mesh widget.
+ *
+ * A mesh widget is a two-dimensional widget, such as grid, listbox and tree.
+ * The classes in this package are the skeletal implementation that can be used
+ * to simplify the implementation of grid, listbox and tree.
+ *
+ * @see zul.grid.Grid
+ * @see zul.sel.Tree
+ * @see zul.sel.Listbox
  */
 @zk.WrapClass('zul.mesh.MeshWidget')
 export abstract class MeshWidget extends zul.Widget {
@@ -478,28 +495,43 @@ export abstract class MeshWidget extends zul.Widget {
 	_pendOnRender?: boolean;
 	/** @internal */
 	_ebodyScrollPos?: { l: number; t: number };
-	// Types established from inspecting https://www.zkoss.org/zkdemo/grid/header_and_footer
+	/** The element of the header part, which holds the header table. */
 	ehead?: HTMLDivElement;
+	/** The table of the header part. */
 	eheadtbl?: HTMLTableElement;
+	/** The `colgroup` of the header table, whose `col` elements hold the widths. */
 	ehdfaker?: HTMLTableColElement;
+	/** The `tbody` of the header table. */
 	eheadrows?: HTMLTableSectionElement;
-	// Types established from inspecting https://www.zkoss.org/zkdemo/grid/header_and_footer
+	/** The element of the body part, which holds the body table and scrolls. */
 	ebody?: HTMLDivElement;
+	/** The table of the body part. */
 	ebodytbl?: HTMLTableElement;
+	/** The `colgroup` of the body table, whose `col` elements hold the widths. */
 	ebdfaker?: HTMLTableColElement;
+	/** The `tbody` of the body table, which holds the body items. */
 	ebodyrows?: HTMLTableSectionElement;
-	// Types established from inspecting https://www.zkoss.org/zkdemo/grid/header_and_footer
+	/** The element of the footer part, which holds the footer table. */
 	efoot?: HTMLDivElement;
+	/** The table of the footer part. */
 	efoottbl?: HTMLTableElement;
+	/** The `colgroup` of the footer table, whose `col` elements hold the widths. */
 	eftfaker?: HTMLTableColElement;
+	/** The `tbody` of the footer table. */
 	efootrows?: HTMLTableSectionElement;
 
+	/** The element of the frozen part, if there is a {@link Frozen} child. */
 	efrozen?: HTMLElement;
+	/** The frozen child, or `undefined` if there is none. */
 	frozen?: zul.mesh.Frozen;
 
+	/** The paging child, or `undefined` if there is none. */
 	paging?: zul.mesh.Paging;
+	/** All the head widgets, the auxiliary heads included, in their order. */
 	heads: zul.mesh.HeadWidget[];
+	/** The head widget (such as columns), or `undefined` if there is none. */
 	head?: zul.mesh.HeadWidget;
+	/** The foot child, or `undefined` if there is none. */
 	foot?: zul.grid.Foot;
 	/** @internal */
 	_visiRows?: number;
@@ -562,12 +594,28 @@ export abstract class MeshWidget extends zul.Widget {
 	/** @internal */
 	_nativebar = true;
 
+	/**
+	 * Returns the class of the head widget.
+	 * @returns the class of the head widget of this mesh widget, such as
+	 * {@link zul.grid.Columns}.
+	 */
 	abstract getHeadWidgetClass(): typeof zul.mesh.HeadWidget;
+	/**
+	 * Returns an iterator over the body items.
+	 * @param opts - set `skipHidden` to `true` to skip the invisible items
+	 * @returns an iterator over the body items.
+	 */
 	abstract getBodyWidgetIterator(opts?: Record<string, unknown>): ItemIterator;
+	/**
+	 * Returns an iterator over the body items.
+	 * @param opts - set `skipHidden` to `true` to skip the invisible items
+	 * @returns an iterator over the body items, same as
+	 * {@link getBodyWidgetIterator}.
+	 */
 	abstract itemIterator(opts?: Record<string, unknown>): ItemIterator;
 
 	/**
-	 * @returns (int) the rows. Zero means no limitation.
+	 * @returns the number of rows to show. Zero means no limitation.
 	 * @defaultValue `0`.
 	 */
 	getRows(): number {
@@ -575,10 +623,14 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * Sets the rows.
-	 * <p>
-	 * Note: if both {@link setHeight} is specified with non-empty,
-	 * {@link setRows} is ignored
+	 * Sets the number of rows to show, and recalculates the size if bound.
+	 * Note: if {@link setHeight} is specified with non-empty,
+	 * {@link setRows} is ignored.
+	 *
+	 * @param rows - the number of rows; zero means no limitation
+	 * @param opts - set `force` to `true` to apply even if the value is unchanged
+	 * @returns this widget
+	 * @see {@link getRows}
 	 */
 	setRows(rows: number, opts?: Record<string, boolean>): this {
 		const o = this._rows;
@@ -599,6 +651,7 @@ export abstract class MeshWidget extends zul.Widget {
 	/**
 	 * @returns how to position the paging of the widget at the client screen.
 	 * It is meaningless if the mold is not in "paging".
+	 * @defaultValue `"bottom"`.
 	 */
 	getPagingPosition(): string {
 		return this._pagingPosition;
@@ -608,7 +661,12 @@ export abstract class MeshWidget extends zul.Widget {
 	 * Sets how to position the paging of the widget at the client screen.
 	 * It is meaningless if the mold is not in "paging".
 	 * @param pagingPosition - how to position. It can only be "bottom" (the default), or
-	 * "top", or "both".
+	 * "top", or "both". The value is not validated at the client; the server
+	 * rejects an unsupported one.
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getPagingPosition}
 	 */
 	setPagingPosition(pagingPosition: string, opts?: Record<string, boolean>): this {
 		const o = this._pagingPosition;
@@ -622,7 +680,8 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * Returns whether the paging component of this component is disabled
+	 * @returns whether the paging component of this component is disabled. It is
+	 * `false` if there is no paging component.
 	 * @since 10.0.0
 	 */
 	isPagingDisabled(): boolean {
@@ -630,7 +689,12 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * Sets whether to disable the Paging component of this component
+	 * Sets whether to disable the Paging component of this component. It does
+	 * nothing if there is no paging component.
+	 *
+	 * @param pagingDisabled - `true` to disable the paging component
+	 * @returns this widget
+	 * @see {@link isPagingDisabled}
 	 * @since 10.0.0
 	 */
 	setPagingDisabled(pagingDisabled: boolean): this {
@@ -639,24 +703,33 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether sizing the widget column width by its content. Default is false.
-	 * <p>Note: if the "sized-by-content" attribute of component is specified,
-	 * it's prior to the original value.
+	 * @returns whether sizing the widget column width by its content. At render the
+	 * server sends the effective value, in which the `sized-by-content` attribute,
+	 * if specified, takes precedence (a later server `setSizedByContent` sends the
+	 * raw value).
+	 * @defaultValue `false`.
 	 * @see {@link setSizedByContent}
+	 * @since 5.0.0
 	 */
 	isSizedByContent(): boolean {
 		return !!this._sizedByContent;
 	}
 
 	/**
-	 * Sets whether sizing the widget column width by its content. Default is false, i.e.
-	 * the outline of the widget is dependent on browser. It means, we don't
-	 * calculate the width of each cell. If set to true, the outline will count on
-	 * the content of body. In other words, the outline of the widget will be like
-	 * ZK version 2.4.1 that the header's width is only for reference.
+	 * Sets whether sizing the widget column width by its content. The default is
+	 * false, i.e. the outline of the widget is dependent on browser. It means, we
+	 * don't calculate the width of each cell. If set to true, the outline will
+	 * count on the content of body, which is like setting `hflex="min"` on each
+	 * column that has neither a width nor a flex. In other words, the header's
+	 * width is only for reference.
+	 * This widget is rerendered if the value changes.
 	 *
-	 * <p> You can also specify the "sized-by-content" attribute of component in
-	 * lang-addon.xml directly, it will then take higher priority.
+	 * @param sizedByContent - `true` to size the columns by their content
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isSizedByContent}
+	 * @since 5.0.0
 	 */
 	setSizedByContent(sizedByContent: boolean, opts?: Record<string, boolean>): this {
 		const o = this._sizedByContent;
@@ -671,30 +744,44 @@ export abstract class MeshWidget extends zul.Widget {
 
 	/**
 	 * @returns column span hint of this widget.
-	 * @defaultValue `null`
+	 * @defaultValue `undefined`, that is, NOT span any column.
 	 * @since 5.0.6
 	 * @see {@link setSpan}
 	 */
 	getSpan(): string | boolean | undefined {
 		return this._span;
 	}
+	/**
+	 * Returns whether a column span hint is set.
+	 * @returns the same value as {@link getSpan}, which is truthy if a span hint
+	 * is set.
+	 * @since 5.0.5
+	 */
 	isSpan(): string | boolean | undefined {
 		return this._span;
 	}
 
 	/**
-	 * Sets column span hint of this mesh widget.
-	 * <p>The parameter span is a number in String type indicating how this
+	 * Sets column span hint of this mesh widget, and rerenders it if the value
+	 * changes.
+	 *
+	 * The parameter span is a number in String type indicating how this
 	 * component distributes remaining empty space to the
-	 * specified column(0-based). "0" means distribute remaining empty space to the 1st column; "1" means
-	 * distribute remaining empty space to the 2nd column, etc.. The spanning column will grow to
-	 * fit the extra remaining space.</p>
-	 * <p>Special span hint with "true" means span ALL columns proportionally per their
-	 * original widths while null or "false" means NOT spanning any column.</p>
-	 * @defaultValue `null`. That is, NOT span any column.</p>
-	 * <p>Note span is meaningful only if there is remaining empty space for columns.</p>
+	 * specified column(0-based). "0" means distribute remaining empty space to the
+	 * 1st column; "1" means distribute remaining empty space to the 2nd column,
+	 * etc.. The spanning column will grow to fit the extra remaining space.
+	 * A value that is not a number is read as "0".
+	 *
+	 * Special span hint with `true` or "true" means span ALL columns proportionally
+	 * per their original widths while `false` or "false" means NOT spanning any
+	 * column.
+	 *
+	 * Note span is meaningful only if there is remaining empty space for columns.
 	 *
 	 * @param span - the column span hint.
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
 	 * @since 5.0.6
 	 * @see {@link getSpan}
 	 */
@@ -721,7 +808,9 @@ export abstract class MeshWidget extends zul.Widget {
 	 * "paging". If it is set to true, the {@link setPageSize} is ignored;
 	 * rather, the page size(number of item count) is automatically determined by the
 	 * height of this widget dynamically.
+	 * @defaultValue `false`.
 	 * @see {@link setAutopaging}
+	 * @since 5.0.2
 	 */
 	isAutopaging(): boolean {
 		return !!this._autopaging;
@@ -732,6 +821,14 @@ export abstract class MeshWidget extends zul.Widget {
 	 * "paging". If it is set to true, the {@link setPageSize} is ignored;
 	 * rather, the page size(number of item count) is automatically determined by the
 	 * height of this widget dynamically.
+	 * This widget is rerendered if the value changes.
+	 *
+	 * @param autopaging - `true` to turn on the auto-paging facility
+	 * @param opts - set `force` to `true` to rerender even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isAutopaging}
+	 * @since 5.0.2
 	 */
 	setAutopaging(autopaging: boolean, opts?: Record<string, boolean>): this {
 		const o = this._autopaging;
@@ -745,18 +842,28 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns whether the widget is in model mode or not.
+	 * @returns whether the widget is in model mode or not, i.e. its data comes
+	 * from a model at the server.
 	 */
 	isModel(): boolean {
 		return !!this._model;
 	}
 	// TODO: Used by grid. Should prefer the use of isModel
+	/**
+	 * Returns the raw model flag sent by the server.
+	 * @returns the model flag the server sends: `"group"` for a groups model,
+	 * `true` for another model, or `undefined`/`false` if not in model mode.
+	 */
 	getModel(): boolean | string | undefined {
 		return this._model; // it could be "group" for groups model
 	}
 
 	/**
-	 * Sets whether the widget is in model mode.
+	 * Sets whether the widget is in model mode. The server sets it.
+	 *
+	 * @param model - `true` if in model mode
+	 * @returns this widget
+	 * @see {@link isModel}
 	 */
 	setModel(model: boolean): this {
 		this._model = model;
@@ -780,7 +887,7 @@ export abstract class MeshWidget extends zul.Widget {
 	 * of this component. However, it is changed when the user
 	 * is sizing the column's width.
 	 *
-	 * <p>Application developers rarely call this method, unless
+	 * Application developers rarely call this method, unless
 	 * they want to preserve the widths of sizable columns
 	 * changed by the user.
 	 * To preserve the widths, the developer have to store the widths of
@@ -788,6 +895,9 @@ export abstract class MeshWidget extends zul.Widget {
 	 * and then restore them when re-creating this component.
 	 *
 	 * @param innerWidth - the inner width. If null, "100%" is assumed.
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
 	 */
 	setInnerWidth(innerWidth: string, opts?: Record<string, boolean>): this {
 		const o = this._innerWidth;
@@ -804,14 +914,18 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns the external Paging widget, if any.
+	 * @returns the external Paging widget, if any, or `undefined`.
 	 */
 	getPaginal(): zul.mesh.Paging | undefined {
 		return this._paginal;
 	}
 
 	/**
-	 * Sets the external Paging widget.
+	 * Sets the external Paging widget, and associates it with this mesh widget.
+	 *
+	 * @param paginal - the external paging widget, or `undefined` to remove it
+	 * @returns this widget
+	 * @see {@link getPaginal}
 	 */
 	setPaginal(paginal?: zul.mesh.Paging): this {
 		if (this._paginal != paginal) {
@@ -823,7 +937,8 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns the page size, aka., the number rows per page.
+	 * @returns the page size, aka., the number of rows per page, or `0` if there is
+	 * no paging widget (the server throws an exception then).
 	 * @see {@link zul.mesh.Paging.getPageSize}
 	 */
 	getPageSize(): number {
@@ -831,7 +946,11 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * Sets the page size, aka., the number rows per page.
+	 * Sets the page size, aka., the number of rows per page. It does nothing if there
+	 * is no paging widget.
+	 *
+	 * @param pageSize - the number of rows per page
+	 * @returns this widget
 	 * @see {@link zul.mesh.Paging.setPageSize}
 	 */
 	setPageSize(pageSize: number): this {
@@ -842,6 +961,7 @@ export abstract class MeshWidget extends zul.Widget {
 	/**
 	 * @returns the number of pages.
 	 * Note: there is at least one page even no item at all.
+	 * It is `1` if there is no paging widget.
 	 * @see {@link zul.mesh.Paging.getPageCount}
 	 */
 	getPageCount(): number {
@@ -849,7 +969,8 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns the active page (starting from 0).
+	 * @returns the active page (starting from 0), or `0` if there is no paging
+	 * widget.
 	 * @see {@link zul.mesh.Paging.getActivePage}
 	 */
 	getActivePage(): number {
@@ -857,7 +978,11 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * Sets the active page (starting from 0).
+	 * Sets the active page (starting from 0). It does nothing if there is no
+	 * paging widget.
+	 *
+	 * @param activePage - the active page
+	 * @returns this widget
 	 * @see {@link zul.mesh.Paging.setActivePage}
 	 */
 	setActivePage(activePage: number): this {
@@ -872,10 +997,21 @@ export abstract class MeshWidget extends zul.Widget {
 		return 'paging' == this.getMold();
 	}
 
+	/**
+	 * Returns the paging widget of this widget.
+	 * @returns the paging child if any, otherwise the external paging widget
+	 * ({@link getPaginal}), or `undefined` if there is none.
+	 */
 	getPagingChild(): zul.mesh.Paging | undefined {
 		return this.paging ?? this.getPaginal();
 	}
 
+	/**
+	 * Sets the height, and resizes the body and recalculates the size if bound.
+	 *
+	 * @param height - the height
+	 * @returns this widget
+	 */
 	override setHeight(height?: string): this {
 		super.setHeight(height);
 		if (this.desktop) {
@@ -885,6 +1021,12 @@ export abstract class MeshWidget extends zul.Widget {
 		return this;
 	}
 
+	/**
+	 * Sets the width, and recalculates the size if bound.
+	 *
+	 * @param width - the width
+	 * @returns this widget
+	 */
 	override setWidth(width?: string): this {
 		super.setWidth(width);
 		if (this.eheadtbl) this.eheadtbl.style.width = '';
@@ -904,7 +1046,7 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	/**
-	 * @returns the self's head widget.
+	 * @returns the self's head widget, or `undefined` if there is none.
 	 * @since 5.0.4
 	 */
 	getHeadWidget(): zul.mesh.HeadWidget | undefined {
@@ -913,7 +1055,8 @@ export abstract class MeshWidget extends zul.Widget {
 
 	/**
 	 * @param el - the element got focus.
-	 * @returns the focused cell element.
+	 * @returns the cell element (`th` or `td`) of the header, body or footer table
+	 * that contains `el`, or `undefined` if none.
 	 * @since 5.0.7
 	 */
 	getFocusCell(el: HTMLElement): HTMLTableCellElement | undefined {
@@ -997,7 +1140,6 @@ export abstract class MeshWidget extends zul.Widget {
 		this._sizedByContent = false;
 	}
 
-	/** @internal */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
@@ -1025,7 +1167,6 @@ export abstract class MeshWidget extends zul.Widget {
 		zWatch.listen({ onSize: this, onResponse: this });
 	}
 
-	/** @internal */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		unlistenOnFitSize(this);
 		zWatch.unlisten({ onSize: this, onResponse: this });
@@ -1040,6 +1181,9 @@ export abstract class MeshWidget extends zul.Widget {
 		super.unbind_(skipper, after, keepRod);
 	}
 
+	/**
+	 * Clears the cached DOM elements (`ehead`, `ebody`, ...) of this widget.
+	 */
 	override clearCache(): void {
 		super.clearCache();
 		this.ebody = this.ehead = this.efoot = this.efrozen = this.ebodytbl
@@ -1068,6 +1212,12 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	// These paramters are not used. They exist for the sake of inheritance.
+	/**
+	 * Synchronizes the size after an AU response, if a synchronization is pending.
+	 *
+	 * @param ctl - the controller passed by `zWatch`, not used
+	 * @param opts - the options passed by `zWatch`, not used
+	 */
 	onResponse(ctl?: zk.ZWatchController, opts?: Record<string, unknown>): void {
 		if (this._shallSize) {
 			if (this._shallClearTableWidth) {
@@ -1289,7 +1439,6 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override replaceChildHTML_(child: zk.Widget, n: HTMLElement | string, desktop?: zk.Desktop, skipper?: zk.Skipper, _trim_?: boolean): void { // rows outer
 		var old = this._syncingbodyrows;
 		this._syncingbodyrows = true;
@@ -1300,6 +1449,12 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Schedules the rendering of the unloaded items in model mode (the `onRender`
+	 * event is sent to the server). It does nothing if one is already scheduled.
+	 *
+	 * @param timeout - the delay, in milliseconds; `0` means 100
+	 */
 	fireOnRender(timeout: number): void {
 		if (!this._pendOnRender) {
 			this._pendOnRender = true;
@@ -1473,6 +1628,12 @@ export abstract class MeshWidget extends zul.Widget {
 		return false;
 	}
 
+	/**
+	 * Recalculates the size of this widget, restores the scroll position and
+	 * schedules the rendering. It does nothing if this widget is not really visible,
+	 * and only schedules the rendering if the size and the pixel ratio are unchanged
+	 * since the last calculation.
+	 */
 	override onSize(): void {
 		var devicePixelRatio = zUtl.getDevicePixelRatio();
 		if (this.isRealVisible()) { // sometimes the caller is not zWatch
@@ -1527,7 +1688,6 @@ export abstract class MeshWidget extends zul.Widget {
 			hgh - this.efrozen!.offsetHeight : hgh;
 	}
 
-	/** @internal */
 	override setFlexSize_(flexSize: zk.FlexSize, isFlexMin?: boolean): void {
 		if (this._cssflex && this.parent!.getFlexContainer_() != null && !isFlexMin)
 			return;
@@ -1838,7 +1998,6 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 
@@ -1860,7 +2019,6 @@ export abstract class MeshWidget extends zul.Widget {
 		this.heads.push(child);
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 
@@ -1877,7 +2035,6 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	//bug# 3022669: listbox hflex="min" sizedByContent="true" not work
-	/** @internal */
 	override beforeMinFlex_(orient: zk.FlexOrient): number | undefined {
 		if (this._hflexsz === undefined && orient == 'w' && this._width === undefined) {
 			if (this.isSizedByContent())
@@ -1895,7 +2052,6 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	// fixed for B50-3315594.zul
-	/** @internal */
 	override beforeParentMinFlex_(orient: zk.FlexOrient): void {
 		if (orient == 'w') {
 			if (this.isSizedByContent())
@@ -1906,7 +2062,6 @@ export abstract class MeshWidget extends zul.Widget {
 			this._calcSize();
 	}
 
-	/** @internal */
 	override clearCachedSize_(): void {
 		super.clearCachedSize_();
 		this._clearCachedSize();
@@ -2208,7 +2363,15 @@ export abstract class MeshWidget extends zul.Widget {
 			jq('#' + tbody.id + '-fakeRow').remove();
 	} // for Grid.js and Listbox.js
 
-	/** @internal */
+	/**
+	 * Synchronizes the embedded scrollbar with the content and restores its
+	 * scroll position. It does nothing if there is no embedded scrollbar.
+	 *
+	 * @param showBar - whether to show the scrollbar
+	 * @param scrollToTop - `true` to scroll to the top instead of restoring the
+	 * position
+	 * @protected
+	 */
 	refreshBar_(showBar?: boolean, scrollToTop?: boolean): void {
 		var bar = this._scrollbar;
 		if (bar) {
@@ -2231,6 +2394,9 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Calculates the height of the body when `rows` is set (see {@link setRows}).
+	 */
 	onFitSize(): void {
 		// B50-ZK-598: when having rows, height needs to be determined when onFitSize
 		if (this._rows)
@@ -2412,7 +2578,6 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
-	/** @internal */
 	override getContentEdgeHeight_(height: number): number {
 		var height = super.getContentEdgeHeight_(height),
 			efoot = this.efoot;
@@ -2423,7 +2588,6 @@ export abstract class MeshWidget extends zul.Widget {
 		return height;
 	}
 
-	/** @internal */
 	override afterChildrenMinFlex_(o: zk.FlexOrient): void {
 		var n = this.$n_();
 		if (o == 'h') {
@@ -2431,6 +2595,10 @@ export abstract class MeshWidget extends zul.Widget {
 		}
 	}
 
+	/**
+	 * Returns whether any header has a flex width.
+	 * @returns whether any header has a flex width (`hflex` other than `min`).
+	 */
 	isChildrenFlex(): boolean {
 		if (this.head && this.ehead) {
 			for (var i = this.heads.length; i-- > 0;) {
@@ -2457,7 +2625,6 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 
 	// ZK-5028 for Treecols, Listhead, and Columns
-	/** @internal */
 	override shallFireSizedLaterWhenAddChd_(): boolean {
 		if (this.inRerendering_()) {
 			zWatch.listen({
@@ -2477,6 +2644,7 @@ export abstract class MeshWidget extends zul.Widget {
 		});
 	}
 
+	/** The width of a hidden column in the faker: `0.001px` in WebKit, else `0px`. */
 	static readonly WIDTH0 = zk.webkit ? '0.001px' : '0px';
 
 	/** @internal */
@@ -2487,8 +2655,7 @@ export abstract class MeshWidget extends zul.Widget {
 	}
 }
 
-/** @class zul.mesh.Scrollbar
- * @import zk.Widget
+/**
  * The extra Scrollbar for the MeshWidget.
  * @since 6.5.0
  */
@@ -2496,6 +2663,7 @@ export var Scrollbar = {
 	/**
 	 * Initialize the scrollbar of MeshWidget.
 	 * @param wgt - a widget
+	 * @returns the scrollbar, or `undefined` if it is not created
 	 */
 	init(wgt: zul.mesh.MeshWidget): zul.Scrollbar | undefined /* zkmax-override could return undefined */ {
 		var embed = jq(wgt.$n_()).data('embedscrollbar') !== false, // change default value to true since 7.0.2
@@ -2535,8 +2703,8 @@ export var Scrollbar = {
 		});
 	},
 	/**
-	 * @returns the vertical scroll position of the body element of given MeshWidget.
 	 * @param wgt - the widget
+	 * @returns the vertical scroll position of the body element of given MeshWidget.
 	 */
 	getScrollPosV(wgt: zul.mesh.MeshWidget): number {
 		var bar = wgt._scrollbar;
@@ -2546,8 +2714,9 @@ export var Scrollbar = {
 		return wgt.ebody!.scrollTop;
 	},
 	/**
-	 * @returns the horizontal scroll position of the body element of given MeshWidget.
 	 * @param wgt - the widget
+	 * @returns the horizontal scroll position of the body element of given
+	 * MeshWidget.
 	 * @since 7.0.0
 	 */
 	getScrollPosH(wgt: zul.mesh.MeshWidget): number {

@@ -25,7 +25,6 @@ var _isPE = (function () {
  * of columns in each row.
  *
  * @defaultValue {@link getZclass}: z-row.
- *
  */
 @zk.WrapClass('zul.grid.Row')
 export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Item {
@@ -46,13 +45,15 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	_valign?: string;
 	/** @internal */
 	_spans?: number[];
+	/** The detail child (`zkex.grid.Detail`, ZK PE/EE) of this row, if any. */
 	detail?: zkex.grid.Detail;
 	/** @internal */
 	_musin?: boolean;
 
 	/**
 	 * @returns the horizontal alignment of the whole row.
-	 * @defaultValue `null` (system default: left unless CSS specified).
+	 * @defaultValue `undefined`. No inline `text-align` is set then, so the
+	 * alignment is left unless CSS specifies otherwise.
 	 */
 	getAlign(): string | undefined {
 		return this._align;
@@ -60,6 +61,14 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 
 	/**
 	 * Sets the horizontal alignment of the whole row.
+	 * It sets `text-align` of the row element at once if the row is bound.
+	 *
+	 * @param align - the alignment: a CSS `text-align` value such as
+	 * `left`, `right`, `center` or `justify`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getAlign}
 	 */
 	setAlign(align: string, opts?: Record<string, boolean>): this {
 		const o = this._align;
@@ -75,15 +84,22 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	}
 
 	/**
-	 * @returns the nowrap.
-	 * @defaultValue `null` (system default: wrap).
+	 * @returns whether the content of the cells of this row is not wrapped.
+	 * @defaultValue `false` (the content wraps).
 	 */
 	isNowrap(): boolean {
 		return !!this._nowrap;
 	}
 
 	/**
-	 * Sets the nowrap.
+	 * Sets whether the content of the cells of this row is not wrapped.
+	 * It sets the `noWrap` property of each cell at once if the row is bound.
+	 *
+	 * @param nowrap - `true` to prevent the content from wrapping
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link isNowrap}
 	 */
 	setNowrap(nowrap: boolean, opts?: Record<string, boolean>): this {
 		const o = this._nowrap;
@@ -101,7 +117,8 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 
 	/**
 	 * @returns the vertical alignment of the whole row.
-	 * @defaultValue `null` (system default: top).
+	 * @defaultValue `undefined`. No inline `vertical-align` is set then, so the
+	 * alignment is decided by CSS.
 	 */
 	getValign(): string | undefined {
 		return this._valign;
@@ -109,6 +126,13 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 
 	/**
 	 * Sets the vertical alignment of the whole row.
+	 * It sets `vertical-align` of the row element at once if the row is bound.
+	 *
+	 * @param valign - the alignment: `top`, `middle`, `bottom` or `baseline`
+	 * @param opts - set `force` to `true` to update the DOM even if the value is
+	 * unchanged
+	 * @returns this widget
+	 * @see {@link getValign}
 	 */
 	setValign(valign: string, opts?: Record<string, boolean>): this {
 		const o = this._valign;
@@ -124,12 +148,20 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	}
 
 	/**
-	 * @returns the grid that contains this row.
+	 * @returns the grid that contains this row, or `undefined` if it has no
+	 * parent.
 	 */
 	getGrid(): zul.grid.Grid | undefined {
 		return this.parent ? this.parent.parent : undefined;
 	}
 
+	/**
+	 * Shows or hides the row. If the row is bound and stripeable, the parent
+	 * {@link Rows} is asked to stripe the rows again.
+	 *
+	 * @param visible - whether the row is visible
+	 * @returns this widget
+	 */
 	override setVisible(visible: boolean): this {
 		if (this.isVisible() != visible) {
 			super.setVisible(visible);
@@ -141,18 +173,26 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 
 	/**
 	 * @returns the spans, which is a list of numbers separated by comma.
-	 * @defaultValue empty.
+	 * @defaultValue `""`.
 	 */
 	getSpans(): string {
 		return zUtl.intsToString(this._spans);
 	}
 
 	/**
-	 * Sets the spans, which is a list of numbers separated by comma.
+	 * Sets the spans, which is a list of numbers separated by comma, and
+	 * rerenders the row if the spans change.
 	 *
-	 * <p>For example, "1,2,3" means the second column will span two columns
-	 * and the following column span three columns, while others occupies
-	 * one column.
+	 * For example, `"1,2,3"` means the first cell spans one column, the second
+	 * spans two columns and the third spans three columns, while the others
+	 * occupy one column.
+	 *
+	 * It is a client-side property: the server component `org.zkoss.zul.Row` has
+	 * no public setter for it.
+	 *
+	 * @param spans - the spans; an empty item means one column
+	 * @returns this widget
+	 * @see {@link getSpans}
 	 */
 	setSpans(spans: string): this {
 		if (this.getSpans() != spans) {
@@ -168,7 +208,9 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	}
 
 	/**
-	 * @returns the group that this row belongs to, or null.
+	 * @returns the group (`zkex.grid.Group`) that this row belongs to, or
+	 * `undefined` if none. It is always `undefined` if the grouping package
+	 * `zkex.grid` (ZK PE/EE) is not loaded.
 	 */
 	getGroup(): zkex.grid.Group | undefined {
 		// TODO: this performance is not good.
@@ -180,6 +222,12 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return undefined;
 	}
 
+	/**
+	 * Sets the CSS style and rerenders the row if it changes.
+	 *
+	 * @param style - the CSS style
+	 * @returns this widget
+	 */
 	override setStyle(style: string): this {
 		if (this._style != style) {
 			if (!zk._rowTime) zk._rowTime = jq.now();
@@ -189,6 +237,13 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return this;
 	}
 
+	/**
+	 * Rerenders the row and asks the parent {@link Rows} to stripe the rows again.
+	 * It does nothing if the row is not bound to a desktop.
+	 *
+	 * @param skipper - see {@link zk.Widget.rerender}
+	 * @returns this widget
+	 */
 	override rerender(skipper?: number | zk.Skipper): this {
 		if (this.desktop) {
 			super.rerender(skipper);
@@ -198,6 +253,11 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return this;
 	}
 
+	/**
+	 * Returns the style class, which falls back to the one of the grid.
+	 * @returns the style class. If it is not set, it is the style class of the
+	 * grid (see {@link Grid.getSclass}).
+	 */
 	override getSclass(): string | undefined {
 		var /*safe*/ sclass = super.getSclass();
 		if (sclass != null)
@@ -212,6 +272,12 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return child.$n('chdextr') ?? child.$n_();
 	}
 
+	/**
+	 * Scrolls this row into view, by the embedded scrollbar of the grid if it has
+	 * one.
+	 *
+	 * @returns this widget
+	 */
 	override scrollIntoView(): this {
 		var bar = this.getGrid()!._scrollbar;
 		if (bar) {
@@ -223,7 +289,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return this;
 	}
 
-	/** @internal */
 	override insertChildHTML_(child: zk.Widget, before?: zk.Widget, desktop?: zk.Desktop): void {
 		var childHTML = this.encloseChildHTML_({
 			child: child,
@@ -237,16 +302,22 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		child.bind(desktop);
 	}
 
-	/** @internal */
 	override removeChildHTML_(child: zk.Widget, ignoreDom?: boolean): void {
 		super.removeChildHTML_(child, ignoreDom);
 		jq(child.uuid + '-chdextr', zk).remove();
 	}
 
 	/**
-	 * Enclose child with HTML tag with TD and DIV,
-	 * and return a HTML code or add HTML fragments in out array.
-	 * @internal
+	 * Encloses a child with the `td` and `div` tags (a {@link zul.wgt.Cell} draws
+	 * its own `td`), and returns the HTML or pushes the HTML fragments to the `out`
+	 * array.
+	 *
+	 * @param opts - `out`: the array to push the HTML fragments to, or `undefined`
+	 * to return the HTML; `child`: the child to enclose; `index`: the index of the
+	 * child; `zclass`: the style class of this row; `visible`: whether the child's
+	 * header is visible, passed to a {@link zul.wgt.Cell}
+	 * @returns the HTML, or `undefined` if `opts.out` is given
+	 * @protected
 	 */
 	encloseChildHTML_(opts: { out?: string[]; child: zk.Widget; index: number; zclass: string; visible?: boolean }): string | undefined {
 		var out = opts.out ?? new zk.Buffer(),
@@ -327,15 +398,16 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 	}
 
 	/**
-	 * @returns whether is stripeable or not.
+	 * Returns whether this row takes part in striping.
+	 * @returns whether this row takes part in striping. A subclass, such as a group
+	 * row, returns `false` to be skipped.
 	 * @defaultValue `true`.
-	 * @internal
+	 * @protected
 	 */
 	isStripeable_(): boolean {
 		return true;
 	}
 
-	/** @internal */
 	override domStyle_(no?: zk.DomStyleOptions): string {
 		if ((_isPE() && (this instanceof zkex.grid.Group || this instanceof zkex.grid.Groupfoot))
 			|| no?.visible)
@@ -350,21 +422,18 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return group && !group.isOpen() ? style + 'display:none;' : style;
 	}
 
-	/** @internal */
 	override onChildAdded_(child: zk.Widget): void {
 		super.onChildAdded_(child);
 		if (zk.isLoaded('zkex.grid') && child instanceof zkex.grid.Detail)
 			this.detail = child;
 	}
 
-	/** @internal */
 	override onChildRemoved_(child: zk.Widget): void {
 		super.onChildRemoved_(child);
 		if (child == this.detail)
 			this.detail = undefined;
 	}
 
-	/** @internal */
 	override doFocus_(evt: zk.Event): void {
 		super.doFocus_(evt);
 		var grid = this.getGrid(),
@@ -382,7 +451,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		}
 	}
 
-	/** @internal */
 	override doMouseOver_(evt: zk.Event): void {
 		if (this._musin)
 			return;
@@ -398,7 +466,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		super.doMouseOver_(evt);
 	}
 
-	/** @internal */
 	override doMouseOut_(evt: zk.Event): void {
 		var n = this.$n();
 		if (this._musin && jq.isAncestor(n,
@@ -418,7 +485,6 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		super.doMouseOut_(evt);
 	}
 
-	/** @internal */
 	override domClass_(no?: zk.DomClassOptions): string {
 		var /*safe*/ cls = super.domClass_(no),
 			grid = this.getGrid(),
@@ -430,12 +496,10 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 		return cls;
 	}
 
-	/** @internal */
 	override deferRedrawHTML_(out: string[]): void {
 		out.push('<tr', this.domAttrs_({ domClass: true }), ' class="z-renderdefer"></tr>');
 	}
 
-	/** @internal */
 	override getFlexContainer_(): HTMLElement | undefined { //use old flex inside tr/td
 		return undefined;
 	}
