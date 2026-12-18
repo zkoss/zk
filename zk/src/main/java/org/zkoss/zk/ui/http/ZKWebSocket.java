@@ -30,14 +30,22 @@ import org.zkoss.zk.ui.sys.SessionsCtrl;
 import org.zkoss.zk.ui.sys.Storage;
 
 /**
- * A web socket util class
+ * A web socket util class, which connects a WebSocket endpoint to the ZK session and
+ * desktop of the HTTP session that opened it.
+ * It is the configurator of the server endpoint ({@link #modifyHandshake}),
+ * and the endpoint calls {@link #initZkDesktop} when it is opened, then
+ * {@link #getDesktop} to retrieve the desktop.
  *
  * @author jumperchen
  * @since 8.0.0
  */
 public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 
+	/** The name of the request parameter that carries the desktop ID. It is required
+	 * when a WebSocket connection is opened.
+	 */
 	public static final String DESKTOP_ID_PARAM = "dtid";
+	/** The name of the parameter for the UUID that identifies a WebSocket connection. */
 	public static final String CONNECTION_UUID_PARAM = "connection_uuid";
 	private static final String ZK_SESSION = ZKWebSocket.class.getName() + ".session";
 	private static final String DESKTOP_ID = ZKWebSocket.class.getName() + ".dtid";
@@ -46,10 +54,16 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 	 * Retrieves the current zk session from handshake request and store this temporarily under a unique key
 	 * ('${desktopid}|[${connection_uuid}]') inside the endpoint config userProperties.
 	 * This is temp key is removed during {@link #initZkDesktop(Session, EndpointConfig)}
+	 * <p>Nothing is stored if the handshake request has no HTTP session, or there is
+	 * no ZK session in it (e.g., the session has expired).
 	 *
-	 * @param config
-	 * @param request
-	 * @param response
+	 * @param config the endpoint config, whose user properties hold the ZK session
+	 * temporarily
+	 * @param request the handshake request, which must have the desktop ID parameter
+	 * ({@link #DESKTOP_ID_PARAM})
+	 * @param response the handshake response (not used)
+	 * @throws IllegalStateException if there is a ZK session and the desktop ID
+	 * parameter is missing
 	 */
 	@Override
 	public void modifyHandshake(ServerEndpointConfig config, HandshakeRequest request, HandshakeResponse response) {
@@ -74,6 +88,8 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 	 *
 	 * @param wsession Websocket session
 	 * @param config   Endpoint config
+	 * @throws IllegalStateException if the ZK session was not stored by
+	 * {@link #modifyHandshake} (e.g., it expired), or the desktop ID parameter is missing
 	 * @since 8.6.4
 	 */
 	public static void initZkDesktop(Session wsession, EndpointConfig config) {
@@ -131,6 +147,8 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 	 *
 	 * @param wsession websocket session
 	 * @return a storage, null if desktop not found.
+	 * @throws IllegalStateException if {@link #initZkDesktop} has not been called
+	 * for the session
 	 */
 	public static Storage getDesktopStorage(Session wsession) {
 		Desktop desktop = getDesktop(wsession);
@@ -142,6 +160,8 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 	 *
 	 * @param wsession websocket session
 	 * @return a desktop, null if desktop not found
+	 * @throws IllegalStateException if {@link #initZkDesktop} has not been called
+	 * for the session
 	 */
 	public static Desktop getDesktop(Session wsession) {
 		String dtid = (String) wsession.getUserProperties().get(DESKTOP_ID);
@@ -154,25 +174,44 @@ public final class ZKWebSocket extends ServerEndpointConfig.Configurator {
 		return desktopCache != null ? desktopCache.getDesktopIfAny(dtid) : null;
 	}
 
+	/** A principal that wraps the principal of the handshake request, and carries the
+	 * UUID of the connection, so the temporary key used by {@link #modifyHandshake}
+	 * is unique even when desktop IDs collide.
+	 */
 	public static class ZKPrinciple implements Principal {
 		private final Principal _original;
 		private final String _connectionUuid;
 
+		/** Constructs a principal that wraps the given one.
+		 *
+		 * @param original the principal of the request, or null if none
+		 * @param connectionUuid the UUID of the connection
+		 */
 		public ZKPrinciple(Principal original, String connectionUuid) {
 			_original = original;
 			_connectionUuid = connectionUuid;
 		}
 
+		/** Returns whether the original principal implies the subject, or false if
+		 * there is no original principal.
+		 */
 		@Override
 		public boolean implies(Subject subject) {
 			return _original != null && _original.implies(subject);
 		}
 
+		/** Returns the name of the original principal, or an empty string if
+		 * there is none.
+		 */
 		@Override
 		public String getName() {
 			return _original != null ? _original.getName() : "";
 		}
 
+		/** Returns the UUID of the connection.
+		 *
+		 * @return the UUID of the connection
+		 */
 		public String getConnectionUuid() {
 			return _connectionUuid;
 		}

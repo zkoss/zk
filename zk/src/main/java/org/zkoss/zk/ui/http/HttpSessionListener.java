@@ -23,11 +23,20 @@ import org.zkoss.zk.ui.Execution;
 import org.zkoss.zk.ui.Executions;
 
 /**
- * Used to clean up desktops that a session owns.
+ * The listener that connects the lifecycle of the Web application and of the
+ * HTTP sessions with ZK, such as cleaning up the desktops that a session owns.
+ * It extends {@link HttpSessionListener23} (whose documentation lists what it does)
+ * with the detection of the modification of the request attributes: it notifies
+ * the scope listeners of the current execution when an attribute of
+ * its request is added, removed or replaced. The attributes whose names start
+ * with {@code javax.zkoss} or {@code org.zkoss} are ignored.
  *
- * <p>This listener works only with Servlet 2.4 or later.
- * For servers that support only Servlet 2.3, please use
- * {@link HttpSessionListener23} instead.
+ * <p>It is declared in {@code web.xml}:
+ * <pre>{@code
+ * <listener>
+ *   <listener-class>org.zkoss.zk.ui.http.HttpSessionListener</listener-class>
+ * </listener>
+ * }</pre>
  * @author tomyeh
  */
 public class HttpSessionListener extends HttpSessionListener23 implements ServletRequestAttributeListener {

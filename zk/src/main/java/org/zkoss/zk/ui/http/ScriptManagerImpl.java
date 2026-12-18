@@ -25,6 +25,8 @@ import javax.servlet.ServletRequest;
  * @since 7.0.0
  */
 public class ScriptManagerImpl implements ScriptManager {
+	/** Returns false, i.e., no script is ignored.
+	 */
 	public boolean isScriptIgnored(ServletRequest request, String jspath) {
 		return false;
 	}

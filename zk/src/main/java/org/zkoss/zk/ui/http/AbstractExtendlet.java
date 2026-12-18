@@ -71,14 +71,32 @@ abstract class AbstractExtendlet<V> implements Extendlet {
 	private Boolean _debugJS;
 
 	//Public Utilities
-	/** Sets whether to generate JS files that is easy to debug. */
+	/**
+	 * Sets whether to serve the readable (uncompressed) JavaScript sources.
+	 * It overrides the value of {@link org.zkoss.zk.ui.util.Configuration#isDebugJS}
+	 * for this extendlet, and clears its cache so that the next request is
+	 * regenerated with the new setting.
+	 * <p>Only {@link WpdExtendlet} uses it: it reads a script of a WPD file from
+	 * its {@code .src.js} version if there is one (unless source maps are
+	 * enabled), and it serves the WPD file uncompressed.
+	 *
+	 * @param debugJS true to serve the readable sources
+	 * @see #isDebugJS
+	 */
 	public void setDebugJS(boolean debugJS) {
 		_debugJS = Boolean.valueOf(debugJS);
 		if (_cache != null)
 			_cache.clear();
 	}
 
-	/** Returns whether to generate JS files that is easy to debug. */
+	/**
+	 * Returns whether to serve the readable (uncompressed) JavaScript sources.
+	 * <p>If {@link #setDebugJS} was not called, the value is read from
+	 * {@link org.zkoss.zk.ui.util.Configuration#isDebugJS} on the first call and
+	 * then kept; true if there is no web application yet.
+	 *
+	 * @return whether to serve the readable sources
+	 */
 	public boolean isDebugJS() {
 		if (_debugJS == null) {
 			final WebApp wapp = getWebApp();
