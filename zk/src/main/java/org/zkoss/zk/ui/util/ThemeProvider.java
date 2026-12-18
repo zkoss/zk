@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.sys.Attributes;
 /**
  * Used to replace the theme defined in the language definitions
  * (lang.xml and lang-addon.xml), {@link ThemeURIHandler} and the configuration
- * (the <code>theme-uri</code> elements in web.xml).
+ * (the <code>theme-uri</code> elements in zk.xml).
  *
  * <p>When a desktop is about to be rendered, {@link #getThemeURIs} will
  * be called to allow developer to rename, add or remove CSS/WCS files.
@@ -40,7 +40,7 @@ import org.zkoss.zk.ui.sys.Attributes;
  *
  * <p>To allow the client to cache the WCS file, you can inject a special
  * fragment into the URI of the WCS file such that a different URI represents
- * a different theme. To inject, you can use @{link Aide#injectURI} when
+ * a different theme. To inject, you can use {@link Aide#injectURI} when
  * preprocessing URIs in {@link #getThemeURIs}.
  * Therefore, we can retrieve the injected fragment in {@link #beforeWCS}
  * by use of {@link Aide#decodeURI}.
@@ -54,8 +54,9 @@ public interface ThemeProvider {
 	 * Each item could be an instance of either {@link String} or {@link StyleSheet}.
 	 * If you want to specify the <code>media</code> attribute, use {@link StyleSheet}.
 	 *
-	 * <p>It is called when a desktop is about to be rendered.
-	 * It is called only once for each desktop.
+	 * <p>It is called when the theme style sheets of a page are generated
+	 * (and by the embedded-page renderer of ZK EE), so do not assume it is
+	 * called once per execution.
 	 *
 	 * <p>Notice that {@link StyleSheet} is allowed since 5.0.3.
 	 *
@@ -65,13 +66,14 @@ public interface ThemeProvider {
 	 * to check {@link org.zkoss.zk.ui.Desktop#getDevice}.
 	 * @param uris the default set of theme's URIs,
 	 * i.e., the themes defined in language definitions (lang.xml and lang-addon.xml)
-	 * and the configuration (the <code>theme-uri</code> elements in web.xml).
+	 * and the configuration (the <code>theme-uri</code> elements in zk.xml).
 	 * Each URI is an instance of of either {@link String} or {@link StyleSheet}.
 	 * Notice that, unless it is customized by application specific lang-addon,
 	 * all URIs are, by default, String instances.
 	 * @return the collection of the theme's URIs
 	 * that the current desktop shall use.
-	 * Each URI is an instance of of either {@link String} or {@link StyleSheet}.
+	 * Each URI is an instance of of either {@link String} or {@link StyleSheet};
+	 * a String is turned into a style sheet of type text/css.
 	 */
 	public Collection<Object> getThemeURIs(Execution exec, List<Object> uris);
 
@@ -80,6 +82,7 @@ public interface ThemeProvider {
 	 * In other words, the client is allowed to cache the file until
 	 * the returned hours expires.
 	 *
+	 * @param exec the current execution (never null)
 	 * @param uri the URI of the WCS file, e.g., ~./zul/css/zk.wcs
 	 * @return number of hours that the WCS file is allowed to cache.
 	 * If it is never changed until next ZK upgrade, you could return 8760
@@ -89,47 +92,25 @@ public interface ThemeProvider {
 	public int getWCSCacheControl(Execution exec, String uri);
 
 	/** Called when a WCS (Widget CSS descriptor) file is about to be loaded.
-	 * This method then returns the real URI of the WCS file to load.
-	 * If no need to change, just return the <code>uri</code> parameter.
-	 *
-	 * <p>If you want to change the font size, you can set the attributes
-	 * of the execution accordingly as follows.
-	 *
-	 * <dl>
-	 * <dt>fontSizeM</dt>
-	 * <dd>The default font size. Default: 12px</dd>
-	 * <dt>fontSizeMS</dt>
-	 * <dd>The font size for menus. Default: 11px</dd>
-	 * <dt>fontSizeS</dt>
-	 * <dd>The font size for smaller fonts, such as toolbar. Default: 11px</dd>
-	 * <dt>fontSizeXS</dt>
-	 * <dd>The font size for extreme small fonts. Default 10px</dd>
-	 * <dt>fontFamilyT</dt>
-	 * <dd>The font family for titles. Default: arial, sans-serif</dd>
-	 * <dt>fontFamilyC</dt>
-	 * <dd>The font family for content. Default: arial, sans-serif</dd>
-	 * </dl>
-	 *
-	 * <p>For example,
-	 * <pre><code>String beforeWCS(Execution exec, String uri) {
-	 *  exec.setAttribute("fontSizeM", "15px");
-	 *  return uri;
-	 *}</code></pre>
+	 * If null is returned, the WCS file is ignored (an empty style sheet is sent).
+	 * Any other return value only lets the loading go on; the file that
+	 * is loaded is still the one of <code>uri</code>.
+	 * You can also set the attributes of the execution here for the DSP files
+	 * that are included while the WCS file is loaded.
 	 *
 	 * @param exec the current execution (never null), where you can retrieve
 	 * the request and response. However, unlike
-	 * {@link #getThemeURIs}, the desktop might not be available when this
-	 * method is called.
+	 * {@link #getThemeURIs}, there is no desktop associated with it.
 	 * @param uri the URI of the WCS file, e.g., ~./zul/css/zk.wcs
-	 * @return the real URI of the WCS file to load.
-	 * If null is returned, the WCS file is ignored.
+	 * @return the URI of the WCS file, normally <code>uri</code>;
+	 * null to ignore the WCS file.
 	 * @since 5.0.0
 	 */
 	public String beforeWCS(Execution exec, String uri);
 
 	/** Called when a WCS (Widget CSS descriptor) file is about to load the CSS file associated
 	 * with a widget.
-	 * This method then returns the real URI of the WCS file to load.
+	 * This method then returns the real URI of the CSS file to load.
 	 * If no need to change, just return the <code>uri</code> parameter.
 	 *
 	 * <p>This method is usually overridden to load the CSS files from
@@ -139,12 +120,11 @@ public interface ThemeProvider {
 	 *}</code></pre>
 	 *
 	 * @param exec the current execution (never null), where you can retrieve
-	 * the request ad response. However, unlike
-	 * {@link #getThemeURIs}, the desktop might not be available when this
-	 * method is called.
+	 * the request and response. However, unlike
+	 * {@link #getThemeURIs}, there is no desktop associated with it.
 	 * @param uri the URI of the CSS file associated with a widget, e.g.,
 	 * ~./js/zul/wgt/css/a.css.dsp
-	 * @return the real URI of the CSS file to load
+	 * @return the real URI of the CSS file to load.
 	 * If null is returned, the CSS file is ignored.
 	 * @since 5.0.0
 	 */
@@ -159,6 +139,9 @@ public interface ThemeProvider {
 		 * the injected URI.
 		 * @param uri the URI to be modified
 		 * @param fragment the fragment that will be injected <code>uri</code>.
+		 * Each '/' in it is replaced with '-'.
+		 * @return the injected URI; <code>uri</code> itself if it does not start with
+		 * <code>~./</code>
 		 */
 		public static String injectURI(String uri, String fragment) {
 			if (uri.startsWith("~./")) {
@@ -175,6 +158,8 @@ public interface ThemeProvider {
 		 * The first element is the original URI, while the second
 		 * element is the fragment.
 		 * <p>Notice that it returns null if no injection is found.
+		 * @param uri the URI that might have been injected
+		 * @return the original URI and the fragment, or null
 		 */
 		public static String[] decodeURI(String uri) {
 			if (uri.startsWith("~./") && uri.substring(3).startsWith(Attributes.INJECT_URI_PREFIX)) {

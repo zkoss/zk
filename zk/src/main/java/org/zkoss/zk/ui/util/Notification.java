@@ -20,11 +20,19 @@ import org.zkoss.zk.ui.sys.ExecutionCtrl;
 
 /**
  * Utilities to send Notification to the client.
+ * Every method sends an AU response to the current execution, so it must be
+ * called when there is a current execution (e.g., in an event listener).
  *
  * Note: this class makes accessing 'client-side' more directly.
  * Methods such as {@link #show(String)} will not encode the strings passed into them,
  * thus the formatting of messages at 'client-side' is allowed.
+ * The client sanitizes the message as HTML before showing it.
  * User input should be escaped carefully.
+ *
+ * <p>If neither a position nor coordinates are given, it is shown at the end
+ * side of the referenced component (the right side for left-to-right), or at
+ * the center of the browser window if there is none.
+ * The client does not show it if the referenced component is scrolled out of view.
  *
  * @author rudyhuang
  * @since 9.0.0
@@ -50,9 +58,9 @@ public class Notification {
 	 * Displays a message.
 	 *
 	 * @param msg the message to show
-	 * @param type available types are "info", "warning", "error"
+	 * @param type available types are "info", "warning", "error"; null for "info"
 	 * @param ref the referenced component, null to be based on browser window
-	 * @param position predefined positions.
+	 * @param position predefined positions; null for the default position.
 	 * <p> Available options are:
 	 * <ul>
 	 *  <li><b>before_start</b><br/> the message appears above the anchor, aligned to the left.</li>
@@ -81,11 +89,12 @@ public class Notification {
 	 *  	the bottom of the mouse cursor, with the left side of the message at the horizontal position of the mouse cursor.</li>
 	 * </ul>
 	 * @param duration the duration of notification in millisecond. If zero or
-	 * negative the notification does not dismiss until user left-clicks outside
-	 * of the notification box.
+	 * negative the notification is not dismissed by a timer; unless closable
+	 * is true, it is dismissed when the user clicks outside of the notification box.
 	 * @param closable whether to close notification manually or not. If true there will be a
-	 * close button on notification message and won't close until user click the button
-	 * or duration time up, default false.
+	 * close button on notification message, and clicking outside of the message
+	 * does not dismiss it; it closes when the user clicks the button or the
+	 * duration is up. Default: false.
 	 */
 	public static void show(String msg, String type, Component ref, String position, int duration, boolean closable) {
 		Execution exec = Executions.getCurrent();
@@ -100,16 +109,17 @@ public class Notification {
 	/**
 	 * Displays a message.
 	 * @param msg the message to show
-	 * @param type available types are "info", "warning", "error"
+	 * @param type available types are "info", "warning", "error"; null for "info"
 	 * @param ref the referenced component, null to be based on browser window
 	 * @param x the horizontal position of the notification, aligned at top-left (in pixel)
 	 * @param y the vertical position of the notification, aligned at top-left (in pixel)
 	 * @param duration the duration of notification in millisecond. If zero or
-	 * negative the notification does not dismiss until user left-clicks outside
-	 * of the notification box.
+	 * negative the notification is not dismissed by a timer; unless closable
+	 * is true, it is dismissed when the user clicks outside of the notification box.
 	 * @param closable whether to close notification manually or not. If true there will be a
-	 * close button on notification message and won't close until user click the button
-	 * or duration time up, default false.
+	 * close button on notification message, and clicking outside of the message
+	 * does not dismiss it; it closes when the user clicks the button or the
+	 * duration is up. Default: false.
 	 */
 	public static void show(String msg, String type, Component ref, int x, int y, int duration,
 	                        boolean closable) {
@@ -125,13 +135,13 @@ public class Notification {
 	/**
 	 * Displays a message.
 	 * @param msg the message to show
-	 * @param type available types are "info", "warning", "error"
+	 * @param type available types are "info", "warning", "error"; null for "info"
 	 * @param ref the referenced component, null to be based on browser window
 	 * @param x the horizontal position of the notification, aligned at top-left (in pixel)
 	 * @param y the vertical position of the notification, aligned at top-left (in pixel)
 	 * @param duration the duration of notification in millisecond. If zero or
-	 * negative the notification does not dismiss until user left-clicks outside
-	 * of the notification box.
+	 * negative the notification is not dismissed by a timer; unless closable
+	 * is true, it is dismissed when the user clicks outside of the notification box.
 	 */
 	public static void show(String msg, String type, Component ref, int x, int y, int duration) {
 		show(msg, type, ref, x, y, duration, false);
@@ -140,9 +150,9 @@ public class Notification {
 	/**
 	 * Displays a message.
 	 * @param msg the message to show
-	 * @param type available types are "info", "warning", "error"
+	 * @param type available types are "info", "warning", "error"; null for "info"
 	 * @param ref the referenced component, null to be based on browser window
-	 * @param position predefined positions.
+	 * @param position predefined positions; null for the default position.
 	 * <p> Available options are:
 	 * <ul>
 	 *  <li><b>before_start</b><br/> the message appears above the anchor, aligned to the left.</li>
@@ -171,8 +181,8 @@ public class Notification {
 	 *  	the bottom of the mouse cursor, with the left side of the message at the horizontal position of the mouse cursor.</li>
 	 * </ul>
 	 * @param duration the duration of notification in millisecond. If zero or
-	 * negative the notification does not dismiss until user left-clicks outside
-	 * of the notification box.
+	 * negative the notification is not dismissed by a timer; unless closable
+	 * is true, it is dismissed when the user clicks outside of the notification box.
 	 */
 	public static void show(String msg, String type, Component ref, String position, int duration) {
 		show(msg, type, ref, position, duration, false);
@@ -183,8 +193,9 @@ public class Notification {
 	 * @param msg the message to show
 	 * @param ref the referenced component, null to be based on browser window
 	 * @param closable whether to close notification manually or not. If true there will be a
-	 * close button on notification message and won't close until user click the button
-	 * or duration time up, default false.
+	 * close button on notification message, and clicking outside of the message
+	 * does not dismiss it; it closes when the user clicks the button or the
+	 * duration is up. Default: false.
 	 */
 	public static void show(String msg, Component ref, boolean closable) {
 		show(msg, null, ref, null, -1, closable);
@@ -211,8 +222,9 @@ public class Notification {
 	 * Shows a message at the center of the browser window.
 	 * @param msg the message to show
 	 * @param closable whether to close notification manually or not. If true there will be a
-	 * close button on notification message and won't close until user click the button
-	 * or duration time up, default false.
+	 * close button on notification message, and clicking outside of the message
+	 * does not dismiss it; it closes when the user clicks the button or the
+	 * duration is up. Default: false.
 	 */
 	public static void show(String msg, boolean closable) {
 		show(msg, null, null, null, -1, closable);

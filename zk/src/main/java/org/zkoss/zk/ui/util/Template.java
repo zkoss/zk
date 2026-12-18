@@ -38,15 +38,20 @@ public interface Template {
 	 * the template. Ignored if null.
 	 * @param composer the addition composer used to control the lifecycle.
 	 * Ignored if null.
-	 * @exception NullPointerException if parent is null
+	 * @return the components created. The default implementation never returns
+	 * null, but an implementation may return null if it creates nothing.
+	 * If the template has a src, the component created from it is the last one.
 	 */
 	public Component[] create(Component parent, Component insertBefore, VariableResolver resolver, Composer composer);
 
-	/** Returns a readonly map of the parameters that are assigned
-	 * to the template.
+	/** Returns the parameters that are assigned to the template.
+	 * The caller shall not modify the map.
 	 * <p>Notice that if a parameter's value contains EL expression, it will
 	 * be evaluated when this object is instantiated and assigned to a component
 	 * (by use of {@link Component#setTemplate}).
+	 * @return a map of parameter names to evaluated values; the default
+	 * implementation returns an empty map if there are none, an implementation
+	 * may return null.
 	 */
 	public Map<String, Object> getParameters();
 }

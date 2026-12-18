@@ -22,13 +22,13 @@ import org.zkoss.zk.ui.metainfo.TemplateInfo;
 public interface TemplateCtrl {
 	/**
 	 * Returns the template src source, if any.
-	 * @return
+	 * @return the evaluated src of the template, or null if it has none
 	 */
 	String getSrc();
 
 	/**
 	 * Returns a meta information about the Template element.
-	 * @return
+	 * @return the definition of the template element
 	 */
 	TemplateInfo getMeta();
 }

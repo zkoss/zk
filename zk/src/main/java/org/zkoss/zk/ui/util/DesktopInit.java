@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.Desktop;
  * <li>First, you specify a class that implements this interface
  * in WEB-INF/zk.xml as a listener.
  * </li>
- * <li>Then, even time ZK loader creates a new desktop, an instance of
+ * <li>Then, every time ZK loader creates a new desktop, an instance of
  * the specified class is instantiated and {@link #init} is called.</li>
  * </ol>
  * 
@@ -43,6 +43,8 @@ public interface DesktopInit {
 	 * @param request the request caused the desktop being created.
 	 * If HTTP and servlet, it is javax.servlet.http.HttpServletRequest.
 	 * If portlet, it is javax.portlet.RenderRequest.
+	 * @throws Exception if it is thrown, the error is handled as an
+	 * exception of creating the desktop
 	 * @since 3.0.1
 	 */
 	public void init(Desktop desktop, Object request) throws Exception;

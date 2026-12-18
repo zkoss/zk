@@ -36,7 +36,7 @@ import org.zkoss.zk.ui.Component;
  * also implements {@link ComposerExt}.</li>
  * <li>Create the component (by use of
  * {@link org.zkoss.zk.ui.sys.UiFactory#newComponent}, which creates
- * and initializes the component accordingly).
+ * and initializes the component accordingly).</li>
  * <li>Invokes {@link ComposerExt#doBeforeComposeChildren}, if
  * {@link ComposerExt} is also implemented.</li>
  * <li>Composes all children, if any, of this component defined in
@@ -63,9 +63,10 @@ import org.zkoss.zk.ui.Component;
  * <dt>{@link GenericForwardComposer}</dt>
  * <dd>It supports the autowiring based on naming convention.
  * You don't need to specify annotations explicitly, but it is error-prone if
- * it is used properly.</dd>
+ * it is not used properly.</dd>
  * </dl>
  *
+ * @param <T> the type of the component this composer composes
  * @author tomyeh
  * @since 3.0.0
  * @see org.zkoss.zk.ui.ext.AfterCompose
@@ -77,6 +78,9 @@ public interface Composer<T extends Component> {
 	/** Invokes after ZK loader creates this component,
 	 * initializes it and composes all its children, if any.
 	 * @param comp the component has been composed
+	 * @throws Exception any exception thrown here aborts the composing,
+	 * unless the {@link ComposerExt#doCatch} of a ComposerExt in effect
+	 * ignores it
 	 */
 	public void doAfterCompose(T comp) throws Exception;
 }

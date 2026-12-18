@@ -32,11 +32,15 @@ import org.zkoss.zk.ui.Component;
 public interface ComponentActivationListener {
 	/** Called when a session has just been activated
 	 * (and its value has been deserialized).
+	 *
+	 * @param comp the component that holds this object
 	 */
 	public void didActivate(Component comp);
 
 	/** Called when a session is about to be passivated
 	 * (and then serialize its value).
+	 *
+	 * @param comp the component that holds this object
 	 */
 	public void willPassivate(Component comp);
 }

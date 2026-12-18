@@ -50,7 +50,7 @@ import org.zkoss.zk.ui.Component;
  * onChange$mytextbox and the Textbox component with id name "mytextbox" and
  * Label with id name mylabel are injected into the "mytextbox" and "mylabel"
  * fields respectively(so you can use mytextbox and mylabel variable directly 
- * in onChange_mytextbox without problem).</p>
+ * in onChange$mytextbox without problem).</p>
  * 
  * <pre><code>
  * MyComposer.java
@@ -106,7 +106,7 @@ public abstract class GenericForwardComposer<T extends Component> extends Generi
 	 * The separator is used to separate the component ID and event name.
 	 * By default, it is '$'. For Groovy and other environment that '$'
 	 * is not applicable, you can specify '_'.
-	 * <p>It is a shortcut of <code>GenericForwardComposer('$',
+	 * <p>It is a shortcut of <code>GenericForwardComposer(separator,
 	 * !"true".equals(Library.getProperty("org.zkoss.zk.ui.composer.autowire.zscript")),
 	 * !"true".equals(Library.getProperty("org.zkoss.zk.ui.composer.autowire.xel")))</code>.
 	 * <p>In other words, whether to ignore variables defined in ZSCRIPT and XEL depends
@@ -120,8 +120,10 @@ public abstract class GenericForwardComposer<T extends Component> extends Generi
 	 *
 	 * <h4>Version Difference</h4>
 	 * <p>ZK 5.0 and earlier, this constructor is the same as
-	 * <code>GenericForwardComposer('$', false, false)</code><br/>
+	 * <code>GenericForwardComposer(separator, false, false)</code><br/>
 	 * In other words, it is default to wire (i.e., shall <i>not</i> ignore).
+	 * @param separator the separator used to separate the component ID and event name.
+	 * Refer to {@link #_separator} for details.
 	 * @since 3.6.0
 	 */
 	protected GenericForwardComposer(char separator) {

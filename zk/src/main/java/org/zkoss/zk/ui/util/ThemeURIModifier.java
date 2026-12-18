@@ -24,7 +24,8 @@ import org.zkoss.html.StyleSheet;
  */
 public interface ThemeURIModifier {
 	/**
-	 * Returns a read-only list of theme uri which present the current status of the CSS/WCS files list.
+	 * Returns a read-only list of theme uri that presents the current status of
+	 * the CSS/WCS files list.
 	 * @return a read-only list of StyleSheet
 	 */
 	public List<StyleSheet> getURIs();

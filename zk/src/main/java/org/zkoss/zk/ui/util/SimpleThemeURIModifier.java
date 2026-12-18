@@ -19,6 +19,8 @@ import org.zkoss.html.StyleSheet;
 /**
  * A simple implementation of {@link ThemeURIModifier}.
  * The adding priority is basically the index of the uri list.
+ * A style sheet added by href is of type text/css. An index out of range
+ * causes an {@link IndexOutOfBoundsException}.
  *
  * @author leon
  * @since 9.6.0
@@ -26,6 +28,10 @@ import org.zkoss.html.StyleSheet;
 public class SimpleThemeURIModifier implements ThemeURIModifier {
 	private List<StyleSheet> _uris;
 
+	/** Constructs with the list to modify.
+	 * @param originalList the list that is modified in place by the add methods;
+	 * it must be modifiable
+	 */
 	public SimpleThemeURIModifier(List<StyleSheet> originalList) {
 		_uris = originalList;
 	}

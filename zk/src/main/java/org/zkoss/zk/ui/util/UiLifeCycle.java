@@ -24,6 +24,7 @@ import org.zkoss.zk.ui.ShadowElement;
 /**
  * Used to intercept the life cycle of UI, such as {@link Component}
  * being attached.
+ * An exception thrown by any method of it is logged and ignored.
  *
  * @author tomyeh
  * @since 3.0.6
@@ -37,6 +38,8 @@ public interface UiLifeCycle {
 	 * afterShadowAttached(A, P) is called.
 	 *
 	 * <p>Note: exception thrown by this method is ignored (but logged).
+	 * @param shadow the shadow that is attached
+	 * @param host the host that the shadow is attached to
 	 * @since 8.0.0
 	 */
 	public void afterShadowAttached(ShadowElement shadow, Component host);
@@ -50,6 +53,7 @@ public interface UiLifeCycle {
 	 *
 	 * <p>Note: exception thrown by this method is ignored (but logged).
 	 *
+	 * @param shadow the shadow that is detached
 	 * @param prevhost the previous host that shadow belongs to.
 	 * @since 8.0.0
 	 */
@@ -63,6 +67,8 @@ public interface UiLifeCycle {
 	 * afterComponentAttached(A, P) is called.
 	 *
 	 * <p>Note: exception thrown by this method is ignored (but logged).
+	 * @param comp the component that is attached
+	 * @param page the page that the component is attached to
 	 */
 	public void afterComponentAttached(Component comp, Page page);
 
@@ -75,7 +81,9 @@ public interface UiLifeCycle {
 	 *
 	 * <p>Note: exception thrown by this method is ignored (but logged).
 	 *
-	 * @param prevpage the previous page that comp belongs to.
+	 * @param comp the component that is detached
+	 * @param prevpage the previous page that comp belongs to. It might be null
+	 * if comp was detached again after its parent has been detached.
 	 */
 	public void afterComponentDetached(Component comp, Page prevpage);
 
@@ -85,21 +93,29 @@ public interface UiLifeCycle {
 	 * this method called only against the root one.
 	 * For example, if component A
 	 * has a child B and A becomes a child of component C, then
-	 * aferComponentAttached(C, A, null) is called.
+	 * afterComponentMoved(C, A, null) is called.
 	 *
 	 * <p>Note: exception thrown by this method is ignored (but logged).
 	 *
-	 * @param prevparent the previous parent. If it is the same as
-	 * parent, comp is moved in the same parent.
+	 * @param parent the new parent, or null if the child is removed from its parent
+	 * @param child the component whose parent is changed
+	 * @param prevparent the previous parent, or null if there was none. If it is
+	 * the same as parent, child is moved in the same parent.
 	 */
 	public void afterComponentMoved(Component parent, Component child, Component prevparent);
 
 	/** Called after a page is attached to a desktop.
 	 * <p>Note: exception thrown by this method is ignored (but logged).
+	 * @param page the page that is attached
+	 * @param desktop the desktop that the page is attached to
 	 */
 	public void afterPageAttached(Page page, Desktop desktop);
 
-	/** Called after a page is detached to a desktop.
+	/** Called after a page is detached from a desktop.
+	 *
+	 * <p>Note: exception thrown by this method is ignored (but logged).
+	 * @param page the page that is detached
+	 * @param prevdesktop the desktop that the page was attached to
 	 */
 	public void afterPageDetached(Page page, Desktop prevdesktop);
 }

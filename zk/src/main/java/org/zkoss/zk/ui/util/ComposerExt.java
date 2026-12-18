@@ -27,9 +27,9 @@ import org.zkoss.zk.ui.metainfo.ComponentInfo;
  * <p>Note: any class that implements {@link ComposerExt} must implement
  * {@link Composer}, but not vice-versa.
  *
+ * @param <T> the type of the component being composed
  * @author tomyeh
  * @since 3.0.0
- * @since Composer
  * @see FullComposer
  */
 public interface ComposerExt<T extends Component> {
@@ -41,18 +41,22 @@ public interface ComposerExt<T extends Component> {
 	 * @param page the page for composing this component.
 	 * @param parent the parent component, or null if it is the root component.
 	 * @param compInfo the component info used to instantiate the component.
-	 * Notice that it is null if the page is rendered as ZK JSP, since
-	 * {@link ComponentInfo} is not available under ZK JSP.
 	 * @return the component info used to instantiate the component.
 	 * In most case, it shall return compInfo.
 	 * If null is returned, the component won't be instantiated.
 	 * In other words, it is ignored.
+	 * @throws Exception any exception thrown here aborts the composing of
+	 * this component, unless the {@link #doCatch} of a ComposerExt in effect
+	 * ignores it
 	 */
 	public ComponentInfo doBeforeCompose(Page page, Component parent, ComponentInfo compInfo) throws Exception;
 
 	/** Invokes after the component is instantiated and initialized, but
 	 * before composing any child.
 	 * @param comp the component being composed
+	 * @throws Exception any exception thrown here aborts the composing of
+	 * this component, unless the {@link #doCatch} of a ComposerExt in effect
+	 * ignores it
 	 */
 	public void doBeforeComposeChildren(T comp) throws Exception;
 
@@ -70,6 +74,8 @@ public interface ComposerExt<T extends Component> {
 	 * the exception will be re-thrown.
 	 * Note: once a composer's doCatch returns true, the exception will be
 	 * ignored and it means doCatch of the following composers won't be called.
+	 * @throws Exception if it is thrown when composing a ZUML page, it is
+	 * logged and handled as if false were returned
 	 */
 	public boolean doCatch(Throwable ex) throws Exception;
 
@@ -83,8 +89,11 @@ public interface ComposerExt<T extends Component> {
 	 * <p>Note: it is called after the onCreate event is posted,
 	 * but before the onCreate and any other events are handled.
 	 *
-	 * <p>An exception thrown in this method is simply logged. It has no
-	 * effect on the execution.
+	 * <p>An exception thrown in this method is not ignored: it is thrown
+	 * (wrapped by {@code UiException} if needed), replacing any exception
+	 * being thrown by the composing.
+	 *
+	 * @throws Exception see above
 	 */
 	public void doFinally() throws Exception;
 }

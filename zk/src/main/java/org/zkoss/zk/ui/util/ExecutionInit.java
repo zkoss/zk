@@ -26,7 +26,7 @@ import org.zkoss.zk.ui.Execution;
  * <li>First, you specify a class that implements this interface
  * in WEB-INF/zk.xml as a listener.
  * </li>
- * <li>Then, even time ZK loader creates a new execution, an instance of
+ * <li>Then, every time ZK loader creates a new execution, an instance of
  * the specified class is instantiated and {@link #init} is called.</li>
  * </ol>
  * 
@@ -58,6 +58,8 @@ public interface ExecutionInit {
 	 * @param exec the execution being created.
 	 * @param parent the previous execution in the same (Servlet) request, or
 	 * null if this is the first execution of the request.
+	 * @throws Exception if it is thrown, it is wrapped by a
+	 * {@link org.zkoss.zk.ui.UiException} and aborts the execution
 	 */
 	public void init(Execution exec, Execution parent) throws Exception;
 }
