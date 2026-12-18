@@ -22,7 +22,9 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.HtmlBasedComponent;
 
 /**
- * A no-dom component with comment scope
+ * A component that has no DOM element of its own: only its children are rendered
+ * into the page, in place of the component. Using hflex or vflex on a child is not
+ * supported and logs a warning when this component is rendered.
  * @since 8.0.3
  * @author jameschu
  */

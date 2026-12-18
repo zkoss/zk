@@ -20,7 +20,9 @@ import org.zkoss.zul.impl.LabelImageElement;
 import org.zkoss.zul.impl.Utils;
 
 /**
- * A user avatar. Supports image, fallback label initials, or an icon font.
+ * A user avatar. The client shows the image if {@link #getImage} is set and
+ * loads, otherwise the icon if {@link #getIconSclass} is set, otherwise the
+ * first two characters of the label as initials.
  *
  * <p>Default {@link #getZclass}: "z-avatar".
  *
@@ -37,26 +39,39 @@ public class Avatar extends LabelImageElement {
 	private String _size = DEFAULT_SIZE;
 	private int _gap = DEFAULT_GAP;
 
+	/** Constructs an avatar with neither label nor image.
+	 */
 	public Avatar() {
 	}
 
+	/** Constructs an avatar with the given label.
+	 * @param label the label that supplies the initials, or null for none.
+	 */
 	public Avatar(String label) {
 		super(label);
 	}
 
+	/** Constructs an avatar with the given label and image.
+	 * @param label the label that supplies the initials, or null for none.
+	 * @param image the URI of the image, or null for none.
+	 */
 	public Avatar(String label, String image) {
 		super(label, image);
 	}
 
 	/** Returns the shape of this avatar.
 	 * <p>Default: "circle".
+	 * @return "circle" or "square".
 	 */
 	public String getShape() {
 		return _shape;
 	}
 
 	/** Sets the shape of this avatar.
+	 * <p>If the value changes, the client is updated.
 	 * @param shape either "circle" or "square". Pass null to reset to the default ("circle").
+	 * @throws WrongValueException if shape is neither null, "circle" nor "square".
+	 * @see #getShape
 	 */
 	public void setShape(String shape) throws WrongValueException {
 		shape = Utils.checkEnum(shape, DEFAULT_SHAPE, "shape must be circle or square: ", "circle", "square");
@@ -68,13 +83,17 @@ public class Avatar extends LabelImageElement {
 
 	/** Returns the size of this avatar.
 	 * <p>Default: "medium".
+	 * @return "small", "medium" or "large".
 	 */
 	public String getSize() {
 		return _size;
 	}
 
 	/** Sets the size of this avatar.
+	 * <p>If the value changes, the client is updated.
 	 * @param size "small", "medium" or "large". Pass null to reset to the default ("medium").
+	 * @throws WrongValueException if size is neither null, "small", "medium" nor "large".
+	 * @see #getSize
 	 */
 	public void setSize(String size) throws WrongValueException {
 		size = Utils.checkEnum(size, DEFAULT_SIZE, "size must be small, medium or large: ", "small", "medium", "large");
@@ -85,10 +104,10 @@ public class Avatar extends LabelImageElement {
 	}
 
 	/** Returns the horizontal padding (in pixels) around the label text.
-	 * Mirrors Ant Design Avatar's <code>gap</code> property — the safe inset
-	 * the rendered initials keep from each side so they don't crowd the edge
-	 * of a small avatar.
+	 * It is the inset the rendered initials keep from each side so they don't
+	 * crowd the edge of a small avatar.
 	 * <p>Default: 4.
+	 * @return the inset in pixels, between 0 and 24.
 	 */
 	public int getGap() {
 		return _gap;
@@ -96,8 +115,10 @@ public class Avatar extends LabelImageElement {
 
 	/** Sets the horizontal padding (in pixels) around the label text.
 	 * @param gap the inset, in pixels, that the rendered initials keep from each
-	 *     side; must be in the range 0 to 24 inclusive. Calls smartUpdate when changed.
+	 *     side; must be in the range 0 to 24 inclusive. The client is updated when
+	 *     changed.
 	 * @throws WrongValueException if {@code gap} is negative or greater than 24.
+	 * @see #getGap
 	 */
 	public void setGap(int gap) throws WrongValueException {
 		if (gap < 0)
