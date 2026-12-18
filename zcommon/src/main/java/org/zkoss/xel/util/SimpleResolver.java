@@ -63,6 +63,8 @@ public class SimpleResolver implements VariableResolver, java.io.Serializable {
 	}
 
 	/** Returns the parent, or null if no parent at all.
+	 *
+	 * @return the parent resolver, or null if no parent at all
 	 */
 	public VariableResolver getParent() {
 		return _parent;

@@ -28,6 +28,11 @@ import org.zkoss.xel.FunctionMapper;
 public class XelELMapper extends org.zkoss.zel.FunctionMapper {
 	private FunctionMapper _mapper;
 
+	/** Constructs a ZEL function mapper based on a XEL function mapper.
+	 *
+	 * @param mapper the XEL function mapper, or null if not available (no
+	 * function is resolved then)
+	 */
 	public XelELMapper(FunctionMapper mapper) {
 		_mapper = mapper;
 	}

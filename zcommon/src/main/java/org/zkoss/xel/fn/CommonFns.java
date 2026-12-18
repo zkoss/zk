@@ -52,39 +52,75 @@ import org.zkoss.text.MessageFormats;
 public class CommonFns {
 	private static final Logger log = LoggerFactory.getLogger(CommonFns.class);
 
+	/** Constructs the instance. It is protected, since all functions are static.
+	 */
 	protected CommonFns() {}
 
 	/** Converts the specified object to a boolean.
+	 *
+	 * @param val the object to convert
+	 * @return the boolean value, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
 	 */
 	public static boolean toBoolean(Object val) {
 		return ((Boolean)Classes.coerce(boolean.class, val)).booleanValue();
 	}
 	/** Converts the specified object to a string.
+	 *
+	 * @param val the object to convert
+	 * @return the string, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
 	 */
 	public static String toString(Object val) {
 		return (String)Classes.coerce(String.class, val);
 	}
 	/** Converts the specified object to a number.
+	 *
+	 * @param val the object to convert
+	 * @return the number, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
+	 * @throws NumberFormatException if val is a string that is not a valid number
 	 */
 	public static Number toNumber(Object val) {
 		return (Number)Classes.coerce(Number.class, val);
 	}
 	/** Converts the specified object to an integer.
+	 *
+	 * @param val the object to convert
+	 * @return the integer, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
+	 * @throws NumberFormatException if val is a string that is not a valid number
 	 */
 	public static int toInt(Object val) {
 		return ((Integer)Classes.coerce(int.class, val)).intValue();
 	}
 	/** Converts the specified object to a (big) decimal.
+	 *
+	 * @param val the object to convert
+	 * @return the decimal, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
+	 * @throws NumberFormatException if val is a string that is not a valid number
 	 */
 	public static BigDecimal toDecimal(Object val) {
 		return (BigDecimal)Classes.coerce(BigDecimal.class, val);
 	}
 	/** Converts the specified object to an character.
+	 *
+	 * @param val the object to convert
+	 * @return the character, as coerced by {@link Classes#coerce}
+	 * @throws ClassCastException if failed to convert
 	 */
 	public static char toChar(Object val) {
 		return ((Character)Classes.coerce(char.class, val)).charValue();
 	}
 	/** Tests whether an object, o, is an instance of a class, c.
+	 *
+	 * @param c the class, or the class name (loaded by
+	 * {@link Classes#forNameByThread})
+	 * @param o the object to test
+	 * @return whether o is an instance of c
+	 * @throws IllegalArgumentException if c is neither a class nor a string,
+	 * or the class of the given name is not found
 	 */
 	public static boolean isInstance(Object c, Object o) {
 		if (c instanceof Class) {
@@ -105,6 +141,11 @@ public class CommonFns {
 	 * <li>If key is "mesg:class:MMM", Messages.get(class.MMM) is called</li>
 	 * <li>Otherwise, {@link Labels#getLabel(String)} is called.
 	 * </ul>
+	 * If the class or the field of a "mesg:" key cannot be found or accessed,
+	 * a warning is logged and {@link Labels#getLabel(String)} is called
+	 * with the key.
+	 * @param key the key of the label or the message
+	 * @return the label or message, "" if key is null, or null if not found
 	 * @see #getLabel(String, Object[])
 	 */
 	public static final String getLabel(String key) {
@@ -140,6 +181,9 @@ public class CommonFns {
 	 * Then, it, if not null, invokes {@link MessageFormats#format} to format it.
 	 *
 	 * <p>The current locale is given by {@link org.zkoss.util.Locales#getCurrent}.
+	 * @param key the key of the label or the message
+	 * @param args the arguments to format the label with
+	 * @return the formatted label, or null if not found
 	 * @since 3.0.6
 	 */
 	public static final String getLabel(String key, Object[] args) {
@@ -147,6 +191,10 @@ public class CommonFns {
 		return s != null ? MessageFormats.format(s, args, null): null;
 	}
 	/** Returns the length of an array, string, collection or map.
+	 *
+	 * @param o the array, string, collection or map. If null, 0 is returned.
+	 * @return the length, or the size of a collection or map
+	 * @throws IllegalArgumentException if o is of another type
 	 */
 	public static final int length(Object o) {
 		if (o instanceof String) {
@@ -167,6 +215,11 @@ public class CommonFns {
 	/** Returns the index of the given element.
 	 * @param o the array/collection of objects to examine, or a string.
 	 * If o is a map, then {@link Map#keySet} is assumed.
+	 * @param element the element to look for. For a string, it must be a string
+	 * (the index of the substring is returned).
+	 * @return the index of the first occurrence, or -1 if not found
+	 * or o is null
+	 * @throws IllegalArgumentException if o is of an unsupported type
 	 * @since 5.0.7
 	 */
 	public static final int indexOf(Object o, Object element) {
@@ -253,6 +306,11 @@ public class CommonFns {
 	}
 	/** Returns the last index of the given element.
 	 * @param o the array/list of objects to examine, or a string.
+	 * @param element the element to look for. For a string, it must be a string
+	 * (the index of the substring is returned).
+	 * @return the index of the last occurrence, or -1 if not found
+	 * or o is null
+	 * @throws IllegalArgumentException if o is of an unsupported type
 	 * @since 5.0.7
 	 */
 	public static final int lastIndexOf(Object o, Object element) {
@@ -337,6 +395,11 @@ public class CommonFns {
 	}
 
 	/** Instantiates the specified class.
+	 *
+	 * @param o the class name or class
+	 * @return the new instance
+	 * @throws IllegalArgumentException if o is neither a string nor a class
+	 * @throws Exception if failed to instantiate the class
 	 */
 	public static final Object new_(Object o) throws Exception {
 		if (o instanceof String) {
@@ -350,6 +413,9 @@ public class CommonFns {
 	/** Instantiates the specified class, and argument.
 	 * @param o the class name or class
 	 * @param arg the argument
+	 * @return the new instance
+	 * @throws IllegalArgumentException if o is neither a string nor a class
+	 * @throws Exception if failed to instantiate the class
 	 * @since 5.0.5
 	 */
 	public static final Object new_(Object o, Object arg) throws Exception {
@@ -365,6 +431,9 @@ public class CommonFns {
 	 * @param o the class name or class
 	 * @param arg1 the first argument
 	 * @param arg2 the second argument
+	 * @return the new instance
+	 * @throws IllegalArgumentException if o is neither a string nor a class
+	 * @throws Exception if failed to instantiate the class
 	 * @since 5.0.5
 	 */
 	public static final Object new_(Object o, Object arg1, Object arg2) throws Exception {
@@ -376,10 +445,14 @@ public class CommonFns {
 			throw new IllegalArgumentException("Unknow object for new: "+o);
 		}
 	}
-	/** Instantiates the specified class, and two arguments.
+	/** Instantiates the specified class, and three arguments.
 	 * @param o the class name or class
 	 * @param arg1 the first argument
 	 * @param arg2 the second argument
+	 * @param arg3 the third argument
+	 * @return the new instance
+	 * @throws IllegalArgumentException if o is neither a string nor a class
+	 * @throws Exception if failed to instantiate the class
 	 * @since 5.0.5
 	 */
 	public static final Object new_(Object o, Object arg1, Object arg2, Object arg3) throws Exception {
@@ -394,9 +467,14 @@ public class CommonFns {
 
 	/**
 	 * Formats a Date into a date/time string.
+	 * It is the same as
+	 * {@link #formatDate(Date, String, Locale, TimeZone, String, String)}
+	 * with the current locale and time zone and without any style.
 	 * @param date the time value to be formatted into a time string.
 	 * @param pattern the pattern describing the date and time format
+	 * (see {@link SimpleDateFormat}). It cannot be null.
 	 * @return the formatted time string.
+	 * @throws NullPointerException if date or pattern is null
 	 * @since 6.0.0
 	 */
 	public static final String formatDate(Date date, String pattern) {
@@ -405,10 +483,15 @@ public class CommonFns {
 	/**
 	 * Parses text from the beginning of the given string to produce a date.
 	 * The method may not use the entire text of the given string.
+	 * It is the same as
+	 * {@link #parseDate(String, String, Locale, TimeZone, String, String)}
+	 * with the current locale and time zone and without any style.
 	 * @param source A <code>String</code> whose beginning should be parsed.
 	 * @param pattern the pattern describing the date and time format
+	 * (see {@link SimpleDateFormat}). It cannot be null.
 	 * @return A <code>Date</code> parsed from the string.
-	 * @throws Exception
+	 * @throws Exception a {@link java.text.ParseException} if the beginning of
+	 * source cannot be parsed
 	 * @since 6.0.0
 	 */
 	public static final Date parseDate(String source, String pattern) throws Exception {
@@ -419,10 +502,13 @@ public class CommonFns {
 	 * Formats a number (Integer, BigDecimal...) into a string.
 	 * If null, an empty string is returned.
 	 * <p>A utility to assist the handling of numeric data.
+	 * It uses the current locale given by {@link org.zkoss.util.Locales#getCurrent}.
 	 * @param value The number to format.
-	 * @param format The pattern to apply, if it is null,
-	 * the system's default format is used.
+	 * @param format The pattern to apply (see {@link DecimalFormat}),
+	 * if it is null, the default format of the current locale is used.
 	 * @return the formatted number string.
+	 * @throws IllegalArgumentException if value is not a number, or the
+	 * pattern is illegal
 	 * @since 6.0.1
 	 */
 	public static final String formatNumber(Object value, String format) {
@@ -431,10 +517,13 @@ public class CommonFns {
 	/**
 	 * Parses text from the beginning of the given string to produce a number.
 	 * The method may not use the entire text of the given string.
+	 * It uses the current locale given by {@link org.zkoss.util.Locales#getCurrent}.
 	 * @param source A <code>String</code> whose beginning should be parsed.
-	 * @param pattern the pattern describing the date and time format
+	 * @param pattern the number pattern (see {@link DecimalFormat}),
+	 * if it is null, the default format of the current locale is used.
 	 * @return A <code>Number</code> parsed from the string.
-	 * @throws Exception
+	 * @throws Exception a {@link java.text.ParseException} if the beginning of
+	 * source cannot be parsed
 	 * @since 6.0.1
 	 */
 	public static final Number parseNumber (String source, String pattern) throws Exception {
@@ -445,13 +534,25 @@ public class CommonFns {
 	 * Formats a Date into a date/time string.
 	 * @param date the time value to be formatted into a time string.
 	 * @param pattern the pattern describing the date and time format
+	 * (see {@link SimpleDateFormat}). It cannot be null.
+	 * It is used only if dateStyle is not recognized, or if the style gives
+	 * no format. An empty string is the same as no pattern, in which case
+	 * "M/d/yy" is used if dateStyle is not recognized.
 	 * @param locale The Locale to apply, if it is null,
 	 * The current locale given by {@link org.zkoss.util.Locales#getCurrent} is used.
 	 * @param timezone the time zone to apply, if it is null,
 	 * The current timezone given by {@link org.zkoss.util.TimeZones#getCurrent} is used.
-	 * @param dateStyle styling index of date.
-	 * @param timeStyle styling index of time.
+	 * @param dateStyle styling index of date: short, medium, long or full
+	 * (case insensitive, surrounding spaces ignored).
+	 * If recognized, the date format of the style (given by
+	 * {@link DateFormats#getDateFormat}) is used. Otherwise, it is ignored,
+	 * and so is timeStyle.
+	 * @param timeStyle styling index of time, in the same form as dateStyle.
+	 * It takes effect only if both dateStyle and timeStyle are recognized,
+	 * in which case the date/time format of both styles is used.
+	 * Otherwise, the date format of dateStyle alone is used.
 	 * @return the formatted time string.
+	 * @throws NullPointerException if date or pattern is null
 	 * @since 6.0.0
 	 */
 	public static final String formatDate(Date date, String pattern, Locale locale, TimeZone timezone, String dateStyle, String timeStyle) {
@@ -461,15 +562,20 @@ public class CommonFns {
 	 * Parses text from the beginning of the given string to produce a date.
 	 * The method may not use the entire text of the given string.
 	 * @param source A <code>String</code> whose beginning should be parsed.
-	 * @param pattern the pattern describing the date and time format
+	 * @param pattern the pattern describing the date and time format.
+	 * It is interpreted as the one of
+	 * {@link #formatDate(Date, String, Locale, TimeZone, String, String)}.
 	 * @param locale The Locale to apply, if it is null,
 	 * The current locale given by {@link org.zkoss.util.Locales#getCurrent} is used.
 	 * @param timezone the time zone to apply, if it is null,
 	 * The current timezone given by {@link org.zkoss.util.TimeZones#getCurrent} is used.
-	 * @param dateStyle styling index of date.
-	 * @param timeStyle styling index of time.
+	 * @param dateStyle styling index of date. It is interpreted as the one of
+	 * {@link #formatDate(Date, String, Locale, TimeZone, String, String)}.
+	 * @param timeStyle styling index of time. It is interpreted as the one of
+	 * {@link #formatDate(Date, String, Locale, TimeZone, String, String)}.
 	 * @return A <code>Date</code> parsed from the string.
-	 * @throws Exception
+	 * @throws Exception a {@link java.text.ParseException} if the beginning of
+	 * source cannot be parsed
 	 * @since 6.0.0
 	 */
 	public static final Date parseDate(String source, String pattern, Locale locale, TimeZone timezone, String dateStyle, String timeStyle) throws Exception {
@@ -496,11 +602,13 @@ public class CommonFns {
 	 * Parses text from the beginning of the given string to produce a number.
 	 * The method may not use the entire text of the given string.
 	 * @param source A <code>String</code> whose beginning should be parsed.
-	 * @param pattern the pattern describing the date and time format
+	 * @param pattern the number pattern (see {@link DecimalFormat}),
+	 * if it is null, the default format of the locale is used.
 	 * @param locale The Locale to apply, if it is null,
 	 * The current locale given by {@link org.zkoss.util.Locales#getCurrent} is used.
 	 * @return A <code>Number</code> parsed from the string.
-	 * @throws Exception
+	 * @throws Exception a {@link java.text.ParseException} if the beginning of
+	 * source cannot be parsed
 	 * @since 6.0.1
 	 */
 	public static final Number parseNumber (String source, String pattern, Locale locale) throws Exception {

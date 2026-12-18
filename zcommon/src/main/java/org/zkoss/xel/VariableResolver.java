@@ -34,6 +34,8 @@ public interface VariableResolver {
 	/** Resolves the specified variable.
 	 *
 	 * @param name the name of the variable to resolve
+	 * @return the value of the variable, or null if not found
+	 * @throws XelException if failed to resolve the variable
 	 */
 	public Object resolveVariable(String name)
 	throws XelException;

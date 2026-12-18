@@ -31,30 +31,55 @@ public class StringFns {
 
 	/** Concatenates two objects.
 	 * Note: null is considered as empty.
+	 *
+	 * @param o1 the first object, converted by {@link String#valueOf(Object)}
+	 * @param o2 the second object, converted by {@link String#valueOf(Object)}
+	 * @return the concatenated string
 	 */
 	public static String cat(Object o1, Object o2) {
 		return (o1 == null ? "" : String.valueOf(o1)) + (o2 == null ? "" : String.valueOf(o2));
 	}
 	/** Concatenates three objects.
 	 * Note: null is considered as empty.
+	 *
+	 * @param o1 the first object
+	 * @param o2 the second object
+	 * @param o3 the third object
+	 * @return the concatenated string
 	 */
 	public static String cat3(Object o1, Object o2, Object o3) {
 		return cat(cat(o1, o2), o3);
 	}
 	/** Concatenates four objects.
 	 * Note: null is considered as empty.
+	 *
+	 * @param o1 the first object
+	 * @param o2 the second object
+	 * @param o3 the third object
+	 * @param o4 the fourth object
+	 * @return the concatenated string
 	 */
 	public static String cat4(Object o1, Object o2, Object o3, Object o4) {
 		return cat(cat(cat(o1, o2), o3), o4);
 	}
 	/** Concatenates five objects.
 	 * Note: null is considered as empty.
+	 *
+	 * @param o1 the first object
+	 * @param o2 the second object
+	 * @param o3 the third object
+	 * @param o4 the fourth object
+	 * @param o5 the fifth object
+	 * @return the concatenated string
 	 */
 	public static String cat5(Object o1, Object o2, Object o3, Object o4, Object o5) {
 		return cat(cat(cat(cat(o1, o2), o3), o4), o5);
 	}
 
-	/** Converts all of the characters in this String to upper case using the rules of the current Locale.
+	/** Converts all of the characters in this String to lower case
+	 * using the rules of the current Locale.
+	 * @param s the string to convert
+	 * @return the converted string, or null if s is null
 	 * @see Locales#getCurrent
 	 * @since 5.0.7
 	 */
@@ -62,6 +87,8 @@ public class StringFns {
 		return s != null ? s.toLowerCase(Locales.getCurrent()): null;
 	}
 	/** Converts all of the characters in this String to upper case using the rules of the current Locale.
+	 * @param s the string to convert
+	 * @return the converted string, or null if s is null
 	 * @see Locales#getCurrent
 	 * @since 5.0.7
 	 */
@@ -69,19 +96,29 @@ public class StringFns {
 		return s != null ? s.toUpperCase(Locales.getCurrent()): null;
 	}
 	/** Returns a copy of the string, with leading and trailing whitespace omitted.
+	 * @param s the string to trim
+	 * @return the trimmed string, or null if s is null
 	 * @since 5.0.7
 	 */
 	public static String trim(String s) {
 		return s != null ? s.trim(): null;
 	}
 	/** Splits a string.
+	 * @param s the string to split
+	 * @param separator the regular expression to split around, as
+	 * {@link String#split(String)} does
+	 * @return the array of the substrings, or null if s is null
 	 * @since 5.0.7
 	 */
 	public static String[] split(String s, String separator) {
 		return s != null ? s.split(separator): null;
 	}
 	/** Joins an array of string.
-	 * since 5.0.7
+	 * A null element is joined as "null".
+	 * @param ss the array to join
+	 * @param separator the string inserted between two elements
+	 * @return the joined string, or null if ss is null
+	 * @since 5.0.7
 	 */
 	public static String join(Object[] ss, String separator) {
 		if (ss == null) return null;
@@ -95,24 +132,41 @@ public class StringFns {
 		return sb.toString();
 	}
 	/** Tests if this string starts with the specified prefix.
+	 * @param s1 the string to test
+	 * @param s2 the prefix
+	 * @return whether s1 starts with s2. false if any of them is null
 	 * @since 5.0.7
 	 */
 	public static boolean startsWith(String s1, String s2) {
 		return s1 != null && s2 != null && s1.startsWith(s2);
 	}
 	/** Tests if this string ends with the specified suffix.
+	 * @param s1 the string to test
+	 * @param s2 the suffix
+	 * @return whether s1 ends with s2. false if any of them is null
 	 * @since 5.0.7
 	 */
 	public static boolean endsWith(String s1, String s2) {
 		return s1 != null && s2 != null && s1.endsWith(s2);
 	}
 	/** Returns a new string that is a substring of this string.
+	 * @param s the string
+	 * @param from the beginning index, inclusive
+	 * @param to the ending index, exclusive
+	 * @return the substring, or null if s is null
+	 * @throws IndexOutOfBoundsException if from or to is out of range
 	 * @since 5.0.7
 	 */
 	public static String substring(String s, int from, int to) {
 		return s != null ? s.substring(from, to): null;
 	}
-	/** Replaces all occurrences of 'from' in 'src' with 'to'
+	/** Replaces all occurrences of 'from' in 'src' with 'to'.
+	 * If 'from' is "\n" or "\r\n", both line separators are replaced.
+	 *
+	 * @param src the string to replace in. It cannot be null
+	 * @param from the substring to look for. It is matched literally
+	 * @param to the replacement
+	 * @return the replaced string
 	 */
 	public static String replace(String src, String from, String to) {
 		if (Objects.equals(from, to))
@@ -146,6 +200,9 @@ public class StringFns {
 	 * to escape with this method.
 	 * {@code <input value="${c:eatQuot(param.some)}"/>}
 	 *
+	 * @param s the string to eliminate quotations from
+	 * @return the string without any quotation, or s itself if it has none
+	 * (or is null). A warning is logged if any quotation is found.
 	 * @since 3.5.2
 	 */
 	public static String eatQuot(String s) {

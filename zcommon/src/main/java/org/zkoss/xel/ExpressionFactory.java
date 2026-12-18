@@ -33,9 +33,12 @@ public interface ExpressionFactory {
 	public static final int FEATURE_CLASS = 0x0002;
 	/** Returns whether an feature is supported.
 	 *
-	 * @param feature which feature to query.
-	 * It can be a combination of {@link #FEATURE_FUNCTION}
-	 * and {@link #FEATURE_CLASS}.
+	 * @param feature which feature to query: {@link #FEATURE_FUNCTION}
+	 * or {@link #FEATURE_CLASS}.
+	 * The factories of this module ({@link org.zkoss.xel.el.ELFactory} and
+	 * {@link org.zkoss.xel.zel.ELFactory}) compare it with
+	 * {@link #FEATURE_FUNCTION} only, so a combination reports false.
+	 * @return whether the feature is supported
 	 */
 	public boolean isSupported(int feature);
 
@@ -44,8 +47,13 @@ public interface ExpressionFactory {
      * @param ctx the context information to prepare the expression.
      * It can be null, in which case no functions are supported for this
      * invocation.
+     * Note: {@link org.zkoss.xel.zel.ELFactory} does not accept null
+     * and throws NullPointerException.
 	 * @param expression the expression to be evaluated.
 	 * @param expectedType the expected type of the result of the evaluation
+	 * @return the prepared expression
+	 * @throws XelException if the expression is illegal. Some implementations
+	 * (e.g., the ZEL one) let their own runtime exceptions through.
 	 */
 	public Expression parseExpression(XelContext ctx, String expression,
 	Class<?> expectedType)
@@ -55,10 +63,16 @@ public interface ExpressionFactory {
 	 * @param ctx the context information to evaluate an expression.
      * It can be null, in which case no functions are supported for this
      * invocation.
+     * Note: {@link org.zkoss.xel.zel.ELFactory} does not accept null
+     * and throws NullPointerException.
 	 * @param expression the expression to be evaluated.
 	 * Note: the expression is enclosed
 	 * with ${ and }, regardless of what implementation is used.
 	 * @param expectedType the expected type of the result of the evaluation
+	 * @return the result of the evaluation
+	 * @throws XelException if the expression is illegal or the evaluation
+	 * failed. Some implementations (e.g., the ZEL one) let their own runtime
+	 * exceptions through.
 	 */
 	public Object evaluate(XelContext ctx, String expression,
 	Class<?> expectedType)
