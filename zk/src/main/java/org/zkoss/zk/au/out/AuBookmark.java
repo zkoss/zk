@@ -21,13 +21,15 @@ import org.zkoss.zk.au.AuResponse;
 /**
  * A response to ask the client to bookmark the desktop.
  *
- * <p>data[0]: the name of the bookmark.
+ * <p>data[0]: the name of the bookmark.<br>
+ * data[1]: whether to replace the current bookmark
  * 
  * @author tomyeh
  * @since 3.0.0
  */
 public class AuBookmark extends AuResponse {
 	/**
+	 * Constructs a response that creates a new history entry for the bookmark.
 	 * @param name the bookmark name.
 	 */
 	public AuBookmark(String name) {
@@ -35,7 +37,10 @@ public class AuBookmark extends AuResponse {
 	}
 
 	/**
+	 * Constructs a response to set the bookmark.
 	 * @param name the bookmark name.
+	 * @param replace whether to replace the current bookmark without
+	 * creating a new history entry.
 	 */
 	public AuBookmark(String name, boolean replace) {
 		super("bookmark", new Object[] { name, Boolean.valueOf(replace) }); //component-independent

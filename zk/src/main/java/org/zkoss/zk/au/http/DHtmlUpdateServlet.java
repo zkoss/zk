@@ -84,25 +84,36 @@ import org.zkoss.zk.ui.util.URIInfo;
  * Though it is called
  * DHtmlUpdateServlet, it is used to serve all kind of HTTP-based clients,
  * including ajax (HTML+Ajax), mil (Mobile Interactive Language),
- * and others (see {@link Desktop#getDeviceType}.
+ * and others (see {@link Desktop#getDeviceType}).
  *
  * <p>Init parameters:
  *
  * <dl>
  * <dt>compress</dt>
- * <dd>It specifies whether to compress the output if the browser supports the compression (Accept-Encoding).</dd>
+ * <dd>It specifies whether to compress the output if the browser supports
+ * the compression (Accept-Encoding).
+ * Any value other than <code>true</code> (case-sensitive; or empty) turns
+ * the compression off, including that of the class Web resources.
+ * <p>Default: true.</dd>
  * <dt>extension0, extension1...</dt>
  * <dd>It specifies an AU extension ({@link AuExtension}).
  * The <code>extension0</code> parameter specifies
  * the first AU extension, the <code>extension1</code> parameter the second AU extension,
- * and so on.<br/>
- * The syntax of the value is<br/>
- * <code>/prefix=class</code>
+ * and so on. The numbers must be consecutive: the first missing number
+ * ends the list. (<code>processor0</code>, <code>processor1</code>... are also
+ * accepted for backward compatibility.)<br>
+ * The syntax of the value is<br>
+ * <code>/prefix=class</code><br>
+ * An illegal value, or a class that cannot be instantiated or is not an
+ * {@link AuExtension}, is ignored with a warning.
  * </dd>
  * </dl>
  *
- * <p>By default: there are three extensions are associated with
- * "/upload", "/view" and "/dropupload" (see {@link #addAuExtension}.
+ * <p>By default: the extension of "/view" ({@link AuDynaMediar}) is associated,
+ * unless another extension is already associated with it, and
+ * {@link AuRedirect} associates itself with "/redirect" when the Web
+ * application is initialized (see {@link #addAuExtension(String, AuExtension)}).
+ * Other add-ons, such as the enterprise edition, might associate more.
  * Also, "/web" is reserved. Don't associate to any AU extension.
  *
  * @author tomyeh
@@ -119,6 +130,8 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	/** Returns the update servlet of the specified application, or
 	 * null if not loaded yet.
 	 * Note: if the update servlet is not loaded, it returns null.
+	 * @param wapp the Web application
+	 * @return the update servlet, or null if not loaded yet
 	 * @since 3.0.2
 	 */
 	public static DHtmlUpdateServlet getUpdateServlet(WebApp wapp) {
@@ -189,14 +202,20 @@ public class DHtmlUpdateServlet extends HttpServlet {
 		}
 	}
 
-	/* Returns whether to compress the output.
+	/** Returns whether to compress the output.
+	 * <p>Default: true (the <code>compress</code> init parameter).
+	 * @return whether to compress the output
 	 * @since 5.0.0
 	 */
 	public boolean isCompress() {
 		return _compress;
 	}
 
-	/* Set whether to compress the output or not.
+	/** Sets whether to compress the output or not.
+	 * It affects the AU responses of the requests received afterward only;
+	 * unlike the init parameter, it does not turn off the compression of the
+	 * class Web resources.
+	 * @param compress whether to compress the output
 	 * @since 6.5.2
 	 */
 	public void setCompress(boolean compress) {
@@ -204,6 +223,13 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	}
 
 	/** Returns the AU extension that is associated the specified prefix.
+	 * <p>Unlike {@link #getAuExtension(String)}, it can be called
+	 * even if the update servlet is not loaded yet ({@link #getUpdateServlet}
+	 * returns null), in which case the extension added by
+	 * {@link #addAuExtension(WebApp, String, AuExtension)} is returned.
+	 * @param wapp the Web application
+	 * @param prefix the prefix that the extension is associated with
+	 * @return the AU extension, or null if no AU extension is associated
 	 * @since 5.0.0
 	 */
 	public static final AuExtension getAuExtension(WebApp wapp, String prefix) {
@@ -222,6 +248,9 @@ public class DHtmlUpdateServlet extends HttpServlet {
 
 	/** Returns the AU extension associated with the specified prefix,
 	 * or null if no AU extension associated.
+	 * The prefix must be the same as the one it was added with.
+	 * @param prefix the prefix that the extension is associated with
+	 * @return the AU extension, or null if no AU extension is associated
 	 * @since 5.0.0
 	 */
 	public AuExtension getAuExtension(String prefix) {
@@ -236,6 +265,18 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	 *
 	 * <p>If there was an AU extension associated with the same name, the
 	 * the old AU extension will be replaced.
+	 * If the update servlet is not loaded yet, the extension is kept in the
+	 * Web application, and initialized when the update servlet starts.
+	 * @param wapp the Web application
+	 * @param prefix the prefix. It must start with "/", but it cannot be
+	 * "/", "/_" nor "/web" (which are reserved).
+	 * @param extension the AU extension (never null).
+	 * @return the previous AU extension associated with the specified prefix,
+	 * or null if the prefix was not associated before.
+	 * @throws ServletException if the update servlet is loaded and
+	 * the extension failed to initialize
+	 * @throws UiException if the prefix is illegal or the extension is null
+	 * @throws IllegalArgumentException if the prefix is "/web"
 	 * @since 5.0.0
 	 */
 	public static final AuExtension addAuExtension(WebApp wapp, String prefix, AuExtension extension)
@@ -261,16 +302,24 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	 *
 	 * <p>If there was an AU extension associated with the same name, the
 	 * the old AU extension will be replaced.
+	 * If the same extension is already associated, nothing is done (the
+	 * extension itself is returned).
 	 *
 	 * <p>If you want to add an Au extension, even before DHtmlUpdateServlet
 	 * is started, use {@link #addAuExtension(WebApp, String, AuExtension)}
 	 * instead.
 	 *
+	 * <p>The extension is initialized ({@link AuExtension#init}) before it is
+	 * associated, and the old one, if any, is destroyed ({@link AuExtension#destroy}).
+	 *
 	 * @param prefix the prefix. It must start with "/", but it cannot be
-	 * "/" nor "/web" (which are reserved).
+	 * "/", "/_" nor "/web" (which are reserved).
 	 * @param extension the AU extension (never null).
 	 * @return the previous AU extension associated with the specified prefix,
 	 * or null if the prefix was not associated before.
+	 * @throws ServletException if the extension failed to initialize
+	 * @throws UiException if the prefix is illegal or the extension is null
+	 * @throws IllegalArgumentException if the prefix is "/web"
 	 * @see #addAuExtension(WebApp,String,AuExtension)
 	 * @since 5.0.0
 	 */
@@ -424,6 +473,12 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	 * genuine ZK client would send - is answered with HTTP 467 "Incomplete
 	 * request", consistent with the async-update path, so monitoring and
 	 * security tools that inspect the HTTP status can detect it.
+	 * @param wapp the Web application
+	 * @param request the request
+	 * @param response the response
+	 * @param compress whether to compress the output
+	 * @throws ServletException if failed to handle the request
+	 * @throws IOException if failed to read the request or write the response
 	 * @since 6.5.2
 	 */
 	public void denoteSessionTimeout(WebApp wapp, HttpServletRequest request, HttpServletResponse response,
@@ -463,6 +518,26 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	}
 
 	/** Process asynchronous update requests from the client.
+	 * <p>It decodes the AU requests ({@link AuDecoder}), executes them against
+	 * the desktop and writes the AU responses ({@link AuWriter}). The following
+	 * are answered without executing any request:
+	 * <ul>
+	 * <li>HTTP status 467 if the request carries no desktop ID.</li>
+	 * <li>The <code>ZK-Error</code> header 410 (with a timeout response, unless the
+	 * request is ignorable and the automatic timeout is not configured) if the
+	 * desktop is not found and cannot be recovered ({@link #recoverDesktop}).</li>
+	 * <li>HTTP status 400 if the <code>ZK-SID</code> header is not an integer, the
+	 * request cannot be decoded, or no AU request is found in it.</li>
+	 * </ul>
+	 * If the execution fails with {@link ActivationTimeoutException} or
+	 * {@link RequestOutOfSequenceException}, the <code>ZK-Error</code> header is
+	 * {@link AuResponse#SC_ACTIVATION_TIMEOUT} or {@link AuResponse#SC_OUT_OF_SEQUENCE}.
+	 * @param sess the ZK session
+	 * @param request the request
+	 * @param response the response
+	 * @param compress whether to compress the output
+	 * @throws ServletException if failed to handle the request
+	 * @throws IOException if failed to read the request or write the response
 	 * @since 3.0.0
 	 */
 	public void process(Session sess, HttpServletRequest request, HttpServletResponse response, boolean compress)
@@ -576,6 +651,7 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	 * If null is returned, {@link #recoverDesktop} will be invoked.
 	 * @param sess the session (never null)
 	 * @param dtid the desktop ID to look for
+	 * @return the desktop, or null if not found
 	 * @since 5.0.3
 	 */
 	protected Desktop getDesktop(Session sess, String dtid) {
@@ -648,6 +724,11 @@ public class DHtmlUpdateServlet extends HttpServlet {
 	 * It is called if {@link #getDesktop} returns null.
 	 * <p>The default implementation will look for any failover manager ({@link FailoverManager})
 	 * is registered, and forward the invocation to it if found.
+	 * @param sess the session (never null)
+	 * @param request the request
+	 * @param response the response
+	 * @param wappc the Web application
+	 * @param dtid the ID of the desktop to recover
 	 * @return the recovered desktop, or null if failed to recover
 	 * @since 5.0.3
 	 */

@@ -33,6 +33,9 @@ public class AuSetAttributes extends AuResponse {
 	/**
 	 * Construct an instance for miscellaneous values, such as Boolean,
 	 * Integer and so on.
+	 * @param comp the component whose widget's attributes will be set
+	 * @param attrs the attributes to set, in order. Only the attribute name and
+	 * value of each are used; the component of each is ignored.
 	 */
 	public AuSetAttributes(Component comp, AuSetAttribute... attrs) {
 		super("setAttrs", comp, attrs);

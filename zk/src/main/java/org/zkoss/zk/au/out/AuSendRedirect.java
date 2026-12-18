@@ -31,6 +31,9 @@ public class AuSendRedirect extends AuResponse {
 	/**
 	 * @param url the target URL, never null.
 	 * @param target the target browser window, or null to use the current one.
+	 * If it is null, the client also stops sending further requests, except
+	 * for a relative URL whose part before '#' is the end of the current
+	 * location (a change of the #fragment only).
 	 */
 	public AuSendRedirect(String url, String target) {
 		super("redirect", new String[] { url, target != null ? target : "" });
@@ -38,6 +41,7 @@ public class AuSendRedirect extends AuResponse {
 
 	/** Default: zk.redirect (i.e., only one response of this class will
 	 * be sent to the client in an execution)
+	 * @return "zk.redirect"
 	 * @since 5.0.2
 	 */
 	public final String getOverrideKey() {

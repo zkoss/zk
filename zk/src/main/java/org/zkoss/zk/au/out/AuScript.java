@@ -36,14 +36,17 @@ import org.zkoss.zk.ui.Component;
  */
 public class AuScript extends AuResponse {
 	/**
+	 * Constructs a response to execute the script at the client.
 	 * @param depends the component that this script depends on.
 	 * Or null if this script shall always execute.
+	 * @param script the client script (i.e., JavaScript code snippet)
 	 */
 	public AuScript(Component depends, String script) {
 		super("script", depends, script);
 	}
 
 	/** Constructs a AuScript response that doesn't depend on any component.
+	 * @param script the client script (i.e., JavaScript code snippet)
 	 * @since 6.0.0
 	 */
 	public AuScript(String script) {

@@ -25,18 +25,22 @@ import org.zkoss.zk.ui.ext.Native;
 import org.zkoss.zk.ui.sys.StubsComponent;
 
 /**
- * A response to insert an unparsed HTML before the specified component
- * at the client.
- * <p>data[0]: the uuid of the component before which the HTML will insert<br>
- * data[1]: the unparsed HTML (a.k.a., content)
+ * A response to insert the widgets, rendered from the given contents, before
+ * the specified component at the client.
+ * <p>data[0]: the uuid of the component before which the widgets will be inserted<br>
+ * data[1], data[2]...: the contents, each is the output of a component
+ * (a JavaScript snippet that creates widgets, sent as is)
  * 
  * @author tomyeh
  * @since 3.0.0
  */
 public class AuInsertBefore extends AuResponse {
 	/**
+	 * Constructs a response to insert the contents before the anchor component.
+	 * @param anchor the reference where the component will be added before.
 	 * @param contents a collection of contents (in String objects).
 	 * Each content is the output of a component.
+	 * @throws UiException if the anchor is a native or stubs component.
 	 * @since 5.0.7
 	 */
 	public AuInsertBefore(Component anchor, Collection<String> contents) {

@@ -30,6 +30,8 @@ import org.zkoss.zk.ui.util.WebAppInit;
 
 /**
  * Utilities to check whether JDK and moment.js's time zone database version matched.
+ * It is registered as a Web application listener, and logs a warning when the
+ * Web application is initialized if the two versions differ.
  *
  * @author Jamson Chan
  * @since 10.3.0
@@ -45,6 +47,14 @@ public class TimeZoneDataBaseVersionChecker implements WebAppInit {
 		_jarBuildInClientTZDBVersion = _currentClientTZDBVersion = extractJarBuildInClientTZDBVersion();
 	}
 
+	/** Compares the time zone database version of the client (moment-timezone)
+	 * with that of the JDK, and logs a warning if they differ.
+	 * <p>The client version is that of the data built in the ZK jar, or that of the
+	 * JSON file at the path given by the library property
+	 * <code>org.zkoss.zk.moment.timezone.path</code> if it is set and the file
+	 * is not empty.
+	 * @param wapp the Web application
+	 */
 	@Override
 	public void init(WebApp wapp) throws Exception {
 		String path = Library.getProperty("org.zkoss.zk.moment.timezone.path");
@@ -80,6 +90,9 @@ public class TimeZoneDataBaseVersionChecker implements WebAppInit {
 	 * Returns client timezone database version.
 	 * <p>
 	 * If didn't provide a customized tzdb data, returns the jar build-in timezone data version.
+	 * @return the tzdb version, such as <code>2025b</code>; <code>unknown</code>
+	 * if it cannot be determined. It is as of the last initialization of
+	 * a Web application.
 	 */
 	public static String getClientTimeZoneDataBaseVersion() {
 		return _currentClientTZDBVersion;

@@ -27,11 +27,12 @@ import org.zkoss.zk.ui.Session;
 import org.zkoss.zk.ui.http.I18Ns;
 
 /**
- * An AU service is a small Java program that can be plugged
+ * An AU extension is a small Java program that can be plugged
  * into {@link DHtmlUpdateServlet} to extend its functionality.
- * An AU processor is associated with a prefix when plugged into
- * the update servlet. Then, when a request with the prefix is received, 
- * the corresponding AU process is invoked to handle the request).
+ * An AU extension is associated with a prefix when plugged into
+ * the update servlet. Then, when a GET or POST request with a path info
+ * starting with the prefix is received,
+ * the corresponding AU extension is invoked to handle the request.
  *
  * @author tomyeh
  * @since 5.0.0
@@ -39,6 +40,9 @@ import org.zkoss.zk.ui.http.I18Ns;
 public interface AuExtension {
 	/** Initializes the AU extension.
 	 * It is called when an extension is added to {@link DHtmlUpdateServlet}.
+	 * @param servlet the update servlet that the extension is added to
+	 * @throws ServletException if failed to initialize; the extension is then
+	 * not added
 	 */
 	public void init(DHtmlUpdateServlet servlet) throws ServletException;
 
@@ -61,12 +65,17 @@ public interface AuExtension {
 	 * For example, if an AU processor is associated with "/upload", then
 	 * pi must start with "/upload". Note: it might end with other string
 	 * depending on the URI you generated to the client.
+	 * @throws ServletException if failed to handle the request
+	 * @throws IOException if failed to read the request or write the response
 	 */
 	public void service(HttpServletRequest request, HttpServletResponse response, String pi)
 			throws ServletException, IOException;
 
 	/**
 	 * Sets the charset of the response.
+	 * <p>Default: it sets up UTF-8 for the request and the response, with
+	 * {@link I18Ns#setup} if there is a ZK session, or {@link Charsets#setup}
+	 * otherwise.
 	 *
 	 * @param session ZK session (might be null).
 	 * @param request the request (never null).

@@ -30,7 +30,11 @@ import org.zkoss.zk.au.AuWriter;
 import org.zkoss.zk.au.AuWriters;
 
 /**
- * The writer used to write the output back to the client.
+ * The writer used to write the output back to the client over HTTP.
+ * The responses are collected as a JSON object and written when the writer is
+ * closed, with the content type {@link AuWriters#CONTENT_TYPE}.
+ * The output is compressed with GZIP only if compression is enabled,
+ * the client accepts it and the output is larger than 200 bytes.
  *
  * @author tomyeh
  * @since 3.0.1
@@ -42,10 +46,14 @@ public class HttpAuWriter implements AuWriter {
 	private byte[] _result;
 	private boolean _compress = true;
 
+	/** Constructs the writer, with compression enabled.
+	 */
 	public HttpAuWriter() {
 	}
 
 	/** Returns whether to compress the output.
+	 * <p>Default: true.
+	 * @return whether to compress the output
 	 * @since 3.6.3
 	 */
 	public boolean isCompress() {
@@ -93,7 +101,10 @@ public class HttpAuWriter implements AuWriter {
 	}
 
 	/** Flush the result of responses to client.
+	 * @param request the HTTP request (HttpServletRequest)
+	 * @param response the HTTP response (HttpServletResponse)
 	 * @param bCompress whether to compress (if allowed).
+	 * @throws IOException if failed to write the output
 	 * @since 5.0.4
 	 */
 	protected void flush(Object request, Object response, boolean bCompress) throws IOException {
@@ -122,6 +133,9 @@ public class HttpAuWriter implements AuWriter {
 	/** Called to encode the last response for repeated request before storing.
 	 * <p>Default: does nothing but return the input argument, data.
 	 *  The derived class might override this method to compress it.
+	 * @param data the content (the UTF-8 bytes of the JSON output) to store
+	 * @return the object to be stored by the caller and passed to
+	 * {@link #resend} later
 	 * @see #restore
 	 * @since 5.0.4
 	 */

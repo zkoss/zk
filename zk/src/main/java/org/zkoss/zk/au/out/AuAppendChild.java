@@ -26,17 +26,20 @@ import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Page;
 
 /**
- * A response to insert an unparsed HTML as the last child of
- * the specified component at the client.
+ * A response to append the widgets, rendered from the given contents, as the
+ * last children of the specified component or page at the client.
  *
  * <p>data[0]: the uuid of the component/page as the parent<br>
- * data[1]: the unparsed HTML (a.k.a., content)
+ * data[1], data[2]...: the contents, each is the output of a component
+ * (a JavaScript snippet that creates widgets, sent as is)
  * 
  * @author tomyeh
  * @since 3.0.0
  */
 public class AuAppendChild extends AuResponse {
 	/**
+	 * Constructs a response that depends on the parent component.
+	 * @param comp the component to become the parent (never null).
 	 * @param contents a collection of contents (in String objects).
 	 * Each content is the output of a component.
 	 * @since 5.0.7
@@ -46,6 +49,8 @@ public class AuAppendChild extends AuResponse {
 	}
 
 	/**
+	 * Constructs a response that depends on the parent page.
+	 * @param page the page to become the parent (never null).
 	 * @param contents a collection of contents (in String objects).
 	 * Each content is the output of a component or a page.
 	 * @since 5.0.7
