@@ -30,6 +30,7 @@ import org.zkoss.zk.ui.sys.PageCtrl;
 
 /**
  * A skeletal implementation of {@link Page}.
+ * It maintains the root components and the fellows of the page.
  *
  * @author tomyeh
  * @since 3.5.2
@@ -43,6 +44,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	private transient Collection<Component> _roots;
 	private transient Map<String, Component> _fellows;
 
+	/** Constructs a page with no root component and no fellow. */
 	protected AbstractPage() {
 		initFields();
 	}
@@ -67,7 +69,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	}
 
 	/** The same as {@link #hasFellow(String)}.
-	 * In other words, the recurse parameter is not applicable.
+	 * The recurse parameter is ignored, since a page is not part of another ID space.
 	 * @since 5.0.0
 	 */
 	public boolean hasFellow(String compId, boolean recurse) {
@@ -82,7 +84,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	}
 
 	/** The same as {@link #getFellow(String)}.
-	 * In other words, the recurse parameter is not applicable.
+	 * The recurse parameter is ignored, since a page is not part of another ID space.
 	 * @since 5.0.0
 	 */
 	public Component getFellow(String compId, boolean recurse) throws ComponentNotFoundException {
@@ -94,7 +96,7 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 	}
 
 	/** The same as {@link #getFellowIfAny(String)}.
-	 * In other words, the recurse parameter is not applicable.
+	 * The recurse parameter is ignored, since a page is not part of another ID space.
 	 * @since 5.0.0
 	 */
 	public Component getFellowIfAny(String compId, boolean recurse) {
@@ -223,6 +225,11 @@ public abstract class AbstractPage implements Page, PageCtrl, java.io.Serializab
 		}
 	}
 
+	/** Called when this page is about to be destroyed.
+	 * It is called by the desktop, either after removing the page from it or
+	 * when the desktop itself is destroyed.
+	 * This implementation detaches all root components and clears the fellows.
+	 */
 	public void destroy() {
 		removeComponents(); // ZK-5730
 		_firstRoot = null;

@@ -42,16 +42,18 @@ import org.zkoss.zk.ui.sys.PropertyAccess;
 import org.zkoss.zk.ui.sys.StringPropertyAccess;
 
 /**
- * A component used to represent XML elements that are associated
- * with the native namespace (http://www.zkoss.org/2005/zk/native).
+ * A component that represents an XML element in the native namespace
+ * ({@code http://www.zkoss.org/2005/zk/native}).
  *
- * <p>It contains the content that shall be sent directly to client.
+ * <p>Its content is sent to the client as is. When the page is rendered, it is
+ * usually written directly as HTML; otherwise, such as in an Ajax update, it is
+ * rendered by a {@code zk.Native} widget.
  * It has three parts: prolog, children and epilog.
  * The prolog ({@link #getPrologContent}) and epilog ({@link #getEpilogContent})
- * are both {@link String}.
+ * are both strings, sent without encoding.
  *
  * <p>When this component is rendered ({@link #redraw}), it generates
- * the prolog first, the children and then the epilog.
+ * the start tag and the prolog first, then the children, and then the epilog and the end tag.
  *
  * @author tomyeh
  * @since 3.0.0
@@ -70,25 +72,24 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 	/** Declared namespaces ({@link Namespace}). */
 	private List<Namespace> _dns;
 
-	/** Constructs a {@link HtmlNativeComponent} component.
-	 *
+	/** Constructs a native component representing plain text (no tag).
 	 */
 	public HtmlNativeComponent() {
 	}
 
-	/** Constructs a {@link HtmlNativeComponent} component with the specified tag name.
+	/** Constructs a native component with the specified tag name.
 	 *
-	 * @param tag the tag name. If null or empty, plain text is assumed.
+	 * @param tag the tag name; if null or empty, plain text is assumed
 	 */
 	public HtmlNativeComponent(String tag) {
 		setTag(tag);
 	}
 
-	/** Constructs a {@link HtmlNativeComponent} component with the specified
+	/** Constructs a native component with the specified tag name,
 	 * prolog and epilog.
-	 * @param tag the tag name. If null or empty, plain text is assumed.
-	 * @param prolog the content right before the children, if any.
-	 * @param epilog the content right after the children, if any.
+	 * @param tag the tag name; if null or empty, plain text is assumed
+	 * @param prolog the content right before the children; null means an empty string
+	 * @param epilog the content right after the children; null means an empty string
 	 */
 	public HtmlNativeComponent(String tag, String prolog, String epilog) {
 		this(tag);
@@ -104,7 +105,9 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return "zk.Native";
 	}
 
-	/** Returns the tag name, or null if plain text.
+	/** Returns the tag name, or null if this component represents plain text.
+	 * @return the tag name, or null if this component represents plain text
+	 * @see #setTag
 	 */
 	public String getTag() {
 		return _tag;
@@ -129,14 +132,27 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return _prolog;
 	}
 
+	/** Sets the content generated after the start tag and before the children.
+	 * It is sent without encoding.
+	 * @param prolog the prolog content; null means an empty string
+	 * @see #getPrologContent
+	 */
 	public void setPrologContent(String prolog) {
 		_prolog = prolog != null ? prolog : "";
 	}
 
+	/** Returns the content generated after the children and before the end tag.
+	 * <p>Default: empty ("").
+	 */
 	public String getEpilogContent() {
 		return _epilog;
 	}
 
+	/** Sets the content generated after the children and before the end tag.
+	 * It is sent without encoding.
+	 * @param epilog the epilog content; null means an empty string
+	 * @see #getEpilogContent
+	 */
 	public void setEpilogContent(String epilog) {
 		_epilog = epilog != null ? epilog : "";
 	}
@@ -145,6 +161,10 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return _helper;
 	}
 
+	/** Not supported: a native component cannot be hidden by this method.
+	 * Use a client-side attribute instead, such as {@code style="display:none"}.
+	 * @throws UnsupportedOperationException always
+	 */
 	public boolean setVisible(boolean visible) {
 		throw new UnsupportedOperationException("Use client-dependent attribute, such as display:none");
 	}
@@ -321,16 +341,23 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 
 	/** Sets the tag name.
 	 *
-	 * @param tag the tag name. If null or empty, plain text is assumed.
+	 * @param tag the tag name; if null or empty, plain text is assumed
+	 * @see #getTag
 	 */
 	public void setTag(String tag) throws WrongValueException {
 		_tag = tag != null && tag.length() > 0 ? tag : null;
 	}
 
+	/** Returns true: any tag name is allowed.
+	 */
 	public boolean hasTag(String tag) {
 		return true;
 	}
 
+	/** Returns whether the name can be a dynamic property: true for any name
+	 * except null and the ZUML attributes {@code use}, {@code if}, {@code unless},
+	 * {@code apply} and {@code forEach}.
+	 */
 	public boolean hasDynamicProperty(String name) {
 		return ComponentsCtrl.isReservedAttribute(name);
 	}
@@ -339,10 +366,20 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return _props != null ? _props.get(name) : null;
 	}
 
+	/** Returns the dynamic properties, which are generated as the attributes of the tag,
+	 * or null if none has been set.
+	 */
 	public Map<String, Object> getDynamicProperties() {
 		return _props;
 	}
 
+	/** Sets a dynamic property, which is generated as an attribute of the tag.
+	 * A non-null value of {@code sclass} is stored as {@code class}.
+	 * @param name the property name
+	 * @param value the value; null removes the property stored under the given
+	 * name (so pass {@code class}, not {@code sclass}, to remove the CSS class)
+	 * @throws WrongValueException if name is null
+	 */
 	public void setDynamicProperty(String name, Object value) throws WrongValueException {
 		if (name == null)
 			throw new WrongValueException("name required");
@@ -360,7 +397,11 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		}
 	}
 
-	/** The HTML helper.
+	/** The {@link Native.Helper} that generates HTML.
+	 * <p>Text is appended without encoding. When CSP nonces are enabled (the
+	 * {@code csp-enabled} and {@code csp-strict-dynamic-enabled} settings are both on),
+	 * a {@code script} or {@code style} start tag gets the CSP nonce attribute of the
+	 * current execution unless the page specifies a {@code nonce} attribute itself.
 	 */
 	public static class HtmlHelper implements Helper {
 		public Component newNative(String text) {
@@ -467,6 +508,11 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 		return new ExtraCtrl();
 	}
 
+	/** The extra controls of {@link HtmlNativeComponent}, returned by {@link #getExtraCtrl}.
+	 * It is used only by component developers.
+	 * <p>It implements {@link DirectContent}, so the component is rendered directly,
+	 * and {@link PrologAllowed}, whose prolog content is generated before the start tag.
+	 */
 	protected class ExtraCtrl implements DirectContent, PrologAllowed {
 		public void setPrologContent(String prolog) {
 			_prefix = prolog;

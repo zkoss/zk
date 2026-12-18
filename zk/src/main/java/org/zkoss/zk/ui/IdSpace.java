@@ -21,40 +21,42 @@ import java.util.Collection;
 import org.zkoss.zk.ui.ext.Scope;
 
 /**
- * Implemented by a component ({@link Component}) and a page
- * ({@link Page})
- * to denote that all its descendant and itself forms an independent ID space.
+ * Implemented by a component ({@link Component}) or a page
+ * ({@link Page}) to denote that it and all its descendants form an
+ * independent ID space.
  *
- * <p>In an ID space, ID of each component ({@link Component#getId}) must be
+ * <p>In an ID space, the ID of each component ({@link Component#getId}) must be
  * unique.
- * And, you could retrieve any component in the same ID space by calling
- * {@link #getFellow} upon any component of the same ID space.
+ * You can retrieve any component in the same ID space by calling
+ * {@link #getFellow} on any component of the same ID space.
  *
- * <p>For sake of description, components in the same ID space are called
- * fellows.
- * If the component has an ancestor which implements {@link IdSpace},
- * we say a component belongs to the ID space owned by the ancestor.
+ * <p>Components in the same ID space are called fellows.
+ * If a component has an ancestor that implements {@link IdSpace},
+ * the component belongs to the ID space owned by the nearest such ancestor.
  * If no such ancestor exists, the component belongs to the ID space
  * owned by the page.
- * The ancestor and the page is called the owner
+ * The ancestor or the page is called the owner
  * ({@link Component#getSpaceOwner}).
  *
- * <p>For sake of description, we also call the ID space as space X, if
- * the owner is component X (or page X).
- * If component Y is a child of X and also implements {@link IdSpace}
- * (a.k.a., another owner), then space X includes component Y, but
- * EXCLUDES descendants of Y. In other words, Y belongs to space X and space Y.
- * Thus, to get a child Z in the Y space, you shall X.getFellow('Y').getFellow('Z').
+ * <p>We call the ID space owned by component X (or page X) space X.
+ * If component Y is a child of X and also implements {@link IdSpace},
+ * then space X includes component Y, but
+ * EXCLUDES the descendants of Y. In other words, Y belongs to both space X
+ * and space Y.
+ * Thus, to get a child Z in space Y, call
+ * {@code X.getFellow("Y").getFellow("Z")}.
  *
- * <p>Example: Assumes component A is a child of B, B a child of C and
- * C a child of D. If only C implements {@link IdSpace}, A, B and C are all
- * belonged to the C space. D doesn't belong any space.
+ * <p>Example: assume component A is a child of B, B a child of C, and
+ * C a child of D, which is a root component of a page.
+ * If only C implements {@link IdSpace}, A, B and C all
+ * belong to space C, while D belongs to the ID space of the page.
  *
- * <p>If both C and D implements {@link IdSpace}, C and D belongs
- * to the D space while A, B and C belongs to the C space.
+ * <p>If both C and D implement {@link IdSpace}, C and D belong
+ * to space D, while A, B and C belong to space C.
  *
  * <p>Note: to make a component (deriving from {@link AbstractComponent})
- * an ID space owner, all it needs to do is to implement this interface.
+ * an ID space owner, all it needs to do is implement this interface,
+ * as {@code Window} does.
  *
  * @author tomyeh
  */
@@ -65,8 +67,9 @@ public interface IdSpace extends Scope {
 	 * <p>Unlike {@link #getFellowIfAny(String)}, it throws {@link ComponentNotFoundException}
 	 * if not found.
 	 *
-	 * @exception ComponentNotFoundException is thrown if
-	 * this component doesn't belong to any ID space
+	 * @param id the ID of the component to look for
+	 * @return the fellow with the specified ID
+	 * @exception ComponentNotFoundException if no fellow has the specified ID
 	 */
 	public Component getFellow(String id) throws ComponentNotFoundException;
 
@@ -75,10 +78,11 @@ public interface IdSpace extends Scope {
 	 * <p>Unlike {@link #getFellowIfAny(String, boolean)}, it throws {@link ComponentNotFoundException}
 	 * if not found.
 	 *
-	 * @exception ComponentNotFoundException is thrown if
-	 * this component doesn't belong to any ID space
-	 * @param recurse whether to look up the parent ID space for the
-	 * existence of the fellow
+	 * @param id the ID of the component to look for
+	 * @param recurse whether to look up the parent ID spaces as well
+	 * if not found in this one
+	 * @return the fellow with the specified ID
+	 * @exception ComponentNotFoundException if no fellow has the specified ID
 	 * @since 5.0.0
 	 */
 	public Component getFellow(String id, boolean recurse) throws ComponentNotFoundException;
@@ -86,6 +90,8 @@ public interface IdSpace extends Scope {
 	/** Returns a component of the specified ID in this ID space, or null
 	 * if not found.
 	 * <p>Unlike {@link #getFellow(String)}, it returns null if not found.
+	 * @param id the ID of the component to look for
+	 * @return the fellow with the specified ID, or null if not found
 	 */
 	public Component getFellowIfAny(String id);
 
@@ -95,27 +101,34 @@ public interface IdSpace extends Scope {
 	 * <p>Unlike {@link #getFellow(String, boolean)}, it returns null
 	 * if not found.
 	 *
-	 * @param recurse whether to look up the parent ID space for the
-	 * existence of the fellow
+	 * @param id the ID of the component to look for
+	 * @param recurse whether to look up the parent ID spaces as well
+	 * if not found in this one
+	 * @return the fellow with the specified ID, or null if not found
 	 * @since 5.0.0
 	 */
 	public Component getFellowIfAny(String id, boolean recurse);
 
 	/** Returns all fellows in this ID space.
-	 * The returned collection is readonly.
+	 * The returned collection is read-only.
+	 * @return the fellows of this ID space
 	 * @since 3.0.6
 	 */
 	public Collection<Component> getFellows();
 
-	/** Returns whether there is a fellow named with the specified component ID.
+	/** Returns whether there is a fellow with the specified component ID.
+	 * @param id the component ID to look for
+	 * @return whether there is such a fellow
 	 * @since 3.5.2
 	 */
 	public boolean hasFellow(String id);
 
-	/** Returns whether there is a fellow named with the specified component ID.
+	/** Returns whether there is a fellow with the specified component ID.
 	 *
-	 * @param recurse whether to look up the parent ID space for the
-	 * existence of the fellow
+	 * @param id the component ID to look for
+	 * @param recurse whether to look up the parent ID spaces as well
+	 * if not found in this one
+	 * @return whether there is such a fellow
 	 * @since 5.0.0
 	 */
 	public boolean hasFellow(String id, boolean recurse);
