@@ -29,11 +29,26 @@ import org.zkoss.zul.event.GroupsDataEvent;
 import org.zkoss.zul.ext.GroupsSortableModel;
 
 /**
- * A simple implementation of {@link GroupsModel}.
- * This implementation assumes the data is grouped, and the grouping structure
- * is immutable.
- * If you allow the user to re-group the content, use {@link GroupsModelArray}
- * instead.
+ * A {@link GroupsModel} whose data is grouped already: you give the children
+ * of each group, and optionally the head, the foot and the open state of
+ * each group. The groups do not change: {@link #group} does nothing unless
+ * a subclass overrides it, and {@link #sort} only sorts the children within
+ * each group. To let the user regroup the data, use {@link GroupsModelArray}.
+ *
+ * <pre>{@code
+ * String[][] data = {{"Apple", "Banana"}, {"Carrot"}};
+ * String[] heads = {"Fruit", "Vegetable"};
+ * grid.setModel(new SimpleGroupsModel<String, String, Object, Object>(data, heads));
+ * }</pre>
+ *
+ * <p>The constructors that take arrays copy the data into new lists; those
+ * that take lists use the given lists directly, so sorting reorders them.
+ * Without heads, the head of a group is the list of its children.
+ * All groups are open unless the open states are given.
+ *
+ * <p>It implements {@link ComponentCloneListener} (since 6.0.0):
+ * {@link #willClone} returns a copy of this model.
+ *
  * <p>Generics:
  * <dl>
  * <dt>D</dt><dd>The class of each data</dd>
@@ -42,9 +57,6 @@ import org.zkoss.zul.ext.GroupsSortableModel;
  * <dt>E</dt><dd>The class of each selection. It is the common base class
  * of D, H, F. In other words, D, H and F must extend from E.</dd>
  * </dl>
- * <p>For more information, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/MVC/Model/Groups_Model">ZK Developer's Reference: Groups Model</a>
- * <p>By default, the model support cloneable when the component is cloned. (since 6.0.0)
  * @author Dennis.Chen
  * @since 3.5.0
  * @see GroupsModel
@@ -55,76 +67,73 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 		implements GroupsSortableModel<D>, ComponentCloneListener, Cloneable {
 
 	/**
-	 * member field to store group data
+	 * The children of each group: {@code _data.get(i)} holds the children of
+	 * group {@code i}.
 	 */
 	protected List<List<D>> _data;
 
 	/**
-	 * member field to store group head data
+	 * The head of each group, or null if no heads were given.
 	 */
 	protected List<H> _heads;
 
 	/**
-	 * member field to store group foot data
+	 * The foot of each group, or null if no feet were given. A null element
+	 * means the group has no foot.
 	 */
 	protected List<F> _foots;
 
 	/**
-	 * member field to store group close status
+	 * Whether each group is open, or null if every group is open.
 	 */
 	protected boolean[] _opens;
 
 	/**
-	 * the sorting comparator
+	 * The comparator of the last {@link #sort}, or null if it was never called.
 	 */
 	protected Comparator<D> _sorting;
 
 	/**
-	 * is the sort ascending?
+	 * The {@code ascending} argument of the last {@link #sort}.
 	 */
 	protected boolean _sortDir;
 
 	/**
-	 * Constructs a groups data model with a two-dimensional array of data.
-	 * For example, if you have three groups and each of them have 5 elements,
-	 * then the data argument must be a 3 x 5 array.
-	 * Furthermore, data[0] is the array of elements of the first group,
-	 * data[1] is elements of the second group, and so on.
-	 * Of course, each group might have different number of elements.
+	 * Creates a model from a two-dimensional array: {@code data[0]} holds the
+	 * children of the first group, {@code data[1]} those of the second group,
+	 * and so on. Groups may have different numbers of children.
 	 *
-	 * <p>This constructor assumes there is no group foot at all.
+	 * <p>The data is copied into new lists. The groups have no head data (the
+	 * head of a group is the list of its children) and no foot.
 	 *
-	 * @param data a two-dimensional array to represent groups data,
-	 * where data[0] is the array of element of the first group,
-	 * data[1] is of the second group and so on.
+	 * @param data the children of each group
+	 * @throws NullPointerException if {@code data} is null
 	 */
 	public SimpleGroupsModel(D[][] data) {
 		this(data, null, (F[]) null);
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads. 
-	 * {@link #hasGroupfoot(int)} will always return false
-	 * @param data a 2 dimension array to represent groups data
-	 * @param heads an array to represent head data of group
+	 * Creates a model from a two-dimensional array of children and the head of
+	 * each group. The data is copied into new lists. The groups have no foot.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(Object[][])}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @throws NullPointerException if {@code data} is null
 	 */
 	public SimpleGroupsModel(D[][] data, H[] heads) {
 		this(data, heads, (F[]) null);
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads.  
-	 * The return value of {@link #hasGroupfoot(int)} and {@link #getGroupfoot(int)} 
-	 * are depends on foots. 
-	 *   
-	 * @param data a 2 dimension array to represent groups data
-	 * @param heads an array to represent head data of group
-	 * @param foots an array to represent foot data of group, if an element in this array is null, then 
-	 * {@link #hasGroupfoot(int)} will return false in corresponding index.
+	 * Creates a model from a two-dimensional array of children and the head
+	 * and foot of each group. The data is copied into new lists.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(Object[][])}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @param foots the foot of each group, or null for no feet. A group whose
+	 * element is null, or missing, has no foot.
+	 * @throws NullPointerException if {@code data} is null
 	 */
 	public SimpleGroupsModel(D[][] data, H[] heads, F[] foots) {
 		this(data != null ? ArraysX.asList(data) : (List<List<D>>) null,
@@ -133,20 +142,17 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads.  
-	 * The return value of {@link #hasGroupfoot(int)} and {@link #getGroupfoot(int)} 
-	 * are depends on foots. 
-	 *
-	 * <p>Notice that, for backward compatibility, the last argument is <code>closes</code>.
-	 * 
-	 * @param data a 2 dimension array to represent groups data
-	 * @param heads an array to represent head data of group
-	 * @param foots an array to represent foot data of group, if an element in this array is null, then 
-	 * {@link #hasGroupfoot(int)} will return false in corresponding index.
-	 * @param closes an array of boolean to represent close status of group. If not specified, then
-	 * {@link #isGroupOpened(int)} will return true in corresponding index(i.e. group is default to open)
+	 * Creates a model from a two-dimensional array of children and the head,
+	 * foot and open state of each group. The data is copied into new lists.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(Object[][])}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @param foots the foot of each group, or null for no feet. A group whose
+	 * element is null, or missing, has no foot.
+	 * @param closes despite its name, whether each group is <b>open</b>:
+	 * {@code true} opens the group. A group without an element is open; null
+	 * opens every group.
+	 * @throws NullPointerException if {@code data} is null
 	 */
 	public SimpleGroupsModel(D[][] data, H[] heads, F[] foots, boolean[] closes) {
 		this(data != null ? ArraysX.asList(data) : (List<List<D>>) null,
@@ -155,16 +161,17 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Constructs a groups data model with a two-dimensional list of data.
-	 * For example, if you have three groups and each of them have 5 elements,
-	 * then the data argument must be a 3 x 5 list.
-	 * Furthermore, <code>list.get(0)</code> is the elements of the first group,
-	 * <code>list.get(1)</code> is the elements of the second group, and so on.
-	 * Of course, each group might have different number of elements.
+	 * Creates a model from a two-dimensional list: {@code data.get(0)} holds
+	 * the children of the first group, {@code data.get(1)} those of the second
+	 * group, and so on. Groups may have different numbers of children.
 	 *
-	 * <p>This constructor assumes there is no group foot at all.
+	 * <p>The lists are used directly, not copied: {@link #sort} reorders the
+	 * list of each group, so they must be modifiable to be sorted. The groups
+	 * have no head data (the head of a group is the list of its children) and
+	 * no foot.
 	 *
-	 * @param data a two-dimensional list to represent groups data.
+	 * @param data the children of each group
+	 * @throws NullPointerException if {@code data} is null
 	 * @since 6.0.1
 	 */
 	public SimpleGroupsModel(List<List<D>> data) {
@@ -172,12 +179,13 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads. 
-	 * {@link #hasGroupfoot(int)} will always return false
-	 * @param data a two dimensional list to represent groups data
-	 * @param heads a list to represent head data of group
+	 * Creates a model from a two-dimensional list of children and the head of
+	 * each group. The lists are used directly, not copied. The groups have no
+	 * foot.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(List)}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @throws NullPointerException if {@code data} is null
 	 * @since 6.0.1
 	 */
 	public SimpleGroupsModel(List<List<D>> data, List<H> heads) {
@@ -185,16 +193,14 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads.  
-	 * The return value of {@link #hasGroupfoot(int)} and {@link #getGroupfoot(int)} 
-	 * are depends on foots. 
-	 *   
-	 * @param data a two dimensional list to represent groups data
-	 * @param heads a list to represent head data of group
-	 * @param foots a list to represent foot data of group, if an element in this list is null, then 
-	 * {@link #hasGroupfoot(int)} will return false in corresponding index.
+	 * Creates a model from a two-dimensional list of children and the head and
+	 * foot of each group. The lists are used directly, not copied.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(List)}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @param foots the foot of each group, or null for no feet. A group whose
+	 * element is null, or missing, has no foot.
+	 * @throws NullPointerException if {@code data} is null
 	 * @since 6.0.1
 	 */
 	public SimpleGroupsModel(List<List<D>> data, List<H> heads, List<F> foots) {
@@ -206,21 +212,19 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Constructor
-	 * When using this constructor , 
-	 * {@link #getGroup(int)} will return the corresponding Object depends on heads.  
-	 * The return value of {@link #hasGroupfoot(int)} and {@link #getGroupfoot(int)} 
-	 * are depends on foots. 
-	 *
-	 * <p>Notice that, for backward compatibility, the last argument is <code>closes</code>.
-	 * 
-	 * @param data a two dimensional list to represent groups data
-	 * @param heads a list to represent head data of group
-	 * @param foots a list to represent foot data of group, if an element in this list is null, then 
-	 * {@link #hasGroupfoot(int)} will return false in corresponding index.
-	 * @param closes an array of boolean to represent close status of group. If not specified, then
-	 * {@link #isGroupOpened(int)} will return true in corresponding index(i.e. group is default to open)
-	 * @since 6.0.1  
+	 * Creates a model from a two-dimensional list of children and the head,
+	 * foot and open state of each group. The lists are used directly, not
+	 * copied; the open states are copied.
+	 * @param data the children of each group; see {@link #SimpleGroupsModel(List)}
+	 * @param heads the head of each group, returned by {@link #getGroup}, or
+	 * null to use the list of the children as the head
+	 * @param foots the foot of each group, or null for no feet. A group whose
+	 * element is null, or missing, has no foot.
+	 * @param closes despite its name, whether each group is <b>open</b>:
+	 * {@code true} opens the group. A group without an element is open; null
+	 * opens every group.
+	 * @throws NullPointerException if {@code data} is null
+	 * @since 6.0.1
 	 */
 	public SimpleGroupsModel(List<List<D>> data, List<H> heads, List<F> foots, boolean[] closes) {
 		if (data == null)
@@ -247,9 +251,9 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 		return _data.get(groupIndex).size();
 	}
 
-	/** Returns the data representing the group.
-	 * It is H, if heads is specified in the constructor, or D[] if
-	 * not specified.
+	/** Returns the head of the group: the element of the heads given to the
+	 * constructor, or the list of the group's children ({@code List<D>}) if
+	 * no heads were given.
 	 */
 	public Object getGroup(int groupIndex) {
 		return _heads == null ? _data.get(groupIndex) : _heads.get(groupIndex);
@@ -271,14 +275,32 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 		return _opens == null || _opens[groupIndex];
 	}
 
+	/** {@inheritDoc}
+	 * <p>On a change, it fires a {@link GroupsDataEvent#GROUPS_OPENED} event.
+	 * Unlike what {@link GroupsModel#addOpenGroup} describes, it returns true,
+	 * without any change, while the model was created without a {@code closes}
+	 * array and no group has been closed since.
+	 */
 	public boolean addOpenGroup(int groupIndex) {
 		return setOpenGroup0(groupIndex, true);
 	}
 
+	/** {@inheritDoc}
+	 * <p>On a change, it fires a {@link GroupsDataEvent#GROUPS_OPENED} event.
+	 */
 	public boolean removeOpenGroup(int groupIndex) {
 		return setOpenGroup0(groupIndex, false);
 	}
 
+	/** Opens or closes the group at the specified index. It implements
+	 * {@link #addOpenGroup} and {@link #removeOpenGroup}.
+	 * <p>On a change, it fires a {@link GroupsDataEvent#GROUPS_OPENED} event.
+	 * @param groupIndex the index of the group
+	 * @param open whether to open the group
+	 * @return true if the state changed, or if {@code open} is true while the
+	 * model was created without a {@code closes} array and no group has been
+	 * closed since; false otherwise
+	 */
 	public boolean setOpenGroup0(int groupIndex, boolean open) {
 		if (_opens == null) {
 			if (open)
@@ -297,16 +319,25 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Do nothing in default implementation, however developer can override it to 
-	 * re-group by manipulating {@link #_data},{@link #_heads},{@link #_foots}
+	 * Does nothing: the groups of this model are fixed. A subclass can
+	 * override it to regroup the data by changing {@link #_data},
+	 * {@link #_heads}, {@link #_foots} and {@link #_opens}, and then firing a
+	 * {@link GroupsDataEvent#GROUPS_RESET} event with {@link #fireEvent}.
 	 */
 	public void group(Comparator<D> cmpr, boolean ascending, int colIndex) {
 	}
 
 	/**
-	 * Sort each data in each group by Comparator, developer could override
-	 * {@link #sortGroupData(Object, List, Comparator, boolean, int)} (Since 6.0.1)
-	 * to customize.
+	 * Sorts the children of each group with the given comparator, by calling
+	 * {@link #sortGroupData(Object, List, Comparator, boolean, int)} (since
+	 * 6.0.1) for each group; the order of the groups does not change.
+	 * It keeps {@code cmpr} and {@code ascending} for {@link #getSortDirection}
+	 * and fires a {@link GroupsDataEvent#STRUCTURE_CHANGED} event.
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
+	 * @param colIndex the index of the column, passed to
+	 * {@link #sortGroupData(Object, List, Comparator, boolean, int)}
 	 */
 	public void sort(Comparator<D> cmpr, boolean ascending, int colIndex) {
 		_sorting = cmpr;
@@ -319,22 +350,37 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/** @deprecated As of release 6.0.1, replaced with {@link #sortGroupData(Object, List, Comparator, boolean, int)}.
+	 * @param group the head of the group
+	 * @param groupdata the children of the group; the default implementation sorts
+	 * a list copy, so this array keeps its order
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending whether the order is ascending
+	 * @param colIndex the index of the column
 	 */
 	protected void sortGroupData(Object group, D[] groupdata, Comparator<D> cmpr, boolean ascending, int colIndex) {
 		sortGroupData(group, ArraysX.asList(groupdata), cmpr, ascending, colIndex);
 	}
 
 	/**
-	 * Sorts a group of data.
-	 * <p>Default: <code>Collections.sort(groupdata, cmpr)</code>
-	 * @param group the group (the same as {@link #getGroup})
-	 * @param groupdata the group of data to sort
+	 * Sorts the children of one group in place. It fires no event.
+	 * <p>Default: {@code Collections.sort(groupdata, cmpr)}; {@code ascending}
+	 * and {@code colIndex} are ignored.
+	 * @param group the head of the group (the same as {@link #getGroup})
+	 * @param groupdata the children of the group to sort
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending whether the order is ascending
+	 * @param colIndex the index of the column
 	 * @since 6.0.1
 	 */
 	protected void sortGroupData(Object group, List<D> groupdata, Comparator<D> cmpr, boolean ascending, int colIndex) {
 		Collections.sort(groupdata, cmpr);
 	}
 
+	/** Returns a copy of this model, as {@link AbstractGroupsModel#clone} does,
+	 * with copies of the data, head and foot lists and of the open states.
+	 * The lists are copied one level deep: the list of children of each
+	 * group is shared with this model.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		SimpleGroupsModel clone = (SimpleGroupsModel) super.clone();
@@ -354,13 +400,17 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	}
 
 	/**
-	 * Allows the model to clone
+	 * Returns {@link #clone()}.
 	 * @since 6.0.0
 	 */
 	public Object willClone(Component comp) {
 		return clone();
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort}, according to its
+	 * {@code ascending} argument; otherwise "natural".
+	 */
 	@Override
 	public String getSortDirection(Comparator<D> cmpr) {
 		if (Objects.equals(_sorting, cmpr))

@@ -22,8 +22,29 @@ import java.util.List;
 import de.thetaphi.forbiddenapis.SuppressForbidden;
 
 /**
- * A comparator used to compare {@link Treeitem}, if not live data,
- * or the data themselves, if live data.
+ * Compares the items of a {@link Tree} by a column, for sorting.
+ * The {@code sort="auto"} setting of a {@link Treecol} creates one.
+ *
+ * <p>What it compares depends on the objects passed to {@link #compare}:
+ * <ul>
+ * <li>{@link Treeitem}s (a tree without model): the label of the cells in
+ * the column ({@link Treecell#getLabel}); with column index -1, the value of
+ * the item ({@link Treeitem#getValue}). An item whose {@link Treerow} has no
+ * cell at the index counts as null; the items must have a treerow.</li>
+ * <li>Anything else (the nodes of a model): the objects themselves; the
+ * column index and the by-value flag are ignored.</li>
+ * </ul>
+ * The compared values, other than null, must be {@link Comparable}. When
+ * ignoring case, {@link String} and {@link Character} values are compared in
+ * upper case.
+ *
+ * <p>When comparing by value with a column index, the current implementation
+ * reads the value of the first item for both items, so two items that both
+ * have a cell at the index compare as equal.
+ *
+ * <p>A null value is placed first (or last, if null is treated as the
+ * maximum) in both ascending and descending order.
+ *
  * @since 5.0.6
  * @author jimmy
  */
@@ -38,104 +59,61 @@ public class TreeitemComparator implements Comparator, java.io.Serializable {
 	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
 
-	/** Compares with {@link Treeitem#getValue}.
-	 *
-	 * <p>It assumes the value returned by {@link Treeitem#getValue}
-	 * implements Comparable.
-	 *
-	 * <p>Note: It assumes the ascending order and case-insensitive.
-	 * If not, use {@link #TreeitemComparator(int, boolean, boolean)}
-	 * instead.
+	/** Creates a comparator of the item values ({@link Treeitem#getValue}),
+	 * in ascending order and ignoring case, with null first.
 	 */
 	public TreeitemComparator() {
 		this(-1, true, true, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the cell labels of the column at the given
+	 * index, in ascending order and ignoring case, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Treeitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>Note: It assumes the ascending order, case-insensitive and
-	 * comparing the returned values of {@link Treecell#getLabel}.
-	 * If not, use {@link #TreeitemComparator(int, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Treeitem#getValue}
-	 * is used.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Treeitem#getValue})
 	 */
 	public TreeitemComparator(int index) {
 		this(index, true, true, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the cell labels of the column at the given
+	 * index, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Treeitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>Note: it compares the returned value of {@link Treecell#getLabel}.
-	 * If you want to compare {@link Treeitem#getValue}.,
-	 * use {@link #TreeitemComparator(int, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Treeitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Treeitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
 	 */
 	public TreeitemComparator(int index, boolean ascending, boolean ignoreCase) {
 		this(index, ascending, ignoreCase, false, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Treeitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Treeitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Treeitem#getValue}.
-	 * If false, it compares {@link Treecell#getLabel}.
-	 * If true, it assumes the value returned by {@link Treeitem#getValue}
-	 * implements Comparable.
-	 * It is ignored if the index is -1.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Treeitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the item values ({@link Treeitem#getValue})
+	 * instead of the cell labels ({@link Treecell#getLabel}); see the class
+	 * documentation for a limitation.
+	 * Ignored if {@code index} is -1.
 	 */
 	public TreeitemComparator(int index, boolean ascending, boolean ignoreCase, boolean byValue) {
 		this(index, ascending, ignoreCase, byValue, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Treeitem#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * @param index which column to compare. If -1, {@link Treeitem#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Treeitem#getValue}.
-	 * If false, it compares {@link Treecell#getLabel}.
-	 * If true, it assumes the value returned by {@link Treeitem#getValue}
-	 * implements Comparable.
-	 * It is ignored if the index is -1.
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the item values ({@link Treeitem#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the item values ({@link Treeitem#getValue})
+	 * instead of the cell labels ({@link Treecell#getLabel}); see the class
+	 * documentation for a limitation.
+	 * Ignored if {@code index} is -1.
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public TreeitemComparator(int index, boolean ascending, boolean ignoreCase, boolean byValue, boolean nullAsMax) {
 		_treecol = null;
@@ -146,43 +124,42 @@ public class TreeitemComparator implements Comparator, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Compares with the column which the tree header is at.
+	/** Creates a comparator of the cell labels of the column of the given
+	 * header, with null first.
 	 *
-	 * <p>Note: it compares the returned value of {@link Treecell#getLabel}.
-	 * If you want to compare {@link Treeitem#getValue}.,
-	 * use {@link #TreeitemComparator(Treecol, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
+	 * @param treecol the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
 	 */
 	public TreeitemComparator(Treecol treecol, boolean ascending, boolean ignoreCase) {
 		this(treecol, ascending, ignoreCase, false, false);
 	}
 
-	/** Compares with the column which the tree header is at.
+	/** Creates a comparator of the column of the given header, with null first.
 	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Treeitem#getValue}.
-	 * If false, it compares {@link Treecell#getLabel}.
+	 * @param treecol the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the item values ({@link Treeitem#getValue})
+	 * instead of the cell labels ({@link Treecell#getLabel}); see the class
+	 * documentation for a limitation
 	 */
 	public TreeitemComparator(Treecol treecol, boolean ascending, boolean ignoreCase, boolean byValue) {
 		this(treecol, ascending, ignoreCase, byValue, false);
 	}
 
-	/** Compares with the column which the tree header is at.
+	/** Creates a comparator of the column of the given header.
 	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param byValue whether to compare {@link Treeitem#getValue}.
-	 * If false, it compares {@link Treecell#getLabel}.
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param treecol the header whose column is compared. Its column index is
+	 * read each time two items are compared.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param byValue true to compare the item values ({@link Treeitem#getValue})
+	 * instead of the cell labels ({@link Treecell#getLabel}); see the class
+	 * documentation for a limitation
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public TreeitemComparator(Treecol treecol, boolean ascending, boolean ignoreCase, boolean byValue,
 			boolean nullAsMax) {
@@ -194,31 +171,42 @@ public class TreeitemComparator implements Comparator, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Returns the Treecol that this comparator is associated with, or null
-	 * if not available.
+	/** Returns the tree column this comparator is associated with, or null
+	 * if it was created with a column index.
+	 * @return the column, or null if this comparator was created with a column index
 	 */
 	public Treecol getTreecol() {
 		return _treecol;
 	}
 
 	/** Returns whether the order is ascending.
+	 * @return true if the order is ascending
 	 */
 	public boolean isAscending() {
 		return _asc;
 	}
 
-	/** Returns whether to ignore case.
+	/** Returns whether case is ignored.
+	 * @return true if case is ignored
 	 */
 	public boolean shallIgnoreCase() {
 		return _igcase;
 	}
 
-	/** Returns whether to compare the returned value of {@link Treeitem#getValue}
+	/** Returns whether it compares the item values ({@link Treeitem#getValue})
+	 * instead of the cell labels.
+	 * @return true if it compares values rather than labels
 	 */
 	public boolean byValue() {
 		return _byval;
 	}
 
+	/** Compares two tree items, or two nodes of a model, as described in the
+	 * class documentation.
+	 * @throws ClassCastException if a non-null value is not {@link Comparable},
+	 * or if {@code o1} is a {@link Treeitem} and {@code o2} is a non-null object of
+	 * another type, or if the two values cannot be compared with each other
+	 */
 	@SuppressWarnings("unchecked")
 	public int compare(Object o1, Object o2) {
 		final int index = _index < 0 && _treecol != null ? _treecol.getColumnIndex() : _index;
@@ -269,6 +257,12 @@ public class TreeitemComparator implements Comparator, java.io.Serializable {
 		return c;
 	}
 
+	/** Returns whether the given object is a {@code TreeitemComparator} with
+	 * the same column index, order and case handling. The tree column, the
+	 * by-value flag and the null handling are not compared, so two
+	 * comparators created for different tree columns with the same order and
+	 * case handling are equal.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

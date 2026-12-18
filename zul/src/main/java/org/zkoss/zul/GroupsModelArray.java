@@ -30,11 +30,41 @@ import org.zkoss.zul.event.GroupsDataEvent;
 import org.zkoss.zul.ext.GroupsSortableModel;
 
 /**
- * An array implementation of {@link GroupsModel}.
- * This implementation takes a list of elements that are not grouped yet,
- * and a comparator that will be used to group them.
- * The c supports regroup array to groups depends on {@link Comparator} and {@link GroupComparator}.
- * For immutable content (no re-grouping allowed), please use {@link SimpleGroupsModel} instead.
+ * An array-based {@link GroupsModel} that groups the data itself.
+ * It takes an array of elements that are not grouped yet and a comparator;
+ * elements that the comparator considers equal form a group.
+ * For groups that are already formed and never regrouped, use
+ * {@link SimpleGroupsModel}.
+ *
+ * <pre>{@code
+ * Object[][] data = {{"Fruit", "Apple"}, {"Vegetable", "Carrot"}, {"Fruit", "Banana"}};
+ * GroupsModelArray<Object[], Object, Object, Object> model =
+ *     new GroupsModelArray<>(data, new ArrayComparator<>(0, true));
+ * grid.setModel(model); // two groups, with the heads "Fruit" and "Vegetable"
+ * }</pre>
+ *
+ * <p>The data is grouped by the constructor, and again by {@link #group}
+ * when the user groups a {@link Listbox} or {@link Grid} by a column.
+ * Grouping takes three steps, each a protected method a subclass can
+ * override: {@link #sortDataInGroupOrder}, {@link #organizeGroup} and
+ * {@link #sortGroupData}. If the comparator is a {@link GroupComparator},
+ * {@link GroupComparator#compareGroup} sorts and groups the data and
+ * {@link Comparator#compare} sorts the elements within each group;
+ * otherwise {@link Comparator#compare} sorts and groups the data and the
+ * third step is skipped.
+ *
+ * <p>By default, the head of a group is its first element or, if that
+ * element is an array with more than {@code col} items, its item at the column
+ * index ({@link #createGroupHead});
+ * groups have no foot ({@link #createGroupFoot}) and are open
+ * ({@link #createGroupOpen}).
+ *
+ * <p>The comparator decides the order; the {@code ascending} argument of
+ * {@link #group} is only passed to the protected methods, and that of
+ * {@link #sort} is also kept for {@link #getSortDirection}.
+ *
+ * <p>It implements {@link ComponentCloneListener} (since 6.0.0):
+ * {@link #willClone} returns a copy of this model.
  *
  * <p>Generics:
  * <dl>
@@ -44,9 +74,6 @@ import org.zkoss.zul.ext.GroupsSortableModel;
  * <dt>E</dt><dd>The class of each selection. It is the common base class
  * of D, H, F. In other words, D, H and F must extend from E.</dd>
  * </dl>
- * <p>For more information, please refer to
- * <a href="http://books.zkoss.org/wiki/ZK_Developer%27s_Reference/MVC/Model/Groups_Model">ZK Developer's Reference: Groups Model</a>
- * <p>By default, the model support cloneable when the component is cloned. (since 6.0.0)
  * @author Dennis.Chen
  * @since 5.0.5
  * @see GroupsModel
@@ -58,86 +85,94 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		implements GroupsSortableModel<D>, ComponentCloneListener, Cloneable {
 
 	/**
-	 * member field to store native (original) array data
+	 * The data before grouping, sorted in the group order by
+	 * {@link #sortDataInGroupOrder}.
 	 */
 	protected D[] _nativedata;
 
 	/**
-	 * member field to store Comparator for initial grouping.
+	 * The comparator given to the constructor.
 	 */
 	protected Comparator<D> _comparator;
 
 	/**
-	 * member field to store group data
+	 * The children of each group: {@code _data[i]} holds the children of
+	 * group {@code i}. Generated in {@link #organizeGroup}.
 	 */
 	protected D[][] _data;
 
 	/**
-	 * member field to store group head data (generated in {@link #organizeGroup})
+	 * The head of each group, generated in {@link #organizeGroup}.
 	 */
 	protected Object[] _heads;
 
 	/**
-	 * member field to store group foot data (generated in {@link #organizeGroup})
+	 * The foot of each group, or null for a group without foot. Generated in
+	 * {@link #organizeGroup}.
 	 */
 	protected Object[] _foots;
 
 	/**
-	 * member field to store group close status
+	 * Whether each group is open. Generated in {@link #organizeGroup}.
 	 */
 	protected boolean[] _opens;
 
 	/**
-	 * the sorting comparator
+	 * The comparator of the last {@link #sort}, or null if it was never called.
 	 */
 	protected Comparator<D> _sorting;
 
 	/**
-	 * is the sort ascending?
+	 * The {@code ascending} argument of the last {@link #sort}.
 	 */
 	protected boolean _sortDir;
 
 	/**
-	 * Constructor with an array of data.
-	 * @param data an array data to be grouping.
-	 * @param cmpr a comparator implementation help group the data. you could implements {@link GroupComparator} to do more grouping control.<br/>
-	 * At 1st phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to sort the data.<br/>
-	 * At 2nd phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to decide which data belong to which group. 
-	 * In this phase it also invoke {@link #createGroupHead(Object[], int, int)} and {@link #createGroupFoot(Object[], int, int)} to create head of foot Object of each group.<br/>
-	 * At 3rd phase, it calls {@link Comparator#compare(Object, Object)} to sort data in each group.<br/>
+	 * Creates a model that groups a copy of the given array with the given
+	 * comparator. It is the same as {@code GroupsModelArray(data, cmpr, 0, true)}.
+	 * @param data the elements to group. The array is copied, so its order is
+	 * not changed.
+	 * @param cmpr the comparator that groups the data. Implement
+	 * {@link GroupComparator} to group with
+	 * {@link GroupComparator#compareGroup} and sort within each group with
+	 * {@link Comparator#compare}.
+	 * @throws IllegalArgumentException if {@code data} or {@code cmpr} is null
 	 */
 	public GroupsModelArray(D[] data, Comparator<D> cmpr) {
 		this(data, cmpr, 0);
 	}
 
 	/**
-	 * Constructor with an array of data.
-	 * It is the same as GroupsModelArray(data, cmpr, col, true), i.e.,
-	 * <code>data</code> will be cloned first, so <code>data</code>'s content
-	 * won't be changed.
-	 * @param data an array data to be grouping.
-	 * @param cmpr a comparator implementation help group the data. you could implements {@link GroupComparator} to do more grouping control.<br/>
-	 * At 1st phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to sort the data.<br/>
-	 * At 2nd phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to decide which data belong to which group. 
-	 * In this phase it also invoke {@link #createGroupHead(Object[], int, int)} and {@link #createGroupFoot(Object[], int, int)} to create head of foot Object of each group.<br/>
-	 * At 3rd phase, it calls {@link Comparator#compare(Object, Object)} to sort data in each group.<br/>
-	 * @param col column index associate with cmpr.
+	 * Creates a model that groups a copy of the given array with the given
+	 * comparator. It is the same as {@code GroupsModelArray(data, cmpr, col, true)}.
+	 * @param data the elements to group. The array is copied, so its order is
+	 * not changed.
+	 * @param cmpr the comparator that groups the data. Implement
+	 * {@link GroupComparator} to group with
+	 * {@link GroupComparator#compareGroup} and sort within each group with
+	 * {@link Comparator#compare}.
+	 * @param col the index of the column the comparator compares. It is
+	 * passed to the protected grouping methods; by default,
+	 * {@link #createGroupHead} uses it to pick the head from an array element.
+	 * @throws IllegalArgumentException if {@code data} or {@code cmpr} is null
 	 */
 	public GroupsModelArray(D[] data, Comparator<D> cmpr, int col) {
 		this(data, cmpr, col, true); //clone
 	}
 
 	/**
-	 * Constructor with an array of data.
-	 * @param data an array data to be grouping.
-	 * @param cmpr a comparator implementation help group the data. you could implements {@link GroupComparator} to do more grouping control.<br/>
-	 * At 1st phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to sort the data.<br/>
-	 * At 2nd phase, it calls {@link Comparator#compare(Object, Object)} or {@link GroupComparator#compareGroup(Object, Object)} to decide which data belong to which group. 
-	 * In this phase it also invoke {@link #createGroupHead(Object[], int, int)} and {@link #createGroupFoot(Object[], int, int)} to create head of foot Object of each group.<br/>
-	 * At 3rd phase, it calls {@link Comparator#compare(Object, Object)} to sort data in each group.<br/>
-	 * @param col column index associate with cmpr.
-	 * @param clone whether to clone <code>data</code>. If not cloning,
-	 * data's content will be changed.
+	 * Creates a model that groups the given array with the given comparator.
+	 * @param data the elements to group
+	 * @param cmpr the comparator that groups the data. Implement
+	 * {@link GroupComparator} to group with
+	 * {@link GroupComparator#compareGroup} and sort within each group with
+	 * {@link Comparator#compare}.
+	 * @param col the index of the column the comparator compares. It is
+	 * passed to the protected grouping methods; by default,
+	 * {@link #createGroupHead} uses it to pick the head from an array element.
+	 * @param clone whether to copy {@code data} first. If false, the model
+	 * uses the array directly and sorts it in place.
+	 * @throws IllegalArgumentException if {@code data} or {@code cmpr} is null
 	 * @since 5.0.6
 	 */
 	public GroupsModelArray(D[] data, Comparator<D> cmpr, int col, boolean clone) {
@@ -174,6 +209,16 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		return _foots == null ? false : _foots[groupIndex] != null;
 	}
 
+	/** Sorts the children of each group with the given comparator, by calling
+	 * {@link #sortGroupData} for each group; the order of the groups does not
+	 * change. It keeps {@code cmpr} and {@code ascending} for
+	 * {@link #getSortDirection} and fires a
+	 * {@link GroupsDataEvent#STRUCTURE_CHANGED} event.
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending kept for {@link #getSortDirection}; the order comes
+	 * from {@code cmpr}
+	 * @param col the index of the column, passed to {@link #sortGroupData}
+	 */
 	public void sort(Comparator<D> cmpr, boolean ascending, int col) {
 		_sorting = cmpr;
 		_sortDir = ascending;
@@ -182,6 +227,16 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		fireEvent(GroupsDataEvent.STRUCTURE_CHANGED, -1, -1, -1);
 	}
 
+	/** Groups all data again with the given comparator, as described in the
+	 * class documentation, and fires a {@link GroupsDataEvent#GROUPS_RESET}
+	 * event. The heads, feet and open states of the groups are created again.
+	 * @param cmpr the comparator that groups the data; a
+	 * {@link GroupComparator} also sorts within each group
+	 * @param ascending passed to the protected grouping methods; the order
+	 * comes from {@code cmpr}
+	 * @param col the index of the column, passed to the protected grouping
+	 * methods
+	 */
 	public void group(final Comparator<D> cmpr, boolean ascending, int col) {
 		Comparator<D> cmprx;
 		if (cmpr instanceof GroupComparator) {
@@ -202,10 +257,16 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		fireEvent(GroupsDataEvent.GROUPS_RESET, -1, -1, -1);
 	}
 
+	/** {@inheritDoc}
+	 * <p>On a change, it fires a {@link GroupsDataEvent#GROUPS_OPENED} event.
+	 */
 	public boolean addOpenGroup(int groupIndex) {
 		return setOpenGroup0(groupIndex, true);
 	}
 
+	/** {@inheritDoc}
+	 * <p>On a change, it fires a {@link GroupsDataEvent#GROUPS_OPENED} event.
+	 */
 	public boolean removeOpenGroup(int groupIndex) {
 		return setOpenGroup0(groupIndex, false);
 	}
@@ -241,34 +302,39 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 	}
 
 	/**
-	 * Sorts data within a group. Notice that this method doesn't fire event.
-	 * <p>There are three steps to re-group data:
-	 * {@link #sortDataInGroupOrder}, {@link #organizeGroup} and then
-	 * {@link #sortGroupData}.
+	 * Sorts the children of one group. It fires no event.
 	 *
-	 * <p>It is the last step of grouping. It sorts data in the specified
-	 * group.
+	 * <p>It is the last of the three grouping steps (see
+	 * {@link #sortDataInGroupOrder} and {@link #organizeGroup}), run only when
+	 * the grouping comparator is a {@link GroupComparator}; {@link #sort}
+	 * also calls it for each group.
+	 *
+	 * <p>Default: {@code Arrays.sort(groupdata, cmpr)}; {@code ascending} and
+	 * {@code col} are ignored.
+	 * @param group the head of the group
+	 * @param groupdata the children of the group, sorted in place
+	 * @param cmpr the comparator that decides the order
+	 * @param ascending whether the order is ascending
+	 * @param col the index of the column
 	 */
 	protected void sortGroupData(H group, D[] groupdata, Comparator<D> cmpr, boolean ascending, int col) {
 		Arrays.sort(groupdata, cmpr);
 	}
 
 	/**
-	 * Organizes groups based sorted data.
+	 * Splits the data, already sorted by {@link #sortDataInGroupOrder}, into
+	 * groups. It is the second of the three grouping steps.
 	 *
-	 * <p>There are three steps to re-group data:
-	 * {@link #sortDataInGroupOrder}, {@link #organizeGroup} and then
-	 * {@link #sortGroupData}.
+	 * <p>Consecutive elements of {@link #_nativedata} for which
+	 * {@code cmpr.compare} returns 0 form a group. For each group, it fills
+	 * {@link #_data}, and fills {@link #_heads}, {@link #_foots} and
+	 * {@link #_opens} by calling {@link #createGroupHead},
+	 * {@link #createGroupFoot} and {@link #createGroupOpen}.
 	 *
-	 * <p>It is the second step of grouping. It creates group data
-	 * based on the data sorted in the group order by
-	 * {@link #sortDataInGroupOrder}.
-	 *
-	 * @param cmpr the comparator used to compare data in the group order.
-	 * Notice that the comparator is never an instance of {@link GroupComparator}.
-	 * The implementation just uses {@link Comparator#compare} to sort
-	 * the data.
-	 * @param col column index
+	 * @param cmpr the comparator that compares the data in the group order.
+	 * It is never a {@link GroupComparator}: for one, it is a comparator that
+	 * calls {@link GroupComparator#compareGroup}.
+	 * @param col the index of the column
 	 */
 	@SuppressWarnings("unchecked")
 	protected void organizeGroup(Comparator<D> cmpr, int col) {
@@ -307,11 +373,13 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 	}
 
 	/**
-	 * create group head Object, default implementation return first element of groupdata.
-	 * you can override this method to return your Object.
-	 * @param groupdata data the already in a group.
-	 * @param index group index
-	 * @param col column to group
+	 * Creates the head of a group. It is called by {@link #organizeGroup}.
+	 * <p>Default: the first element of the group or, if that element is an
+	 * array with more than {@code col} items, its item at {@code col}.
+	 * @param groupdata the elements of the group
+	 * @param index the index of the group
+	 * @param col the index of the column
+	 * @return the head of the group
 	 */
 	@SuppressWarnings("unchecked")
 	protected H createGroupHead(D[] groupdata, int index, int col) {
@@ -320,46 +388,54 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 	}
 
 	/**
-	 * create group foot Object, default implementation return null, which means no foot .
-	 * you can override this method to return your Object.
-	 * @param groupdata data the already in a group.
-	 * @param index group index
-	 * @param col column to group
+	 * Creates the foot of a group. It is called by {@link #organizeGroup}.
+	 * <p>Default: null, meaning the group has no foot.
+	 * @param groupdata the elements of the group
+	 * @param index the index of the group
+	 * @param col the index of the column
+	 * @return the foot of the group, or null for no foot
 	 */
 	protected F createGroupFoot(D[] groupdata, int index, int col) {
 		return null;
 	}
 
 	/**
-	 * Sorts the native data in the group order.
-	 * After sorted, all data in the first group shall be placed in front
-	 * of the second group, and so on.
+	 * Sorts {@link #_nativedata} in the group order, so all elements of the
+	 * first group come before those of the second group, and so on. It is the
+	 * first of the three grouping steps.
 	 *
-	 * <p>There are three steps to re-group data:
-	 * {@link #sortDataInGroupOrder}, {@link #organizeGroup} and then
-	 * {@link #sortGroupData}.
+	 * <p>Default: {@code Arrays.sort(_nativedata, cmpr)};
+	 * {@code ascending} and {@code colIndex} are ignored.
 	 *
-	 * @param cmpr the comparator used to compare data in the group order.
-	 * Notice that the comparator is never an instance of {@link GroupComparator}.
-	 * The implementation just uses {@link Comparator#compare} to sort
-	 * the data.
+	 * @param cmpr the comparator that compares the data in the group order.
+	 * It is never a {@link GroupComparator}: for one, it is a comparator that
+	 * calls {@link GroupComparator#compareGroup}.
+	 * @param ascending whether the order is ascending
+	 * @param colIndex the index of the column
 	 */
 	protected void sortDataInGroupOrder(Comparator<D> cmpr, boolean ascending, int colIndex) {
 		Arrays.sort(_nativedata, cmpr);
 	}
 
 	/**
-	 * create group open status, default implementation return true, which means open the group.
-	 * you can override this method to return your group open status.
-	 * @param groupdata data the already in a group.
-	 * @param index group index
-	 * @param col column to group
+	 * Returns whether a group is open when it is created. It is called by
+	 * {@link #organizeGroup}.
+	 * <p>Default: true.
+	 * @param groupdata the elements of the group
+	 * @param index the index of the group
+	 * @param col the index of the column
+	 * @return whether the group is open
 	 * @since 6.0.0
 	 */
 	protected boolean createGroupOpen(D[] groupdata, int index, int col) {
 		return true;
 	}
 
+	/** Returns a copy of this model, as {@link AbstractGroupsModel#clone} does,
+	 * with copies of the data, head, foot and open-state arrays. The arrays
+	 * are copied one level deep: the child array of each group is shared
+	 * with this model.
+	 */
 	@SuppressWarnings("unchecked")
 	public Object clone() {
 		GroupsModelArray clone = (GroupsModelArray) super.clone();
@@ -381,13 +457,17 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 	}
 
 	/**
-	 * Allows the model to clone
+	 * Returns {@link #clone()}.
 	 * @since 6.0.0
 	 */
 	public Object willClone(Component comp) {
 		return clone();
 	}
 
+	/** Returns whether the given object is a {@code GroupsModelArray} with
+	 * equal data, compared element by element in the current order of
+	 * {@link #_nativedata}. The grouping and the selection are not compared.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -405,6 +485,10 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 		return Objects.toString(_nativedata);
 	}
 
+	/** Returns "ascending" or "descending" if {@code cmpr} equals the
+	 * comparator of the last {@link #sort}, according to its
+	 * {@code ascending} argument; otherwise "natural".
+	 */
 	@Override
 	public String getSortDirection(Comparator<D> cmpr) {
 		if (Objects.equals(_sorting, cmpr))

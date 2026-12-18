@@ -20,8 +20,25 @@ import java.util.List;
 import de.thetaphi.forbiddenapis.SuppressForbidden;
 
 /**
- * A comparator used to compare {@link Row}, if not live data,
- * or the data themselves, if live data.
+ * Compares the rows of a {@link Grid} by a column, for sorting.
+ * The {@code sort="auto"} setting of a {@link Column} creates one.
+ *
+ * <p>What it compares depends on the objects passed to {@link #compare}:
+ * <ul>
+ * <li>{@link Row}s (a grid without model): the child of each row in the
+ * column, which is the value of a {@link Label} ({@link Label#getValue}) or
+ * otherwise the child component itself; with column index -1, the value of
+ * the row ({@link Row#getValue}). A row with no child at the index counts as
+ * null.</li>
+ * <li>Anything else (the data of a model): the objects themselves; the
+ * column index is ignored.</li>
+ * </ul>
+ * The compared values, other than null, must be {@link Comparable}. When
+ * ignoring case, {@link String} and {@link Character} values are compared in
+ * upper case.
+ *
+ * <p>A null value is placed first (or last, if null is treated as the
+ * maximum) in both ascending and descending order.
  *
  * @author jumperchen
  * @since 3.6.0
@@ -35,70 +52,41 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 	/** Whether to treat null as the maximum value. */
 	private boolean _maxnull;
 
-	/** Compares with {@link Label#getValue}.
-	 *
-	 * <p>It assumes the value returned by the label indexing in {@link Row#getChildren}.
-	 *
-	 * <p>Note: It assumes the ascending order and case-insensitive.
-	 * If not, use {@link #RowComparator(int, boolean, boolean)}
-	 * instead.
+	/** Creates a comparator of the row values ({@link Row#getValue}), in
+	 * ascending order and ignoring case, with null first.
 	 */
 	public RowComparator() {
 		this(-1, true, true, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index, in ascending
+	 * order and ignoring case, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Row#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>Note: It assumes the ascending order, case-insensitive and
-	 * comparing the returned values of {@link Label#getValue}.
-	 * If not, use {@link #RowComparator(int, boolean, boolean, boolean)}
-	 * instead.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Row#getValue}
-	 * is used.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the row values ({@link Row#getValue})
 	 */
 	public RowComparator(int index) {
 		this(index, true, true, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index, with null first.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Row#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * <p>A null value is considered as the minimum value.
-	 *
-	 * @param index which column to compare. If -1, {@link Label#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the row values ({@link Row#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
 	 */
 	public RowComparator(int index, boolean ascending, boolean ignoreCase) {
 		this(index, ascending, ignoreCase, false);
 	}
 
-	/** Compares with the column of the specified index.
+	/** Creates a comparator of the column at the given index.
 	 *
-	 * <p>0 for the first column, 1 for the second and so on
-	 *
-	 * <p>Note: -1 for {@link Row#getValue} and it assumes
-	 * the value implements Comparable.
-	 *
-	 * @param index which column to compare. If -1, {@link Row#getValue}
-	 * is used.
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param index the index of the column, starting from 0, or -1 to compare
+	 * the row values ({@link Row#getValue})
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public RowComparator(int index, boolean ascending, boolean ignoreCase, boolean nullAsMax) {
 		_column = null;
@@ -108,12 +96,13 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Compares with the column.
+	/** Creates a comparator of the column of the given header.
 	 *
-	 * @param ascending whether to sort as ascending (or descending).
-	 * @param ignoreCase whether to sort case-insensitive
-	 * @param nullAsMax whether to consider null as the maximum value.
-	 * If false, null is considered as the minimum value.
+	 * @param header the column whose cells are compared. Its index among the
+	 * columns is looked up at the first comparison and kept afterwards.
+	 * @param ascending true for ascending order, false for descending order
+	 * @param ignoreCase whether to ignore case
+	 * @param nullAsMax true to place null last, false to place it first
 	 */
 	public RowComparator(Column header, boolean ascending, boolean ignoreCase, boolean nullAsMax) {
 		_column = header;
@@ -123,25 +112,34 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 		_maxnull = nullAsMax;
 	}
 
-	/** Returns the column that this comparator is associated with, or null
-	 * if not available.
+	/** Returns the column this comparator is associated with, or null
+	 * if it was created with a column index.
+	 * @return the column, or null if this comparator was created with a column index
 	 */
 	public Column getColumn() {
 		return _column;
 	}
 
 	/** Returns whether the order is ascending.
+	 * @return true if the order is ascending
 	 */
 	public boolean isAscending() {
 		return _asc;
 	}
 
-	/** Returns whether to ignore case.
+	/** Returns whether case is ignored.
+	 * @return true if case is ignored
 	 */
 	public boolean shallIgnoreCase() {
 		return _igcase;
 	}
 
+	/** Compares two rows, or two elements of a model, as described in the
+	 * class documentation.
+	 * @throws ClassCastException if a non-null value is not {@link Comparable},
+	 * or if {@code o1} is a {@link Row} and {@code o2} is a non-null object of
+	 * another type, or if the two values cannot be compared with each other
+	 */
 	public int compare(Object o1, Object o2) {
 		if (_index < 0 && _column != null)
 			_index = _column.getParent().getChildren().indexOf(_column);
@@ -197,6 +195,11 @@ public class RowComparator implements Comparator<Object>, java.io.Serializable {
 		return c;
 	}
 
+	/** Returns whether the given object is a {@code RowComparator} with the
+	 * same column index, order and case handling. The column and the null
+	 * handling are not compared. The index of a comparator created with a
+	 * {@link Column} is -1 until its first comparison.
+	 */
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;

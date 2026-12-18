@@ -19,24 +19,34 @@
 package org.zkoss.zul;
 
 /**
- * An extra interface that can be implemented with {@link ListModel} to control
- * the extract of the combobox.
- * 
+ * An optional interface a {@link ListModel} implements to provide a subset
+ * of its data that matches what the user types, typically for
+ * auto-completion.
+ *
+ * <p>When the model of a {@link Combobox} implements this interface, the
+ * combobox shows only the elements of the model returned by
+ * {@link #getSubModel}, which it calls again with the text whenever the user
+ * changes it. Some EE components, such as Chosenbox and Searchbox, use it
+ * the same way.
+ *
+ * <p>{@link SimpleListModel} implements this interface;
+ * {@link ListModels#toListSubModel(ListModel)} wraps any list model.
+ * Because the shown items are a subset, the index of a combobox item is not
+ * the index of its data in this model.
+ *
  * @author jumperchen
  * @since 3.0.2
  */
 public interface ListSubModel<E> {
-	/** Returns the subset of list model data that the subset data is extract 
-	 * from combobox's list model data. It is usually used for implementation of
-	 * auto-complete.
+	/** Returns a list model holding the elements of this model that match
+	 * the given value.
 	 *
-	 * @param value the object is used to find that the content is consistent 
-	 * within list model data.
-	 * @param nRows the number of rows suggested to return (as the
-	 * returned ListModel instance). It's a suggestion for developer to
-	 * follow.
-	 * If non-positive, it means the maximal allowed rows is decided by the 
-	 * implementation of ListSubmodel.
+	 * @param value the value to match. The built-in components pass the text
+	 * the user typed, which may be empty.
+	 * @param nRows the suggested maximum number of elements to return.
+	 * A negative value means the implementation decides; the built-in
+	 * components pass -1.
+	 * @return the matching elements; must not be null
 	 * @since 3.0.2
 	 */
 	public ListModel<E> getSubModel(Object value, int nRows);
