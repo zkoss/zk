@@ -61,13 +61,18 @@ export interface BinderOptions {
 }
 /**
  * Retrieves the binder if any.
+ * @example
+ * Look up the binder of a widget and post a command to it.
+ * ```ts
+ * zkbind.$('$myWindow')?.command('save', { id: 1 });
+ * ```
  * @param n - the object to look for. If it is a string,
  * it is assumed to be UUID, unless it starts with '$'.
  * For example, `zkbind.$('uuid')` is the same as `zkbind.$('#uuid')`,
  * and both look for a widget whose ID is 'uuid'. On the other hand,
  * `zkbind.$('$id')` looks for a widget whose ID is 'id'.<br/>
  * and `zkbind.$('.className')` looks for a widget whose CSS selector is 'className'.<br/>
- * If it is an DOM element ({@link DOMElement}), it will look up
+ * If it is a DOM element (`HTMLElement`), it will look up
  * which widget it belongs to.<br/>
  * If the object is not a DOM element and has a property called
  * `target`, then `target` is assumed.
@@ -85,6 +90,8 @@ export interface BinderOptions {
  * the element whose ID is xxx. However, there is some exception
  * such as the shadow of a window.</li>
  * </ul>
+ * @returns the binder of the widget, or `undefined` if the widget is not under a
+ * binding root; if no widget is found, `zk.error` reports it and `undefined` is returned
  * @since 8.0.0
  */
 export function $(n: string | HTMLElement | zk.Event | JQuery.Event, opts?: BinderOptions): Binder | undefined {
@@ -146,7 +153,8 @@ export interface MediaQueryListWithHandler {
 }
 
 /**
- * A data binder utile widget.
+ * The client-side data binder of a binding root widget. It posts commands to the
+ * server and runs callbacks after a command has been executed.
  * @import _global_.File
  * @since 8.0.0
  */
