@@ -29,6 +29,7 @@ public interface Interpretation {
 	 * the result to the output specified in {@link DspContext}.
 	 *
 	 * @param dc the interpreter context; never null.
+	 * @throws IOException if it fails to write the output
 	 */
 	public void interpret(DspContext dc) throws DspException, IOException;
 }

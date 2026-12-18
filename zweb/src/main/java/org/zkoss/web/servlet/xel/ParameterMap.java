@@ -25,7 +25,10 @@ import java.util.Set;
 import javax.servlet.ServletRequest;
 
 /**
- * Represents a parameter map.
+ * Represents a parameter map: the keys are the parameter names of the request,
+ * and the values are what {@link ServletRequest#getParameter} returns.
+ * Modifying it is not supported: put and removing an existing entry throw
+ * UnsupportedOperationException.
  * @author tomyeh
  * @since 5.0.0
  */
@@ -33,6 +36,9 @@ public class ParameterMap extends StringKeysMap<String> {
 	private final ServletRequest _request;
 	private Set<Map.Entry<String, String>> _entries;
 
+	/** Constructs a parameter map of the given request.
+	 * @param request the request
+	 */
 	public ParameterMap(ServletRequest request) {
 		_request = request;
 	}

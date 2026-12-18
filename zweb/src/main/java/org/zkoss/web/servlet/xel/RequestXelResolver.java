@@ -39,6 +39,14 @@ import org.zkoss.xel.XelException;
  * A XEL variable resolver that is based on Servlet request, response,
  * and EL.
  *
+ * <p>It resolves the implicit objects of EL: pageContext, pageScope (always
+ * empty), requestScope, sessionScope, applicationScope, param, paramValues,
+ * header, headerValues, initParam and cookie (a map of cookie name to
+ * Cookie). Any other name is looked up as an
+ * attribute of the request, the session and then the servlet context.
+ * A map is empty if what it reads from is not available, e.g., there is no
+ * session. The session is never created.
+ *
  * @author tomyeh
  * @since 3.0.0
  */
@@ -54,9 +62,9 @@ public abstract class RequestXelResolver implements VariableResolver {
 
 	/** Request-based resolver.
 	 * @param ctx the context; which might be null
-	 * @param request the request. It cannot be null.
-	 * @param response the response, which might bell.
-	 * @exception IllegalArgumentException if request is null.
+	 * @param request the request. If null, the request-based variables
+	 * resolve to empty maps.
+	 * @param response the response, which might be null.
 	 */
 	public RequestXelResolver(ServletContext ctx, ServletRequest request, ServletResponse response) {
 		_ctx = ctx;
@@ -64,37 +72,54 @@ public abstract class RequestXelResolver implements VariableResolver {
 		_response = response;
 	}
 
+	/** Request-based resolver without a response.
+	 * @param ctx the context; which might be null
+	 * @param request the request
+	 */
 	public RequestXelResolver(ServletContext ctx, ServletRequest request) {
 		this(ctx, request, null);
 	}
 
+	/** Request-based resolver without a servlet context and a response.
+	 * @param request the request
+	 */
 	public RequestXelResolver(ServletRequest request) {
 		this(null, request, null);
 	}
 
 	/** Returns the expression factory (never null).
 	 * <p>The deriving class must override it.
+	 * @return the expression factory
 	 */
 	public abstract ExpressionFactory getExpressionFactory();
 
-	/** Returns the page context. */
+	/** Returns the page context.
+	 * @return the page context, whose getServletConfig always returns null and whose
+	 * getSession returns the existing session, or null
+	 */
 	public PageContext getPageContext() {
 		if (_pc == null)
 			_pc = new PageContextImpl();
 		return _pc;
 	}
 
-	/** Returns the request. */
+	/** Returns the request.
+	 * @return the request
+	 */
 	public ServletRequest getRequest() {
 		return _request;
 	}
 
-	/** Returns the response. */
+	/** Returns the response.
+	 * @return the response, or null if not available
+	 */
 	public ServletResponse getResponse() {
 		return _response;
 	}
 
-	/** Returns the context. */
+	/** Returns the context.
+	 * @return the servlet context, or null if not available
+	 */
 	public ServletContext getServletContext() {
 		return _ctx;
 	}

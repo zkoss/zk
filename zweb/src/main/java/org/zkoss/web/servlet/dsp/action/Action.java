@@ -31,7 +31,9 @@ public interface Action {
 	/** Processes the action and renders the output to
 	 * {@link ActionContext#getOut}.
 	 *
+	 * @param ac the context of this action
 	 * @param nested whether there is any nested content.
+	 * @throws IOException if it fails to write the output
 	 */
 	public void render(ActionContext ac, boolean nested) throws DspException, IOException;
 }

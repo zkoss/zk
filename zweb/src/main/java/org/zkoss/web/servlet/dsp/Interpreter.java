@@ -43,6 +43,9 @@ public class Interpreter {
 	 *
 	 * <p>It determines the content type by looking the extension.
 	 * Note: it considers the extension of "a.css.dsp" as "css".
+	 * @param path the path or URI, which may contain a session ID after ";"
+	 * @return the content type of the extension, or null if none is available or path is
+	 * null
 	 */
 	public static final String getContentType(String path) {
 		if (path == null)
@@ -74,12 +77,16 @@ public class Interpreter {
 
 	/** Parses a content to a meta format called {@link Interpretation}.
 	 *
-	 * @param xelc the context formation for evaluating ZUL expressions.
+	 * @param content the content of DSP to parse
+	 * @param xelc the XEL context for evaluating expressions.
 	 * It can be null, in which case no additional functions
 	 * and variable resolvers are initialized at the beginning.
 	 * @param ctype the content type. Optional. It is used only if
 	 * no page action at all. If it is not specified and not page
 	 * action, "text/html" is assumed.
+	 * @param loc the locator used to locate resources, such as taglib
+	 * @return the parsed result
+	 * @throws IOException if it fails to read a resource, such as a taglib
 	 * @since 3.0.0
 	 */
 	public final Interpretation parse(String content, String ctype, XelContext xelc, Locator loc)
@@ -95,6 +102,8 @@ public class Interpreter {
 	 * @param ctype the content type. Optional. It is used only if
 	 * no page action at all. If it is not specified and not page
 	 * action, "text/html" is assumed.
+	 * @param xelc the XEL context, which is passed to {@link #parse}. It can be null.
+	 * @throws IOException if it fails to read a resource or to write the output
 	 * @since 3.0.0
 	 */
 	public final void interpret(DspContext dc, String content, String ctype, XelContext xelc)
@@ -106,6 +115,10 @@ public class Interpreter {
 	 * It actually wraps the HTTP request into {@link DspContext}
 	 * and then invoke {@link #interpret(DspContext, String, String, XelContext)}.
 	 *
+	 * @param ctx the servlet context
+	 * @param request the request
+	 * @param response the response; the result is written to response.getWriter()
+	 * @param content the content of DSP to interpret
 	 * @param locator used to locate resources, such as taglib.
 	 * If null is specified, the locator for the specified servlet context is
 	 * used. (In other words, we use {@link org.zkoss.web.util.resource.ServletContextLocator}
@@ -113,6 +126,7 @@ public class Interpreter {
 	 * @param ctype the content type. Optional. It is used only if
 	 * no page action at all. If it is not specified and not page
 	 * action, "text/html" is assumed.
+	 * @throws IOException if it fails to read a resource or to write the output
 	 */
 	public final void interpret(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,
 			String content, String ctype, Locator locator) throws DspException, IOException, XelException {
@@ -123,16 +137,21 @@ public class Interpreter {
 	 * It actually wraps the HTTP request into {@link DspContext}
 	 * and then invoke {@link #interpret(DspContext, String, String, XelContext)}.
 	 *
+	 * @param ctx the servlet context
+	 * @param request the request
+	 * @param response the response
+	 * @param out the output to generate the result.
+	 * If null, it is the same as {@link #interpret(ServletContext,HttpServletRequest,HttpServletResponse,String,String,Locator)}
+	 * In other words, response.getWriter() is used.
+	 * @param content the content of DSP to interpret
+	 * @param ctype the content type. Optional. It is used only if
+	 * no page action at all. If it is not specified and not page
+	 * action, "text/html" is assumed.
 	 * @param locator used to locate resources, such as taglib.
 	 * If null is specified, the locator for the specified servlet context is
 	 * used. (In other words, we use {@link org.zkoss.web.util.resource.ServletContextLocator}
 	 * if locator is null).
-	 * @param ctype the content type. Optional. It is used only if
-	 * no page action at all. If it is not specified and not page
-	 * action, "text/html" is assumed.
-	 * @param out the output to generate the result.
-	 * If null, it is the same as {@link #interpret(ServletContext,HttpServletRequest,HttpServletResponse,String,String,Locator)}
-	 * In other words, response.getWriter() is used.
+	 * @throws IOException if it fails to read a resource or to write the output
 	 * @since 2.4.1
 	 */
 	public final void interpret(ServletContext ctx, HttpServletRequest request, HttpServletResponse response,

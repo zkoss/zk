@@ -39,22 +39,28 @@ import org.zkoss.xel.VariableResolver;
  */
 public interface RequestContext {
 	/** Returns the writer, never null.
+	 * @return the writer
+	 * @throws IOException if the writer cannot be obtained
 	 */
 	public Writer getOut() throws IOException;
 
 	/** Returns the request, or null if not available.
+	 * @return the request, or null if not available
 	 */
 	public ServletRequest getRequest();
 
 	/** Returns the response, or null if not available.
+	 * @return the response, or null if not available
 	 */
 	public ServletResponse getResponse();
 
-	/** Returns the request, or null if not available.
+	/** Returns the servlet context, or null if not available.
+	 * @return the servlet context, or null if not available
 	 */
 	public ServletContext getServletContext();
 
 	/** Returns the variable resolver.
+	 * @return the variable resolver
 	 */
 	public VariableResolver getVariableResolver();
 }

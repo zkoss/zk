@@ -25,6 +25,8 @@ import org.zkoss.web.servlet.dsp.DspException;
 
 /**
  * Generates the specified value into a string.
+ * Nothing is output if the value is null or empty, unless {@link #setNbsp}
+ * is set. It does not allow nested content: a {@link DspException} is thrown.
  *
  * @author tomyeh
  */
@@ -36,52 +38,70 @@ public class Out extends AbstractAction {
 	private boolean _pre;
 
 	/** Returns whether to escape XML.
-	 * Default: true.
+	 * It encodes the characters that are special in HTML, such as &lt; and &amp;.
+	 * <p>Default: true.
+	 * @return whether to escape XML
 	 */
 	public boolean getEscapeXML() {
 		return _escapeXML;
 	}
 
 	/** Sets whether to escape XML.
+	 * @param escapeXML whether to escape XML
+	 * @see #getEscapeXML
 	 */
 	public void setEscapeXML(boolean escapeXML) {
 		_escapeXML = escapeXML;
 	}
 
 	/** Returns whether to generate &amp;nbsp; if the content is empty.
-	 * Default: false.
+	 * <p>Note: the current implementation returns the escape-XML flag
+	 * ({@link #getEscapeXML}), not the value set by {@link #setNbsp}.
+	 * @return whether to generate &amp;nbsp; if the content is empty
 	 */
 	public boolean getNbsp() {
 		return _escapeXML;
 	}
 
 	/** Sets whether to generate &amp;nbsp; if the content is empty.
+	 * Here, empty also means the value consists of white spaces only.
+	 * @param nbsp whether to generate &amp;nbsp; instead of nothing
+	 * @see #getNbsp
 	 */
 	public void setNbsp(boolean nbsp) {
 		_nbsp = nbsp;
 	}
 
 	/** Returns the value.
-	 * Default: null.
+	 * <p>Default: null.
+	 * @return the value to output
 	 */
 	public String getValue() {
 		return _value;
 	}
 
 	/** Sets the value.
+	 * @param value the value to output
+	 * @see #getValue
 	 */
 	public void setValue(String value) {
 		_value = value;
 	}
 
-	/** Returns the maxlength of bytes to output.
+	/** Returns the maximum number of characters to output.
+	 * If the value is longer, it is cut to that length, the white spaces at
+	 * the cut are removed and "..." is appended.
 	 * <p>Default: 0 (no limit).
+	 * @return the maximum number of characters; zero or negative means no limit
 	 */
 	public int getMaxlength() {
 		return _maxlength;
 	}
 
 	/** Sets the maxlength to output.
+	 * @param maxlength the maximum number of characters; zero or negative
+	 * means no limit
+	 * @see #getMaxlength
 	 */
 	public void setMaxlength(int maxlength) {
 		_maxlength = maxlength;
@@ -89,6 +109,10 @@ public class Out extends AbstractAction {
 
 	/**
 	 * Sets whether to preserve the white spaces, such as space.
+	 * It takes effect only if XML is escaped ({@link #getEscapeXML}): each
+	 * space is output as &amp;nbsp;.
+	 * @param pre whether to preserve the white spaces
+	 * @see #isPre
 	 * @since 3.6.3.
 	 */
 	public void setPre(boolean pre) {
@@ -99,6 +123,7 @@ public class Out extends AbstractAction {
 	 * Returns whether to preserve the white spaces, such as space.
 	 * <p> Default: false;
 	 *
+	 * @return whether to preserve the white spaces
 	 * @since 3.6.3.
 	 */
 	public boolean isPre() {

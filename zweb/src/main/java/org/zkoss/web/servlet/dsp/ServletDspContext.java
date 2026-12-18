@@ -54,6 +54,9 @@ public class ServletDspContext implements DspContext {
 	/**
 	 * Constructor.
 	 *
+	 * @param ctx the servlet context
+	 * @param request the request
+	 * @param response the response
 	 * @param locator used to locate resources, such as taglib.
 	 * If null is specified, the locator for the specified servlet context
 	 * is used. (In other words, we use ServletContextLocator(ctx), if locator is null).
@@ -66,12 +69,15 @@ public class ServletDspContext implements DspContext {
 	/**
 	 * Constructor with the specified writer.
 	 *
-	 * @param locator used to locate resources, such as taglib.
-	 * If null is specified, the locator for the specified servlet context
-	 * is used. (In other words, we use ServletContextLocator(ctx), if locator is null).
+	 * @param ctx the servlet context
+	 * @param request the request
+	 * @param response the response
 	 * @param out the output to generate the result.
 	 * If null, it is the same as {@link #ServletDspContext(ServletContext,HttpServletRequest,HttpServletResponse,Locator)}
 	 * In other words, response.getWriter() is used.
+	 * @param locator used to locate resources, such as taglib.
+	 * If null is specified, the locator for the specified servlet context
+	 * is used. (In other words, we use ServletContextLocator(ctx), if locator is null).
 	 * @since 2.4.1
 	 */
 	public ServletDspContext(ServletContext ctx, HttpServletRequest request, HttpServletResponse response, Writer out,
