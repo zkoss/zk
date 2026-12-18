@@ -44,6 +44,8 @@ public class NativeInfo extends ComponentInfo {
 	 * @param parent the parent info (never null).
 	 * @param compdef the component definition (never null).
 	 * @param tag the name of the tag
+	 * @throws IllegalArgumentException if compdef is not a native component
+	 * definition ({@link ComponentDefinition#isNative}).
 	 */
 	public NativeInfo(NodeInfo parent, ComponentDefinition compdef, String tag) {
 		super(parent, compdef, tag);
@@ -55,13 +57,19 @@ public class NativeInfo extends ComponentInfo {
 	 * @param evlar the evaluator (never null).
 	 * @param compdef the component definition (never null).
 	 * @param tag the name of the tag
+	 * (unlike {@link #NativeInfo(NodeInfo, ComponentDefinition, String)},
+	 * this constructor does not check whether compdef is native).
 	 * @since 3.5.0
 	 */
 	public NativeInfo(EvaluatorRef evlar, ComponentDefinition compdef, String tag) {
 		super(evlar, compdef, tag);
 	}
 
-	/** Returns a readonly list of the declared namespaces (never null).
+	/** Returns the declared namespaces (never null).
+	 * The list is empty if none was added. Do not modify it; use
+	 * {@link #addDeclaredNamespace} instead.
+	 *
+	 * @return the declared namespaces in the order they were added
 	 */
 	public List<Namespace> getDeclaredNamespaces() {
 		if (_dns != null)
@@ -70,6 +78,10 @@ public class NativeInfo extends ComponentInfo {
 	}
 
 	/** Adds a declared namespace.
+	 * When {@link #newInstance} creates a component, each namespace is
+	 * added to it by {@link Native#addDeclaredNamespace}.
+	 *
+	 * @param ns the namespace to add. It is not checked here.
 	 */
 	public void addDeclaredNamespace(Namespace ns) {
 		if (_dns == null)
@@ -77,13 +89,18 @@ public class NativeInfo extends ComponentInfo {
 		_dns.add(ns);
 	}
 
-	/** Returns a readonly list of the prolog children ({@link NativeInfo}).
-	 * A prolog child is a special child of {@link NativeInfo}.
-	 * (it is not part of {@link #getChildren}
-	 * that is used to optimize the native components such that
-	 * ZK can use one native components to represent several {@link NativeInfo}.
-	 * In other words, a prolog child won't be created as part of
+	/** Returns the prolog children (never null).
+	 * A prolog child is a child (a native or text node) that is not part of
+	 * {@link #getChildren}. The parser moves the leading children that are
+	 * native or text nodes without descendants here, so ZK can render
+	 * them as part of the native component's prolog content, rather than
+	 * creating a component for each of them.
+	 * The list is empty if there is none. Do not modify it; use
+	 * {@link #addPrologChild} instead.
+	 *
 	 * <p>The prolog children must be rendered before {@link #getChildren}.
+	 *
+	 * @return the prolog children in the order they were added
 	 */
 	public List<NodeInfo> getPrologChildren() {
 		if (_prokids != null)
@@ -91,8 +108,16 @@ public class NativeInfo extends ComponentInfo {
 		return Collections.emptyList();
 	}
 
-	/** Returns a readonly list of the epilog children ({@link NativeInfo}).
-	 * The epilog children must be rendered after {@link #getChildren}.
+	/** Returns the epilog children (never null).
+	 * An epilog child is a child (a native or text node) that is not part of
+	 * {@link #getChildren}; it is the counterpart of
+	 * {@link #getPrologChildren} for the trailing children.
+	 * The list is empty if there is none. Do not modify it; use
+	 * {@link #addEpilogChild} instead.
+	 *
+	 * <p>The epilog children must be rendered after {@link #getChildren}.
+	 *
+	 * @return the epilog children in the order they were added
 	 */
 	public List<NodeInfo> getEpilogChildren() {
 		if (_epikids != null)
@@ -105,6 +130,12 @@ public class NativeInfo extends ComponentInfo {
 	 * <p>Note: if child belong to other {@link ComponentInfo},
 	 * you have to remove them first before calling this method.
 	 * Otherwise, the result is unpredictable.
+	 *
+	 * <p>If the tag of this info is <code>script</code> (case-insensitive) and
+	 * child is a {@link TextInfo}, the characters &lt; and &gt; of its raw
+	 * value are replaced with <code>&#92;u003c</code> and <code>&#92;u003e</code>,
+	 * and a new {@link TextInfo} with the same evaluator reference is added
+	 * instead of child.
 	 *
 	 * @param child the prolog child.
 	 * @see #getPrologChildren
@@ -150,9 +181,11 @@ public class NativeInfo extends ComponentInfo {
 
 	/** Adds an epilog child.
 	 *
-	 * @param child the epilog child. If child belongs to {@link #getChildren},
-	 * it will be removed first.
-	 * @see #getPrologChildren
+	 * <p>Unlike {@link #addPrologChild}, it does nothing else but add the child.
+	 * If child belongs to {@link #getChildren}, it is not removed from there.
+	 *
+	 * @param child the epilog child.
+	 * @see #getEpilogChildren
 	 */
 	public void addEpilogChild(NodeInfo child) {
 		if (_epikids == null)
@@ -164,8 +197,12 @@ public class NativeInfo extends ComponentInfo {
 	 * Each native info has at most one split child.
 	 * If a native info has a single child and the child is also
 	 * a native info, we can merge them by making the child as
-	 * the split child.
+	 * the split child. The parser does it unless the child has a forEach or
+	 * a condition (if/unless).
+	 * ZK renders the first half of the split child after the prolog
+	 * children, and the second half before the epilog children.
 	 *
+	 * @return the split child, or null if not available
 	 * @since 3.0.0
 	 */
 	public NativeInfo getSplitChild() {
@@ -173,6 +210,8 @@ public class NativeInfo extends ComponentInfo {
 	}
 
 	/** Sets the split kid.
+	 *
+	 * @param child the split child, or null to clear it.
 	 * @see #getSplitChild
 	 * @since 3.0.0
 	 */

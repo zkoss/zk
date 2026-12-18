@@ -34,12 +34,14 @@ abstract class ConditionLeafInfo extends LeafInfo implements Condition {
 	}
 
 	/** Sets the effectiveness condition.
+	 * @param cond the condition, or null to clear it
 	 */
 	public void setCondition(ConditionImpl cond) {
 		_cond = cond;
 	}
 
 	/** Tests if the condition is set
+	 * @return true if the condition is set
 	 */
 	public boolean withCondition() {
 		return _cond != null;

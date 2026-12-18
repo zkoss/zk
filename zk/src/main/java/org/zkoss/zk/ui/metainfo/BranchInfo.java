@@ -47,18 +47,21 @@ abstract class BranchInfo extends LeafInfo implements Condition {
 	}
 
 	/** Returns the effectiveness condition.
+	 * @return the condition, or null if not set
 	 */
 	public ConditionImpl getCondition() {
 		return _cond;
 	}
 
 	/** Sets the effectiveness condition.
+	 * @param cond the condition, or null to clear it
 	 */
 	public void setCondition(ConditionImpl cond) {
 		_cond = cond;
 	}
 
 	/** Tests if the condition is set
+	 * @return true if the condition is set
 	 */
 	public boolean withCondition() {
 		return _cond != null;

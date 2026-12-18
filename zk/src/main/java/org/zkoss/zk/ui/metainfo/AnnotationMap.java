@@ -42,6 +42,7 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 	private Map<String, Map<String, List<Annotation>>> _annots;
 
 	/** Returns whether no annotation at all.
+	 * @return true if this map holds no annotation
 	 */
 	public boolean isEmpty() {
 		return _annots == null || _annots.isEmpty();
@@ -49,11 +50,15 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 
 	/** Returns the annotation associated with the specified
 	 * property, or null if not available.
+	 * If the same annotation name was added several times for the property,
+	 * the returned annotation is a new one that merges their attributes
+	 * (the values of an attribute with the same name are concatenated).
 	 *
 	 * @param annotName the annotation name
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with the
 	 * component (rather than a particular property).
+	 * @return the annotation, or null if not found
 	 */
 	public Annotation getAnnotation(String propName, String annotName) {
 		if (_annots != null) {
@@ -79,11 +84,15 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 
 	/** Returns the annotations associated with the specified
 	 * property. It never returns null.
+	 * Unlike {@link #getAnnotation}, each annotation added is returned as is,
+	 * without being merged.
 	 *
 	 * @param annotName the annotation name
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with the
 	 * component (rather than a particular property).
+	 * @return the annotations in the order they were added, or an empty
+	 * list if none
 	 * @since 6.0.0
 	 */
 	public Collection<Annotation> getAnnotations(String propName, String annotName) {
@@ -98,12 +107,14 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return Collections.emptyList();
 	}
 
-	/** Returns a read-only collection of all annotations associated with the
+	/** Returns a collection of all annotations, of any name, associated with
 	 * the specified property.
+	 * The collection is a snapshot: changing it does not change this map.
 	 *
 	 * @param propName the property name, e.g., "value".
 	 * If null, this method returns the annotation(s) associated with the
 	 * component (rather than a particular property).
+	 * @return the annotations, or an empty list if none (never null)
 	 */
 	public Collection<Annotation> getAnnotations(String propName) {
 		if (_annots != null) {
@@ -118,8 +129,13 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return Collections.emptyList();
 	}
 
-	/** Returns a read-only list of the names (String) of the properties
+	/** Returns a list of the names (String) of the properties
 	 * that are associated with the specified annotation (never null).
+	 * The annotations of the component itself are not counted.
+	 * The list is a snapshot: changing it does not change this map.
+	 *
+	 * @param annotName the annotation name
+	 * @return the property names, or an empty list if none
 	 */
 	public List<String> getAnnotatedPropertiesBy(String annotName) {
 		if (_annots != null) {
@@ -137,8 +153,12 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return Collections.emptyList();
 	}
 
-	/** Returns a read-only list of the name (String) of properties that
+	/** Returns a list of the name (String) of properties that
 	 * are associated at least one annotation (never null).
+	 * The annotations of the component itself are not counted.
+	 * The list is a snapshot: changing it does not change this map.
+	 *
+	 * @return the property names, or an empty list if none
 	 */
 	public List<String> getAnnotatedProperties() {
 		final List<String> list = new LinkedList<String>();
@@ -152,6 +172,10 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 	}
 
 	/** Adds all annotations of the specified map to this map.
+	 * The annotations already in this map are kept, and the annotation
+	 * instances are shared with the specified map, not copied.
+	 *
+	 * @param src the map to add from. Ignored if null or empty.
 	 */
 	public void addAll(AnnotationMap src) {
 		if (src != null && !src.isEmpty()) {
@@ -185,8 +209,14 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 	/** Adds an annotation.
 	 *
 	 * @param propName the property name.
-	 * If null, this method returns the annotation(s) associated with the
-	 * component (rather than a particular property).
+	 * If null, the annotation is associated with the component (rather than
+	 * a particular property).
+	 * @param annotName the annotation name
+	 * @param annotAttrs the attributes (name to values) of the annotation.
+	 * An attribute with a null or empty name is stored as "value", and one
+	 * with null values as an empty array. If null, the annotation has no
+	 * attribute.
+	 * @param loc the location information, or null if not available
 	 * @since 6.0.0
 	 */
 	public void addAnnotation(String propName, String annotName, Map<String, String[]> annotAttrs, Location loc) {
@@ -209,6 +239,8 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 	}
 
 	/** Clones this annotation map.
+	 * The maps and lists are copied, while the annotation instances are shared.
+	 * @return the cloned map
 	 */
 	public Object clone() {
 		final AnnotationMap clone;
@@ -230,6 +262,8 @@ public class AnnotationMap implements Cloneable, java.io.Serializable {
 		return clone;
 	}
 
+	/** Returns a string representation of the annotations in this map.
+	 */
 	public String toString() {
 		return "[annot:" + _annots + ']';
 	}

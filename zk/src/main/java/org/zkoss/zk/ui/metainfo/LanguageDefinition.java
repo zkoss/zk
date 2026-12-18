@@ -52,7 +52,12 @@ import org.zkoss.zk.xel.EvaluatorRef;
 import org.zkoss.zk.xel.impl.SimpleEvaluator;
 
 /**
- * A definition of a language, such as xul.
+ * A definition of a language, such as xul/html (ZUL).
+ * It is loaded from lang.xml, or extended by lang-addon.xml, when the first
+ * definition is looked up (see {@link DefinitionLoaders}).
+ * Each definition is registered globally, by its name, its namespace
+ * and its extensions, when it is constructed.
+ * Use {@link #lookup} or {@link #getByExtension} to find one.
  *
  * @author tomyeh
  */
@@ -177,6 +182,10 @@ public class LanguageDefinition {
 	private final String _treeBuilderClass; // since 8.0.0
 
 	/** Returns whether the specified language exists.
+	 * Unlike {@link #lookup}, it matches the whole name or namespace only.
+	 *
+	 * @param name the name or the namespace of the language
+	 * @return true if the language exists
 	 */
 	public static boolean exists(String name) {
 		init();
@@ -188,6 +197,7 @@ public class LanguageDefinition {
 
 	/**
 	 * Returns the tree builder class for this language
+	 * @return the class name of the tree builder (a {@link TreeBuilder})
 	 * @since 8.0.0
 	 */
 	public String getTreeBuilderClass() {
@@ -198,7 +208,13 @@ public class LanguageDefinition {
 	 *
 	 * <p>Note: the name and namespace of any language cannot be the same.
 	 *
+	 * Besides the name or the namespace, the first part of a name such as
+	 * "xul/html" (e.g., "xul") and the last part of a namespace
+	 * are accepted. If nothing matches, "html" and "htm" are looked up as
+	 * "xhtml".
+	 *
 	 * @param name the name or the namespace; If null or empty, "xul/html" is assumed.
+	 * @return the language definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -243,6 +259,7 @@ public class LanguageDefinition {
 	 *
 	 * @param ext the extension, e.g., "zul".
 	 * If null, "zul" is assumed.
+	 * @return the language definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -263,8 +280,12 @@ public class LanguageDefinition {
 
 	/** Associates an extension to a language.
 	 *
-	 * @param lang the language name. It cannot be null.
+	 * It replaces the language previously associated with the extension, if any.
+	 *
 	 * @param ext the extension, e.g., "svg". It cannot be null.
+	 * @param lang the language name. It cannot be null.
+	 * @exception IllegalArgumentException if lang or ext is null
+	 * @exception DefinitionNotFoundException if the language is not found
 	 * @since 3.0.0
 	 */
 	public static final void addExtension(String ext, String lang) {
@@ -289,6 +310,7 @@ public class LanguageDefinition {
 	 * such as mobile phones).
 	 *
 	 * @param deviceType the device type, e.g., "ajax".
+	 * @return the language definitions, or an empty list if none
 	 * @see #getDeviceType
 	 * @see #getAll
 	 */
@@ -308,6 +330,7 @@ public class LanguageDefinition {
 	/** Returns a readonly list of all language definitions
 	 * regardless of the device type.
 	 *
+	 * @return a new list of all language definitions
 	 * @see #getByDeviceType
 	 * @since 2.4.1
 	 */
@@ -324,6 +347,7 @@ public class LanguageDefinition {
 	}
 
 	/** Returns a readonly collection of all device types.
+	 * @return the device types
 	 * @see #getByDeviceType
 	 */
 	public static final Collection<String> getDeviceTypes() {
@@ -350,12 +374,25 @@ public class LanguageDefinition {
 	 * @param deviceType the device type; never null or empty
 	 * @param pageRenderer the page renderer used to render a page; never null.
 	 * @param ignoreCase whether the component name is case-insensitive
+	 * @param name the language name, such as "xul/html"; never null or empty
+	 * @param namespace the namespace of the language; never null or empty,
+	 * and not {@link #ZK_NAMESPACE}
+	 * @param extensions the extensions associated with this language, such as
+	 * "zul". Ignored if null.
+	 * @param locator the locator used to locate the resources, such as the
+	 * taglib; never null
 	 * @param bNative whether it is native (i.e., all tags are
 	 * {@link org.zkoss.zk.ui.ext.Native}).
 	 * If native, the namespaces found in a ZUML page is no longer
 	 * used to specified a language. Rather, it is output to the client
 	 * directly.
 	 * @param treeBuilderClass a tree builder class for this language (since 8.0.0)
+	 * @exception UiException if deviceType is null or empty, namespace is
+	 * {@link #ZK_NAMESPACE}, or namespace is already used by a language of
+	 * another name
+	 * @exception DeviceNotFoundException if the device type doesn't exist
+	 * @exception IllegalArgumentException if name, namespace, pageRenderer
+	 * or locator is null or empty
 	 * @since 5.0.0
 	 */
 	public LanguageDefinition(String deviceType, String name, String namespace, List<String> extensions,
@@ -428,6 +465,7 @@ public class LanguageDefinition {
 	 * while "mil" represents clients that supports
 	 * <i>Mobile Interactive markup Language</i> (on Limited Connected Device,
 	 * such as mobile phones).
+	 * @return the device type
 	 */
 	public String getDeviceType() {
 		return _deviceType;
@@ -438,6 +476,7 @@ public class LanguageDefinition {
 	 * native and all namespaces (except ZK namespace) are output
 	 * the client directly.
 	 *
+	 * @return true if this is a native language
 	 * @since 3.0.0
 	 */
 	public boolean isNative() {
@@ -446,6 +485,7 @@ public class LanguageDefinition {
 
 	/** Returns name of this language.
 	 * Each language definition has a unique name and namespace.
+	 * @return the language name
 	 */
 	public String getName() {
 		return _name;
@@ -453,6 +493,7 @@ public class LanguageDefinition {
 
 	/** Returns the name space.
 	 * Each language definition has a unique name and namespace.
+	 * @return the namespace
 	 */
 	public String getNamespace() {
 		return _ns;
@@ -460,6 +501,7 @@ public class LanguageDefinition {
 
 	/** Returns the readonly list of extensions that this language definition
 	 * is associated with (never null).
+	 * @return the extensions, such as "zul"
 	 * @since 2.4.1
 	 */
 	public List<String> getExtensions() {
@@ -467,6 +509,7 @@ public class LanguageDefinition {
 	}
 
 	/** Returns a readonly collection of all shadow element definitions in this language.
+	 * @return the shadow element definitions, or an empty collection if none
 	 * @since 8.0.0
 	 */
 	public Collection<ComponentDefinition> getShadowDefinitions() {
@@ -474,12 +517,14 @@ public class LanguageDefinition {
 	}
 
 	/** Returns the map of shadow elements defined in this language (never null).
+	 * @return the map of shadow element definitions
 	 */
 	public ComponentDefinitionMap getShadowDefinitionMap() {
 		return _shadowdefs;
 	}
 
 	/** Returns a readonly collection of all component definitions in this language.
+	 * @return the component definitions, or an empty collection if none
 	 * @since 3.6.3
 	 */
 	public Collection<ComponentDefinition> getComponentDefinitions() {
@@ -487,6 +532,7 @@ public class LanguageDefinition {
 	}
 
 	/** Returns the map of components defined in this language (never null).
+	 * @return the map of component definitions
 	 */
 	public ComponentDefinitionMap getComponentDefinitionMap() {
 		return _compdefs;
@@ -498,6 +544,7 @@ public class LanguageDefinition {
 	 * this method.
 	 *
 	 * @param name the name of the shadow element definition.
+	 * @return the shadow element definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -514,6 +561,7 @@ public class LanguageDefinition {
 	 * this method.
 	 *
 	 * @param klass the class that implements the shadow element.
+	 * @return the shadow element definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 * @since 8.0.0
@@ -525,12 +573,16 @@ public class LanguageDefinition {
 		return compdef;
 	}
 
-	/** Instantiates and returns the component definition for the specified condition.
+	/** Creates and returns a new shadow element definition.
+	 * It is not added to this language definition or the page definition.
 	 *
+	 * @param name the name of the shadow element definition
 	 * @param pgdef the page definition the shadow definition belongs to.
 	 * If null, it belongs to this language definition.
-	 * @exception UnsupportedOperationException if this language doesn't
-	 * support the shadows
+	 * @param templateURI the URI of the ZUML page that is used to render
+	 * instances of the shadow definition.
+	 * @return the new shadow element definition
+	 * @exception UiException if this language doesn't support the shadows
 	 * @since 8.0.0
 	 */
 	public ComponentDefinition getShadowDefinition(String name, PageDefinition pgdef, String templateURI) {
@@ -548,6 +600,7 @@ public class LanguageDefinition {
 	 * won't throw any exception.
 	 *
 	 * @param name the name of the shadow element definition.
+	 * @return the shadow element definition, or null if not found
 	 * @since 8.0.0
 	 */
 	public ComponentDefinition getShadowDefinitionIfAny(String name) {
@@ -559,6 +612,7 @@ public class LanguageDefinition {
 	 * won't throw any exception.
 	 *
 	 * @param klass the class that implements the shadow element.
+	 * @return the shadow element definition, or null if not found
 	 * @since 8.6.1
 	 */
 	public ComponentDefinition getShadowDefinitionIfAny(Class klass) {
@@ -566,6 +620,8 @@ public class LanguageDefinition {
 	}
 
 	/** Returns whether the specified shadow element is defined.
+	 * @param name the name of the shadow element definition
+	 * @return true if the shadow element is defined
 	 * @since 8.0.0
 	 */
 	public boolean hasShadowDefinition(String name) {
@@ -573,6 +629,9 @@ public class LanguageDefinition {
 	}
 
 	/** Adds a shadow element definition.
+	 * A definition of the same name that was added before is replaced.
+	 * @param compdef the shadow element definition to add
+	 * @exception IllegalArgumentException if compdef is null
 	 */
 	public void addShadowDefinition(ComponentDefinition compdef) {
 		if (compdef == null)
@@ -586,6 +645,7 @@ public class LanguageDefinition {
 	 * this method.
 	 *
 	 * @param name the name of the component definition.
+	 * @return the component definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -602,6 +662,7 @@ public class LanguageDefinition {
 	 * this method.
 	 *
 	 * @param klass the class that implements the component.
+	 * @return the component definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -618,6 +679,7 @@ public class LanguageDefinition {
 	 * won't throw any exception.
 	 *
 	 * @param name the name of the component definition.
+	 * @return the component definition, or null if not found
 	 * @since 3.0.2
 	 */
 	public ComponentDefinition getComponentDefinitionIfAny(String name) {
@@ -629,6 +691,7 @@ public class LanguageDefinition {
 	 * won't throw any exception.
 	 *
 	 * @param klass the class that implements the component.
+	 * @return the component definition, or null if not found
 	 * @since 8.6.1
 	 */
 	public ComponentDefinition getComponentDefinitionIfAny(Class klass) {
@@ -636,12 +699,17 @@ public class LanguageDefinition {
 	}
 
 	/** Returns whether the specified component is defined.
+	 * @param name the name of the component definition
+	 * @return true if the component is defined
 	 */
 	public boolean hasComponentDefinition(String name) {
 		return _compdefs.contains(name);
 	}
 
 	/** Adds a component definition.
+	 * A definition of the same name that was added before is replaced.
+	 * @param compdef the component definition to add
+	 * @exception IllegalArgumentException if compdef is null
 	 */
 	public void addComponentDefinition(ComponentDefinition compdef) {
 		if (compdef == null)
@@ -652,6 +720,7 @@ public class LanguageDefinition {
 	/** Returns whether the specified widget is defined.
 	 * @param widgetClass the name of the widget class (JavaScript class),
 	 * including the package name.
+	 * @return true if the widget is defined
 	 * @since 5.0.0
 	 */
 	public boolean hasWidgetDefinition(String widgetClass) {
@@ -662,6 +731,7 @@ public class LanguageDefinition {
 	 *
 	 * @param widgetClass the name of the widget class (JavaScript class),
 	 * including the package name.
+	 * @return the widget definition
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 * @since 5.0.0
@@ -679,6 +749,7 @@ public class LanguageDefinition {
 	 *
 	 * @param widgetClass the name of the widget class (JavaScript class),
 	 * including the package name.
+	 * @return the widget definition, or null if not found
 	 * @since 5.0.0
 	 */
 	public WidgetDefinition getWidgetDefinitionIfAny(String widgetClass) {
@@ -686,6 +757,9 @@ public class LanguageDefinition {
 	}
 
 	/** Adds a widget definition.
+	 * Notice that the widget definitions are shared by all language
+	 * definitions, rather than kept per language.
+	 * @param wgtdef the widget definition to add
 	 * @since 5.0.0
 	 */
 	public void addWidgetDefinition(WidgetDefinition wgtdef) {
@@ -700,6 +774,10 @@ public class LanguageDefinition {
 	 * such that you can add the scripting language later.
 	 *
 	 * @param zslang the scripting language, say, Java.
+	 * It is case-insensitive.
+	 * @param script the script. If there is a script of the same language,
+	 * it is appended to it (after a new line). Ignored if null or empty.
+	 * @exception IllegalArgumentException if zslang is null or empty
 	 */
 	public void addInitScript(String zslang, String script) {
 		if (zslang == null || zslang.length() == 0)
@@ -715,6 +793,8 @@ public class LanguageDefinition {
 
 	/** Returns the initial scripts of
 	 * the specified language, or null if no script.
+	 * @param zslang the scripting language, say, Java. It is case-insensitive.
+	 * @return the initial scripts, or null if no script
 	 */
 	public String getInitScript(String zslang) {
 		zslang = zslang.toLowerCase(java.util.Locale.ENGLISH);
@@ -730,6 +810,10 @@ public class LanguageDefinition {
 	 * such that you can add the scripting language later.
 	 *
 	 * @param zslang the scripting language, say, Java.
+	 * It is case-insensitive.
+	 * @param script the script. If there is a script of the same language,
+	 * it is appended to it (after a new line). Ignored if null or empty.
+	 * @exception IllegalArgumentException if zslang is null or empty
 	 */
 	public void addEachTimeScript(String zslang, String script) {
 		if (zslang == null || zslang.length() == 0)
@@ -748,6 +832,9 @@ public class LanguageDefinition {
 	 *
 	 * <p>The each-time script is evaluated each time before evaluating
 	 * zscript.
+	 *
+	 * @param zslang the scripting language, say, Java. It is case-insensitive.
+	 * @return the each-time scripts, or null if no scripts
 	 */
 	public String getEachTimeScript(String zslang) {
 		zslang = zslang.toLowerCase(java.util.Locale.ENGLISH);
@@ -757,6 +844,8 @@ public class LanguageDefinition {
 	}
 
 	/** Adds a {@link JavaScript} required by this language.
+	 * @param js the JavaScript to add
+	 * @exception IllegalArgumentException if js is null
 	 */
 	public void addJavaScript(JavaScript js) {
 		if (js == null)
@@ -765,6 +854,8 @@ public class LanguageDefinition {
 	}
 
 	/** Removes a {@link JavaScript} of the give source required by this language.
+	 * Only the first one of the source is removed, and nothing happens if not found.
+	 * @param src the source of the JavaScript
 	 * @see #addJavaScript
 	 * @since 5.0.4
 	 */
@@ -781,6 +872,7 @@ public class LanguageDefinition {
 
 	/** Returns a readonly list of all {@link JavaScript} required
 	 * by this language.
+	 * @return a snapshot of the JavaScripts
 	 */
 	public Collection<JavaScript> getJavaScripts() {
 		return new CollectionsX.ArrayCollection<JavaScript>(_js.toArray());
@@ -799,6 +891,7 @@ public class LanguageDefinition {
 	 * be merged to <code>pkgTo</code>
 	 * @param pkgTo the target package, such as "zk" and "zul.lang",
 	 * that will contain the code from <code>pkgFrom</code>.<br/>
+	 * @exception IllegalArgumentException if pkgFrom or pkgTo is null or empty
 	 * @since 6.0.0
 	 */
 	public void mergeJavaScriptPackage(String pkgFrom, String pkgTo) {
@@ -820,6 +913,9 @@ public class LanguageDefinition {
 	}
 
 	/** Undo the merge of a JavaScript package to another.
+	 * @param pkgFrom the package name that was merged
+	 * @param pkgTo the target package that it was merged to
+	 * @return true if the merge was found and undone
 	 * @see #mergeJavaScriptPackage
 	 * @since 6.0.0
 	 */
@@ -830,6 +926,8 @@ public class LanguageDefinition {
 
 	/** Returns a list of JavaScript packages that are merged the given
 	 * package, such as "zk" and "zul.lang".
+	 * @param pkg the target package that other packages are merged to
+	 * @return a snapshot of the merged packages, or an empty collection if none
 	 * @since 6.0.0
 	 */
 	public Collection<String> getMergedJavaScriptPackages(String pkg) {
@@ -841,6 +939,7 @@ public class LanguageDefinition {
 
 	/** Returns a readonly collection of the packages that will be merged
 	 * by other packages.
+	 * @return the packages that other packages are merged to
 	 * @since 6.0.0
 	 */
 	public Set<String> getJavaScriptPackagesWithMerges() {
@@ -851,6 +950,9 @@ public class LanguageDefinition {
 	 * <p>A JavaScript module represents a JavaScript file. This definition
 	 * is mainly used to define its version, such that ZK could encode
 	 * its URL such that browsers know when to reload it.
+	 * @param name the name of the module
+	 * @param version the version of the module
+	 * @exception IllegalArgumentException if name or version is null or empty
 	 */
 	public void addJavaScriptModule(String name, String version) {
 		if (name == null || name.length() == 0 || version == null || version.length() == 0)
@@ -865,12 +967,15 @@ public class LanguageDefinition {
 
 	/** Returns a readonly map of definitions of JavaScript modules,
 	 * (String name, String version).
+	 * @return the modules defined so far
 	 */
 	public Map<String, String> getJavaScriptModules() {
 		return Collections.unmodifiableMap(_jsmods);
 	}
 
 	/** Adds a {@link StyleSheet} required by this language.
+	 * @param ss the style sheet to add
+	 * @exception IllegalArgumentException if ss is null
 	 */
 	public void addStyleSheet(StyleSheet ss) {
 		if (ss == null)
@@ -880,18 +985,21 @@ public class LanguageDefinition {
 
 	/** Returns a readonly list of all {@link StyleSheet} required
 	 * by this language.
+	 * @return a snapshot of the style sheets
 	 */
 	public Collection<StyleSheet> getStyleSheets() {
 		return new CollectionsX.ArrayCollection<StyleSheet>(_ss.toArray());
 	}
 
 	/** Returns whether the component names are case-insensitive.
+	 * @return true if the component names are case-insensitive
 	 */
 	public boolean isCaseInsensitive() {
 		return _compdefs.isCaseInsensitive();
 	}
 
 	/** Returns the page render for this language.
+	 * @return the page renderer
 	 * @since 5.0.0
 	 */
 	public PageRenderer getPageRenderer() {
@@ -899,13 +1007,15 @@ public class LanguageDefinition {
 	}
 
 	/** Adds a MessageLoader
+	 * @param loader the message loader to add
 	 * @since 5.0.11
 	 */
 	public void addMessageLoader(MessageLoader loader) {
 		_msgloads.add(loader);
 	}
 
-	/** Returns the message loader for this language.
+	/** Returns the message loaders for this language.
+	 * @return a snapshot of the message loaders
 	 * @since 5.0.11
 	 */
 	public Collection<MessageLoader> getMessageLoaders() {
@@ -914,6 +1024,10 @@ public class LanguageDefinition {
 
 	/** Sets the macro template.
 	 *
+	 * @param klass the class that implements the macro components. It must
+	 * implement {@link Macro}.
+	 * @exception IllegalArgumentException if klass is null or doesn't
+	 * implement {@link Macro}
 	 * @since 5.0.0
 	 */
 	public void setMacroTemplate(Class<? extends Component> klass) {
@@ -922,14 +1036,17 @@ public class LanguageDefinition {
 		_macrocls = klass;
 	}
 
-	/** Instantiates and returns the component definition for the specified condition.
+	/** Creates and returns a new macro definition.
+	 * It is not added to this language definition or the page definition.
 	 *
+	 * @param name the name of the macro definition
 	 * @param pgdef the page definition the macro definition belongs to.
 	 * If null, it belongs to this language definition.
 	 * @param macroURI the ZUML page's URI that is used to render
 	 * instances of this macro definition.
-	 * @exception UnsupportedOperationException if this language doesn't
-	 * support the macros
+	 * @param inline whether it is an inline macro
+	 * @return the new macro definition
+	 * @exception UiException if this language doesn't support the macros
 	 * @since 3.0.0
 	 */
 	public ComponentDefinition getMacroDefinition(String name, String macroURI, boolean inline, PageDefinition pgdef) {
@@ -942,6 +1059,10 @@ public class LanguageDefinition {
 	}
 
 	/** Sets the shadow template.
+	 * @param klass the class that implements the shadow elements. It must
+	 * implement {@link ShadowElement}.
+	 * @exception IllegalArgumentException if klass is null or doesn't
+	 * implement {@link ShadowElement}
 	 * @since 8.0.0
 	 */
 	public void setShadowTemplate(Class<? extends Component> klass) {
@@ -951,6 +1072,10 @@ public class LanguageDefinition {
 	}
 
 	/** Sets the native template.
+	 * @param klass the class that implements the native components. It must
+	 * implement {@link Native}.
+	 * @exception IllegalArgumentException if klass is null or doesn't
+	 * implement {@link Native}
 	 * @since 3.0.0
 	 */
 	public void setNativeTemplate(Class<? extends Component> klass) {
@@ -961,6 +1086,7 @@ public class LanguageDefinition {
 
 	/** Returns the component definition for the native components.
 	 *
+	 * @return the component definition for the native components
 	 * @exception UnsupportedOperationException if this language doesn't
 	 * support the native namespace
 	 * @since 3.0.0
@@ -978,6 +1104,14 @@ public class LanguageDefinition {
 	 * <p>To be able to call {@link #newLabelInfo}, this method must
 	 * be called to define the component and attribute names used to create
 	 * an {@link ComponentInfo} for a label.
+	 *
+	 * @param compName the name of the component definition used to
+	 * represent a label. If null, the label template is cleared.
+	 * @param propName the name of the property that the text is assigned to
+	 * @param raw whether this language prefers the raw label
+	 * @exception IllegalArgumentException if compName is not null and
+	 * compName or propName is null or empty
+	 * @see #isRawLabel
 	 */
 	public void setLabelTemplate(String compName, String propName, boolean raw) {
 		_labeltmpl = compName != null ? new LabelTemplate(compName, propName, raw) : null;
@@ -985,6 +1119,13 @@ public class LanguageDefinition {
 
 	/** Constructs and returns an {@link ComponentInfo} for
 	 * the specified parent and text.
+	 * @param parent the parent node that the info is appended to
+	 * @param text the text, which is assigned to the property specified
+	 * in {@link #setLabelTemplate}
+	 * @return the new info
+	 * @exception UiException if the label template is not set
+	 * @exception DefinitionNotFoundException if the component definition
+	 * of the label template is not found
 	 * @since 6.0.0
 	 */
 	public ComponentInfo newLabelInfo(NodeInfo parent, String text) {
@@ -997,12 +1138,15 @@ public class LanguageDefinition {
 	 * By raw labels we mean the text shall not be trimmed and
 	 * shall be generated directly to the output (rather than wrapping
 	 * with, say, SPAN).
+	 * @return true if the label template prefers the raw label
 	 */
 	public boolean isRawLabel() {
 		return _labeltmpl != null && _labeltmpl.raw;
 	}
 
-	/** Returns the label attribute of the label template in the language setting.
+	/** Returns the label attribute of the label template in the language setting,
+	 * or null if no label template is set.
+	 * @return the label attribute, or null if no label template is set
 	 * @since 8.0.0
 	 */
 	public String getLabelAttribute() {
@@ -1016,7 +1160,7 @@ public class LanguageDefinition {
 	 * doesn't support the dynamic tag.
 	 * @param reservedAttrs a set of reserved attributes that
 	 * the dynamic tag support. The reserved attributes are the if, unless
-	 * and use attributes.
+	 * and use attributes. It must not be null if compnm is not null.
 	 */
 	public void setDynamicTagInfo(String compnm, Set<String> reservedAttrs) {
 		if (compnm != null && _dyntagnm != null)
@@ -1030,6 +1174,7 @@ public class LanguageDefinition {
 
 	/** Returns the component definition of the dynamic tag, or null if
 	 * this language doesn't support the dynamic tag.
+	 * @return the component definition of the dynamic tag, or null
 	 * @exception DefinitionNotFoundException is thrown if the definition
 	 * is not found
 	 */
@@ -1044,18 +1189,24 @@ public class LanguageDefinition {
 
 	/** Returns whether a reserved attribute is used by the dynamic tag
 	 * ({@link #getDynamicTagDefinition}).
+	 * @param attr the attribute name
+	 * @return true if attr is a reserved attribute of the dynamic tag
 	 */
 	public boolean isDynamicReservedAttributes(String attr) {
 		return _dyntagRvAttrs != null && _dyntagRvAttrs.contains(attr);
 	}
 
-	/** Adds a tag lib. */
+	/** Adds a tag lib.
+	 * The evaluator ({@link #getEvaluator}) is re-created to include it.
+	 * @param taglib the tag lib to add
+	 */
 	public void addTaglib(Taglib taglib) {
 		_taglibs.add(taglib);
 		_eval = null; //ask for re-gen
 	}
 
 	/** Returns the evaluator based on this language definition (never null).
+	 * @return the evaluator
 	 * @since 3.0.0
 	 */
 	public Evaluator getEvaluator() {
@@ -1072,6 +1223,7 @@ public class LanguageDefinition {
 
 	/** Returns the evaluator reference (never null).
 	 * <p>This method is used only for implementation only.
+	 * @return the evaluator reference
 	 * @since 3.0.0
 	 */
 	public EvaluatorRef getEvaluatorRef() {
@@ -1086,6 +1238,7 @@ public class LanguageDefinition {
 
 	/** Adds the URI of a CSS file that is part of this language.
 	 * @param cssURI the URI of a CSS file
+	 * @exception IllegalArgumentException if cssURI is null or empty
 	 * @since 5.0.0
 	 */
 	public void addCSSURI(String cssURI) {
@@ -1095,12 +1248,16 @@ public class LanguageDefinition {
 	}
 
 	/** Returns a readonly collection of the URIs of CSS files of this language.
+	 * The collection is a live view, so do not modify it.
+	 * @return the URIs of the CSS files, in the order they were added
 	 * @since 5.0.0
 	 */
 	public Collection<String> getCSSURIs() {
 		return _cssURIs;
 	}
 
+	/** Returns a string describing this language definition.
+	 */
 	public String toString() {
 		return "[LanguageDefinition: " + _name + ']';
 	}

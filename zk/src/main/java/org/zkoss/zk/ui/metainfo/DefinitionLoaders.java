@@ -99,6 +99,14 @@ public class DefinitionLoaders {
 	 * For example, if you want to load an addon only if
 	 * the professional edition is ready, you can register a
 	 * {@link org.zkoss.zk.ui.util.WebAppInit} listener.
+	 * If the definitions are not loaded yet, the addon is loaded together
+	 * with them, after the language definitions and the addons found in
+	 * the class path. Otherwise, it is loaded immediately.
+	 * A failure to load it is logged, not thrown.
+	 *
+	 * @param locator the locator used to locate the resources of the addon
+	 * @param url the URL of the addon definition (a lang-addon.xml)
+	 * @exception IllegalArgumentException if locator or url is null
 	 */
 	public static void addAddon(Locator locator, URL url) {
 		if (locator == null || url == null)
@@ -115,6 +123,13 @@ public class DefinitionLoaders {
 
 	/** Adds a language.
 	 * It is usually used when application want to load additional language.
+	 * If the definitions are not loaded yet, it is loaded together
+	 * with them. Otherwise, it is loaded immediately.
+	 * A failure to load it is logged, not thrown.
+	 *
+	 * @param locator the locator used to locate the resources of the language
+	 * @param url the URL of the language definition (a lang.xml)
+	 * @exception IllegalArgumentException if locator or url is null
 	 * @since 5.0.7
 	 */
 	public static void addLanguage(Locator locator, URL url) {
@@ -132,8 +147,15 @@ public class DefinitionLoaders {
 
 	/** Associates an extension to a language.
 	 *
-	 * @param lang the language name. It cannot be null.
+	 * If the definitions are not loaded yet, the association is made after
+	 * they are loaded, and it is ignored (with a warning logged) if the
+	 * language is not found then.
+	 *
 	 * @param ext the extension, e.g., "svg". It cannot be null.
+	 * @param lang the language name. It cannot be null.
+	 * @exception IllegalArgumentException if lang or ext is null
+	 * @exception DefinitionNotFoundException if the definitions are already
+	 * loaded and the language is not found
 	 * @since 3.0.0
 	 */
 	public static final void addExtension(String ext, String lang) {

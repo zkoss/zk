@@ -87,6 +87,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * @param tag the tag name; Note: if component implements
 	 * {@link DynamicTag}, this argument must be specified.
 	 * If {@link DynamicTag} is not implemented, this argument is optional.
+	 * @exception IllegalArgumentException if compdef is null
 	 */
 	public ComponentInfo(NodeInfo parent, ComponentDefinition compdef, String tag) {
 		super(parent, null);
@@ -142,12 +143,15 @@ public class ComponentInfo extends ForEachBranchInfo {
 
 	/** Returns the language definition that {@link #getComponentDefinition}
 	 * belongs to, or null if the component definition is temporary.
+	 * @return the language definition, or null if the component definition
+	 * is temporary
 	 */
 	public LanguageDefinition getLanguageDefinition() {
 		return _compdef.getLanguageDefinition();
 	}
 
-	/** Returns the component definition, or null if it is PageDefinition.
+	/** Returns the component definition (never null).
+	 * @return the component definition
 	 */
 	public ComponentDefinition getComponentDefinition() {
 		return _compdef;
@@ -155,6 +159,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 
 	/** Adds a child.
 	 *
+	 * @param child the child to add. If it has a parent, it is removed from
+	 * that parent first.
 	 * @exception IllegalStateException if this is not an instance of
 	 * {@link NativeInfo} and the child is {@link TextInfo}.
 	 */
@@ -165,6 +171,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	}
 
 	/** Returns the tag name, or null if no tag name.
+	 * @return the tag name, or null if not specified
 	 * @since 3.0.0
 	 */
 	public String getTag() {
@@ -176,6 +183,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>Default: the same as {@link ComponentDefinition#getTextAs}.
 	 *
+	 * @return the property name, or null if a Label component is created
+	 * for the text
 	 * @see ComponentDefinition#getTextAs
 	 * @see #isChildAllowedInTextAs
 	 * @since 3.0.0
@@ -195,6 +204,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *&lt;/a&gt;</code></pre>
 	 *
 	 * <p>Default: the same as {@link ComponentDefinition#isChildAllowedInTextAs}.
+	 * @return true if an XML element is allowed in the text-as area
 	 * @see #getTextAs
 	 * @since 6.0.0
 	 */
@@ -206,14 +216,15 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * If false, the blank text (a non-empty string consisting of whitespaces)
 	 * are ignored.
 	 * If true, they are converted to a label child.
-	 * <p>Default: false.
+	 * <p>Default: the same as {@link ComponentDefinition#isBlankPreserved}.
+	 * @return true if the blank text is converted to a label child
 	 * @since 3.5.0
 	 */
 	public boolean isBlankPreserved() {
 		return _compdef.isBlankPreserved();
 	}
 
-	/** Returns the replaceable text, nor null if it cannot be replaced
+	/** Returns the replaceable text, or null if it cannot be replaced
 	 * with a text.
 	 *
 	 * <p>By replaceable text we mean the component can be replaced by
@@ -223,6 +234,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>The replaceable text must be a string consisting of whitespaces only.
 	 *
+	 * @return the replaceable text, or null if not replaceable
 	 * @see org.zkoss.zk.ui.ext.render.PrologAllowed
 	 * @since 3.5.0 
 	 */
@@ -261,6 +273,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>It is the value specified in the fulfill attribute.
 	 *
+	 * @return the fulfill condition, or null if not specified
 	 * @since 2.4.0
 	 */
 	public String getFulfill() {
@@ -282,6 +295,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * "id1.event1, id2/id3.event2"
 	 * <p>Since 3.5.0, you can specify the URI to fulfill with. For example:<br/>
 	 * "id1.event1=/my/super.zul".
+	 * Null or empty means no fulfill condition.
 	 * @since 2.4.0
 	 */
 	public void setFulfill(String fulfill) {
@@ -295,6 +309,11 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * Notice that UI engine uses the parent component for this argument.
 	 * If comp is null, the page is used as the parent component.
 	 * If comp is not null, it is used as the self variable.
+	 * @param page the page used to create the composers
+	 * @return the composer combining those of the component definition
+	 * ({@link ComponentDefinition#getApply}) and of this info,
+	 * or null if neither specifies an apply attribute
+	 * @exception UiException if a composer cannot be evaluated or created
 	 * @see #getApply
 	 * @since 3.5.0
 	 */
@@ -357,7 +376,9 @@ public class ComponentInfo extends ForEachBranchInfo {
 	/** Returns the apply attribute that is a list of {@link Composer} class
 	 * names or EL expressions returning classes, class names or composer
 	 * instances, or null if no apply attribute.
+	 * It does not include the apply attribute of the component definition.
 	 *
+	 * @return the apply attribute, or null if not specified
 	 * @since 3.0.0
 	 * @see #resolveComposer
 	 */
@@ -374,11 +395,11 @@ public class ComponentInfo extends ForEachBranchInfo {
 		return sb.toString();
 	}
 
-	/** Sets the apply attribute that is is a list of {@link Composer} class
+	/** Sets the apply attribute that is a list of {@link Composer} class
 	 * or EL expressions returning classes, class names or composer instances.
 	 *
-	 * @param apply the attribute this is a list of {@link Composer} class
-	 * or EL expressions
+	 * @param apply the attribute that is a list of {@link Composer} class
+	 * or EL expressions, separated by comma. Null or empty clears it.
 	 * El expressions are allowed, but self means the parent, if available;
 	 * or page, if no parent at all. (Note: the component is not created yet
 	 * when the apply attribute is evaluated).
@@ -399,6 +420,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * it will forward it to the target component, which is also
 	 * specified in the forward condition.
 	 *
+	 * @return the forward condition, or null if not specified
 	 * @since 3.0.0
 	 * @see #setForward
 	 */
@@ -431,7 +453,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * "onEvent1", "target.onEvent1" and "onEvent1(target.onEvent2)",
 	 * where target could be "id", "id1/id2" or "${elExpr}".
 	 * The EL expression must return either a path or a reference to
-	 * a component.
+	 * a component. Null or empty means no forward condition.
 	 * @since 3.0.0
 	 */
 	public void setForward(String forward) {
@@ -439,6 +461,9 @@ public class ComponentInfo extends ForEachBranchInfo {
 	}
 
 	/** Returns a readonly list of properties ({@link Property}) (never null).
+	 * Once the first property has been added by {@link #addProperty}, the
+	 * returned list is a live view; do not modify it.
+	 * @return the properties, or an empty list if none
 	 * @since 2.4.0
 	 */
 	public List<Property> getProperties() {
@@ -454,6 +479,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * @param name the member name. The component must have a valid setter
 	 * for it.
 	 * @param value the value. It might contain expressions (${}).
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name is null or empty
 	 */
 	public void addProperty(String name, String value, ConditionImpl cond) {
 		if (name == null || name.length() == 0)
@@ -467,7 +494,11 @@ public class ComponentInfo extends ForEachBranchInfo {
 	/** Adds a property initializer based on the native content.
 	 * The native content is a XML fragment represented by {@link NativeInfo}.
 	 *
+	 * @param name the member name. The component must have a valid setter
+	 * for it.
 	 * @param value the property value represented by {@link NativeInfo}.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name is null or empty
 	 * @since 3.5.0
 	 */
 	public void addProperty(String name, NativeInfo value, ConditionImpl cond) {
@@ -483,6 +514,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * @param name the event name.
 	 * @param zscript the script.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name or zscript is null
 	 */
 	public void addEventHandler(String name, ZScript zscript, ConditionImpl cond) {
 		if (name == null || zscript == null)
@@ -502,6 +535,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>To add an event handler, use {@link #addEventHandler} instead.
 	 *
+	 * @return the event names, or an empty set if none
 	 * @since 3.0.2
 	 */
 	public Set<String> getEventHandlerNames() {
@@ -511,6 +545,10 @@ public class ComponentInfo extends ForEachBranchInfo {
 	}
 
 	/** Adds an event listener for the peer widget.
+	 * @param name the event name, such as onClick
+	 * @param script the client side script. EL expressions are allowed.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name or script is null
 	 * @since 5.0.0
 	 */
 	public void addWidgetListener(String name, String script, ConditionImpl cond) {
@@ -526,7 +564,10 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * <pre><code>&lt;label w:setValue="function (value) {
 	 *  this.$setValue(value); //old method
 	 *}"/&gt;</code></pre>
+	 * @param name the method name, such as setValue
 	 * @param script the client side script. EL expressions are allowed.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name or script is null
 	 * @see #addWidgetAttribute
 	 * @since 5.0.0
 	 */
@@ -544,6 +585,10 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * @param name the name of the attribute.
 	 * Unlike {@link #addWidgetOverride}, the name might contain
 	 * no alphanumeric characters, such as colon and dash.
+	 * @param value the value. EL expressions are allowed and it is coerced
+	 * to a string.
+	 * @param cond the effectiveness condition, or null if always effective
+	 * @exception IllegalArgumentException if name or value is null
 	 * @since 5.0.3
 	 * @see #addWidgetOverride
 	 */
@@ -556,7 +601,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 
 	/** Sets the widget class.
 	 * @param wgtcls the widget class (at the client side).
-	 * EL expressions are allowed.
+	 * EL expressions are allowed. Null or empty clears it.
 	 * @since 5.0.2
 	 */
 	public void setWidgetClass(String wgtcls) {
@@ -565,6 +610,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 
 	/** Returns the widget class (might contain EL expressions), or null
 	 * if not available.
+	 * @return the widget class, or null if not specified
 	 * @since 5.0.2
 	 */
 	public String getWidgetClass() {
@@ -576,6 +622,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * <p>You rarely need to invoke this method since it is called
 	 * automatically when {@link #applyProperties} is called.
 	 * @param comp the component that the widget class represents at the client.
+	 * @return the widget class, or null if not specified
 	 * @since 5.0.2
 	 */
 	public String resolveWidgetClass(Component comp) {
@@ -590,6 +637,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>Notice that, if a component is returned by the expression,
 	 * it shall not be assigned to any page.
+	 * @return the class name or expression, or null if not specified
 	 * @since 3.6.0
 	 */
 	public String getImplementation() {
@@ -599,7 +647,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	/** Sets the string that implements the component.
 	 *
 	 * @param expr the class name, or an expression returning a class instance,
-	 * a class name,  or a component instance.
+	 * a class name,  or a component instance. Null or empty clears it.
 	 * @since 3.6.0
 	 */
 	public void setImplementation(String expr) {
@@ -615,6 +663,13 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * it is better to assign the component with a proper parent
 	 * before calling {@link #applyProperties}.
 	 *
+	 * @param page the page used to resolve the implementation class and to
+	 * evaluate the implementation expression if parent is null. Can be null
+	 * if the class needs no resolution.
+	 * @param parent the parent component used as the self variable to
+	 * evaluate the implementation expression, or null if not available
+	 * @return the new component (never null)
+	 * @exception UiException if the class cannot be resolved or instantiated
 	 * @since 3.0.2
 	 */
 	public Component newInstance(Page page, Component parent) {
@@ -647,6 +702,9 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>This method is preserved for backward compatibility.
 	 * It is better to use {@link #newInstance(Page, Component)}.
+	 * @param page the page used to resolve the implementation class
+	 * @return the new component (never null)
+	 * @exception UiException if the class cannot be resolved or instantiated
 	 */
 	public Component newInstance(Page page) {
 		return newInstance(page, null);
@@ -675,6 +733,9 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * If not found, it will search the interpreters of the specified
 	 * page ({@link Page#getLoadedInterpreters}).
 	 * Note: this method won't attach the component to the specified page.
+	 * @param parent the parent component used as the self variable to
+	 * evaluate the implementation expression, or null if not available
+	 * @return the implementation class (never null)
 	 * @exception ClassNotFoundException if the class not found
 	 * @since 3.0.2
 	 */
@@ -695,6 +756,10 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>This method is preserved for backward compatibility.
 	 * It is better to use {@link #resolveImplementationClass(Page, Component)}.
+	 * @param page the page to check whether the class is defined
+	 * in the page (such as interpreters). Ignored if null.
+	 * @return the implementation class (never null)
+	 * @exception ClassNotFoundException if the class not found
 	 * @since 3.0.0
 	 */
 	public Class resolveImplementationClass(Page page) throws ClassNotFoundException {
@@ -703,6 +768,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 
 	/** Returns the annotation map defined in this info, or null
 	 * if no annotation is ever defined.
+	 * It does not include the annotations defined in the component definition.
+	 * @return the annotation map, or null if no annotation is defined
 	 */
 	public AnnotationMap getAnnotationMap() {
 		return _annots;
@@ -721,6 +788,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 *
 	 * <p>Note: the widget class ({@link #setWidgetClass}) is set by this method.
 	 *
+	 * @param comp the component to apply to
 	 * @since 3.0.0
 	 */
 	public void applyProperties(Component comp) {
@@ -757,6 +825,8 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * @param owner the owner page; used if parent is null
 	 * @param parent the parent component (may be null)
 	 * @param defIncluded whether to call {@link ComponentDefinition#evalProperties}.
+	 * @return propmap (or the new map if propmap is null) holding the
+	 * properties that are effective
 	 */
 	public Map<String, Object> evalProperties(Map<String, Object> propmap, Page owner, Component parent,
 			boolean defIncluded) {
@@ -787,8 +857,7 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * a particular property.
 	 * @param annotName the annotation name (never null, nor empty).
 	 * @param annotAttrs a map of attributes, or null if no attribute at all.
-	 * The attribute must be in a pair of strings (String name, String value),
-	 * or (String name, String[] value).
+	 * The attribute must be in a pair of (String name, String[] values).
 	 * @param loc the location information of the annotation in
 	 * the document, or null if not available.
 	 * @since 6.0.0
@@ -819,6 +888,10 @@ public class ComponentInfo extends ForEachBranchInfo {
 	 * <p>Notice, we actually copy the values to the returned info
 	 * so any change to the original one doesn't affect the duplicated info.
 	 *
+	 * <p>On the returned info, {@link #appendChild} and {@link #removeChild}
+	 * throw {@link UnsupportedOperationException}.
+	 *
+	 * @return the duplicated info
 	 * @since 3.0.8
 	 * @see #clone
 	 */
@@ -826,6 +899,9 @@ public class ComponentInfo extends ForEachBranchInfo {
 		return new DupComponentInfo(this);
 	}
 
+	/** Returns a string describing this info, such as the component name
+	 * and the tag name.
+	 */
 	public String toString() {
 		final StringBuffer sb = new StringBuffer(64).append('[')
 				.append(this instanceof NativeInfo ? "NativeInfo" : "ComponentInfo");
@@ -890,14 +966,27 @@ public class ComponentInfo extends ForEachBranchInfo {
 	}
 
 	//F80 - store subtree's binder annotation count
+	/** Returns whether a binder annotation was found in an attribute
+	 * value of this info when it was parsed
+	 * (see {@link org.zkoss.zk.ui.util.Configuration#getBinderAnnotations}).
+	 *
+	 * @return true if {@link #enableBindingAnnotation} was called and
+	 * {@link #disableBindingAnnotation} was not called afterwards
+	 */
 	public boolean hasBindingAnnotation() {
 		return _hasBindingAnnotation;
 	}
 
+	/** Marks that this info has a binder annotation.
+	 * @see #hasBindingAnnotation
+	 */
 	public void enableBindingAnnotation() {
 		this._hasBindingAnnotation = true;
 	}
 
+	/** Marks that this info has no binder annotation.
+	 * @see #hasBindingAnnotation
+	 */
 	public void disableBindingAnnotation() {
 		this._hasBindingAnnotation = false;
 	}

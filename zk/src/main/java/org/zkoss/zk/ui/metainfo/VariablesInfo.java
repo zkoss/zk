@@ -37,13 +37,19 @@ public class VariablesInfo extends ConditionLeafInfo {
 	private final boolean _local;
 
 	/** Constructor.
+	 * @param parent the parent node (never null)
 	 * @param vars a map of (String name, String value).
+	 * The values might contain EL expressions.
 	 * Note: once called, the caller cannot access it any more.
 	 * In other words, it becomes part of this object.
 	 * @param local whether they are local variables.
 	 * @param composite indicates the composite type.
 	 * It can be one of "none", "list" or "map".
 	 * If null or empty, "none" is assumed.
+	 * With "list", each value is a comma-separated list evaluated to a list;
+	 * with "map", each value is a comma-separated list of name=value pairs
+	 * evaluated to a map.
+	 * @param cond the effectiveness condition, or null if always effective
 	 * @exception IllegalArgumentException if the composite type is illegal.
 	 * @since 3.0.6
 	 */
@@ -72,17 +78,24 @@ public class VariablesInfo extends ConditionLeafInfo {
 		_local = local;
 	}
 
-	/** The same as VariablesInfo(parent, vars, locale, "none", cond).
+	/** The same as VariablesInfo(parent, vars, local, "none", cond).
+	 * @param parent the parent node (never null)
 	 * @param vars a map of (String name, String value).
 	 * Note: once called, the caller cannot access it any more.
 	 * In other words, it becomes part of this object.
 	 * @param local whether they are local variables.
+	 * @param cond the effectiveness condition, or null if always effective
 	 */
 	public VariablesInfo(NodeInfo parent, Map<String, String> vars, boolean local, ConditionImpl cond) {
 		this(parent, vars, local, null, cond);
 	}
 
 	/** Returns if it is for local variable.
+	 * If false, a variable that is already defined in an ancestor scope
+	 * (including the page) is replaced there, rather than defined in the
+	 * scope of the component or the page being applied to.
+	 *
+	 * @return true if the variables are local
 	 * @since 3.0.6
 	 */
 	public boolean isLocal() {
@@ -90,6 +103,8 @@ public class VariablesInfo extends ConditionLeafInfo {
 	}
 
 	/** Returns the composite type: "none", "list" or "map".
+	 *
+	 * @return the composite type (never null)
 	 * @since 3.0.6
 	 */
 	public String getComposite() {
@@ -97,6 +112,9 @@ public class VariablesInfo extends ConditionLeafInfo {
 	}
 
 	/** Applies the variable element against the parent component.
+	 * The variables are evaluated and set as attributes of the ID space owner
+	 * of comp ({@link Component#getSpaceOwner}). Nothing happens if there is
+	 * no variable, or the condition is not effective.
 	 *
 	 * @param comp the parent component (it cannot be null)
 	 */
@@ -113,6 +131,10 @@ public class VariablesInfo extends ConditionLeafInfo {
 
 	/** Applies the variable element against the page.
 	 * It is called if the element doesn't belong to any component.
+	 * The variables are evaluated and set as attributes of the page. Nothing
+	 * happens if there is no variable, or the condition is not effective.
+	 *
+	 * @param page the page to apply to
 	 */
 	public void apply(Page page) {
 		if (_vars != null && isEffective(page)) {

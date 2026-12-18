@@ -59,6 +59,7 @@ public class PageDefinitions {
 	 * <p>Dependency: Execution.createComponentsDirectly -&amp; Execution.getPageDefinitionDirectly
 	 * -&amp; UiFactory.getPageDefiitionDirectly -&amp; PageDefintions.getPageDefinitionDirectly
 	 *
+	 * @param wapp the Web application
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, wapp is assumed ({@link WebApp} is also assumed).
 	 * @param extension the default extension if the content doesn't specify
@@ -67,6 +68,8 @@ public class PageDefinitions {
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param content the raw content (never null)
+	 * @return the page definition (never null)
 	 * @exception UiException if failed to parse
 	 */
 	public static final PageDefinition getPageDefinitionDirectly(WebApp wapp, Locator locator, String content,
@@ -81,6 +84,7 @@ public class PageDefinitions {
 	/** Returns the page definition of the raw content from the specified
 	 * reader; never null.
 	 *
+	 * @param wapp the Web application
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, wapp is assumed ({@link WebApp} is also assumed).
 	 * @param extension the default extension if the content doesn't specify
@@ -89,7 +93,10 @@ public class PageDefinitions {
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param reader the reader to read the raw content from
+	 * @return the page definition (never null)
 	 * @exception UiException if failed to parse
+	 * @exception IOException if failed to read from the reader
 	 */
 	public static final PageDefinition getPageDefinitionDirectly(WebApp wapp, Locator locator, Reader reader,
 			String extension) throws IOException {
@@ -105,6 +112,7 @@ public class PageDefinitions {
 	/** Returns the page definition of the specified raw content in DOM;
 	 * never null.
 	 *
+	 * @param wapp the Web application
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, wapp is assumed ({@link WebApp} is also assumed).
 	 * @param extension the default extension if the content doesn't specify
@@ -113,6 +121,8 @@ public class PageDefinitions {
 	 * is called.
 	 * If extension is null and the content doesn't specify a language,
 	 * the language called "xul/html" is assumed.
+	 * @param doc the DOM tree of the raw content
+	 * @return the page definition (never null)
 	 * @exception UiException if failed to parse
 	 */
 	public static final PageDefinition getPageDefinitionDirectly(WebApp wapp, Locator locator, Document doc,
@@ -125,7 +135,11 @@ public class PageDefinitions {
 	}
 
 	/** Returns the page definition of the specified path, or null if not
-	 * found or failed to parse.
+	 * found or failed to read.
+	 * The result is cached per Web application, and the registered URI
+	 * interceptors are invoked with the path before the lookup.
+	 * A failure other than reading the resource (e.g., a syntax error in the
+	 * page) is thrown (as a runtime exception), rather than returning null.
 	 *
 	 * <p>This is the lowest method that other getPageDefinition depends.
 	 *
@@ -134,6 +148,11 @@ public class PageDefinitions {
 	 *
 	 * @param locator the locator used to locate taglib and other resources.
 	 * If null, wapp is assumed ({@link WebApp} is also assumed).
+	 * @param wapp the Web application
+	 * @param path the path of the page, such as <code>/index.zul</code>. If it
+	 * is relative, it is taken as relative to the Web application's root.
+	 * @return the page definition, or null if not found or failed to read
+	 * @exception UiException if the URI interceptor rejects the path
 	 */
 	public static final PageDefinition getPageDefinition(WebApp wapp, Locator locator, String path) {
 		wapp.getConfiguration().invokeURIInterceptors(path);
@@ -144,10 +163,16 @@ public class PageDefinitions {
 
 	/** Returns the locator for the specified context.
 	 *
+	 * @param wapp the Web application (never null)
 	 * @param path the original path, or null if not available.
 	 * The original path is used to resolve a relative path.
-	 * If not specified, {@link org.zkoss.zk.ui.Desktop#getCurrentDirectory}
-	 * is used.
+	 * If it is not an absolute path (one starting with '/'), the current
+	 * directory of the current desktop
+	 * ({@link org.zkoss.zk.ui.Desktop#getCurrentDirectory}) is used instead,
+	 * if there is a current execution.
+	 * @return the locator that locates resources in the servlet context of
+	 * wapp
+	 * @exception IllegalArgumentException if wapp is null
 	 */
 	public static final Locator getLocator(WebApp wapp, String path) {
 		if (wapp == null)
