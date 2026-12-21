@@ -1789,6 +1789,12 @@ export class JQZK {
 		}
 	}
 	/** @internal */
+	static _fontGen = 0; // ZK-6424: how many times fonts have loaded, for a widget that was hidden then
+	/** @internal */
+	static _clearTextSizeCache(): void {
+		_cache = {};
+	}
+	/** @internal */
 	static _fixCSS(el: HTMLElement): void { //overriden in domie.js , domsafari.js , domopera.js
 		el.className += ' ';
 		if (el.offsetHeight) {

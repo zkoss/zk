@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-3.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 12:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?script content="(function (fonts) { var add = fonts.addEventListener; fonts.addEventListener = function (type) { if (type != 'loadingdone') return add.apply(this, arguments); }; })(document.fonts);"?>
+<zk>
+	<label multiline="true">
+		The grids use a font that loads right after mounting, but their headers and first-row cells do not change width.
+		After the font has loaded, the first grid must have no leftover fakeRow, and the second grid, whose clipped
+		cell stays clipped, must not re-measure again for "load another font".
+	</label>
+	<style>
+		.clip6424 .z-row-content { max-width: 60px; white-space: nowrap; }
+	</style>
+	<script>
+	window.zk6424Fired = 0;
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6424Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
+	zk.afterMount(function () {
+		window.zk6424Sync = 0;
+		var w = zk.Widget.$('$clipped'), sync = w.syncSize;
+		w.syncSize = function () { window.zk6424Sync++; return sync.apply(this, arguments); };
+		setTimeout(function () {
+			var face = new FontFace('ZK6424Font',
+				'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')',
+				{sizeAdjust: '150%'});
+			document.fonts.add(face);
+			face.load().then(function () {
+				window.zk6424Loaded = true;
+			});
+		});
+	});
+	window.zk6424LoadOther = function () {
+		var face = new FontFace('ZK6424Other',
+			'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')');
+		document.fonts.add(face);
+		face.load().then(function () {
+			window.zk6424OtherLoaded = true;
+		});
+	};
+	</script>
+	<button label="load another font" xmlns:w="client" w:onClick="zk6424LoadOther()"/>
+	<grid id="grouped" width="400px">
+		<columns>
+			<column hflex="min" label="col-aaa"/>
+			<column label="col-bbb"/>
+		</columns>
+		<rows>
+			<group label="group"/>
+			<row><label value="1"/><label value="2"/></row>
+		</rows>
+	</grid>
+	<grid id="clipped" width="400px" sclass="clip6424">
+		<columns>
+			<column hflex="min" label="col"/>
+		</columns>
+		<rows>
+			<row><label value="a cell text that is much longer than the maximum width of its box"/></row>
+		</rows>
+	</grid>
+</zk>

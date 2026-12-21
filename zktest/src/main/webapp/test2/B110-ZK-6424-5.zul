@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-5.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 16:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		if (execution.getParameter("slow") != null)
+			Thread.sleep(3000);
+	</zscript>
+	<label multiline="true">
+		This page loads the header's font while another font is still loading (and fails after three seconds).
+		After that, the header must show its whole text, with no clipped text.
+	</label>
+	<style>
+		.z-listheader-content { font-family: 'ZK6424Font', sans-serif; }
+	</style>
+	<script>
+	zk.afterMount(function () {
+		document.fonts.ready.then(function () {
+			setTimeout(function () {
+				window.zk6424Before = jq('@listheader').outerWidth();
+				var slow = new FontFace('ZK6424Slow', 'url(' + location.pathname + '?slow=true)');
+				document.fonts.add(slow);
+				slow.load()['catch'](function () {
+					window.zk6424SlowFailed = true;
+				});
+				setTimeout(function () {
+					var face = new FontFace('ZK6424Font',
+						'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')',
+						{sizeAdjust: '150%'});
+					document.fonts.add(face);
+					face.load().then(function () {
+						window.zk6424LoadedFirst = !window.zk6424SlowFailed;
+					});
+				}, 500);
+			}, 500);
+		});
+	});
+	</script>
+	<listbox width="400px">
+		<listhead>
+			<listheader hflex="min" label="col-aaa"/>
+		</listhead>
+		<listitem><listcell label="1"/></listitem>
+	</listbox>
+</zk>

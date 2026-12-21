@@ -11,6 +11,7 @@ B110-ZK-6216.zul
 
 Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 -->
+<?script content="(function (fonts) { var add = fonts.addEventListener; fonts.addEventListener = function (type) { if (type != 'loadingdone') return add.apply(this, arguments); }; })(document.fonts);"?>
 <zk>
 	<label multiline="true">
 		The tab labels use a web font that this page loads right after the tabboxes have mounted, and the
@@ -25,6 +26,13 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		.z-tabbox .z-tab-text { font-family: 'ZK6216Font', sans-serif; }
 	</style>
 	<script>
+	window.zk6216Fired = 0;
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6216Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
 	zk.afterMount(function () {
 		setTimeout(function () {
 			window.zk6216Before = jq('@tabs').toArray().map(function (n) {
