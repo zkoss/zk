@@ -576,15 +576,18 @@ task upVer() {
 						replace: "version=$project.changeVersionTo",
 				)
 			}
-			// Update version in pom.xml files in zk-bom and zk-parent
-			['zk-bom', 'zk-parent'].each { dir ->
-				fileTree("$rootDir/$dir").matching {
+			// Update version (the first one) in pom.xml files in zk-bom, zk-parent and the iceblue build of zkThemeTemplate
+			['zk-bom', 'zk-parent', '../zkThemeTemplate/release'].each { dir ->
+				def poms = fileTree("$rootDir/$dir").matching {
 					include "pom.xml"
-				}.each { file ->
+				}
+				if (poms.empty)
+					println "upVer: $dir/pom.xml is not found, its version is not changed"
+				poms.each { file ->
 					println "upVer: ${file.path} from ${project.version} to ${project.changeVersionTo}"
 					ant.replaceregexp(
 							file: file,
-							match: "<version>${project.version}</version>",
+							match: "<version>[^<]+</version>",
 							replace: "<version>${project.changeVersionTo}</version>",
 					)
 				}

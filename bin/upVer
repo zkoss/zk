@@ -36,6 +36,9 @@ if [ "$ZKCML" = "" ] ; then
 		echo "ZKCML path is not found!!"
 	fi
 fi
+if [ "$ZKTHEME" = "" ] ; then
+	ZKTHEME="../zkThemeTemplate"
+fi
 
 if [ "$oldVersion" == "" ] || [ "$newVersion" == "" ] ; then
 	echo "Usage: upVer [ oldVersion ] [ newVersion ] [options]"
@@ -132,6 +135,12 @@ upVer zkmax
 upVer zml
 upVer zkrt
 upVer zuti
-upVer zkthemebuilder
 upVer za11y
+cd $maindir
+if [ -d "$ZKTHEME/release" ] ; then
+	cd $ZKTHEME
+	upVer release
+else
+	echo "$ZKTHEME/release is not found, iceblue / iceblue_c version is not changed!!"
+fi
 cd $maindir

@@ -148,7 +148,7 @@ def npmLicences = ['tslib': '0BSD', 'lucide-static': 'ISC AND MIT'] // the icons
 def npmAssets = [zul: ['@fontsource-variable/inter', 'lucide-static']]
 def npmAssetNames = npmAssets.values().flatten() as Set
 // third-party code in the dist/lib jars no build graph holds, which release.gradle lists under each such jar in a bin's SBOM;
-// a theme holds what zkcml's zkthemebuilder/sbom-theme.js lists for the themes it builds, so keep the two alike
+// a theme holds what zkThemeTemplate's release/sbom-theme.js lists for the themes it builds, so keep the two and zkdoc/THIRD-PARTY-LICENSES alike
 def themeCopies = [
 	[name: '@fortawesome/fontawesome-free', upstream: '6.4.2', licence: 'CC-BY-4.0 AND OFL-1.1 AND MIT', creator: [name: 'Fonticons, Inc.', url: ['https://fontawesome.com']]],
 	[name: 'golden-layout', upstream: '1.5.8', licence: 'MIT', creator: [name: 'deepstream.io', url: ['https://golden-layout.com']]],
