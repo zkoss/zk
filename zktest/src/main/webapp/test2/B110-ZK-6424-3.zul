@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-3.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 16:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A wider and a narrower web font arrive three seconds after this page opens. Do not scroll before that.
+		Then, with the page still at its top, select "tab 1" and click "mount again", which adds a copy of every block at
+		the bottom of the page. Each block above the line "these keep their column widths" must be as wide and as high
+		as its copy. Each block below that line must keep the column widths it had before the fonts arrived, so most of them not as wide
+		as in their copy: narrower, with the header text cut off, where the wider font is used, and wider where the narrower
+		one is. Firefox before version 161 keeps every block's columns as they were.
+	</label>
+	<style><![CDATA[
+		/* the theme's own font may arrive late too, and would then resize a block that must keep its size */
+		:root { --zk-typescale-font-family: sans-serif; }
+		@font-face { font-family: 'ZK6424Wide'; src: url(?ZK6424Wide=true&delay=3000); size-adjust: 150%; }
+		@font-face { font-family: 'ZK6424Narrow'; src: url(?ZK6424Narrow=true&delay=3000); size-adjust: 60%; }
+		.wide .z-listcell-content, .wide .z-row-content, .wide .z-row .z-label, .wide .z-listfooter-content,
+		.wide .z-listheader-content, .wide .z-column-content, .wide .z-button { font-family: 'ZK6424Wide', sans-serif; }
+		.narrow .z-listcell-content, .narrow .z-column-content { font-family: 'ZK6424Narrow', sans-serif; }
+		.wrap .z-listcell-content, .wrap .z-row-content { white-space: normal !important; }
+		.auto-width { width: auto !important; }
+		.fit-content { width: fit-content; }
+	]]></style>
+	<script>
+	window.zk6424Sizes = function (host) {
+		var sizes = {}, fellows = zk.Widget.$('$' + host)._fellows;
+		for (var id in fellows) {
+			var n = jq(fellows[id]);
+			sizes[id] = n.add(n.find('td, th')).toArray().map(function (e) {
+				return e.offsetWidth + 'x' + e.offsetHeight;
+			}).join();
+		}
+		return sizes;
+	};
+	window.zk6424Columns = function (host) {
+		var widths = {}, fellows = zk.Widget.$('$' + host)._fellows;
+		for (var id in fellows)
+			widths[id] = jq(fellows[id]).find('th, td').toArray().map(function (e) {
+				return e.offsetWidth;
+			}).join();
+		return widths;
+	};
+	window.zk6424Faces = function () {
+		return Array.prototype.slice.call(arguments).map(function (family) {
+			return Array.from(document.fonts).find(function (face) {
+				return face.family.indexOf(family) >= 0;
+			});
+		});
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			window.zk6424Before = zk6424Columns('before');
+			zk.Widget.$('$tab2').setSelected(true);
+			var faces = zk6424Faces('ZK6424Wide', 'ZK6424Narrow');
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 300);
+	});
+	</script>
+	<button id="again" label="mount again" onClick="mount(after)"/>
+	<idspace id="before"/>
+	<idspace id="after"/>
+	<div id="meshes">
+		<template name="meshes">
+			<tabbox width="400px">
+				<tabs><tab id="tab1" label="tab 1"/><tab id="tab2" label="tab 2"/></tabs>
+				<tabpanels>
+					<tabpanel>
+						<listbox id="hiddenTab" sclass="wide">
+							<listhead><listheader hflex="min" label="hidden-header"/></listhead>
+							<listitem><listcell label="1"/></listitem>
+						</listbox>
+					</tabpanel>
+					<tabpanel>panel 2</tabpanel>
+				</tabpanels>
+			</tabbox>
+			<listbox id="lateRow" width="400px" sclass="wide">
+				<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+				<listitem><listcell label="a"/></listitem>
+				<listitem><listcell label="late-row-text"/></listitem>
+			</listbox>
+			<grid id="grouped" width="400px" sclass="wide">
+				<columns><column hflex="min" iconSclass="z-icon-home"/><column/></columns>
+				<rows>
+					<group label="g"/>
+					<row><label value="grouped-row-text"/><label value="1"/></row>
+				</rows>
+			</grid>
+			<listbox id="footer" width="400px" sclass="wide">
+				<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+				<listitem><listcell label="a"/></listitem>
+				<listfoot><listfooter label="footer-text"/></listfoot>
+			</listbox>
+			<listbox id="wrap" width="400px" sclass="wide wrap">
+				<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+				<listitem><listcell label="text that may wrap"/></listitem>
+			</listbox>
+			<listbox id="narrow" width="400px" sclass="narrow">
+				<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+				<listitem><listcell label="narrow-font-text"/></listitem>
+			</listbox>
+			<listbox id="sized" width="400px" sizedByContent="true" sclass="wide">
+				<listhead><listheader label="sized-header"/></listhead>
+				<listitem><listcell label="1"/></listitem>
+			</listbox>
+			<grid id="flexOne" width="800px" sclass="wide">
+				<custom-attributes org.zkoss.zul.css.flex="false"/>
+				<columns><column hflex="1" label="flex"/><column hflex="min" label="min-header"/><column label="plain"/></columns>
+				<rows><row><label value="1"/><label value="1"/><label value="1"/></row></rows>
+			</grid>
+			<borderlayout id="columnsOverCenter" width="400px" height="200px">
+				<center border="none">
+					<grid sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/><column hflex="min" label="third-long-header"/><column hflex="min" label="fourth-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/><label value="3"/><label value="4"/></row></rows>
+					</grid>
+				</center>
+			</borderlayout>
+			<borderlayout id="plainInCenter" width="400px" height="200px">
+				<center border="none">
+					<grid sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column label="description"/></columns>
+						<rows><row><label value="1"/><label value="a long description that does not fit into the rest of the row at all"/></row></rows>
+					</grid>
+				</center>
+			</borderlayout>
+			<grid id="frozenSmooth" width="400px" sclass="wide">
+				<custom-attributes org.zkoss.zul.frozen.smooth="true"/>
+				<frozen columns="1"/>
+				<columns>
+					<column hflex="min" label="frozen-1"/>
+					<column hflex="min" label="frozen-2"/>
+					<column hflex="min" label="frozen-3"/>
+					<column hflex="min" label="frozen-4"/>
+				</columns>
+				<rows><row><label value="1"/><label value="1"/><label value="1"/><label value="1"/></row></rows>
+			</grid>
+			<grid id="frozenStepped" width="400px" sclass="wide">
+				<custom-attributes org.zkoss.zul.frozen.smooth="false"/>
+				<frozen columns="1"/>
+				<columns>
+					<column hflex="min" label="frozen-1"/>
+					<column hflex="min" label="frozen-2"/>
+					<column hflex="min" label="frozen-3"/>
+					<column hflex="min" label="frozen-4"/>
+				</columns>
+				<rows><row><label value="1"/><label value="1"/><label value="1"/><label value="1"/></row></rows>
+			</grid>
+			<grid id="frozenStarted" width="400px" sclass="wide">
+				<frozen columns="1" start="1"/>
+				<columns>
+					<column hflex="min" label="frozen-1"/>
+					<column hflex="min" label="frozen-2"/>
+					<column hflex="min" label="frozen-3"/>
+					<column hflex="min" label="frozen-4"/>
+				</columns>
+				<rows><row><label value="1"/><label value="1"/><label value="1"/><label value="1"/></row></rows>
+			</grid>
+			<hlayout width="600px">
+				<div hflex="1">
+					<grid id="inShare" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</hlayout>
+			<div>
+				<div style="margin: 0 auto; max-width: 500px">
+					<grid id="centeredBlock" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="display: flex; flex-direction: column; align-items: center; width: 600px">
+				<div style="width: 100%">
+					<grid id="fullWidth" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<separator bar="true"/>
+			<label value="these keep their column widths"/>
+			<hlayout>
+				<grid id="inLayout" sclass="wide">
+					<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+				<label value="neighbour"/>
+			</hlayout>
+			<div style="display: inline-block">
+				<div style="width: 500px">a block that holds the width of the box</div>
+				<grid id="roomInBox" sclass="wide">
+					<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+			</div>
+			<div style="display: inline-block">
+				<grid id="twin1" sclass="wide">
+					<columns><column width="150px" label="a"/><column hflex="min" label="first"/><column hflex="min" label="second"/></columns>
+					<rows><row><label value="1"/><label value="2"/><label value="3"/></row></rows>
+				</grid>
+				<grid id="twin2" sclass="wide">
+					<columns><column width="150px" label="a"/><column hflex="min" label="first"/><column hflex="min" label="second"/></columns>
+					<rows><row><label value="1"/><label value="2"/><label value="3"/></row></rows>
+				</grid>
+			</div>
+			<div style="display: inline-block; max-width: 260px">
+				<grid id="capped1" sclass="narrow">
+					<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+				<grid id="capped2" sclass="narrow">
+					<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+			</div>
+			<div style="display: inline-block; min-width: 320px">
+				<grid id="floored" sclass="wide">
+					<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+			</div>
+			<div style="display: flex; width: 600px">
+				<div style="flex: 1; transition: all .3s">
+					<grid id="inCard" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div style="flex: 1; transition: all .3s">neighbour card</div>
+			</div>
+			<div style="display: flex; flex-direction: column">
+				<div style="margin: 0 auto">
+					<grid id="centered" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<hlayout>
+				<div width="280px" sclass="auto-width">
+					<grid id="overridden" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<label value="neighbour"/>
+			</hlayout>
+			<div style="display: flex">
+				<div style="width: 300px; flex: 0 0 content">
+					<grid id="basis" sclass="wide">
+						<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div>neighbour card</div>
+			</div>
+			<div style="display: flex; width: 260px">
+				<div>
+					<grid id="inNarrowRow" sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div>neighbour card</div>
+			</div>
+			<div style="width: 260px">
+				<div style="aspect-ratio: 1; height: 120px">
+					<grid id="ratio" sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="aspect-ratio: 1; height: 120px">
+				<grid id="ratioNarrow" sclass="wide">
+					<columns><column hflex="min" label="layout-header"/><column hflex="min" label="second-header"/></columns>
+					<rows><row><label value="1"/><label value="2"/></row></rows>
+				</grid>
+			</div>
+			<div style="display: flex; flex-direction: column; align-items: center; width: 260px">
+				<div>
+					<grid id="centeredNarrow" sclass="narrow">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="display: flex; flex-direction: column; width: 340px">
+				<div style="margin: 0 auto">
+					<label value="a text in the card that is longer than one line of it, so that the card is as wide as it may be"/>
+					<grid id="autoMargin" sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="display: flex; flex-direction: column; width: 600px">
+				<div style="max-width: 260px; margin: 0 auto">
+					<grid id="cappedPage" sclass="narrow">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="display: flex; flex-flow: column wrap; width: 340px">
+				<div>
+					<label value="a text in the card that is longer than one line of it, so that the card is as wide as it may be"/>
+					<grid id="wrappedColumn" sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div>neighbour card</div>
+			</div>
+			<div style="display: flex; width: 600px">
+				<div style="width: 280px">
+					<grid id="sidebar" sclass="narrow">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div style="width: 100%">main</div>
+			</div>
+			<div style="display: flex; width: 260px">
+				<div style="display: contents">
+					<div style="width: 500px">
+						<grid id="inContents" sclass="wide">
+							<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+							<rows><row><label value="1"/><label value="2"/></row></rows>
+						</grid>
+					</div>
+				</div>
+				<div>neighbour card</div>
+			</div>
+			<div style="width: 260px">
+				<div sclass="fit-content">
+					<grid id="fitContent" sclass="wide">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+			</div>
+			<div style="display: inline-flex; width: 600px">
+				<div style="width: 280px">
+					<grid id="inlineSidebar" sclass="narrow">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div style="width: 100%">main</div>
+			</div>
+			<div style="display: flex; width: 500px">
+				<div style="width: 280px; flex: 0 0 50%">
+					<grid id="basisInPercent" sclass="narrow">
+						<columns><column hflex="min" label="first-long-header"/><column hflex="min" label="second-long-header"/></columns>
+						<rows><row><label value="1"/><label value="2"/></row></rows>
+					</grid>
+				</div>
+				<div>main</div>
+			</div>
+			<grid id="plainMin" hflex="min" sclass="wide">
+				<columns><column hflex="min" label="plain-header"/><column width="50px" label="wider than the column"/></columns>
+				<rows><row><label value="1"/><label value="1"/></row></rows>
+			</grid>
+			<div id="tallerDiv" width="400px">
+				<grid vflex="min" sclass="wide wrap">
+					<columns><column hflex="min" label="a-much-longer-header-text-here"/><column/></columns>
+					<rows><row><label value="1"/><label value="two lines when narrower"/></row></rows>
+				</grid>
+			</div>
+			<hlayout id="noRoomInMin">
+				<div hflex="min">
+					<listbox sizedByContent="true" sclass="wide">
+						<listhead><listheader label="no-room-header"/></listhead>
+						<listitem><listcell label="1"/></listitem>
+					</listbox>
+				</div>
+			</hlayout>
+			<borderlayout width="400px" height="200px">
+				<north vflex="min">
+					<grid id="inNorth" sclass="wide">
+						<columns><column hflex="min" label="north-header"/><column/></columns>
+						<rows><row><label value="1"/><label value="1"/></row></rows>
+					</grid>
+				</north>
+				<center border="none"><div>the rest</div></center>
+			</borderlayout>
+			<grid width="400px">
+				<columns><column label="details"/></columns>
+				<rows>
+					<row>
+						<grid id="nested" sclass="wide">
+							<columns><column hflex="min" label="nested-header"/><column/></columns>
+							<rows><row><label value="1"/><label value="1"/></row></rows>
+						</grid>
+					</row>
+				</rows>
+			</grid>
+			<grid id="flexCell" width="400px" sclass="wide">
+				<columns><column hflex="min" label="flex-cell-header-that-is-wider-than-its-content"/><column/></columns>
+				<rows>
+					<row><hlayout hflex="1"><label value="a"/><button label="Edit"/></hlayout><label value="1"/></row>
+				</rows>
+			</grid>
+		</template>
+	</div>
+	<zscript>
+	void mount(Component parent) {
+		meshes.getTemplate("meshes").create(parent, null, null, null);
+	}
+	mount(before);
+	</zscript>
+</zk>

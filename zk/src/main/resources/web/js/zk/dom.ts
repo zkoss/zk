@@ -2028,6 +2028,10 @@ export class JQZK {
 		}
 	}
 	/** @internal */
+	static _clearTextSizeCache(): void {
+		_cache = {}; // ZK-6424: textSize() cached widths measured with the fallback font
+	}
+	/** @internal */
 	static _fixCSS(el: HTMLElement): void { //overriden in domie.js , domsafari.js , domopera.js
 		el.className += ' ';
 		if (el.offsetHeight) {

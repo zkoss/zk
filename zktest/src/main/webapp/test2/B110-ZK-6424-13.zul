@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-13.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		For a touch device with the tablet UI on. A web font arrives six seconds after the page opens. Before that,
+		swipe the first list up. When the text of the headers changes, the columns of the swiped list must stay as
+		they are, and those of the second list must fit their text.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Font'; src: url(?ZK6424Font=true&delay=6000); size-adjust: 150%; }
+		.z-listheader-content { font-family: 'ZK6424Font', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Faces = function () {
+		return Array.from(document.fonts).filter(function (face) {
+			return face.family.indexOf('ZK6424Font') >= 0;
+		});
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			var faces = zk6424Faces();
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 100);
+	});
+	</script>
+	<listbox id="swiped" width="300px" height="150px">
+		<custom-attributes org.zkoss.zul.nativebar="false"/>
+		<listhead>
+			<listheader hflex="min" label="col-aaa"/>
+			<listheader hflex="min" label="col-bbb"/>
+			<listheader/>
+		</listhead>
+		<listitem forEach="1,2,3,4,5,6,7,8,9,10,11,12"><listcell label="1"/><listcell label="1"/><listcell label="1"/></listitem>
+	</listbox>
+	<listbox id="still" width="300px" height="150px">
+		<custom-attributes org.zkoss.zul.nativebar="false"/>
+		<listhead>
+			<listheader hflex="min" label="col-aaa"/>
+			<listheader hflex="min" label="col-bbb"/>
+			<listheader/>
+		</listhead>
+		<listitem forEach="1,2,3,4,5,6,7,8,9,10,11,12"><listcell label="1"/><listcell label="1"/><listcell label="1"/></listitem>
+	</listbox>
+</zk>

@@ -218,6 +218,94 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		wgtn.style.whiteSpace = ws;
 	return { width: width, wds: wds };
 }
+// ZK-6424: whether hflex/vflex="min" or an outer mesh sizes this mesh, or anything around it, to the columns
+function _isMinFlexOrNested(wgt: MeshWidget): boolean {
+	if (wgt._hflex == 'min' || wgt._vflex == 'min')
+		return true;
+	for (let w = wgt.parent; w; w = w.parent)
+		if (w instanceof MeshWidget || w._hflex == 'min' || w._vflex == 'min')
+			return true;
+	return false;
+}
+// ZK-6424: only read, as trying a width out moves what is scrolled around the mesh; a width that cannot be checked is left alone
+function _isWidthFromContent(wgt: MeshWidget): boolean {
+	const blockContainer = /^(block|flow-root|list-item)$/;
+	for (let n: HTMLElement = wgt.$n_(); n != document.documentElement; n = n.parentElement!) {
+		const parent = n.parentElement,
+			// ZK-6424: only this map tells a keyword or an auto margin from a length; without it (Firefox before 161) nothing is measured again
+			map = n.computedStyleMap?.();
+		if (!parent || !map)
+			return true;
+		const style = getComputedStyle(n),
+			box = getComputedStyle(parent),
+			width = String(map.get('width')),
+			used = parseFloat(style.width),
+			isUsed = (px: string): boolean => px.endsWith('px') && Math.abs(used - parseFloat(px)) <= 1,
+			flex = box.display.endsWith('flex'),
+			column = flex && box.flexDirection.startsWith('column'),
+			row = flex && !column,
+			autoMinWidth = style.minWidth == 'auto' && !/auto|scroll|hidden/.test(style.overflowX);
+		if (/content|table|vertical|sideways/.test(`${width} ${style.minWidth} ${style.maxWidth} ${style.flexBasis} ${style.display} ${style.writingMode}`))
+			return true;
+		if (width.endsWith('px'))
+			return !isUsed(width) || (row && autoMinWidth && (style.flexShrink != '0' || style.flexBasis != 'auto'));
+		if (!(blockContainer.test(style.display) || style.display == 'flex' || style.display == 'grid')
+			|| style.cssFloat != 'none' || style.position == 'absolute' || style.position == 'fixed')
+			return true;
+		if (row) {
+			if (!/^\d/.test(style.flexBasis) || autoMinWidth)
+				return true;
+		} else if (!column && !blockContainer.test(box.display)) {
+			return true;
+		} else if (!width.endsWith('%')) {
+			const isAuto = (side: string): boolean => String(map.get(side)) == 'auto',
+				margin = (side: string): number => isAuto(side) ? 0 : parseFloat(style.getPropertyValue(side)),
+				room = parent.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+			if (/center|start|end|left|right|baseline/.test(`${style.alignSelf} ${style.justifySelf} ${box.alignItems} ${box.justifyItems}`)
+				|| (column && (box.flexWrap != 'nowrap' || isAuto('margin-left') || isAuto('margin-right')))
+				|| !(isUsed(style.maxWidth) || Math.abs(n.offsetWidth + margin('margin-left') + margin('margin-right') - room) <= 1))
+				return true;
+		}
+	}
+	return false;
+}
+function _hasFlexContent(wgt: zk.Widget): boolean {
+	for (let w = wgt.firstChild; w; w = w.nextSibling)
+		if (!(w instanceof zul.mesh.HeadWidget) && (w._nhflex! > 0 || _hasFlexContent(w)))
+			return true;
+	return false;
+}
+// ZK-6424: scroll anchoring holds what is in view still when a mesh below a box's visible top changes height, but not in a box
+// scrolled sideways, from its end or to its end; a sibling sized to the mesh's height may clamp a box at its end: accepted, not checked
+function _hasScroll(wgt: MeshWidget): boolean {
+	const frozen = wgt.frozen;
+	if (frozen && !frozen._smooth && frozen.getStart())
+		return true; // ZK-6424: with smooth="false" its columns are scrolled out by a width of 0
+	const viewport = window.visualViewport;
+	if (viewport && (viewport.offsetLeft || viewport.offsetTop))
+		return true; // ZK-6424: a zoomed phone page is swiped without any element being scrolled
+	if (wgt._scrollbar && (zul.mesh.Scrollbar.getScrollPosH(wgt) || zul.mesh.Scrollbar.getScrollPosV(wgt)))
+		return true; // ZK-6424: iScroll moves the body without scrolling any element
+	const n = wgt.$n_(),
+		anchored = CSS.supports('overflow-anchor', 'auto'), // ZK-6424: without it (Safari 26 and before) any scrolled box around the mesh moves
+		inside = n.getElementsByTagName('*');
+	for (let p: HTMLElement | undefined = n.parentElement ?? undefined; p; p = p.parentElement ?? undefined) {
+		if (p.scrollLeft || p.scrollTop < 0)
+			return true;
+		if (p.scrollTop > 0) {
+			const viewTop = p == document.scrollingElement || p == document.documentElement ? 0
+				: p.getBoundingClientRect().top + p.clientTop;
+			if (!anchored || n.getBoundingClientRect().top < viewTop || p.scrollTop + p.clientHeight >= p.scrollHeight - 1)
+				return true;
+		}
+	}
+	if (n.scrollLeft || n.scrollTop)
+		return true;
+	for (let i = 0; i < inside.length; i++)
+		if (inside[i].scrollLeft || inside[i].scrollTop)
+			return true;
+	return false;
+}
 function _fixBodyMinWd(wgt: MeshWidget, fixMesh?: boolean): void {
 	// effective only when there is no header
 	var sbc = wgt.isSizedByContent(),
@@ -479,6 +567,14 @@ export abstract class MeshWidget extends zul.Widget {
 	_prehgh = -1;
 	/** @internal */
 	_minWd?: MeshWidth; //minimum width for each column
+	/** @internal */
+	_fontWds?: number[]; // ZK-6424: the widths as measured, kept when _minWd is cleared or a column is resized
+	/** @internal */
+	_pendingFonts?: Set<FontFace>; // ZK-6424: fonts awaited at measurement; held, or WebKit drops the object and hands out another
+	/** @internal */
+	_scrollTimer?: number;
+	/** @internal */
+	_awaitingScroll?: boolean;
 	/** @internal */
 	_sizedByContent?: boolean;
 	/** @internal */
@@ -1165,12 +1261,13 @@ export abstract class MeshWidget extends zul.Widget {
 					n?.addEventListener('wheel', this.proxy(this._doHWheel), { passive: false });
 			}
 		}
-		zWatch.listen({ onSize: this, onResponse: this });
+		zWatch.listen({ onSize: this, onResponse: this, _onFontsLoaded: this });
 	}
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		unlistenOnFitSize(this);
-		zWatch.unlisten({ onSize: this, onResponse: this });
+		zWatch.unlisten({ onSize: this, onResponse: this, _onFontsLoaded: this });
+		this._waitForScroll(false);
 		if (this.ehead) //sync scroll for input tab key scroll
 			this.domUnlisten_(this.ehead, 'onScroll', '_doSyncScroll');
 		var ebody = this.ebody;
@@ -1210,6 +1307,93 @@ export abstract class MeshWidget extends zul.Widget {
 			}
 			zWatch.fireDown('onSize', this);
 		}
+	}
+
+	/** @internal */
+	_onFontsLoaded(): void {
+		const pending = this._pendingFonts,
+			loaded = Array.from(pending ?? []).filter(face => face.status == 'loaded'),
+			cols: (zul.mesh.HeaderWidget | undefined)[] = [];
+		loaded.forEach(face => pending?.delete(face));
+		// ZK-6424: only a font it waited for measures it again, and the columns then fit the content of that moment
+		if (!this.desktop || !loaded.length)
+			return;
+		for (let w = this.head?.firstChild; w; w = w.nextSibling)
+			cols.push(w.isVisible() && (w._hflex == 'min' || (this.isSizedByContent() && !w._nhflex && !w._width)) ? w : undefined);
+		if (!cols.some(Boolean) || _hasFlexContent(this) || _isMinFlexOrNested(this) || _isWidthFromContent(this)) {
+			this._waitForScroll(false);
+			return;
+		}
+		if (_hasScroll(this)) {
+			loaded.forEach(face => pending?.add(face)); // ZK-6424: kept, so the next onSize or scroll measures it again
+			this._waitForScroll(true);
+			return;
+		}
+
+		const nodes = [this.eheadtbl, this.ebodytbl, this.efoottbl, this.head!.$n(), ...Array.from(this.efootrows?.rows[0]?.cells ?? [])],
+			styles = nodes.map(n => n?.style.cssText),
+			mesh = this.$n_(),
+			minHeight = mesh.style.minHeight,
+			oldMinWd = this._minWd,
+			old = this._fontWds!; // read before the measurement below replaces it
+		mesh.style.minHeight = getComputedStyle(mesh).height; // ZK-6424: Safari would clamp a scrolled box to the mesh shrunk while measured
+		this._minWd = undefined;
+		const minWd = this._calcMinWds();
+		nodes.forEach((n, i) => {
+			if (n)
+				n.style.cssText = styles[i]!;
+		});
+		mesh.style.minHeight = minHeight;
+		if (!cols.some((col, i) => col && minWd.wds[i] != old[i])) {
+			this._minWd = oldMinWd;
+			return;
+		}
+		// ZK-6424: with the old width still set, a flex column would give up more room to its siblings (ZK-5831)
+		for (const col of cols)
+			for (const faker of zul.mesh.HeaderWidget._faker) {
+				const n = col?.$n(faker);
+				if (n)
+					n.style.width = '';
+			}
+		this.clearCachedSize_();
+		this._minWd = minWd;
+		this._fixHeaders();
+		zWatch.fireDown('onSize', this);
+	}
+
+	/** @internal */
+	_waitForScroll(wait: boolean): void {
+		const listener = this.proxy(this._retryOnScroll),
+			viewport = window.visualViewport;
+		this._awaitingScroll = wait;
+		if (wait) {
+			document.addEventListener('scroll', listener, { capture: true, passive: true }); // ZK-6424: zWatch's onScroll misses a plain scrolled div
+			viewport?.addEventListener('scroll', listener, { passive: true }); // ZK-6424: a zoomed phone page pans without scrolling the document
+		} else {
+			document.removeEventListener('scroll', listener, { capture: true });
+			viewport?.removeEventListener('scroll', listener);
+			clearTimeout(this._scrollTimer);
+			this._scrollTimer = undefined;
+		}
+	}
+
+	/** @internal */
+	_retryOnScroll(evt?: Event): void {
+		const target = evt?.target,
+			n = this.$n();
+		// ZK-6424: a box apart from the mesh that keeps scrolling, such as a ticker, must not hold the retry off
+		if (target instanceof Element && n && !target.contains(n) && !n.contains(target))
+			return;
+		// ZK-6424: only a scroll restarts the wait, or AU responses under 100 ms apart would put it off for ever
+		if (!evt && this._scrollTimer) return;
+		clearTimeout(this._scrollTimer);
+		this._scrollTimer = setTimeout(() => {
+			this._scrollTimer = undefined;
+			if (zk.mounting || zk.loading || zk.animating() || zk.dragging)
+				this._retryOnScroll(); // ZK-6424: a drag, e.g. of a column edge, relies on the sizes it started with
+			else if (this.isRealVisible())
+				this._onFontsLoaded();
+		}, 100);
 	}
 
 	// These paramters are not used. They exist for the sake of inheritance.
@@ -1638,6 +1822,13 @@ export abstract class MeshWidget extends zul.Widget {
 	override onSize(): void {
 		var devicePixelRatio = zUtl.getDevicePixelRatio();
 		if (this.isRealVisible()) { // sometimes the caller is not zWatch
+			if (this._pendingFonts?.size) {
+				// ZK-6424: never mid-drag, and a frozen tree calls onSize once per Treechildren, so those share one retry
+				if (this._awaitingScroll || zk.mounting || zk.loading || zk.animating() || zk.dragging)
+					this._retryOnScroll();
+				else
+					this._onFontsLoaded(); // ZK-6424: it was hidden when the fonts loaded
+			}
 			var n = this.$n_();
 			if (n._lastsz && n._lastsz.height == n.offsetHeight
 				&& n._lastsz.width == n.offsetWidth
@@ -2091,8 +2282,16 @@ export abstract class MeshWidget extends zul.Widget {
 
 	/** @internal */
 	_calcMinWds(): MeshWidth { //used in HeaderWidgets
-		if (!this._minWd)
+		if (!this._minWd) {
 			this._minWd = _calcMinWd(this);
+			this._fontWds = this._minWd.wds.slice();
+			const pending = this._pendingFonts = new Set<FontFace>();
+			this._waitForScroll(false);
+			document.fonts?.forEach(face => {
+				if (face.status != 'loaded' && face.status != 'unloaded') // Safari: 'error' while the fallback is shown
+					pending.add(face);
+			});
+		}
 		return this._minWd;
 	}
 

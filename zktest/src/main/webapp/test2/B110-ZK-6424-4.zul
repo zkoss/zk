@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-4.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 16:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			if (execution.getParameter("ZK6424Slow") == null) {
+				execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+				execution.setVoided(true);
+			}
+		}
+	</zscript>
+	<label multiline="true">
+		The fonts of the first header and of the cells arrive about a second after the page opens, while another font
+		is still loading, which fails after six and a half seconds. Three seconds after its font has arrived, the first
+		header must show its whole text, with no clipped text. The font of the second header arrives after five
+		seconds: that header must show its whole text as soon as the failing font is given up.
+		Firefox before version 161 keeps the narrow columns.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424First'; src: url(?ZK6424First=true&delay=1000); size-adjust: 150%; }
+		@font-face { font-family: 'ZK6424Cell'; src: url(?ZK6424Cell=true&delay=1500); size-adjust: 150%; }
+		@font-face { font-family: 'ZK6424Second'; src: url(?ZK6424Second=true&delay=5000); size-adjust: 150%; }
+		.first6424 .z-listheader-content { font-family: 'ZK6424First', sans-serif; }
+		.second6424 .z-listheader-content { font-family: 'ZK6424Second', sans-serif; }
+		.z-listcell-content { font-family: 'ZK6424Cell', sans-serif; }
+	]]></style>
+	<script><![CDATA[
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6424Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
+	window.zk6424Faces = function () {
+		return Array.prototype.slice.call(arguments).map(function (family) {
+			return Array.from(document.fonts).find(function (face) {
+				return face.family.indexOf(family) >= 0;
+			});
+		});
+	};
+	function zk6424Widths() {
+		return jq('@listheader').map(function () { return jq(this).outerWidth(); }).get().join();
+	}
+	zk.afterMount(function () {
+		setTimeout(function () {
+			window.zk6424Before = zk6424Widths();
+			window.zk6424AtMount = zk6424Faces('ZK6424First', 'ZK6424Cell', 'ZK6424Second').map(function (face) {
+				return face.status;
+			}).join();
+			window.zk6424Fired = 0;
+			var slow = new FontFace('ZK6424Slow', 'url(' + location.pathname + '?ZK6424Slow=true&delay=6500)');
+			document.fonts.add(slow);
+			slow.load()['catch'](function () {
+				window.zk6424Checks = window.zk6424Fired;
+			});
+		}, 100);
+	});
+	]]></script>
+	<listbox width="400px">
+		<listhead>
+			<listheader hflex="min" sclass="first6424" label="col-aaa"/>
+			<listheader hflex="min" sclass="second6424" label="col-bbb"/>
+		</listhead>
+		<listitem><listcell label="1"/><listcell label="2"/></listitem>
+	</listbox>
+</zk>

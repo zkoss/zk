@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-7.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 24 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A wider web font arrives seven seconds after this page opens. Before that, without scrolling the page, scroll
+		the first box to its bottom, scroll the rows of the second grid, scroll the text in the cell of the third grid,
+		move the scrollbar of the fourth grid one column to the right, and scroll the box to the left of the grid in the
+		row to its right end. When the font arrives, the headers get a wider text, but only the last grid may change its
+		column widths, nothing may move, and the box in the row must stay at its right end.
+		Then reload, and only scroll the box to the left of the grid in the next row to its right end: when the font
+		arrives, that box must stay at its right end.
+		Then reload, and only move the scrollbar of the fourth grid: when the font arrives, the fourth grid must keep its
+		column widths, and the column of the last grid must get wider.
+		Then reload, and scroll only the page a little, so that every grid stays below the top of the window: when the
+		font arrives, the grids may change their column widths, but the page must not move.
+		Then reload on a phone, zoom in and swipe the page down: when the font arrives, no column may change its width.
+		Firefox before version 161 keeps the narrow columns.
+	</label>
+	<style><![CDATA[
+		body { overflow: auto; }
+		@font-face { font-family: 'ZK6424Wide'; src: url(?ZK6424Wide=true&delay=7000&dt=${desktop.id}); size-adjust: 150%; }
+		.wide .z-column-content { font-family: 'ZK6424Wide', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Face = function () {
+		return Array.from(document.fonts).find(function (face) {
+			return face.family.indexOf('ZK6424Wide') >= 0;
+		});
+	};
+	// of the page, the first box, the rows of the second grid and the text in the cell
+	window.zk6424Scrolls = function () {
+		return [document.scrollingElement, jq('.box')[0], zk.Widget.$('$body').ebody, jq('.cellText')[0]].map(function (n) {
+			return n.scrollTop;
+		}).join();
+	};
+	// the scrolled box of the shadow root
+	window.zk6424Shadow = function () {
+		return jq('$shadowBox')[0].shadowRoot.firstElementChild;
+	};
+	// where the grids are in the window
+	window.zk6424Tops = function () {
+		return jq('@grid').toArray().map(function (n) {
+			return n.getBoundingClientRect().top;
+		}).join();
+	};
+	zk.afterMount(function () {
+		jq('$shadowBox')[0].attachShadow({mode: 'open'}).innerHTML =
+				'<div style="overflow: auto"><div style="width: 2000px">a wide text in a shadow root</div></div>';
+		setTimeout(function () {
+			var face = zk6424Face();
+			window.zk6424AtMount = face.status;
+			face.loaded.then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 300);
+	});
+	</script>
+	<div sclass="box" width="600px" height="100px" style="overflow: auto">
+		<grid id="box" sclass="wide">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row forEach="1,2,3,4,5"><label value="row-${each}"/><label value="b"/></row></rows>
+		</grid>
+	</div>
+	<grid id="body" width="600px" height="100px" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows><row forEach="1,2,3,4,5"><label value="row-${each}"/><label value="b"/></row></rows>
+	</grid>
+	<grid id="cell" width="600px" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows>
+			<row>
+				<label value="a"/>
+				<div sclass="cellText" height="40px" style="overflow: auto"><div height="200px">text in a scrolled box</div></div>
+			</row>
+		</rows>
+	</grid>
+	<grid id="frozen" width="600px" sclass="wide">
+		<custom-attributes org.zkoss.zul.frozen.smooth="false" org.zkoss.zul.nativebar="false"/>
+		<frozen columns="1"/>
+		<columns>
+			<column hflex="min" label="first-long-header"/>
+			<column hflex="min" label="second-long-header"/>
+			<column hflex="min" label="third-long-header"/>
+		</columns>
+		<rows><row><label value="a"/><label value="b"/><label value="c"/></row></rows>
+	</grid>
+	<div style="display: flex; flex-wrap: wrap; width: 900px">
+		<div id="beside" style="flex: 1 1 200px; min-width: 0; overflow: auto">
+			<div width="2000px">a wide text in a scrolled box</div>
+		</div>
+		<div>
+			<grid sclass="wide">
+				<columns><column width="240px" label="px"/><column hflex="min" label="second-long-header"/></columns>
+				<rows><row><label value="a"/><label value="b"/></row></rows>
+			</grid>
+		</div>
+	</div>
+	<div style="display: flex; width: 900px">
+		<div id="shadowBox" style="flex: 1 1 200px; min-width: 0"/>
+		<div>
+			<grid sclass="wide">
+				<columns><column width="240px" label="px"/><column hflex="min" label="second-long-header"/></columns>
+				<rows><row><label value="a"/><label value="b"/></row></rows>
+			</grid>
+		</div>
+	</div>
+	<grid id="still" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows><row><label value="a"/><label value="b"/></row></rows>
+	</grid>
+	<div height="1500px"/>
+</zk>

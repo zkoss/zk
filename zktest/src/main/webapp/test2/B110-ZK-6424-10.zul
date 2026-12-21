@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-10.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 16:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A wider web font arrives seven seconds after this page opens. The tab strip is scrolled to its last tab and the
+		list to its selected item when the page opens. When the font arrives, the grid in the last tab and the grid at the
+		bottom get wider first columns, the tab strip and the list stay scrolled, and the list keeps its column widths.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Wide'; src: url(?ZK6424Wide=true&delay=7000&dt=${desktop.id}); size-adjust: 150%; }
+		.wide .z-column-content, .wide .z-listheader-content { font-family: 'ZK6424Wide', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Face = function () {
+		return Array.from(document.fonts).find(function (face) {
+			return face.family.indexOf('ZK6424Wide') >= 0;
+		});
+	};
+	// the offsets of every scrolled element in the widget
+	window.zk6424Scrolled = function (id) {
+		return Array.from(jq('$' + id)[0].getElementsByTagName('*')).filter(function (n) {
+			return n.scrollLeft || n.scrollTop;
+		}).map(function (n) {
+			return n.scrollLeft + ',' + n.scrollTop;
+		}).join(';');
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			var face = zk6424Face();
+			window.zk6424AtMount = face.status;
+			face.loaded.then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 500);
+	});
+	</script>
+	<tabbox id="strip" width="300px">
+		<tabs><tab label="tab number 1"/><tab label="tab number 2"/><tab label="tab number 3"/><tab label="tab number 4"/><tab label="tab number 5"/><tab label="tab number 6"/><tab label="tab number 7"/><tab label="tab number 8"/><tab label="tab number 9"/><tab label="tab number 10"/><tab label="tab number 11"/><tab label="tab number 12"/><tab label="tab number 13"/><tab label="tab number 14"/><tab label="tab number 15" selected="true"/></tabs>
+		<tabpanels><tabpanel>panel 1</tabpanel><tabpanel>panel 2</tabpanel><tabpanel>panel 3</tabpanel><tabpanel>panel 4</tabpanel><tabpanel>panel 5</tabpanel><tabpanel>panel 6</tabpanel><tabpanel>panel 7</tabpanel><tabpanel>panel 8</tabpanel><tabpanel>panel 9</tabpanel><tabpanel>panel 10</tabpanel><tabpanel>panel 11</tabpanel><tabpanel>panel 12</tabpanel><tabpanel>panel 13</tabpanel><tabpanel>panel 14</tabpanel>
+			<tabpanel>
+				<grid id="inTab" width="250px" sclass="wide">
+					<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+					<rows><row><label value="a"/><label value="b"/></row></rows>
+				</grid>
+			</tabpanel>
+		</tabpanels>
+	</tabbox>
+	<listbox id="list" rows="5" width="300px" sclass="wide">
+		<listhead><listheader hflex="min" label="first-long-header"/><listheader label="rest"/></listhead>
+		<listitem><listcell label="item 1"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 2"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 3"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 4"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 5"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 6"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 7"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 8"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 9"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 10"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 11"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 12"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 13"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 14"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 15"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 16"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 17"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 18"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 19"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 20"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 21"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 22"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 23"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 24"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 25"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 26"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 27"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 28"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 29"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 30"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 31"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 32"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 33"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 34"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 35"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 36"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 37"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 38"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 39"/><listcell label="value"/></listitem>
+		<listitem selected="true"><listcell label="item 40"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 41"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 42"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 43"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 44"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 45"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 46"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 47"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 48"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 49"/><listcell label="value"/></listitem>
+		<listitem><listcell label="item 50"/><listcell label="value"/></listitem>
+	</listbox>
+	<grid id="plain" width="400px" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows><row><label value="a"/><label value="b"/></row></rows>
+	</grid>
+</zk>

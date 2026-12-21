@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-12.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A web font arrives six seconds after the page opens. Before that, drag the right edge of the second header to
+		the right and hold the mouse button: once the headers get wider text, they must not move until you release.
+		Reload, scroll the tree down, and after the text changes click "update": the columns must stay as they are
+		until the tree is scrolled back to its top, also after "poll" keeps the server answering.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Font'; src: url(?ZK6424Font=true&delay=6000); size-adjust: 150%; }
+		.z-treecol-content { font-family: 'ZK6424Font', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Faces = function () {
+		return Array.from(document.fonts).filter(function (face) {
+			return face.family.indexOf('ZK6424Font') >= 0;
+		});
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			var faces = zk6424Faces();
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 100);
+	});
+	</script>
+	<button label="update" onClick="status.value = status.value + &quot;.&quot;"/>
+	<label id="status" value="updated"/>
+	<button label="poll" onClick="poll.start()"/>
+	<timer id="poll" delay="50" repeats="true" running="false" onTimer=""/>
+	<tree width="600px" height="150px">
+		<frozen columns="1"/>
+		<treecols sizable="true">
+			<treecol hflex="min" label="col-aaa"/>
+			<treecol hflex="min" label="col-bbb"/>
+			<treecol width="500px"/>
+		</treecols>
+		<treechildren>
+			<treeitem forEach="1,2,3">
+				<treerow><treecell label="1"/><treecell label="1"/><treecell label="1"/></treerow>
+				<treechildren>
+					<treeitem forEach="1,2,3">
+						<treerow><treecell label="1"/><treecell label="1"/><treecell label="1"/></treerow>
+					</treeitem>
+				</treechildren>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>

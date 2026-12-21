@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-6.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 23 00:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A web font arrives six seconds after the page opens. Before that, drag the right edge of the second header to
+		the right, and hold the mouse button until the text of the headers gets wider. Then release the button. The
+		right edge of the second header must be where you released it.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Font'; src: url(?ZK6424Font=true&delay=6000); size-adjust: 150%; }
+		.z-listheader-content { font-family: 'ZK6424Font', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Faces = function () {
+		return Array.prototype.slice.call(arguments).map(function (family) {
+			return Array.from(document.fonts).find(function (face) {
+				return face.family.indexOf(family) >= 0;
+			});
+		});
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			var faces = zk6424Faces('ZK6424Font');
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 100);
+	});
+	</script>
+	<listbox width="600px">
+		<listhead id="headers" sizable="true">
+			<listheader hflex="min" label="col-aaa"/>
+			<listheader hflex="min" label="col-bbb"/>
+			<listheader/>
+		</listhead>
+		<listitem><listcell label="1"/><listcell label="1"/><listcell label="1"/></listitem>
+	</listbox>
+</zk>
