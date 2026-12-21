@@ -122,22 +122,25 @@ while the build still exits 0.
 
 ## Theme Pack palettes
 
-The Theme Pack palettes are already pure `:root{--zk-*}` CSS. They reference
+The Theme Pack palettes (zkmax `web/zkmax/css/themepack/<name>.css.dsp`) are `:root{--zk-*}` CSS; only the
+dark ones (loading and slider images) and the WCAG ones (focus rings, no animated images) add other rules. They reference
 IceBlue token names, of which only `--zk-color-primary` exists in Marble. CSS ignores unknown custom
-properties, so they compile, deploy, and **no-op**. They travel with IceBlue, because they are
+properties, so those compile, deploy, and **no-op**. The palettes travel with IceBlue, because they are
 written in its vocabulary.
 
-This is also the mechanism behind a live build hazard: `zkcml/.gitmodules` points
-`zkthemebuilder/template` at the `zkThemeTemplate` repo and `zkthemebuilder/build.sh:59` runs
-`git submodule update --init --remote`, which tracks the **default branch**. The moment Marble
-lands on that repo's `master`, the next `./build.sh -u` feeds a pure-CSS tree into a Maven +
-zklessc pipeline and all the palettes break — later, and for someone else. The fix is to drop
-`--remote` and point the submodule at the `iceblue` branch.
+## IceBlue release build and Marble on zkThemeTemplate master
+
+`zkThemeTemplate/release/build.sh`, on `master`, makes the iceblue and iceblue_c jars from the LESS of
+whatever tree the `zkThemeTemplate` checkout holds. Marble is pure CSS: once it lands on that repo's
+`master`, the next clean release build has no LESS to compile and fails, later and for someone else. As
+long as IceBlue stays on LESS (open, see `doc/spec/css-dsp-file-structure.md` § 4), the release needs a
+tree that keeps it, for example a branch cut from `master` before Marble lands. The existing `iceblue`
+branch is not one: it is pure CSS too, and its own build makes neither of the two jars.
 
 ## Theme jars: missing files, fallback and Font Awesome
 
 - **Missing file in a theme jar:** first check the same theme jar of the same ZK version. Describe a gap between versions as a version mismatch, not as a property of the theme itself.
 - **RD documents** mention only supported themes (ZK 10+: iceblue_c and Theme Pack). breeze, sapphire, silvertail and atlantic have been deprecated since 10.0.0.
 - **Fallback:** if a legacy theme lacks a file that another theme has under a different name (`button.css` vs `button.css.dsp`), fall back within that legacy theme. Files that only Marble has (`reset.css`, `reset-embed.css`) do not fall back.
-- **A jar theme serves only its own CSS:** `StandardThemeProvider.beforeWidgetCSS` passes zul's widget CSS through `ServletFns.resolveThemeURL`, which rewrites `~./` to `~./<theme>/` for every jar theme other than Marble, with no fallback to zul's copy. A Marble CSS change therefore never reaches iceblue, iceblue_c or the Theme Pack: fix a defect seen only under one of them in zkThemeTemplate or its palette in `../zkcml/zkthemebuilder/palettes/`, and test it under that theme (`IceBlueOnly`), since on Marble the test passes without exercising the fix.
-- **Font Awesome** (the stylesheet and the font files) has been in the separate legacy theme jars only (iceblue, ruby and others) since 11.0. The default theme, Marble, does not include it. When you fix a problem in a legacy theme, zul must handle two cases: the default theme, and an extra legacy theme jar loaded alongside it. Do not restore legacy theme assets into zul. To detect the default theme, call a named method such as `isDefaultTheme()`; do not write `getThemeFileSuffix() == null` at the call site.
+- **A jar theme serves only its own CSS:** `StandardThemeProvider.beforeWidgetCSS` passes zul's widget CSS through `ServletFns.resolveThemeURL`, which rewrites `~./` to `~./<theme>/` for every jar theme other than Marble, with no fallback to zul's copy. A Marble CSS change therefore never reaches iceblue, iceblue_c or the Theme Pack: fix a defect seen only under one of them in zkThemeTemplate or its palette in `../zkcml/zkmax/src/main/resources/web/zkmax/css/themepack/`, and test it under that theme (`IceBlueOnly`), since on Marble the test passes without exercising the fix.
+- **Font Awesome** (the stylesheet and the font files) has been in the separate legacy theme jars only (iceblue and iceblue_c, which also serve the Theme Pack and WCAG themes) since 11.0. The default theme, Marble, does not include it. When you fix a problem in a legacy theme, zul must handle two cases: the default theme, and an extra legacy theme jar loaded alongside it. Do not restore legacy theme assets into zul. To detect the default theme, call a named method such as `isDefaultTheme()`; do not write `getThemeFileSuffix() == null` at the call site.
