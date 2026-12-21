@@ -40,7 +40,7 @@ import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-// What ZkXsdTest and ZulXsdTest share: the source paths, schema and source parsing, and one baseline file read by key prefix.
+// What the SchemaOnly tests share: the source paths, schema and source parsing, and one baseline file read by key prefix.
 final class SchemaChecks {
 	private static final String RESOURCE_DIR = "zktest/src/test/resources/org/zkoss/zktest/zats/schema/";
 	private static final String BASELINE = "schema-baseline.txt";

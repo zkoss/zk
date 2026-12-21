@@ -1759,7 +1759,7 @@ public class Configuration {
 	/** Specifies the threshold at which a temporary file is created as a 
 	 * buffer, in kilobytes.
 	 *
-	 * <p>Default: 128.
+	 * <p>Default: 0 (means 128 KB).
 	 *
 	 * @param sz the file size threshold;
 	 * zero or a negative value implies the default (128 KB).

@@ -1,4 +1,4 @@
-# Mismatches ZkXsdTest and ZulXsdTest find today, one key per line. This list may only shrink:
+# Mismatches the SchemaOnly tests find today, one key per line. This list may only shrink:
 # a fixed mismatch fails the test until its line is deleted, and a new mismatch is fixed, not added here.
 
 zkxsd.missing-element desktop-config/theme-registry-class
