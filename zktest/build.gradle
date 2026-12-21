@@ -290,7 +290,7 @@ task testIceBlueOnly(type: Test) {
 	jvmArgs '-XX:MaxMetaspaceSize=1024m'
 }
 
-// ZK-6384: zk.xsd, zul.xsd and the metainfo XML checked against the code; plain JUnit, no server; test without --tests runs it last
+// ZK-6384: zk.xsd, zul.xsd, the metainfo XML and the Javadoc `Default:` literals checked against the code; plain JUnit, no server; test without --tests runs it last
 task testSchemaOnly(type: Test) {
 	include { mayCarryTag('SchemaOnly', it) }
 	outputs.upToDateWhen { false } // it reads the zk and zkcml source trees by path, which are not task inputs

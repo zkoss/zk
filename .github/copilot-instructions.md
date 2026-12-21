@@ -152,7 +152,7 @@ cd zktest && ./gradlew testGroupForkJVMTestOnly --tests "org.zkoss.zktest.zats.t
 # IceBlue-only tests (@Tag("IceBlueOnly")) are skipped by test; run them on purpose with
 cd zktest && ./gradlew testIceBlueOnly -PmaxParallelForks=1 --console=plain --no-daemon
 
-# Schema checks (@Tag("SchemaOnly")): zk.xsd, zul.xsd and the metainfo XML against the code; excluded from test; a run of test without --tests ends with it
+# Schema checks (@Tag("SchemaOnly")): zk.xsd, zul.xsd, the metainfo XML and the Javadoc `Default:` literals against the code; excluded from test; a run of test without --tests ends with it
 cd zktest && ./gradlew testSchemaOnly
 
 # Full test suite (excludes WCAG, ForkJVMTestOnly, IceBlueOnly and SchemaOnly; ends with testSchemaOnly)
