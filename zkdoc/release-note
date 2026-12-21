@@ -1,6 +1,7 @@
 ZK 11.0.0
 * Features
   ZK-6365: Marble: add tokens for the checkbox box size and border width
+  ZK-6373: Move the Theme Pack and WCAG themes to zkmax, selectable with org.zkoss.theme.preferred
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
@@ -19,6 +20,12 @@ ZK 11.0.0
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
     dependency on org.zkoss.theme:atlantic must now declare its version.
+  + The Theme Pack themes and the WCAG themes are now part of ZK EE (zkmax) and are no longer
+    released as org.zkoss.themepack (theme-pack.jar, or one jar per theme such as amber.jar):
+    remove those jars and dependencies. Select a theme with org.zkoss.theme.preferred as before,
+    and put org.zkoss.theme:iceblue (and org.zkoss.theme:iceblue_c for the compact variants) of the
+    same version on the class path; a Maven or Gradle build has to add them. If one is missing, a
+    warning is logged and the default theme is used.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice

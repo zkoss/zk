@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6373.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 21 16:11:48 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		import org.zkoss.zul.theme.Themes;
+		String current = Themes.getCurrentTheme();
+		void switchTo(String name) {
+			Themes.setTheme(Executions.getCurrent(), name);
+			Executions.sendRedirect(null);
+		}
+	]]></zscript>
+	<label id="current" value="${current}"/>
+	<button id="toEmerald" label="emerald" onClick='switchTo("emerald")'/>
+	<div id="defer" sclass="z-apply-loading-icon"/>
+	<div id="load" sclass="z-loading-icon"/>
+	<button id="btn" label="button"/>
+	<textbox id="tb"/>
+	<spinner id="sp"/>
+	<combobox id="cb"/>
+	<progressmeter id="pm" value="50"/>
+	<slider id="slider" mold="scale" width="200px"/>
+</zk>
