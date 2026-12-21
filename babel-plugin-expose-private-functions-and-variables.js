@@ -181,8 +181,6 @@ module.exports = function ({types: t}) {
 					 */
 					function arrExp(path) {
 						path.get('elements').forEach((element) => {
-							dfs(element);
-
 							// case: [FUNC, x, y...] -> [window.${PACKAGE_PATH}_.FUNC, x, y...]
 							if (_isPrivateFunctionIdentifier(element.node, _privateFuncs))
 								element.replaceWith(_createNestedMemberExpression([..._dir, element.node.name]));
@@ -196,9 +194,6 @@ module.exports = function ({types: t}) {
 					 * left: x, right: y
 					 */
 					function assExp(path) {
-						dfs(path.get('left'));
-						dfs(path.get('right'));
-
 						const { left, right } = path.node;
 						// case: FUNC = x -> window.${PACKAGE_PATH}_.FUNC = x
 						if (_isPrivateFunctionIdentifier(left, _privateFuncs))
@@ -215,8 +210,6 @@ module.exports = function ({types: t}) {
 					 * callee: x, arguments: y...
 					 */
 					function callExp(path) {
-						dfs(path.get('callee'));
-
 						const { callee } = path.node;
 						// case: FUNC() -> window.${PACKAGE_PATH}_.FUNC()
 						if (_isPrivateFunctionIdentifier(callee, _privateFuncs))
@@ -224,8 +217,6 @@ module.exports = function ({types: t}) {
 
 						const args = path.get('arguments');
 						args.forEach(arg => {
-							dfs(arg);
-
 							// case: xxx(FUNC...) -> xxx(window.${PACKAGE_PATH}_.FUNC...)
 							if (_isPrivateFunctionIdentifier(arg.node, _privateFuncs))
 								arg.replaceWith(_createNestedMemberExpression([..._dir, arg.node.name]));
@@ -239,10 +230,6 @@ module.exports = function ({types: t}) {
 					 * test: x, consequent: y, alternate: z
 					 */
 					function condExp(path) {
-						dfs(path.get('test'));
-						dfs(path.get('consequent'));
-						dfs(path.get('alternate'));
-
 						const { test, consequent, alternate } = path.node;
 						// case: FUNC ? x : y -> window.${PACKAGE_PATH}_.FUNC ? x : y
 						if (_isPrivateFunctionIdentifier(test, _privateFuncs))
@@ -262,9 +249,6 @@ module.exports = function ({types: t}) {
 					 * left: x, right: y
 					 */
 					function logicExp(path) {
-						dfs(path.get('left'));
-						dfs(path.get('right'));
-
 						const { left, right } = path.node;
 						// case: FUNC && x -> window.${PACKAGE_PATH}_.FUNC && x
 						if (_isPrivateFunctionIdentifier(left, _privateFuncs))
@@ -281,7 +265,6 @@ module.exports = function ({types: t}) {
 					 * object: x.y, property: z
 					 */
 					function memExp(path) {
-						dfs(path.get('object'));
 						// [NOTE] property cannot replace with window.${PACKAGE_PATH}_.FUNC, so ignore
 
 						const object = path.node.object;
@@ -311,8 +294,6 @@ module.exports = function ({types: t}) {
 					function varDecl(path) {
 						// WARNING: cannot use `path.get('declarations')` to iterate here, will get wrong result
 						path.node.declarations.forEach((declaration) => {
-							// [NOTE] declaration.get('init') and declaration.init in dfs are dead
-
 							const { init } = declaration;
 							// case: x = FUNC -> x = window.${PACKAGE_PATH}_.FUNC
 							if (_isPrivateFunctionIdentifier(init, _privateFuncs))
@@ -320,24 +301,17 @@ module.exports = function ({types: t}) {
 						});
 					}
 
-					/**
-					 * Traverse all nodes in current file
-					 */
-					function dfs(path) {
-						path.traverse({
-							ArrayExpression(p) { arrExp(p); },
-							AssignmentExpression(p) {assExp(p); },
-							CallExpression(p) { callExp(p); },
-							ConditionalExpression(p) { condExp(p); },
-							LogicalExpression(p) { logicExp(p); },
-							MemberExpression(p) { memExp(p); },
-							ObjectExpression(p) { objExp(p); },
-							VariableDeclaration(p) { varDecl(p); }
-						});
-					}
-
 					// replace private function calls to window.${PACKAGE_PATH}_.FUNC
-					dfs(rootPath);
+					rootPath.traverse({
+						ArrayExpression: arrExp,
+						AssignmentExpression: assExp,
+						CallExpression: callExp,
+						ConditionalExpression: condExp,
+						LogicalExpression: logicExp,
+						MemberExpression: memExp,
+						ObjectExpression: objExp,
+						VariableDeclaration: varDecl
+					});
 				}
 			}
 		}
