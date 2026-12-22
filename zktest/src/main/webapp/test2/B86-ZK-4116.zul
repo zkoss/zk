@@ -33,11 +33,4 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
             <datebox cols="11" format="long+medium" disabled="true" />
         </vlayout>
     </hlayout>
-    <hlayout>
-        <a href="?zktheme=breeze" label="Breeze" />
-        <a href="?zktheme=sapphire" label="Sapphire" />
-        <a href="?zktheme=silvertail" label="Silvertail" />
-        <a href="?zktheme=atlantic" label="Atlantic" />
-        <a href="?zktheme=default" label="Default" />
-    </hlayout>
 </zk>

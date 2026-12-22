@@ -13,13 +13,6 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 
 -->
 <zk xmlns:w="http://www.zkoss.org/2005/zk/client">
-	<hlayout>
-		<a href="?zktheme=breeze" label="Breeze"/>
-		<a href="?zktheme=sapphire" label="Sapphire"/>
-		<a href="?zktheme=silvertail" label="Silvertail"/>
-		<a href="?zktheme=atlantic" label="Atlantic"/>
-		<a href="?zktheme=default" label="Default"/>
-	</hlayout>
 	<label multiline="true">
 		Follow these steps to test Indeterminate:
 		1.Progressmeter1 shows indeterminate animation and Progressmeter2 not.

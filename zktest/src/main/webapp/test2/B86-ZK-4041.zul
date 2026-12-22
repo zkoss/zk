@@ -30,10 +30,6 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 	</vlayout>
 	<combobox>
 		<comboitem label="iceblue"/>
-		<comboitem label="breeze"/>
-		<comboitem label="sapphire"/>
-		<comboitem label="silvertail"/>
-		<comboitem label="atlantic"/>
 		<attribute name="onChange">
 			Library.setProperty("org.zkoss.theme.preferred", event.value);
 			Executions.sendRedirect("");

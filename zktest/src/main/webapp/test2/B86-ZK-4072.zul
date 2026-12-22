@@ -22,17 +22,9 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 			zk.log(rightEdge && leftEdge);
 		}
 	]]></script>
-	<hlayout>
-		<a id="breeze" href="?zktheme=breeze" label="Breeze" />
-		<a id="sapphire" href="?zktheme=sapphire" label="Sapphire" />
-		<a id="silvertail" href="?zktheme=silvertail" label="Silvertail" />
-		<a id="atlantic" href="?zktheme=atlantic" label="Atlantic" />
-		<a id="default" href="?zktheme=default" label="Default" />
-	</hlayout>
 	<label multiline="true">
-		1.test this page with all themes breeze/sapphire/silvertail/atlantic/iceblue.
-		2.click "Add Tab" button to add tabs until the tabs become scrollable.
-		3.the last selected tab should be scroll into view.
+		1.click "Add Tab" button to add tabs until the tabs become scrollable.
+		2.the last selected tab should be scroll into view.
 	</label>
 	<tabbox width="500px">
 		<tabs id="tabs"/>

@@ -22,13 +22,7 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
 		6. Click addRow and scroll to the bottom, last two columns should be freezed
 		7. Click increaseLastColumnWidth, the frozen width should increase too
 	</label>
-	<hlayout>
-		<a href="?zktheme=default" label="Default"/>
-		<a href="?zktheme=breeze" label="Breeze"/>
-		<a href="?zktheme=sapphire" label="Sapphire"/>
-		<a href="?zktheme=silvertail" label="Silvertail"/>
-		<a href="?zktheme=atlantic" label="Atlantic"/>
-	</hlayout>
+	<apply templateURI="/test2/include/themes.zul"/>
 	<div apply="org.zkoss.zktest.test2.F86_ZK_4212Composer">
 		<button id="columns2" label="columns2"/>
 		<button id="rightColumns2" label="rightColumns2"/>

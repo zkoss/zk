@@ -30,24 +30,7 @@ Copyright (C) 2011 Potix Corporation. All Rights Reserved.
 				Executions.sendRedirect(null);
 			</attribute>
 		</button>
-		<button label="change to breeze">
-			<attribute name="onClick">
-				org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "breeze"); // breeze
-				Executions.sendRedirect(null);
-			</attribute>
-		</button>
-		<button label="change to sapphire">
-			<attribute name="onClick">
-				org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "sapphire");
-				Executions.sendRedirect(null);
-			</attribute>
-		</button>
-		<button label="change to silvertail">
-			<attribute name="onClick">
-				org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "silvertail");
-				Executions.sendRedirect(null);
-			</attribute>
-		</button>
+		<apply templateURI="/test2/include/themes.zul"/>
 	</hbox>
 	<textbox value="single-line" />
 	<textbox mold="rounded" value="single-line-rounded" />

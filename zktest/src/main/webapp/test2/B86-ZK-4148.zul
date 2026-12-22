@@ -18,13 +18,7 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
 		model.add("short text");
 		model.add("a longer text here, at least longer than box is wide.");
 	]]></zscript>
-	<hlayout>
-		<a href="?zktheme=breeze" label="Breeze" />
-		<a href="?zktheme=sapphire" label="Sapphire" />
-		<a href="?zktheme=silvertail" label="Silvertail" />
-		<a href="?zktheme=atlantic" label="Atlantic" />
-		<a href="?zktheme=default" label="Default" />
-	</hlayout>
+	<apply templateURI="/test2/include/themes.zul"/>
 	<label multiline="true">
 		click the down arrow button of the combobox and chosenbox to open the popup.
 		move your mouse on to popup content

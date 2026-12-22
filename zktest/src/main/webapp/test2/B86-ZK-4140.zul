@@ -24,11 +24,5 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 	<chosenbox width="200px" emptyMessage="Choose a Value" model="${model}"/>
 	<textbox value="textbox"/>
 	<datebox/>
-	<hlayout>
-		<a href="?zktheme=breeze" label="Breeze"/>
-		<a href="?zktheme=sapphire" label="Sapphire"/>
-		<a href="?zktheme=silvertail" label="Silvertail"/>
-		<a href="?zktheme=atlantic" label="Atlantic"/>
-		<a href="?zktheme=default" label="Default"/>
-	</hlayout>
+	<apply templateURI="/test2/include/themes.zul"/>
 </zk>

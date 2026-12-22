@@ -29,13 +29,7 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
             </vlayout>
         </panelchildren>
         <toolbar>
-            <hlayout>
-                <a href="?zktheme=breeze" label="Breeze" />
-                <a href="?zktheme=sapphire" label="Sapphire" />
-                <a href="?zktheme=silvertail" label="Silvertail" />
-                <a href="?zktheme=atlantic" label="Atlantic" />
-                <a href="?zktheme=default" label="Default" />
-            </hlayout>
+            <apply templateURI="/test2/include/themes.zul"/>
         </toolbar>
     </panel>
 

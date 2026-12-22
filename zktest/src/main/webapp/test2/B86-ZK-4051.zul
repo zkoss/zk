@@ -15,21 +15,14 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 -->
 <zk>
     <label multiline="true">
-        1. Click button 'breeze' to set theme to breeze.
+        1. Click button 'iceblue' to set theme to iceblue.
         2. Click Add Tab to add tabs until the tabs become scrollable.
         3. Tabs should not line break and become scrollable instead.
-        4. Click 'iceblue' to set theme back.
 
     </label>
     <button id="iceblue" label="iceblue">
         <attribute name="onClick">
             org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "iceblue"); // iceblue
-            Executions.sendRedirect(null);
-        </attribute>
-    </button>
-    <button id="breeze" label="breeze">
-        <attribute name="onClick">
-            org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "breeze"); // breeze
             Executions.sendRedirect(null);
         </attribute>
     </button>

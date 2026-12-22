@@ -26,17 +26,5 @@ public class B96_ZK_5055Test extends WebDriverTestCase {
 		waitResponse();
 		Assertions.assertEquals("OK",
 				jq("$result").text());
-
-		try {
-			click(jq(".z-a:contains(Atlantic)"));
-			waitResponse();
-			click(button);
-			waitResponse();
-			Assertions.assertEquals("OK",
-					jq("$result").text());
-		} finally {
-			click(jq(".z-a:contains(Default)"));
-			waitResponse();
-		}
 	}
 }

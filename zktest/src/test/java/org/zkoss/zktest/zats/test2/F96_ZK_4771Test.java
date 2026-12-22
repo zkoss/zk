@@ -35,16 +35,6 @@ public class F96_ZK_4771Test extends WebDriverTestCase {
 		click(button);
 		waitResponse();
 		checkStyleSheet("F96-ZK-4771-Style.css");
-
-
-		click(jq(".z-a:contains(Atlantic)"));
-		waitResponse();
-		click(button);
-		waitResponse();
-		checkStyleSheet("F96-ZK-4771-Style2.css");
-
-		click(jq(".z-a:contains(Default)"));
-		waitResponse();
 	}
 
 	private void checkStyleSheet(String testFileName) {
@@ -64,14 +54,12 @@ public class F96_ZK_4771Test extends WebDriverTestCase {
 		assertNotEquals(-1, tabletIndex, "tablet.css should be loaded");
 		assertNotEquals(-1, testStyleIndex, testFileName + " should be loaded");
 
-		if ("F96-ZK-4771-Style2.css".equals(testFileName)) {
-			MatcherAssert.assertThat(
-				"F96-ZK-4771-Style2.css should loaded before tabletIndex",
-				tabletIndex, greaterThan(testStyleIndex));
-			MatcherAssert.assertThat(
-				"F96-ZK-4771-Style2.css should loaded after zk.wcs",
-				testStyleIndex, greaterThan(wcsIndex));
-		}
+		MatcherAssert.assertThat(
+			testFileName + " should loaded before tabletIndex",
+			tabletIndex, greaterThan(testStyleIndex));
+		MatcherAssert.assertThat(
+			testFileName + " should loaded after zk.wcs",
+			testStyleIndex, greaterThan(wcsIndex));
 		closeZKLog();
 	}
 }

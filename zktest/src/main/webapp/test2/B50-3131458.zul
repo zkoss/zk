@@ -14,7 +14,7 @@ Copyright (C) 2010 Potix Corporation. All Rights Reserved.
 
 -->
 <zk>
-	Switch to breeze theme.click both of the buttons make sure sortting arrow will appear.
+	Click both of the buttons make sure sortting arrow will appear.
 	<listbox>
 		<listhead>
 			<listheader id="hd" label="header" />

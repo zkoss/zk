@@ -14,9 +14,6 @@ Copyright (C)  Potix Corporation. All Rights Reserved.
 
 -->
 <zk>
-	<zscript><![CDATA[
-	    //org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "atlantic");
-	]]></zscript>
 	<div>
 		Hover and click on each button in this page should change the style and open a file dialog.
 	</div>

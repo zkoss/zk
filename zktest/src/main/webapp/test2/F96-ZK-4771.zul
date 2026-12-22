@@ -28,10 +28,8 @@ Copyright (C) 2021 Potix Corporation. All Rights Reserved.
 		1-2. please turn off the library-property org.zkoss.zkmax.tablet.ui.disabled
 
 		2. Load this page and start testing:
-		2-1: change the current theme to Default(iceblue), you should see the button is red(the CSS file is loaded properly).
-		2-2: click the test button, you should see zklog contains "zk.wcs", "tablet.css.dsp" and "F96-ZK-4771-Style.css".
-		2-3: change the current theme to Atlantic, you should see the button is green(the CSS file is loaded properly).
-		2-4: click the test button, you should see zklog contains "zk.wcs", "F96-ZK-4771-Style2.css" and "tablet.css.dsp".
+		2-1: change the current theme to IceBlue, you should see the button is red(the CSS file is loaded properly).
+		2-2: click the test button, you should see zklog contains "zk.wcs", "F96-ZK-4771-Style.css" and "tablet.css.dsp" in this order.
 
 		3. Remember to reset the settings in step 1 after testing.
 	</label>

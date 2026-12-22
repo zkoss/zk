@@ -21,8 +21,8 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 		}
 	</zscript>
 	<label multiline="true" pre="true">
-		1. Click breeze, sapphire, silvertail and atlantic buttons to change theme
-		2. Each time theme changed, you should see:
+		1. Click the iceblue button to change theme
+		2. After the theme changed, you should see:
 			the title in north and south are rendered horizontally
 			the title in east and west are rendered vertically
 	</label>
@@ -35,8 +35,4 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 	</borderlayout>
 	<separator/>
 	<button label="iceblue" onClick="changeTheme(self.label)"/>
-	<button label="breeze" onClick="changeTheme(self.label)"/>
-	<button label="sapphire" onClick="changeTheme(self.label)"/>
-	<button label="silvertail" onClick="changeTheme(self.label)"/>
-	<button label="atlantic" onClick="changeTheme(self.label)"/>
 </zk>

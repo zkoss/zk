@@ -18,13 +18,7 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 			width: 100px;
 		}
 	</style>
-	<hlayout>
-		<a href="?zktheme=breeze" label="Breeze" />
-		<a href="?zktheme=sapphire" label="Sapphire" />
-		<a href="?zktheme=silvertail" label="Silvertail" />
-		<a href="?zktheme=atlantic" label="Atlantic" />
-		<a href="?zktheme=default" label="Default" />
-	</hlayout>
+	<apply templateURI="/test2/include/themes.zul"/>
 	<label multiline="true">
 		1.test this case with all themes on ios mobile device.
 		2.try "Please edit me" part, it should be editable after you touch on it.
