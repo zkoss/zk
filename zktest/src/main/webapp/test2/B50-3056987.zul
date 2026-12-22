@@ -6,7 +6,7 @@
 		}
 	</style>
 	<div>
-		In Breeze theme, open the following combo widgets. You should see a scroll bar in each of the popups.
+		Open the following combo widgets. You should see a scroll bar in each of the popups.
 	</div>
 	<combobox>
 		<comboitem sclass="tall-fellow" label="A" />

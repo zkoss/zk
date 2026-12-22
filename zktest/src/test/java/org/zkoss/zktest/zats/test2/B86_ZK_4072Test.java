@@ -20,25 +20,6 @@ public class B86_ZK_4072Test extends WebDriverTestCase {
 	@Test
 	public void test() {
 		connect();
-		click(jq("$breeze"));
-		waitResponse();
-		check();
-		click(jq("$sapphire"));
-		waitResponse();
-		check();
-		click(jq("$silvertail"));
-		waitResponse();
-		check();
-		click(jq("$atlantic"));
-		waitResponse();
-		check();
-		click(jq("$default"));
-		waitResponse();
-		check();
-	}
-	
-	private void check() {
-		connect();
 		for (int i = 0; i < 4; i++) {
 			click(jq("$add"));
 			waitResponse();

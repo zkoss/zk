@@ -27,34 +27,6 @@ public class F96_ZK_4783Test extends WebDriverTestCase {
 		click(jq("@a:contains(Default)"));
 		testMessagebox(480);
 	}
-	@Test
-	public void testBreeze() {
-		connect();
-		click(jq("@a:contains(Breeze)"));
-		waitResponse();
-		testMessagebox(360);
-	}
-	@Test
-	public void testSapphire() {
-		connect();
-		click(jq("@a:contains(Sapphire)"));
-		waitResponse();
-		testMessagebox(360);
-	}
-	@Test
-	public void testSilvertail() {
-		connect();
-		click(jq("@a:contains(Silvertail)"));
-		waitResponse();
-		testMessagebox(360);
-	}
-	@Test
-	public void testAtlantic() {
-		connect();
-		click(jq("@a:contains(Atlantic)"));
-		waitResponse();
-		testMessagebox(440);
-	}
 	public void testMessagebox(Integer width) {
 		JQuery msgBox = jq(".z-messagebox-window");
 		JQuery msgBoxViewport = jq(".z-messagebox-viewport");

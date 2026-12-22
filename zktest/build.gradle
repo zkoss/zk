@@ -70,10 +70,6 @@ task copyResources(type: Copy) {
 processResources.dependsOn copyResources
 
 dependencies {
-	implementation "org.zkoss.theme:breeze:10.0.1.1-Eval"
-	implementation "org.zkoss.theme:silvertail:10.0.1.1-Eval"
-	implementation "org.zkoss.theme:sapphire:10.0.1.1-Eval"
-	implementation "org.zkoss.theme:atlantic:10.0.1.1-Eval"
 	// -PiceblueJar / -Piceblue_cJar=<jar built from zkThemeTemplate> replaces the published one, so a template change is testable before it ships
 	['iceblue', 'iceblue_c'].each { theme ->
 		def jarProperty = "${theme}Jar"

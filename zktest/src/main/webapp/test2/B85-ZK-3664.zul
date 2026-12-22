@@ -21,10 +21,6 @@ Copyright (C) 2017 Potix Corporation. All Rights Reserved.
         The popup of the three comboboxs should have the same size
 
     </label>
-    <button label="breeze" onClick='org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "breeze");Executions.sendRedirect(null);' />
-    <button label="sapphire" onClick='org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "sapphire");Executions.sendRedirect(null);' />
-    <button label="silvertail" onClick='org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "silvertail");Executions.sendRedirect(null);' />
-    <button label="atlantic" onClick='org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "atlantic");Executions.sendRedirect(null);' />
     <grid id="contentPanelGrid" >
         <columns>
             <column id="column1" width="400px"></column>

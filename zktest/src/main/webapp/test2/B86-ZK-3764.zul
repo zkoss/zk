@@ -16,14 +16,6 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
     <style><![CDATA[
     .red { color: red; }
     ]]></style>
-    <hlayout>
-        <custom-attributes pageSelf="${desktop.getRequestPath()}"/>
-        <a href="${pageSelf}?zktheme=breeze" label="Breeze"/>
-        <a href="${pageSelf}?zktheme=sapphire" label="Sapphire"/>
-        <a href="${pageSelf}?zktheme=silvertail" label="Silvertail"/>
-        <a href="${pageSelf}?zktheme=atlantic" label="Atlantic"/>
-        <a href="${pageSelf}?zktheme=default" label="Default"/>
-    </hlayout>
     <label multiline="true">
         The icons should be similar (the red circle size)
     </label>

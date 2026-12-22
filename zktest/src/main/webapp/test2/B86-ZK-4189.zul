@@ -20,11 +20,5 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
 	<slider mold="knob" minpos="0.0" maxpos="100.0"
 			curpos="100" step="1" width="300px" angleArc="360"
 			style="border: 1px solid black;" strokeWidth="120"/>
-	<hlayout>
-		<a href="?zktheme=default" label="Default"/>
-		<a href="?zktheme=breeze" label="Breeze"/>
-		<a href="?zktheme=sapphire" label="Sapphire"/>
-		<a href="?zktheme=silvertail" label="Silvertail"/>
-		<a href="?zktheme=atlantic" label="Atlantic"/>
-	</hlayout>
+	<apply templateURI="/test2/include/themes.zul"/>
 </zk>

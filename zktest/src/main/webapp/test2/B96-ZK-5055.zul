@@ -27,12 +27,9 @@ Copyright (C) 2021 Potix Corporation. All Rights Reserved.
             jq('$result').html(failure ? 'Failure' : 'OK');
         }
     ]]></script>
-    <apply templateURI="/test2/include/themes.zul"/>
     <label multiline="true">
-        1. change the current theme to Atlantic
-        2. click "test" button
-        3. the resolt value will be "OK"
-        4. change the current theme to Default (finish the test)
+        1. click "test" button
+        2. the resolt value will be "OK"
     </label>
     <button label="test" w:onClick="test()"/>
     Result: <label id="result"/>

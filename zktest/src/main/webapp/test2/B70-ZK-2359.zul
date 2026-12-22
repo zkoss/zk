@@ -14,9 +14,6 @@ Copyright (C)  Potix Corporation. All Rights Reserved.
 
 -->
 <zk>
-	<zscript><![CDATA[
-	    //org.zkoss.lang.Library.setProperty("org.zkoss.theme.preferred", "sapphire");
-	]]></zscript>
 	<div>
 		1. when you see the paging flickering after change page to #3 in listbox, that's a bug.
 		<separator/>

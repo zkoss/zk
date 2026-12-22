@@ -15,7 +15,7 @@ Copyright (C) 2020 Potix Corporation. All Rights Reserved.
 <zk>
 	<apply templateURI="/test2/include/themes.zul"/>
 	<label multiline="true">
-		test in iceblue, iceblue_c, classic themes and atlantic (and their tablet styles)
+		test in iceblue and iceblue_c (and their tablet styles)
 		click " File" to open menu
 		all the images icons and text in the menuitems should be vertical align
 	</label>

@@ -24,34 +24,6 @@ Copyright (C) 2017 Potix Corporation. All Rights Reserved.
 		</attribute>
 	</button>
 	<separator/>
-	<button label="change to atlantic">
-		<attribute name="onClick">
-			org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "atlantic");
-			Executions.sendRedirect(null);
-		</attribute>
-	</button>
-	<separator/>
-	<button label="change to breeze">
-		<attribute name="onClick">
-			org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "breeze"); // breeze
-			Executions.sendRedirect(null);
-		</attribute>
-	</button>
-	<separator/>
-	<button label="change to sapphire">
-		<attribute name="onClick">
-			org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "sapphire"); // sapphire
-			Executions.sendRedirect(null);
-		</attribute>
-	</button>
-	<separator/>
-	<button label="change to silvertail">
-		<attribute name="onClick">
-			org.zkoss.zul.theme.Themes.setTheme(Executions.getCurrent(), "silvertail"); // silvertail
-			Executions.sendRedirect(null);
-		</attribute>
-	</button>
-	<separator/>
 	<combobox id="combo" autodrop="true" autocomplete="true" emptySearchMessage="No suggestions"/>
 	<zscript>
 		String[] _dict = {
