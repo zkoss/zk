@@ -349,3 +349,32 @@ test('datebox — an hflex daterangebox, timepicker and selectbox narrower than 
   }));
   expect(fields).toEqual(['z-daterangebox 120 of 120', 'z-timepicker 80 of 80', 'z-selectbox 80 of 80']);
 });
+
+// WebDriver refuses a click on a label when the link around it takes the hit; a mouse click works either way.
+test.describe('menu labels', () => {
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto('/menubar.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+  });
+
+  const openProject = async (page: Page) => {
+    await page.locator('#' + await page.evaluate(() => zk.Widget.$('$menubar1').firstChild.uuid)).click();
+    await expect(page.locator('.z-menupopup:visible')).toBeVisible();
+  };
+  const hitAtCentre = (page: Page, selector: string, text: string) =>
+    page.locator(selector, { hasText: text }).filter({ visible: true }).first().evaluate((label) => {
+      const { x, y, width, height } = label.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      return hit === label ? 'label' : label.parentElement!.contains(hit) ? 'link' : 'outside';
+    });
+
+  test('menu — the label of a topmost menu is the hit target at its centre', { tag: '@ZK-6112' }, async ({ page }) => {
+    expect(await hitAtCentre(page, '.z-menubar .z-menu-text', 'Project')).toBe('label');
+  });
+
+  test('menuitem — the label of a popup menuitem is the hit target at its centre', { tag: '@ZK-6112' }, async ({ page }) => {
+    await openProject(page);
+    expect(await hitAtCentre(page, '.z-menupopup .z-menuitem-text', 'New')).toBe('label');
+  });
+});
