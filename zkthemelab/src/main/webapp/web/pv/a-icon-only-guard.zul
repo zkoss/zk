@@ -1,12 +1,45 @@
 <?page title="A icon-only guard" contentType="text/html;charset=UTF-8"?>
-<!-- Fixture for a-icon-only.spec.ts: an A with an icon and no label, beside one with a label and
-     one with dir="reverse". Each sits in its own block so the link keeps its inline box. Lives
-     under pv/ so gallery-scan, forced-colors-gallery and font-size-equivalence do not pick it up
-     as a page. -->
-<zk xmlns:h="native">
+<!-- Fixture for a-icon-only.spec.ts: an A with an icon and no label, labelled and reversed ones,
+     some made wide by their own padding or font size, and icon-only pairs in containers that cut a
+     line. Lives under pv/ so gallery-scan, forced-colors-gallery and font-size-equivalence do not
+     pick it up as a page. -->
+<zk xmlns:h="native" xmlns:ca="client/attribute">
 <h:div class="z-p-8">
     <h:p><a sclass="icon-only" iconSclass="z-icon-house" href="#"/></h:p>
     <h:p><a sclass="labelled" iconSclass="z-icon-house" label="Home" href="#"/></h:p>
     <h:p><a sclass="reversed" iconSclass="z-icon-house" label="Home" dir="reverse" href="#"/></h:p>
+    <h:div sclass="column" style="display:flex; flex-direction:column; width:200px">
+        <a iconSclass="z-icon-house" label="Home" href="#"/>
+    </h:div>
+    <h:div sclass="row" style="display:flex; width:200px">
+        <a iconSclass="z-icon-house" label="Administration" href="#"/>
+        <a iconSclass="z-icon-house" label="Configuration" href="#"/>
+        <a iconSclass="z-icon-house" label="Documentation" href="#"/>
+    </h:div>
+    <h:p><a sclass="wide z-px-2" iconSclass="z-icon-house" href="#"/></h:p>
+    <h:div sclass="crowded" style="display:flex; width:40px">
+        <a sclass="wide" iconSclass="z-icon-house" style="font-size:40px" href="#"/>
+        <a sclass="wide" iconSclass="z-icon-house" style="font-size:40px" href="#"/>
+    </h:div>
+    <listbox>
+        <listhead><listheader width="60px"><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></listheader><listheader/></listhead>
+        <listitem><listcell><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></listcell><listcell/></listitem>
+    </listbox>
+    <grid>
+        <columns><column width="60px"><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></column><column/></columns>
+        <rows><row><cell><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></cell><cell/></row></rows>
+    </grid>
+    <tree>
+        <treecols><treecol/><treecol width="60px"><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></treecol></treecols>
+        <treechildren><treeitem><treerow><treecell/><treecell><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></treecell></treerow></treeitem></treechildren>
+    </tree>
+    <hlayout><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></hlayout>
+    <window border="normal" width="200px">
+        <caption label="Order"><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></caption>
+    </window>
+    <splitlayout width="200px" height="80px">
+        <div><a iconSclass="z-icon-pencil" href="#" ca:aria-label="Edit"/><a iconSclass="z-icon-trash" href="#" ca:aria-label="Delete"/></div>
+        <div/>
+    </splitlayout>
 </h:div>
 </zk>

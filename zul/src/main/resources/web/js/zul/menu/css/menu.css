@@ -259,7 +259,6 @@
 
 .z-menu-text,
 .z-menuitem-text {
-    pointer-events: none;
     position: relative;
     z-index: 1;
 }
