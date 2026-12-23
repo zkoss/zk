@@ -198,27 +198,6 @@
 			</xs:simpleType>
 		</xs:union>
 	</xs:simpleType>
-	<xs:simpleType name="alignAttrType">
-		<xs:union>
-			<xs:simpleType>
-				<xs:restriction base="xs:string">
-					<xs:enumeration value="top" />
-					<xs:enumeration value="texttop" />
-					<xs:enumeration value="middle" />
-					<xs:enumeration value="absmiddle" />
-					<xs:enumeration value="bottom" />
-					<xs:enumeration value="absbottom" />
-					<xs:enumeration value="baseline" />
-					<xs:enumeration value="left" />
-					<xs:enumeration value="right" />
-					<xs:enumeration value="center" />
-				</xs:restriction>
-			</xs:simpleType>
-			<xs:simpleType>
-				<xs:restriction base="annotationType" />
-			</xs:simpleType>
-		</xs:union>
-	</xs:simpleType>
 	<xs:simpleType name="gridAlignAttrType">
 		<xs:union>
 			<xs:simpleType>
@@ -1180,13 +1159,10 @@
 			<xs:element ref="track" minOccurs="0"/>
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
-		<xs:attribute name="align" type="alignAttrType" use="optional" />
-		<xs:attribute name="border" type="xs:string" use="optional" />
 		<xs:attribute name="src" type="xs:string" use="optional" />
 		<xs:attribute name="preload" type="audioPreloadAttrType" use="optional" />
 		<xs:attribute name="controls" type="booleanType" use="optional" />
 		<xs:attribute name="loop" type="booleanType" use="optional" />
-		<xs:attribute name="autostart" type="booleanType" use="optional" />
 		<xs:attribute name="autoplay" type="booleanType" use="optional" />
 		<xs:attribute name="onStateChange" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
@@ -1354,7 +1330,7 @@
 		<xs:attribute name="frozenCols" type="intType" use="optional" />
 		<xs:attribute name="rowHeight" type="xs:string" use="optional" />
 		<xs:attribute name="colWidth" type="xs:string" use="optional" />
-		<xs:attribute name="maxtrixRenderer" type="xs:string" use="optional" />
+		<xs:attribute name="matrixRenderer" type="xs:string" use="optional" />
 		<xs:attribute name="model" type="xs:string" use="optional" />
 		<xs:attribute name="sortAscending" type="xs:string" use="optional" />
 		<xs:attribute name="sortDescending" type="xs:string" use="optional" />
