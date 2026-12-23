@@ -1,4 +1,4 @@
-/** ListModelArrayProxy.java.
+/* ListModelArrayProxy.java.
 
 	Purpose:
 

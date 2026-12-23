@@ -1,4 +1,4 @@
-/** ShadowInfo.java.
+/* ShadowInfo.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** TreeBuilderFactory.java.
+/* TreeBuilderFactory.java.
 
 	Purpose:
 		

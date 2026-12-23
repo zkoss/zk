@@ -1,4 +1,4 @@
-/** AuLoadCSS.java.
+/* AuLoadCSS.java.
 
 	Purpose:
 		

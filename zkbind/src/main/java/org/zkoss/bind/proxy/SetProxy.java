@@ -1,4 +1,4 @@
-/** SetProxy.java.
+/* SetProxy.java.
 
 	Purpose:
 		

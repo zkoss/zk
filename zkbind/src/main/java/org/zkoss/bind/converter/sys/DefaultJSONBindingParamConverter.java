@@ -1,4 +1,4 @@
-/** DefaultJSONBindingParamConverter.java.
+/* DefaultJSONBindingParamConverter.java.
 
 	Purpose:
 		

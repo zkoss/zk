@@ -1,4 +1,4 @@
-/** ZKBinderPhaseListeners.java.
+/* ZKBinderPhaseListeners.java.
 
 	Purpose:
 

@@ -1,4 +1,4 @@
-/** ShadowElementsCtrl.java.
+/* ShadowElementsCtrl.java.
 
 	Purpose:
 		

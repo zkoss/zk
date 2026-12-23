@@ -1,4 +1,4 @@
-/** Transient.java.
+/* Transient.java.
 
 	Purpose:
 		

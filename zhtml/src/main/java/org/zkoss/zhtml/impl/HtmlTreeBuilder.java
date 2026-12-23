@@ -1,4 +1,4 @@
-/** HtmlTreeBuilder.java.
+/* HtmlTreeBuilder.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** TabboxRenderer.java.
+/* TabboxRenderer.java.
 
 	Purpose:
 		

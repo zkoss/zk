@@ -1,4 +1,4 @@
-/** NotifyCommand.java.
+/* NotifyCommand.java.
 
 	Purpose:
 		

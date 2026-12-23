@@ -1,4 +1,4 @@
-/** RichletFilter.java.
+/* RichletFilter.java.
 
 	Purpose:
 

@@ -1,4 +1,4 @@
-/** ToServerCommand.java.
+/* ToServerCommand.java.
 
 	Purpose:
 		

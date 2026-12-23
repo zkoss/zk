@@ -1,4 +1,4 @@
-/** AutoNotifyChange.java.
+/* AutoNotifyChange.java.
 
  	Purpose:
 

@@ -1,4 +1,4 @@
-/** ToClientCommand.java.
+/* ToClientCommand.java.
 
 	Purpose:
 		

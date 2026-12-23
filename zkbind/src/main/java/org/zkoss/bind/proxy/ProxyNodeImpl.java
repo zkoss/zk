@@ -1,4 +1,4 @@
-/** ProxyNodeImpl.java.
+/* ProxyNodeImpl.java.
 
 	Purpose:
 		

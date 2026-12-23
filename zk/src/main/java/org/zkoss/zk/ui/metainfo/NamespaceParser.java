@@ -1,4 +1,4 @@
-/** NamespaceParser.java.
+/* NamespaceParser.java.
 
 	Purpose:
 		

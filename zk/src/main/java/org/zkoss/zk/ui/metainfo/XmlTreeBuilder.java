@@ -1,4 +1,4 @@
-/** XulTreeBuilder.java.
+/* XulTreeBuilder.java.
 
 	Purpose:
 		

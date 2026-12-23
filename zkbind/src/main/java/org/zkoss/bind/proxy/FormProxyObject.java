@@ -1,4 +1,4 @@
-/** FormProxyObject.java.
+/* FormProxyObject.java.
 
 	Purpose:
 		

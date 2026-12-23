@@ -1,4 +1,4 @@
-/** TreeBuilder.java.
+/* TreeBuilder.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** FormFieldCleaner.java.
+/* FormFieldCleaner.java.
 
 	Purpose:
 		

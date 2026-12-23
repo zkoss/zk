@@ -1,4 +1,4 @@
-/** ClientBinderPhaseListener.java.
+/* ClientBinderPhaseListener.java.
 
 	Purpose:
 		
