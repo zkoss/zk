@@ -338,6 +338,8 @@ public interface PageCtrl {
 
 	/**
 	 * Internal used only
+	 * @return the resolver of the classes the page imports, or null if the
+	 * implementation has none
 	 * @hidden
 	 */
 	default ClassResolver getClassResolver() {

@@ -190,6 +190,9 @@ public abstract class MeshElement extends XulElement implements Paginated {
 	protected static class InternalPaging extends Paging {
 		private boolean autohideModify = false;
 
+		/** Creates a paging that follows {@link MeshElement#isAutohidePaging} until
+		 * {@link #setAutohide} is called.
+		 */
 		public InternalPaging() {
 		}
 
@@ -205,6 +208,9 @@ public abstract class MeshElement extends XulElement implements Paginated {
 			super.setAutohide(autohide);
 		}
 
+		/** Returns whether {@link #setAutohide} has been called on this paging.
+		 * @return true if this paging keeps its own autohide value
+		 */
 		public boolean isAutohideModify() {
 			return autohideModify;
 		}
