@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-4.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 16:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		A second after mounting, this page loads a wider and a narrower web font. After they have loaded, the first
+		column of every listbox and grid must fit its widest text on one line: no clipped or wrapped text, and no
+		extra space in the "narrow" listbox. The grid with a textbox must keep its width. The listbox of the first
+		tab was not shown while the fonts loaded: select "tab 1", and its header must show its whole text as well.
+	</label>
+	<style>
+		.wide .z-listcell-content, .wide .z-row-content .z-label, .wide .z-listfooter-content,
+		.wide .z-listheader-content { font-family: 'ZK6424Wide', sans-serif; }
+		.narrow .z-listcell-content { font-family: 'ZK6424Narrow', sans-serif; }
+		.wrap .z-listcell-content { white-space: normal !important; }
+	</style>
+	<script>
+	window.zk6424Widths = function () {
+		var widths = {};
+		['lateRow', 'grouped', 'footer', 'wrap', 'narrow', 'sized', 'percent', 'hiddenTab'].forEach(function (id) {
+			var mesh = zk.Widget.$('$' + id);
+			widths[id] = jq(mesh.ebodyrows).find('tr:last td:first').outerWidth();
+		});
+		return widths;
+	};
+	zk.afterMount(function () {
+		document.fonts.ready.then(function () {
+			setTimeout(function () {
+				window.zk6424Before = zk6424Widths();
+				zk.Widget.$('$tab2').setSelected(true);
+				setTimeout(function () {
+					var src = 'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')',
+						faces = [new FontFace('ZK6424Wide', src, {sizeAdjust: '150%'}),
+							new FontFace('ZK6424Narrow', src, {sizeAdjust: '60%'})];
+					Promise.all(faces.map(function (face) {
+						document.fonts.add(face);
+						return face.load();
+					})).then(function () {
+						window.zk6424Loaded = true;
+					});
+				}, 500);
+			}, 500);
+		});
+	});
+	</script>
+	<listbox id="lateRow" width="400px" sclass="wide">
+		<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+		<listitem><listcell label="a"/></listitem>
+		<listitem><listcell label="late-row-text"/></listitem>
+	</listbox>
+	<grid id="grouped" width="400px" sclass="wide">
+		<columns><column hflex="min" iconSclass="z-icon-home"/><column/></columns>
+		<rows>
+			<group label="g"/>
+			<row><label value="grouped-row-text"/><label value="1"/></row>
+		</rows>
+	</grid>
+	<listbox id="footer" width="400px" sclass="wide">
+		<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+		<listitem><listcell label="a"/></listitem>
+		<listfoot><listfooter label="footer-text"/></listfoot>
+	</listbox>
+	<listbox id="wrap" width="400px" sclass="wide wrap">
+		<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+		<listitem><listcell label="text that may wrap"/></listitem>
+	</listbox>
+	<listbox id="narrow" width="400px" sclass="narrow">
+		<listhead><listheader hflex="min" iconSclass="z-icon-home"/></listhead>
+		<listitem><listcell label="narrow-font-text"/></listitem>
+	</listbox>
+	<listbox id="sized" width="400px" sizedByContent="true" sclass="wide">
+		<listhead><listheader label="sized-header"/></listhead>
+		<listitem><listcell label="1"/></listitem>
+	</listbox>
+	<grid id="percent" hflex="min">
+		<columns><column hflex="min"/><column hflex="min"/></columns>
+		<rows><row><textbox width="98%"/><label value="File:"/></row></rows>
+	</grid>
+	<tabbox width="400px">
+		<tabs><tab id="tab1" label="tab 1"/><tab id="tab2" label="tab 2"/></tabs>
+		<tabpanels>
+			<tabpanel>
+				<listbox id="hiddenTab" sclass="wide">
+					<listhead><listheader hflex="min" label="hidden-header"/></listhead>
+					<listitem><listcell label="1"/></listitem>
+				</listbox>
+			</tabpanel>
+			<tabpanel>panel 2</tabpanel>
+		</tabpanels>
+	</tabbox>
+</zk>

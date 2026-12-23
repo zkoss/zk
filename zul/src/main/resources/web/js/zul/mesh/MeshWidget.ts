@@ -218,6 +218,40 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		wgtn.style.whiteSpace = ws;
 	return { width: width, wds: wds };
 }
+// ZK-6424: _calcMinWd() leaves the table and foot cell widths cleared, and clearing them may clamp a scroll position
+function _probeMinWds(wgt: MeshWidget, extraWidth?: number): number[] {
+	const wgtn = wgt.$n_(),
+		nodes = [wgtn, wgt.eheadtbl, wgt.ebodytbl, wgt.efoottbl, wgt.head!.$n(), ...Array.from(wgt.efootrows?.rows[0]?.cells ?? [])],
+		styles = nodes.map(n => n?.style.cssText),
+		widths = nodes.map(n => n?.getAttribute('width')),
+		scrolls: [Element, number, number][] = [];
+	for (const el of [wgt.ehead, wgt.efoot])
+		if (el)
+			scrolls.push([el, el.scrollLeft, el.scrollTop]);
+	for (let el: Element | undefined = wgt.ebody; el; el = el.parentElement ?? undefined)
+		scrolls.push([el, el.scrollLeft, el.scrollTop]);
+
+	if (extraWidth)
+		wgtn.style.width = jq.px0(wgtn.offsetWidth + extraWidth);
+	const { wds } = _calcMinWd(wgt);
+
+	nodes.forEach((n, i) => {
+		if (n) {
+			n.style.cssText = styles[i]!;
+			if (widths[i] == undefined)
+				n.removeAttribute('width');
+			else
+				n.setAttribute('width', widths[i]!);
+		}
+	});
+	for (const [el, left, top] of scrolls) {
+		if (el.scrollLeft != left)
+			el.scrollLeft = left;
+		if (el.scrollTop != top)
+			el.scrollTop = top;
+	}
+	return wds;
+}
 function _fixBodyMinWd(wgt: MeshWidget, fixMesh?: boolean): void {
 	// effective only when there is no header
 	var sbc = wgt.isSizedByContent(),
@@ -479,6 +513,10 @@ export abstract class MeshWidget extends zul.Widget {
 	_prehgh = -1;
 	/** @internal */
 	_minWd?: MeshWidth; //minimum width for each column
+	/** @internal */
+	_fontWds?: number[]; // ZK-6424: _minWd.wds as measured, kept when _minWd is cleared or a column is resized
+	/** @internal */
+	_fontGen?: number; // ZK-6424: zjq._fontGen when _fontWds was last checked
 	/** @internal */
 	_sizedByContent?: boolean;
 	/** @internal */
@@ -1164,12 +1202,12 @@ export abstract class MeshWidget extends zul.Widget {
 					n?.addEventListener('wheel', this.proxy(this._doHWheel), { passive: false });
 			}
 		}
-		zWatch.listen({ onSize: this, onResponse: this });
+		zWatch.listen({ onSize: this, onResponse: this, _onFontsLoaded: this });
 	}
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		unlistenOnFitSize(this);
-		zWatch.unlisten({ onSize: this, onResponse: this });
+		zWatch.unlisten({ onSize: this, onResponse: this, _onFontsLoaded: this });
 		if (this.ehead) //sync scroll for input tab key scroll
 			this.domUnlisten_(this.ehead, 'onScroll', '_doSyncScroll');
 		var ebody = this.ebody;
@@ -1208,6 +1246,29 @@ export abstract class MeshWidget extends zul.Widget {
 				this._fixHeaders();
 			}
 			zWatch.fireDown('onSize', this);
+		}
+	}
+
+	/** @internal */
+	_onFontsLoaded(): void {
+		this._fontGen = zjq._fontGen;
+		const old = this._fontWds,
+			cols: number[] = [];
+		if (!this.desktop || !old)
+			return;
+		for (let w = this.head?.firstChild, i = 0; w; w = w.nextSibling, i++)
+			if (w.isVisible() && (w._hflex == 'min' || (!w._nhflex && !w._width && this.isSizedByContent())))
+				cols.push(i);
+		if (cols.length) {
+			// ZK-6424: sync only if a column would get another width, as syncSize() is not idempotent (ZK-5831)
+			const wds = _probeMinWds(this),
+				stale = cols.filter(i => wds[i] != old[i]);
+			if (stale.length) {
+				// a column that widens with the mesh follows it, not the font, e.g. for a textbox with width="98%"
+				const wider = _probeMinWds(this, 100);
+				if (stale.some(i => wider[i] == wds[i]))
+					this.syncSize();
+			}
 		}
 	}
 
@@ -1637,6 +1698,8 @@ export abstract class MeshWidget extends zul.Widget {
 	override onSize(): void {
 		var devicePixelRatio = zUtl.getDevicePixelRatio();
 		if (this.isRealVisible()) { // sometimes the caller is not zWatch
+			if (this._fontWds && this._fontGen != zjq._fontGen)
+				this._onFontsLoaded(); // ZK-6424: it was hidden when the fonts loaded
 			var n = this.$n_();
 			if (n._lastsz && n._lastsz.height == n.offsetHeight
 				&& n._lastsz.width == n.offsetWidth
@@ -2087,8 +2150,11 @@ export abstract class MeshWidget extends zul.Widget {
 
 	/** @internal */
 	_calcMinWds(): MeshWidth { //used in HeaderWidgets
-		if (!this._minWd)
+		if (!this._minWd) {
 			this._minWd = _calcMinWd(this);
+			this._fontWds = this._minWd.wds.slice();
+			this._fontGen = zjq._fontGen;
+		}
 		return this._minWd;
 	}
 

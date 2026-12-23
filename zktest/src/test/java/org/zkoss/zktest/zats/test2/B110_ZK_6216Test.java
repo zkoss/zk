@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -27,9 +28,44 @@ public class B110_ZK_6216Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 		waitResponse();
-		new WebDriverWait(driver, Duration.ofSeconds(10))
-				.until(d -> "true".equals(getEval("window.zk6216Loaded === true")));
-		sleep(1000);
+		assertStripsAtEnd();
+
+		JQuery tabs = jq("@tabs").eq(0);
+		click(jq("@tabbox").eq(0).find(".z-tabbox-left-scroll"));
+		int end = tabs.scrollWidth() - tabs.outerWidth();
+		waitUntil(() -> tabs.scrollLeft() < end - 2);
+		waitScrollStopped(tabs); // the arrow scrolls with an animation
+		int scrollLeft = tabs.scrollLeft();
+		int fired = Integer.parseInt(getEval("window.zk6216Fired"));
+		click(jq("@button"));
+		waitUntil(() -> "true".equals(getEval("window.zk6216OtherLoaded === true")));
+		waitUntil(() -> Integer.parseInt(getEval("window.zk6216Fired")) > fired);
+		waitScrollStopped(tabs);
+		assertEquals(scrollLeft, tabs.scrollLeft(), "a font no tab uses must not move the tab strip");
+	}
+
+	private void waitScrollStopped(JQuery tabs) {
+		int[] last = {-1};
+		waitUntil(() -> {
+			int now = tabs.scrollLeft();
+			boolean stopped = now == last[0];
+			last[0] = now;
+			return stopped;
+		});
+	}
+
+	private void waitUntil(BooleanSupplier condition) {
+		new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> condition.getAsBoolean());
+	}
+
+	private void assertStripsAtEnd() {
+		waitUntil(() -> "true".equals(getEval("window.zk6216Loaded === true")));
+		for (int i = 0; i < 2; i++) {
+			JQuery tabs = jq("@tabs").eq(i);
+			int before = Integer.parseInt(getEval("window.zk6216Before[" + i + "][0]"));
+			waitUntil(() -> tabs.scrollWidth() > before
+					&& Math.abs(tabs.scrollWidth() - tabs.outerWidth() - tabs.scrollLeft()) <= 2);
+		}
 
 		assertTrue(Integer.parseInt(getEval("window.zk6216Before[1][0]"))
 				<= Integer.parseInt(getEval("window.zk6216Before[1][1]")),
@@ -41,16 +77,5 @@ public class B110_ZK_6216Test extends WebDriverTestCase {
 			assertTrue(tabs.find(".z-tab").last().hasClass("z-tab-selected"));
 			assertEquals(tabs.scrollWidth() - tabs.outerWidth(), tabs.scrollLeft(), 2, "tabbox " + i);
 		}
-
-		JQuery tabs = jq("@tabs").eq(0);
-		click(jq("@tabbox").eq(0).find(".z-tabbox-left-scroll"));
-		sleep(1000);
-		int scrollLeft = tabs.scrollLeft();
-		assertTrue(scrollLeft < tabs.scrollWidth() - tabs.outerWidth() - 2, "the left arrow should scroll the strip");
-		click(jq("@button"));
-		new WebDriverWait(driver, Duration.ofSeconds(10))
-				.until(d -> "true".equals(getEval("window.zk6216OtherLoaded === true")));
-		sleep(1000);
-		assertEquals(scrollLeft, tabs.scrollLeft(), "a font no tab uses must not move the tab strip");
 	}
 }

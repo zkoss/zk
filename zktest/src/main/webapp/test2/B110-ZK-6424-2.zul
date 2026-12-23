@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The header has an icon only, so it is not shown, and the cells use a web font that this page loads right after mounting,
+		wider than the one shown before it. After it has loaded, each cell must show its whole text, with no
+		clipped text.
+	</label>
+	<style>
+		.z-listcell-content, .z-row-content .z-label { font-family: 'ZK6424Font', sans-serif; }
+	</style>
+	<script>
+	zk.afterMount(function () {
+		setTimeout(function () {
+			window.zk6424Before = jq('.z-listcell, .z-row-inner').toArray().map(function (n) {
+				return jq(n).outerWidth();
+			}).join();
+			var face = new FontFace('ZK6424Font',
+				'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')',
+				{sizeAdjust: '150%'});
+			document.fonts.add(face);
+			face.load().then(function () {
+				window.zk6424Loaded = true;
+			});
+		});
+	});
+	</script>
+	<listbox width="400px">
+		<listhead>
+			<listheader hflex="min" iconSclass="z-icon-home"/>
+		</listhead>
+		<listitem><listcell label="cell-aaa"/></listitem>
+	</listbox>
+	<grid width="400px">
+		<columns>
+			<column hflex="min" iconSclass="z-icon-home"/>
+		</columns>
+		<rows>
+			<row><label value="cell-bbb"/></row>
+		</rows>
+	</grid>
+</zk>

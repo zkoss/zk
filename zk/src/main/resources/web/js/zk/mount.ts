@@ -357,6 +357,7 @@ function mtBL1(): void {
 	zk.booted = true;
 	zk.mounting = false;
 	doAfterMount(mtBL1);
+	_watchFonts();
 	_paci && ++_paci.s;
 	if (!zk.clientinfo) {// if existed, the endProcessing() will be invoked after onResponse()
 		zk.endProcessing();
@@ -410,6 +411,38 @@ function mtAU0(): void {
 
 	zAu._doCmds(); //server-push (w/ afterLoad) and _pfdone
 	doAfterMount(mtAU0);
+	_watchFonts();
+}
+
+let _fontTimer: ReturnType<typeof setTimeout> | undefined;
+const _watchedFonts = new WeakSet<FontFace>();
+
+function _fontsLoaded(): void {
+	if (zk.mounting || zk.loading || zk.animating()) {
+		_fontTimer = setTimeout(_fontsLoaded, 10);
+		return;
+	}
+	_fontTimer = undefined;
+	if (zk.Desktop._dt) {
+		++zjq._fontGen;
+		zjq._clearTextSizeCache(); // ZK-6424: textSize() cached widths measured with the fallback font
+		zWatch.fire('_onFontsLoaded', zk.Desktop._dt);
+	}
+}
+
+// ZK-6424: Safari fires neither loadingdone nor a ready that waits for a CSS face, but FontFace.loaded resolves
+function _watchFonts(): void {
+	document.fonts?.forEach(function (face) {
+		if (_watchedFonts.has(face))
+			return;
+		_watchedFonts.add(face);
+		// 'loading' does not fire for a face added while this one was loading, so look for it now
+		face.loaded.then(function () {
+			_watchFonts();
+			clearTimeout(_fontTimer);
+			_fontTimer = setTimeout(_fontsLoaded, 50);
+		}, _watchFonts);
+	});
 }
 
 function doAfterMount(fnext: CallableFunction): boolean {
@@ -993,21 +1026,7 @@ jq(function () {
 		jq(window).resize(_sizeHandler);
 	}
 
-	var _fontTimer: ReturnType<typeof setTimeout> | undefined;
-	/** @internal */
-	function _fontsLoaded(): void {
-		if (zk.mounting || zk.loading || zk.animating()) {
-			_fontTimer = setTimeout(_fontsLoaded, 10);
-			return;
-		}
-		_fontTimer = undefined;
-		if (zk.Desktop._dt)
-			zWatch.fire('_onFontsLoaded', zk.Desktop._dt);
-	}
-	document.fonts?.addEventListener('loadingdone', function () {
-		clearTimeout(_fontTimer);
-		_fontTimer = setTimeout(_fontsLoaded, 50);
-	});
+	document.fonts?.addEventListener('loading', _watchFonts);
 
 	jq(window).scroll(function () {
 		zWatch.fire('onScroll', zk.Desktop._dt!);
