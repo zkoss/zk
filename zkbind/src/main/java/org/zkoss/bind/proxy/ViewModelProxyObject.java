@@ -1,4 +1,4 @@
-/** ViewModelProxyObject.java.
+/* ViewModelProxyObject.java.
 
  Purpose:
 

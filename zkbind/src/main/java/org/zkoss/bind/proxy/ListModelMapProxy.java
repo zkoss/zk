@@ -1,4 +1,4 @@
-/** ListModelMapProxy.java.
+/* ListModelMapProxy.java.
 
  Purpose:
 

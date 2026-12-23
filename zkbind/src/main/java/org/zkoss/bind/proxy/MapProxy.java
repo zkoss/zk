@@ -1,4 +1,4 @@
-/** MapProxy.java.
+/* MapProxy.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** JSCumulativeContentRenderer.java.
+/* JSCumulativeContentRenderer.java.
 
 	Purpose:
 

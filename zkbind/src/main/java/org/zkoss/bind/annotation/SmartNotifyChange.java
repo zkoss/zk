@@ -1,4 +1,4 @@
-/** SmartNotifyChange.java.
+/* SmartNotifyChange.java.
 
 	Purpose:
 		

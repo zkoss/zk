@@ -1,4 +1,4 @@
-/** TabboxEngine.java.
+/* TabboxEngine.java.
 
 	Purpose:
 		

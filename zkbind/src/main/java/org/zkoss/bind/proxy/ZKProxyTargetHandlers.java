@@ -1,4 +1,4 @@
-/** ZKProxyTargetHandlers.java.
+/* ZKProxyTargetHandlers.java.
 
 	Purpose:
 

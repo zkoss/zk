@@ -1,4 +1,4 @@
-/** DialChartDataEvent.java.
+/* DialChartDataEvent.java.
 
 	Purpose:
 		

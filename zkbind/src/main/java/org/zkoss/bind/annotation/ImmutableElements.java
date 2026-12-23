@@ -1,4 +1,4 @@
-/** ImmutableElements.java.
+/* ImmutableElements.java.
 
 	Purpose:
 		

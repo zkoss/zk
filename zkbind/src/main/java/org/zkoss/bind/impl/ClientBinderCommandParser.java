@@ -1,4 +1,4 @@
-/** ClientBinderCommandParser.java.
+/* ClientBinderCommandParser.java.
 
 	Purpose:
 		

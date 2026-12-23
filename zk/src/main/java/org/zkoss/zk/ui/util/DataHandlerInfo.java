@@ -1,4 +1,4 @@
-/** DataHandlerInfo.java.
+/* DataHandlerInfo.java.
 
 	Purpose:
 		

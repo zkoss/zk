@@ -1,4 +1,4 @@
-/** WebAppFactoryImpl.java
+/* WebAppFactoryImpl.java
 
 	Purpose:
 		

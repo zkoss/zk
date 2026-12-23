@@ -1,4 +1,4 @@
-/** AggregationListener.java.
+/* AggregationListener.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** ShadowElement.java.
+/* ShadowElement.java.
 
 	Purpose:
 

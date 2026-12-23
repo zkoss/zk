@@ -1,4 +1,4 @@
-/** BinderPropertiesRenderer.java.
+/* BinderPropertiesRenderer.java.
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** LabelLoader.java.
+/* LabelLoader.java.
 
 	Purpose:
 		

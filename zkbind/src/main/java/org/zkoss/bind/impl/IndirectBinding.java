@@ -1,4 +1,4 @@
-/** IndirectBinding.java.
+/* IndirectBinding.java.
 
 	Purpose:
 		

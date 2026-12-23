@@ -1,4 +1,4 @@
-/** AuLoadScript.java.
+/* AuLoadScript.java.
 
 	Purpose:
 		

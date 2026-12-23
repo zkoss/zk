@@ -1,4 +1,4 @@
-/** BeanProxyHandler.java.
+/* BeanProxyHandler.java.
 
 	Purpose:
 		

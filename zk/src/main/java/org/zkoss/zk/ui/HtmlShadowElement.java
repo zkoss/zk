@@ -1,4 +1,4 @@
-/** HtmlShadowElement.java.
+/* HtmlShadowElement.java.
 
 	Purpose:
 

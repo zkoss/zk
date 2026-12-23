@@ -1,4 +1,4 @@
-/** ProxyHelper.java.
+/* ProxyHelper.java.
 
 	Purpose:
 

@@ -1,4 +1,4 @@
-/** AbstractCollectionProxy.java.
+/* AbstractCollectionProxy.java.
 
 	Purpose:
 		
