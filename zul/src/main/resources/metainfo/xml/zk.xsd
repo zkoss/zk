@@ -9,6 +9,7 @@
 				<xs:element ref="device-config"/>
 				<xs:element ref="error-page"/>
 				<xs:element ref="language-config"/>
+				<xs:element ref="language-mapping"/>
 				<xs:element ref="library-property"/>
 				<xs:element ref="listener"/>
 				<xs:element ref="preference"/>
@@ -36,6 +37,9 @@
 				<xs:element ref="init-crash-script"/>
 				<xs:element ref="init-crash-timeout"/>
 				<xs:element ref="enable-history-state"/>
+				<xs:element ref="enable-source-map"/>
+				<xs:element ref="send-client-errors"/>
+				<xs:element ref="data-handler"/>
 			</xs:choice>
 		</xs:complexType>
 	</xs:element>
@@ -84,6 +88,39 @@
 	<xs:element name="init-crash-timeout" type="xs:integer"/>
 
 	<xs:element name="enable-history-state" type="xs:boolean"/>
+
+	<xs:element name="enable-source-map" type="xs:boolean"/>
+
+	<xs:element name="send-client-errors" type="xs:boolean"/>
+
+	<xs:element name="data-handler">
+		<xs:complexType>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element ref="name"/>
+				<xs:element ref="script"/>
+				<xs:element ref="link"/>
+				<xs:element ref="override"/>
+			</xs:choice>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="script">
+		<xs:complexType>
+			<xs:simpleContent>
+				<xs:extension base="xs:string">
+					<xs:attribute name="src" type="xs:string" use="optional"/>
+				</xs:extension>
+			</xs:simpleContent>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="link">
+		<xs:complexType>
+			<xs:anyAttribute processContents="skip"/>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="override" type="xs:boolean"/>
 
 	<xs:element name="desktop-config">
 		<xs:complexType>
@@ -159,6 +196,17 @@
 	<xs:element name="addon-uri" type="xs:string"/>
 
 	<xs:element name="language-uri" type="xs:string"/>
+
+	<xs:element name="language-mapping">
+		<xs:complexType>
+			<xs:all>
+				<xs:element ref="extension"/>
+				<xs:element ref="language-name"/>
+			</xs:all>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="extension" type="xs:string"/>
 
 	<xs:element name="library-property">
 		<xs:complexType>
@@ -312,6 +360,7 @@
 				<xs:element ref="max-suspended-threads"/>
 				<xs:element ref="max-upload-size"/>
 				<xs:element ref="max-process-time"/>
+				<xs:element ref="method-cache-class"/>
 				<xs:element ref="response-charset"/>
 				<xs:element ref="session-cache-class"/>
 				<xs:element ref="upload-charset"/>
@@ -372,6 +421,8 @@
 	<xs:element name="max-upload-size" type="xs:integer"/>
 
 	<xs:element name="max-process-time" type="xs:integer"/>
+
+	<xs:element name="method-cache-class" type="xs:string"/>
 
 	<xs:element name="response-charset" type="xs:string"/>
 

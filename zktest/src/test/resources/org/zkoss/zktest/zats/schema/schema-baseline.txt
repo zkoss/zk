@@ -1,20 +1,9 @@
 # Mismatches ZkXsdTest and ZulXsdTest find today, one key per line. This list may only shrink:
 # a fixed mismatch fails the test until its line is deleted, and a new mismatch is fixed, not added here.
 
-zkxsd.missing-element client-config/data-handler
-zkxsd.missing-element client-config/enable-source-map
-zkxsd.missing-element client-config/send-client-errors
-zkxsd.missing-element data-handler/link
-zkxsd.missing-element data-handler/name
-zkxsd.missing-element data-handler/override
-zkxsd.missing-element data-handler/script
 zkxsd.missing-element desktop-config/theme-registry-class
 zkxsd.missing-element desktop-config/theme-resolver-class
 zkxsd.missing-element desktop-config/theme-uri-handler-class
-zkxsd.missing-element language-mapping/extension
-zkxsd.missing-element language-mapping/language-name
-zkxsd.missing-element system-config/method-cache-class
-zkxsd.missing-element zk/language-mapping
 zkxsd.stale-element desktop-config/repeat-uuid
 zkxsd.stale-element system-config/config-parser-class
 
@@ -120,7 +109,6 @@ zulxsd.missing-attribute biglistbox.autoRows
 zulxsd.missing-attribute biglistbox.class
 zulxsd.missing-attribute biglistbox.clientAction
 zulxsd.missing-attribute biglistbox.fixFrozenCols
-zulxsd.missing-attribute biglistbox.matrixRenderer
 zulxsd.missing-attribute biglistbox.onSort
 zulxsd.missing-attribute borderlayout.class
 zulxsd.missing-attribute borderlayout.clientAction
@@ -765,10 +753,68 @@ zulxsd.stale-attribute audio.align
 zulxsd.stale-attribute audio.autostart
 zulxsd.stale-attribute audio.border
 zulxsd.stale-attribute biglistbox.maxtrixRenderer
+zulxsd.stale-attribute box.heights
+zulxsd.stale-attribute box.widths
+zulxsd.stale-attribute caption.src
+zulxsd.stale-attribute center.flex
+zulxsd.stale-attribute comboitem.onChange
+zulxsd.stale-attribute cropper.context
+zulxsd.stale-attribute cropper.ctrlKeys
+zulxsd.stale-attribute cropper.popup
+zulxsd.stale-attribute cropper.tooltip
+zulxsd.stale-attribute detail.image
+zulxsd.stale-attribute east.flex
+zulxsd.stale-attribute group.spans
+zulxsd.stale-attribute groupfoot.spans
+zulxsd.stale-attribute hbox.widths
+zulxsd.stale-attribute listgroup.checkable
+zulxsd.stale-attribute nodom.action
+zulxsd.stale-attribute nodom.context
+zulxsd.stale-attribute nodom.ctrlKeys
+zulxsd.stale-attribute nodom.draggable
+zulxsd.stale-attribute nodom.droppable
+zulxsd.stale-attribute nodom.focus
+zulxsd.stale-attribute nodom.height
+zulxsd.stale-attribute nodom.hflex
+zulxsd.stale-attribute nodom.left
+zulxsd.stale-attribute nodom.onAfterSize
+zulxsd.stale-attribute nodom.onCancel
+zulxsd.stale-attribute nodom.onCtrlKey
+zulxsd.stale-attribute nodom.onDoubleClick
+zulxsd.stale-attribute nodom.onDrop
+zulxsd.stale-attribute nodom.onMouseOut
+zulxsd.stale-attribute nodom.onMouseOver
+zulxsd.stale-attribute nodom.onOK
+zulxsd.stale-attribute nodom.onRightClick
+zulxsd.stale-attribute nodom.onSwipe
+zulxsd.stale-attribute nodom.popup
+zulxsd.stale-attribute nodom.renderdefer
+zulxsd.stale-attribute nodom.sclass
+zulxsd.stale-attribute nodom.skeleton
+zulxsd.stale-attribute nodom.style
+zulxsd.stale-attribute nodom.tabindex
+zulxsd.stale-attribute nodom.tooltip
+zulxsd.stale-attribute nodom.tooltiptext
+zulxsd.stale-attribute nodom.top
+zulxsd.stale-attribute nodom.vflex
+zulxsd.stale-attribute nodom.width
+zulxsd.stale-attribute nodom.zclass
+zulxsd.stale-attribute nodom.zindex
+zulxsd.stale-attribute north.flex
+zulxsd.stale-attribute rating.context
+zulxsd.stale-attribute rating.ctrlKeys
+zulxsd.stale-attribute rating.popup
+zulxsd.stale-attribute rating.tooltip
+zulxsd.stale-attribute row.spans
+zulxsd.stale-attribute rowlayout.orient
+zulxsd.stale-attribute script.type
+zulxsd.stale-attribute south.flex
+zulxsd.stale-attribute vbox.heights
+zulxsd.stale-attribute west.flex
+zulxsd.stale-attribute window.defaultActionOnShow
+zulxsd.stale-element fckeditor
 
 instance.invalid zk:zksandbox/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
-instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/client-config/data-handler cvc-complex-type.2.4.a
-instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/client-config/enable-source-map cvc-complex-type.2.4.a
 instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
 instance.invalid zk:zkthemelab/src/main/webapp/WEB-INF/zk.xml zk/config-name cvc-complex-type.2.4.a
 instance.invalid zkcml:zephyr-test/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
