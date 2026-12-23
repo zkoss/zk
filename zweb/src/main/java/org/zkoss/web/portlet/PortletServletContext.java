@@ -133,6 +133,7 @@ public class PortletServletContext implements ServletContext {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public Servlet getServlet(String name) {
 		return null;
 	}
@@ -140,6 +141,7 @@ public class PortletServletContext implements ServletContext {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public Enumeration getServletNames() {
 		return null;
 	}
@@ -147,6 +149,7 @@ public class PortletServletContext implements ServletContext {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public Enumeration getServlets() {
 		return null;
 	}
@@ -158,6 +161,7 @@ public class PortletServletContext implements ServletContext {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public void log(Exception exception, String msg) {
 	}
 

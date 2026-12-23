@@ -170,6 +170,7 @@ public class Treecell extends LabelImageElement {
 	 * @deprecated as of release 6.0.0. To control the width of a cell,
 	 * use {@link Treecol#setWidth(String)} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
@@ -179,6 +180,7 @@ public class Treecell extends LabelImageElement {
 	 * @deprecated as of release 6.0.0. To control the flexible width of a cell,
 	 * use {@link Treecol#setHflex(String)} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
 	}

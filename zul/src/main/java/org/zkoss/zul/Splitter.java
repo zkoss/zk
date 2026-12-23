@@ -40,6 +40,7 @@ import org.zkoss.zul.impl.XulElement;
  * @author tomyeh
  * @deprecated As of release 10.3.0, use {@code org.zkoss.zkmax.zul.Splitlayout} instead.
  */
+@Deprecated
 public class Splitter extends XulElement {
 	private String _collapse = "none";
 	private boolean _open = true;

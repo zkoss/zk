@@ -722,6 +722,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * @since 5.0.6
 	 * @deprecated As of release 10.0.0, use {@link #getClientAction()} instead.
 	 */
+	@Deprecated
 	public String getAction() {
 		return getClientAction();
 	}
@@ -741,6 +742,7 @@ public abstract class HtmlBasedComponent extends AbstractComponent {
 	 * @since 5.0.6
 	 * @deprecated As of release 10.0.0, use {@link #setClientAction(String)} instead.
 	 */
+	@Deprecated
 	public void setAction(String action) {
 		setClientAction(action);
 	}

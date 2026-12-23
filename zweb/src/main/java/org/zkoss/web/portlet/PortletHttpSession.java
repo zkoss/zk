@@ -89,6 +89,7 @@ public class PortletHttpSession implements HttpSession {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public javax.servlet.http.HttpSessionContext getSessionContext() {
 		return null;
 	}
@@ -96,6 +97,7 @@ public class PortletHttpSession implements HttpSession {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public Object getValue(String name) {
 		return null;
 	}
@@ -103,6 +105,7 @@ public class PortletHttpSession implements HttpSession {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public String[] getValueNames() {
 		return null;
 	}
@@ -118,6 +121,7 @@ public class PortletHttpSession implements HttpSession {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public void putValue(String name, Object value) {
 	}
 
@@ -128,6 +132,7 @@ public class PortletHttpSession implements HttpSession {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public void removeValue(String name) {
 	}
 

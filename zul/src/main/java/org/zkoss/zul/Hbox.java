@@ -29,6 +29,7 @@ import org.zkoss.zk.ui.Component;
  * @author tomyeh
  * @deprecated As of release 10.3.0, use {@link Hlayout} instead.
  */
+@Deprecated
 public class Hbox extends Box {
 	/**
 	 * Constructs a horizontal box.

@@ -29,10 +29,12 @@ import org.zkoss.zk.ui.Component;
  * @author tomyeh
  * @deprecated As of release 10.3.0, use {@link Vlayout} instead.
  */
+@Deprecated
 public class Vbox extends Box {
 	/**
 	 * @deprecated As of release 10.3.0, use {@link Vlayout} instead.
 	 */
+	@Deprecated
 	public Vbox() {
 	}
 

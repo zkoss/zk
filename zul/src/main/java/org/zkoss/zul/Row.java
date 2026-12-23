@@ -230,6 +230,7 @@ public class Row extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of grid components,
 	 * use {@link Grid} and {@link Column} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't remove this method, it's override super.setWidth().
 	}
@@ -239,6 +240,7 @@ public class Row extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of grid components,
 	 * use {@link Grid} and {@link Column} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't remove this method, it's override super.setHflex().
 	}
@@ -260,6 +262,7 @@ public class Row extends XulElement {
 	 * Sets whether this row is a stub-only component.
 	 * @deprecated as of release 7.0.3. Use {@link Cell} or {@link Grid} instead.
 	 */
+	@Deprecated
 	public void setStubonly(String stubonly) {
 		super.setStubonly(stubonly);
 	}
@@ -268,6 +271,7 @@ public class Row extends XulElement {
 	 * Sets whether this row is a stub-only component.
 	 * @deprecated as of release 7.0.3. Use {@link Cell} or {@link Grid} instead.
 	 */
+	@Deprecated
 	public void setStubonly(boolean stubonly) {
 		super.setStubonly(stubonly);
 	}

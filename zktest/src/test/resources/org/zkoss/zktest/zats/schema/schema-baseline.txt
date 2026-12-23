@@ -14,7 +14,6 @@ zulxsd.missing-attribute apply.stubonlyDescendants
 zulxsd.missing-attribute apply.visible
 zulxsd.missing-attribute bandbox.submitByEnter
 zulxsd.missing-attribute bandbox.tabbable
-zulxsd.missing-attribute barcode.action
 zulxsd.missing-attribute barcode.auService
 zulxsd.missing-attribute barcode.autag
 zulxsd.missing-attribute barcode.class

@@ -372,6 +372,7 @@ public class Listitem extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of listbox components,
 	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't need to remove this method, it's used to override super.setWidth();
 	}
@@ -381,6 +382,7 @@ public class Listitem extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of listbox components,
 	 * use {@link Listbox} and {@link Listheader} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex();
 	}

@@ -131,6 +131,7 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public String encodeRedirectUrl(String url) {
 		return encodeRedirectURL(url);
 	}
@@ -142,6 +143,7 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public String encodeUrl(String url) {
 		return encodeURL(url);
 	}
@@ -174,6 +176,7 @@ public class RenderHttpServletResponse implements HttpServletResponse {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public void setStatus(int sc, String sm) {
 	}
 
