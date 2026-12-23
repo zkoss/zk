@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6422.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Tue Dec 22 15:21:24 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Run with Firefox and inspect the "left" style of each window.
+		2. It should be (the page's width - the window's width) / 2, not 1px less.
+	</label>
+	<!-- an odd and an even width, so that one of the centres is always on a half pixel -->
+	<window id="odd" title="301px" border="normal" width="301px" mode="modal"/>
+	<window id="even" title="300px" border="normal" width="300px" mode="modal"/>
+</zk>

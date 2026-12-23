@@ -916,21 +916,13 @@ export class JQZK {
 	toStyleOffset(x: number, y: number): zk.Offset {
 		var el = this.jq[0],
 			oldx = el.style.left, oldy = el.style.top,
-			resetFirst = zk.webkit || zk.opera;
-		//Opera:
-		//1)we have to reset left/top. Or, the second call position wrong
-		//test case: Tooltips and Popups
-		//2)we cannot assing "", either
-		//test case: menu
-		//IE/gecko fix: auto causes toStyleOffset incorrect
-		if (resetFirst || el.style.left == '' || el.style.left == 'auto')
-			el.style.left = '0';
-		if (resetFirst || el.style.top == '' || el.style.top == 'auto')
-			el.style.top = '0';
+			x2 = Math.ceil(zk.parseFloat(oldx)),
+			y2 = Math.ceil(zk.parseFloat(oldy));
+		// ZK-6422: cmOffset() rounds, so use whole pixels; not 0, as the page may scroll
+		el.style.left = jq.px(x2);
+		el.style.top = jq.px(y2);
 
-		var ofs1 = this.cmOffset(),
-			x2 = zk.parseInt(el.style.left),
-			y2 = zk.parseInt(el.style.top);
+		var ofs1 = this.cmOffset();
 		ofs1 = [x - ofs1[0] + x2, y - ofs1[1] + y2];
 
 		el.style.left = oldx; el.style.top = oldy;
