@@ -866,7 +866,6 @@
 			<xs:element ref="doublespinner" />
 			<xs:element ref="drawer"/>
 			<xs:element ref="dropupload"/>
-			<xs:element ref="fckeditor" />
 			<xs:element ref="fileupload" />
 			<xs:element ref="fisheyebar" />
 			<xs:element ref="forEach" />
@@ -995,7 +994,6 @@
 				<xs:element ref="doublespinner" />
 				<xs:element ref="drawer"/>
 				<xs:element ref="dropupload"/>
-				<xs:element ref="fckeditor" />
 				<xs:element ref="fileupload" />
 				<xs:element ref="fisheyebar" />
 				<xs:element ref="forEach" />
@@ -1370,8 +1368,6 @@
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="orient" type="orientAttrType" use="optional" />
 		<xs:attribute name="spacing" type="xs:string" use="optional" />
-		<xs:attribute name="widths" type="xs:string" use="optional" />
-		<xs:attribute name="heights" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="align" type="packAttrType" use="optional" />
 		<xs:attribute name="pack" type="packAttrType" use="optional" />
@@ -1442,7 +1438,6 @@
 	<xs:complexType name="captionType" mixed="true">
 		<xs:group ref="anyGroup" minOccurs="0" maxOccurs="unbounded" />
 		<xs:attributeGroup ref="labelImageElementAttrGroup" />
-		<xs:attribute name="src" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- captcha -->
@@ -1505,7 +1500,6 @@
 			<xs:group ref="anyGroupSingle" minOccurs="0" maxOccurs="1" />
 		</xs:sequence>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
-		<xs:attribute name="flex" type="booleanType" use="optional" />
 		<xs:attribute name="margins" type="xs:string" use="optional" />
 		<xs:attribute name="autoscroll" type="booleanType" use="optional" />
 		<xs:attribute name="border" type="layoutBorderAttrType" use="optional" />
@@ -1771,7 +1765,6 @@
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<xs:attribute name="content" type="xs:string" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
-		<xs:attribute name="onChange" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- combobutton -->
 	<xs:element name="combobutton" type="combobuttonType" />
@@ -1800,7 +1793,7 @@
 		<xs:choice minOccurs="0" maxOccurs="unbounded">
 			<xs:group ref="baseGroup" />
 		</xs:choice>
-		<xs:attributeGroup ref="xulElementAttrGroup" />
+		<xs:attributeGroup ref="htmlBasedComponentAttrGroup" />
 		<xs:attribute name="aspectRatio" type="doubleType" use="optional" />
 		<xs:attribute name="w" type="intType" use="optional" />
 		<xs:attribute name="h" type="intType" use="optional" />
@@ -1912,7 +1905,6 @@
 		<xs:group ref="anyGroup" minOccurs="0" maxOccurs="unbounded" />
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="contentStyle" type="xs:string" use="optional" />
-		<xs:attribute name="image" type="xs:string" use="optional" />
 		<xs:attribute name="open" type="booleanType" use="optional" />
 	</xs:complexType>
 
@@ -1997,7 +1989,6 @@
 			<xs:group ref="anyGroupSingle" minOccurs="0" maxOccurs="1" />
 		</xs:sequence>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
-		<xs:attribute name="flex" type="booleanType" use="optional" />
 		<xs:attribute name="size" type="xs:string" use="optional" />
 		<xs:attribute name="splittable" type="booleanType" use="optional" />
 		<xs:attribute name="collapsible" type="booleanType" use="optional" />
@@ -2288,7 +2279,6 @@
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="align" type="gridAlignAttrType" use="optional" />
 		<xs:attribute name="nowrap" type="booleanType" use="optional" />
-		<xs:attribute name="spans" type="xs:string" use="optional" />
 		<xs:attribute name="valign" type="valignAttrType" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<!-- from group -->
@@ -2304,7 +2294,6 @@
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="align" type="gridAlignAttrType" use="optional" />
 		<xs:attribute name="nowrap" type="booleanType" use="optional" />
-		<xs:attribute name="spans" type="xs:string" use="optional" />
 		<xs:attribute name="valign" type="valignAttrType" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<!-- from group -->
@@ -2319,7 +2308,6 @@
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="spacing" type="xs:string" use="optional" />
-		<xs:attribute name="widths" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="align" type="packAttrType" use="optional" />
 		<xs:attribute name="pack" type="packAttrType" use="optional" />
@@ -2639,7 +2627,6 @@
 		<xs:attribute name="label" type="xs:string" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
-		<xs:attribute name="checkable" type="booleanType" use="optional" />
 		<xs:attribute name="selected" type="booleanType" use="optional" />
 		<!-- from listgroup -->
 		<xs:attribute name="open" type="booleanType" use="optional" />
@@ -3029,7 +3016,7 @@
 	<xs:element name="rating" type="ratingType"/>
 	<xs:complexType name="ratingType">
 		<xs:group ref="anyGroup" minOccurs="0" maxOccurs="unbounded" />
-		<xs:attributeGroup ref="xulElementAttrGroup" />
+		<xs:attributeGroup ref="htmlBasedComponentAttrGroup" />
 		<xs:attribute name="max" type="intType" use="optional" />
 		<xs:attribute name="rating" type="intType" use="optional" />
 		<xs:attribute name="orient" type="orientAttrType" use="optional" />
@@ -3060,7 +3047,6 @@
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="align" type="gridAlignAttrType" use="optional" />
 		<xs:attribute name="nowrap" type="booleanType" use="optional" />
-		<xs:attribute name="spans" type="xs:string" use="optional" />
 		<xs:attribute name="valign" type="valignAttrType" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
 	</xs:complexType>
@@ -3094,7 +3080,6 @@
 			<xs:element ref="rowchildren" />
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
-		<xs:attribute name="orient" type="orientAttrType" use="optional" />
 		<xs:attribute name="ncols" type="intType" use="optional" />
 		<xs:attribute name="spacing" type="xs:string" use="optional" />
 	</xs:complexType>
@@ -3111,7 +3096,6 @@
 		<xs:group ref="baseGroup" minOccurs="0" maxOccurs="unbounded" />
 		<xs:attributeGroup ref="abstractComponentAttrGroup" />
 		<xs:attribute name="src" type="xs:string" use="optional" />
-		<xs:attribute name="type" type="xs:string" use="optional" />
 		<xs:attribute name="charset" type="xs:string" use="optional" />
 		<xs:attribute name="defer" type="booleanType" use="optional" />
 	</xs:complexType>
@@ -3543,7 +3527,7 @@
 	<xs:element name="nodom" type="nodomType" />
 	<xs:complexType name="nodomType" mixed="true">
 		<xs:group ref="anyGroup" minOccurs="0" maxOccurs="unbounded" />
-		<xs:attributeGroup ref="xulElementAttrGroup" />
+		<xs:attributeGroup ref="abstractComponentAttrGroup" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 	</xs:complexType>
 	<!-- track -->
@@ -3833,7 +3817,6 @@
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="spacing" type="xs:string" use="optional" />
-		<xs:attribute name="heights" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="align" type="packAttrType" use="optional" />
 		<xs:attribute name="pack" type="packAttrType" use="optional" />
@@ -3871,7 +3854,6 @@
 		<xs:attribute name="contentStyle" type="xs:string" use="optional" />
 		<xs:attribute name="minheight" type="intType" use="optional" />
 		<xs:attribute name="minwidth" type="intType" use="optional" />
-		<xs:attribute name="defaultActionOnShow" type="windowActionOnShowAttrType" use="optional" />
 		<xs:attribute name="maximizable" type="booleanType" use="optional" />
 		<xs:attribute name="maximized" type="booleanType" use="optional" />
 		<xs:attribute name="minimized" type="booleanType" use="optional" />
@@ -3883,22 +3865,6 @@
 		<xs:attribute name="onZIndex" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 	</xs:complexType>
-	<xs:simpleType name="windowActionOnShowAttrType">
-		<xs:union>
-			<xs:simpleType>
-				<xs:restriction base="xs:string">
-					<xs:enumeration value="moveDown" />
-					<xs:enumeration value="moveRight" />
-					<xs:enumeration value="moveDiagonal" />
-					<xs:enumeration value="appear" />
-					<xs:enumeration value="slideDown" />
-				</xs:restriction>
-			</xs:simpleType>
-			<xs:simpleType>
-				<xs:restriction base="annotationType" />
-			</xs:simpleType>
-		</xs:union>
-	</xs:simpleType>
 	<xs:simpleType name="windowBorderAttrType">
 		<xs:union>
 			<xs:simpleType>
@@ -4112,18 +4078,6 @@
 		<xs:attribute name="customConfigurationsPath" type="xs:string" use="optional" />
 		<xs:attribute name="autoHeight" type="booleanType" use="optional" />
 		<xs:attribute name="resizable" type="booleanType" use="optional" />
-	</xs:complexType>
-	<!-- fckeditor -->
-	<xs:element name="fckeditor" type="fckeditorType" />
-	<xs:complexType name="fckeditorType">
-		<xs:group ref="baseGroup" minOccurs="0" maxOccurs="unbounded" />
-		<xs:attributeGroup ref="abstractComponentAttrGroup" />
-		<xs:attribute name="width" type="xs:string" use="optional" />
-		<xs:attribute name="height" type="xs:string" use="optional" />
-		<xs:attribute name="value" type="xs:string" use="optional" />
-		<xs:attribute name="toolbarSet" type="xs:string" use="optional" />
-		<xs:attribute name="onSave" type="xs:string" use="optional" />
-		<xs:attribute name="customConfigurationsPath" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- gmapsGroup -->
 	<xs:group name="gmapsGroup">
