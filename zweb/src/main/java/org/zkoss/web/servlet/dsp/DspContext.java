@@ -65,7 +65,7 @@ public interface DspContext extends RequestContext {
 	/** Includes the specified URI and render the result to the specified
 	 * output.
 	 *
-	 * @param uri the URI to include. It is OK to relevant (without leading
+	 * @param uri the URI to include. It is OK to be relative (without leading
 	 * '/'). If starts with "/", the context path of request is assumed.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
 	 * context path of the foreign context (without leading '/').

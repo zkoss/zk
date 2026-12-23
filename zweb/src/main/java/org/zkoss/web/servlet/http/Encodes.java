@@ -429,10 +429,10 @@ public class Encodes {
 	 *
 	 * <p>In additions, if uri starts with "/", the context path, e.g.,
 	 * /zkdemo, is prefixed.
-	 * In other words, "/ab/cd" means it is relevant to the servlet
+	 * In other words, "/ab/cd" means it is relative to the servlet
 	 * context path (say, "/zkdemo").
 	 *
-	 * <p>If uri starts with "~abc/", it means it is relevant to a foreign
+	 * <p>If uri starts with "~abc/", it means it is relative to a foreign
 	 * Web context called /abc. If abc is registered by
 	 * {@link Servlets#addExtendletContext}, the encoding is delegated to
 	 * {@link ExtendletContext#encodeURL}. Otherwise, it will be converted to
