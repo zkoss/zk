@@ -121,7 +121,7 @@
     transition: background-color var(--zk-motion-duration-standard) var(--zk-motion-easing-standard);
 }
 
-.z-timebox-icon:hover {
+.z-timebox:not(.z-timebox-disabled) .z-timebox-icon:hover {
     background-color: color-mix(in srgb, var(--zk-color-on-surface) 8%, transparent);
     color: var(--zk-color-on-surface);
 }
@@ -160,7 +160,8 @@
     box-shadow: none;
 }
 
-.z-timebox.z-timebox-inplace:hover {
+/* ZK-6406: not when disabled: the disabled rule draws a border, and it must stay while hovered. */
+.z-timebox.z-timebox-inplace:where(:not(.z-timebox-disabled)):hover {
     border-color: transparent;
 }
 
@@ -171,9 +172,13 @@
 /* ─── Disabled ─────────────────────────────────────────────────────────────── */
 .z-timebox.z-timebox-disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+}
+
+/* ZK-6406: a disabled field takes the pointer, so its tooltip shows; its trigger shows no hand cursor. */
+.z-timebox.z-timebox-disabled .z-timebox-icon {
+    cursor: inherit;
 }
 }

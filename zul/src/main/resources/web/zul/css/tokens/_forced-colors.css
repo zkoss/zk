@@ -95,13 +95,13 @@
     }
 
     /* (1b) Text-input focus is an inset box-shadow + same-color border; both
-       collapse to one system color. Add a real outline so focus stays visible. */
-    .z-datebox:focus-within,
+       collapse to one system color. Add a real outline so focus stays visible (ZK-6406: not on a disabled field). */
+    .z-datebox:where(:not(.z-datebox-disabled)):focus-within,
     .z-timebox:focus-within,
     .z-spinner:focus-within,
     .z-doublespinner:focus-within,
-    .z-bandbox:focus-within,
-    .z-combobox:focus-within {
+    .z-bandbox:where(:not(.z-bandbox-disabled)):focus-within,
+    .z-combobox:where(:not(.z-combobox-disabled)):focus-within {
         outline: 2px solid Highlight;
         outline-offset: -1px;
     }
@@ -112,7 +112,7 @@
        outline is suppressed by the component CSS — so without this the editor
        would have no focus affordance at all in High Contrast. */
     .z-codeeditor:focus-within,
-    .z-timepicker:focus-within,
+    .z-timepicker:where(:not(.z-timepicker-disabled)):focus-within,
     .z-searchbox-search:focus,
     .z-selectbox:focus,
     .z-selectbox:focus-visible {
@@ -247,10 +247,10 @@
     .z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab.z-tab-selected > .z-tab-content > .z-tab-button > .z-tab-icon::before {
         background-color: HighlightText;
     }
-    .z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab.z-tab-selected > .z-tab-content > .z-tab-button:hover {
+    .z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab.z-tab-selected:where(:not(.z-tab-disabled)) > .z-tab-content > .z-tab-button:hover {
         background-color: HighlightText;
     }
-    .z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab.z-tab-selected > .z-tab-content > .z-tab-button:hover > .z-tab-icon::before {
+    .z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab.z-tab-selected:where(:not(.z-tab-disabled)) > .z-tab-content > .z-tab-button:hover > .z-tab-icon::before {
         background-color: Highlight;
     }
 
@@ -350,6 +350,11 @@
        anchors, the selected tint excepted) read as enabled; the glyphs above are GrayText already. */
     .z-paging-text-disabled,
     .z-paging-os .z-paging-button[disabled]:not(.z-paging-selected) {
+        color: GrayText;
+    }
+
+    /* ZK-6406: likewise the text of a disabled listbox row (the selected tint excepted). */
+    .z-listitem.z-listitem-disabled:not(.z-listitem-selected) > .z-listcell > .z-listcell-content {
         color: GrayText;
     }
 

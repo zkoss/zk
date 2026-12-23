@@ -91,7 +91,6 @@
     border-color: transparent;
     box-shadow: none;
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-button[disabled]::before {

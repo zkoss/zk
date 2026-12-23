@@ -87,15 +87,14 @@ public class B110_ZK_6131Test extends WebDriverTestCase {
 		installClickProbe();
 
 		// control: so a zero below is the guard working, not a probe that never fires
-		// ZK-6131: dispatched, because Marble makes a disabled box pointer-events:none and a pointer would never reach its guard
-		eval("jq('$drbEdit .z-daterangebox-separator')[0].click()");
+		click(jq("$drbEdit"));
 		waitResponse();
 		assertEquals(1, clickRequests("drbEdit"),
 				"control: an editable box must send its onClick");
 		assertEquals("drbEdit", jq("$echoClick").text(),
 				"control: the editable box's onClick must reach the listener");
 
-		eval("jq('$drbDisabled .z-daterangebox-separator')[0].click()");
+		click(jq("$drbDisabled"));
 		waitResponse();
 		assertEquals(0, clickRequests("drbDisabled"),
 				"a disabled box must not send an onClick the server only discards");
@@ -127,7 +126,7 @@ public class B110_ZK_6131Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		clickAt(jq("$drbRo .z-daterangebox-separator"), 0, 0);
+		click(jq("$drbRo .z-daterangebox-separator"));
 		waitResponse();
 
 		assertTrue(popupVisible("drbRo"),
@@ -227,8 +226,7 @@ public class B110_ZK_6131Test extends WebDriverTestCase {
 		connect();
 		waitResponse();
 
-		// ZK-6131: dispatched, because Marble makes a disabled box pointer-events:none and a pointer would never reach its gate
-		eval("jq('$drbDisabled .z-daterangebox-button')[0].click()");
+		click(jq("$drbDisabled .z-daterangebox-button"));
 		waitResponse();
 
 		assertFalse(popupVisible("drbDisabled"),

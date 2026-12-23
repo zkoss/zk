@@ -76,7 +76,7 @@ The trigger icon `.z-cascader-icon` is a single `<i>` element. JS (`_updateIconC
 |--------------|------------|
 | closed, no selection | `z-icon-caret-down` |
 | open, no selection | `z-icon-caret-right` |
-| has selection (any state) | `z-icon-times` (clear button — interactive; `pointer-events: auto`) |
+| has selection (any state) | `z-icon-times` (clear button — interactive) |
 
 The popup-item expand icon also uses `.z-cascader-icon` but is scoped as `.z-cascader-item .z-cascader-icon` — always `z-icon-caret-right`, static.
 

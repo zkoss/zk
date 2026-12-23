@@ -477,7 +477,6 @@
     align-items: center;
     font-size: 12px;
     color: var(--zk-color-on-surface-variant);
-    pointer-events: none;
 }
 
 /* Sort direction = arrow (up = ascending, down = descending), distinct from the

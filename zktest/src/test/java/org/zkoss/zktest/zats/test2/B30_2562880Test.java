@@ -25,7 +25,7 @@ public class B30_2562880Test extends WebDriverTestCase {
 		waitResponse();
 		Assertions.assertTrue(jq("$popup").isVisible());
 
-		clickAt(jq(".z-listheader-sorticon"), 0, 0);
+		click(jq(".z-listheader-sorticon"));
 		waitResponse();
 		Assertions.assertFalse(jq("$popup").isVisible());
 	}

@@ -114,7 +114,7 @@
     color: var(--zk-tab-fg-hover);
 }
 
-.z-tab:hover::before { opacity: var(--zk-state-hover-opacity); }
+.z-tab:where(:not(.z-tab-disabled)):hover::before { opacity: var(--zk-state-hover-opacity); }
 .z-tab:focus-visible::before { opacity: var(--zk-state-focus-opacity); }
 
 /* ─── Selected tab ───────────────────────────────────────────────────────── */
@@ -197,7 +197,6 @@
     color: var(--zk-color-disabled);
     opacity: var(--zk-state-disabled-opacity);
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 /* ─── Tab inner content wrapper ─────────────────────────────────────────── */
@@ -230,14 +229,6 @@
     display: block;
 }
 
-/* A component in the tab caption (follow-up 49b) must take the click: .z-tab-content and
-   .z-tab-text are pointer-events: none, which their descendants inherit, so a combobox there
-   was never the hit-test target. The click still reaches the Tab widget by event bubbling;
-   a disabled tab keeps its own pointer-events: none. */
-.z-tab:not(.z-tab-disabled) .z-tab-text .z-caption {
-    pointer-events: auto;
-}
-
 /* ─── Tab close button (.z-tab-button, not z-tab-close) ─────────────────── */
 /* ZK emits the button BEFORE .z-tab-text — order:1 flips it to trailing
    (dismiss affordances trail the content; c31, doc/md3-close-affordance-
@@ -259,7 +250,6 @@
     border-radius: var(--zk-shape-corner-full);
     font-size: 12px;
     padding: 0;
-    pointer-events: auto;
     transition: background-color var(--zk-motion-duration-standard) var(--zk-motion-easing-standard);
 }
 
@@ -271,7 +261,8 @@
     padding-right: var(--zk-spacing-2);
 }
 
-.z-tab-button:hover {
+/* A disabled tab does not close, so its close button does not react to a hover, here and in the two rules below. */
+:where(.z-tab:not(.z-tab-disabled)) .z-tab-button:hover {
     background-color: color-mix(in srgb, var(--zk-color-on-surface) 12%, transparent);
     color: var(--zk-color-on-surface);
 }
@@ -280,15 +271,11 @@
     color: var(--zk-color-primary);
 }
 
-.z-tab-selected .z-tab-button:hover {
+.z-tab-selected:where(:not(.z-tab-disabled)) .z-tab-button:hover {
     background-color: color-mix(in srgb, var(--zk-color-primary) 12%, transparent);
 }
 
-/* A disabled tab does not close: the wrapper's pointer-events: auto above (inherited by the <i>)
-   would otherwise keep the hover colour, circle and pointer cursor alive inside the tab's own
-   pointer-events: none. cursor falls back to the tab's not-allowed. Applies to every mold. */
 .z-tab-disabled .z-tab-button {
-    pointer-events: none;
     cursor: inherit;
 }
 
@@ -652,7 +639,7 @@
     transition: var(--zk-state-layer-transition);
 }
 
-.z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab:hover::before {
+.z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab:where(:not(.z-tab-disabled)):hover::before {
     opacity: var(--zk-state-hover-opacity);
 }
 
@@ -671,7 +658,6 @@
     color: var(--zk-color-disabled);
     opacity: var(--zk-state-disabled-opacity);
     cursor: not-allowed;
-    pointer-events: none;
     background: var(--zk-color-surface);
 }
 
@@ -729,7 +715,7 @@
     color: var(--zk-color-on-primary-container);
 }
 
-.z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab-selected > .z-tab-content > .z-tab-button:hover {
+.z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab-selected:where(:not(.z-tab-disabled)) > .z-tab-content > .z-tab-button:hover {
     background-color: color-mix(in srgb, var(--zk-color-on-primary-container) 12%, transparent);
 }
 

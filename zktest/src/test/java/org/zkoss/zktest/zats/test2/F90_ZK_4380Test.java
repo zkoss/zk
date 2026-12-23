@@ -149,8 +149,7 @@ public class F90_ZK_4380Test extends WebDriverTestCase {
 		click(jq("@button:contains(disabled)"));
 		waitResponse();
 
-		// ZK-4380: dispatched, because Marble makes a disabled searchbox pointer-events:none and a pointer would never reach it
-		eval("jq('@searchbox')[0].click()");
+		click(jq("@searchbox"));
 		waitResponse(true);
 		Assertions.assertFalse(jq(widget("@searchbox").$n("pp")).isVisible());
 

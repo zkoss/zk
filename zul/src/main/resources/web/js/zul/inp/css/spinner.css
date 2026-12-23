@@ -177,8 +177,9 @@
     box-shadow: none;
 }
 
-.z-spinner.z-spinner-inplace:hover,
-.z-doublespinner.z-doublespinner-inplace:hover {
+/* ZK-6406: not when disabled: the disabled rule draws a border, and it must stay while hovered. */
+.z-spinner.z-spinner-inplace:where(:not(.z-spinner-disabled)):hover,
+.z-doublespinner.z-doublespinner-inplace:where(:not(.z-doublespinner-disabled)):hover {
     border-color: transparent;
 }
 
@@ -191,9 +192,19 @@
 .z-spinner.z-spinner-disabled,
 .z-doublespinner.z-doublespinner-disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+}
+
+/* ZK-6406: a disabled field takes the pointer, so its tooltip shows; its trigger stays flat. */
+.z-spinner.z-spinner-disabled .z-spinner-icon,
+.z-doublespinner.z-doublespinner-disabled .z-doublespinner-icon {
+    cursor: inherit;
+}
+
+.z-spinner.z-spinner-disabled .z-spinner-icon::before,
+.z-doublespinner.z-doublespinner-disabled .z-doublespinner-icon::before {
+    display: none;
 }
 }

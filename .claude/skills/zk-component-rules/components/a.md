@@ -12,7 +12,7 @@ a.z-a                              (root <a> element)
 
 - `:hover` — hover state
 - `:visited` — visited link
-- `[disabled]` — disabled attribute (note: `<a>` elements don't natively support `disabled` — ZK adds pointer-events: none via CSS when disabled is set)
+- `[disabled]` — disabled attribute (note: `<a>` elements don't natively support `disabled` — `A.doClick_` ignores the click)
 
 ## CSS file
 

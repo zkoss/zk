@@ -22,7 +22,7 @@ public class B30_1997828Test extends WebDriverTestCase {
 	public void test() {
 		connect();
 
-		click(jq("@toolbarbutton"));
+		click(jq("img"));
 		waitResponse();
 
 		JQuery any = jq("$any");

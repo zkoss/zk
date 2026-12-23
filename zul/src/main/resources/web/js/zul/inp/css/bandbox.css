@@ -121,7 +121,8 @@
     box-shadow: none;
 }
 
-.z-bandbox.z-bandbox-inplace:hover {
+/* ZK-6406: not when disabled: the disabled rule draws a border, and it must stay while hovered. */
+.z-bandbox.z-bandbox-inplace:where(:not(.z-bandbox-disabled)):hover {
     border-color: transparent;
 }
 
@@ -133,9 +134,10 @@
 .z-bandbox[disabled],
 .z-bandbox.z-bandbox-disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+    /* ZK-6406: a click focuses the disabled trigger; no focus ring for it. */
+    box-shadow: none;
 }
 
 /* ─── Invalid variant ─────────────────────────────────────────────────── */
@@ -152,7 +154,7 @@
    ZK removes the inplace class on focus and adds it back after blur unless the popup is open. While the class is on the
    root, an inplace bandbox that is open without focus is left to the open rule, so it keeps the primary border and ring
    it had before. */
-.z-bandbox:has(> .z-bandbox-invalid):focus-within,
+.z-bandbox:where(:not(.z-bandbox-disabled)):has(> .z-bandbox-invalid):focus-within,
 .z-bandbox.z-bandbox-open:where(:not(.z-bandbox-inplace)):has(> .z-bandbox-invalid) {
     border-color: var(--zk-color-error);
     box-shadow: inset 0 0 0 1px var(--zk-color-error);
@@ -164,11 +166,20 @@
    textbox beside it. The greyed/dimmed treatment is reserved for `disabled` above.
    The input is made non-typeable by ZK's `readonly` attribute, not by styling.
    See doc/spec/component-state-model.md. */
-.z-bandbox[readonly] .z-bandbox-input,
-.z-bandbox.z-bandbox-readonly .z-bandbox-input,
-.z-bandbox[readonly] .z-bandbox-button,
-.z-bandbox.z-bandbox-readonly .z-bandbox-button {
+.z-bandbox[readonly]:where(:not(.z-bandbox-disabled)) .z-bandbox-input,
+.z-bandbox.z-bandbox-readonly:where(:not(.z-bandbox-disabled)) .z-bandbox-input,
+.z-bandbox[readonly]:where(:not(.z-bandbox-disabled)) .z-bandbox-button,
+.z-bandbox.z-bandbox-readonly:where(:not(.z-bandbox-disabled)) .z-bandbox-button {
     cursor: pointer;
+}
+
+/* ZK-6406: a disabled field takes the pointer, so its tooltip shows; its trigger stays flat. */
+.z-bandbox.z-bandbox-disabled .z-bandbox-button {
+    cursor: inherit;
+}
+
+.z-bandbox.z-bandbox-disabled .z-bandbox-button::before {
+    display: none;
 }
 
 /* The readonly input still paints the browser's text caret on click, which wrongly
