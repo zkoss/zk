@@ -279,7 +279,6 @@
     flex-shrink: 0;
     position: relative;
     z-index: 1;
-    pointer-events: none;
     color: inherit;
     opacity: 0.7;
 }
@@ -570,7 +569,6 @@
 .z-menubar-icon {
     font-size: 18px;
     color: inherit;
-    pointer-events: none;
     /* ZK's _fixScrolling sets the arrow's inline style.display='block', which
        overrides the arrow's CSS `display:inline-flex` and kills its flex
        centering. Center the icon explicitly within the (position:absolute)

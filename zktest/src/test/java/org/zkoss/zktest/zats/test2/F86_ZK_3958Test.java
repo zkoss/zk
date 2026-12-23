@@ -55,7 +55,7 @@ public class F86_ZK_3958Test extends WebDriverTestCase {
 	}
 	
 	private void verifyClassChange(JQuery location, JQuery target) {
-		clickAt(location, 0, 0);
+		click(location);
 		waitResponse();
 		Assertions.assertTrue(target.exists());
 	}

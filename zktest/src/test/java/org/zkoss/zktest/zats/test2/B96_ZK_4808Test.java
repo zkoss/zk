@@ -23,13 +23,13 @@ public class B96_ZK_4808Test extends WebDriverTestCase {
 		connect();
 		JQuery topMenu = jq(".z-menu:eq(0)");
 		JQuery nestedMenu = jq(".z-menu:eq(1)");
-		clickAt(topMenu.find(".z-menu-icon"), 0, 0);
-		clickAt(nestedMenu.find(".z-menu-text"), 0, 0);
+		click(topMenu.find(".z-menu-icon"));
+		click(nestedMenu.find(".z-menu-text"));
 		waitResponse();
 		Assertions.assertTrue(isZKLogAvailable());
 
 		closeZKLog();
-		clickAt(nestedMenu.find(".z-menu-icon"), 0, 0);
+		click(nestedMenu.find(".z-menu-icon"));
 		waitResponse();
 		Assertions.assertTrue(isZKLogAvailable());
 	}

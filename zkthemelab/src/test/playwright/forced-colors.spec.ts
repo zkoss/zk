@@ -469,6 +469,19 @@ test.describe('forced-colors (Windows High-Contrast) a11y guards', () => {
     expect(listboxDisabled.every(c => c === grayText), `listbox disabled glyphs ${JSON.stringify(listboxDisabled)} must be ${grayText}`).toBe(true);
   });
 
+  // The text of a disabled row resolves `--zk-color-disabled` to CanvasText, as an enabled one is.
+  test('listitem — the text of a disabled row is GrayText, of an enabled one CanvasText', { tag: '@ZK-6406' }, async ({ page }) => {
+    const grayText = await systemColor(page, 'GrayText');
+    const canvasText = await systemColor(page, 'CanvasText');
+    expect(grayText, 'the palette must tell the two apart').not.toBe(canvasText);
+
+    await page.goto('/listbox.zul', { waitUntil: 'domcontentloaded' });
+    await page.locator('tr.z-listitem-disabled').first().waitFor({ state: 'attached', timeout: 10000 });
+    const colour = (state: string) => page.locator(`tr.z-listitem${state} .z-listcell-content`).first().evaluate(el => getComputedStyle(el).color);
+    expect(await colour('.z-listitem-disabled'), 'a disabled row').toBe(grayText);
+    expect(await colour(':not(.z-listitem-disabled):not(.z-listitem-selected)'), 'an enabled row').toBe(canvasText);
+  });
+
   // The text of a disabled paging resolved `--zk-color-disabled` to CanvasText, as an enabled one is. One test
   // per mold, so that a failure in the default mold does not stop the OS mold from being checked.
   test('disabled default-mold paging total is GrayText, enabled total CanvasText', async ({ page }) => {
@@ -594,17 +607,27 @@ test.describe('forced-colors (Windows High-Contrast) a11y guards', () => {
   });
 
   // A disabled tab does not close, so its close icon must not look or feel clickable: no hover colour,
-  // no hover circle, no pointer cursor (pointer-events: none on the wrapper, inherited by the icon).
-  test('the close icon of a disabled tab ignores the pointer, an enabled one does not (strip and accordion)', async ({ page }) => {
+  // no hover circle, no pointer cursor.
+  test('the close icon of a disabled tab does not react to a hover, an enabled one does (strip and accordion)', async ({ page }) => {
     await page.goto('/tabbox.zul', { waitUntil: 'domcontentloaded' });
     const accordionTab = '.z-tabbox-accordion > .z-tabpanels > .z-tabpanel > .z-tab';
     await page.locator(`${accordionTab}.z-tab-disabled .z-tab-button > .z-tab-icon`).first()
       .waitFor({ state: 'attached', timeout: 10000 });
 
-    const pointerOf = (tab: Locator) => tab.locator('.z-tab-button > .z-tab-icon').first().evaluate(el => {
-      const cs = getComputedStyle(el);
-      return { pointerEvents: cs.pointerEvents, cursor: cs.cursor };
-    });
+    await page.addStyleTag({ content: '*, *::before { transition: none !important; }' });
+    const pointerOf = async (tab: Locator) => {
+      const button = tab.locator('.z-tab-button').first();
+      const background = () => button.evaluate(el => getComputedStyle(el).backgroundColor);
+      await button.scrollIntoViewIfNeeded();
+      await page.mouse.move(0, 0);
+      const atRest = await background();
+      const box = (await button.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      return {
+        hoverChanges: await background() !== atRest,
+        cursor: await button.locator('.z-tab-icon').evaluate(el => getComputedStyle(el).cursor),
+      };
+    };
 
     // The preview page has no disabled closable strip tab: disable a closable top-mold tab through its class, which is
     // all the rule keys on.
@@ -617,11 +640,11 @@ test.describe('forced-colors (Windows High-Contrast) a11y guards', () => {
     const enabledAccordion = await pointerOf(page.locator(`${accordionTab}:not(.z-tab-disabled):has(> .z-tab-content > .z-tab-button)`).first());
 
     for (const [name, disabled] of [['strip', disabledStrip], ['accordion', disabledAccordion]] as const) {
-      expect(disabled.pointerEvents, `disabled ${name} close icon pointer-events`).toBe('none');
+      expect(disabled.hoverChanges, `disabled ${name} close button reacts to a hover`).toBe(false);
       expect(disabled.cursor, `disabled ${name} close icon cursor`).not.toBe('pointer');
     }
     for (const [name, enabled] of [['strip', enabledStrip], ['accordion', enabledAccordion]] as const) {
-      expect(enabled.pointerEvents, `enabled ${name} close icon pointer-events`).toBe('auto');
+      expect(enabled.hoverChanges, `enabled ${name} close button reacts to a hover`).toBe(true);
       expect(enabled.cursor, `enabled ${name} close icon cursor`).toBe('pointer');
     }
   });

@@ -61,7 +61,7 @@ public class B96_ZK_4821Test extends WebDriverTestCase {
 		JQuery mold = jq(checkbox.$n("mold"));
 		if (!onContent && mold.isVisible())
 			checkboxPart = mold;
-		clickAt(checkboxPart, 0, 0);
+		click(checkboxPart);
 		waitResponse();
 		if (disabled)
 			Assertions.assertEquals(state, checkbox.get("state"), "state shall not change while click on disabled checkbox");

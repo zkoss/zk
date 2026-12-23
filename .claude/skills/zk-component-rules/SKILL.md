@@ -117,7 +117,7 @@ Files with no summary row below: `components/biglistbox.md`, `columnlayout.md`, 
 | `components/toolbar.md` | toolbar (padding lives on `.z-toolbar-content`, not root) |
 | `components/window.md` | window (no `.z-window-title` element — plain text in header) |
 | `components/goldenlayout.md` | goldenlayout + goldenpanel (EE) — third-party library wrapper: dockable multi-pane layout, `.lm_*` selectors ARE styleable under `.z-goldenlayout` scope; NO forbidden-selectors on lm_* |
-| `components/a.md` | a / link (`.z-a`, `[disabled]` via CSS pointer-events) — stub |
+| `components/a.md` | a / link (`.z-a`, `[disabled]`) — stub |
 | `components/absolutelayout.md` | absolutelayout (JS positions children with `position: absolute`) — stub |
 | `components/anchorlayout.md` | anchorlayout + anchorchildren — flat DOM (no body wrapper), `anchor=` JS inline-width sizing (% and delta); stock ZK uses `float: left` |
 | `components/caption.md` | caption (plain text) — stub |
