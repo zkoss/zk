@@ -11,6 +11,7 @@ def applyJavadocOptions(Task task) {
 	task.options.addBooleanOption("notimestamp", false)
 	task.options.addBooleanOption("-allow-script-in-comments", true)
 	task.options.addBooleanOption('Xdoclint:all,-missing', true)
+	task.options.addBooleanOption('Werror', true)
 	task.options.addBooleanOption("breakiterator", true)
 	task.options.addStringOption("source", jdkVersion)
 }
