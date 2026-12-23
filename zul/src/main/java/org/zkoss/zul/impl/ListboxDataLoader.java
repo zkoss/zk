@@ -630,6 +630,9 @@ public class ListboxDataLoader implements DataLoader, Cropper { //no need to ser
 	protected static class DeferredRedraw implements DeferredValue {
 		private final Collection<? extends Component> _items;
 
+		/** Creates a value that redraws the given components when it is asked for.
+		 * @param items the components to redraw
+		 */
 		public DeferredRedraw(Collection<? extends Component> items) {
 			_items = items;
 		}

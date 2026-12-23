@@ -86,6 +86,12 @@ public class ConfigParser {
 
 	/** Checks and returns whether the loaded document's version is correct.
 	 * It is the same as checkVersion(url, doc, false).
+	 * @param url where the document was loaded from; used only in log messages
+	 * @param doc the parsed document whose version element is checked
+	 * @return true if the document has no version element, or the running ZK and
+	 * the class it names satisfy it; false, with the cause logged, otherwise
+	 * @throws Exception if the version element names a version-class but no
+	 * version-uid, or the class cannot be loaded or has no public UID field
 	 * @since 3.5.0
 	 */
 	public static boolean checkVersion(URL url, Document doc) throws Exception {
@@ -93,9 +99,15 @@ public class ConfigParser {
 	}
 
 	/** Checks and returns whether the loaded document's version is correct.
+	 * @param url where the document was loaded from; used only in log messages
+	 * @param doc the parsed document whose version element is checked
 	 * @param zk5required whether ZK 5 or later is required.
 	 * If true and zk-version is earlier than 5, doc will be ignored
 	 * (and false is returned).
+	 * @return true if the document has no version element, or the running ZK and
+	 * the class it names satisfy it; false, with the cause logged, otherwise
+	 * @throws Exception if the version element names a version-class but no
+	 * version-uid, or the class cannot be loaded or has no public UID field
 	 * @since 5.0.0
 	 */
 	public static boolean checkVersion(URL url, Document doc, boolean zk5required) throws Exception {
@@ -268,6 +280,12 @@ public class ConfigParser {
 	/** Parses zk.xml, specified by url, into the configuration.
 	 *
 	 * @param url the URL of zk.xml.
+	 * @param config the configuration to store the settings into
+	 * @param locator used to load the files listed by language-config elements
+	 * @throws Exception if the file cannot be read or parsed as XML, or an element is
+	 * invalid, such as a missing required child or a bad number; a class that cannot
+	 * be loaded is usually only logged
+	 * @throws IllegalArgumentException if url or config is null
 	 */
 	public void parse(URL url, Configuration config, Locator locator) throws Exception {
 		if (url == null || config == null)
@@ -278,6 +296,12 @@ public class ConfigParser {
 
 	/** Parses zk.xml from an input stream into the configuration.
 	 * @param is the input stream of zk.xml
+	 * @param config the configuration to store the settings into
+	 * @param locator used to load the files listed by language-config elements
+	 * @throws Exception if the stream cannot be read or parsed as XML, or an element
+	 * is invalid, such as a missing required child or a bad number; a class that
+	 * cannot be loaded is usually only logged
+	 * @throws IllegalArgumentException if is or config is null
 	 * @since 5.0.7
 	 */
 	public void parse(InputStream is, Configuration config, Locator locator) throws Exception {
@@ -287,6 +311,11 @@ public class ConfigParser {
 	}
 
 	/** Parses zk.xml, specified by the root element.
+	 * @param root the root element of zk.xml
+	 * @param config the configuration to store the settings into
+	 * @param locator used to load the files listed by language-config elements
+	 * @throws Exception if an element is invalid, such as a missing required child or
+	 * a bad number; a class that cannot be loaded is usually only logged
 	 * @since 3.0.1
 	 */
 	public void parse(Element root, Configuration config, Locator locator) throws Exception {
@@ -469,6 +498,12 @@ public class ConfigParser {
 
 	/**
 	 * Internal use only
+	 *
+	 * <p>Sets, or appends to, the library property a library-property element defines.
+	 * @param el the element, holding a name, a value or a list of values, and
+	 * optionally appendable
+	 * @throws IllegalSyntaxException if name is missing, if value and list are both
+	 * present or both missing, or if list has no value element
 	 */
 	public static void parseLibProperty(Element el) {
 		final String nm = IDOMs.getRequiredElementValue(el, "name");

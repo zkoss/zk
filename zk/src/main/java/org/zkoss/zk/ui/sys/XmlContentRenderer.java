@@ -176,6 +176,11 @@ public class XmlContentRenderer implements ContentRenderer {
 		renderWidgetListeners(overrides);
 	}
 
+	/** Renders the client's DOM attributes for the peer widgets.
+	 * It is the same as {@link #renderClientAttributes}.
+	 *
+	 * @param attrs the map of attributes (name to value)
+	 */
 	public void renderWidgetAttributes(Map<String, String> attrs) {
 		renderClientAttributes(attrs);
 	}
