@@ -749,6 +749,10 @@ zulxsd.missing-attribute window.onMaximize
 zulxsd.missing-attribute window.onMinimize
 zulxsd.missing-attribute window.onSize
 zulxsd.missing-attribute window.shadow
+zulxsd.stale-attribute audio.align
+zulxsd.stale-attribute audio.autostart
+zulxsd.stale-attribute audio.border
+zulxsd.stale-attribute biglistbox.maxtrixRenderer
 zulxsd.stale-attribute box.heights
 zulxsd.stale-attribute box.widths
 zulxsd.stale-attribute caption.src
