@@ -16,6 +16,7 @@ ZK 11.0.0
   ZK-6410: Android: a second quick tap on the same element is ignored
   ZK-6408: Checkbox in Marble the off toggle's border is 1.3:1 against the page, below WCAG 1.4.11's 3:1
   ZK-6407: Marble: a moved Window stays offset when embedded again
+  ZK-6388: zul.xsd declares attributes and an element that ZK no longer supports
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
