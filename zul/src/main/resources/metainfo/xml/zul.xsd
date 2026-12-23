@@ -717,6 +717,8 @@
 		<xs:attribute name="vflex" type="xs:string" use="optional" />
 		<xs:attribute name="tabindex" type="intType" use="optional" />
 		<xs:attribute name="skeleton" type="skeletonAttrType" use="optional" />
+		<xs:attribute name="class" type="xs:string" use="optional" />
+		<xs:attribute name="clientAction" type="xs:string" use="optional" />
 	</xs:attributeGroup>
 	<xs:attributeGroup name="xulElementAttrGroup">
 		<xs:attributeGroup ref="htmlBasedComponentAttrGroup" />
@@ -742,6 +744,12 @@
 		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 		<xs:attribute name="onBlur" type="xs:string" use="optional" />
 		<xs:attribute name="inputAttributes" type="xs:string" use="optional" />
+		<xs:attribute name="rawValue" type="xs:string" use="optional" />
+		<xs:attribute name="onSelection" type="xs:string" use="optional" />
+		<xs:attribute name="onError" type="xs:string" use="optional" />
+		<xs:attribute name="errorboxSclass" type="xs:string" use="optional" />
+		<xs:attribute name="errorboxIconSclass" type="xs:string" use="optional" />
+		<xs:attribute name="errorMessage" type="xs:string" use="optional" />
 	</xs:attributeGroup>
 	<xs:attributeGroup name="formatInputElementAttrGroup">
 		<xs:attributeGroup ref="inputElementAttrGroup" />
@@ -774,6 +782,8 @@
 		<xs:attribute name="imageContent" type="mediaType" use="optional" />
 		<xs:attribute name="hoverImage" type="xs:string" use="optional" />
 		<xs:attribute name="hoverImageContent" type="mediaType" use="optional" />
+		<xs:attribute name="iconSclasses" type="xs:string" use="optional" />
+		<xs:attribute name="iconTooltips" type="xs:string" use="optional" />
 	</xs:attributeGroup>
 	<xs:attributeGroup name="headerElementAttrGroup">
 		<xs:attributeGroup ref="labelImageElementAttrGroup" />
@@ -1086,6 +1096,8 @@
 		<xs:attribute name="autodisable" type="xs:string" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- absolutechildren -->
 	<xs:element name="absolutechildren" type="absolutechildrenType" />
@@ -1164,6 +1176,8 @@
 		<xs:attribute name="autoplay" type="booleanType" use="optional" />
 		<xs:attribute name="onStateChange" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="content" type="mediaType" use="optional" />
+		<xs:attribute name="muted" type="booleanType" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="audioPreloadAttrType">
 		<xs:union>
@@ -1205,6 +1219,7 @@
 		<xs:attribute name="onStateChange" type="xs:string" use="optional" />
 		<xs:attribute name="playbackRate" type="doubleType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="srcList" type="xs:string" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="videoPreloadAttrType">
 		<xs:union>
@@ -1340,6 +1355,10 @@
 		<xs:attribute name="onCellClick" type="xs:string" use="optional" />
 		<xs:attribute name="onAfterRender" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="autoCols" type="booleanType" use="optional" />
+		<xs:attribute name="autoRows" type="booleanType" use="optional" />
+		<xs:attribute name="fixFrozenCols" type="booleanType" use="optional" />
+		<xs:attribute name="onSort" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- borderlayout -->
 	<xs:element name="borderlayout" type="borderlayoutType" />
@@ -1388,6 +1407,8 @@
 		<xs:attribute name="upload" type="xs:string" use="optional" />
 		<xs:attribute name="onUpload" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- calendar -->
 	<xs:element name="calendar" type="calendarType" />
@@ -1406,6 +1427,7 @@
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="showTodayLink" type="booleanType" use="optional" />
 		<xs:attribute name="constraint" type="datetimeConstraintAttrType" use="optional" />
+		<xs:attribute name="todayLinkLabel" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- calendars -->
 	<xs:element name="calendars" type="calendarsType" />
@@ -1453,6 +1475,8 @@
 		<xs:attribute name="length" type="xs:string" use="optional" />
 		<xs:attribute name="noise" type="booleanType" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
+		<xs:attribute name="hover" type="xs:string" use="optional" />
+		<xs:attribute name="hoverContent" type="mediaType" use="optional" />
 	</xs:complexType>
 
 	<!-- cardlayout -->
@@ -1463,6 +1487,7 @@
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="selectedIndex" type="intType" use="optional" />
 		<xs:attribute name="orient" type="orientAttrType" use="optional" />
+		<xs:attribute name="onChange" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<xs:element name="cell" type="cellType" />
@@ -1490,6 +1515,8 @@
 		<xs:attribute name="onAfterRender" type="xs:string" use="optional" />
 		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- center -->
 	<xs:element name="center" type="centerType" />
@@ -1529,6 +1556,16 @@
 		<xs:attribute name="period" type="chartPeriodAttrType" use="optional" />
 		<xs:attribute name="areaListener" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="XAxisFont" type="xs:string" use="optional" />
+		<xs:attribute name="XAxisTickFont" type="xs:string" use="optional" />
+		<xs:attribute name="YAxisFont" type="xs:string" use="optional" />
+		<xs:attribute name="YAxisTickFont" type="xs:string" use="optional" />
+		<xs:attribute name="dateFormat" type="xs:string" use="optional" />
+		<xs:attribute name="engine" type="xs:string" use="optional" />
+		<xs:attribute name="hover" type="xs:string" use="optional" />
+		<xs:attribute name="hoverContent" type="mediaType" use="optional" />
+		<xs:attribute name="legendFont" type="xs:string" use="optional" />
+		<xs:attribute name="titleFont" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- ZK Charts -->
 	<xs:element name="charts" type="chartsType" />
@@ -1616,6 +1653,9 @@
 		<xs:attribute name="onCheck" type="xs:string" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="autodisable" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- chosenbox -->
 	<xs:element name="chosenbox" type="chosenboxType" />
@@ -1640,6 +1680,10 @@
 		<xs:attribute name="itemRenderer" type="xs:string" use="optional" />
 		<xs:attribute name="inplace" type="booleanType" use="optional" />
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
+		<xs:attribute name="selectedIndex" type="intType" use="optional" />
 	</xs:complexType>
 	<!-- coachmark -->
 	<xs:element name="coachmark" type="coachmarkType" />
@@ -1651,6 +1695,7 @@
 		<xs:attribute name="onTargetClick" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attributeGroup ref="xulElementAttrGroup" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- codeeditor -->
 	<xs:element name="codeeditor" type="codeeditorType" />
@@ -1727,6 +1772,7 @@
 		<xs:attribute name="menupopup" type="xs:string" use="optional" />
 		<xs:attribute name="columnshide" type="booleanType" use="optional" />
 		<xs:attribute name="columnsgroup" type="booleanType" use="optional" />
+		<xs:attribute name="onColSize" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- combobox -->
 	<xs:element name="combobox" type="comboboxType" />
@@ -1752,7 +1798,6 @@
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="popupWidth" type="xs:string" use="optional" />
-		<xs:attribute name="errorMessage" type="xs:string" use="optional" />
 		<xs:attribute name="instantSelect" type="booleanType" use="optional" />
 		<xs:attribute name="iconSclass" type="xs:string" use="optional" />
 	</xs:complexType>
@@ -1785,6 +1830,11 @@
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
 		<xs:attribute name="autodisable" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="autodrop" type="booleanType" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
+		<xs:attribute name="open" type="booleanType" use="optional" />
 	</xs:complexType>
 
 	<!-- cropper -->
@@ -1812,6 +1862,7 @@
 		<xs:attribute name="onChange" type="xs:string" use="optional" />
 		<xs:attribute name="onChanging" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="content" type="mediaType" use="optional" />
 	</xs:complexType>
 
 	<!-- custom-attributes -->
@@ -1867,6 +1918,10 @@
 		<xs:attribute name="open" type="booleanType" use="optional" />
 		<xs:attribute name="inputAttributes" type="xs:string" use="optional" />
 		<xs:attribute name="errorMessage" type="xs:string" use="optional" />
+		<xs:attribute name="onChange" type="xs:string" use="optional" />
+		<xs:attribute name="onChanging" type="xs:string" use="optional" />
+		<xs:attribute name="onError" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- datebox -->
 	<xs:element name="datebox" type="dateboxType" />
@@ -1887,6 +1942,7 @@
 		<xs:attribute name="defaultDateTime" type="dateType" use="optional" />
 		<xs:attribute name="selectLevel" type="xs:string" use="optional" />
 		<xs:attribute name="closePopupOnTimezoneChange" type="booleanType" use="optional" />
+		<xs:attribute name="todayLinkLabel" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- decimalbox -->
 	<xs:element name="decimalbox" type="decimalboxType" />
@@ -1906,6 +1962,8 @@
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="contentStyle" type="xs:string" use="optional" />
 		<xs:attribute name="open" type="booleanType" use="optional" />
+		<xs:attribute name="contentSclass" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- div -->
@@ -1979,6 +2037,7 @@
 		<xs:attribute name="suppressedErrors" type="xs:string" use="optional" />
 		<xs:attribute name="onMaxFileCountExceed" type="xs:string" use="optional" />
 		<xs:attribute name="accept" type="xs:string" use="optional" />
+		<xs:attribute name="viewerClass" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- east -->
 	<xs:element name="east" type="layoutRegionType" />
@@ -2004,6 +2063,8 @@
 		<xs:attribute name="title" type="xs:string" use="optional" />
 		<xs:attribute name="slidable" type="booleanType" use="optional" />
 		<xs:attribute name="closable" type="booleanType" use="optional" />
+		<xs:attribute name="cmargins" type="xs:string" use="optional" />
+		<xs:attribute name="slide" type="booleanType" use="optional" />
 	</xs:complexType>
 	<!-- fileupload -->
 	<xs:element name="fileupload" type="fileuploadType" />
@@ -2020,6 +2081,8 @@
 		<xs:attribute name="upload" type="xs:string" use="optional" />
 		<xs:attribute name="onUpload" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- fisheye -->
@@ -2030,6 +2093,8 @@
 		<xs:attribute name="label" type="xs:string" use="optional" />
 		<xs:attribute name="image" type="xs:string" use="optional" />
 		<xs:attribute name="imageContent" type="mediaType" use="optional" />
+		<xs:attribute name="hoverImage" type="xs:string" use="optional" />
+		<xs:attribute name="hoverImageContent" type="mediaType" use="optional" />
 	</xs:complexType>
 
 	<!-- fisheyebar -->
@@ -2105,6 +2170,9 @@
 		<xs:attribute name="onPanelDrop" type="xs:string" use="optional" />
 		<xs:attribute name="onActive" type="xs:string" use="optional" />
 		<xs:attribute name="onFlexSize" type="xs:string" use="optional" />
+		<xs:attribute name="onClose" type="xs:string" use="optional" />
+		<xs:attribute name="onMaximize" type="xs:string" use="optional" />
+		<xs:attribute name="onMinimize" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- grid -->
@@ -2251,6 +2319,9 @@
 		<xs:attribute name="activePage" type="intType" use="optional" />
 		<xs:attribute name="responsive" type="responsiveAttrType" use="optional" />
 		<xs:attribute name="responsiveColumns" type="responsiveColumnsAttrType" use="optional" />
+		<xs:attribute name="onDataLoading" type="xs:string" use="optional" />
+		<xs:attribute name="onPageSize" type="xs:string" use="optional" />
+		<xs:attribute name="onResponsiveModeChange" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- groupbox -->
@@ -2270,6 +2341,7 @@
 		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="title" type="xs:string" use="optional" />
+		<xs:attribute name="contentSclass" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- group -->
 	<xs:element name="group" type="groupType" />
@@ -2284,6 +2356,7 @@
 		<!-- from group -->
 		<xs:attribute name="label" type="xs:string" use="optional" />
 		<xs:attribute name="open" type="booleanType" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- groupfoot -->
@@ -2312,6 +2385,7 @@
 		<xs:attribute name="align" type="packAttrType" use="optional" />
 		<xs:attribute name="pack" type="packAttrType" use="optional" />
 		<xs:attribute name="sizedByContent" type="booleanType" use="optional" />
+		<xs:attribute name="orient" type="orientAttrType" use="optional" />
 	</xs:complexType>
 	<!-- hlayout -->
 	<xs:element name="hlayout" type="hlayoutType" />
@@ -2350,6 +2424,7 @@
 		<xs:attribute name="autohide" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="onURIChange" type="xs:string" use="optional" />
+		<xs:attribute name="content" type="mediaType" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="iframeScrollingAttrType">
 		<xs:union>
@@ -2387,6 +2462,8 @@
 		<xs:attribute name="src" type="xs:string" use="optional" />
 		<xs:attribute name="content" type="mediaType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="hover" type="xs:string" use="optional" />
+		<xs:attribute name="hoverContent" type="mediaType" use="optional" />
 	</xs:complexType>
 	<!-- include -->
 	<xs:element name="include" type="includeType" />
@@ -2399,6 +2476,7 @@
 		<xs:attribute name="mode" type="xs:string" use="optional" />
 		<xs:attribute name="comment" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="enclosingTag" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- inputgroup -->
 	<xs:element name="inputgroup" type="inputgroupType" />
@@ -2435,6 +2513,7 @@
 		<xs:attribute name="multiline" type="booleanType" use="optional" />
 		<xs:attribute name="maxlength" type="intType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="pre" type="booleanType" use="optional" />
 	</xs:complexType>
 	<!-- linelayout -->
 	<xs:element name="linelayout" type="linelayoutType" />
@@ -2447,6 +2526,8 @@
 		<xs:attribute name="lastScale" type="intType" use="optional" />
 		<xs:attribute name="model" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="itemRenderer" type="xs:string" use="optional" />
+		<xs:attribute name="lineitemRenderer" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- lineitem -->
 	<xs:element name="lineitem" type="lineitemType" />
@@ -2551,6 +2632,11 @@
 		<xs:attribute name="onBlur" type="xs:string" use="optional" />
 		<xs:attribute name="responsive" type="responsiveAttrType" use="optional" />
 		<xs:attribute name="responsiveColumns" type="responsiveColumnsAttrType" use="optional" />
+		<xs:attribute name="onAcrossPage" type="xs:string" use="optional" />
+		<xs:attribute name="onDataLoading" type="xs:string" use="optional" />
+		<xs:attribute name="onPageSize" type="xs:string" use="optional" />
+		<xs:attribute name="onResponsiveModeChange" type="xs:string" use="optional" />
+		<xs:attribute name="seltype" type="xs:string" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="pagingPositionAttrType">
 		<xs:union>
@@ -2598,6 +2684,7 @@
 		<xs:group ref="anyGroup" minOccurs="0" maxOccurs="unbounded" />
 		<xs:attributeGroup ref="labelImageElementAttrGroup" />
 		<xs:attribute name="span" type="intType" use="optional" />
+		<xs:attribute name="value" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- listfoot -->
 	<xs:element name="listfoot" type="listfootType" />
@@ -2630,6 +2717,9 @@
 		<xs:attribute name="selected" type="booleanType" use="optional" />
 		<!-- from listgroup -->
 		<xs:attribute name="open" type="booleanType" use="optional" />
+		<xs:attribute name="image" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
+		<xs:attribute name="selectable" type="booleanType" use="optional" />
 	</xs:complexType>
 
 	<!-- listgroupfoot -->
@@ -2647,6 +2737,7 @@
 		<xs:attribute name="selectable" type="booleanType" use="optional" />
 		<xs:attribute name="selected" type="booleanType" use="optional" />
 		<!-- -->
+		<xs:attribute name="image" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- listhead -->
 	<xs:element name="listhead" type="listheadType" />
@@ -2661,6 +2752,7 @@
 		<xs:attribute name="columnsgroup" type="booleanType" use="optional" />
 		<xs:attribute name="sizable" type="booleanType" use="optional" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
+		<xs:attribute name="onColSize" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- listheader -->
 	<xs:element name="listheader" type="listheaderType" />
@@ -2691,6 +2783,7 @@
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
 		<xs:attribute name="selected" type="booleanType" use="optional" />
 		<xs:attribute name="selectable" type="booleanType" use="optional" />
+		<xs:attribute name="image" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- menu -->
 	<xs:element name="menu" type="menuType" />
@@ -2705,6 +2798,7 @@
 		<xs:attributeGroup ref="labelImageElementAttrGroup" />
 		<xs:attribute name="content" type="mediaType" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
+		<xs:attribute name="onChange" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- menubar -->
 	<xs:element name="menubar" type="menubarType" />
@@ -2734,6 +2828,8 @@
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
 		<xs:attribute name="upload" type="xs:string" use="optional" />
 		<xs:attribute name="onUpload" type="xs:string" use="optional" />
+		<xs:attribute name="autodisable" type="xs:string" use="optional" />
+		<xs:attribute name="onCheck" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- menupopup -->
 	<xs:element name="menupopup" type="menupopupType" />
@@ -2746,6 +2842,7 @@
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="onOpen" type="xs:string" use="optional" />
+		<xs:attribute name="active" type="intType" use="optional" />
 	</xs:complexType>
 	<!-- menuseparator -->
 	<xs:element name="menuseparator" type="menuseparatorType" />
@@ -2768,6 +2865,7 @@
 		<xs:attribute name="step" type="intType" use="optional" />
 		<xs:attribute name="tooltipVisible" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="markScale" type="intType" use="optional" />
 	</xs:complexType>
 	<!-- nav -->
 	<xs:element name="nav" type="navType" />
@@ -2795,6 +2893,7 @@
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
 		<xs:attribute name="autoclose" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="selectedItem" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- navitem -->
 	<xs:element name="navitem" type="navitemType" />
@@ -2839,6 +2938,15 @@
 		<xs:attribute name="movable" type="booleanType" use="optional" />
 		<xs:attribute name="open" type="booleanType" use="optional" />
 		<xs:attribute name="title" type="xs:string" use="optional" />
+		<xs:attribute name="minheight" type="intType" use="optional" />
+		<xs:attribute name="minwidth" type="intType" use="optional" />
+		<xs:attribute name="onClose" type="xs:string" use="optional" />
+		<xs:attribute name="onMaximize" type="xs:string" use="optional" />
+		<xs:attribute name="onMinimize" type="xs:string" use="optional" />
+		<xs:attribute name="onMove" type="xs:string" use="optional" />
+		<xs:attribute name="onOpen" type="xs:string" use="optional" />
+		<xs:attribute name="onSize" type="xs:string" use="optional" />
+		<xs:attribute name="onZIndex" type="xs:string" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="panelBorderAttrType">
 		<xs:union>
@@ -2875,6 +2983,7 @@
 		<xs:attribute name="detailed" type="booleanType" use="optional" />
 		<xs:attribute name="autohide" type="booleanType" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
+		<xs:attribute name="onPaging" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- pdfviewer -->
 	<xs:element name="pdfviewer" type="pdfviewerType" />
@@ -2889,6 +2998,10 @@
 		<xs:attribute name="rotation" type="intType" use="optional" />
 		<xs:attribute name="src" type="xs:string" use="optional" />
 		<xs:attribute name="zoom" type="pdfviewerZoomAttrType" use="optional" />
+		<xs:attribute name="onPaging" type="xs:string" use="optional" />
+		<xs:attribute name="onRender" type="xs:string" use="optional" />
+		<xs:attribute name="onRotate" type="xs:string" use="optional" />
+		<xs:attribute name="onZoom" type="xs:string" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="pdfviewerZoomAttrType">
 		<xs:union>
@@ -2979,6 +3092,9 @@
 		<xs:attribute name="value" type="xs:string" use="optional" />
 		<xs:attribute name="onCheck" type="xs:string" use="optional" />
 		<xs:attribute name="radiogroup" type="xs:string" use="optional" />
+		<xs:attribute name="autodisable" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- radiogroup -->
 	<xs:element name="radiogroup" type="radiogroupType" />
@@ -3011,6 +3127,7 @@
 		<xs:attribute name="step" type="intType" use="optional" />
 		<xs:attribute name="tooltipVisible" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="markScale" type="intType" use="optional" />
 	</xs:complexType>
 	<!-- rating -->
 	<xs:element name="rating" type="ratingType"/>
@@ -3098,6 +3215,8 @@
 		<xs:attribute name="src" type="xs:string" use="optional" />
 		<xs:attribute name="charset" type="xs:string" use="optional" />
 		<xs:attribute name="defer" type="booleanType" use="optional" />
+		<xs:attribute name="content" type="xs:string" use="optional" />
+		<xs:attribute name="packages" type="xs:string" use="optional" />
 	</xs:complexType>
 
 	<!-- scrollview -->
@@ -3134,6 +3253,8 @@
 		<xs:attribute name="onOpen" type="xs:string" use="optional" />
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
 		<xs:attribute name="onSearching" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- selectbox -->
 	<xs:element name="selectbox" type="selectboxType" />
@@ -3147,6 +3268,8 @@
 		<xs:attribute name="onSelect" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="model" type="xs:string" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- separator -->
 	<xs:element name="separator" type="separatorType" />
@@ -3263,6 +3386,9 @@
 		<xs:attribute name="model" type="xs:string" use="optional" />
 		<xs:attribute name="orient" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="activeStep" type="xs:string" use="optional" />
+		<xs:attribute name="onChange" type="xs:string" use="optional" />
+		<xs:attribute name="stepRenderer" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- style -->
 	<xs:element name="style" type="styleType" />
@@ -3288,6 +3414,7 @@
 		<xs:attribute name="closable" type="booleanType" use="optional" />
 		<xs:attribute name="onClose" type="xs:string" use="optional" />
 		<xs:attribute name="disabled" type="booleanType" use="optional" />
+		<xs:attribute name="value" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- tabbox -->
 	<xs:element name="tabbox" type="tabboxType" />
@@ -3310,6 +3437,7 @@
 		<xs:attributeGroup ref="rootAttrGroup" />
 		<xs:attribute name="model" type="xs:string" use="optional" />
 		<xs:attribute name="tabboxRenderer" type="xs:string" use="optional" />
+		<xs:attribute name="engine" type="xs:string" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="tabOrientAttrType">
 		<xs:union>
@@ -3377,14 +3505,11 @@
 	<xs:element name="tbeditor" type="tbeditorType" />
 	<xs:complexType name="tbeditorType">
 		<xs:group ref="baseGroup" minOccurs="0" maxOccurs="unbounded" />
-		<xs:attributeGroup ref="abstractComponentAttrGroup" />
-		<xs:attribute name="width" type="xs:string" use="optional" />
-		<xs:attribute name="height" type="xs:string" use="optional" />
+		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="value" type="xs:string" use="optional" />
-		<xs:attribute name="hflex" type="xs:string" use="optional" />
-		<xs:attribute name="vflex" type="xs:string" use="optional" />
 		<xs:attribute name="onChange" type="xs:string" use="optional" />
 		<xs:attribute name="onChanging" type="xs:string" use="optional" />
+		<xs:attribute name="config" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- template -->
 	<xs:element name="template" type="templateType" />
@@ -3465,9 +3590,6 @@
 		<xs:attribute name="tabbable" type="booleanType" use="optional" />
 		<xs:attribute name="submitByEnter" type="booleanType" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
-		<xs:attribute name="errorMessage" type="xs:string" use="optional" />
-		<xs:attribute name="errorboxSclass" type="xs:string" use="optional" />
-		<xs:attribute name="errorboxIconSclass" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- timer -->
 	<xs:element name="timer" type="timerType" />
@@ -3520,6 +3642,7 @@
 			<xs:extension base="buttonType">
 				<xs:attribute name="mode" type="xs:string" use="optional" />
 				<xs:attribute name="checked" type="booleanType" use="optional" />
+				<xs:attribute name="onCheck" type="xs:string" use="optional" />
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
@@ -3705,6 +3828,10 @@
 		<xs:attribute name="span" type="xs:string" use="optional" />
 		<xs:attribute name="pagingDisabled" type="booleanType" use="optional" />
 		<xs:attribute name="activePage" type="intType" use="optional" />
+		<xs:attribute name="onBlur" type="xs:string" use="optional" />
+		<xs:attribute name="onFocus" type="xs:string" use="optional" />
+		<xs:attribute name="onPageSize" type="xs:string" use="optional" />
+		<xs:attribute name="seltype" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- treecell -->
 	<xs:element name="treecell" type="treecellType" />
@@ -3743,6 +3870,7 @@
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="sizable" type="booleanType" use="optional" />
+		<xs:attribute name="onColSize" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- treefoot -->
 	<xs:element name="treefoot" type="treefootType" />
@@ -3802,6 +3930,7 @@
 		</xs:choice>
 		<xs:attributeGroup ref="xulElementAttrGroup" />
 		<xs:attribute name="label" type="xs:string" use="optional" />
+		<xs:attribute name="image" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- variables -->
 	<xs:element name="variables" type="variablesType" />
@@ -3821,6 +3950,7 @@
 		<xs:attribute name="align" type="packAttrType" use="optional" />
 		<xs:attribute name="pack" type="packAttrType" use="optional" />
 		<xs:attribute name="sizedByContent" type="booleanType" use="optional" />
+		<xs:attribute name="orient" type="orientAttrType" use="optional" />
 	</xs:complexType>
 	<!-- vlayout -->
 	<xs:element name="vlayout" type="vlayoutType" />
@@ -3864,6 +3994,10 @@
 		<xs:attribute name="onClose" type="xs:string" use="optional" />
 		<xs:attribute name="onZIndex" type="xs:string" use="optional" />
 		<xs:attributeGroup ref="rootAttrGroup" />
+		<xs:attribute name="onMaximize" type="xs:string" use="optional" />
+		<xs:attribute name="onMinimize" type="xs:string" use="optional" />
+		<xs:attribute name="onSize" type="xs:string" use="optional" />
+		<xs:attribute name="shadow" type="booleanType" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="windowBorderAttrType">
 		<xs:union>
@@ -4251,6 +4385,13 @@
 		<xs:attribute name="type" type="jasperreportTypeAttrType" use="optional" />
 		<xs:attribute name="hibernate" type="booleanType" use="optional" />
 		<xs:attribute name="jasperreporteExporterFactory" type="xs:string" use="optional" />
+		<xs:attribute name="autohide" type="booleanType" use="optional" />
+		<xs:attribute name="content" type="mediaType" use="optional" />
+		<xs:attribute name="dataConnection" type="xs:string" use="optional" />
+		<xs:attribute name="locale" type="xs:string" use="optional" />
+		<xs:attribute name="name" type="xs:string" use="optional" />
+		<xs:attribute name="onURIChange" type="xs:string" use="optional" />
+		<xs:attribute name="scrolling" type="iframeScrollingAttrType" use="optional" />
 	</xs:complexType>
 	<xs:simpleType name="jasperreportTypeAttrType">
 		<xs:union>
@@ -4277,6 +4418,8 @@
 		<xs:attribute name="template" type="xs:string" use="optional" />
 		<xs:attribute name="templateURI" type="xs:string" use="optional" />
 		<xs:attribute name="dynamicValue" type="booleanType" use="optional" />
+		<xs:attribute name="id" type="xs:string" use="optional" />
+		<xs:attribute name="parent" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- shadow element: forEach -->
 	<xs:element name="forEach" type="forEachType" />
@@ -4288,6 +4431,9 @@
 		<xs:attribute name="step" type="intType" use="optional" />
 		<xs:attribute name="var" type="xs:string" use="optional" />
 		<xs:attribute name="varStatus" type="xs:string" use="optional" />
+		<xs:attribute name="dynamicValue" type="booleanType" use="optional" />
+		<xs:attribute name="id" type="xs:string" use="optional" />
+		<xs:attribute name="parent" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- shadow element: choose -->
 	<xs:element name="choose" type="chooseType" />
@@ -4298,7 +4444,9 @@
 			</xs:sequence>
 			<xs:element ref="otherwise" />
 		</xs:sequence>
-		<!--no attrs-->
+		<xs:attribute name="dynamicValue" type="booleanType" use="optional" />
+		<xs:attribute name="id" type="xs:string" use="optional" />
+		<xs:attribute name="parent" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- shadow element: when -->
 	<xs:element name="when" type="ifType" />
@@ -4306,13 +4454,18 @@
 	<xs:element name="otherwise" type="otherwiseType" />
 	<xs:complexType name="otherwiseType">
 		<xs:group ref="anyGroup" minOccurs="1" maxOccurs="unbounded" />
-		<!--no attrs-->
+		<xs:attribute name="dynamicValue" type="booleanType" use="optional" />
+		<xs:attribute name="id" type="xs:string" use="optional" />
+		<xs:attribute name="parent" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- shadow element: if -->
 	<xs:element name="if" type="ifType" />
 	<xs:complexType name="ifType">
 		<xs:group ref="anyGroup" minOccurs="1" maxOccurs="unbounded" />
 		<xs:attribute name="test" type="booleanType" use="required" />
+		<xs:attribute name="dynamicValue" type="booleanType" use="optional" />
+		<xs:attribute name="id" type="xs:string" use="optional" />
+		<xs:attribute name="parent" type="xs:string" use="optional" />
 	</xs:complexType>
 	<!-- splitlayout -->
 	<xs:element name="splitlayout" type="splitlayoutType"/>
