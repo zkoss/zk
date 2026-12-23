@@ -1,7 +1,10 @@
 <?page title="Disabled fields" contentType="text/html;charset=UTF-8"?>
-<!-- Fixture for disabled-state.spec.ts: every single-line field disabled, so the spec can compare each
-     root's border and background with the disabled textbox. Lives under pv/ so gallery-scan does not
-     pick it up as a page. -->
+<!-- Fixture for disabled-state.spec.ts: every single-line field, a select-mold listbox and a button, disabled,
+     each with a tooltip (tooltiptext where the component has no working tooltip attribute), so the spec can
+     compare each root's border and background with the disabled textbox and hover each one. The second group
+     is the other controls, the third the fields that have an inplace mode, the fourth a multi-row select and a
+     cascader with a selection, the fifth input groups around the children that can take focus on a click.
+     Lives under pv/ so gallery-scan does not pick it up as a page. -->
 <zk>
 <zscript><![CDATA[
     import org.zkoss.zul.DefaultTreeModel;
@@ -14,22 +17,108 @@
     DefaultTreeModel treeModel = new DefaultTreeModel(new DefaultTreeNode("ROOT",
         Arrays.asList(new DefaultTreeNode[]{
             new DefaultTreeNode("USA", Arrays.asList(new TreeNode[]{new DefaultTreeNode("New York")}))})));
+    ListModelList selectedModel = new ListModelList(new String[] {"Apple", "Banana"});
+    selectedModel.addToSelection("Apple");
+    DefaultTreeModel selectedTreeModel = new DefaultTreeModel(new DefaultTreeNode("ROOT",
+        Arrays.asList(new TreeNode[]{new DefaultTreeNode("USA")})));
+    selectedTreeModel.addSelectionPath(new int[]{0});
 ]]></zscript>
+<popup id="tip"><label value="Tip"/></popup>
 <vlayout spacing="16px">
-    <textbox id="textbox" disabled="true"/>
-    <intbox id="intbox" disabled="true"/>
-    <combobox id="combobox" disabled="true"><comboitem label="Item 1"/></combobox>
-    <bandbox id="bandbox" disabled="true"><bandpopup>Content</bandpopup></bandbox>
-    <datebox id="datebox" disabled="true"/>
-    <timebox id="timebox" disabled="true"/>
-    <spinner id="spinner" disabled="true"/>
-    <doublespinner id="doublespinner" disabled="true"/>
-    <timepicker id="timepicker" disabled="true"/>
-    <daterangebox id="daterangebox" disabled="true"/>
-    <chosenbox id="chosenbox" model="${listModel}" disabled="true" width="200px"/>
-    <searchbox id="searchbox" model="${listModel}" disabled="true"/>
-    <selectbox id="selectbox" model="${listModel}" disabled="true"/>
-    <cascader id="cascader" model="${treeModel}" disabled="true" width="200px"/>
-    <colorbox id="colorbox" disabled="true"/>
+    <textbox id="textbox" disabled="true" tooltip="tip"/>
+    <intbox id="intbox" disabled="true" tooltip="tip"/>
+    <combobox id="combobox" disabled="true" tooltip="tip"><comboitem label="Item 1"/></combobox>
+    <bandbox id="bandbox" disabled="true" tooltip="tip"><bandpopup>Content</bandpopup></bandbox>
+    <datebox id="datebox" disabled="true" tooltip="tip"/>
+    <timebox id="timebox" disabled="true" tooltip="tip"/>
+    <spinner id="spinner" disabled="true" tooltip="tip"/>
+    <doublespinner id="doublespinner" disabled="true" tooltip="tip"/>
+    <timepicker id="timepicker" disabled="true" tooltip="tip"/>
+    <daterangebox id="daterangebox" disabled="true" tooltip="tip"/>
+    <chosenbox id="chosenbox" model="${listModel}" disabled="true" tooltiptext="Tip" width="200px"/>
+    <searchbox id="searchbox" model="${listModel}" disabled="true" tooltiptext="Tip"/>
+    <selectbox id="selectbox" model="${listModel}" disabled="true" tooltiptext="Tip"/>
+    <cascader id="cascader" model="${treeModel}" disabled="true" tooltiptext="Tip" width="200px"/>
+    <colorbox id="colorbox" disabled="true" tooltiptext="Tip"/>
+    <listbox id="select" mold="select" disabled="true" tooltip="tip"><listitem label="Apple"/></listbox>
+    <button id="button" label="Button" disabled="true" tooltip="tip"/>
+</vlayout>
+<vlayout spacing="16px">
+    <combobutton id="combobutton" label="Combobutton" disabled="true" tooltip="tip"><menupopup><menuitem label="Item"/></menupopup></combobutton>
+    <toolbarbutton id="toolbarbutton" label="Toolbarbutton" disabled="true" tooltip="tip"/>
+    <a id="a" label="Link" disabled="true" tooltip="tip"/>
+    <checkbox id="checkbox" label="Checkbox" disabled="true" tooltip="tip"/>
+    <checkbox id="checkboxSwitch" mold="switch" label="Switch" disabled="true" tooltip="tip"/>
+    <checkbox id="checkboxToggle" mold="toggle" label="Toggle" disabled="true" tooltip="tip"/>
+    <radiogroup><radio id="radio" label="Radio" disabled="true" tooltip="tip"/></radiogroup>
+    <tabbox width="400px">
+        <tabs>
+            <tab label="Tab"/>
+            <tab id="tab" label="Tab" closable="true" disabled="true" tooltip="tip"/>
+        </tabs>
+        <tabpanels><tabpanel>Panel</tabpanel><tabpanel>Panel</tabpanel></tabpanels>
+    </tabbox>
+    <tabbox width="400px" mold="accordion">
+        <tabs>
+            <tab id="tabAccordionSelected" label="Tab" closable="true" disabled="true" selected="true" tooltip="tip"/>
+            <tab id="tabAccordion" label="Tab" closable="true" disabled="true" tooltip="tip"/>
+        </tabs>
+        <tabpanels><tabpanel>Panel</tabpanel><tabpanel>Panel</tabpanel></tabpanels>
+    </tabbox>
+    <listbox width="300px" checkmark="true">
+        <listitem id="listitem" label="Item" disabled="true" tooltip="tip"/>
+        <listitem id="listitemOdd" label="Item" disabled="true" tooltip="tip"/>
+    </listbox>
+    <listbox width="300px" checkmark="true" multiple="true">
+        <listitem id="listitemSelected" label="Item" selected="true" disabled="true" tooltip="tip"/>
+        <listitem id="listitemMultiple" label="Item" disabled="true" tooltip="tip"/>
+    </listbox>
+    <listbox width="300px" checkmark="true">
+        <listitem id="listitemCellsEnabled">
+            <listcell label="Item" image="/web/img/received.png"/><listcell><button label="Button"/><textbox value="Text" width="60px"/><image src="/web/img/received.png"/></listcell>
+        </listitem>
+        <listitem id="listitemCells" disabled="true">
+            <listcell label="Item" image="/web/img/received.png"/><listcell><button label="Button"/><textbox value="Text" width="60px"/><image src="/web/img/received.png"/></listcell>
+        </listitem>
+    </listbox>
+    <listbox width="300px" responsive="stacking">
+        <listhead><listheader label="Name"/></listhead>
+        <listitem id="listitemStackedEnabled" label="Item"/>
+        <listitem id="listitemStacked" label="Item" disabled="true"/>
+    </listbox>
+    <codeeditor id="codeeditor" value="Text" width="300px" height="60px" disabled="true" tooltip="tip"/>
+    <codeeditor id="codeeditorDark" value="Text" width="300px" height="60px" colorScheme="dark" disabled="true" tooltip="tip"/>
+    <rangeslider id="rangeslider" width="300px" startValue="20" endValue="80" disabled="true" tooltip="tip"/>
+    <multislider id="multislider" width="300px" disabled="true" tooltip="tip"><sliderbuttons startValue="20" endValue="80"/></multislider>
+    <daterangebox id="daterangeboxEnabled"/>
+    <paging id="paging" totalSize="30" pageSize="10" disabled="true"/>
+    <paging id="pagingOs" mold="os" totalSize="30" pageSize="10" disabled="true"/>
+</vlayout>
+<vlayout spacing="16px">
+    <textbox id="textboxInplace" value="Text" disabled="true" inplace="true"/>
+    <combobox id="comboboxInplace" value="Item 1" disabled="true" inplace="true"/>
+    <bandbox id="bandboxInplace" value="Text" disabled="true" inplace="true"/>
+    <datebox id="dateboxInplace" disabled="true" inplace="true"/>
+    <timebox id="timeboxInplace" disabled="true" inplace="true"/>
+    <spinner id="spinnerInplace" value="1" disabled="true" inplace="true"/>
+    <doublespinner id="doublespinnerInplace" value="1" disabled="true" inplace="true"/>
+    <timepicker id="timepickerInplace" disabled="true" inplace="true"/>
+    <chosenbox id="chosenboxInplace" model="${selectedModel}" disabled="true" inplace="true" width="200px"/>
+</vlayout>
+<vlayout spacing="16px">
+    <listbox id="selectRows" mold="select" rows="3" disabled="true">
+        <listitem label="Apple"/><listitem label="Banana" selected="true"/><listitem label="Cherry"/>
+    </listbox>
+    <cascader id="cascaderSelected" model="${selectedTreeModel}" disabled="true" width="200px"/>
+</vlayout>
+<vlayout spacing="16px">
+    <inputgroup id="comboboxGroup"><label value="Group"/><combobox disabled="true"/></inputgroup>
+    <inputgroup id="bandboxGroup"><label value="Group"/><bandbox disabled="true"/></inputgroup>
+    <inputgroup id="dateboxGroup"><label value="Group"/><datebox disabled="true"/></inputgroup>
+    <inputgroup id="timepickerGroup"><label value="Group"/><timepicker disabled="true"/></inputgroup>
+    <inputgroup id="aGroup"><label value="Group"/><a label="Link" disabled="true"/></inputgroup>
+    <inputgroup id="toolbarbuttonGroup"><label value="Group"/><toolbarbutton label="Tool" disabled="true"/></inputgroup>
+    <inputgroup id="combobuttonGroup"><label value="Group"/><combobutton label="Combo" disabled="true"/></inputgroup>
+    <inputgroup id="mixedGroup"><combobox disabled="true"/><textbox id="mixedTextbox"/></inputgroup>
 </vlayout>
 </zk>

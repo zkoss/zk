@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6406.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 18:52:43 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Move the mouse over each control of the first group, up to the Multislider.
+		Expected: the tooltip "tip" shows each time.
+		2. Click every control of the first group; in its Paging, the disabled "previous page" button.
+		Expected: nothing opens or closes, and no text appears after "clicked:".
+		3. Click the button in the disabled row of the Listbox.
+		Expected: "button in a row" shows after "clicked:".
+		4. Click the label of the Toolbarbutton.
+		Expected: "toolbarbutton" shows after "clicked:".
+		5. Click the arrow of the Menu, the arrow of the Cascader and the "next page" arrow.
+		Expected: the Menu and the Cascader open; the page number becomes 2.
+		6. Click the sort arrow of the Listbox and of the Tree.
+		Expected: the arrow turns over.
+		7. Click the right arrow of the narrow Menubar.
+		Expected: the Menubar scrolls.
+		8. Click the mark "40" of each Rangeslider, then its track between the marks "0" and "20".
+		Expected: a handle jumps there each time.
+	</label>
+	<zscript><![CDATA[
+		TreeModel treeModel = new DefaultTreeModel(new DefaultTreeNode(null, new DefaultTreeNode[] {new DefaultTreeNode("Apple")}));
+		ListModelList listModel = new ListModelList(new String[] {"Apple"});
+	]]></zscript>
+	<popup id="tip">tip</popup>
+	clicked: <label id="clicked"/>
+	<vlayout spacing="20px">
+		<textbox id="textbox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "textbox"'/>
+		<combobox id="combobox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "combobox"'/>
+		<bandbox id="bandbox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "bandbox"'><bandpopup>popup</bandpopup></bandbox>
+		<datebox id="datebox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "datebox"'/>
+		<timebox id="timebox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "timebox"'/>
+		<timepicker id="timepicker" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "timepicker"'/>
+		<spinner id="spinner" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "spinner"' onChange='clicked.value = "spinner"'/>
+		<doublespinner id="doublespinner" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "doublespinner"' onChange='clicked.value = "doublespinner"'/>
+		<daterangebox id="daterangebox" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "daterangebox"'/>
+		<button id="button" label="button" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "button"'/>
+		<toolbarbutton id="disabledToolbarbutton" label="toolbarbutton" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "toolbarbutton"'/>
+		<a id="a" label="a" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "a"'/>
+		<checkbox id="checkbox" label="checkbox" disabled="true" tooltip="tip, delay=0" onCheck='clicked.value = "checkbox"'/>
+		<checkbox id="switch" mold="switch" label="switch" disabled="true" tooltip="tip, delay=0" onCheck='clicked.value = "switch"'/>
+		<checkbox id="toggle" mold="toggle" label="toggle" disabled="true" tooltip="tip, delay=0" onCheck='clicked.value = "toggle"'/>
+		<radiogroup><radio id="radio" label="radio" disabled="true" tooltip="tip, delay=0" onCheck='clicked.value = "radio"'/></radiogroup>
+		<listbox id="select" mold="select" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "select"'><listitem label="item"/></listbox>
+		<combobutton id="combobutton" label="combobutton" disabled="true" tooltip="tip, delay=0" onClick='clicked.value = "combobutton"'>
+			<menupopup id="combobuttonPopup"><menuitem label="item"/></menupopup>
+		</combobutton>
+		<tabbox width="300px" onSelect='clicked.value = "tab"'>
+			<tabs><tab label="tab"/><tab id="tab" label="tab" closable="true" disabled="true" tooltip="tip, delay=0"/></tabs>
+			<tabpanels><tabpanel/><tabpanel/></tabpanels>
+		</tabbox>
+		<listbox width="300px" onSelect='clicked.value = "listitem"'>
+			<listitem id="listitem" label="listitem" disabled="true" tooltip="tip, delay=0"/>
+			<listitem disabled="true"><listcell><button id="rowButton" label="button" onClick='clicked.value = "button in a row"'/></listcell></listitem>
+		</listbox>
+		<codeeditor id="codeeditor" value="codeeditor" width="300px" height="60px" disabled="true" tooltip="tip, delay=0"/>
+		<rangeslider id="rangeslider" width="300px" startValue="20" endValue="80" disabled="true" tooltip="tip, delay=0" onChange='clicked.value = "rangeslider"'/>
+		<multislider id="multislider" width="300px" disabled="true" tooltip="tip, delay=0">
+			<sliderbuttons startValue="20" endValue="80" onChange='clicked.value = "multislider"'/>
+		</multislider>
+		<chosenbox id="chosenbox" model="${listModel}" disabled="true" width="200px"/>
+		<cascader id="disabledCascader" model="${treeModel}" disabled="true" width="200px" onClick='clicked.value = "cascader"'/>
+		<colorbox id="colorbox" disabled="true"/>
+		<selectbox id="selectbox" model="${listModel}" disabled="true" onClick='clicked.value = "selectbox"'/>
+		<paging id="disabledPaging" totalSize="30" pageSize="10" onPaging='clicked.value = "paging"'/>
+	</vlayout>
+	<separator spacing="20px"/>
+	<toolbarbutton id="toolbarbutton" label="toolbarbutton" onClick='clicked.value = "toolbarbutton"'/>
+	<menubar><menu id="menu" label="menu"><menupopup><menuitem label="item"/></menupopup></menu></menubar>
+	<cascader id="cascader" model="${treeModel}" width="200px"/>
+	<paging id="paging" totalSize="30" pageSize="10"/>
+	<menubar id="menubar" width="150px" scrollable="true">
+		<menuitem label="menuitem 1"/><menuitem label="menuitem 2"/><menuitem label="menuitem 3"/><menuitem label="menuitem 4"/>
+	</menubar>
+	<listbox><listhead><listheader id="listheader" label="listheader" sort="auto" sortDirection="ascending"/></listhead></listbox>
+	<tree><treecols><treecol id="treecol" label="treecol" sort="auto" sortDirection="ascending"/></treecols></tree>
+	<separator spacing="20px"/>
+	<rangeslider id="horizontal" width="300px" startValue="0" endValue="100"/>
+	<separator spacing="40px"/>
+	<rangeslider id="vertical" orient="vertical" height="200px" startValue="0" endValue="100"/>
+</zk>

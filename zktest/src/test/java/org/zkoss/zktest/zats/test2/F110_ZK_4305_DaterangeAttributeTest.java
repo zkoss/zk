@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
@@ -87,9 +86,7 @@ public class F110_ZK_4305_DaterangeAttributeTest extends WebDriverTestCase {
 		waitResponse();
 	}
 
-	// IceBlue-only: Marble disables the whole box with pointer-events:none, so WebDriver cannot click the button at all; IceBlue lets the click through and relies on the widget guard. Behaviour verified on Marble: the popup cannot be opened by mouse, JS click or keyboard, and the WebDriver click is intercepted by pointer-events:none.
 	@Test
-	@Tag("IceBlueOnly")
 	public void testDisabledBlocksPopupOpen() {
 		connect("/test2/F110-ZK-4305-attributes.zul");
 		waitResponse();

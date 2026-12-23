@@ -157,12 +157,11 @@ the light mode's tonal-band + divider pairing, matching how a dark IDE theme con
 
 **Disabled** applies the theme's ordinary content-opacity convention
 (`--zk-state-disabled-opacity`) to the whole root — the same button/input convention, not a
-codeeditor-specific knob — plus `pointer-events: none` on the **root**. It began scoped to
-`.cm-editor` only, so the dimmed frame still matched `:hover` and answered the pointer with a
-border-color change: a live affordance on a dead control. Inerting the
-root removes that without a `:not(.z-codeeditor-disabled)` on every hover rule, which would have
-raised their specificity above the focus rule. It also blocks select-and-copy, which is correct
-for `disabled` and is precisely what separates it from readonly. **Readonly renders identically to enabled** — the look needs no `.z-codeeditor-readonly`
+codeeditor-specific knob — plus `pointer-events: none` on `.cm-editor`. The root still takes
+the pointer, so its tooltip shows (ZK-6406); the hover rules leave a disabled editor out with
+`:where(:not(.z-codeeditor-disabled))`, which adds no specificity, so the focus rule still wins.
+Blocking `.cm-editor` keeps a click from focusing the text area and
+drawing the focus ring, which is what separates `disabled` from readonly. **Readonly renders identically to enabled** — the look needs no `.z-codeeditor-readonly`
 class or `[readonly]` rule. A readonly instance is fully
 legible, focusable, and copy-selectable; only keystroke edits are blocked, entirely inside
 CodeMirror's editable compartment. This mirrors the theme's established "readonly stays interactive,
@@ -212,7 +211,7 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 | c5 | `.z-codeeditor` | overflow | `hidden` | structural — clips CodeMirror's square corners to the root's rounding; not a design token |
 | c6 | `.z-codeeditor` | transition | `border-color` on `var(--zk-motion-duration-standard) var(--zk-motion-easing-standard)` | doc/spec/DESIGN.md "Motion" |
 | c6b | `.z-codeeditor::after` | transition | `box-shadow` on `var(--zk-motion-duration-standard) var(--zk-motion-easing-standard)` (the ring lives on the overlay, see c9) | doc/spec/DESIGN.md "Motion" |
-| c7 | `.z-codeeditor:hover` | border-color | `var(--zk-codeeditor-border-color-hover)` → `var(--zk-color-on-surface)` | doc/spec/DESIGN.md "Border Rules" ("Input hover") |
+| c7 | `.z-codeeditor:where(:not(.z-codeeditor-disabled)):hover` | border-color | `var(--zk-codeeditor-border-color-hover)` → `var(--zk-color-on-surface)` | doc/spec/DESIGN.md "Border Rules" ("Input hover") |
 | c8 | `.z-codeeditor:focus-within` | border-color | `var(--zk-codeeditor-border-color-focus)` → `var(--zk-color-primary)` | doc/spec/DESIGN.md "Border Rules" ("text-input focus ring (2px, `--zk-input-border-color-focus`)" — color only; see c10 for the width departure) |
 | c9 | `.z-codeeditor:focus-within::after` | box-shadow | `inset 0 0 0 1px var(--zk-codeeditor-border-color-focus)` — and the ROOT's own `box-shadow` must stay `none` | `marble-theme reference/focus-affordance-no-layout-shift.md` — Mechanism A, **overlay variant**. A ring on the root paints below CodeMirror's opaque children and is eaten (see c32); the overlay paints above them |
 | c9b | `.z-codeeditor::after` | position / inset / pointer-events | `absolute` / `0px` on all four / `none` — present at rest with a `transparent` ring so the ring can transition | overlay must never intercept clicks or text selection in the editor |
@@ -226,15 +225,15 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 | c17 | `.z-codeeditor .cm-gutters` | color | `var(--zk-codeeditor-gutter-fg)` → `var(--zk-color-on-surface-variant)` (`!important`) | doc/spec/DESIGN.md "Text Colors" |
 | c18 | `.z-codeeditor .cm-gutters` | border-right-color | `var(--zk-codeeditor-gutter-border-color)` → `var(--zk-color-outline-variant)` (`!important`) | doc/spec/DESIGN.md "Border Rules" ("Dividers and row separators") |
 | c20 | `.z-codeeditor-disabled` | opacity | `var(--zk-state-disabled-opacity)` | doc/spec/DESIGN.md "State-Layer Overlays" |
-| c21 | `.z-codeeditor-disabled` | pointer-events | `none` (on the **root**, not just `.cm-editor`) | structural/behavioral — inerts the frame so a disabled editor stops answering `:hover` with a border change ; also blocks select-and-copy, which is exactly what separates `disabled` from `readonly` |
+| c21 | `.z-codeeditor-disabled .cm-editor` | pointer-events | `none` (on the text area only, **not** the root) | structural/behavioral — the root takes the pointer, so its tooltip shows; a click does not focus the text area, which is what separates `disabled` from `readonly` |
 | c22 | `.z-codeeditor-dark`, `.z-codeeditor-dark .cm-editor` | background-color | `var(--zk-codeeditor-background)` (literal knob default) | deliberate literal, NOT theme-derived — see Design Contract; recorded in `component-theme-variables.md`'s "Codeeditor dark surface" section |
 | c23 | `.z-codeeditor-dark .cm-editor` | color | `var(--zk-codeeditor-color)` (literal knob default) | same rationale as c22 |
 | c24 | `.z-codeeditor-dark .cm-gutters` | background-color | `var(--zk-codeeditor-background)` (same literal as c22, `!important`) | Design Contract — gutter kept flush with the dark surface, not CodeMirror's lighter-slab default; `important-inventory.md` |
 | c25 | `.z-codeeditor-dark .cm-gutters` | color | `var(--zk-codeeditor-gutter-color)` (literal knob default; `!important`) | same rationale as c22; `important-inventory.md` |
 | c26 | `.z-codeeditor-dark .cm-gutters` | border-right-color | `transparent` (`!important`) | Design Contract — dark gutter separates by number color alone, not a divider line; `important-inventory.md` |
 | c28 | `.z-codeeditor-dark` | border-color | `var(--zk-codeeditor-dark-border-color)` | dark surface needs a LIGHT-alpha frame: the shared black-alpha c2 collapses onto the dark fill (`--zk-codeeditor-background`); measured composite border `rgb(82, 82, 82)` — see c30 |
-| c29 | `.z-codeeditor-dark:hover` | border-color | `var(--zk-codeeditor-dark-border-color-hover)` | doc/spec/DESIGN.md "Border Rules" ("Input hover"), dark surface; measured composite border `rgb(165, 165, 165)` |
-| c30 | `.z-codeeditor-dark:hover` vs `.z-codeeditor-dark` | border-color contrast | **≥ 3:1** — measured `3.17:1` (was `1.14:1` before the fix) | WCAG 2.1 SC 1.4.11 (UI state change). The component OUTLINE was never at risk (the dark fill alone is 16.67:1 against the page); it was the state CHANGE that was invisible |
+| c29 | `.z-codeeditor-dark:where(:not(.z-codeeditor-disabled)):hover` | border-color | `var(--zk-codeeditor-dark-border-color-hover)` | doc/spec/DESIGN.md "Border Rules" ("Input hover"), dark surface; measured composite border `rgb(165, 165, 165)` |
+| c30 | `.z-codeeditor-dark:where(:not(.z-codeeditor-disabled)):hover` vs `.z-codeeditor-dark` | border-color contrast | **≥ 3:1** — measured `3.17:1` (was `1.14:1` before the fix) | WCAG 2.1 SC 1.4.11 (UI state change). The component OUTLINE was never at risk (the dark fill alone is 16.67:1 against the page); it was the state CHANGE that was invisible |
 | c31 | `.z-codeeditor-dark:focus-within` | border-color | `var(--zk-codeeditor-dark-border-color-focus)` → `oklch(from var(--zk-color-primary) 0.8 c h)` | must be RE-ASSERTED in the dark block: the shared `:focus-within` rule sits earlier in the file at equal specificity, so without it a hovered-and-focused dark editor would keep the hover border. The dark surface takes MD3's dark-scheme primary **tone 80**, not the light-scheme primary — see c33 |
 | c31b | `.z-codeeditor-dark:focus-within::after` | box-shadow | `inset 0 0 0 1px var(--zk-codeeditor-dark-border-color-focus)` | the overlay ring must switch to the dark knob too, or the 2nd pixel stays light-scheme primary |
 | c32 | `.z-codeeditor:focus-within`, `.z-codeeditor-dark:focus-within` | **painted** ring thickness | `2px` on all four edges, measured in pixels at each edge midpoint — the four values must be equal | Before the overlay fix: light `1/2/2/2` (the opaque `.cm-gutters` ate the left inset pixel), dark `1/1/1/1` (the opaque `.cm-editor` ate all four). **A computed-style check cannot see this** — the root reported `inset 0 0 0 1px primary` in both broken states, so this row must be verified from pixels |
@@ -245,17 +244,17 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 | state | selector | properties to check |
 |-------|----------|---------------------|
 | default (light, resting) | `.z-codeeditor` | c1–c6, c6b, M1, M2, M3 |
-| hover | `.z-codeeditor:hover` | c7 |
+| hover | `.z-codeeditor:where(:not(.z-codeeditor-disabled)):hover` | c7 |
 | focus-within | `.z-codeeditor:focus-within` | c8, c9, c9b, c10, c11, c32, M6 |
 | disabled | `.z-codeeditor-disabled` | c20, c21, M7 |
 | readonly | `.z-codeeditor` with the `readonly` attribute set | **no distinct row** — renders identically to default; see Design Contract's "Readonly renders identically to enabled" |
 | gutter (lineNumbers=true, default) | `.z-codeeditor .cm-gutters` | c16, c17, c18, M-gutter-visible |
 | gutter absent (lineNumbers=false) | `.z-codeeditor:not(:has(.cm-gutters))` | structural — confirms the subtree is absent, not merely hidden |
 | dark surface, resting | `.z-codeeditor-dark` | c22, c23, c24, c25, c26, c28, M5 |
-| dark surface, hover | `.z-codeeditor-dark:hover` | c29, c30 |
+| dark surface, hover | `.z-codeeditor-dark:where(:not(.z-codeeditor-disabled)):hover` | c29, c30 |
 | dark surface, focus + hover | `.z-codeeditor-dark:focus-within:hover` | c31, c31b — focus must win over hover |
 | dark surface, focus | `.z-codeeditor-dark:focus-within` | c31, c31b, c32, c33 |
-| disabled, hover | `.z-codeeditor-disabled:hover` | c21 — border-color must NOT change from c1 |
+| disabled, hover | `.z-codeeditor-disabled:hover` | border-color must NOT change from c1 (dark surface: c28) |
 | explicit height set | `.z-codeeditor[style*="height"] .z-codeeditor-cave` | M4 |
 
 ## Cross-cutting features
@@ -347,11 +346,11 @@ gesture already documents for a different component.
 - [ ] default (light, resting)
 - [ ] hover
 - [ ] focus-within (no layout shift; ring visible)
-- [ ] disabled (dimmed root + inert editor)
+- [ ] disabled (dimmed root + inert text area; the tooltip still shows)
 - [ ] readonly (renders identically to default — confirm no accidental divergence)
 - [ ] gutter present (lineNumbers=true, default)
 - [ ] gutter absent (lineNumbers=false — subtree missing, not hidden)
-- [ ] disabled, hover (border-color must NOT move off c1 — the root is inert)
+- [ ] disabled, hover (border-color must NOT move off c1)
 - [ ] dark surface, resting (full repaint: root + editor + gutter + light-alpha frame)
 - [ ] dark surface, hover (border change must clear 3:1 against the resting border)
 - [ ] dark surface, focus + hover (focus must win — the dark hover rule sits later at equal specificity)

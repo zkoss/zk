@@ -112,7 +112,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
     transition: border-color var(--zk-motion-duration-standard) var(--zk-motion-easing-standard);  /* c6 */
 }
 /* c7: hover */
-.z-codeeditor:hover,
+.z-codeeditor:where(:not(.z-codeeditor-disabled)):hover,
 .z-codeeditor.mock-hover { border-color: var(--zk-codeeditor-border-color-hover); }
 /* c9b: the ring overlay is always present (transparent at rest) and paints ABOVE CodeMirror's
    DOM. It cannot be an inset box-shadow on the root: that paints below the children, and the
@@ -141,7 +141,9 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
 /* c20–c21: disabled */
 .z-codeeditor-disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;   /* c21 — on the ROOT, or the dead control still answers :hover */
+}
+.z-codeeditor-disabled .cm-editor {
+    pointer-events: none;   /* c21: the root still takes the pointer, so the tooltip shows */
 }
 
 /* c12: cave + .cm-editor fill the root */
@@ -300,7 +302,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
                     </div>
                 </div>
             </div>
-            <div class="hint">c20/c21: whole root dimmed to `--zk-state-disabled-opacity`; pointer-events:none is on the root, so the frame does not answer :hover</div>
+            <div class="hint">c20/c21: whole root dimmed to `--zk-state-disabled-opacity`; pointer-events:none is on .cm-editor only, so the tooltip still shows; the frame does not change on hover</div>
         </div>
 
         <div class="state-label">readonly</div>

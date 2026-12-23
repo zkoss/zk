@@ -64,7 +64,7 @@ public class B80_ZK_3103Test extends WebDriverTestCase {
 			waitResponse(true);
 		}
 		for (int i = 0; i <=2; i++) {
-			click(jq(".z-paging-next:eq(" + i + ")"));
+			click(jq(".z-paging-next i:eq(" + i + ")"));
 			waitResponse(true);
 		}
 		for (int i = 0; i <=3; i++) {
@@ -73,7 +73,7 @@ public class B80_ZK_3103Test extends WebDriverTestCase {
 			assertEquals(lbb.offsetTop(), li.offsetTop());
 		}
 		for (int i = 0; i <=2; i++) {
-			click(jq(".z-paging-previous:eq(" + i + ")"));
+			click(jq(".z-paging-previous i:eq(" + i + ")"));
 			waitResponse(true);
 		}
 		for (int i = 0; i <=3; i++) {

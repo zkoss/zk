@@ -90,8 +90,7 @@
     color: var(--zk-color-disabled);
     border-color: transparent;
     box-shadow: none;
-    cursor: not-allowed;
-    pointer-events: none;
+    cursor: default;
 }
 
 .z-button[disabled]::before {

@@ -121,7 +121,7 @@ public class B110_ZK_6193Test extends WebDriverTestCase {
 	@Test
 	public void testArrowIconClickDiscardsTheExpandedParent() {
 		expandJapanFromEmpty();
-		clickAt(fieldIcon(), 0, 0);
+		click(fieldIcon());
 		waitResponse();
 		assertNothingCommitted();
 	}
