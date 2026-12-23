@@ -11,6 +11,8 @@ Copyright (C) 2020 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zktest.zats.wcag;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Keys;
 
@@ -44,12 +46,11 @@ public class NavbarTest extends WcagTestCase {
 	public void testCollapsedHorizontal() {
 		connect();
 
-		getActions()
-				.moveToElement(toElement(jq("@navbar:eq(2) @nav:contains(Item 1)")))
-				.pause(300)
-				.sendKeys(Keys.DOWN, Keys.SPACE)
-				.perform();
+		click(jq("@navbar:eq(2) @nav:contains(Item 1)").eq(0).find("> [role=\"menuitem\"]"));
 		waitResponse(true);
+		getActions().sendKeys(Keys.DOWN, Keys.DOWN, Keys.SPACE).perform();
+		waitResponse(true);
+		assertNestedNavOpen();
 		verifyA11y();
 	}
 
@@ -57,14 +58,17 @@ public class NavbarTest extends WcagTestCase {
 	public void testCollapsedVertical() {
 		connect();
 
-		getActions()
-				.moveToElement(toElement(jq("@navbar:eq(3) @nav:contains(Item 1)")))
-				.pause(300)
-				.sendKeys(Keys.DOWN, Keys.SPACE)
-				.perform();
+		click(jq("@navbar:eq(3) @nav:contains(Item 1)").eq(0).find("> [role=\"menuitem\"]"));
+		waitResponse(true);
+		getActions().sendKeys(Keys.RIGHT, Keys.DOWN, Keys.SPACE).perform();
 		waitResponse(true);
 		getActions().sendKeys(Keys.DOWN, Keys.SPACE).perform();
 		waitResponse();
+		assertNestedNavOpen();
 		verifyA11y();
+	}
+
+	private void assertNestedNavOpen() {
+		assertTrue(jq(".z-nav-popup .z-nav-open:contains(Item 1-2)").exists(), "the keys should have opened Item 1-2");
 	}
 }

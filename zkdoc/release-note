@@ -28,6 +28,7 @@ ZK 11.0.0
   ZK-6415: Cascader: first column opens at 160px, then jumps to the popup's full width
   ZK-6428: Listbox / Tree: select-all checkbox in the header has no pointer cursor, unlike the row checkboxes
   ZK-6430: Tabbox (Marble): panels have a border on three sides but the tab bar has none, so the box is open at the top
+  ZK-6437: Navbar: hover or a badge update takes the focus from the field the user is typing in (za11y)
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven

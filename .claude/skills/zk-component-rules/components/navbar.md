@@ -59,7 +59,8 @@ With the **EE `za11y`** addon on the classpath, the navbar follows the ARIA menu
   `tabindex="-1"` (`Navbar`/`Nav`/`Navitem` are patched in `web/js/za11y/zkmax/nav-a11y.ts`).
 - So **Tab enters and leaves the whole navbar in a single stop** — tabbing does not walk the items.
   Arrow keys move focus within, and *that* is how a group header ever becomes focused.
-- Opening a group moves focus to its first visible child on its own.
+- Opening a group with a key, a click or a tap moves focus to its first visible child; hover, a
+  server-side `setOpen`, page load and a re-render leave the focus where it is.
 
 The molds themselves emit no `tabindex`, so **without `za11y` every `<a href>` is an ordinary tab
 stop instead.** Either way both content classes can receive keyboard focus, so both need a focus

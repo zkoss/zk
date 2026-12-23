@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6437.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Wed Dec 23 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:ca="client/attribute" xmlns:n="native">
+	<zscript><![CDATA[
+		int count = 0;
+	]]></zscript>
+	<label multiline="true">
+		1. type in the first textbox, move the mouse over the collapsed icon and keep typing - the popup
+		opens, every character stays in the textbox; press Esc - the popup closes, the focus does not move
+		2. type in the second textbox - "Open nav" shows the text as its badge and no character is lost
+		3. reload - nothing has the focus; Tab to "Open nav" and press the Right key - "Close this nav" has the focus
+		4. click "Update the badge" - the focus stays on it
+		5. click "Close this nav" - the nav closes and has the focus
+		6. click the collapsed icon - it has the focus and its popup is open; press Right to enter the
+		popup, then Esc - the popup closes and the icon has the focus
+		7. after step 2, press Tab twice - "Open nav" has the focus
+		8. click the first collapsed icon and press Down - the next icon has the focus and no popup stays;
+		move the mouse over the first icon again and press Right - only the popup of the next icon is open
+		and its item has the focus
+		9. reload, click "Add a nav", click the second textbox and press Tab three times - the first collapsed
+		icon, "Added nav" and the field below that navbar have the focus in turn
+		10. reload, click "Open nav", Tab to the field below it, type - "Open nav" shows the text as its
+		badge and no character is lost
+		11. reload, Tab to "Open nav" and run zk.Widget.$('$openNav').setBadgeText('1') in the browser
+		console - the focus stays on it
+		12. reload, click "Add a nav", click "Remove the added nav", click the second textbox and press Tab
+		three times - the first collapsed icon, "Open nav" and the field below that navbar have the focus in turn
+	</label>
+	<separator/>
+	<textbox id="plain" ca:aria-label="Plain"/>
+	<textbox id="updater" ca:aria-label="Badge of Open nav" onChanging="openNav.setBadgeText(event.getValue())"/>
+	<separator/>
+	<navbar orient="vertical" collapsed="true" width="60px" ca:aria-label="Collapsed">
+		<nav id="popupNav" iconSclass="z-icon-home" label="Collapsed nav">
+			<navitem id="popupChild" iconSclass="z-icon-home" label="Popup 1"/>
+			<navitem iconSclass="z-icon-home" label="Popup 2"/>
+		</nav>
+		<nav id="nextNav" iconSclass="z-icon-star" label="Next nav">
+			<navitem id="nextChild" iconSclass="z-icon-star" label="Next 1"/>
+		</nav>
+	</navbar>
+	<separator height="80px"/>
+	<navbar orient="vertical" width="200px" ca:aria-label="Expanded">
+		<nav id="openNav" iconSclass="z-icon-star" label="Open nav" open="true">
+			<navitem id="closeItem" label="Close this nav" onClick="openNav.setOpen(false)"/>
+			<navitem id="badgeItem" label="Update the badge" onClick='openNav.setBadgeText("" + ++count)'/>
+		</nav>
+	</navbar>
+	<n:input type="text" class="native-field" aria-label="Native badge of Open nav"
+		oninput="zk.Widget.$('$openNav').setBadgeText(this.value)"/>
+	<separator height="80px"/>
+	<button id="away" label="park the pointer here"/>
+	<button id="addNav" label="Add a nav"><attribute name="onClick"><![CDATA[
+		org.zkoss.zkmax.zul.Nav nav = new org.zkoss.zkmax.zul.Nav("Added nav");
+		nav.setId("addedNav");
+		nav.setIconSclass("z-icon-star");
+		openNav.getParent().insertBefore(nav, openNav);
+	]]></attribute></button>
+	<button id="removeNav" label="Remove the added nav" onClick="addedNav.detach()"/>
+</zk>
