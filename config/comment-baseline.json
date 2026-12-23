@@ -101,7 +101,7 @@
     "zk/src/main/resources/web/js/zk/anima.ts": {"R1":1},
     "zk/src/main/resources/web/js/zk/au.ts": {"R1":4,"R6":1},
     "zk/src/main/resources/web/js/zk/bookmark.ts": {"R1":1},
-    "zk/src/main/resources/web/js/zk/dom.ts": {"R1":8,"R6":5},
+    "zk/src/main/resources/web/js/zk/dom.ts": {"R1":7,"R6":5},
     "zk/src/main/resources/web/js/zk/domopera.ts": {"R1":1},
     "zk/src/main/resources/web/js/zk/evt.ts": {"R1":3},
     "zk/src/main/resources/web/js/zk/fmt/index.ts": {"R1":1},
