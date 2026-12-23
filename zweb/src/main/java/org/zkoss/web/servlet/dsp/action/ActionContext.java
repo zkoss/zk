@@ -93,7 +93,7 @@ public interface ActionContext {
 	/** Includes the specified URI and render the result to the specified
 	 * output.
 	 *
-	 * @param uri the URI to include. It is OK to relevant (without leading
+	 * @param uri the URI to include. It is OK to be relative (without leading
 	 * '/'). If starts with "/", the context path of request is assumed.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
 	 * context path of the foreign context (without leading '/').
@@ -113,10 +113,10 @@ public interface ActionContext {
 	/** Encodes the specified URI.
 	 * <p>In additions, if uri starts with "/", the context path, e.g., /we2,
 	 * is prefixed.
-	 * In other words, "/ab/cd" means it is relevant to the servlet
+	 * In other words, "/ab/cd" means it is relative to the servlet
 	 * context path (say, "/we2").
 	 *
-	 * <p>If uri starts with "~abc/", it means it is relevant to a foreign
+	 * <p>If uri starts with "~abc/", it means it is relative to a foreign
 	 * context called /abc. And, it will be converted to "/abc/" first
 	 * (without prefix request.getContextPath()).
 	 *

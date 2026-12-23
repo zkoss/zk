@@ -175,7 +175,7 @@ export class Iframe extends zul.Widget<HTMLIFrameElement> {
 	 * to this component, and specify the following in the page:
 	 * @example
 	 * ```xml
-	 * <?script content="zk.useStack='auto';"?>
+	 * <?script content="zk.useStackup='auto';"?>
 	 * ```
 	 * @returns `true` if the frame is hidden when a popup overlaps it.
 	 * @defaultValue `false`

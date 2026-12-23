@@ -706,12 +706,12 @@ public class Servlets {
 	 * <p>NOTE: don't include query parameters in uri.
 	 *
 	 * @param ctx the servlet context. If null, uri cannot be foreign URI
-	 * nor contain '*'. It is ignored if URI is relevant (neither starts with '/' nor '~')
+	 * nor contain '*'. It is ignored if URI is relative (neither starts with '/' nor '~')
 	 * and doesn't contain '*'.
 	 * @param request the request to forward
 	 * @param response the response
 	 * @param uri the URI to forward to. It is OK to be relative (without leading
-	 * '/'). If starts with "/", it is relevant to ctx, or to the context of
+	 * '/'). If starts with "/", it is relative to ctx, or to the context of
 	 * request if ctx is null.
 	 * To reference to foreign context, use "~ctx" where ctx is the
 	 * context path of the foreign context (without leading '/').
@@ -799,12 +799,12 @@ public class Servlets {
 	 * <p>NOTE: don't include query parameters in uri.
 	 *
 	 * @param ctx the servlet context. If null, uri cannot be foreign URI
-	 * nor contain '*'. It is ignored if URI is relevant (neither starts with '/' nor '~')
+	 * nor contain '*'. It is ignored if URI is relative (neither starts with '/' nor '~')
 	 * and doesn't contain '*'.
 	 * @param request the request
 	 * @param response the response
 	 * @param uri the URI to include. It is OK to be relative (without leading
-	 * '/'). If starts with "/", it is relevant to ctx, or to the context of
+	 * '/'). If starts with "/", it is relative to ctx, or to the context of
 	 * request if ctx is null.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
 	 * context path of the foreign context (without leading '/').
@@ -888,11 +888,11 @@ public class Servlets {
 	/** Returns the request dispatch of the specified URI.
 	 *
 	 * @param ctx the servlet context. If null, uri cannot be foreign URI.
-	 * It is ignored if uri is relevant (neither starts with '/' nor '~').
-	 * @param request the request. If null, uri cannot be relevant.
-	 * It is used only if uri is relevant or ctx is null.
+	 * It is ignored if uri is relative (neither starts with '/' nor '~').
+	 * @param request the request. If null, uri cannot be relative.
+	 * It is used only if uri is relative or ctx is null.
 	 * @param uri the URI to include. It is OK to be relative (without leading
-	 * '/'). If starts with "/", it is relevant to ctx, or to the context of
+	 * '/'). If starts with "/", it is relative to ctx, or to the context of
 	 * request if ctx is null.
 	 * To reference to foreign context, use "~ctx/" where ctx is the
 	 * context path of the foreign context (without leading '/').
@@ -906,7 +906,7 @@ public class Servlets {
 	 * @throws ServletException declared only; this implementation doesn't
 	 * throw it
 	 * @throws IllegalArgumentException if ctx and request are both null,
-	 * or request is null and uri is relevant, or ctx is null and uri starts
+	 * or request is null and uri is relative, or ctx is null and uri starts
 	 * with '~'
 	 * @throws SystemException if uri refers to a foreign context that is not found
 	 * or not visible
