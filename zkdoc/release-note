@@ -18,6 +18,7 @@ ZK 11.0.0
   ZK-6407: Marble: a moved Window stays offset when embedded again
   ZK-6388: zul.xsd declares attributes and an element that ZK no longer supports
   ZK-6382: zk.xsd rejects supported zk.xml elements and zul.xsd declares wrong biglistbox and audio attributes
+  ZK-6387: zul.xsd does not declare attributes and events that components support
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
