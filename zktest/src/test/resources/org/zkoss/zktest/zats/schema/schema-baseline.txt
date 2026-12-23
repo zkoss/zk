@@ -1,20 +1,9 @@
 # Mismatches ZkXsdTest and ZulXsdTest find today, one key per line. This list may only shrink:
 # a fixed mismatch fails the test until its line is deleted, and a new mismatch is fixed, not added here.
 
-zkxsd.missing-element client-config/data-handler
-zkxsd.missing-element client-config/enable-source-map
-zkxsd.missing-element client-config/send-client-errors
-zkxsd.missing-element data-handler/link
-zkxsd.missing-element data-handler/name
-zkxsd.missing-element data-handler/override
-zkxsd.missing-element data-handler/script
 zkxsd.missing-element desktop-config/theme-registry-class
 zkxsd.missing-element desktop-config/theme-resolver-class
 zkxsd.missing-element desktop-config/theme-uri-handler-class
-zkxsd.missing-element language-mapping/extension
-zkxsd.missing-element language-mapping/language-name
-zkxsd.missing-element system-config/method-cache-class
-zkxsd.missing-element zk/language-mapping
 zkxsd.stale-element desktop-config/repeat-uuid
 zkxsd.stale-element system-config/config-parser-class
 
@@ -120,7 +109,6 @@ zulxsd.missing-attribute biglistbox.autoRows
 zulxsd.missing-attribute biglistbox.class
 zulxsd.missing-attribute biglistbox.clientAction
 zulxsd.missing-attribute biglistbox.fixFrozenCols
-zulxsd.missing-attribute biglistbox.matrixRenderer
 zulxsd.missing-attribute biglistbox.onSort
 zulxsd.missing-attribute borderlayout.class
 zulxsd.missing-attribute borderlayout.clientAction
@@ -761,10 +749,6 @@ zulxsd.missing-attribute window.onMaximize
 zulxsd.missing-attribute window.onMinimize
 zulxsd.missing-attribute window.onSize
 zulxsd.missing-attribute window.shadow
-zulxsd.stale-attribute audio.align
-zulxsd.stale-attribute audio.autostart
-zulxsd.stale-attribute audio.border
-zulxsd.stale-attribute biglistbox.maxtrixRenderer
 zulxsd.stale-attribute box.heights
 zulxsd.stale-attribute box.widths
 zulxsd.stale-attribute caption.src
@@ -827,8 +811,6 @@ zulxsd.stale-attribute window.defaultActionOnShow
 zulxsd.stale-element fckeditor
 
 instance.invalid zk:zksandbox/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
-instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/client-config/data-handler cvc-complex-type.2.4.a
-instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/client-config/enable-source-map cvc-complex-type.2.4.a
 instance.invalid zk:zktest/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
 instance.invalid zk:zkthemelab/src/main/webapp/WEB-INF/zk.xml zk/config-name cvc-complex-type.2.4.a
 instance.invalid zkcml:zephyr-test/src/main/webapp/WEB-INF/zk.xml zk/listener/description cvc-complex-type.2.4.a
