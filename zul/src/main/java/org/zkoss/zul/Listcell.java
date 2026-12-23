@@ -177,6 +177,7 @@ public class Listcell extends LabelImageElement {
 	 * @deprecated as of release 6.0.0. To control the flexible width of a cell,
 	 * use {@link Listheader#setHflex(String)} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't need to remove this method, it's used to override super.setHflex().
 	}

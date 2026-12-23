@@ -2511,6 +2511,7 @@ public class Configuration {
 	 * and use is false.
 	 * @deprecated as of release 10.0.0. (not recommended to use in production)
 	 */
+	@Deprecated
 	public void enableEventThread(boolean enable) {
 		if (!enable && _wapp != null) {
 			final UiEngine engine = ((WebAppCtrl) _wapp).getUiEngine();
@@ -2529,6 +2530,7 @@ public class Configuration {
 	 * @return whether the event processing thread is used
 	 * @deprecated as of release 10.0.0. (not recommended to use in production)
 	 */
+	@Deprecated
 	public boolean isEventThreadEnabled() {
 		return _evtThdEnabled;
 	}

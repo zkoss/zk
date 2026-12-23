@@ -240,6 +240,7 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public String getRealPath(String path) {
 		return _hreq != null ? _hreq.getRealPath(path) : null;
 	}
@@ -381,6 +382,7 @@ public class RenderHttpServletRequest implements HttpServletRequest {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public boolean isRequestedSessionIdFromUrl() {
 		return isRequestedSessionIdFromURL();
 	}

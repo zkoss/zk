@@ -632,6 +632,7 @@ public class Rows extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of grid components,
 	 * use {@link Grid} and {@link Column} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
@@ -641,6 +642,7 @@ public class Rows extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of grid components,
 	 * use {@link Grid} and {@link Column} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
 	}

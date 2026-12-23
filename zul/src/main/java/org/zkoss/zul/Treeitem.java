@@ -261,6 +261,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 * Sets whether this item is a stub-only component.
 	 * @deprecated as of release 7.0.3. Use {@link Treecell} or {@link Tree} instead.
 	 */
+	@Deprecated
 	public void setStubonly(String stubonly) {
 		// Don't remove this method, it's to override super.setStubonly().
 		super.setStubonly(stubonly);
@@ -270,6 +271,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 * Sets whether this item is a stub-only component.
 	 * @deprecated as of release 7.0.3. Use {@link Treecell} or {@link Tree} instead.
 	 */
+	@Deprecated
 	public void setStubonly(boolean stubonly) {
 		// Don't remove this method, it's to override super.setStubonly().
 		super.setStubonly(stubonly);
@@ -553,6 +555,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 * @deprecated as of release 6.0.0. To control the size of tree components,
 	 * use {@link Tree} and {@link Treecol} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
@@ -562,6 +565,7 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 	 * @deprecated as of release 6.0.0. To control the size of tree components,
 	 * use {@link Tree} and {@link Treecol} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
 	}

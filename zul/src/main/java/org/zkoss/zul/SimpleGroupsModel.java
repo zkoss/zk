@@ -357,6 +357,7 @@ public class SimpleGroupsModel<D, H, F, E> extends AbstractGroupsModel<D, Object
 	 * @param ascending whether the order is ascending
 	 * @param colIndex the index of the column
 	 */
+	@Deprecated
 	protected void sortGroupData(Object group, D[] groupdata, Comparator<D> cmpr, boolean ascending, int colIndex) {
 		sortGroupData(group, ArraysX.asList(groupdata), cmpr, ascending, colIndex);
 	}

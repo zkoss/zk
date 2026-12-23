@@ -195,6 +195,7 @@ public class Treechildren extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of tree components,
 	 * use {@link Tree} and {@link Treecol} instead.
 	 */
+	@Deprecated
 	public void setWidth(String width) {
 		// Don't remove this method, it's to override super.setWidth().
 	}
@@ -204,6 +205,7 @@ public class Treechildren extends XulElement {
 	 * @deprecated as of release 6.0.0. To control the size of tree components,
 	 * use {@link Tree} and {@link Treecol} instead.
 	 */
+	@Deprecated
 	public void setHflex(String flex) {
 		// Don't remove this method, it's to override super.setHflex().
 	}

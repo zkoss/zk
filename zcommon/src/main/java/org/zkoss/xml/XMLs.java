@@ -26,6 +26,7 @@ import org.zkoss.idom.Verifier;
  * @see org.zkoss.idom.Element
  * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode}
  */
+@Deprecated
 public class XMLs {
 	/** Converting a name to a valid XML name.
 	 * Note: it is not reversible.
@@ -65,6 +66,7 @@ public class XMLs {
 	 * @return the encoded string; the same string if nothing to encode
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlAttribute(String)}
 	 */
+	@Deprecated
 	public static final String encodeAttribute(String value) {
 		StringBuffer sb = null;
 		for (int j = 0, len = value.length(); j < len; ++j) {
@@ -97,6 +99,7 @@ public class XMLs {
 	 * @return the encoded string; the same string if nothing to encode
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
+	@Deprecated
 	public static final String encodeText(String value) {
 		StringBuffer sb = null;
 		for (int j = 0, len = value.length(); j < len; ++j) {
@@ -132,6 +135,7 @@ public class XMLs {
 	 * @return the string buffer that holds the encoded string
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
+	@Deprecated
 	public static final
 	StringBuffer encodeText(StringBuffer sb, String value) {
 		int len = value.length();
@@ -165,6 +169,7 @@ public class XMLs {
 	 * @since 5.0.0
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXmlContent(String)}
 	 */
+	@Deprecated
 	public static final
 	StringBuffer encodeText(StringBuffer sb, String value, int begin, int end) {
 		if (end > value.length()) end = value.length();
@@ -198,6 +203,7 @@ public class XMLs {
 	 * "null" (the behavior of Encode.forHtml); do not rely on it
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXml(String)}
 	 */
+	@Deprecated
 	public static final String escapeXML(String s) {
 		return Encode.forHtml(s);
 	}
@@ -214,6 +220,7 @@ public class XMLs {
 	 * @return the escaped string; null if it is not a special character
 	 * @deprecated as of release 10.1.0, replaced with {@link org.owasp.encoder.Encode#forXml(String)}
 	 */
+	@Deprecated
 	public static final String escapeXML(char cc) {
 		switch (cc) {
 		case '"': return "&#034;";
