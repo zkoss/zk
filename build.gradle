@@ -177,8 +177,33 @@ subprojects {
 	tasks.withType(JavaCompile) {
 		options.release = jdkVersion as int
 		options.encoding = 'UTF-8'
-		options.warnings = false
+		// doclint reports are warnings, so checkDoclint must keep them
+		options.warnings = name == 'checkDoclint'
 	}
+
+	task checkDoclint(type: JavaCompile) {
+		// newer JDKs also report default constructors and class type parameters
+		setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
+		source 'src/main/java'
+		include '**/*.java'
+		// third-party, copied or generated sources
+		exclude 'org/zkoss/zel/**', 'org/zkoss/bind/paranamer/**', 'org/zkoss/idom/Verifier.java',
+				'org/zkoss/json/JSONArray.java', 'org/zkoss/json/JSONObject.java', 'org/zkoss/json/JSONValue.java',
+				'org/zkoss/json/parser/**', 'org/zkoss/mesg/MCommon.java', 'org/zkoss/web/mesg/MWeb.java',
+				'org/zkoss/zk/mesg/MZk.java', 'org/zkoss/zul/mesg/MZul.java'
+		// internal impl packages, except the ones applications extend
+		exclude { e ->
+			def f = e.relativePath.pathString
+			f.contains('/impl/') && !f.startsWith('org/zkoss/zul/impl/') && f != 'org/zkoss/zhtml/impl/AbstractTag.java'
+		}
+		classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+		destinationDirectory = layout.buildDirectory.dir('tmp/checkDoclint')
+		options.incremental = false
+		// -Xlint:-removal: JDK removal warnings must not fail the -Werror run
+		options.compilerArgs = ['-proc:none', '-implicit:none', '-Xlint:-removal', '-Xdoclint:missing/protected',
+				'-Xmaxwarns', '100000', '-Werror']
+	}
+	check.dependsOn(checkDoclint)
 
 	checkstyle {
 		toolVersion '10.18.1'
