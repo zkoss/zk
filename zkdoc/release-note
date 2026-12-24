@@ -20,6 +20,7 @@ ZK 11.0.0
   ZK-6382: zk.xsd rejects supported zk.xml elements and zul.xsd declares wrong biglistbox and audio attributes
   ZK-6387: zul.xsd does not declare attributes and events that components support
   ZK-6422: Window: a modal window ends 1px left of centre in Firefox
+  ZK-6405: Errorbox stays shown if its input scrolls away while fading in
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
