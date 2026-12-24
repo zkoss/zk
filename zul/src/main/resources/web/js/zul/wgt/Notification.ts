@@ -72,6 +72,8 @@ export class Notification extends zul.wgt.Popup {
 	_msg: string;
 	/** @internal */
 	_type: NotificationOptions['type'];
+	/** @internal */
+	_open?: boolean;
 
 	/**
 	 * Creates a notification; it is not shown until {@link open} is called, which
@@ -161,6 +163,16 @@ export class Notification extends zul.wgt.Popup {
 	}
 
 	/**
+	 * Returns whether the notification is open: from the call of {@link open} to the call
+	 * of {@link close}, whether or not their effects have ended.
+	 * @returns whether the notification is open
+	 * @defaultValue `false`
+	 */
+	override isOpen(): boolean {
+		return !!this._open;
+	}
+
+	/**
 	 * Opens the notification and points the arrow at `ref`.
 	 * @param ref - the widget to point at
 	 * @param offset - the offset
@@ -168,9 +180,27 @@ export class Notification extends zul.wgt.Popup {
 	 * @param opts - the options
 	 */
 	override open(ref: zk.Widget, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
+		this._open = true;
 		super.open(ref, offset, position, opts);
 		this._fixarrow(ref); //ZK-1583: modify arrow position based on reference component
 		zk(this).redoCSS(-1, {'fixFontIcon': true});
+	}
+
+	override close(opts?: zul.wgt.PopupOptions): void {
+		this._open = false;
+		if (opts && opts.keepVisible) {
+			this._openInfo = undefined; // ZK-6405: or the end of the fade-in moves it to its ref, now out of view
+			// ZK-6405: end a fade-in still running, or the notification stays shown until it ends though its ref is out of view
+			jq(this.$n()).stop(true, true);
+		}
+		super.close(opts);
+	}
+
+	/** @internal */
+	override _onSyncScroll(evt: zk.ZWatchController): void {
+		// ZK-6405: without a ref it is never in view, so a scroll while it fades in must not hide it
+		if (this._fakeParent || !this.isOpen() || this.isVisible())
+			super._onSyncScroll(evt);
 	}
 
 	/**
@@ -296,7 +326,8 @@ export class Notification extends zul.wgt.Popup {
 
 	override openAnima_(ref?: zul.wgt.Ref, offset?: zk.Offset, position?: string, opts?: zul.wgt.PopupOptions): void {
 		var self = this;
-		jq(this.$n()).fadeIn(500, function () {
+		// ZK-6405: stop a fade-out still running, or its end hides the notification that just reopened
+		jq(this.$n()).stop(true).fadeIn(500, function () {
 			self.afterOpenAnima_(ref, offset, position, opts);
 		});
 	}
