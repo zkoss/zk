@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6405.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Tue Dec 22 16:06:49 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the empty textbox, leave it empty and press Tab.
+		2. Within half a second, scroll the region down with the mouse wheel until the empty textbox is out of view.
+		3. The "Textbox 1" error box should hide.
+		4. Scroll back up: the error box should show again. Scroll the textbox out of view and back at once: the error box should stay shown.
+		5. Click "Notify", and within half a second scroll down until the button is out of view: the notification should hide.
+	</label>
+	<borderlayout height="150px">
+		<center id="center" autoscroll="true">
+			<vlayout>
+				<textbox id="empty" constraint="no empty: Textbox 1"/>
+				<button id="notify" label="Notify" onClick='Clients.showNotification("Notification", "info", self, "end_center", 0)'/>
+				<textbox forEach="2,3,4,5,6,7,8,9,10" value="Textbox ${each}"/>
+			</vlayout>
+		</center>
+	</borderlayout>
+</zk>
