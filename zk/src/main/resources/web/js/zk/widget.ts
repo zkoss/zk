@@ -653,7 +653,7 @@ function _rerender0(): void {
 	}
 }
 /* Bug ZK-2281 */
-function _rerenderNow(wgt: zk.Widget, skipper?: Skipper | undefined): void {
+function _rerenderNow(wgt: zk.Widget, skipper?: Skipper): void {
 	var rdque: zk.Widget[] = [];
 	for (var j = _rdque.length; j--;)
 		if (zUtl.isAncestor(wgt, _rdque[j])) {// if wgt's children or itself is in a rerender queue
@@ -682,7 +682,7 @@ function _rerenderNow(wgt: zk.Widget, skipper?: Skipper | undefined): void {
 		w.rerender(-1);
 	}
 }
-function _rerenderDone(wgt: zk.Widget, skipper?: Skipper | undefined/* Bug ZK-1463 */): void {
+function _rerenderDone(wgt: zk.Widget, skipper?: Skipper/* Bug ZK-1463 */): void {
 	for (var j = _rdque.length; j--;)
 		if (zUtl.isAncestor(wgt, _rdque[j])) {
 			if (!skipper || !skipper.skipped(wgt, _rdque[j]))
@@ -5741,7 +5741,7 @@ new zul.wnd.Window({
 		}
 		if (fn) {
 			inf[listener] = bklsns[listener]
-				// eslint-disable-next-line no-new-func
+				// eslint-disable-next-line @typescript-eslint/no-implied-eval -- fn may be a string of code by contract (see @param fn)
 				= typeof fn != 'function' ? new Function('var event=arguments[0];' + (fn as string)) : fn;
 			this.listen(inf);
 		}
@@ -5766,7 +5766,7 @@ new zul.wnd.Window({
 			inf = {};
 		if (fn) {
 			inf[listener0] = bklsns[listener0]
-				// eslint-disable-next-line no-new-func
+				// eslint-disable-next-line @typescript-eslint/no-implied-eval -- fn may be a string of code by contract (see @param fn)
 				= typeof fn != 'function' ? new Function('var event=arguments[0];' + (fn as string)) : fn;
 			this.listen(inf);
 		}
@@ -6545,7 +6545,7 @@ this.domListen_(fn, 'onBlur', 'doBlur_');
 	 *   such as the shadow of a window.
 	 * @returns the widget, or `undefined` if not found
 	 */
-	static $<T extends Widget>(n?: string | JQuery | JQuery.Event | zk.Event | Node | undefined | null | T, // eslint-disable-line zk/noNull
+	static $<T extends Widget>(n?: string | JQuery | JQuery.Event | zk.Event | Node | null | T, // eslint-disable-line zk/noNull
 		opts?: Partial<{exact: boolean; strict: boolean; child: boolean}>): T | undefined {
 		if (n && (n as JQuery).zk && (n as JQuery).zk.jq == n) //jq()
 			n = n[0];

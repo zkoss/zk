@@ -351,7 +351,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @param opts - `force` to update even if the value is unchanged.
 	 * @returns this time box
 	 */
-	override setFormat(format: string, opts?: Record<string, boolean> | undefined): this {
+	override setFormat(format: string, opts?: Record<string, boolean>): this {
 		format = format ? format.replace(/'/g, '') : format;
 		Timebox._updFormat(this, format);
 		return super.setFormat(format, opts);

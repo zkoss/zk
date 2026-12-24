@@ -272,8 +272,8 @@ module.exports = {
           }
         ],
         'no-empty-function': 'error',
-        'no-eval': 'warn',
-        'no-implied-eval': 'warn',
+        'no-eval': 'error',
+        'no-implied-eval': 'off',
         'no-var': 'off',
         'prefer-const': 'warn',
         'prefer-rest-params': 'warn',
@@ -395,7 +395,7 @@ module.exports = {
           }
         ],
         '@typescript-eslint/no-explicit-any': 'error',
-        '@typescript-eslint/no-implied-eval': 'warn',
+        '@typescript-eslint/no-implied-eval': 'error',
         '@typescript-eslint/no-namespace': 'off',
         '@typescript-eslint/no-non-null-asserted-nullish-coalescing': 'off',
         '@typescript-eslint/no-non-null-asserted-optional-chain': 'off',
@@ -424,8 +424,8 @@ module.exports = {
         '@typescript-eslint/no-unsafe-function-type': 'off', // new in v8, covered by no-restricted-types
         '@typescript-eslint/no-base-to-string': 'warn', // v8 behavior expanded
         '@typescript-eslint/no-unused-expressions': 'warn', // v8 TS version enabled by preset
-        '@typescript-eslint/no-duplicate-type-constituents': 'warn',
-        '@typescript-eslint/no-for-in-array': 'warn',
+        '@typescript-eslint/no-duplicate-type-constituents': 'error',
+        '@typescript-eslint/no-for-in-array': 'error',
         'zk/noMixedHtml': [ 2, {
           'htmlFunctionRules': [
             'dom(?:(?!Evt|Target).)', 'getStyle', 'getSclass', 'getZclass', 'HTML_$',

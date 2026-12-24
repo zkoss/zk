@@ -284,6 +284,7 @@ function toLogMsg(ars: (Element | zk.Widget)[] | JQuery | IArguments, detailed):
 			else msg.push(jq.nodeName(ar), '#', (ar as HTMLElement).id);
 		} else if (detailed && ar && (typeof ar == 'object') && !(ar instanceof Node)) {
 			var s = ['{\n'];
+			// eslint-disable-next-line @typescript-eslint/no-for-in-array -- a plain object here: an array took the first branch
 			for (var v in ar)
 				s.push(v, ':', ar[v] as never, ',\n');
 			if (s[s.length - 1] == ',\n')
@@ -1829,10 +1830,10 @@ class Buffer extends Array<string> {
 	override pop(): string | undefined {
 		throw 'Wrong usage here! Please run the script `zk.Buffer = Array;` instead.';
 	}
-	override slice(start?: number | undefined, end?: number | undefined): string[] {
+	override slice(start?: number, end?: number): string[] {
 		throw 'Wrong usage here! Please run the script `zk.Buffer = Array;` instead.';
 	}
-	override sort(compareFn?: ((a: string, b: string) => number) | undefined): this {
+	override sort(compareFn?: (a: string, b: string) => number): this {
 		throw 'Wrong usage here! Please run the script `zk.Buffer = Array;` instead.';
 	}
 }
