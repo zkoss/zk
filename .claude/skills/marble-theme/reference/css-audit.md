@@ -190,7 +190,8 @@ dead code. Judge against rendered DOM if you pursue it at all.
 The mechanical core is meant to stay on as a standing gate:
 
 - Keep `.stylelintrc.json` as-is. It is a **focused** rule set (duplication /
-  redundancy / dead CSS), deliberately NOT `stylelint-config-standard` — the full
+  redundancy / dead CSS, and invalid properties, values, units, hex colors and
+  calc() operators), deliberately NOT `stylelint-config-standard` — the full
   standard set buries the real signal under a large number of stylistic complaints (it flags
   every `.z-*` class, every required `-webkit-` prefix, intentional cascade).
 - `npm run lint:css` reports only. **Do not** blindly `stylelint --fix` this repo:

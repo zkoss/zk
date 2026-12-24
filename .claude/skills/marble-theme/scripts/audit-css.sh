@@ -11,7 +11,8 @@
 # The standing build gate is `npm run lint:css`, not this script.
 #
 # Checks:
-#   1. stylelint  — duplication / redundancy / dead CSS (via the repo .stylelintrc.json)
+#   1. stylelint  — duplication / redundancy / dead CSS, and invalid properties, values,
+#      units, hex colors and calc() operators (via the repo .stylelintrc.json)
 #   2. orphan tokens — design tokens with zero var() references anywhere
 #   3. hardcoded colors — bare hex / rgb() / rgba() NOT inside a var(--x, …) fallback
 #   4. duplicate box-shadow — identical literal shadow strings shared across files
@@ -79,8 +80,8 @@ emit "- css root:        \`${CSS_ROOT#$PROJECT_ROOT/}\`"
 emit "- component root:  \`${COMPONENT_ROOT#$PROJECT_ROOT/}\`"
 emit ""
 
-# ── Check 1: stylelint (duplication / redundancy / dead CSS) ─────────────────
-emit "## D. stylelint (in-file duplication / redundancy)"
+# ── Check 1: stylelint (duplication / redundancy / dead CSS / invalid CSS) ───
+emit "## D. stylelint (in-file duplication / redundancy / invalid CSS)"
 emit ""
 LINT_GLOB="$CSS_ROOT/**/*.css"
 # Merge stderr — stylelint's JSON formatter may write to either stream depending
