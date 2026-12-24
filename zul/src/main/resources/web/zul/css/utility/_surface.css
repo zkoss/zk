@@ -9,7 +9,7 @@
 @layer zk-utilities {
 
 .z-paper {
-    background-color: var(--zk-color-surface);
+    background-color: var(--zk-paper-bg);
     border-radius: var(--zk-shape-card);
     box-shadow: var(--zk-elevation-card);
     padding: var(--zk-spacing-4);

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-6.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 23 12:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?init class="org.zkoss.zktest.test2.F110_ZK_6361Init" read="true"?>
+<zk>
+	<label multiline="true">
+		Delete the zkColorScheme cookie and open F110-ZK-6361-4.zul?to=-6: the forwarded page is light,
+		and the label below, read by the page's initiator, shows LIGHT.
+	</label>
+	<label id="read"/>
+	<zscript>read.setValue("" + execution.getAttribute("zk6361Read"));</zscript>
+</zk>

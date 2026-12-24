@@ -2,6 +2,8 @@ ZK 11.0.0
 * Features
   ZK-6365: Marble: add tokens for the checkbox box size and border width
   ZK-6373: Move the Theme Pack and WCAG themes to zkmax, selectable with org.zkoss.theme.preferred
+  ZK-6361: Support a dark theme for Marble
+  ZK-6431: Marble: success and warning use an emerald and a more orange hue, keeping AA on the hover tint
 
 * Bugs
   ZK-6352: Merge the duplicate selector blocks in the zkmax cascader, searchbox and multislider CSS
@@ -20,6 +22,13 @@ ZK 11.0.0
   ZK-6382: zk.xsd rejects supported zk.xml elements and zul.xsd declares wrong biglistbox and audio attributes
   ZK-6387: zul.xsd does not declare attributes and events that components support
   ZK-6422: Window: a modal window ends 1px left of centre in Firefox
+  ZK-6412: Checkbox: toggle mold keeps its label at full opacity when disabled
+  ZK-6413: Chip: close icon of a disabled closable chip is dimmed twice and nearly invisible
+  ZK-6414: Combobutton: toolbar mold keeps its enabled border colour when disabled
+  ZK-6415: Cascader: first column opens at 160px, then jumps to the popup's full width
+  ZK-6428: Listbox / Tree: select-all checkbox in the header has no pointer cursor, unlike the row checkboxes
+  ZK-6430: Tabbox (Marble): panels have a border on three sides but the tab bar has none, so the box is open at the top
+  ZK-6437: Navbar: hover or a badge update takes the focus from the field the user is typing in (za11y)
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
@@ -30,6 +39,13 @@ ZK 11.0.0
     and put org.zkoss.theme:iceblue (and org.zkoss.theme:iceblue_c for the compact variants) of the
     same version on the class path; a Maven or Gradle build has to add them. If one is missing, a
     warning is logged and the default theme is used.
+  + Marble needs Chrome or Edge 122+, Safari 18+ (macOS and iOS) or Firefox 128+, and its dark
+    color scheme Chrome or Edge 123+; an older browser computes some theme colors incorrectly. See
+    the browser compatibility of oklch() (relative syntax) and light-dark() on MDN:
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch
+    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark
+  + Marble's light scheme changes too: badges take the fill and white label of the filled buttons, and
+    notifications, toasts and errorboxes take a light tint of their status color.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice

@@ -53,6 +53,7 @@ than whether one widget is correct. Under `web/usecase/`.
 | `usecase/account-settings.zul` | Account Settings | Tabbed settings, grouped inputs |
 | `usecase/sign-in.zul` | Sign-In | Centred single-purpose card |
 | `usecase/brand-switcher.zul` | Brand Presets | Seed-colour override at runtime (`BrandSwitcherVM`) |
+| `usecase/dark-mode.zul` | Dark Mode | Light / dark / auto color scheme at runtime, with the brand presets (`ColorSchemeSwitcherVM`) |
 
 ### Components — one widget per page
 
@@ -129,8 +130,8 @@ PREVIEW_URL=http://127.0.0.1:8085 node scripts/verify-playwright.mjs [--url <pre
 
 `--url` overrides `PREVIEW_URL`.
 
-`scripts/verify-playwright.mjs` runs the fixed verification and reports only what is new. Run 1 is `chromium` and
-`compact` with the screenshots compared; run 2 is every other project in `playwright.config.ts` except
+`scripts/verify-playwright.mjs` runs the fixed verification and reports only what is new. Run 1 is `chromium`,
+`compact` and `dark` with the screenshots compared; run 2 is every other project in `playwright.config.ts` except
 `forced-colors-gallery`, with `--ignore-snapshots`. Both use `--update-snapshots=none`, so nothing is written to
 `doc/screenshots`. The script has no `-g`, no `--update-snapshots` and no project option, and refuses to run while
 `UPDATE_FONT_BASELINE`, `FOCUS_SCAN_UPDATE`, `POPUP_MAX_DIFF`, `POPUP_THRESHOLD` or `CSS_COVERAGE` is set (they rewrite

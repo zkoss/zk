@@ -17,11 +17,11 @@
   a plausible static CodeMirror-shaped subtree so the chrome + gutter + dark-surface rules can be
   seen without a live editor instance.
 
-  LIGHT-MODE SYNTAX COLOR NOTE: CodeMirror's light-mode `defaultHighlightStyle` is its own,
-  un-themed default — Marble exposes NO --zk-codeeditor-token-* knobs for light mode (only dark
-  mode is customized, per Codeeditor.ts `_themeExtension()`). So light-mode code samples below
-  render as plain monospace text in the field foreground, not fake syntax colors — coloring them
-  would imply a themed value that does not exist.
+  LIGHT-MODE SYNTAX COLOR NOTE: on a light page no --zk-codeeditor-token-* knob changes the
+  syntax colors; they are ZK's copy of CodeMirror's light ones (Codeeditor.ts `lightHighlightStyle`).
+  On a dark page the same editor reads those knobs, except function, tag and attribute. So the
+  light-mode code samples below render as plain monospace text in the field foreground, not fake
+  syntax colors — coloring them would imply a themed value that does not exist.
 
   DARK-MODE SYNTAX COLOR NOTE: the ten --zk-codeeditor-token-* custom properties ARE the real,
   documented styling surface for dark mode, each with ZK-core's own literal VS Code Dark+ fallback
@@ -187,18 +187,14 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
 }
 .cm-content .code-line { display: block; }
 
-/* Caret: mockup-only static glyph (a real caret blinks). NOT theme-controlled and no longer a
-   contract row — c19/c27 were retired 2026-09-08. `.cm-cursor` is created by CodeMirror's
-   `drawSelection` extension, which the CE build does not load, so what paints is the BROWSER's
-   native caret: `caret-color` falls back to the UA default, pure black on light and pure white
-   on dark, NOT the theme foregrounds. The colours below are hard-coded to match that reality —
-   do not retoken them to --zk-codeeditor-fg/-color, which is what the removed rules tried. */
+/* Caret: mockup-only static glyph. CodeMirror's base theme sets the real `caret-color`, which only the default
+   editor on a dark page overrides; this mock-up draws a light page, so its colours stay hard-coded. */
 .mock-caret {
     display: inline-block;
     width: 1px;
     height: 1em;
     vertical-align: text-bottom;
-    background-color: #000;                       /* UA default caret, not a theme token */
+    background-color: #000;                       /* CodeMirror's caret colour, not a theme token */
     margin-left: -1px;
 }
 
@@ -225,7 +221,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
     color: var(--zk-codeeditor-gutter-color);                       /* c25 */
     border-right-color: transparent;                                /* c26 */
 }
-.z-codeeditor-dark .mock-caret { background-color: #fff; } /* UA default caret, not a theme token */
+.z-codeeditor-dark .mock-caret { background-color: #fff; } /* CodeMirror's caret colour, not a theme token */
 
 /* Mockup-only helpers (not part of the component contract) */
 .no-gutter-note { font-style: italic; }

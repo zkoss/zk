@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6361-4.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 18:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?init class="org.zkoss.zktest.test2.F110_ZK_6361Init"?>
+<?root-attributes data-color-scheme="dark"?>
+<?forward uri="/test2/F110-ZK-6361${param.to}.zul"?>
+<zk>
+	If you see this, the page did not forward.
+</zk>

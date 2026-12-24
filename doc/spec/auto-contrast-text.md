@@ -35,7 +35,7 @@ Pure CSS relative-color syntax. Read the background's OKLCH lightness `l`, emit 
 
 `clamp(0, (threshold - l) * infinity, 1)` collapses to lightness **1** (white) when `l < threshold`
 and **0** (black) when `l > threshold`; chroma/hue `0 0` make it grayscale.
-- **Browser support = Marble's baseline exactly**: Chrome 119+, Safari 16.4+, Firefox 128+.
+- **Browser support = Marble's baseline exactly**: Chrome 122+, Safari 18+, Firefox 128+.
 - The background must live in a CSS variable (`--bg`) so `oklch(from …)` can read it.
 - Limitations: a hard black/white step (not WCAG-optimal per hue), and it doesn't handle
   translucent backgrounds.
@@ -53,8 +53,10 @@ a background's lightness. It does not solve auto-contrast.
 
 ## Part B — What Marble actually has
 
-**Verdict: Marble does not implement automatic (bidirectional) light-vs-dark text selection.** It is
-a consciously deferred gap. What it has instead:
+**Verdict: in the light scheme Marble does not implement automatic (bidirectional) light-vs-dark text
+selection.** It is a consciously deferred gap. In dark, each role's `on-<role>` token picks a light or
+a dark label from the role color's lightness, the threshold technique of Part A. What the light scheme
+has instead:
 
 1. **Extensive `oklch(from …)` derivation** — `tokens/_colors.css` derives containers,
    on-containers, inverse-primary, and `-fill` tokens from a seed (e.g.
@@ -63,14 +65,14 @@ a consciously deferred gap. What it has instead:
 
 2. **A one-directional lightness cap on solid fills** — `tokens/_colors.css`:
    `--zk-color-primary-fill: oklch(from var(--zk-color-primary) min(l, 0.54) c h)` and siblings.
-   `min(l, 0.54)` darkens a fill only when it is too light, so **white text always clears WCAG AA
+   In light, `min(l, 0.54)` darkens a fill only when it is too light, so **white text always clears WCAG AA
    (≥ 4.5:1) on any brand hue**. This is *partial* adaptation — it always keeps white text; it never
    flips to dark text on a light background. Not general auto-contrast.
 
 3. **MD3 `on-*` token pairing** — full set in `tokens/_colors.css` (on-primary, on-secondary,
-   on-error, on-warning, on-success, on-surface, on-status, …). Solid-fill foregrounds are hardcoded
-   `#ffffff`; only the `*-on-*-container` variants are `oklch(from …)`-derived tone pairs. None is
-   contrast-computed.
+   on-error, on-warning, on-success, on-surface, on-status, …). In light, solid-fill foregrounds are
+   hardcoded `#ffffff`; only the `*-on-*-container` variants are `oklch(from …)`-derived tone pairs. None is
+   contrast-computed there.
 
 4. **Chips already pair bg + fg** — `js/zul/wgt/css/chip.css` pairs `--zk-chip-bg` with
    `--zk-chip-color` for each severity (`info`, `success`, `warning`, `error`, `neutral`).

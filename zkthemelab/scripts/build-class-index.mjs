@@ -12,6 +12,8 @@
 //                                     Playwright tests against such a server: a Tree loses its ROD spacers.
 //   -Djava.awt.headless=true          captcha.zul draws with AWT; without it the server JVM aborts (exit 134).
 // Refuses a busy port, and stops only the server it started. Exits 1 (and writes nothing) if any page fails to load.
+
+// The pages of DEVICE_PAGES ask for the camera on load (preview.zul includes camera.zul): never opened, entries kept.
 import { chromium } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,6 +29,7 @@ const SERVER_JAVA_OPTIONS = '-Dorg.zkoss.zul.client.rod=false -Djava.awt.headles
 const SERVER_LOG = path.join(ZKTHEMELAB_DIR, 'build/class-index-server.log');
 const SERVER_START_TIMEOUT_MS = 15 * 60000; // a cold composite build takes minutes
 const VIEWPORT = { width: 1280, height: 900 };
+const DEVICE_PAGES = ['camera.zul', 'barcodescanner.zul', 'pv/camera-guard.zul', 'pv/barcodescanner-guard.zul', 'preview.zul'];
 const PAGE_TIMEOUT_MS = 60000;
 
 function parsePort(argv) {
@@ -140,7 +143,14 @@ async function indexPages(baseUrl) {
   const context = await browser.newContext({ viewport: VIEWPORT });
   const pages = {};
   const errors = {};
+  // The committed index: the file on disk may be missing or hold conflict markers, which this run repairs.
+  const current = JSON.parse(execFileSync('git', ['show', 'HEAD:./doc/class-index.json'], { cwd: ZKTHEMELAB_DIR }).toString()).pages;
   for (const file of pagesToIndex()) {
+    if (DEVICE_PAGES.includes(file)) {
+      if (current[file]) pages[file] = current[file];
+      else console.warn(`${file}: no entry to keep, left out of the index`);
+      continue;
+    }
     const page = await context.newPage();
     try {
       const response = await page.goto(`${baseUrl}/${file}`, { waitUntil: 'networkidle', timeout: PAGE_TIMEOUT_MS });

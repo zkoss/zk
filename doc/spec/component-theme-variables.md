@@ -3,7 +3,7 @@
 > **Feature name:** *Component Theme Variables* (CTV). The individual `--zk-<comp>-*` custom
 > properties are the theme variables; this doc also calls a single one a **knob** informally.
 > This is a **declarative CSS custom-property** surface — there is **no** JS/Java call API (that
-> role belongs to `MarbleBrand` / `MarbleDensity`).
+> role belongs to `MarbleBrand` / `MarbleDensity` / `MarbleColorScheme`).
 
 Marble's tokens recolor the *whole* theme coherently (see [brand-override.md](brand-override.md))
 and resize it coherently (see [data-dense-mode.md](data-dense-mode.md)). But enterprise
@@ -135,6 +135,9 @@ Since unlayered rules always beat layered ones, the mechanics are:
 3. **Consume without a fallback** (`var(--zk-button-bg)`, not `var(--zk-button-bg, …)`): the
    default is defined once, at `:root`, keeping the knob discoverable in DevTools and avoiding
    a fallback that could drift from the `:root` default.
+   The one exception is `--zk-window-floating-bg`: its default is the `--zk-window-bg` each
+   window inherits, which a `:root` value would resolve once and hide a region override from. It
+   is declared `initial` at `:root` and consumed with that fallback (`window.css`).
 4. **Curate the surface.** Expose the themeable essentials (fill / text / border / radius / key
    states / size) — not every property. A knob is a supported contract; keep the set small.
 5. **Typography stays global — it is not a component knob.** Font size / weight / line-height /
@@ -226,7 +229,7 @@ against the border and paints opaque.
 specificity does not read the base knobs. It keeps its semantic color under any base override.
 
 **Reason.** The variant's color carries meaning (status, severity or context). The entries say
-this for progressmeter ("keep their own semantic colors") and badge ("keep their semantic color");
+this for progressmeter ("keep their own semantic colors") and badge ("keep their semantic pair");
 notification and toast state that their warning and error variants are unaffected by an override
 (CTV-7).
 
@@ -238,7 +241,7 @@ notification and toast state that their warning and error variants are unaffecte
 - progressmeter: secondary, success, warning and error variants. Only the default bar responds to
   an override.
 - combobutton: toolbar mold.
-- toolbar and toolbarbutton: app-bar context (under `.z-north`). The toolbar's `.z-toolbar-tabs`
+- toolbar and toolbarbutton: app-bar context (under `.z-north`: the brand color in light, the container step in dark). The toolbar's `.z-toolbar-tabs`
   variant (transparent, no border) also stays on base tokens. The entry records no reason for the
   tabs variant beyond that.
 - slider: sphere mold thumb gradient.
@@ -259,8 +262,8 @@ knobs on that same element. That shadows a `:root` or region override for the el
   the indicator is a child of it, so a per-severity rule on the indicator would shadow any inherited
   value. The default `info` fill is therefore routed through the base knob with no info-specific
   rule, so a default badge can be overridden by region or inline. The non-default severities pin
-  the fill per variant. The foreground and radius knobs have no per-severity override and apply to
-  every badge. The dot-mode radius stays hardcoded.
+  the fill and the foreground per variant. The radius knob has no per-severity override and applies
+  to every badge. The dot-mode radius stays hardcoded.
 
 ### Defaults on the element are hoisted
 
@@ -286,11 +289,13 @@ directly or keep their own colors.
   `--zk-checkbox-border-width` size the box; the hover ring, the glyph, the hidden input and the
   EE tablet margin derive from them, and the ring keeps its diameter whatever the box size
   (supported range in the knob comment).
-- **notification:** info (default) variant and untyped card only. Warning and error variants pin
-  their own colors. `Notification.show()` turns a `null` type into `info`, so an untyped card is
+- **notification:** info (default) variant and untyped card only. Warning and error variants take
+  their fills from `--zk-notification-warning-bg` and `--zk-notification-error-bg` and pin their
+  text colors. `Notification.show()` turns a `null` type into `info`, so an untyped card is
   reachable only through `Clients.showNotification()` with no type.
 - **toast:** info (default) variant only. `Toast.show()` always defaults a `null` type to `info`,
-  so there is no untyped card. Warning and error variants pin their own colors.
+  so there is no untyped card. Warning and error variants take their fills from
+  `--zk-toast-warning-bg` and `--zk-toast-error-bg` and pin their text and icon colors.
 - **doublespinner:** shares the spinner ruleset and reads the spinner knobs; it has no knobs of its own.
 - **paging:** the jump-to-page input renders only in the default mold; the numbered page buttons and
   the current-page indicator render only in the `os` mold. The Playwright test reads the `os` mold,
@@ -346,7 +351,7 @@ interactive hover).
   class. Drag feedback is the native browser cursor only (verified against `Dropupload.ts` and
   `.java`).
 - **colorbox:** has resting and hover states but no focus or open border state, so no focus knob.
-  Its disabled state keeps the resting outline literal rather than the hover knob, the same
+  Its disabled border is `--zk-color-disabled-outline` rather than the hover knob, the same
   treatment as datebox, timebox and timepicker.
 
 ### Focus ring stays global
@@ -369,8 +374,8 @@ background stays on the base surface token, so an override of the background is 
 the disabled state, where it would lose its state distinction. The other entries cite the same
 convention (button, input, rating) and record no further reason.
 
-**Affected.** Nearly every family. Components that use their own treatment: chosenbox (its own
-surface token), navitem (its own disabled literal), colorbox (resting outline literal), codeeditor
+**Affected.** Nearly every family. Components that use their own treatment: navitem (its text reads
+`--zk-color-disabled`), codeeditor
 (the shared disabled-opacity token).
 
 ### Error and invalid states
@@ -387,30 +392,24 @@ The text-field (input) family is the exception: it exposes an error border-color
 
 **Rule.** These defaults are literals, or values that are not theme tokens, on purpose.
 
-- **Zero regression:** the stock hover literal is kept in grid and biglistbox "for zero regression".
-  The same convention applies to organigram's hover fill and combobox's item hover; those entries
-  record no separate reason.
 - **No token to derive from:** the carousel arrow's hover darkening, a hand-picked darkening of the
   scrim.
-- **Glyph inside a data URI:** the selectbox chevron and the checkbox check and dash glyphs. A custom
-  property cannot be interpolated inside a `url()` string, so their color stays hardcoded.
-- **Reads only against a filled background:** the combobutton divider. It is kept as a literal and
-  not promoted to a token.
+- **Glyph inside an image file:** the selectbox fallback chevron. A custom property cannot reach
+  inside a `url()` image, so its color stays hardcoded.
 - **Visible over imagery:** the carousel overlay chrome. Its light voice is brand-independent, not
   the on-primary token, because a light-primary rebrand would flip on-primary dark over arbitrary
-  slide imagery. The exception is the active indicator pill: it is the one overlay part that uses
+  slide imagery. The exception is the active indicator pill: it is the one overlay part, the focus ring aside, that uses
   brand tokens (primary fill, on-primary ring), so it reads on light slides. Inactive dots keep the
-  scrim and inverse-on-surface voices. The cropper's selection geometry stays literal white, an
-  intentional Jcrop visibility convention over a dimmed photo.
+  scrim, with the inverse-on-surface voice in light and the on-surface voice in dark. The cropper's
+  selection geometry stays literal white, an intentional Jcrop visibility convention over a dimmed photo.
 - **Contrast:** the codeeditor dark surface (see the next group).
-- **Badge colors:** the info fill is a bright tone derived from the (deliberately dark) info token,
-  so it sits with the four bright `status-*` siblings. The foreground is dark, not white, because
-  every badge fill is a bright tone and MD3 pairs a light tone with a dark on-color.
 
 ### Codeeditor dark surface (measured 2026-09-08)
 
 **Rule.** The dark surface is a literal near-black, not a theme token. The dark border and focus
-pairs are separate from the light ones.
+pairs are separate from the light ones. Under the dark color scheme ([dark-mode.md](dark-mode.md))
+`--zk-codeeditor-background` takes `--zk-color-surface-container-lowest`, the darkest step of the
+dark surface ladder, so the editor sits below the page's surface.
 
 **Reason (measured 2026-09-08).**
 - **Surface:** all twelve foregrounds clear WCAG AA on `#1e1e1e` (worst 4.52:1). Five fail on

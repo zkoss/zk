@@ -1,7 +1,7 @@
 <?page title="Collapsed groupbox" contentType="text/html;charset=UTF-8"?>
 <!-- Fixture for interaction-states.spec.ts: closed groupboxes in both molds, with a caption and with a plain title,
-     two open closable ones the spec collapses by clicking the caption, and an open one whose caption carries an
-     icon. Lives under pv/ so gallery-scan and forced-colors-gallery do not pick it up as a page. -->
+     two open closable ones the spec collapses by clicking the caption, an open one whose caption carries an
+     icon, and three non-closable ones, one with a button in its caption. Lives under pv/ so gallery-scan and forced-colors-gallery do not pick it up as a page. -->
 <zk>
 <vlayout spacing="16px">
     <groupbox id="defaultCaption" sclass="gc-default-caption" width="360px" height="200px" closable="true" open="false">
@@ -21,5 +21,12 @@
     <groupbox id="openIcon" sclass="gc-open-icon" width="360px" closable="true">
         <caption label="Caption with icon" iconSclass="z-icon-home"/>Visible content
     </groupbox>
+    <groupbox id="readonlyCaption" sclass="gc-readonly-caption" width="360px" closable="false">
+        <caption label="Not closable, caption" iconSclass="z-icon-home"/>Visible content
+    </groupbox>
+    <groupbox id="readonlyButton" sclass="gc-readonly-button" width="360px" closable="false">
+        <caption label="Not closable, button"><button iconSclass="z-icon-home"/></caption>Visible content
+    </groupbox>
+    <groupbox id="readonlyTitle" sclass="gc-readonly-title" width="360px" closable="false" title="Not closable, title">Visible content</groupbox>
 </vlayout>
 </zk>

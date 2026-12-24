@@ -64,13 +64,13 @@
     background-color: var(--zk-color-status-warning);
 }
 .z-progressmeter-warning.z-progressmeter {
-    background-color: var(--zk-color-warning-container);
+    background-color: color-mix(in srgb, var(--zk-color-status-warning) 20%, transparent);
 }
 
 .z-progressmeter-error .z-progressmeter-image {
     background-color: var(--zk-color-error);
 }
 .z-progressmeter-error.z-progressmeter {
-    background-color: var(--zk-color-error-container);
+    background-color: color-mix(in srgb, var(--zk-color-status-error) 20%, transparent);
 }
 }

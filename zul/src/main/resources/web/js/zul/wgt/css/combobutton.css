@@ -212,9 +212,12 @@
     border-left-color: transparent;
 }
 
+.z-combobutton-toolbar[disabled] {
+    border-color: var(--zk-color-disabled-container);
+}
+
 .z-combobutton-toolbar[disabled] .z-combobutton-content {
     background-color: transparent;
-    border-color: var(--zk-color-disabled-container);
     color: var(--zk-color-disabled);
 }
 

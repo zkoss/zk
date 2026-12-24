@@ -2,7 +2,9 @@ package zk.example;
 
 import org.zkoss.bind.annotation.BindingParam;
 import org.zkoss.bind.annotation.Command;
+import org.zkoss.bind.annotation.Init;
 import org.zkoss.bind.annotation.NotifyChange;
+import org.zkoss.zk.ui.Executions;
 import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zul.theme.MarbleBrand;
 
@@ -25,8 +27,19 @@ import org.zkoss.zul.theme.MarbleBrand;
  */
 public class BrandSwitcherVM {
 
+    private static final String BRAND_ATTRIBUTE = "zk.example.brand";
+
     /** Preset token, or "custom" while an arbitrary picked color is active. */
     private String currentBrand = "default";
+
+    @Init
+    public void init() {
+        // The SPA keeps one document across pages, so the brand picked on another page is still applied.
+        Object chosen = Executions.getCurrent().getDesktop().getAttribute(BRAND_ATTRIBUTE);
+        if (chosen != null) {
+            currentBrand = (String) chosen;
+        }
+    }
 
     public String getCurrentBrand() {
         return currentBrand;
@@ -41,7 +54,7 @@ public class BrandSwitcherVM {
         } catch (IllegalArgumentException e) {
             target = MarbleBrand.Brand.DEFAULT;
         }
-        this.currentBrand = target.token();
+        choose(target.token());
         // Drop any custom inline seed first — an inline style wins over the
         // [data-brand] rule, so leaving it would mask the preset.
         Clients.evalJavaScript(
@@ -57,10 +70,15 @@ public class BrandSwitcherVM {
         }
         // Clear any preset and pin the picked seed inline. Whole palette derives
         // from it via the oklch(from …) cascade, exactly as a static :root rule would.
-        this.currentBrand = "custom";
+        choose("custom");
         Clients.evalJavaScript(
                 "document.documentElement.removeAttribute('data-brand');"
                 + "document.documentElement.style.setProperty('--zk-color-primary','" + color + "')");
+    }
+
+    private void choose(String brand) {
+        currentBrand = brand;
+        Executions.getCurrent().getDesktop().setAttribute(BRAND_ATTRIBUTE, brand);
     }
 
     /** Allowlist so the value can be inlined into the JS string literal safely

@@ -73,9 +73,12 @@ standalone apps are unaffected.
 When opened, ZK floating widgets (combobox/bandbox dropdowns, menupopup, tooltip, errorbox,
 notification, overlapped/modal window) are moved to `document.body` via `makeVParent()`, i.e.
 **outside `.z-page`**. The `@scope (.z-page)` reset therefore does not reach an open float, so
-in embed mode a float's custom scrollbar styling falls back to the browser default. Box-sizing
-is unaffected — Marble's component CSS already sets it on the float roots. This matches the
-behavior of ZK's legacy `.z-page `-prefix approach.
+in embed mode a float's custom scrollbar styling falls back to the browser default. A native link in
+a float keeps the browser's link colour too, unless it is inside an `<html>` component, which brings
+its own, or in a `z-popup-tooltip` under `dark` or `auto`, where it takes `--zk-color-primary` in
+light and `--zk-color-inverse-primary` in dark. Box-sizing is unaffected — Marble's component CSS
+already sets it on the float roots. This matches the behavior of ZK's legacy `.z-page `-prefix
+approach.
 
 ## Tests
 
@@ -86,5 +89,5 @@ behavior of ZK's legacy `.z-page `-prefix approach.
 - `reset-embed.css` is `@scope (.z-page)`-confined with the frame dropped;
 - the extracted reset still takes effect (body `margin:0`, widgets `border-box`).
 
-Run: `npx playwright test --config zkthemelab/src/test/playwright/playwright.config.ts --project reset`
+Run: `cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project reset`
 (needs the preview app: `cd zkthemelab && ./gradlew appRun -PhttpPort=8085`).

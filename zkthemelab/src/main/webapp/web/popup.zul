@@ -39,7 +39,7 @@
     </h:div>
 
     <h:div class="z-mb-6">
-        <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-4"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Dark tooltip (z-popup-tooltip)</h:span></h:div>
+        <h:div class="z-text-uppercase z-border-bottom z-pb-2 z-mb-4"><h:span class="z-text-xs z-fw-semibold z-text-secondary">Tooltip style (z-popup-tooltip)</h:span></h:div>
         <h:div class="z-py-3">
             <button label="Click" sclass="z-button-outlined" popup="tt" />
         </h:div>

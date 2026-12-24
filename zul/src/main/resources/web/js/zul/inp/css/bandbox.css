@@ -56,7 +56,7 @@
 }
 
 .z-bandbox-input::placeholder {
-    color: var(--zk-color-on-surface-variant);
+    color: var(--zk-color-on-surface-muted);
     opacity: 1;
 }
 
@@ -135,7 +135,7 @@
     opacity: var(--zk-state-disabled-opacity);
     pointer-events: none;
     background-color: var(--zk-color-surface-container-low);
-    border-color: var(--zk-color-outline-variant);
+    border-color: var(--zk-color-disabled-outline);
 }
 
 /* ─── Invalid variant ─────────────────────────────────────────────────── */

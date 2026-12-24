@@ -101,11 +101,6 @@ public class F110_ZK_6084_NavitemDismissTest extends WebDriverTestCase {
 		hoverLeafItem();
 	}
 
-	/**
-	 * A nav's child list is hover-revealed content too, but dismissible for a different reason:
-	 * za11y moves focus into the nav as it opens, so ZK's own Escape handling reaches it. Nothing
-	 * here added that, so this is the case that catches it silently going away.
-	 */
 	@Test
 	public void escapeAlsoClosesTheHoverOpenedNavPopup() {
 		connectAndParkPointer();

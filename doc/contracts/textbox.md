@@ -67,12 +67,12 @@ State selectors below reference the **anchor selectors** above. The check applie
 | c6 | default | border | `1px solid var(--zk-input-border-color)` | `DESIGN.md` "Border Rules" | yes (`--zk-input-border-color`) |
 | c7 | default | border-radius | `var(--zk-input-radius)` | `DESIGN.md` "Corner Radii" | **yes** (`--zk-input-radius`, `--zk-shape-input`) |
 | c8 | default | transition-duration | `var(--zk-motion-duration-standard)` | `DESIGN.md` "Motion" | **yes** (`--zk-motion-duration-standard`) |
-| c9 | default | ::placeholder color | `var(--zk-color-on-surface-variant)` | `DESIGN.md` "Text Colors" | yes (`--zk-color-on-surface-variant`) (**hard to measure**) |
+| c9 | default | ::placeholder color | `var(--zk-color-on-surface-muted)` | `DESIGN.md` "Text Colors" | yes (`--zk-color-on-surface-muted`) (**hard to measure**) |
 | c10 | default + force :hover via CDP | border-color | `var(--zk-input-border-color-hover)` | `DESIGN.md` "Border Rules" | yes (`--zk-input-border-color-hover`) |
 | c11 | default + Tab focus | border-color | `var(--zk-input-border-color-focus)` | `DESIGN.md` "Border Rules" | yes (`--zk-input-border-color-focus`) |
 | c12 | default + Tab focus | border-width | 2px | `DESIGN.md` "Border Rules" | no |
 | c13 | disabled | opacity | `var(--zk-state-disabled-opacity)` | `DESIGN.md` "State-Layer Overlays" | yes (`--zk-state-disabled-opacity`) |
-| c14 | readonly | background-color | `var(--zk-color-surface-container-low)` (≠ `var(--zk-input-bg)`) | `DESIGN.md` "Surface Palette" | yes (`--zk-color-surface-container-low`) |
+| c14 | readonly | background-color | `var(--zk-color-surface-container-low)` (≠ `var(--zk-input-bg)`, except on a dark `.z-paper`, whose fill is this token) | `DESIGN.md` "Surface Palette" | yes (`--zk-color-surface-container-low`) |
 | c15 | invalid | border-color | `var(--zk-input-border-color-error)` | `DESIGN.md` "Brand & Status Colors" | yes (`--zk-input-border-color-error`) |
 | c16 | textarea | min-height | ≥ 64px | inferred | no |
 | c17 | default + Tab focus | content edge (`border-left + padding-left`) | **== rest (±0px)** — padding compensates the 2px border | marble-theme reference/focus-affordance-no-layout-shift.md | no |

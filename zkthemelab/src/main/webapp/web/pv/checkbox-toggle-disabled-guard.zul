@@ -1,0 +1,10 @@
+<?page title="Checkbox toggle disabled" contentType="text/html;charset=UTF-8"?>
+<zk>
+<vlayout spacing="16px">
+    <checkbox id="defaultOff" label="Checkbox disabled" disabled="true"/>
+    <checkbox id="switchOff" mold="switch" label="Switch disabled" disabled="true"/>
+    <checkbox id="toggleOff" mold="toggle" label="Toggle disabled" disabled="true"/>
+    <checkbox id="toggleOnChecked" mold="toggle" label="Toggle disabled, checked" checked="true" disabled="true"/>
+    <checkbox id="toggleEnabled" mold="toggle" label="Toggle enabled"/>
+</vlayout>
+</zk>

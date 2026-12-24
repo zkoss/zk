@@ -70,7 +70,7 @@
 }
 
 .z-datebox-input::placeholder {
-    color: var(--zk-color-on-surface-variant);
+    color: var(--zk-color-on-surface-muted);
     opacity: 1;
 }
 
@@ -143,7 +143,7 @@
     pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
-    border-color: var(--zk-color-outline-variant);
+    border-color: var(--zk-color-disabled-outline);
 }
 
 /* ─── Open state ───────────────────────────────────────────────────────────── */
@@ -225,6 +225,10 @@
     border-radius: 0;
     box-shadow: none;
     min-width: 100%;
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-datebox-popup .z-calendar-header {
+    background-color: light-dark(var(--zk-calendar-bg), transparent);
 }
 
 /* Time section inside datebox popup */
@@ -369,6 +373,10 @@
             transform var(--zk-motion-duration-standard) var(--zk-motion-easing-standard),
             display var(--zk-motion-duration-standard) allow-discrete,
             overlay var(--zk-motion-duration-standard) allow-discrete;
+    }
+
+    :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-datebox-timezone > select::picker(select) {
+        background-color: light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
     }
 
     .z-datebox-timezone > select:open::picker(select) {

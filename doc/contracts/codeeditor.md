@@ -55,7 +55,7 @@ mockup-rationale: see mockup-needed above — condition (1), no ZKDoc image, for
   restates them) record the two-family knob split and the WCAG measurement backing the literal
   dark-surface default.
 - `doc/spec/important-inventory.md` — the "Beats a third-party stylesheet injected UNLAYERED at
-  runtime" section records the live A/B evidence for all nine `!important` declarations this
+  runtime" section records the live A/B evidence for the `!important` declarations this
   component's CSS carries (and the one that was tested and found *removable*, `.cm-scroller`
   `font-size`) — cited per-row in Expected values below rather than repeated here.
 - ZKDoc canonical: none found — see `mockup-needed` above.
@@ -89,7 +89,7 @@ square corners to the rounded frame). This is the same mechanism the wrapper-bor
 family (datebox/timebox/spinner/bandbox/timepicker) already uses, but for an unrelated structural
 reason — their constraint is min-height-pinned children fighting a shrinking content box; codeeditor
 has no padding to shrink from at all. CodeMirror's own default `outline: 1px dotted` on `.cm-focused`
-is suppressed (`outline: none !important` — one of the nine irreducible `!important`s, since that
+is suppressed (`outline: none !important` — an irreducible `!important`, since that
 outline is unlayered) so only the theme's own ring reads, avoiding a double ring one pixel apart.
 
 **The ring is drawn on an `::after` overlay, not on the root — and for this component that is
@@ -147,10 +147,10 @@ fill alone reads ~16.6:1 against the page); it was the state *change* that was i
 why an assertion that merely compares two states for inequality cannot catch it. Hover is
 deliberately **not** a full mirror of the light pair, which would land near `rgb(252)` and read as
 a white halo around a black box; `--zk-codeeditor-dark-border-color-hover` clears the 3:1 UI-state bar at 3.17:1
-without that. Focus needs no dark variant (primary blue is already 3.45:1 on the fill) but must be
-**re-asserted** after the dark hover rule (c31), since the shared `:focus-within` rule sits earlier
+without that, on a light page (on a dark page the frame takes the shared pair). Focus takes its own dark knob (`--zk-codeeditor-dark-border-color-focus`; c31, c31b, c33) and must be
+**re-asserted** after the dark hover rule, since the shared `:focus-within` rule sits earlier
 in the file at equal specificity. The dark gutter is kept **flush** with the surface (`background-color` identical to the
-editor body, `border-right-color: transparent`) rather than CodeMirror's own lighter-slab default —
+editor body, `border-right-color: transparent`, on a dark page the shared gutter border) rather than CodeMirror's own lighter-slab default —
 distinguishing the rail from the content purely by the line-number color, a quieter separation than
 the light mode's tonal-band + divider pairing, matching how a dark IDE theme conventionally reads
 (gutter and body as one continuous dark canvas, numbers the only differentiator).
@@ -199,9 +199,9 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 > **Retired: c19, c27.** They asserted `border-left-color` on
 > `.cm-cursor` / `.cm-dropCursor`, which the CE build never renders — those nodes come from
 > CodeMirror's `drawSelection` extension and `_baseExtensions()` does not include it. The ids are
-> **not reused**. The caret that actually paints is the browser's native one (`caret-color` on
-> `.cm-content`, UA default: pure black on light, pure white on dark, rather than the theme
-> foregrounds) — a knowingly accepted deviation (see the comment in `codeeditor.css`).
+> **not reused**. The caret shape is the browser's; its color is `caret-color` on `.cm-content`, which
+> CodeMirror's base theme sets and the default editor overrides on a dark page, so the caret follows
+> the scheme (`codeeditor-dark.spec.ts`).
 
 | id | selector | property | expected (token preferred) | source |
 |----|----------|----------|----------------------------|--------|
@@ -217,7 +217,7 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 | c9 | `.z-codeeditor:focus-within::after` | box-shadow | `inset 0 0 0 1px var(--zk-codeeditor-border-color-focus)` — and the ROOT's own `box-shadow` must stay `none` | `marble-theme reference/focus-affordance-no-layout-shift.md` — Mechanism A, **overlay variant**. A ring on the root paints below CodeMirror's opaque children and is eaten (see c32); the overlay paints above them |
 | c9b | `.z-codeeditor::after` | position / inset / pointer-events | `absolute` / `0px` on all four / `none` — present at rest with a `transparent` ring so the ring can transition | overlay must never intercept clicks or text selection in the editor |
 | c10 | `.z-codeeditor:focus-within` | border-width | `1px` (must **NOT** become `2px`) | `marble-theme reference/focus-affordance-no-layout-shift.md` — the deliberate departure from the literal mechanism in DESIGN.md "Border Rules" |
-| c11 | `.z-codeeditor .cm-editor.cm-focused` | outline | `none` (`!important`) | overrides CodeMirror's own unlayered `outline: 1px dotted` default — one of the nine irreducible `!important`s, `important-inventory.md` |
+| c11 | `.z-codeeditor .cm-editor.cm-focused` | outline | `none` (`!important`) | overrides CodeMirror's own unlayered `outline: 1px dotted` default — an irreducible `!important`, `important-inventory.md` |
 | c12 | `.z-codeeditor-cave`, `.z-codeeditor .cm-editor` | height | `100%` | structural (composition invariant) — not a design token |
 | c13 | `.z-codeeditor .cm-scroller` | font-family | `var(--zk-typescale-mono-family)` (`!important`) | `tokens/_typography.css` — not a DESIGN.md "Typography" entry; overrides CodeMirror's own unlayered `monospace` default, `important-inventory.md` |
 | c14 | `.z-codeeditor .cm-scroller` | font-size | `var(--zk-typescale-body-medium-size)` (**no** `!important`) | doc/spec/DESIGN.md §7 "Typography" (body text size) and `tokens/_typography.css` — CodeMirror's own base theme sets no competing `font-size`; the `!important` here was tested and proven removable, `important-inventory.md`'s "Removed" table |
@@ -231,10 +231,10 @@ glyph-row rule does not apply to this component — this is a deliberate absence
 | c23 | `.z-codeeditor-dark .cm-editor` | color | `var(--zk-codeeditor-color)` (literal knob default) | same rationale as c22 |
 | c24 | `.z-codeeditor-dark .cm-gutters` | background-color | `var(--zk-codeeditor-background)` (same literal as c22, `!important`) | Design Contract — gutter kept flush with the dark surface, not CodeMirror's lighter-slab default; `important-inventory.md` |
 | c25 | `.z-codeeditor-dark .cm-gutters` | color | `var(--zk-codeeditor-gutter-color)` (literal knob default; `!important`) | same rationale as c22; `important-inventory.md` |
-| c26 | `.z-codeeditor-dark .cm-gutters` | border-right-color | `transparent` (`!important`) | Design Contract — dark gutter separates by number color alone, not a divider line; `important-inventory.md` |
+| c26 | `.z-codeeditor-dark .cm-gutters` | border-right-color | `transparent` (`!important`); on a dark page `var(--zk-codeeditor-gutter-border-color)` | Design Contract — dark gutter separates by number color alone, not a divider line; `important-inventory.md` |
 | c28 | `.z-codeeditor-dark` | border-color | `var(--zk-codeeditor-dark-border-color)` | dark surface needs a LIGHT-alpha frame: the shared black-alpha c2 collapses onto the dark fill (`--zk-codeeditor-background`); measured composite border `rgb(82, 82, 82)` — see c30 |
 | c29 | `.z-codeeditor-dark:hover` | border-color | `var(--zk-codeeditor-dark-border-color-hover)` | doc/spec/DESIGN.md "Border Rules" ("Input hover"), dark surface; measured composite border `rgb(165, 165, 165)` |
-| c30 | `.z-codeeditor-dark:hover` vs `.z-codeeditor-dark` | border-color contrast | **≥ 3:1** — measured `3.17:1` (was `1.14:1` before the fix) | WCAG 2.1 SC 1.4.11 (UI state change). The component OUTLINE was never at risk (the dark fill alone is 16.67:1 against the page); it was the state CHANGE that was invisible |
+| c30 | `.z-codeeditor-dark:hover` vs `.z-codeeditor-dark` | border-color contrast | on a light page **≥ 3:1** — measured `3.17:1` (was `1.14:1` before the fix); on a dark page the frame takes the shared pair | WCAG 2.1 SC 1.4.11 (UI state change). The component OUTLINE was never at risk (the dark fill alone is 16.67:1 against the page); it was the state CHANGE that was invisible |
 | c31 | `.z-codeeditor-dark:focus-within` | border-color | `var(--zk-codeeditor-dark-border-color-focus)` → `oklch(from var(--zk-color-primary) 0.8 c h)` | must be RE-ASSERTED in the dark block: the shared `:focus-within` rule sits earlier in the file at equal specificity, so without it a hovered-and-focused dark editor would keep the hover border. The dark surface takes MD3's dark-scheme primary **tone 80**, not the light-scheme primary — see c33 |
 | c31b | `.z-codeeditor-dark:focus-within::after` | box-shadow | `inset 0 0 0 1px var(--zk-codeeditor-dark-border-color-focus)` | the overlay ring must switch to the dark knob too, or the 2nd pixel stays light-scheme primary |
 | c32 | `.z-codeeditor:focus-within`, `.z-codeeditor-dark:focus-within` | **painted** ring thickness | `2px` on all four edges, measured in pixels at each edge midpoint — the four values must be equal | Before the overlay fix: light `1/2/2/2` (the opaque `.cm-gutters` ate the left inset pixel), dark `1/1/1/1` (the opaque `.cm-editor` ate all four). **A computed-style check cannot see this** — the root reported `inset 0 0 0 1px primary` in both broken states, so this row must be verified from pixels |
@@ -273,10 +273,10 @@ ctv-probe: { knob: --zk-codeeditor-radius, property: border-radius, value: 2px }
 Fifteen knobs in **two families that must not be homogenized** — documented in
 `component-theme-variables.md` ("Codeeditor dark surface" and "Naming exceptions: fileupload and
 codeeditor"; this list restates them). Nine are Marble's own, following the ordinary field convention
-(`-bg`/`-fg`/`-radius`/`-border-color[-hover|-focus]` plus the three gutter roles), and two more
-are the dark surface's own frame (`-dark-border-color[-hover]`, c28-c30): the shared black-alpha
+(`-bg`/`-fg`/`-radius`/`-border-color[-hover|-focus]` plus the three gutter roles), and three more
+are the dark surface's own frame (`-dark-border-color[-hover|-focus]`, c28-c31b): the shared black-alpha
 pair composites onto the near-black fill and left dark mode with a 1.14:1 (invisible) hover
-change, so the dark frame needs light alphas. Three keep
+change, so in light the dark frame needs light alphas. Three keep
 names ZK core authored (`-background`/`-color`/`-gutter-color`) because they are documented public
 API on the componentreference page — the spelling is fixed and does not become Marble's
 `-bg`/`-fg` pattern. Two further ZK-core-documented names — `-active-line` and the ten
@@ -343,6 +343,11 @@ concern internal to the library and works identically at any box size — unaffe
 CSS bundle either way, the same "unaffected either way" reasoning carousel's own JS-driven swipe
 gesture already documents for a different component.
 
+### Dark color scheme
+dark: dark-values — `--zk-codeeditor-background`: `--zk-color-surface-container-lowest`, so the dark editor
+takes the dark page's neutrals; `--zk-codeeditor-dark-border-color[-hover]`: `--zk-codeeditor-border-color[-hover]`,
+and the gutter's edge `--zk-codeeditor-gutter-border-color`, because the fill is then a neutral of the scheme
+
 ## States to evaluate
 - [ ] default (light, resting)
 - [ ] hover
@@ -353,7 +358,7 @@ gesture already documents for a different component.
 - [ ] gutter absent (lineNumbers=false — subtree missing, not hidden)
 - [ ] disabled, hover (border-color must NOT move off c1 — the root is inert)
 - [ ] dark surface, resting (full repaint: root + editor + gutter + light-alpha frame)
-- [ ] dark surface, hover (border change must clear 3:1 against the resting border)
+- [ ] dark surface on a light page, hover (border change must clear 3:1 against the resting border)
 - [ ] dark surface, focus + hover (focus must win — the dark hover rule sits later at equal specificity)
 - [ ] explicit height set (cave/editor fill it, no collapse)
 

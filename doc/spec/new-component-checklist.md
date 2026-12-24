@@ -3,7 +3,7 @@
 Since the verification harness was created, Marble gained theme-wide features that live
 outside any single component's MD3 appearance: brand-color override, Component Theme
 Variables (CTV), forced-colors/high-contrast guards, density/compact mode, the tablet
-layer. This spec is the **single canonical list** of what a component must additionally
+layer, the dark color scheme. This spec is the **single canonical list** of what a component must additionally
 satisfy before it is `VERIFIED` — and which harness role owns each part, preserving the
 implement/verify separation (Generator implements, Evaluator measures, orchestrator does
 bookkeeping; no role certifies its own work).
@@ -30,12 +30,13 @@ reference this file and need no per-feature edits.
 | Density / compact | [`data-dense-mode.md`](data-dense-mode.md) | `density:` + `density-tokens:` | Generator (bind to ladder/alias) | Evaluator `x-density` | — |
 | Forced colors (WHCM) | [`forced-colors.md`](forced-colors.md) | `fc-risk:` + `fc-guards:` | Generator (guards in central file) | Evaluator `x-fc-capture` + §3d fc review; `npm run test:forced-colors` when guards touched | — |
 | Tablet / touch | [`tablet-design-overview.md`](tablet-design-overview.md) | `tablet:` | Generator (only if `needs-specific`) | tablet Playwright project (manual run for now) | — |
+| Dark color scheme | [`dark-mode.md`](dark-mode.md) | `dark:` | Generator (every color from a role token; a knob whose light value does not carry over gets its dark value in the dark block of `tokens/_component-theme.css`) | Evaluator `x-dark` | a pop-up component gets an `OPEN_STATES` entry in `dark-gallery.spec.ts` |
 | Render smoke | — | — | — | `smoke` project (`render-smoke.spec.ts`) | add `/<comp>.zul` to `render-smoke.spec.ts` `PAGES` |
 | css.dsp wiring | [`css-dsp-file-structure.md`](css-dsp-file-structure.md) | — | Generator/theme | `scripts/check-css-dsp.js`, run for each module you changed: zul, zkmax, zkex or za11y (mechanical) | — |
 
 ## Contract section template (authored by zk-spec-author, approved by the user)
 
-Every new contract must contain this section — all five subsections present; `N/A`
+Every new contract must contain this section — every subsection present; `N/A`
 requires a stated rationale. Field names are fixed (they are grepped by the agents).
 
 ```markdown
@@ -55,10 +56,13 @@ fc-risk: none | [mask-glyph, box-shadow-focus, selection, background-affordance]
 fc-guards: N/A | <selectors to guard in tokens/_forced-colors.css>
 
 ### Brand override
-brand-allowed-literals: none | <literal — reason, e.g. "rgba(0,0,0,0.04) — row-hover, matches grid convention">
+brand-allowed-literals: none | <literal — reason, e.g. "rgba(0,0,0,0.65) — arrow hover, a hand-picked darkening of the scrim">
 
 ### Tablet
 tablet: central-touch-rules | needs-specific — <what> | N/A — <non-interactive>
+
+### Dark color scheme
+dark: token-rooted | dark-values — <knob: dark value, reason> | N/A — <rationale, e.g. "non-visual stub">
 ```
 
 Authoring rules:
@@ -86,12 +90,13 @@ These ids count toward `failing-set` exactly like `c*`/`M*` rows; all are
 |----|---------------------|
 | `x-ctv-root` | Set `ctv-probe.knob` to `ctv-probe.value` via `document.documentElement.style.setProperty(…)` → the anchor's `ctv-probe.property` computes to the value; `removeProperty` → default restored |
 | `x-ctv-region` | Set the same knob inline on a container holding one instance → that instance changes, an instance outside does not; then clean up |
-| `x-ctv-suite` | `npx playwright test --config zkthemelab/src/test/playwright/playwright.config.ts --project=component-theme-variables -g "<component>"` is green; **0 matched tests = FAIL** (CTV-9 test missing; it runs on the component's own preview page) |
+| `x-ctv-suite` | `cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project=component-theme-variables -g "<component>"` is green; **0 matched tests = FAIL** (CTV-9 test missing; it runs on the component's own preview page) |
 | `x-density` | For each `density-tokens` entry: shrink it by 8px at `documentElement` → the control's rendered height shrinks accordingly (±2px); clean up |
-| `x-fc-capture` | `npx playwright test --config zkthemelab/src/test/playwright/playwright.config.ts --project=forced-colors-gallery -g "<component>"` produces `zkthemelab/doc/screenshots/<comp>-forced-colors.png` (>0 bytes); the snapshot joins the §3d review inputs, reviewed against the `fc-risk` list |
+| `x-fc-capture` | `cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project=forced-colors-gallery -g " <component>$"` produces `zkthemelab/doc/screenshots/<comp>-forced-colors.png` (>0 bytes); the snapshot joins the §3d review inputs, reviewed against the `fc-risk` list |
+| `x-dark` | `cd zkthemelab && npx playwright test --config src/test/playwright/playwright.config.ts --project=dark-gallery --project=dark-gallery-tablet -g " <component>$"` is green (the page loads dark with no residual light surface and no text that fails only in dark); **0 matched tests = FAIL** (the page is missing or skipped); a pop-up component also passes its `dark-gallery open-state` test; every `dark-values` knob has its dark branch in `tokens/_component-theme.css` |
 | `x-brand-decl` | Grep `shared-css-file` for color literals (`#hex`, `rgb/rgba/hsl/oklch(` without `var(--zk-`): every hit must be whitelisted in `brand-allowed-literals`; plus every Expected-values row flagged `token-rooted? yes` must be *declared* via its token (computed-value equality is not enough) |
 
-When `ctv: N/A` / `density: N/A` / `fc-risk: none`, the matching probes are `SKIPPED
+When `ctv: N/A` / `density: N/A` / `fc-risk: none` / `dark: N/A`, the matching probes are `SKIPPED
 (contract N/A)` — a recorded decision, not a gap. When the contract has **no**
 `## Cross-cutting features` section at all (legacy), all `x-*` rows are `SKIPPED (legacy
 contract)` and the eval report notes it.

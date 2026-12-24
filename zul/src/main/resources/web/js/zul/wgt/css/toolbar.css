@@ -68,14 +68,14 @@
 }
 
 /* ─── App bar variant: toolbar inside borderlayout north ─────────────────── */
-.z-north .z-toolbar {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) {
     background-color: var(--zk-color-primary);
     border-bottom: none;
     color: var(--zk-color-on-primary);
 }
 
 /* Menubar inside app bar north: transparent, no shadow */
-.z-north .z-toolbar .z-menubar {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-menubar {
     background-color: transparent;
     box-shadow: none;
     padding: 0;
@@ -83,25 +83,50 @@
 }
 
 /* Menu content text in app bar */
-.z-north .z-toolbar .z-menubar .z-menu-content {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-menubar .z-menu-content {
     color: var(--zk-color-on-primary);
 }
 
 /* Toolbarbuttons in app bar */
-.z-north .z-toolbar .z-toolbarbutton {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-toolbarbutton {
     color: var(--zk-color-on-primary);
 }
 
-.z-north .z-toolbar .z-toolbarbutton::before {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-toolbarbutton::before {
     background-color: var(--zk-color-on-primary);
 }
 
 /* App title / brand text */
-.z-north .z-toolbar .z-span,
-.z-north .z-toolbar .z-label {
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-span,
+.z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-label {
     color: var(--zk-color-on-primary);
     font-size: var(--zk-typescale-title-large-size);
     font-weight: var(--zk-typescale-title-large-weight);
+}
+
+/* ZK-6361: in dark the app bar takes the container step instead of the brand fill, so the controls it holds stay readable. */
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) {
+    background-color: light-dark(var(--zk-color-primary), var(--zk-color-surface-container));
+    color: light-dark(var(--zk-color-on-primary), var(--zk-color-on-surface));
+}
+
+/* ZK-6361: its text inherits in dark, so it takes the on colour of a fill an application gives the bar or a part of it. */
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-menubar .z-menu-content,
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) :is(.z-toolbarbutton, .z-span, .z-label) {
+    color: light-dark(var(--zk-color-on-primary), currentcolor);
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-menubar,
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-menubar .z-menuitem-content {
+    color: light-dark(var(--zk-color-on-surface), currentcolor);
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-toolbarbutton-checked {
+    color: light-dark(var(--zk-color-on-primary), var(--zk-toolbarbutton-checked-fg));
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-north .z-toolbar:where(:not(.z-toolbar-tabs)) .z-toolbarbutton::before {
+    background-color: light-dark(var(--zk-color-on-primary), currentcolor);
 }
 
 /* ─── Separator inside toolbar (flex spacer) ─────────────────────────────── */
@@ -286,6 +311,10 @@
     overflow: auto;
     max-height: 350px;
     box-sizing: border-box;
+}
+
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-toolbar-popup {
+    background-color: light-dark(var(--zk-color-surface), var(--zk-color-surface-container));
 }
 
 .z-toolbar-popup-open {

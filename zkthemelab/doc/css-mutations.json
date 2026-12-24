@@ -122,8 +122,8 @@
       "area": "forced-colors",
       "description": "forced colours: `--zk-focus-ring` Highlight → Canvas",
       "source": "zul/src/main/resources/web/zul/css/tokens/_forced-colors.css",
-      "find": "@media (forced-colors:active){:root{--zk-focus-ring:2px solid Highlight}",
-      "replace": "@media (forced-colors:active){:root{--zk-focus-ring:2px solid Canvas}",
+      "find": ":root{--zk-focus-ring:2px solid Highlight}",
+      "replace": ":root{--zk-focus-ring:2px solid Canvas}",
       "run": {
         "projects": [
           "forced-colors",
@@ -170,6 +170,20 @@
         "projects": [
           "forced-colors"
         ]
+      }
+    },
+    {
+      "id": "C5",
+      "area": "forced-colors",
+      "description": "forced colours: the tristate checked / indeterminate checkbox drops out of the (2b) opt-out",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_forced-colors.css",
+      "find": ".z-checkbox-indeterminate>.z-checkbox-mold:after,.z-checkbox-tristate-on>.z-checkbox-mold,.z-checkbox-tristate-on>.z-checkbox-mold:after,.z-checkbox-tristate-indeterminate>.z-checkbox-mold,.z-checkbox-tristate-indeterminate>.z-checkbox-mold:after,",
+      "replace": ".z-checkbox-indeterminate>.z-checkbox-mold:after,",
+      "run": {
+        "projects": [
+          "forced-colors"
+        ],
+        "grep": "tristate"
       }
     },
     {
@@ -235,6 +249,427 @@
         "projects": [
           "fileupload-dialog"
         ]
+      }
+    },
+    {
+      "id": "D1",
+      "area": "dark",
+      "description": "`--zk-color-surface-container-high`: the dark branch takes the light value",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-surface-container-high:light-dark(#e8eef7,oklch(28.5% .01 255))",
+      "replace": "--zk-color-surface-container-high:light-dark(#e8eef7,#e8eef7)",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-contrast|dark-hierarchy"
+      }
+    },
+    {
+      "id": "D2",
+      "area": "dark",
+      "description": "`--zk-color-on-status-info-container`: the dark branch takes the light (dark-text) recipe",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-on-status-info-container:light-dark(oklch(from var(--zk-color-status-info) .38 calc(c * .78) h),oklch(from var(--zk-color-status-info) .91 calc(c * .47) h))",
+      "replace": "--zk-color-on-status-info-container:light-dark(oklch(from var(--zk-color-status-info) .38 calc(c * .78) h),oklch(from var(--zk-color-status-info) .38 calc(c * .78) h))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-contrast"
+      }
+    },
+    {
+      "id": "D3",
+      "area": "dark",
+      "description": "the dark fallback of a floating window's fill goes back to the window surface",
+      "source": "zul/src/main/resources/web/js/zul/wnd/css/window.css",
+      "find": "background-color:var(--zk-window-floating-bg,light-dark(var(--zk-window-bg),var(--zk-color-surface-container-high)))",
+      "replace": "background-color:var(--zk-window-floating-bg,light-dark(var(--zk-window-bg),var(--zk-window-bg)))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-hierarchy"
+      }
+    },
+    {
+      "id": "D4",
+      "area": "dark",
+      "description": "`[data-color-scheme=dark]` sets `color-scheme: light`",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": ":root:where([data-color-scheme=dark]){color-scheme:dark}",
+      "replace": ":root:where([data-color-scheme=dark]){color-scheme:light}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-switch"
+      }
+    },
+    {
+      "id": "D5",
+      "area": "dark",
+      "description": "the dark token block loses its `:where(`, so it outranks a later adopter `:root` override",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]){--zk-color-primary:light-dark(#376fd0,",
+      "replace": ":root[data-color-scheme=dark],:root[data-color-scheme=auto]{--zk-color-primary:light-dark(#376fd0,",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-adopter"
+      }
+    },
+    {
+      "id": "D6",
+      "area": "dark",
+      "description": "`--zk-color-primary`: the light branch (first argument) drifts from the unthemed palette",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-primary:light-dark(#376fd0,",
+      "replace": "--zk-color-primary:light-dark(#3a72d4,",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-switch"
+      }
+    },
+    {
+      "id": "D7",
+      "area": "dark",
+      "description": "print no longer forces `color-scheme: light`",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "@media print{:root:where([data-color-scheme]){color-scheme:light}}",
+      "replace": "@media print{}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-switch"
+      }
+    },
+    {
+      "id": "D8",
+      "area": "dark",
+      "description": "forced colors no longer force `color-scheme: light`",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_forced-colors.css",
+      "find": "@media (forced-colors:active){:root:where([data-color-scheme]){color-scheme:light}",
+      "replace": "@media (forced-colors:active){",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-forced-colors"
+      }
+    },
+    {
+      "id": "D9",
+      "area": "dark",
+      "description": "`auto` drops out of the dark token selector",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]){--zk-color-primary:light-dark(#376fd0,",
+      "replace": ":root:where([data-color-scheme=dark]){--zk-color-primary:light-dark(#376fd0,",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-switch"
+      }
+    },
+    {
+      "id": "D10",
+      "area": "dark",
+      "description": "EE navitem hover goes back to the light-scheme black 8% layer",
+      "source": "../zkcml/zkmax/src/main/resources/web/js/zkmax/nav/css/nav.css",
+      "find": ".z-navitem-content:hover{background-color:rgb(from var(--zk-color-on-surface) r g b / .08)}",
+      "replace": ".z-navitem-content:hover{background-color:#00000014}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "navitem"
+      }
+    },
+    {
+      "id": "D11",
+      "area": "dark",
+      "description": "`--zk-color-on-surface-variant`: the dark branch drops below 4.5:1",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-on-surface-variant:light-dark(#0009,oklch(83% .01 255))",
+      "replace": "--zk-color-on-surface-variant:light-dark(#0009,oklch(50% .01 255))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-contrast"
+      }
+    },
+    {
+      "id": "D12",
+      "area": "dark",
+      "description": "dark `--zk-color-primary-container`: the `oklch(from …)` lightness 0.4 becomes 0.8",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-primary-container:light-dark(oklch(from var(--zk-color-primary) .92 calc(c * .25) h),oklch(from var(--zk-color-primary) .4 c h))",
+      "replace": "--zk-color-primary-container:light-dark(oklch(from var(--zk-color-primary) .92 calc(c * .25) h),oklch(from var(--zk-color-primary) .8 c h))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "MD3 TonalSpot"
+      }
+    },
+    {
+      "id": "D13",
+      "area": "dark",
+      "description": "checkbox check mask goes back to a fixed white fill",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/checkbox.css",
+      "find": ".z-checkbox-on>.z-checkbox-mold:after,.z-checkbox-tristate-on>.z-checkbox-mold:after{background-color:var(--zk-color-on-primary);",
+      "replace": ".z-checkbox-on>.z-checkbox-mold:after,.z-checkbox-tristate-on>.z-checkbox-mold:after{background-color:#fff;",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "checkbox"
+      }
+    },
+    {
+      "id": "D14",
+      "area": "dark",
+      "description": "codeeditor: the default editor's caret goes back to CodeMirror's black",
+      "source": "zul/src/main/resources/web/js/zul/code/css/codeeditor.css",
+      "find": ".z-codeeditor:not(.z-codeeditor-dark) .cm-content{caret-color:light-dark(CanvasText,var(--zk-codeeditor-fg))!important}",
+      "replace": ".z-codeeditor:not(.z-codeeditor-dark) .cm-content{}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "caret"
+      }
+    },
+    {
+      "id": "D15",
+      "area": "dark",
+      "description": "datebox: the pop-up calendar header keeps the calendar surface in dark",
+      "source": "zul/src/main/resources/web/js/zul/inp/css/datebox.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-datebox-popup .z-calendar-header{background-color:light-dark(var(--zk-calendar-bg),transparent)}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-datebox-popup .z-calendar-header{}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "datebox — the calendar header"
+      }
+    },
+    {
+      "id": "D16",
+      "area": "dark",
+      "description": "grid: the ROD loading overlay goes back to a fixed 60 % white",
+      "source": "zul/src/main/resources/web/js/zul/grid/css/grid.css",
+      "find": ".z-grid-loading{background-color:rgb(from var(--zk-color-surface) r g b / .6)}",
+      "replace": ".z-grid-loading{background-color:#fff9}",
+      "run": {
+        "projects": [
+          "popup"
+        ],
+        "grep": "loading overlay of a ROD grid takes the dark surface"
+      }
+    },
+    {
+      "id": "D17",
+      "area": "dark",
+      "description": "grid: the ROD loading overlay turns 60 % black",
+      "source": "zul/src/main/resources/web/js/zul/grid/css/grid.css",
+      "find": ".z-grid-loading{background-color:rgb(from var(--zk-color-surface) r g b / .6)}",
+      "replace": ".z-grid-loading{background-color:#0009}",
+      "run": {
+        "projects": [
+          "popup"
+        ],
+        "grep": "scroll a ROD grid to show the loading overlay"
+      }
+    },
+    {
+      "id": "D18",
+      "area": "dark",
+      "description": "selectbox: the dark picker goes back to the page surface",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/selectbox.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-selectbox::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface-container))}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-selectbox::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface))}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "selectbox — the open picker takes the pop-up surface"
+      }
+    },
+    {
+      "id": "D19",
+      "area": "dark",
+      "description": "select (listbox select mold): the dark picker goes back to the page surface",
+      "source": "zul/src/main/resources/web/js/zul/sel/css/listbox.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-select::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface-container))}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-select::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface))}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "select — the open picker takes the pop-up surface"
+      }
+    },
+    {
+      "id": "D20",
+      "area": "dark",
+      "description": "datebox time zone select: the dark picker goes back to the page surface",
+      "source": "zul/src/main/resources/web/js/zul/inp/css/datebox.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-datebox-timezone>select::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface-container))}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-datebox-timezone>select::picker(select){background-color:light-dark(var(--zk-color-surface),var(--zk-color-surface))}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "datebox time zone — the open picker takes the pop-up surface"
+      }
+    },
+    {
+      "id": "D21",
+      "area": "dark",
+      "description": "button: the dark-scheme outline of a `.z-button-dark` button is dropped",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/button.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-button-dark.z-button:not(:focus-visible):not([disabled]){outline:1px solid light-dark(transparent,var(--zk-color-outline));",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-button-dark.z-button:not(:focus-visible):not([disabled]){outline:none;",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-gallery button$"
+      }
+    },
+    {
+      "id": "D22",
+      "area": "dark",
+      "description": "popup: the tooltip variant keeps its grey fill in dark",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/popup.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(var(--zk-popup-fg),var(--zk-color-inverse-on-surface));background-color:light-dark(#616161eb,var(--zk-color-inverse-surface))}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(var(--zk-popup-fg),var(--zk-color-inverse-on-surface));background-color:light-dark(#616161eb,#616161eb)}",
+      "run": {
+        "projects": [
+          "dark",
+          "dark-gallery"
+        ],
+        "grep": "popup — the tooltip variant|open-state tooltip — "
+      }
+    },
+    {
+      "id": "D23",
+      "area": "dark",
+      "description": "popup: the tooltip variant keeps its white text in dark",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/popup.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) :is(.z-popup-tooltip.z-popup,.z-popup-tooltip.z-popup .z-label){color:light-dark(#fff,var(--zk-color-inverse-on-surface))}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) :is(.z-popup-tooltip.z-popup,.z-popup-tooltip.z-popup .z-label){color:light-dark(#fff,#fff)}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "popup — the tooltip variant"
+      }
+    },
+    {
+      "id": "D24",
+      "area": "dark",
+      "description": "frozen: the boundary shadow keeps the light 12 % black in dark",
+      "source": "zul/src/main/resources/web/js/zul/mesh/css/frozen.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-frozen-body,:root:where([data-color-scheme=dark],[data-color-scheme=auto]) :is(.z-column,.z-row-inner,.z-listheader,.z-listcell,.z-treecol,.z-treecell).z-frozen-col:not(:has(+.z-frozen-col)){box-shadow:2px 0 4px -1px light-dark(#0000001f,#00000080)}",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-frozen-body,:root:where([data-color-scheme=dark],[data-color-scheme=auto]) :is(.z-column,.z-row-inner,.z-listheader,.z-listcell,.z-treecol,.z-treecell).z-frozen-col:not(:has(+.z-frozen-col)){box-shadow:2px 0 4px -1px light-dark(#0000001f,#0000001f)}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "frozen — the boundary shadow"
+      }
+    },
+    {
+      "id": "D25",
+      "area": "dark",
+      "description": "popup: the tooltip content text keeps the plain popup text in light and under auto on a light OS",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/popup.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(var(--zk-popup-fg),var(--zk-color-inverse-on-surface))",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(#fff,var(--zk-color-inverse-on-surface))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "popup — the tooltip variant"
+      }
+    },
+    {
+      "id": "D26",
+      "area": "dark",
+      "description": "popup: the tooltip content text takes the inverse on-surface in dark",
+      "source": "zul/src/main/resources/web/js/zul/wgt/css/popup.css",
+      "find": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(var(--zk-popup-fg),var(--zk-color-inverse-on-surface))",
+      "replace": ":root:where([data-color-scheme=dark],[data-color-scheme=auto]) .z-popup-tooltip .z-popup-content{color:light-dark(var(--zk-popup-fg),var(--zk-popup-fg))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "popup — the tooltip variant"
+      }
+    },
+    {
+      "id": "D27",
+      "area": "dark",
+      "description": "the floating-window fill is resolved at :root again, so a region override of `--zk-window-bg` no longer reaches a floating window",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_component-theme.css",
+      "find": "--zk-window-floating-bg:initial",
+      "replace": "--zk-window-floating-bg:var(--zk-window-bg)",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-hierarchy"
+      }
+    },
+    {
+      "id": "D28",
+      "area": "dark",
+      "description": "a disabled field keeps the light outline-variant border in dark",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-disabled-outline:light-dark(var(--zk-color-outline-variant),var(--zk-color-outline))",
+      "replace": "--zk-color-disabled-outline:light-dark(var(--zk-color-outline-variant),var(--zk-color-outline-variant))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-disabled"
+      }
+    },
+    {
+      "id": "D29",
+      "area": "dark",
+      "description": "a placeholder is as bright as secondary text in dark",
+      "source": "zul/src/main/resources/web/zul/css/tokens/_colors.css",
+      "find": "--zk-color-on-surface-muted:light-dark(var(--zk-color-on-surface-variant),color-mix(in srgb, var(--zk-color-on-surface) 60%, transparent))",
+      "replace": "--zk-color-on-surface-muted:light-dark(var(--zk-color-on-surface-variant),var(--zk-color-on-surface-variant))",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "placeholder"
+      }
+    },
+    {
+      "id": "D30",
+      "area": "dark",
+      "description": "timepicker (EE): a disabled field keeps the light outline-variant border in dark",
+      "source": "../zkcml/zkmax/src/main/resources/web/js/zkmax/inp/css/timepicker.css",
+      "find": ".z-timepicker-disabled{opacity:var(--zk-state-disabled-opacity);pointer-events:none;cursor:not-allowed;background-color:var(--zk-color-surface-container-low);border-color:var(--zk-color-disabled-outline)}",
+      "replace": ".z-timepicker-disabled{opacity:var(--zk-state-disabled-opacity);pointer-events:none;cursor:not-allowed;background-color:var(--zk-color-surface-container-low);border-color:var(--zk-color-outline-variant)}",
+      "run": {
+        "projects": [
+          "dark"
+        ],
+        "grep": "dark-disabled"
       }
     }
   ]

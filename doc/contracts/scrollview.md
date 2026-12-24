@@ -37,9 +37,9 @@ browser scrolls natively, so the theme contributes only structure (stacking cont
 transform origin, orient sizing) and nothing visible. On the **touch** path the root
 stays clipped while `_move()` drives `translate3d()` on the cave, and the theme supplies
 the entire scroll affordance: an overlay scrollbar — a 6px pill inset from the edge,
-`scrim` fill behind a `surface`-coloured halo, fading on `motion-duration-short2`, inert
+translucent `on-surface` fill behind a `surface`-coloured halo, fading on `motion-duration-short2`, inert
 to pointer input — plus a pull-past-the-edge load hint styled as a Material
-pull-to-refresh puck (`surface` circle, `elevation-2`, an `on-surface-variant` chevron
+pull-to-refresh puck (`surface` circle, `surface-container` in dark, `elevation-2`, an `on-surface-variant` chevron
 drawn from two borders, since a `url()` here could not be theme-resolved). The hint takes
 no layout space at rest.
 
@@ -76,13 +76,13 @@ rather than failing.
 | c10 | `.z-scrollview-scrollbar` | z-index | `100` | structural — local to the root's stacking context; under the load hint (999). Scrollview is not a ZK floating widget, so no `--zk-index-*` role applies |
 | c11 | `.z-scrollview-vertical .z-scrollview-scrollbar` | width | `6px` | `doc/spec/DESIGN.md` "Scrollbar" — 6px thumb, Material overlay-thumb weight |
 | c12 | `.z-scrollview-scrollbar` | transition | `opacity var(--zk-motion-duration-short2) var(--zk-motion-easing-standard)` | `doc/spec/DESIGN.md` "Motion" — `_barPos()`/`_resetPos()` toggle inline opacity; fade rather than snap |
-| c13 | `.z-scrollview-scrollbar-indicator` | background | `var(--zk-color-scrim)` | `doc/spec/DESIGN.md` "Brand & Status Colors" |
-| c14 | `.z-scrollview-scrollbar-indicator` | border | `1px solid var(--zk-color-surface)` | `doc/spec/DESIGN.md` "Surface Palette" — halo keeping the pill legible over dark content |
+| c13 | `.z-scrollview-scrollbar-indicator` | background | `rgb(from var(--zk-color-on-surface) r g b / 0.5)` | `doc/spec/DESIGN.md` "Brand & Status Colors" |
+| c14 | `.z-scrollview-scrollbar-indicator` | border | `1px solid var(--zk-color-surface)` | `doc/spec/DESIGN.md` "Surface Palette" — page-coloured halo separating the pill from the content under it |
 | c15 | `.z-scrollview-scrollbar-indicator` | border-radius | `var(--zk-shape-corner-full)` | `doc/spec/DESIGN.md` "Corner Radii" — pill |
-| c16 | `.z-scrollview-scrollbar-indicator` | background-clip | `padding-box` | structural — keeps the halo a separate ring instead of tinting the scrim |
+| c16 | `.z-scrollview-scrollbar-indicator` | background-clip | `padding-box` | structural — keeps the halo a separate ring instead of tinting the fill |
 | c17 | `.z-scrollview-load` | display | `none` | structural — see M6 |
 | c18 | `.z-scrollview-load` | z-index | `999` | structural — above the overlay bar (c10) |
-| c19 | `.z-scrollview-load-{dir}` | background | `var(--zk-color-surface)` | `doc/spec/DESIGN.md` "Surface Palette" — pull-to-refresh puck |
+| c19 | `.z-scrollview-load-{dir}` | background | `var(--zk-color-surface)`; in dark `var(--zk-color-surface-container)` | `doc/spec/DESIGN.md` "Surface Palette" — pull-to-refresh puck |
 | c20 | `.z-scrollview-load-{dir}` | box-shadow | `var(--zk-elevation-2)` | `doc/spec/DESIGN.md` "Elevation / Shadow" |
 | c21 | `.z-scrollview-load-{dir}` | color | `var(--zk-color-on-surface-variant)` | `doc/spec/DESIGN.md` "Text Colors" — chevron ink |
 | c22 | `.z-scrollview-load-{dir}` | width / height | `32px` | structural — `_loadBoundary()` centres the hint by reading `offsetWidth`/`offsetHeight`, so the explicit size is load-bearing |

@@ -3,7 +3,7 @@
  *
  * Under `forced-colors: active` the OS swaps the palette for system colors and
  * STRIPS every box-shadow — so Marble's shadow-based elevation/focus and its
- * custom-tint selections + baked-glyph indicators vanish. This one central,
+ * custom-tint selections + masked-glyph indicators vanish. This one central,
  * UNLAYERED block restores them: unlayered rules beat every `@layer zk-*`
  * component rule, so the guards win WITHOUT `!important` and without editing
  * ~20 component files. Colors use system-color keywords only (Canvas /
@@ -15,6 +15,11 @@
  * Full rationale, block index, and verification: doc/spec/forced-colors.md.
  * =========================================================================== */
 @media (forced-colors: active) {
+    /* The OS owns the palette; the pairs opted out below (2b) keep their light values in every scheme. */
+    :root:where([data-color-scheme]) {
+        color-scheme: light;
+    }
+
     /* Focus ring → system Highlight (outline-color is force-mapped anyway;
        explicit for the --zk-focus-ring consumers). */
     :root {
@@ -272,17 +277,27 @@
         forced-color-adjust: none;
     }
 
-    /* (2b) Compound glyph indicators (checkbox check on a filled box; selected-row
-       check) are a designed fill+glyph pairing — the box would flip to Canvas while
-       the baked glyph can't follow. Opt them out to keep the designed contrast. */
+    /* (2b) A box and its glyph, a mask painted with background-color, would both flip to Canvas and hide the check,
+       so both opt out, the glyph through its ::after. */
     .z-checkbox-on > .z-checkbox-mold,
     .z-checkbox-on > .z-checkbox-mold::after,
     .z-checkbox-indeterminate > .z-checkbox-mold,
     .z-checkbox-indeterminate > .z-checkbox-mold::after,
+    .z-checkbox-tristate-on > .z-checkbox-mold,
+    .z-checkbox-tristate-on > .z-checkbox-mold::after,
+    .z-checkbox-tristate-indeterminate > .z-checkbox-mold,
+    .z-checkbox-tristate-indeterminate > .z-checkbox-mold::after,
     .z-listitem.z-listitem-selected .z-listitem-icon.z-icon-check::before,
     .z-listgroup.z-listgroup-selected .z-listgroup-checkable > .z-listgroup-icon.z-icon-check::before,
     .z-listheader-checkable.z-listheader-checked .z-listheader-icon.z-icon-check::before,
-    .z-treerow.z-treerow-selected .z-treerow-icon.z-icon-check::before {
+    .z-treerow.z-treerow-selected .z-treerow-icon.z-icon-check::before,
+    .z-listitem.z-listitem-selected .z-listitem-icon.z-icon-check::after,
+    .z-listgroup.z-listgroup-selected .z-listgroup-checkable > .z-listgroup-icon.z-icon-check::after,
+    .z-listheader-checkable.z-listheader-checked .z-listheader-icon.z-icon-check::after,
+    .z-treerow.z-treerow-selected .z-treerow-icon.z-icon-check::after,
+    .z-treecol-checkable.z-treecol-checked .z-treecol-icon.z-icon-check::after,
+    .z-treerow-partial .z-treerow-icon.z-icon-minus::after,
+    .z-treecol-icon.z-icon-minus::after {
         forced-color-adjust: none;
     }
 
@@ -290,7 +305,7 @@
        forced-colors force-maps background-color to Canvas (page bg, not foreground) →
        every icon vanishes. Re-point the fill to a foreground system color. Unlayered,
        so it beats higher-specificity component icon rules (e.g. combobox's caret).
-       Check/radio are baked-SVG boxes, excluded here (handled by 2b/2f). */
+       The check and radio boxes are excluded because 2b and 2f handle them. */
     [class^="z-icon-"]:not(.z-icon-check):not(.z-icon-radio)::before,
     [class*=" z-icon-"]:not(.z-icon-check):not(.z-icon-radio)::before,
     .z-tree-icon i,

@@ -120,17 +120,14 @@
 /* ─── Contained — color variants ─────────────────────────────────────── */
 /* (default .z-button = primary filled; these add semantic color variants)
    secondary / warning / info fill from the L-capped `-fill` token, not the raw
-   seed: white on the raw seed measured 2.44:1 / 3.11:1 / 3.86:1, all below the
-   WCAG AA 4.5:1 floor for the label, while the capped fill clears it at
-   4.81:1 / 5.46:1 / 4.94:1. The `.z-bg-*` utilities already route this way.
+   seed: an application's own light seed would take the white label below the
+   WCAG AA 4.5:1 floor, and the capped fill does not. The `.z-bg-*` utilities already route this way.
    primary / success / error keep the raw seed — they already pass, and switching
    them would shift a shipped color with nothing asking for it (error would move
-   #d32f2f → #c92226). The outlined/text WARNING variants below are fine now: the
-   warning SEED was darkened to #bd3f00 (5.42:1 on white) rather than given a
-   separate tone, so --zk-color-warning-fill resolves to the same color and the
-   solid variant is unchanged. */
+   #d32f2f → #c92226). The outlined/text WARNING variants below use the seed itself,
+   which holds 4.5:1 as text (tokens/_colors.css). */
 .z-button-secondary.z-button { background-color: var(--zk-color-secondary-fill); color: var(--zk-color-on-secondary); }
-.z-button-success.z-button   { background-color: var(--zk-color-success, #2e7d32); color: var(--zk-color-on-success); }
+.z-button-success.z-button   { background-color: var(--zk-color-success, #007d4c); color: var(--zk-color-on-success); }
 .z-button-warning.z-button   { background-color: var(--zk-color-warning-fill); color: var(--zk-color-on-warning); }
 .z-button-error.z-button     { background-color: var(--zk-color-error, #d32f2f); color: var(--zk-color-on-error); }
 .z-button-info.z-button      { background-color: var(--zk-color-status-info-fill); color: var(--zk-color-on-status); }
@@ -142,6 +139,14 @@
    their own fill. */
 .z-button-dark.z-button::before { background-color: var(--zk-color-on-dark); }
 .z-button-light.z-button::before { background-color: var(--zk-color-on-light); }
+
+/* An outline, not a border: it adds no width. */
+@media (forced-colors: none) {
+    :root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) .z-button-dark.z-button:not(:focus-visible):not([disabled]) {
+        outline: 1px solid light-dark(transparent, var(--zk-color-outline));
+        outline-offset: -1px;
+    }
+}
 
 /* Disabled overrides for contained color variants (spec 0,3,0 > 0,2,0 variant rules) */
 .z-button-secondary.z-button[disabled],
@@ -167,13 +172,13 @@
 .z-button-outlined.z-button::before { background-color: var(--zk-color-primary); }
 
 .z-button-outlined-secondary.z-button { background-color: transparent; color: var(--zk-color-secondary); border: 1px solid var(--zk-color-secondary); }
-.z-button-outlined-success.z-button   { background-color: transparent; color: var(--zk-color-success, #2e7d32); border: 1px solid var(--zk-color-success, #2e7d32); }
+.z-button-outlined-success.z-button   { background-color: transparent; color: var(--zk-color-success, #007d4c); border: 1px solid var(--zk-color-success, #007d4c); }
 .z-button-outlined-warning.z-button   { background-color: transparent; color: var(--zk-color-warning); border: 1px solid var(--zk-color-warning); }
 .z-button-outlined-error.z-button     { background-color: transparent; color: var(--zk-color-error, #d32f2f); border: 1px solid var(--zk-color-error, #d32f2f); }
 .z-button-outlined-info.z-button      { background-color: transparent; color: var(--zk-color-status-info); border: 1px solid var(--zk-color-status-info); }
 
 .z-button-outlined-secondary.z-button::before { background-color: var(--zk-color-secondary); }
-.z-button-outlined-success.z-button::before   { background-color: var(--zk-color-success, #2e7d32); }
+.z-button-outlined-success.z-button::before   { background-color: var(--zk-color-success, #007d4c); }
 .z-button-outlined-warning.z-button::before   { background-color: var(--zk-color-warning); }
 .z-button-outlined-error.z-button::before     { background-color: var(--zk-color-error, #d32f2f); }
 .z-button-outlined-info.z-button::before      { background-color: var(--zk-color-status-info); }
@@ -207,13 +212,13 @@
 .z-button-text.z-button::before { background-color: var(--zk-color-primary); }
 
 .z-button-text-secondary.z-button { background-color: transparent; color: var(--zk-color-secondary); border: none; }
-.z-button-text-success.z-button   { background-color: transparent; color: var(--zk-color-success, #2e7d32); border: none; }
+.z-button-text-success.z-button   { background-color: transparent; color: var(--zk-color-success, #007d4c); border: none; }
 .z-button-text-warning.z-button   { background-color: transparent; color: var(--zk-color-warning); border: none; }
 .z-button-text-error.z-button     { background-color: transparent; color: var(--zk-color-error, #d32f2f); border: none; }
 .z-button-text-info.z-button      { background-color: transparent; color: var(--zk-color-status-info); border: none; }
 
 .z-button-text-secondary.z-button::before { background-color: var(--zk-color-secondary); }
-.z-button-text-success.z-button::before   { background-color: var(--zk-color-success, #2e7d32); }
+.z-button-text-success.z-button::before   { background-color: var(--zk-color-success, #007d4c); }
 .z-button-text-warning.z-button::before   { background-color: var(--zk-color-warning); }
 .z-button-text-error.z-button::before     { background-color: var(--zk-color-error, #d32f2f); }
 .z-button-text-info.z-button::before      { background-color: var(--zk-color-status-info); }

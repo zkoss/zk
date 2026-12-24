@@ -230,7 +230,7 @@ test.describe('checkbox', () => {
         const mold = wrap.querySelector('.z-checkbox-mold') as HTMLElement;
         const cs = getComputedStyle(mold);
         const after = getComputedStyle(mold, '::after');
-        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.backgroundImage };
+        return { bg: cs.backgroundColor, afterDisplay: after.display, afterImage: after.maskImage };
       };
       return { on: read('.z-checkbox-tristate-on'), ind: read('.z-checkbox-tristate-indeterminate') };
     });
@@ -242,7 +242,6 @@ test.describe('checkbox', () => {
     // Both reveal their ::after glyph.
     expect(r.on!.afterDisplay).toBe('block');
     expect(r.ind!.afterDisplay).toBe('block');
-    // And the two glyphs differ (checkmark vs dash) — this is what makes them distinguishable.
     expect(r.on!.afterImage, 'checkmark glyph present').not.toBe('none');
     expect(r.ind!.afterImage, 'dash glyph present').not.toBe('none');
     expect(r.on!.afterImage, 'checked and indeterminate glyphs must differ').not.toBe(r.ind!.afterImage);
@@ -1525,7 +1524,7 @@ test.describe('toast', () => {
 // -------------------------------------------------------
 // `.z-popup-tooltip` is the dark MUI-style tooltip (rgba(97,97,97,0.92) + white).
 // It only renders when a <popup> carries sclass="z-popup-tooltip" — exercised on
-// the /popup.zul "Dark tooltip" section, NOT via plain `tooltip=` (which yields a
+// the /popup.zul "Tooltip style" section, NOT via plain `tooltip=` (which yields a
 // white popup). The popup is detached to <body> and animated, so a screenshot is
 // flaky; a computed-style assertion is the robust regression guard for the dark fill.
 // (Note: `.z-tooltip` in misc.css shares the same value but has no ZUL usage —
@@ -2445,8 +2444,6 @@ test.describe('chosenbox dropdown', () => {
 // the theme's pill radius (--zk-shape-corner-full) + standard easing
 // (--zk-motion-easing-standard = cubic-bezier(0.4, 0, 0.2, 1)). Thumb COLOURS are
 // a deliberate "bolder draggable thumb" choice and are intentionally NOT asserted.
-// The State Gallery at the top of scrollbar.zul always renders a real
-// `.z-scrollbar-indicator`, so this is deterministic regardless of ZK's JS init.
 // -------------------------------------------------------
 test.describe('scrollbar', () => {
   test.beforeEach(async ({ page }) => {
@@ -2456,6 +2453,7 @@ test.describe('scrollbar', () => {
   });
 
   test('simulated-thumb-md3-radius-and-easing', async ({ page }) => {
+    await page.locator('.z-scrollbar-indicator').first().waitFor({ state: 'attached' });
     const probe = await page.evaluate(() => {
       const el = document.querySelector('.z-scrollbar-indicator');
       if (!el) throw new Error('No .z-scrollbar-indicator found on /scrollbar.zul');
@@ -2468,6 +2466,24 @@ test.describe('scrollbar', () => {
     expect(probe.timing, `thumb transition easing should be the MD3 standard curve, got "${probe.timing}"`).toContain('cubic-bezier(0.4, 0, 0.2, 1)');
   });
 
+  test('dragging each demo thumb scrolls its grid', async ({ page }) => {
+    for (const embed of ['false', 'true']) {
+      const grid = page.locator(`.z-grid[data-embedscrollbar="${embed}"]`);
+      const body = grid.locator('.z-grid-body');
+      for (const [bar, dx, dy, offset] of [['vertical', 0, 40, 'scrollTop'], ['horizontal', 40, 0, 'scrollLeft']] as const) {
+        await body.hover();
+        const thumb = grid.locator(`.z-scrollbar-${bar} .z-scrollbar-indicator`);
+        await thumb.hover();
+        const box = (await thumb.boundingBox())!;
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 8 });
+        await page.mouse.up();
+        await expect.poll(() => body.evaluate((el, key) => el[key], offset), { message: `embed=${embed} ${bar} thumb drag` })
+          .toBeGreaterThan(0);
+      }
+    }
+  });
+
   // MD3 gap: in EMBEDDED mode (data-embedscrollbar=true)
   // the rest `*-embed` rail and the hover `.z-scrollbar` bar disagreed on their cross-axis
   // offset, so the bar jumped ~5px laterally on mouse-over (rest center 3px vs hover 8px
@@ -2476,9 +2492,9 @@ test.describe('scrollbar', () => {
   // (track + arrows fade in), it must not move. ZK's scroll-sync pins both the bar and the
   // *-embed rail to the same cross-axis anchor inline, so the fix is thickness/inset (size
   // the embed to the track width + edge-anchor the track) — see the scrollbar skill. The
-  // embedded grid is the 2nd .z-grid on the page (overlay / embedded / native).
+  // embedded grid is the one marked data-embedscrollbar=true.
   test('embed-rail-and-hover-thumb-share-cross-axis-no-jump', async ({ page }) => {
-    const grid = page.locator('.z-grid').nth(1);
+    const grid = page.locator('.z-grid[data-embedscrollbar="true"]');
     await grid.scrollIntoViewIfNeeded();
     await grid.locator('.z-scrollbar-vertical-embed').waitFor({ state: 'attached' });
 
@@ -3319,5 +3335,112 @@ test.describe('component in a tab caption', () => {
 
     await comboboxes.nth(0).locator('.z-combobox-button').click({ timeout: 3000 });
     await expect(page.locator('.z-combobox-popup:visible')).toHaveCount(1);
+  });
+});
+
+// The tab bar and the panels share one closed outline drawn over the tabbox, with no doubled edge.
+// Fixture: web/pv/tabbox-outline-guard.zul
+test.describe('tabbox outline', () => {
+  const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+  const DIVIDER = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
+  const CASES = [
+    ['to-top', 'top'], ['to-bottom', 'bottom'], ['to-left', 'left'], ['to-right', 'right'],
+    ['to-top-scroll', 'top'], ['to-bottom-scroll', 'bottom'], ['to-toolbar', 'top'],
+  ] as const;
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/pv/tabbox-outline-guard.zul');
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+  });
+
+  for (const [sclass, orient] of CASES) {
+    test(`tabbox — ${sclass}: the tab bar and the panels share one closed 1px outline`, { tag: '@ZK-6430' }, async ({ page }) => {
+      const m = await page.evaluate(([sclass, sides]) => {
+        const resolve = (prop: string, value: string) => {
+          const probe = document.createElement('div');
+          probe.style.setProperty(prop, value);
+          document.body.append(probe);
+          const v = getComputedStyle(probe).getPropertyValue(prop);
+          probe.remove();
+          return v;
+        };
+        const widths = (el: Element) => Object.fromEntries(sides.map(s => [s, parseFloat(getComputedStyle(el).getPropertyValue(`border-${s}-width`))]));
+        const tbx = document.querySelector(`.${sclass}`)!;
+        const line = getComputedStyle(tbx, '::after');
+        return {
+          tabbox: widths(tbx),
+          outline: Object.fromEntries(sides.map(s => [s, parseFloat(line.getPropertyValue(`border-${s}-width`))])),
+          colors: sides.map(s => line.getPropertyValue(`border-${s}-color`)),
+          radius: line.borderTopLeftRadius,
+          tabs: widths(tbx.querySelector(':scope > .z-tabs')!),
+          panels: widths(tbx.querySelector(':scope > .z-tabpanels')!),
+          frame: sides.map(s => getComputedStyle(tbx.querySelector(':scope > .z-tabpanels')!).getPropertyValue(`border-${s}-color`)),
+          color: resolve('color', 'var(--zk-tab-border-color)'),
+          card: resolve('border-top-left-radius', 'var(--zk-shape-card)'),
+        };
+      }, [sclass, SIDES] as const);
+
+      expect(m.outline, 'the outline is drawn on all four sides').toEqual({ top: 1, right: 1, bottom: 1, left: 1 });
+      expect(m.tabbox, 'the tabbox has no border of its own').toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+      expect(m.colors, 'the outline uses --zk-tab-border-color').toEqual([m.color, m.color, m.color, m.color]);
+      expect(m.radius, 'the outline has the card radius').toBe(m.card);
+      const divider = DIVIDER[orient];
+      expect(m.panels, `the panels keep an edge on the sides away from the strip (not ${orient})`)
+        .toEqual({ top: 1, right: 1, bottom: 1, left: 1, [orient]: 0 });
+      expect(m.frame, 'the panels draw no frame of their own').toEqual(Array(4).fill('rgba(0, 0, 0, 0)'));
+      expect(m.tabs, `the tab bar keeps only its divider towards the panels (${divider})`)
+        .toEqual({ top: 0, right: 0, bottom: 0, left: 0, [divider]: 1 });
+    });
+  }
+
+  for (const sclass of ['to-top-scroll', 'to-bottom-scroll']) {
+    test(`tabbox — ${sclass}: the scroll buttons and their divider line up with the strip`, { tag: '@ZK-6430' }, async ({ page }) => {
+      const m = await page.evaluate((sclass) => {
+        const tbx = document.querySelector(`.${sclass}`)!;
+        const rect = (sel: string) => {
+          const r = tbx.querySelector(`:scope > ${sel}`)!.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+        };
+        const outer = tbx.getBoundingClientRect();
+        return { outer: { left: outer.left, right: outer.right }, tabs: rect('.z-tabs'), l: rect('.z-tabbox-left-scroll'), r: rect('.z-tabbox-right-scroll') };
+      }, sclass);
+      for (const btn of [m.l, m.r]) {
+        expect(btn.top, 'button top = strip top').toBeCloseTo(m.tabs.top, 0);
+        expect(btn.bottom, 'button bottom = strip bottom').toBeCloseTo(m.tabs.bottom, 0);
+      }
+      expect(m.l.left, 'left button starts at the tabbox edge, under the outline').toBeCloseTo(m.outer.left, 0);
+      expect(m.r.right, 'right button ends at the tabbox edge, under the outline').toBeCloseTo(m.outer.right, 0);
+    });
+  }
+
+  test('tabbox — to-accordion: the accordion keeps its own frames and draws no outline', { tag: '@ZK-6430' }, async ({ page }) => {
+    const m = await page.evaluate((sides) => {
+      const widths = (el: Element) => Object.fromEntries(sides.map(s => [s, parseFloat(getComputedStyle(el).getPropertyValue(`border-${s}-width`))]));
+      const tbx = document.querySelector('.to-accordion')!;
+      return {
+        outline: getComputedStyle(tbx, '::after').content,
+        tabbox: widths(tbx),
+        panels: widths(tbx.querySelector(':scope > .z-tabpanels')!),
+      };
+    }, SIDES);
+
+    expect(m.outline, 'no ::after outline').toBe('none');
+    expect(m.tabbox, 'the frame of the accordion').toEqual({ top: 1, right: 1, bottom: 1, left: 1 });
+    expect(m.panels, 'the frame of its panels, open under the header').toEqual({ top: 0, right: 1, bottom: 1, left: 1 });
+  });
+
+  test('tabbox — the toolbar sits in the strip row under the outline', { tag: '@ZK-6430' }, async ({ page }) => {
+    const m = await page.evaluate(() => {
+      const tbx = document.querySelector('.to-toolbar')!;
+      const o = tbx.getBoundingClientRect();
+      const t = tbx.querySelector(':scope > .z-tabs')!.getBoundingClientRect();
+      const b = tbx.querySelector(':scope > .z-toolbar')!.getBoundingClientRect();
+      return { outerTop: o.top, outerRight: o.right, tabsTop: t.top, tabsBottom: t.bottom, top: b.top, right: b.right, bottom: b.bottom };
+    });
+    expect(m.top, 'toolbar top = strip top').toBeCloseTo(m.tabsTop, 0);
+    expect(m.top, 'toolbar starts at the tabbox edge, under the outline').toBeCloseTo(m.outerTop, 0);
+    expect(m.right, 'toolbar ends at the tabbox edge, under the outline').toBeCloseTo(m.outerRight, 0);
+    expect(m.bottom, 'toolbar stays in the strip row').toBeLessThanOrEqual(m.tabsBottom + 0.5);
   });
 });

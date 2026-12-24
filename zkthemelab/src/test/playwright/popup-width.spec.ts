@@ -80,3 +80,29 @@ test('datebox — a default datebox keeps the popup at the calendar width', { ta
   const calendarMax = await popup.locator('.z-calendar').evaluate(el => getComputedStyle(el).maxWidth);
   await expect.poll(async () => `${Math.round((await popup.boundingBox())!.width)}px`).toBe(calendarMax);
 });
+
+test('cascader — the first column has its final width while the popup slides down', { tag: '@ZK-6415' }, async ({ page }) => {
+  const resp = await page.goto('/pv/cascader-slide-guard.zul', { waitUntil: 'networkidle' });
+  expect(resp?.status()).toBe(200);
+  await page.evaluate(() => {
+    const frames: { wrapped: boolean; width: number }[] = [];
+    (window as any).__cascaderFrames = frames;
+    const start = performance.now();
+    const sample = () => {
+      const cave = document.querySelector('.z-cascader-popup .z-cascader-cave');
+      if (cave && cave.getBoundingClientRect().height > 0)
+        frames.push({ wrapped: !!cave.closest('.ui-effects-wrapper'), width: cave.getBoundingClientRect().width });
+      if (performance.now() - start < 2000) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.locator('.z-cascader').click();
+  await page.waitForTimeout(2100);
+  const frames: { wrapped: boolean; width: number }[] = await page.evaluate(() => (window as any).__cascaderFrames);
+  const during = frames.filter(f => f.wrapped);
+  const after = frames.filter(f => !f.wrapped);
+  expect(during.length, 'frames sampled while the slide wrapper is present').toBeGreaterThan(0);
+  expect(after.length, 'frames sampled after the slide').toBeGreaterThan(0);
+  const final = after[after.length - 1].width;
+  for (const f of during) expect(Math.abs(f.width - final)).toBeLessThan(1);
+});

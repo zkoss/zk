@@ -194,7 +194,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
 /* Placeholder text */
 .z-tbeditor-editor[contenteditable=true]:empty:not(:focus)::before {
     content: attr(placeholder);
-    color: var(--zk-color-disabled);
+    color: var(--zk-color-on-surface-muted);
     pointer-events: none;
 }
 
@@ -233,7 +233,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
 }
 
 /* Disabled state */
-.z-tbeditor-disabled .z-tbeditor-box {
+.z-tbeditor-box.z-tbeditor-disabled {
     border-color: var(--zk-color-outline-variant);
 }
 
@@ -422,18 +422,16 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--zk-spacing-2); }
         <div class="state-cell">
             <!-- ZK adds z-tbeditor-disabled to the box; ZK root element carries no disabled class -->
             <div class="z-tbeditor">
-                <div class="z-tbeditor-disabled">
-                    <div class="z-tbeditor-box z-tbeditor-editor-visible" style="border-color:var(--zk-color-outline-variant)">
-                        <ul class="z-tbeditor-button-pane">
-                            <li class="z-tbeditor-button-group">
-                                <button type="button" style="opacity:0.38;cursor:default" title="Bold"><span class="btn-label">B</span></button>
-                                <button type="button" style="opacity:0.38;cursor:default" title="Italic"><span class="btn-label"><em>I</em></span></button>
-                                <button type="button" class="z-tbeditor-not-disable" title="View HTML"><span class="btn-label">&lt;/&gt;</span></button>
-                            </li>
-                        </ul>
-                        <div class="z-tbeditor-editor" contenteditable="false" style="color:var(--zk-color-disabled)">
-                            <p>Editor is disabled — icon buttons at 0.38 opacity, border is outline-variant.</p>
-                        </div>
+                <div class="z-tbeditor-box z-tbeditor-editor-visible z-tbeditor-disabled">
+                    <ul class="z-tbeditor-button-pane">
+                        <li class="z-tbeditor-button-group">
+                            <button type="button" style="opacity:0.38;cursor:default" title="Bold"><span class="btn-label">B</span></button>
+                            <button type="button" style="opacity:0.38;cursor:default" title="Italic"><span class="btn-label"><em>I</em></span></button>
+                            <button type="button" class="z-tbeditor-not-disable" title="View HTML"><span class="btn-label">&lt;/&gt;</span></button>
+                        </li>
+                    </ul>
+                    <div class="z-tbeditor-editor" contenteditable="false" style="color:var(--zk-color-disabled)">
+                        <p>Editor is disabled — icon buttons at 0.38 opacity, border is outline-variant.</p>
                     </div>
                 </div>
             </div>

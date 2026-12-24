@@ -18,13 +18,14 @@ example (`tokens/_colors.css`):
 oklch(from var(--zk-color-primary) 0.92 calc(c * 0.25) h)
 ```
 
-The `container`, `on-container` and `inverse-primary` tokens pin **lightness to an absolute tone**
-while keeping the seed's hue and scaling its chroma by a per-token factor `calc(c * k)`;
-`--zk-color-warning-container` also rotates the hue (`calc(h + 35)`). The `*-fill` tokens differ:
+The primary and secondary `container`, every `on-container` and the `inverse-primary` token pin
+**lightness to an absolute tone** while keeping the seed's hue and scaling its chroma by a per-token
+factor `calc(c * k)`. The error, warning, success and info containers are status tints instead (see the
+end of the next section). The `*-fill` tokens differ: in light,
 `oklch(from <seed> min(l, 0.54) c h)` caps lightness at 0.54 and keeps the seed's chroma and hue
 (a seed that is already darker keeps its own lightness). The seeds are primary, error, warning and success (secondary is
-itself derived from primary); the `on-<role>` whites, neutral surfaces and the `status-*` badge
-colours stay literal. See `doc/spec/brand-override.md` for the customer-facing list.
+itself derived from primary); the light `on-<role>` whites, neutral surfaces and the `status-*`
+colours (of the badges, only info and neutral use them) stay literal. See `doc/spec/brand-override.md` for the customer-facing list.
 
 ## Why not `color-mix()` — this was a real fork in the road
 
@@ -52,14 +53,19 @@ is ever built.
 Option C also lets `on-*` foregrounds be derived by tone, which is what would remove the
 mid-to-dark-seed caveat below.
 
+**The status containers went back to a mix, on the designer's decision** (marble-issue #111 and
+#115): error, warning, success and info surfaces should be a light tint of their accent over the
+surface, in dark too. The drift above does not hurt them, because the accent's share is small in both
+schemes and the `on-*-container` text stays tone-pinned. Do not re-pin them to a tone.
+
 ## Known limits
 
 - **Solid-fill-only contrast.** The derivation guarantees contrast for solid fills. Light seeds
   may still require the adopter to override `--zk-color-on-primary` by hand — the caveat is
   stated in the customer spec.
-- **Warning container hue.** `--zk-color-warning-container` is rotated by +35 degrees of hue from
-  the warning seed, while `--zk-color-on-warning-container` keeps the seed hue
-  (`tokens/_colors.css:103-104`).
+- **Warning container accent.** `--zk-color-warning-container` is a tint of
+  `--zk-color-status-warning`, while `--zk-color-on-warning-container` keeps the hue of the
+  `--zk-color-warning` seed (`tokens/_colors.css`), so a rebrand of warning overrides both.
 - **Verified once, empirically, and worth re-verifying after any minifier change:** the relative
   colour syntax survives minification, cross-hue containers land at a consistent L ≈ 0.92, and
   every `on-`/container pair clears WCAG AA. Minifiers corrupt this class of syntax silently —

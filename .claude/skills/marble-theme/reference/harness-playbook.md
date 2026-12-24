@@ -2,7 +2,7 @@
 
 How the main Claude session (any model) drives the ZK-Material verification harness. This is the only file you need open to run the loop.
 
-Companion docs: `.claude/skills/marble-theme/reference/harness-decisions.md` (architecture decision records), `tasks/harness/work-status.md` (state, local only; the canonical status vocabulary is "Status vocabulary" below), `doc/spec/new-component-checklist.md` (cross-cutting Definition of Done — CTV, brand, forced-colors, density, tablet; Step 4c).
+Companion docs: `.claude/skills/marble-theme/reference/harness-decisions.md` (architecture decision records), `tasks/harness/work-status.md` (state, local only; the canonical status vocabulary is "Status vocabulary" below), `doc/spec/new-component-checklist.md` (cross-cutting Definition of Done — CTV, brand, forced-colors, density, tablet, dark color scheme; Step 4c).
 
 ---
 
@@ -328,7 +328,7 @@ This catches MD3/MUI violations and **prose↔table contradictions** in the prop
 After `zk-spec-author <component>` produces (or updates) the artifacts:
 
 1. `.claude/skills/zk-component-rules/components/<component>.md` (structural facts only — DOM tree, state classes, composition invariants).
-2. `doc/contracts/<component>.md` (theme contract — tokens, references, expected values, State matrix, **and the mandatory `## Cross-cutting features` section**: CTV knobs, density binding, forced-colors risk triage, brand literals, tablet triage — the user approves these decisions together with the visual design; see `doc/spec/new-component-checklist.md`).
+2. `doc/contracts/<component>.md` (theme contract — tokens, references, expected values, State matrix, **and the mandatory `## Cross-cutting features` section**: CTV knobs, density binding, forced-colors risk triage, brand literals, tablet triage, dark color scheme — the user approves these decisions together with the visual design; see `doc/spec/new-component-checklist.md`).
 3. `doc/contracts/<component>.html` (static mockup rendered with `--zk-*` tokens).
 4. `doc/contracts/baselines/<component>-iceblue.png` (iceblue reference screenshot).
 

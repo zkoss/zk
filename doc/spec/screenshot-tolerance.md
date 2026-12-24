@@ -34,7 +34,7 @@ Playwright offers four options. The table lists the unit of each and where the r
 |---|---|---|
 | `maxDiffPixelRatio` | fraction of the shot's pixels | `gallery-scan.spec.ts` → `0.002`; `tablet.spec.ts` per case → `0.02` |
 | `maxDiffPixels` | absolute pixel count | `padShot()` in `screenshot.spec.ts` → `20` (see [State shots](#state-shots-padshot)); `gallery-scan.spec.ts` per-section value → `20` |
-| `threshold` | per-pixel YIQ colour distance (Playwright default `0.2`) | `0.05` on the `chromium` project; `0.02` on the `compact` and `brand` projects; default `0.2` elsewhere (see [Colour threshold](#colour-threshold)) |
+| `threshold` | per-pixel YIQ colour distance (Playwright default `0.2`) | set per project in `playwright.config.ts`; strict (`0.02`) on `compact`, `brand` and `dark`; Playwright's `0.2` holds where a project sets none (see [Colour threshold](#colour-threshold)) |
 | `mask: [locator]` | blanks a region before comparing | not used. It can blank a date-dependent region, but the repo does not use it yet |
 
 ## Rules
@@ -95,8 +95,8 @@ Verification of this rule, recorded when it was made (not re-run since):
   injecting the old `--zk-listbox-selected-bg`; at `0.05` the same injection fails.
 - Limit: a colour change whose YIQ distance is below `0.05` still passes. The `maxDiffPixels: 20` floor
   applies on top of the threshold.
-- The `compact` project (compact density) and the `brand` project (copper seed) set `threshold: 0.02`,
-  tighter than `chromium`'s `0.05`.
+- The `compact` project (compact density), the `brand` project (copper seed) and the `dark` project set
+  `threshold: 0.02`, tighter than `chromium`'s `0.05`; `playwright.config.ts` holds the value per project.
 - Reason for `0.02`: a brand test must see a container tone move from `0.92` to `0.88`. The YIQ distance
   of that change is `0.0500` for the stock seed `#376fd0` and `0.0492` for the copper seed `#b45309`
   (`0.92` → `0.90`: `0.0246` and `0.0243`). So the threshold must be below `0.0492`. At the `0.2` default,
@@ -107,7 +107,7 @@ Verification of this rule, recorded when it was made (not re-run since):
 - The residual scan in `brand-override.spec.ts` does not use `toHaveScreenshot`, so the threshold does not
   apply to it.
 - The per-section `maxDiffPixels: 20` (inherited from `gallery-scan.spec.ts`) applies on top of the
-  threshold in the `compact` and `brand` projects.
+  threshold in the `compact`, `brand` and `dark` projects.
 
 ### Triage by severity
 

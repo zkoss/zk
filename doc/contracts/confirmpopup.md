@@ -32,13 +32,13 @@ mockup-needed: Y — no ZKDoc canonical image found for ConfirmPopup (component 
 ## Design Contract
 
 ConfirmPopup is a small anchored **popover card**, not a modal dialog: a neutral
-`--zk-color-surface-container-low` surface (the same neutral-card choice as `coachmark`, so all of Marble's
-anchored floating cards read as one family) with `--zk-color-on-surface` text, `--zk-shape-card` corner
+`--zk-confirmpopup-bg` surface (→ `--zk-color-surface-container-low`, in dark `--zk-color-surface-container`; the same
+neutral-card choice as `coachmark`, so all of Marble's anchored floating cards read as one family) with `--zk-color-on-surface` text, `--zk-shape-card` corner
 radius, and `--zk-elevation-2` (dropdown-level) shadow providing the sense of floating above the page — no
 border is drawn on the card itself; the shadow alone supplies visual separation, consistent with MUI's
 Popover pattern. The directional arrow's two-layer CSS triangle (outer + inner, per the skill's structural
-description) uses `--zk-color-outline-variant` for the thin outer edge and the card's own
-`--zk-color-surface-container-low` for the inner fill, so the arrow reads as a seamless extension of the
+description) uses `--zk-confirmpopup-border-color` for the thin outer edge (in dark the card's own fill, so no edge
+shows) and `--zk-confirmpopup-bg` for the inner fill, so the arrow reads as a seamless extension of the
 card rather than a separate shape. The optional header row is set in the `--zk-typescale-title-small-*` tokens
 on `--zk-color-on-surface`, separated from the body by a `--zk-color-outline-variant` divider — the
 same divider token closes the footer row from the body above it. Severity recolors **only the icon**
@@ -73,7 +73,7 @@ own focus trap (see skill) can land keyboard focus on either button.
 
 | id | selector | property | expected (token preferred) | source |
 |----|----------|----------|----------------------------|--------|
-| c1 | `.z-confirmpopup` | background-color | `var(--zk-color-surface-container-low)` | doc/spec/DESIGN.md "Brand & Status Colors" — neutral popover card, consistent with coachmark precedent |
+| c1 | `.z-confirmpopup` | background-color | `var(--zk-confirmpopup-bg)` (→ `--zk-color-surface-container-low`; in dark `--zk-color-surface-container`) | doc/spec/DESIGN.md "Brand & Status Colors" — neutral popover card, consistent with coachmark precedent |
 | c2 | `.z-confirmpopup` | color | `var(--zk-color-on-surface)` | doc/spec/DESIGN.md "Brand & Status Colors" |
 | c3 | `.z-confirmpopup` | border-radius | `var(--zk-shape-card)` | doc/spec/DESIGN.md "Corner Radii" — card radius for container surfaces |
 | c4 | `.z-confirmpopup` | box-shadow | `var(--zk-elevation-2)` (aka `var(--zk-elevation-dropdown)`) | doc/spec/DESIGN.md "Elevation / Shadow" — dropdown/popover elevation |
@@ -94,8 +94,8 @@ own focus trap (see skill) can land keyboard focus on either button.
 | c19 | `.z-confirmpopup-cancel` | border | `1px solid var(--zk-color-outline)` | doc/spec/DESIGN.md "Brand & Status Colors" |
 | c20 | `.z-confirmpopup-cancel` | color | `var(--zk-color-on-surface-variant)` | doc/spec/DESIGN.md "Brand & Status Colors" |
 | c21 | `.z-confirmpopup-ok:focus-visible`, `.z-confirmpopup-cancel:focus-visible` | outline | `var(--zk-focus-ring)` | doc/spec/DESIGN.md "State-Layer Overlays" — keyboard focus indicator, required by the popup's own Tab-trap |
-| c22 | `.z-confirmpopup-arrow::before` (outer layer) | border-color | `var(--zk-color-outline-variant)` (on the placement-facing side; transparent on the other three) | doc/spec/DESIGN.md "Border Rules" — thin edge so the arrow doesn't disappear against a similarly-toned page background |
-| c23 | `.z-confirmpopup-arrow::after` (inner layer) | border-color | `var(--zk-color-surface-container-low)` (on the placement-facing side; transparent on the other three) | matches c1 — arrow reads as a seamless extension of the card fill |
+| c22 | `.z-confirmpopup-arrow::before` (outer layer) | border-color | `var(--zk-confirmpopup-border-color)` (→ `--zk-color-outline-variant`; in dark `var(--zk-confirmpopup-bg)`, so no edge shows) on the placement-facing side; transparent on the other three | doc/spec/DESIGN.md "Border Rules" — thin edge so the arrow doesn't disappear against a similarly-toned page background |
+| c23 | `.z-confirmpopup-arrow::after` (inner layer) | border-color | `var(--zk-confirmpopup-bg)` (on the placement-facing side; transparent on the other three) | matches c1 — arrow reads as a seamless extension of the card fill |
 
 ## State matrix
 

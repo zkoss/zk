@@ -30,7 +30,7 @@ mockup-rationale: ZKDoc has Coachmark-4.png; Marble aligns the card to the MD3 r
 ## Design Contract
 
 Coachmark is an MD3 **rich-tooltip** guided-tour card on a **neutral surface**. The visual card
-element (`.z-coachmark-content`) uses `--zk-coachmark-bg` (→ `--zk-color-surface-container-low`) as its background
+element (`.z-coachmark-content`) uses `--zk-coachmark-bg` (→ `--zk-color-surface-container-low`; in dark `--zk-color-surface-container`) as its background
 and `--zk-coachmark-fg` (→ `--zk-color-on-surface`) as its text color. Prominence above the mask comes from **elevation +
 shadow on the dark scrim** — the same mechanism every MD3 dialog relies on — not from a brand fill.
 The decisive benefit of the neutral surface: **nested action widgets render with their STANDARD
@@ -61,13 +61,13 @@ global rule in `tokens/_motion.css`.
 
 | id | predicate | rationale |
 |----|-----------|-----------|
-| M1 | `.z-coachmark-content` has `background-color ≠ transparent AND background-color ≠ var(--zk-color-primary)` — a **light neutral surface** (all RGB channels ≥ 200), NOT the primary brand fill; it reads as a distinct card via its elevation shadow on the scrim | visual identity — "reads as a rich-tooltip card, prominence from elevation not a brand fill" |
+| M1 | `.z-coachmark-content` has `background-color ≠ transparent AND background-color ≠ var(--zk-color-primary)` — a **neutral surface** (the computed `--zk-coachmark-bg`), NOT the primary brand fill; it reads as a distinct card via its elevation shadow on the scrim | visual identity — "reads as a rich-tooltip card, prominence from elevation not a brand fill" |
 | M2 | `.z-coachmark-content` bbox `height ≥ 40px AND width ≥ 120px` when containing at least one `.z-label` child | card must have minimum legible body size |
 | M3 | `.z-coachmark-close` bbox is non-zero (`width ≥ 12px AND height ≥ 12px`) AND **`width ≤ 32px`** (it is a corner affordance, NOT a full-width row) AND `bbox.right ≤ (coachmark-content.bbox.right + 4px)` AND **`bbox.top ≤ (coachmark-content.bbox.top + 32px)`** — close button is visible and pinned at the TOP-right of the card (not flowed below the content) | close affordance must be reachable at the top-right corner; a static full-width close collapsed to the card bottom must FAIL |
 | M4 | `.z-coachmark-pointer` bbox is non-zero (`width ≥ 10px AND height ≥ 10px`) when `.z-coachmark-open` is present | pointer arrow must be visible when open |
 | M7 | `.z-coachmark-pointer` computed `position === 'absolute'` — the mold JS (`_fixarrow`) writes inline `top`/`left` on the pointer to align the triangle with the target; with `position:static` those coordinates are ignored and the triangle collapses to the card's left edge (does NOT point at the target) | pointer must actually point at the target |
 | M5 | `.z-coachmark.z-coachmark-open` has `opacity > 0` (animation fill-mode forwards preserves final state) | card must not remain invisible after opening |
-| M6 | Text nodes inside `.z-coachmark-content` have WCAG contrast ≥ 4.5:1 against the `background-color` of `.z-coachmark-content` | legibility on the neutral surface (`on-surface` on `surface-container-low`) |
+| M6 | Text nodes inside `.z-coachmark-content` have WCAG contrast ≥ 4.5:1 against the `background-color` of `.z-coachmark-content` | legibility on the neutral surface (`on-surface` on `--zk-coachmark-bg`) |
 | M8 | Every filled action control inside `.z-coachmark-content` — `.z-button` AND each half of a `.z-combobutton` (`.z-combobutton-content`, `.z-combobutton-button`) — has `background-color` with WCAG contrast ≥ 3:1 against the card's `background-color` AND is **NOT inverted to the card's own surface color** (its fill ≈ the standard global `--zk-color-primary`, not the card background) | on the neutral surface the STANDARD filled control already contrasts, so no inversion rule is needed; this guard proves the neutral choice works AND catches a regression where the card is re-colored without handling nested widgets (the old primary-on-primary vanish) |
 | M9 | `.z-coachmark-close` is a **circular icon-button target**: `width ≥ 24px AND height ≥ 24px AND border-radius ≥ width/2`, pinned at a **symmetric** corner inset (`\|topInset − rightInset\| ≤ 1.5px`, where `topInset = close.top − content.top` and `rightInset = content.right − close.right`, both ≈ 8px) in EVERY pointer direction, and it exposes a state layer that fades in on `:hover` (`::before` opacity 0 → > 0) | the close must be a real affordance, not a bare glyph, and must sit evenly in the corner — the pointer-side offset compensates for the 20px ZK injects, not a guess (`+16px` left it 4px asymmetric). Catches the "feels-off" corner-crowding regression numerically |
 
@@ -75,7 +75,7 @@ global rule in `tokens/_motion.css`.
 
 | id | selector | property | expected (token preferred) | source |
 |----|----------|----------|----------------------------|--------|
-| c1 | `.z-coachmark-content` | background-color | `var(--zk-coachmark-bg)` (→ `--zk-color-surface-container-low`) | doc/spec/DESIGN.md "Surface Palette" — neutral rich-tooltip surface; prominence from elevation on the scrim, not a brand fill |
+| c1 | `.z-coachmark-content` | background-color | `var(--zk-coachmark-bg)` (→ `--zk-color-surface-container-low`; in dark `--zk-color-surface-container`) | doc/spec/DESIGN.md "Surface Palette" — neutral rich-tooltip surface; prominence from elevation on the scrim, not a brand fill |
 | c2 | `.z-coachmark-content` | color | `var(--zk-coachmark-fg)` (→ `--zk-color-on-surface`) | doc/spec/DESIGN.md "Text Colors" — on-surface text on the neutral card |
 | c3 | `.z-coachmark-content` | border-radius | `var(--zk-coachmark-radius)` (→ `--zk-shape-card`) | doc/spec/DESIGN.md "Corner Radii" — card radius for container surfaces |
 | c4 | `.z-coachmark-content` | box-shadow | `var(--zk-coachmark-elevation)` (→ `--zk-elevation-2`) | doc/spec/DESIGN.md "Elevation / Shadow" — dropdown/hover elevation for floating card |

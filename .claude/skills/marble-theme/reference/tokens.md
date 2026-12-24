@@ -50,8 +50,8 @@ it with per-component tests that run on each component's own preview page.
 
 **Call them "Component Theming Variables", and use "knob" as the informal shorthand.** They were
 once called an "API", which is a stretch: there is no imperative surface, it is purely declarative
-CSS. Reserve "API" for `MarbleBrand` / `MarbleDensity`, which are genuine Java runtime APIs with
-a call surface. The industry term closest to this feature is Salesforce's "styling hooks"; MDN,
+CSS. Reserve "API" for `MarbleBrand` / `MarbleDensity` / `MarbleColorScheme`, which are genuine Java
+runtime APIs with a call surface. The industry term closest to this feature is Salesforce's "styling hooks"; MDN,
 Shoelace and Ionic simply call them CSS custom properties.
 
 What makes the set a contract rather than just variables:

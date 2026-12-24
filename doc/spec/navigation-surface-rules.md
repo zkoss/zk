@@ -22,9 +22,9 @@ authoritative answer: **no, it's intentional**.
 | MD3 tier | Token | Used by |
 |----------|-------|---------|
 | Page background | `--zk-color-background` | `body`, page root |
-| Content surface | `--zk-color-surface` | `z-window`, `z-panel`, `z-grid`, `z-listbox` background, `z-north`, `z-south` (BorderLayout) |
+| Content surface | `--zk-color-surface` | `z-window`, `z-panel`, `z-grid`, `z-listbox` background, `z-north`, `z-south` (BorderLayout); in dark a floating window and a `z-paper` card rise above it ([dark-mode.md, Floating surfaces](dark-mode.md#floating-surfaces)) |
 | Chrome tier 1 | `--zk-color-surface-container-low` | `.z-navbar` (Navigation Drawer / Rail), `.z-west`, `.z-east` (BorderLayout sidebars) |
-| Chrome tier 2 | `--zk-color-surface-container` | `.z-menubar` (Top App Bar), `.z-*-header` (BorderLayout region headers), `.z-*-collapsed` (BorderLayout collapse strips) |
+| Chrome tier 2 | `--zk-color-surface-container` | `.z-menubar` (Top App Bar), `.z-*-header` (BorderLayout region headers), `.z-*-collapsed` (BorderLayout collapse strips), and in dark a toolbar inside `<north>` (`toolbar.css`, after the app-bar rules) |
 | Chrome tier 3 | `--zk-color-surface-container-high` | Hovered chrome (e.g. collapsed strip on hover) |
 | Chrome tier 4 (max) | `--zk-color-surface-container-highest` | Filled-tonal icon buttons (splitter button), elevated chips |
 
@@ -32,7 +32,8 @@ Find the rule that applies a tier with `grep -rn "surface-container" zul/src/mai
 
 ## Rules
 1. **Content widgets MUST use `surface`** (or `background` for the page itself).
-   Never `surface-container*`.
+   Never `surface-container*`, except a floating window or a card in dark
+   ([Floating surfaces](dark-mode.md#floating-surfaces)).
 2. **Navigation chrome MUST use a `surface-container*` step.** Which step
    depends on the chrome's role:
    - Sidebars / drawers → `surface-container-low` (tier 1)

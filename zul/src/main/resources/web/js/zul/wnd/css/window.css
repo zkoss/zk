@@ -69,6 +69,19 @@
     color: var(--zk-window-header-fg);
 }
 
+/* :where() keeps the base specificity, so the messagebox and the highlighted header keep their own fills. */
+.z-window-overlapped,
+.z-window-popup,
+.z-window-highlighted,
+.z-window-modal,
+:where(.z-window-overlapped, .z-window-popup, .z-window-modal) > .z-window-header {
+    background-color: var(--zk-window-floating-bg, var(--zk-window-bg));
+}
+:root:where([data-color-scheme="dark"], [data-color-scheme="auto"]) :where(.z-window-overlapped, .z-window-popup,
+    .z-window-highlighted, .z-window-modal, :is(.z-window-overlapped, .z-window-popup, .z-window-modal) > .z-window-header) {
+    background-color: var(--zk-window-floating-bg, light-dark(var(--zk-window-bg), var(--zk-color-surface-container-high)));
+}
+
 /* Draggable header on floating windows */
 .z-window-modal > .z-window-header,
 .z-window-overlapped > .z-window-header,
