@@ -151,13 +151,17 @@ def npmAssetNames = npmAssets.values().flatten() as Set
 // a theme holds what zkThemeTemplate's release/sbom-theme.js lists for the themes it builds, so keep the two and zkdoc/THIRD-PARTY-LICENSES alike
 def themeCopies = [
 	[name: '@fortawesome/fontawesome-free', upstream: '6.4.2', licence: 'CC-BY-4.0 AND OFL-1.1 AND MIT', creator: [name: 'Fonticons, Inc.', url: ['https://fontawesome.com']]],
+	[name: 'colorpicker', upstream: null, version: '2022-04-14T22:48:41+08:00', purl: 'pkg:generic/eyecon.ro/colorpicker', adapted: false, licence: 'MIT', // zkThemeTemplate's last commit to colorpicker_select.gif
+	 creator: [name: 'Stefan Petre', url: ['http://www.eyecon.ro/colorpicker/']]],
 	[name: 'golden-layout', upstream: '1.5.8', licence: 'MIT', creator: [name: 'deepstream.io', url: ['https://golden-layout.com']]],
 	[name: 'html5-boilerplate', upstream: null, version: '2025-07-25T22:45:00+08:00', licence: 'MIT', // zkThemeTemplate's last commit to _reset.less
 	 creator: [name: 'HTML5 Boilerplate', url: ['https://html5boilerplate.com']]],
+	[name: 'jquery-jcrop', upstream: '0.9.15', licence: 'MIT', creator: [name: 'Tapmodo Interactive LLC', url: ['https://github.com/tapmodo/Jcrop']]],
 	[name: 'normalize.css', upstream: '8.0.1', licence: 'MIT', creator: [name: 'Nicolas Gallagher and Jonathan Neal', url: ['https://github.com/necolas/normalize.css']]],
+	[name: 'pdf.js', upstream: '2.1.266', purl: 'pkg:github/mozilla/pdf.js', licence: 'Apache-2.0', creator: [name: 'Mozilla Foundation', url: ['https://github.com/mozilla/pdf.js']]],
 	[name: 'trumbowyg', upstream: '2.31.0', licence: 'MIT', creator: [name: 'Alexandre Demode', url: ['https://alex-d.github.io/Trumbowyg/']]],
 	[name: 'trumbowyg', upstream: '2.7.2', licence: 'MIT', creator: [name: 'Alexandre Demode', url: ['https://alex-d.github.io/Trumbowyg/']]],
-].collect { v -> v + [version: v.version ?: v.upstream, purl: "pkg:npm/${v.name.replace('@', '%40')}${v.upstream ? "@${v.upstream}" : ''}".toString(), adapted: true, executable: false] }
+].collect { v -> [version: v.upstream, purl: "pkg:npm/${v.name.replace('@', '%40')}${v.upstream ? "@${v.upstream}" : ''}".toString(), adapted: true, executable: false] + v }
 ext.sbomBundled = [iceblue: themeCopies, iceblue_c: themeCopies,
                    gmapsz: [[name: 'markermanager', version: '1.1', purl: 'pkg:github/googlemaps/v3-utility-library', licence: 'Apache-2.0',
                              creator: [name: 'Google Inc.', url: ['https://github.com/googlemaps/v3-utility-library']]]]]
