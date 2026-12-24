@@ -177,7 +177,7 @@ subprojects {
 	tasks.withType(JavaCompile) {
 		options.release = jdkVersion as int
 		options.encoding = 'UTF-8'
-		// doclint reports are warnings, so checkDoclint must keep them
+		// doclint reports a missing comment as a warning, so checkDoclint must keep warnings
 		options.warnings = name == 'checkDoclint'
 	}
 
@@ -196,12 +196,15 @@ subprojects {
 			def f = e.relativePath.pathString
 			f.contains('/impl/') && !f.startsWith('org/zkoss/zul/impl/') && f != 'org/zkoss/zhtml/impl/AbstractTag.java'
 		}
-		classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+		// modules a {@link} points at, though this one does not depend on them
+		def linked = [zk: ['zul', 'zkplus', 'zkbind'], zweb: ['zweb-dsp']][project.name] ?: []
+		classpath = sourceSets.main.compileClasspath + sourceSets.main.output +
+				files(linked.collect { rootProject.project(":$it").sourceSets.main.output })
 		destinationDirectory = layout.buildDirectory.dir('tmp/checkDoclint')
 		options.incremental = false
 		// -Xlint:-removal: JDK removal warnings must not fail the -Werror run
-		options.compilerArgs = ['-proc:none', '-implicit:none', '-Xlint:-removal', '-Xdoclint:missing/protected',
-				'-Xmaxwarns', '100000', '-Werror']
+		options.compilerArgs = ['-proc:none', '-implicit:none', '-Xlint:-removal', '-Xdoclint:all/protected',
+				'-Xmaxwarns', '100000', '-Xmaxerrs', '100000', '-Werror']
 	}
 	check.dependsOn(checkDoclint)
 

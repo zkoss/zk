@@ -10,6 +10,7 @@ def applyJavadocOptions(Task task) {
 	task.options.addStringOption("charset", "UTF-8")
 	task.options.addBooleanOption("notimestamp", false)
 	task.options.addBooleanOption("-allow-script-in-comments", true)
+	// no "missing": it also asks for comments on private fields and generated code; checkDoclint covers the API
 	task.options.addBooleanOption('Xdoclint:all,-missing', true)
 	task.options.addBooleanOption('Werror', true)
 	task.options.addBooleanOption("breakiterator", true)
