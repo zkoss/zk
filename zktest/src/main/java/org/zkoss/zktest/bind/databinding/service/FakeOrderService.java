@@ -1,5 +1,4 @@
-package org.zkoss.zktest.bind.databinding.service;
-/* FakeSearchService.java
+/* FakeOrderService.java
 
 	Purpose:
 		
@@ -10,6 +9,7 @@ package org.zkoss.zktest.bind.databinding.service;
 
 Copyright (C) 2011 Potix Corporation. All Rights Reserved.
  */
+package org.zkoss.zktest.bind.databinding.service;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;

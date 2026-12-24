@@ -1,4 +1,4 @@
-/* B86_ZK_4146Bean.java
+/* B86_ZK_4146BeanHolder.java
 
 	Purpose:
 		

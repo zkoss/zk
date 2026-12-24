@@ -1,4 +1,4 @@
-/* HostTreeOpenCtrlRenderer.java
+/* HostTreeOpenCtrlRenderer2.java
 
 {{IS_NOTE
 	Purpose:

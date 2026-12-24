@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* ComboboxModelVM.java
 
 	Purpose:
 		

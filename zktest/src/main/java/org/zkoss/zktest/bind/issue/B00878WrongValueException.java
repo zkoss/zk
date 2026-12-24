@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* B00878WrongValueException.java
 
 	Purpose:
 		

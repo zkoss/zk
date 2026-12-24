@@ -1,4 +1,4 @@
-/* TabboxTest.java
+/* Tabbox2Test.java
 
 	Purpose:
 		

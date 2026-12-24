@@ -2,7 +2,7 @@
 <?variable-resolver class="org.zkoss.zktest.test2.B2227929Resolver"?>
 <?init class="org.zkoss.zktest.test2.B2227929Initiator"?>
 <!--
-B30-2227929-inc.zul
+B35-2227929_inc.zul
 
 	Purpose:
 		

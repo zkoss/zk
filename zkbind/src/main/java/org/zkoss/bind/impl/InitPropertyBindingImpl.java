@@ -1,4 +1,4 @@
-/* InitPropertyBindingImpl
+/* InitPropertyBindingImpl.java
 
 	Purpose:
 		

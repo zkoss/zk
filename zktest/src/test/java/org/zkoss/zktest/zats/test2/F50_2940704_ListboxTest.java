@@ -1,4 +1,4 @@
-/* F50_2940704_GridTest.java
+/* F50_2940704_ListboxTest.java
 
 	Purpose:
 		

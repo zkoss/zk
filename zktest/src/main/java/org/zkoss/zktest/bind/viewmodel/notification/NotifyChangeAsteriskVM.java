@@ -1,4 +1,4 @@
-/* NotifyChangeSelfVM.java
+/* NotifyChangeAsteriskVM.java
 
 	Purpose:
 		

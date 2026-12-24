@@ -1,4 +1,4 @@
-/* F60SelectorComposer.java
+/* Z60SelectorComposer.java
 
 {{IS_NOTE
  Purpose:

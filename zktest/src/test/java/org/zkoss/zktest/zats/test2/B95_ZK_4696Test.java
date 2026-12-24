@@ -1,4 +1,4 @@
-/* B95_ZK_4694Test.java
+/* B95_ZK_4696Test.java
 
 	Purpose:
 		

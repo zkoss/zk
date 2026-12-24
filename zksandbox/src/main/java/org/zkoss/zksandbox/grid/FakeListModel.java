@@ -1,4 +1,4 @@
-/* MainWindow.java
+/* FakeListModel.java
 
 {{IS_NOTE
 	Purpose:

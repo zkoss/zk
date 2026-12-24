@@ -1,4 +1,4 @@
-/* ZKBindLoad1Composer.java
+/* LoadComposer.java
 
 	Purpose:
 		

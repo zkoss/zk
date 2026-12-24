@@ -1,4 +1,4 @@
-/* AbstractBindingHelper.java
+/* AbstractBindingHandler.java
 
 	Purpose:
 		

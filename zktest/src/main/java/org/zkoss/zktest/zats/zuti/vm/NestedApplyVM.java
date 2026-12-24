@@ -1,4 +1,4 @@
-/** NestedApplyVM.java.
+/** NestedApplyVM.java
 
 	Purpose:
 		

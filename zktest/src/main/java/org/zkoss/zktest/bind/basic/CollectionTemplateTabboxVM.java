@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* CollectionTemplateTabboxVM.java
 
 	Purpose:
 		

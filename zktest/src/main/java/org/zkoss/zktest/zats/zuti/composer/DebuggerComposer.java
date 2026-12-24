@@ -1,4 +1,4 @@
-/** DebuggerComposer.java.
+/** DebuggerComposer.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** NestedIfTest.java.
+/** NestedIfTest.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** ShadowComposer.java.
+/** ShadowComposer.java
 
 	Purpose:
 		

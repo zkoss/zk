@@ -1,4 +1,4 @@
-/* Composistion.java
+/* Composition.java
 
 	Purpose:
 		

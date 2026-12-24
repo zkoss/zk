@@ -1,4 +1,4 @@
-/* FormatedTimeConverter.java
+/* FormattedTimeConverter.java
 
 	Purpose:
 		

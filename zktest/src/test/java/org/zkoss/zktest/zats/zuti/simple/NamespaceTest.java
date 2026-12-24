@@ -1,4 +1,4 @@
-/** NamespaceTest.java.
+/** NamespaceTest.java
 
 	Purpose:
 		

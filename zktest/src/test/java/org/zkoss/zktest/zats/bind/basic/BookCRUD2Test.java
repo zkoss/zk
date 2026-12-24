@@ -1,4 +1,4 @@
-/* BookCRUDTest.java
+/* BookCRUD2Test.java
 
 		Purpose:
 		

@@ -1,4 +1,4 @@
-/* BasicPropertyBindingTest.java
+/* TemplatePropertyBindingTest.java
 	Purpose:
 
 	Description:

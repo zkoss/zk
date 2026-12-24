@@ -1,4 +1,4 @@
-/** ZhtmlVM.java.
+/** ZhtmlVM.java
 
 	Purpose:
 		

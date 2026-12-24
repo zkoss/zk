@@ -1,4 +1,4 @@
-/* CommandImplicitContributor.java
+/* ImplicitObjectContributor.java
 
 	Purpose:
 		

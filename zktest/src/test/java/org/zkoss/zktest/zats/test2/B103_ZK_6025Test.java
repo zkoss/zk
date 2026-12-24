@@ -1,4 +1,4 @@
-/* B103_ZK_6025.java
+/* B103_ZK_6025Test.java
 
         Purpose:
 

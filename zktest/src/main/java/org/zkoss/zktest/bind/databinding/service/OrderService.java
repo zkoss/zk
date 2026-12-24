@@ -1,5 +1,4 @@
-package org.zkoss.zktest.bind.databinding.service;
-/* SearchService.java
+/* OrderService.java
 
 	Purpose:
 		
@@ -10,6 +9,7 @@ package org.zkoss.zktest.bind.databinding.service;
 
 Copyright (C) 2011 Potix Corporation. All Rights Reserved.
  */
+package org.zkoss.zktest.bind.databinding.service;
 
 
 import java.util.List;

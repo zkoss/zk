@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?page title="Include another page"?>
 <!--
-includer.zul
+include.zul
 
 {{IS_NOTE
 	Purpose:

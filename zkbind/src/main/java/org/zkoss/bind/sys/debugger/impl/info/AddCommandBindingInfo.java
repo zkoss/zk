@@ -1,4 +1,4 @@
-/* AddSaveBindingInfo.java
+/* AddCommandBindingInfo.java
 
 	Purpose:
 		

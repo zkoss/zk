@@ -1,4 +1,4 @@
-/* mesg_kr.js "charset=utf-8"
+/* msgzul_ko.js "charset=utf-8"
 
 {{IS_NOTE
 	Purpose:

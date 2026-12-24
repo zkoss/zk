@@ -1,4 +1,4 @@
-/* B01194VM1.java
+/* B01194NestedVMInit.java
 
 	Purpose:
 		

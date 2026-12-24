@@ -1,4 +1,4 @@
-/* Dooublespinner.ts
+/* Doublespinner.ts
 
 	Purpose:
 

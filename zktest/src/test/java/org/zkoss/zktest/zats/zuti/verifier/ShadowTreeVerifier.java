@@ -1,4 +1,4 @@
-/** ShadowTreeVerifier.java.
+/** ShadowTreeVerifier.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* Reference.java
+/* ReferenceBinding.java
 
 	Purpose:
 		

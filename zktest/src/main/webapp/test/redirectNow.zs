@@ -1,4 +1,4 @@
-/* redrectNow.zs
+/* redirectNow.zs
 
 {{IS_NOTE
 	Purpose:

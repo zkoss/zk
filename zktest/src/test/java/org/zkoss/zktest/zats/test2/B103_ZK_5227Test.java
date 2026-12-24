@@ -1,4 +1,4 @@
-/* B103_ZK_5227.java
+/* B103_ZK_5227Test.java
 
         Purpose:
 

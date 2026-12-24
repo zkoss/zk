@@ -1,4 +1,4 @@
-/** ForEachTest.java.
+/** ForEachTest.java
 
 	Purpose:
 		

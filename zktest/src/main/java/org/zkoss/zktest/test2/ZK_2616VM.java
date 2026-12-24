@@ -1,4 +1,4 @@
-/** ZK_2616VM.java.
+/** ZK_2616VM.java
 
 	Purpose:
 		

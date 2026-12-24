@@ -1,4 +1,4 @@
-/* AddLoadBindingInfo.java
+/* AddBindingInfo.java
 
 	Purpose:
 		

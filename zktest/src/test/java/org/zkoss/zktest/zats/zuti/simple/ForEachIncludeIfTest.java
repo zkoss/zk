@@ -1,4 +1,4 @@
-/** ForEachIncludeIfTest.java.
+/** ForEachIncludeIfTest.java
 
 	Purpose:
 		

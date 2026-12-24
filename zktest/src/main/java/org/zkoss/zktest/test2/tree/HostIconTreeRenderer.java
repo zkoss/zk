@@ -1,4 +1,4 @@
-/* HostTreeRenderer.java
+/* HostIconTreeRenderer.java
 
 {{IS_NOTE
 	Purpose:

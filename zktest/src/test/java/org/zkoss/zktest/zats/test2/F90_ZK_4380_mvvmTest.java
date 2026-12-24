@@ -1,4 +1,4 @@
-/* F90_ZK_4380Test.java
+/* F90_ZK_4380_mvvmTest.java
 
 	Purpose:
 		

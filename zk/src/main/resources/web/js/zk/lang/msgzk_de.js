@@ -1,4 +1,4 @@
-/* msgzk.js "charset=utf-8"
+/* msgzk_de.js "charset=utf-8"
 
   Purpose:
     Locale dependent message

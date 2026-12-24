@@ -1,4 +1,4 @@
-/** F80_ZK_3185Test.java.
+/* F80_ZK_3185Test.java
 
  Purpose:
 

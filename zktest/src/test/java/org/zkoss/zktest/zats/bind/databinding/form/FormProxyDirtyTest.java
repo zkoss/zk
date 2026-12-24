@@ -1,4 +1,4 @@
-/** FormProxyDirtyTest.java.
+/** FormProxyDirtyTest.java
 
 	Purpose:
 		

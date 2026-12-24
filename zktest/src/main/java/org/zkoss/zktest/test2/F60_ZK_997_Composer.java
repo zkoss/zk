@@ -1,4 +1,4 @@
-/* B60ZK997Controller.java
+/* F60_ZK_997_Composer.java
 
 {{IS_NOTE
  Purpose:

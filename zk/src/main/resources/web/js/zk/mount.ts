@@ -1,4 +1,4 @@
-/* mount.js
+/* mount.ts
 
 	Purpose:
 

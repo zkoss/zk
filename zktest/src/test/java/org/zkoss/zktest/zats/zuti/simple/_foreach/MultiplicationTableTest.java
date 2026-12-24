@@ -1,4 +1,4 @@
-/** MultiplicationTableTest.java.
+/** MultiplicationTableTest.java
 
 	Purpose:
 		

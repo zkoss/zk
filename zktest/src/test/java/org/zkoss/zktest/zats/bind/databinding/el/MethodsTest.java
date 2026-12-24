@@ -1,4 +1,4 @@
-/* EL3Test.java
+/* MethodsTest.java
 	Purpose:
 
 	Description:

@@ -1,4 +1,4 @@
-/* ReferenceImpl.java
+/* ReferenceBindingImpl.java
 
 	Purpose:
 		

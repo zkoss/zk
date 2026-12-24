@@ -1,4 +1,4 @@
-/* PopStateEvent.java
+/* HistoryPopStateEvent.java
 
 	Purpose:
 		

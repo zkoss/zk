@@ -1,4 +1,4 @@
-/** ForEachListModelVM.java.
+/** ForEachListModelVM.java
 
 	Purpose:
 		

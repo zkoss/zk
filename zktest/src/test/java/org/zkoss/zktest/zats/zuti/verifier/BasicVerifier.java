@@ -1,4 +1,4 @@
-/** BasicVerifier.java.
+/** BasicVerifier.java
 
 	Purpose:
 		

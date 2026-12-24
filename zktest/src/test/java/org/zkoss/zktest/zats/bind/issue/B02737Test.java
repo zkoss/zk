@@ -1,4 +1,4 @@
-/** B02737Test.java.
+/** B02737Test.java
 
 	Purpose:
 		

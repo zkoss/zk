@@ -1,4 +1,4 @@
-/* B86_ZK_4032.java
+/* B86_ZK_4032Test.java
 
         Purpose:
                 

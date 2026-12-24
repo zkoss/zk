@@ -1,4 +1,4 @@
-/* B50ZK714Controller.java
+/* B50_ZK_714_Composer.java
 
 {{IS_NOTE
  Purpose:

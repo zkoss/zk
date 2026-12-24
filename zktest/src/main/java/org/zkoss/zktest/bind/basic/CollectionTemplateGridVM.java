@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* CollectionTemplateGridVM.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* BasicPropertyBindingTest.java
+/* ConditionalPropertyBindingTest.java
 	Purpose:
 
 	Description:

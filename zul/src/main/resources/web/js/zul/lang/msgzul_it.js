@@ -1,4 +1,4 @@
-/* mesg_it.js "charset=utf-8"
+/* msgzul_it.js "charset=utf-8"
 
 	Purpose:
 

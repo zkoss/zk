@@ -1,4 +1,4 @@
-/* B85_ZK_3894Init.java
+/* B85_ZK_3894DesktopInit.java
 
         Purpose:
                 

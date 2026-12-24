@@ -1,4 +1,4 @@
-/* PropertyBinding.java
+/* ChildrenBinding.java
 
 	Purpose:
 		

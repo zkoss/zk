@@ -1,4 +1,4 @@
-/* NotifyInfo.java
+/* NotifyChangeInfo.java
 
 	Purpose:
 		

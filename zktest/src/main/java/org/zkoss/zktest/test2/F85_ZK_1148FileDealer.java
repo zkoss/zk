@@ -1,4 +1,4 @@
-/* F85_ZK_1148Writer.java
+/* F85_ZK_1148FileDealer.java
 
         Purpose:
                 

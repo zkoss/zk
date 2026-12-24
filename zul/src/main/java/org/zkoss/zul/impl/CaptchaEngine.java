@@ -1,4 +1,4 @@
-/* SimpleChartEngine.java
+/* CaptchaEngine.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* F103_ZK_5866Test.java
+/* F103_ZK_5866LibaryPropertiesTest.java
 
         Purpose:
                 

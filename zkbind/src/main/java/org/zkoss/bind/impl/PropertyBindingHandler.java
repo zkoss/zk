@@ -1,4 +1,4 @@
-/* PropertyBindingHelper.java
+/* PropertyBindingHandler.java
 
 	Purpose:
 

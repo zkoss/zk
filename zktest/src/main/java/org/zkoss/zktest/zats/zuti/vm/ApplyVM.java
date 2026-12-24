@@ -1,4 +1,4 @@
-/** ApplyVM.java.
+/** ApplyVM.java
 
 	Purpose:
 		

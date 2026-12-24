@@ -1,4 +1,4 @@
-/* mesgzul_sl.js "charset=utf-8"
+/* msgzul_sl.js "charset=utf-8"
 
 {{IS_NOTE
 	Purpose:

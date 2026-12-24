@@ -1,4 +1,4 @@
-/* InitChildrenBindingImpl
+/* InitChildrenBindingImpl.java
 
 	Purpose:
 		

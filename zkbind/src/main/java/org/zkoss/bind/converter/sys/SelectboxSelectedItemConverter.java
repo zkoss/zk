@@ -1,4 +1,4 @@
-/* SelectedListitemConverter.java
+/* SelectboxSelectedItemConverter.java
 
 	Purpose:
 		

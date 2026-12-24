@@ -1,4 +1,4 @@
-/** Verifier.java.
+/** Verifier.java
 
 	Purpose:
 		

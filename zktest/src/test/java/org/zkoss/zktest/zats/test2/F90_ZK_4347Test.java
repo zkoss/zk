@@ -1,4 +1,4 @@
-/* F90_ZK_4347_errorsTest.java
+/* F90_ZK_4347Test.java
 
 	Purpose:
 		

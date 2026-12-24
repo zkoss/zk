@@ -1,4 +1,4 @@
-/** OrderingIssue3Test.java.
+/** OrderingIssue3Test.java
 
 	Purpose:
 		

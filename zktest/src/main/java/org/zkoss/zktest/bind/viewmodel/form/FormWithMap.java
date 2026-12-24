@@ -1,4 +1,4 @@
-/** FormWithMap.java.
+/** FormWithMap.java
 
 	Purpose:
 		

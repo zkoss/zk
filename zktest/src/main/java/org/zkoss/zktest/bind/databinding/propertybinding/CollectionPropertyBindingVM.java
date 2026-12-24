@@ -1,4 +1,4 @@
-/* ConditionalPropertyBindingVM.java
+/* CollectionPropertyBindingVM.java
 	Purpose:
 
 	Description:

@@ -1,4 +1,4 @@
-/** NullShadowRoot.java.
+/** NullShadowRoot.java
 
 	Purpose:
 		

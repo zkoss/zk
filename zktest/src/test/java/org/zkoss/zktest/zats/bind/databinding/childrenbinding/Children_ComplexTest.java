@@ -1,4 +1,4 @@
-/* Children_SimpleTest.java
+/* Children_ComplexTest.java
 
 		Purpose:
 		

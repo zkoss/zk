@@ -1,4 +1,4 @@
-/** B80_ZK_1987VM.java.
+/** B80_ZK_1987VM.java
 
  Purpose:
 

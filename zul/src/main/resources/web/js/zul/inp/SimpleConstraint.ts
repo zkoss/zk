@@ -1,4 +1,4 @@
-/* constraint.ts
+/* SimpleConstraint.ts
 
 	Purpose:
 

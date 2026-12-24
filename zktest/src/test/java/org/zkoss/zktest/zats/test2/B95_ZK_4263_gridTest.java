@@ -1,4 +1,4 @@
-/* B95_ZK_4263Test.java
+/* B95_ZK_4263_gridTest.java
 
 	Purpose:
 		

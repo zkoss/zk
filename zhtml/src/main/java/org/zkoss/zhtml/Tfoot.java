@@ -1,4 +1,4 @@
-/* Tfont.java
+/* Tfoot.java
 
 	Purpose:
 		

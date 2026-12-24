@@ -1,4 +1,4 @@
-/** B95_ZK_4697_1Composer.java.
+/** B95_ZK_4697_1Composer.java
 
 	Purpose:
 

@@ -1,4 +1,4 @@
-/* F85_ZK_3324Composite.java
+/* F85_ZK_3324Component.java
 
         Purpose:
                 

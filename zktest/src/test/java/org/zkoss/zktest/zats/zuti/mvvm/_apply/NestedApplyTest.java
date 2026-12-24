@@ -1,4 +1,4 @@
-/** NestedApplyTest.java.
+/** NestedApplyTest.java
 
 	Purpose:
 		

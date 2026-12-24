@@ -1,4 +1,4 @@
-/* BooleanConverter.java
+/* ObjectBooleanConverter.java
 
 	Purpose:
 		

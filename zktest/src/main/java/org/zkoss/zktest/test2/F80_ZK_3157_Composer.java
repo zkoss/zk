@@ -1,4 +1,4 @@
-/** F80_ZK_3157_Composer.java.
+/** F80_ZK_3157_Composer.java
 
 	Purpose:
 		

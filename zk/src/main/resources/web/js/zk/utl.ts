@@ -1,6 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/triple-slash-reference
-/// <reference types="webrtc" />
-/* util.ts
+/* utl.ts
 
 	Purpose:
 
@@ -14,6 +12,8 @@ Copyright (C) 2008 Potix Corporation. All Rights Reserved.
 This program is distributed under LGPL Version 2.1 in the hope that
 it will be useful, but WITHOUT ANY WARRANTY.
 */
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference
+/// <reference types="webrtc" />
 declare global {
 	interface Screen {
 		deviceXDPI: number;

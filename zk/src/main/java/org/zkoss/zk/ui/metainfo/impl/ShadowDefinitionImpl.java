@@ -1,4 +1,4 @@
-/* ShadowDefinition.java.
+/* ShadowDefinitionImpl.java
 
 	Purpose:
 		

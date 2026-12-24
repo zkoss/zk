@@ -1,4 +1,4 @@
-/* BasicPropertyBindingVM.java
+/* InitVM.java
 	Purpose:
 
 	Description:

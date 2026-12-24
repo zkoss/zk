@@ -1,4 +1,4 @@
-/** IfTest.java.
+/** IfTest.java
 
 	Purpose:
 		

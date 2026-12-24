@@ -1,4 +1,4 @@
-/* ConverterTest.java
+/* ChildrenBindingConverterTest.java
 	Purpose:
 
 	Description:

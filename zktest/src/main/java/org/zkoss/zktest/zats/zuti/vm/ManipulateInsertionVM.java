@@ -1,4 +1,4 @@
-/** ManipulateInsertionVM.java.
+/** ManipulateInsertionVM.java
 
 	Purpose:
 		

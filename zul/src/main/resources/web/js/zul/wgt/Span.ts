@@ -1,4 +1,4 @@
-/* Span.js
+/* Span.ts
 
 	Purpose:
 

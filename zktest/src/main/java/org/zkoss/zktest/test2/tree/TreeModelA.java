@@ -1,4 +1,4 @@
-/* SimpleTreeModel.java
+/* TreeModelA.java
 
 {{IS_NOTE
 	Purpose:

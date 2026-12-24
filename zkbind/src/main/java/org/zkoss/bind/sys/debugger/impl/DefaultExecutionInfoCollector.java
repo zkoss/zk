@@ -1,4 +1,4 @@
-/* ServerConsoleExecutionInfoCollector.java
+/* DefaultExecutionInfoCollector.java
 
 	Purpose:
 		

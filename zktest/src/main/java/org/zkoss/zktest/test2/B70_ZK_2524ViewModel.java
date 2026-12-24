@@ -1,4 +1,4 @@
-/** B70_ZK_2524ViewModel.java.
+/** B70_ZK_2524ViewModel.java
 
 	Purpose:
 		

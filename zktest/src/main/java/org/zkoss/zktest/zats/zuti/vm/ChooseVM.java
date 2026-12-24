@@ -1,4 +1,4 @@
-/** ForEachVM.java.
+/** ChooseVM.java
 
 	Purpose:
 		
