@@ -95,7 +95,6 @@
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-textbox[readonly]:hover,

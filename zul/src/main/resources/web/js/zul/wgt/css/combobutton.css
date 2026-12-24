@@ -188,7 +188,6 @@
 /* ─── Disabled state ──────────────────────────────────────────────────── */
 .z-combobutton[disabled] {
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-combobutton[disabled] .z-combobutton-content {

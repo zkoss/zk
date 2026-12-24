@@ -113,8 +113,9 @@
     resize: vertical;
 }
 
-/* Focus ring: highlight the whole group when any input is focused */
-.z-inputgroup:focus-within {
+/* Focus ring: highlight the whole group when any input is focused.
+   ZK-6406: not for a disabled child that still takes focus on a click. */
+.z-inputgroup:where(:not(:has(:is(.z-combobox-disabled, .z-bandbox-disabled, .z-datebox-disabled, .z-timepicker-disabled, .z-a[disabled], .z-toolbarbutton[disabled]):focus-within))):focus-within {
     outline: var(--zk-focus-ring);
     outline-offset: 0;
     border-radius: var(--zk-inputgroup-radius);

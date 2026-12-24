@@ -90,7 +90,10 @@
 .z-paging-button[disabled] {
     color: var(--zk-color-disabled);
     cursor: not-allowed;
-    pointer-events: none;
+}
+
+.z-paging-button[disabled]::before {
+    display: none;
 }
 
 .z-paging-selected[disabled] {
@@ -160,7 +163,6 @@
 .z-paging .z-paging-icon {
     font-size: 16px;
     line-height: 1;
-    pointer-events: none;
 }
 
 /* ─── Detail info ("[ 1 / 200 ]") ─────────────────────────────────────── */

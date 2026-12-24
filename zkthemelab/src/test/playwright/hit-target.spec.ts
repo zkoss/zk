@@ -45,16 +45,13 @@ async function unreachableKnobs(page: Page, v: Variant): Promise<string[]> {
     const out: string[] = [];
     document.querySelectorAll(widget).forEach((slider, si) => {
       slider.querySelectorAll(knob).forEach((el, ki) => {
-        // Skip knobs that are not a pointer target in the first place: a
-        // disabled widget sets pointer-events:none (inherited), and a knob in a
-        // collapsed/hidden slider has no box to aim at.
-        if (getComputedStyle(el).pointerEvents === 'none') return;
         // elementFromPoint takes VIEWPORT coordinates and returns null outside
         // them, so a knob below the fold must be scrolled in before it can be
         // hit-tested — otherwise every off-screen slider reports a phantom
         // failure. Re-read the rect afterwards: scrolling moved it.
         el.scrollIntoView({ block: 'center' });
         const r = el.getBoundingClientRect();
+        // A knob in a collapsed/hidden slider has no box to aim at.
         if (!r.width || !r.height) return;
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         if (hit === el) return;
@@ -155,7 +152,7 @@ test.describe('combobox', () => {
 
 // Guard for checkbox.css (ZK-6112, B50-2976934): the state-layer ring around the box of a Checkbox, the circle
 // of a Radio and the thumb of a switch is the touch target, and it shows the pointer, so a click on it toggles the
-// control; a disabled control still takes no click, because the ring inherits `pointer-events: none` from its wrapper.
+// control. On a disabled control it takes the pointer too, without a hand cursor, and a click on it does nothing (ZK-6406).
 // The click is made just outside the box, where only the ring is.
 // Fixture: web/pv/checkbox-ring-guard.zul
 test.describe('checkbox ring', () => {
@@ -192,14 +189,13 @@ test.describe('checkbox ring', () => {
       await expect.poll(() => isChecked(page, id)).toBe(true);
     });
 
-    // ZK ignores a click on a disabled control anyway, so the hit test is what tells a dead ring from a live one.
-    test(`${name} — the ring of a disabled control takes no pointer event and a click on it does nothing`, { tag: '@ZK-6112' }, async ({ page }) => {
+    test(`${name} — the ring of a disabled control shows no hand cursor and a click on it does nothing`, { tag: ['@ZK-6112', '@ZK-6406'] }, async ({ page }) => {
       const { x, y } = await pointBesideBox(page, id + 'Disabled', boxSelector);
-      const hitsControl = await page.evaluate(({ id, x, y }) => {
-        const hit = document.elementFromPoint(x, y);
-        return !!hit && zk.Widget.$('$' + id).$n().contains(hit);
+      const ring = await page.evaluate(({ id, x, y }) => {
+        const hit = document.elementFromPoint(x, y)!;
+        return { reached: zk.Widget.$('$' + id).$n().contains(hit), cursor: getComputedStyle(hit).cursor };
       }, { id: id + 'Disabled', x, y });
-      expect(hitsControl).toBe(false);
+      expect(ring).toEqual({ reached: true, cursor: 'not-allowed' });
       await page.mouse.click(x, y);
       await page.waitForTimeout(300);
       expect(await isChecked(page, id + 'Disabled')).toBe(false);
@@ -238,6 +234,44 @@ test.describe('checkbox ring in compact density', () => {
       const checked = (id: string) => page.evaluate((id) => zk.Widget.$('$' + id).isChecked(), id);
       await expect.poll(() => checked(upper)).toBe(true);
       expect(await checked(lower)).toBe(false);
+    });
+  }
+});
+
+// WebDriver refuses a click on a label or an icon when the control around it takes the hit; a mouse click works either way.
+test.describe('label and icon of a control', () => {
+  // [widget name, part, page, selector of the part]
+  const PARTS = [
+    ['toolbarbutton', 'label', '/toolbar.zul', '.z-toolbarbutton:not([disabled]) > .z-toolbarbutton-content'],
+    ['menu', 'arrow', '/menubar.zul', '.z-menubar .z-menu-content:not([disabled]) > .z-menu-icon'],
+    ['menubar', 'scroll arrow', '/menubar.zul', '.z-menubar-icon'],
+    ['paging', 'arrow', '/paging.zul', '.z-paging-button:not([disabled]) > .z-paging-icon'],
+    ['listbox', 'sort icon', '/listbox-header.zul', '.z-listheader-sorticon:has([class*="z-icon-"])'],
+    ['tree', 'sort icon', '/tree-header.zul', '.z-treecol-sorticon:has([class*="z-icon-"])'],
+    ['portallayout', 'arrow of the move popup', '/portallayout.zul', '.z-portallayout-popup-icon'],
+    ['cascader', 'arrow', '/cascader.zul', '.z-cascader:not(.z-cascader-disabled) > .z-cascader-icon'],
+    ['cascader', 'arrow of an item', '/cascader.zul', '.z-cascader-item > .z-cascader-icon'],
+    ['rangeslider', 'mark', '/rangeslider.zul', '.z-rangeslider:not(.z-rangeslider-disabled) .z-rangeslider-mark-label'],
+    ['daterangebox', 'separator', '/pv/disabled-fields-guard.zul', '.z-daterangebox:not(.z-daterangebox-disabled) > .z-daterangebox-separator'],
+  ] as const;
+
+  for (const [name, partName, url, selector] of PARTS) {
+    test(`${name} — the ${partName} is the hit target at its centre`, { tag: '@ZK-6406' }, async ({ page }) => {
+      const resp = await page.goto(url, { waitUntil: 'networkidle' });
+      expect(resp?.status()).toBe(200);
+      if (name === 'menubar')
+        await page.evaluate(() => { zk.Widget.$('$menubar1').setWidth('100px').setScrollable(true); });
+      else if (name === 'portallayout')
+        await page.locator('.z-portallayout .z-panel-header').first().click();
+      else if (partName === 'arrow of an item')
+        await page.locator('.z-cascader:not(.z-cascader-disabled)').first().click();
+      const part = page.locator(selector).filter({ visible: true }).first();
+      await part.scrollIntoViewIfNeeded();
+      expect(await part.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return element.contains(hit) ? 'itself' : hit?.getAttribute('class');
+      })).toBe('itself');
     });
   }
 });

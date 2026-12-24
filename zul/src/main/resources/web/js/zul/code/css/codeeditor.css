@@ -62,7 +62,7 @@
     transition: border-color var(--zk-motion-duration-standard) var(--zk-motion-easing-standard);
 }
 
-.z-codeeditor:hover {
+.z-codeeditor:where(:not(.z-codeeditor-disabled)):hover {
     border-color: var(--zk-codeeditor-border-color-hover);
 }
 
@@ -162,7 +162,7 @@
     border-color: var(--zk-codeeditor-dark-border-color);
 }
 
-.z-codeeditor-dark:hover {
+.z-codeeditor-dark:where(:not(.z-codeeditor-disabled)):hover {
     border-color: var(--zk-codeeditor-dark-border-color-hover);
 }
 
@@ -197,17 +197,12 @@
 }
 
 /* ─── Disabled ───────────────────────────────────────────────────────────── */
-/* The widget also drops contentDOM out of the tab order, so this is the visual and
-   pointer half. `pointer-events` is on the ROOT, not just the editor: with it on
-   the editor alone the frame still matched `:hover`, so a disabled editor answered
-   the pointer with a border-color change — a live affordance on a dead control.
-   Inerting the root suppresses that without a `:not(.z-codeeditor-disabled)` on
-   every hover rule, which would have raised their specificity above the focus rule.
-   This also blocks select-and-copy, which is correct for `disabled` and is exactly
-   what separates it from `readonly` (readonly keeps the normal chrome and stays
-   focusable and copyable — it has no modifier class and no rule here). */
+/* ZK-6406: the frame takes the pointer, so the tooltip shows; the text area does not, so a click does not focus it. */
 .z-codeeditor-disabled {
     opacity: var(--zk-state-disabled-opacity);
+}
+
+.z-codeeditor-disabled .cm-editor {
     pointer-events: none;
 }
 

@@ -79,7 +79,6 @@
     gap: var(--zk-spacing-1);
     position: relative;
     z-index: 1;
-    pointer-events: none;
     /* The root can be overflow: visible (ZK-2802), so a fixed width clips the label here. `min-width: 0` lets
        the content shrink to the root's width; a large image still makes the content, and the button, taller. */
     min-width: 0;
@@ -107,7 +106,6 @@
 .z-toolbarbutton[disabled] {
     opacity: var(--zk-state-disabled-opacity);
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-toolbarbutton[disabled]::before {

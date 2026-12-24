@@ -37,6 +37,6 @@
     color: var(--zk-color-disabled);
     opacity: var(--zk-state-disabled-opacity);
     cursor: not-allowed;
-    pointer-events: none;
+    text-decoration: none;
 }
 }

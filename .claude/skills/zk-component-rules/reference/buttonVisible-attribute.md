@@ -57,7 +57,7 @@ Source (`$ZK_SOURCE/zul/src/main/resources/web/js/zul/`, where `$ZK_SOURCE` is t
 - `inp/ComboWidget.ts:779-793` — `doClick_`: `else if (this._readonly && !this.isOpen() && this._buttonVisible) this.open(...)`. Input-click open requires **both** readonly **and** buttonVisible.
 - `inp/ComboWidget.ts:742-756` — `_doBtnClick`: `if (!this._buttonVisible) return`. The button handler no-ops when hidden.
 - `db/Datebox.ts:714-719` — `doClick_`: `if (this._readonly && this._buttonVisible && this._pop && !this._pop.isOpen()) this._pop.open()`. Identical gate.
-- Disabled is handled first in both (`if (this._disabled) return` / `if (!this._disabled)`); the theme additionally sets `pointer-events:none` on the disabled root.
+- Disabled is handled first in both (`if (this._disabled) return` / `if (!this._disabled)`).
 
 **Key consequence for `buttonVisible="false"`:** hiding the button removes the *only* icon trigger AND disables the readonly whole-control click (the `&& this._buttonVisible` guard). A no-button combobox/datebox/bandbox therefore has **no click gesture that opens the popup** — this is ZK's own behavior, correct and expected, **not a theme/CSS bug**. So "clicking the input opens the popup" only ever happens for **readonly + button visible**, and it is intentional ZK design.
 

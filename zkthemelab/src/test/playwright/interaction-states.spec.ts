@@ -164,12 +164,12 @@ test.describe('native select', () => {
       expect(await style(control, 'box-shadow')).not.toBe(atRest);
     });
 
-    test(`${widget} — a disabled select is dimmed, shows the not-allowed cursor and ignores the pointer`, async ({ page }) => {
+    test(`${widget} — a disabled select is dimmed, shows the not-allowed cursor and takes the pointer`, { tag: '@ZK-6406' }, async ({ page }) => {
       const control = page.locator(disabledSelect);
       const enabled = page.locator(select).first();
       expect(await style(control, 'opacity')).toBe(await resolve(page, 'opacity', 'var(--zk-state-disabled-opacity)'));
       expect(await style(control, 'cursor')).toBe('not-allowed');
-      expect(await style(control, 'pointer-events')).toBe('none');
+      expect(await style(control, 'pointer-events')).toBe('auto');
       expect(await style(control, 'background-color')).toBe(await resolve(page, 'background-color', 'var(--zk-color-surface-container-low)'));
       expect(await style(enabled, 'opacity')).toBe('1');
     });
@@ -869,9 +869,9 @@ test.describe('button state layer', () => {
     await page.mouse.up();
   });
 
-  test('disabled filled button — has no state layer and ignores the pointer', { tag: '@ZK-6112' }, async ({ page }) => {
+  test('disabled filled button — has no state layer and takes the pointer', { tag: ['@ZK-6112', '@ZK-6406'] }, async ({ page }) => {
     const target = button(page, '', '[disabled]');
-    expect(await style(target, 'pointer-events')).toBe('none');
+    expect(await style(target, 'pointer-events')).toBe('auto');
     expect(await style(target, 'display', '::before'), 'the layer is not rendered').toBe('none');
   });
 

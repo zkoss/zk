@@ -208,7 +208,6 @@
     align-items: center;
     font-size: 12px;
     color: var(--zk-color-on-surface-variant);
-    pointer-events: none;
 }
 
 /* With a column-menu button, sit the sort icon just left of it. */
@@ -286,7 +285,7 @@
 }
 
 /* Row hover: MD3 state layer rgba(on-surface, 0.08) */
-.z-listitem:hover {
+.z-listitem:where(:not(.z-listitem-disabled)):hover {
     background-color: var(--zk-listbox-row-hover-bg);
 }
 
@@ -295,7 +294,7 @@
     background-color: var(--zk-listbox-stripe-bg);
 }
 
-.z-listitem.z-listbox-odd:hover {
+.z-listitem.z-listbox-odd:where(:not(.z-listitem-disabled)):hover {
     background-color: color-mix(in srgb, var(--zk-color-on-surface) 8%, var(--zk-listbox-stripe-bg));
 }
 
@@ -311,7 +310,7 @@
 }
 
 /* Selected + hover: state layer on top of the selected fill */
-.z-listitem.z-listitem-selected:hover {
+.z-listitem.z-listitem-selected:where(:not(.z-listitem-disabled)):hover {
     background-color: color-mix(in srgb, var(--zk-listbox-selected-fg) 8%, var(--zk-listbox-selected-bg));
 }
 
@@ -503,7 +502,7 @@
     vertical-align: -3px;
 }
 
-.z-listitem:hover .z-listitem-icon.z-icon-check::before,
+.z-listitem:where(:not(.z-listitem-disabled)):hover .z-listitem-icon.z-icon-check::before,
 .z-listgroup:not(.z-listgroup-disabled):hover .z-listgroup-checkable > .z-listgroup-icon.z-icon-check::before {
     border-color: var(--zk-color-primary, #376fd0);
 }
@@ -545,7 +544,7 @@
     box-sizing: border-box;
 }
 
-.z-listitem:hover .z-listitem-icon.z-icon-radio::before {
+.z-listitem:where(:not(.z-listitem-disabled)):hover .z-listitem-icon.z-icon-radio::before {
     border-color: var(--zk-color-primary, #376fd0);
 }
 
@@ -604,7 +603,7 @@
     margin-right: 0;
 }
 
-/* A disabled row is dimmed as a whole; a disabled group keeps its label and dims only its checkbox. */
+/* A disabled group keeps its label and dims only its checkbox. */
 .z-listgroup-checkable.z-listgroup-disabled {
     opacity: var(--zk-state-disabled-opacity, 0.38);
 }
@@ -780,12 +779,22 @@
 }
 
 /* ─── Disabled listitem ──────────────────────────────────────────────────── */
-/* ZK applies z-listitem-disabled on TR via ItemWidget.domClass_ */
+/* ZK applies z-listitem-disabled on TR via ItemWidget.domClass_. ZK-6406: the components in the cells still work, so
+   only the text, images and checkbox are dimmed, as in Tree: an element cannot undo its ancestor's opacity. */
 .z-listitem.z-listitem-disabled,
 .z-listitem[disabled] {
-    opacity: var(--zk-state-disabled-opacity, 0.38);
-    pointer-events: none;
     cursor: not-allowed;
+}
+
+:is(.z-listitem.z-listitem-disabled, .z-listitem[disabled]) > .z-listcell > .z-listcell-content {
+    color: var(--zk-color-disabled);
+}
+
+/* A .z-image is an Image component, not the image of the cell; a stacked row draws its column names in ::before. */
+:is(.z-listitem.z-listitem-disabled, .z-listitem[disabled]) > .z-listcell > .z-listcell-content > img:not(.z-image),
+:is(.z-listitem.z-listitem-disabled, .z-listitem[disabled]) > .z-listcell::before,
+.z-listitem-checkable.z-listitem-disabled {
+    opacity: var(--zk-state-disabled-opacity, 0.38);
 }
 
 /* ─── Radio mode listitem ────────────────────────────────────────────────── */
@@ -895,9 +904,10 @@ td.z-listgroup-inner {
 .z-select[disabled],
 .z-select:disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
+    /* ZK-6406: a disabled select takes the pointer; this holds its border while hovered. */
+    border-color: var(--zk-selectbox-border-color);
 }
 
 /* Customizable Select (Chrome 130+) — opt-in styled popup, identical to Selectbox. */
@@ -992,6 +1002,12 @@ td.z-listgroup-inner {
         background-color: color-mix(in srgb, var(--zk-color-on-surface) 12%, transparent);
     }
 
+    /* ZK-6406: a disabled in-page list takes the pointer, but its options stay flat, over the browser's own pressed tint too. */
+    .z-select:where(:disabled) option:is(:hover, :active) {
+        background-color: transparent;
+        cursor: inherit;
+    }
+
     /* Selected option = LIST-ROW family (secondary-container), identical to
        `.z-selectbox option:checked`. A <select> popup/list option is "the row I'm
        on", NOT a chip — must match selectbox. See reference/selected-state-families.md. */
@@ -1000,7 +1016,7 @@ td.z-listgroup-inner {
         color: var(--zk-color-on-secondary-container);
     }
 
-    .z-select option:checked:hover {
+    .z-select:where(:not(:disabled)) option:checked:hover {
         background-color: color-mix(in srgb, var(--zk-color-on-secondary-container) 8%, var(--zk-color-secondary-container));
     }
 

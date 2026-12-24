@@ -198,9 +198,7 @@ public class F100_ZK_5213Test extends WebDriverTestCase {
 
         slt = ".z-menubar.z-menubar-vertical .z-menu-icon.z-icon-caret-right";
         test_(slt, MZa11y.MENU_CARET_RIGHT);
-        // Marble makes the caret pointer-events:none, so click at its position and let the menu take it
-        clickAt(jq(slt), 0, 0);
-        waitResponse(true);
+        click_(slt);
 
         slt = ".z-menupopup.z-menupopup-shadow.z-menupopup-open .z-menu-content .z-menu-icon.z-icon-caret-right";
         test_(slt, MZa11y.MENU_CARET_RIGHT);

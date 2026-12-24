@@ -103,8 +103,7 @@ public class DaterangeboxTest extends WcagTestCase {
 	public void testDisabled() {
 		connect();
 
-		// ZK-6131: dispatched, because Marble makes a disabled box pointer-events:none and a pointer would never reach it
-		eval("jq('.z-daterangebox:eq(4) .z-daterangebox-button')[0].click()");
+		click(jq(".z-daterangebox:eq(4) .z-daterangebox-button"));
 		waitResponse();
 		verifyA11y();
 	}

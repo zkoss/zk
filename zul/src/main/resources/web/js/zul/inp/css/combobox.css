@@ -227,10 +227,11 @@
 .z-combobox[disabled],
 .z-combobox.z-combobox-disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
+    /* ZK-6406: a click focuses the disabled trigger; no focus ring for it. */
+    box-shadow: none;
 }
 
 /* ─── Invalid variant ─────────────────────────────────────────────────────── */
@@ -242,7 +243,7 @@
 /* Open is listed with focus: the open rule below would otherwise paint the primary border and ring over the error.
    While the inplace class is still on the root (ZK removes it once the field has had focus), an inplace field stays
    transparent when it is open without focus, as before. */
-.z-combobox:has(> .z-combobox-invalid):focus-within,
+.z-combobox:where(:not(.z-combobox-disabled)):has(> .z-combobox-invalid):focus-within,
 .z-combobox.z-combobox-open:where(:not(.z-combobox-inplace)):has(> .z-combobox-invalid) {
     border-color: var(--zk-color-error);
     box-shadow: inset 0 0 0 1px var(--zk-color-error);
@@ -256,11 +257,20 @@
    genuine `disabled` state above. The input is made non-typeable by ZK's `readonly`
    attribute on the <input>, not by styling, so readonly needs no visual de-emphasis
    at all — only a pointer cursor to signal the whole control opens a menu. */
-.z-combobox[readonly] .z-combobox-input,
-.z-combobox.z-combobox-readonly .z-combobox-input,
-.z-combobox[readonly] .z-combobox-button,
-.z-combobox.z-combobox-readonly .z-combobox-button {
+.z-combobox[readonly]:where(:not(.z-combobox-disabled)) .z-combobox-input,
+.z-combobox.z-combobox-readonly:where(:not(.z-combobox-disabled)) .z-combobox-input,
+.z-combobox[readonly]:where(:not(.z-combobox-disabled)) .z-combobox-button,
+.z-combobox.z-combobox-readonly:where(:not(.z-combobox-disabled)) .z-combobox-button {
     cursor: pointer;
+}
+
+/* ZK-6406: a disabled field takes the pointer, so its tooltip shows; its trigger stays flat. */
+.z-combobox.z-combobox-disabled .z-combobox-button {
+    cursor: inherit;
+}
+
+.z-combobox.z-combobox-disabled .z-combobox-button::before {
+    display: none;
 }
 
 /* The readonly input still paints the browser's text caret on click, which wrongly

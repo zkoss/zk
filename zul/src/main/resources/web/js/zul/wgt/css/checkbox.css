@@ -67,7 +67,7 @@
     border: var(--zk-checkbox-border-width) solid var(--zk-checkbox-border-color);
     border-radius: var(--zk-checkbox-radius);
     background-color: transparent;
-    cursor: pointer;
+    cursor: inherit;
     flex-shrink: 0;
     /* State-layer ring for hover/focus */
     /* Horizontal gap only; the wrapper's flex `align-items:center` handles vertical
@@ -89,7 +89,7 @@
     background-color: var(--zk-color-on-surface);
     opacity: 0;
     /* B50-2976934: no pointer-events override. The ring is the touch target, so it takes the click like the box does
-       (Checkbox.ts passes a click on the mold on to the input), and it inherits `none` from a disabled wrapper. */
+       (Checkbox.ts passes a click on the mold on to the input). */
     transition: opacity var(--zk-motion-duration-short2) var(--zk-motion-easing-standard);
 }
 
@@ -108,7 +108,7 @@
 
 /* ── Label text ───────────────────────────────────────────────────────────── */
 .z-checkbox-content {
-    cursor: pointer;
+    cursor: inherit;
     font-family: var(--zk-typescale-font-family);
     font-size: var(--zk-typescale-body-medium-size);
     font-weight: var(--zk-typescale-body-medium-weight);
@@ -194,7 +194,6 @@
    ═══════════════════════════════════════════════════════════════════ */
 .z-checkbox-disabled {
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 /* Disabled unchecked */
@@ -276,7 +275,7 @@
     border: 2px solid var(--zk-radio-border-color);
     border-radius: 50%;
     background-color: transparent;
-    cursor: pointer;
+    cursor: inherit;
     flex-shrink: 0;
     /* Horizontal gap only; wrapper flex `align-items:center` centers it vertically,
        so it stays centered at any --zk-control-height (compact mode). */
@@ -314,7 +313,7 @@
 
 /* ── Label text ───────────────────────────────────────────────────────────── */
 .z-radio-content {
-    cursor: pointer;
+    cursor: inherit;
     font-family: var(--zk-typescale-font-family);
     font-size: var(--zk-typescale-body-medium-size);
     font-weight: var(--zk-typescale-body-medium-weight);
@@ -368,7 +367,6 @@
    ═══════════════════════════════════════════════════════════════════ */
 .z-radio-disabled {
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-radio-disabled > input[type="radio"],
@@ -444,7 +442,6 @@
     background-color: var(--zk-color-surface-container-highest);
     border: 2px solid var(--zk-color-outline);
     overflow: visible;
-    cursor: pointer;
     flex-shrink: 0;
     /* Horizontal gap only; wrapper flex `align-items:center` centers the track
        vertically, so it stays centered at any --zk-control-height (compact mode). */
@@ -524,7 +521,6 @@
 /* Switch disabled */
 .z-checkbox-switch-disabled {
     cursor: not-allowed;
-    pointer-events: none;
     opacity: var(--zk-state-disabled-opacity);
 }
 
@@ -568,7 +564,6 @@
     /* ZK-6408: WCAG 1.4.11: unchecked, the border is the box's only edge, and outline-variant is about 1.3:1 */
     border: 1px solid var(--zk-color-outline);
     background-color: transparent;
-    cursor: pointer;
     flex-shrink: 0;
     margin: 0;
     transition:
@@ -609,7 +604,6 @@
 /* Disabled */
 .z-checkbox-toggle-disabled {
     cursor: not-allowed;
-    pointer-events: none;
 }
 
 .z-checkbox-toggle-disabled > .z-checkbox-mold {

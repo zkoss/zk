@@ -71,7 +71,6 @@
 .z-selectbox[disabled],
 .z-selectbox:disabled {
     opacity: var(--zk-state-disabled-opacity);
-    pointer-events: none;
     cursor: not-allowed;
     background-color: var(--zk-color-surface-container-low);
     border-color: var(--zk-color-outline-variant);
@@ -186,6 +185,12 @@
         background-color: color-mix(in srgb, var(--zk-color-on-surface) 12%, transparent);
     }
 
+    /* ZK-6406: a disabled in-page list takes the pointer, but its options stay flat, over the browser's own pressed tint too. */
+    .z-selectbox:where(:disabled) option:is(:hover, :active) {
+        background-color: transparent;
+        cursor: inherit;
+    }
+
     /* MD3 list-row family — selectbox option is an arrow-key-navigable
      * dropdown row, same as combobox / listbox / searchbox dropdowns. Must
      * use secondary-container (MD3 list-item.selected.container.color).
@@ -195,7 +200,7 @@
         color: var(--zk-color-on-secondary-container);
     }
 
-    .z-selectbox option:checked:hover {
+    .z-selectbox:where(:not(:disabled)) option:checked:hover {
         background-color: color-mix(in srgb, var(--zk-color-on-secondary-container) 8%, var(--zk-color-secondary-container));
     }
 

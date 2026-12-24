@@ -31,7 +31,7 @@ public class B96_ZK_5121Test extends WebDriverTestCase {
 
 		click(jq("@button"));
 		sleep(50);
-		getActions().moveToElement(toElement(jq(".z-cascader-icon.z-icon-caret-down"))).click().perform();
+		click(jq(".z-cascader-icon.z-icon-caret-down"));
 		assertTrue(jq(".z-cascader-popup").is(":visible"));
 		waitResponse(4000);
 		assertFalse(jq(".z-cascader-popup").is(":visible"));
