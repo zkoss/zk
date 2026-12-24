@@ -20,6 +20,7 @@
     "lint:css": "stylelint \"zul/src/main/resources/web/**/*.css\"",
     "check:comments": "node scripts/check-comments.js",
     "check:tsc": "node scripts/check-tsc.js",
+    "check:suppressions": "node scripts/check-suppressions.js",
     "build:icon-catalog": "node scripts/build-css.js --module zul --icon-catalog"
   },
   "author": "Potix",
