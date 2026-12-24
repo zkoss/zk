@@ -234,7 +234,10 @@ subprojects {
 		dependsOn rootProject.tasks.named('npm_install')
 		setOnlyIf { project.ext['gradleFrontendSkip'] == 'false' }
 		workingDir = rootDir
-		args =['run', 'lint', '--', "$projectDir/$resources/web/js"]
+		// ZK-6327: the ESLint warning count of each module (missing = 0); jscheck fails when a module's
+		// count rises above its entry, so lower the entry after fixing warnings
+		def eslintMaxWarnings = [zk: 431, zul: 181, zkbind: 5]
+		args =['run', 'lint', '--', "$projectDir/$resources/web/js", '--max-warnings', "${eslintMaxWarnings[project.name] ?: 0}"]
 	}
 
 	// NOTE: Do not depend on this task for normal build.

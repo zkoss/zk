@@ -48,6 +48,7 @@ ZK 11.0.0
     + ZK-6385: Review the content of the public Javadoc and TSDoc in zk and zkcml
     + ZK-6429: Speed up the TypeScript build of zk core
     + ZK-6433: Remove the Breeze, Sapphire, Silvertail and Atlantic themes and the tests written for them
+    + ZK-6327: Surface the hidden ESLint warnings and tsc strict errors in zk and zkcml, and fail only on new ones
 
    --------
 ZK 11.0.0-Beta

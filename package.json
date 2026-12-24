@@ -12,7 +12,7 @@
     "dev": "gulp watch",
     "type-check": "tsc --noEmit",
     "type-check:watch": "npm run type-check -- --watch",
-    "lint": "eslint --quiet --no-error-on-unmatched-pattern",
+    "lint": "eslint --no-error-on-unmatched-pattern",
     "build:doc": "typedoc",
     "prepublish:dts": "gulp build:dts",
     "publish:dts": "gulp publish:dts",
