@@ -131,7 +131,7 @@ function _setCtrlKeysErr(msg: string): void {
 }
 function _parseParamFunc(event: zk.Event | undefined, funcBody: string): number {
 	if (funcBody.includes('(') && funcBody.includes(')')) {
-		// eslint-disable-next-line no-new-func
+		// eslint-disable-next-line @typescript-eslint/no-implied-eval -- a popup position's x or y may be a JavaScript expression
 		var func = new Function('event', 'return ' + funcBody + ';');
 		return func(event) as number;
 	} else {

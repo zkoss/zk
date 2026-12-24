@@ -66,7 +66,7 @@ export class Script extends zk.Widget {
 
 		if (o !== content || opts?.force) {
 			if (content) {
-				// eslint-disable-next-line no-new-func
+				// eslint-disable-next-line @typescript-eslint/no-implied-eval -- the content is the JavaScript code this script runs
 				this._fn = typeof content == 'function' ? content : new Function(content);
 				if (this.desktop) //check parent since no this.$n()
 					this._exec();
