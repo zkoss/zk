@@ -232,7 +232,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 			if (this._adbs) {
 				// autodisable is still active, allow enabling
 				this._adbs = false;
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
 			} else if (opts && opts.adbs === false)
 				// ignore re-enable by autodisable mechanism
 				value = this._disabled;
@@ -589,7 +588,6 @@ export class ADBS extends zk.Object {
 					var perm = ad.startsWith('+');
 					if (perm)
 						ad = ad.substring(1);
-					// eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
 					ad = 'self' == ad ? wgt : wgt.$f(ad) as zul.LabelImageWidgetWithAutodisable;
 					//B50-3304877: autodisable and Upload
 					if (ad == wgt) { //backup uploader before disable

@@ -97,7 +97,6 @@ export namespace mount_global {
 		var ms = wgtcls.molds = {};
 		for (var nm in molds) {
 			var fn = molds[nm];
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			ms[nm] = typeof fn == 'function' ? fn : fn[0]['molds'][fn[1]];
 		}
 	}
@@ -474,7 +473,6 @@ function create(parent: zk.Widget | undefined, wi: WidgetInfo, ignoreDom?: boole
 		//1) Override $init and assign _fellows (e.g., Macro/Include/Window)
 		//2) Assign this.z$is to true (used by AbstractComponent.java)
 		if (zk.cut(props, 'z$is')) {
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			wgt['z$is'] = true;
 			wgt._fellows = {};
 		}
@@ -736,7 +734,6 @@ jq(function () {
 					(wgt[fn] as CallableFunction)(wevt);
 				}
 			}
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			if (!wevt.stopped && (!wevt['originalEvent'] || !(wevt['originalEvent'] as object)['zkstopped'])) // Bug ZK-2544
 				(wgt['do' + en.substring(2) + '_'] as CallableFunction)(wevt);
 			if (wevt.domStopped)
@@ -762,25 +759,20 @@ jq(function () {
 
 	/** @internal */
 	function _docResize(): void {
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		if (!_reszInf['time']) return; //already handled
 
 		var now = Date.now();
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		if (zk.mounting || zk.loading || now < _reszInf['time'] || zk.animating()) {
 			setTimeout(_docResize, 10);
 			return;
 		}
 
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		_reszInf['time'] = undefined;
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		_reszInf['lastTime'] = now + 1000;
 		//ignore following for a while if processing (in slow machine)
 
 		zAu._onClientInfo();
 
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		_reszInf['inResize'] = true;
 		try {
 			const dt = zk.Desktop._dt!;
@@ -789,10 +781,8 @@ jq(function () {
 			zWatch.fire('onFitSize', dt, {reverse: true});
 			zWatch.fire('onSize', dt);
 			zWatch.fire('afterSize', dt);
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			_reszInf['lastTime'] = Date.now() + 8;
 		} finally {
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			_reszInf['inResize'] = false;
 		}
 	}
@@ -830,7 +820,6 @@ jq(function () {
 					if (wevt.domStopped)
 						wevt.domEvent!.stop();
 				}
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			} else if (zk['invokeFirstRootForAfterKeyDown'])
 				_afterKeyDown(wevt);
 
@@ -973,12 +962,10 @@ jq(function () {
 		//so we have to filter (most of) them out
 
 		var now = Date.now();
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		if ((_reszInf['lastTime'] && now < _reszInf['lastTime']) || _reszInf['inResize'])
 			return; //ignore resize for a while (since onSize might trigger onsize)
 
 		var delay = zk.android ? 250 : 50;
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		_reszInf['time'] = now + delay - 1;
 		setTimeout(_docResize, delay);
 

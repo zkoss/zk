@@ -695,7 +695,6 @@ export class Box extends zul.Widget {
 			hgh -= scrWdh || jq.scrollbarWidth();
 
 		for (; xc; xc = xc.nextSibling) {
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 			var c = (xc as HTMLElement).id?.endsWith('-chdex') ? vert ?
 					(xc.firstChild as HTMLElement).id ? xc.firstChild : (xc.firstChild as HTMLElement).firstChild : xc.firstChild : xc;
 
@@ -1008,7 +1007,6 @@ export class Box extends zul.Widget {
 	 */
 	override onSize(): void {
 		if (!this._splitterKid) return;
-		// eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
 		var vert = this.isVertical(), real = this.$n('real') as HTMLTableElement;
 		real.style.height = real.style.width = '100%';
 

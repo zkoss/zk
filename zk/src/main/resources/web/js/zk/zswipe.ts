@@ -95,7 +95,6 @@ export class Swipe extends zk.Object {
 	constructor(widget: zk.Widget, node?: HTMLElement, opts?: Partial<SwipeOptions>) {
 		super();
 		this.widget = widget;
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		this.node = node ? jq(node, zk)[0] as HTMLElement | undefined : widget['node'] as HTMLElement | undefined || (widget.$n ? widget.$n() : undefined);
 		if (!this.node)
 			throw 'Handle required for ' + widget.uuid + ' on ' + widget.widgetName;
@@ -142,7 +141,6 @@ export class Swipe extends zk.Object {
 			data = evt.touches ? evt.touches[0] : (evt as unknown as MouseEvent);
 		evt.stopPropagation();
 
-		// eslint-disable-next-line no-global-assign
 		stop = {
 			time: evt.timeStamp || Date.now(),
 			coords: [data.pageX, data.pageY]
@@ -188,7 +186,6 @@ export class Swipe extends zk.Object {
 					{dispX: dispX, dispY: dispY, dispT: dispT, dir: dir},
 					{start: start, stop: stop, dir: dir}, devt));
 		}
-		// eslint-disable-next-line no-global-assign
 		start = stop = undefined;
 	}
 }

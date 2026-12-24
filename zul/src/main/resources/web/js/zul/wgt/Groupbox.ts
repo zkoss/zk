@@ -281,7 +281,6 @@ export class Groupbox extends zul.ContainerWidget {
 	}
 
 	// B60-ZK-562: Groupbox vflex=min is wrong
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin && (this.caption || this._title)) {
 			// B60-ZK-562

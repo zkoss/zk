@@ -79,7 +79,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 			if (this._adbs) {
 				// autodisable is still active, allow enabling
 				this._adbs = false;
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
 			} else if (opts && opts.adbs === false)
 				// ignore re-enable by autodisable mechanism
 				value = this._disabled;

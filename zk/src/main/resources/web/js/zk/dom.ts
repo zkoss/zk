@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/dot-notation */
 /* dom.ts
 
 	Purpose:
@@ -2052,7 +2051,7 @@ export class JQZK {
 	/** @internal */
 	declare static _sfKeys: Record<number, number>;
 	/** @internal */
-	declare static _evt: Record<'fix' | string, Function>; // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
+	declare static _evt: Record<'fix' | string, Function>; // eslint-disable-line @typescript-eslint/no-restricted-types
 }
 jq.fn.zon = jq.fn.on;
 jq.fn.zoff = jq.fn.off;
@@ -2598,11 +2597,9 @@ Object.assign(jq, {
 		if (!src) src = zjq.src0;
 			//IE: prevent secure/nonsecure warning with HTTPS
 
-		// eslint-disable-next-line zk/noMixedHtml
 		var html = '<iframe id="' + zUtl.encodeXMLAttribute(id) + '" name="' + zUtl.encodeXMLAttribute(id)
 			+ '" src="' + zUtl.encodeXMLAttribute(src) + '"';
 		if (style == null) style = 'display:none';
-		// eslint-disable-next-line zk/noMixedHtml
 		html += ' style="' + zUtl.encodeXMLAttribute(style) + '"></iframe>';
 		// DOMPurify drops an iframe unless the tag is allowed; it still checks the src
 		jq(document.body).append(DOMPurify.sanitize(html, {ADD_TAGS: ['iframe']}));
@@ -3110,7 +3107,7 @@ Object.assign(jq.Event, _JQEventStatic);
  * The pending functions of {@link delayFunction}. The key is the UUID of a widget and
  * the value is the array of the functions waiting for it.
  */
-// eslint-disable-next-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
+// eslint-disable-next-line @typescript-eslint/no-restricted-types
 export var delayQue: Record<string, Function[]> = {};
 zk.delayQue = delayQue; //key is uuid, value is array of pending functions
 /**

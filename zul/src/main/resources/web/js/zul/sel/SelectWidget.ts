@@ -1179,7 +1179,6 @@ export abstract class SelectWidget extends zul.mesh.MeshWidget {
 			var rowIndex = this.indexOfItem(row),
 				min = Number.MAX_VALUE,
 				closestSelItem;
-			// eslint-disable-next-line @typescript-eslint/prefer-for-of
 			for (var i = 0; i < this._selItems.length; ++i) {
 				var item = this._selItems[i],
 					index = this.indexOfItem(item),

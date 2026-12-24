@@ -457,7 +457,6 @@ export class Tree extends zul.sel.SelectWidget {
 	 */
 	override checkOnHighlightDisabled_(): boolean {
 		if (this._selectOnHighlightDisabled) {
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			var selection = window.getSelection || document['selection'];
 			if (selection) {
 				return selection()!.toString().length > 0;

@@ -244,7 +244,6 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 			var head = this,
 				fakers = ['hdfaker', 'bdfaker', 'ftfaker'];
 			// B30-1926480: ie8 does not support array.forEach
-			// eslint-disable-next-line @typescript-eslint/prefer-for-of
 			for (var i = 0; i < fakers.length; i++) {
 				var faker = fakers[i],
 					$faker = jq(mesh['e' + faker]);
