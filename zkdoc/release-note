@@ -55,6 +55,7 @@ ZK 11.0.0
     + ZK-6433: Remove the Breeze, Sapphire, Silvertail and Atlantic themes and the tests written for them
     + ZK-6327: Surface the hidden ESLint warnings and tsc strict errors in zk and zkcml, and fail only on new ones
     + ZK-6376: Make no-eval, no-implied-eval, no-for-in-array and no-duplicate-type-constituents errors in zk and zkcml
+    + ZK-6351: Run Stylelint in the Gradle check and enable its error-catching rules in zk and zkcml
 
    --------
 ZK 11.0.0-Beta

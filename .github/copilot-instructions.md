@@ -44,6 +44,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 ### CSS (Marble)
 ```bash
 ./gradlew checkMarbleCss   # build the Marble CSS; fails on an orphaned component CSS or a css-uri with no built .css.dsp
+./gradlew csscheck         # Stylelint through npm run lint:css; part of ./gradlew check
 ```
 
 ### Java
@@ -55,7 +56,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 ```
 
 ### Pitfalls
-- Never verify a change with `-PgradleFrontendSkip=true`: `compileTypeScript`, `jscheck`, `compileMarbleCss`, `checkMarbleCss` and `tscheck` are each `setOnlyIf { gradleFrontendSkip == 'false' }`, so the flag skips them and the build still ends `BUILD SUCCESSFUL` having checked nothing.
+- Never verify a change with `-PgradleFrontendSkip=true`: `compileTypeScript`, `jscheck`, `compileMarbleCss`, `checkMarbleCss`, `csscheck` and `tscheck` are each `setOnlyIf { gradleFrontendSkip == 'false' }`, so the flag skips them and the build still ends `BUILD SUCCESSFUL` having checked nothing.
 - `./gradlew :<mod>:jscheck` lints that module's `src/main/resources/web/js` and exits 0 for a module without one (`lint` passes `--no-error-on-unmatched-pattern`); `./gradlew :<mod>:jsfix` applies the autofixes. A module's `check`, and so `build`, depends on `jscheck` only when a sibling `../zkcml` exists: the TS sources refer to EE types.
 - Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs zk's `tsc --noEmit` over zkcml's `tsconfig.json`, which extends `../zk/tsconfig`. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
 - `lint` reports warnings too. A warning fails `jscheck` only when it lifts its module above that module's entry in the `eslintMaxWarnings` map of the `jscheck` task in `build.gradle` (zkcml: its own `build.gradle`); CI's `lint` job never fails on one. Register a new rule as `'error'`, and lower a module's entry after fixing its warnings.

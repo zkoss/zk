@@ -542,6 +542,12 @@ if (!project.hasProperty("cleanZKOnly") && gradle.includedBuilds.find {it.name =
 	check.dependsOn(tscheck)
 }
 
+task csscheck(type: NpmTask, dependsOn: 'npm_install') {
+	setOnlyIf { project.ext['gradleFrontendSkip'] == 'false' }
+	args =['run', 'lint:css']
+}
+check.dependsOn(csscheck)
+
 // Version Check
 def fileCheck(file, regex) {
 	println "version check: ${file.path}"
