@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Use Node.js 20 LTS
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -58,6 +59,10 @@ jobs:
         run: npm run lint -- -c eslint.ci.config.js zk/src/main/resources/web/js zul/src/main/resources/web/js zkbind/src/main/resources/web/js zhtml/src/main/resources/web/js
       - name: Lint CSS
         run: npm run lint:css
+      - name: Check suppressions
+        run: npm run check:suppressions -- --base HEAD^1
+      - name: Test check-suppressions
+        run: node --test scripts/check-suppressions.test.mjs
       - name: Test check-tsc
         run: node --test scripts/check-tsc.test.mjs
       - name: Test eslint-plugin-zk

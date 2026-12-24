@@ -76,6 +76,20 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
   (`FlatCompat` cannot load SDL v1.1.0, so the legacy config's SDL entries are filtered out) —
   security patterns are enforced
 - **ESLint errors block CI** — fix all errors before committing
+- An `eslint-disable` directive names the rules it disables and ends with `-- <reason>`, as does
+  an `/* eslint <rule>: off */` config comment (`off` or `warn`). `reportUnusedDisableDirectives`
+  in `eslint.config.js` is `'error'`.
+- A ratchet counts each file's suppressions (`eslint-disable` rules, the rules an `eslint` config
+  comment sets to `off` or `warn`, Checkstyle `@SuppressWarnings` values,
+  `config/checkstyle/suppressions.xml` entries) against `config/suppression-baseline.json`:
+  `npm run check:suppressions`. A count above its entry fails, and one below it too unless the
+  change leaves the file untouched and its entry as on the base, and leaves
+  `config/checkstyle/checkstyle.xml`, `scripts/check-suppressions.js` and
+  `scripts/check-comments.js` unchanged. So does a changed file that gains
+  over its merge-base version an `eslint-disable` naming no rule or giving no reason, or such a
+  config comment giving none (narrowing the rules of one it had is not gaining).
+  `npm run check:suppressions -- --update` records an accepted count change and refuses while
+  such a new directive exists.
 
 ### eslint-plugin-zk
 - Lint loads the plugin's build output (`main: ./dist/src/index.js`; `dist/` is gitignored and there is no `prepare` script). `jscheck` depends only on `npm_install`; only the root `clean` and `classes` depend on `buildESLintPlugin`. Run `./gradlew buildESLintPlugin` on a fresh clone (the error reads `ESLint couldn't find the plugin "eslint-plugin-zk"`; do not follow its `npm install eslint-plugin-zk@latest` advice) and after every edit under `eslint-plugin-zk/src/`, or `jscheck` lints with the previous build and reports green.
@@ -210,7 +224,7 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 - The zktest test sources are a separate compile target: after adding or renaming a test class, or a composer a page needs, run `cd zktest && ./gradlew compileTestJava`. The root build and CI never compile them, so a file name that does not match its `public class` surfaces only there.
 
 ## CI
-- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip, runs `npm run lint:css`, the `eslint-plugin-zk` tests, the `check-tsc` tests (`scripts/check-tsc.test.mjs`) and the `check-java-lint` tests (`scripts/check-java-lint.test.mjs`), and runs the comment ratchet (`npm run check:comments`) and its tests in a separate `comment-ratchet` job. Jenkins and the local gate verify the CE+EE pair, those four rules and `tsc` included. GitHub Actions does not run the tsc ratchet itself: zk's `tsconfig.json` loads the EE types from `../zkcml`. The joint Jenkins build runs it through zkcml's `check`, which depends on `tscheck`.
+- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip and, for `.ts` files, the unused-directive report (their directives would look unused), runs `npm run lint:css`, the suppression ratchet (`npm run check:suppressions`) and its tests, the `eslint-plugin-zk` tests, the `check-tsc` tests (`scripts/check-tsc.test.mjs`) and the `check-java-lint` tests (`scripts/check-java-lint.test.mjs`), and runs the comment ratchet (`npm run check:comments`) and its tests in a separate `comment-ratchet` job. Jenkins and the local gate verify the CE+EE pair, those four rules, unused directives and `tsc` included. GitHub Actions does not run the tsc ratchet itself: zk's `tsconfig.json` loads the EE types from `../zkcml`. The joint Jenkins build runs it through zkcml's `check`, which depends on `tscheck`.
 - `check-pr-files.yml` stays on `pull_request_target` (it reads the PR through the API and writes labels, never checking out PR code), so a PR runs the base branch's copy: a change to it takes effect only once it merges. GitHub blocks `pull_request_target` on a public repository unless an Actions event policy allows it; a blocked run ends as `startup_failure`.
 - `zk-build.yml` and `codeql.yml` run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
 - `codeql.yml` analyses Java and TypeScript with `build-mode: none` (nothing is compiled), and its `init` step runs before that `sed`. Take its code-scanning results, or their absence, as no proof either way; verify locally.
