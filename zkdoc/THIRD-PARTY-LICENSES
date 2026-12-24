@@ -145,12 +145,14 @@ THE SOFTWARE.
 
 Third-party code in ZK's own jars in dist/lib/zkforge and dist/lib/theme
 
-These jars carry no licence files of their own, so the third-party code each one bundles is
-listed here. A licence in a heading is the jar's own. <theme> stands for the theme's name.
+The third-party code each jar bundles is listed here with its copyright, source and licence, and
+its version where known. A licence in a heading is the jar's own.
 
 >>> gmapsz.jar  org.zkoss.zkforge:gmapsz 4.0.3  ZK Forge add-on  (GPL-2.0-only OR LicenseRef-Potix-ZK-Commercial-License-Agreement)  in EE
 
-MarkerManager 1.1 by Google Inc. (Apache-2.0): web/js/gmaps/ext/markermanager.js.
+MarkerManager 1.1, Copyright (c) 2007 Google Inc. (https://github.com/googlemaps/v3-utility-library)
+  Apache-2.0. Unmodified; also included minified.
+
 The jar carries no licence file; the GNU General Public License 2.0 text is at the end of this file.
 You may use it under the terms of the GPL that accompanies it, or, within the scope of a valid Potix commercial license agreement covering it, under that agreement.
 
@@ -158,24 +160,64 @@ You may use it under the terms of the GPL that accompanies it, or, within the sc
 
 No third-party code.
 
+The jar carries no licence file; the GNU General Public License 2.0 text is at the end of this file.
+
 >>> iceblue.jar  org.zkoss.theme:iceblue  ZK theme iceblue  (LGPL-2.1-only)  in CE, PE, EE
 
-GoldenLayout (MIT): web/<theme>/js/zkmax/goldenlayout/css/goldenlayout.css.dsp is adapted from its stylesheet.
-HTML5 Boilerplate and normalize.css (MIT): web/<theme>/zul/css/norm.css.dsp is adapted from them.
-Trumbowyg (MIT): web/<theme>/js/zkmax/tbeditor/css/tbeditor.css.dsp is adapted from its stylesheet, and web/<theme>/js/zkmax/tbeditor/ext/icons.svg and web/<theme>/js/zkmax/inp/ext/icons.svg hold its icons.
-Font Awesome Free (CC-BY-4.0 AND OFL-1.1 AND MIT): web/<theme>/zul/font/font-awesome.css.dsp is compiled from it.
+ColorPicker, by Stefan Petre (http://www.eyecon.ro/colorpicker/)
+  MIT (dual-licensed under MIT and GPL). One image, unmodified.
+
+Font Awesome Free 6.4.2, Copyright 2023 Fonticons, Inc. (https://fontawesome.com)
+  Icons CC-BY-4.0, fonts OFL-1.1, code MIT. Fonts and SVG icons unmodified; stylesheet modified by Potix.
+
+GoldenLayout 1.5.8 (development revision of 2017-06-20), Copyright (c) 2016 deepstream.io (https://golden-layout.com)
+  MIT. Stylesheet modified by Potix.
+
+HTML5 Boilerplate, Copyright (c) HTML5 Boilerplate (https://html5boilerplate.com)
+  MIT. Parts of its main.css, modified by Potix.
+
+Jcrop 0.9.15, Copyright (c) 2011 Tapmodo Interactive LLC (https://github.com/tapmodo/Jcrop)
+  MIT. Parts of its stylesheet, modified by Potix.
+
+normalize.css 8.0.1, Copyright © Nicolas Gallagher and Jonathan Neal (https://github.com/necolas/normalize.css)
+  MIT. Modified by Potix.
+
+pdf.js 2.1.266, Copyright 2014 Mozilla Foundation (https://github.com/mozilla/pdf.js)
+  Apache-2.0. Parts of its stylesheets, modified by Potix.
+
+Trumbowyg, Copyright (c) 2012-2016 Alexandre Demode (Alex-D) (https://alex-d.github.io/Trumbowyg/)
+  MIT. Stylesheet of 2.31.0 and icons of 2.7.2, both modified by Potix.
 
 >>> iceblue_c.jar  org.zkoss.theme:iceblue_c  ZK theme iceblue_c  (LGPL-2.1-only)  in CE, PE, EE
 
-GoldenLayout (MIT): web/<theme>/js/zkmax/layout/css/goldenlayout.css.dsp is adapted from its stylesheet.
-HTML5 Boilerplate and normalize.css (MIT): web/<theme>/zul/css/norm.css.dsp is adapted from them.
-Trumbowyg (MIT): web/<theme>/js/zkmax/inp/css/tbeditor.css.dsp is adapted from its stylesheet, and web/<theme>/js/zkmax/inp/ext/icons.svg holds its icons.
-The GoldenLayout and Trumbowyg files above also come under web/<theme>/js/zkmax/goldenlayout and web/<theme>/js/zkmax/tbeditor.
-Font Awesome Free (CC-BY-4.0 AND OFL-1.1 AND MIT): web/<theme>/zul/font/font-awesome.css.dsp is compiled from it.
+The same third-party code as iceblue.jar above.
 
 ------------------------------------------------------------------------------
 
 Licence texts of the code above; the Apache License 2.0 text is in its own section further down.
+
+ColorPicker (MIT):
+
+Author: Stefan Petre www.eyecon.ro
+Dual licensed under the MIT and GPL licenses
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 Font Awesome Free (CC-BY-4.0 AND OFL-1.1 AND MIT):
 
@@ -390,6 +432,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Jcrop (MIT):
+
+Copyright (c) 2011 Tapmodo Interactive LLC,
+  http://github.com/tapmodo/Jcrop
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 normalize.css (MIT):
 
@@ -1129,7 +1195,7 @@ That's all there is to it!
 
 ==============================================================================
 
-GNU General Public License, Version 2, as gmapsz.jar above refers to:
+GNU General Public License, Version 2, as gmapsz.jar and zuljsp.jar above refer to:
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
