@@ -1,4 +1,4 @@
-/* MyVM2.java
+/* B01547_ViewModel.java
 
         Purpose:
                 

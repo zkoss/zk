@@ -1,4 +1,4 @@
-/* WarnInfo.java
+/* AnnoWarnInfo.java
 
 	Purpose:
 		

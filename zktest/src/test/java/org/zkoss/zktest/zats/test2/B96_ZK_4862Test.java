@@ -1,4 +1,4 @@
-/* B96_ZK_4862Test.java.
+/* B96_ZK_4862Test.java
 
 	Purpose:
 		

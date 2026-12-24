@@ -1,4 +1,4 @@
-/* TemplateResolver.java
+/* TemplateResolverImpl.java
 
 	Purpose:
 		

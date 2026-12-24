@@ -1,4 +1,4 @@
-/* ConditionalPropertyBindingVM.java
+/* TemplatePropertyBindingVM.java
 	Purpose:
 
 	Description:

@@ -1,4 +1,4 @@
-/** B80_ZK_2758VM.java.
+/** B80_ZK_2758VM.java
 
 	Purpose:
 		

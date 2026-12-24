@@ -1,4 +1,4 @@
-/* BasicPropertyBindingTest.java
+/* CollectionPropertyBindingTest.java
 	Purpose:
 
 	Description:

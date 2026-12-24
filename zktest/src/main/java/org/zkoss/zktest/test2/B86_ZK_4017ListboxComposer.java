@@ -1,4 +1,4 @@
-/* B86_ZK_4017Composer.java
+/* B86_ZK_4017ListboxComposer.java
 
 	Purpose:
 		

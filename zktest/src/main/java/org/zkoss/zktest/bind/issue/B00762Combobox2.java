@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* B00762Combobox2.java
 
 	Purpose:
 		

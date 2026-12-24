@@ -1,4 +1,4 @@
-/* LocalCommandDuplicatedVM.java
+/* LocalCommandVM.java
 
 	Purpose:
 		

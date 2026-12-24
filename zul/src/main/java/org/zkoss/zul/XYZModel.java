@@ -1,4 +1,4 @@
-/* XYModel.java
+/* XYZModel.java
 
 	Purpose:
 		

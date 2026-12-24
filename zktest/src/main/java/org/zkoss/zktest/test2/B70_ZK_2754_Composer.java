@@ -1,4 +1,4 @@
-/** B70_ZK_2754_Composer.java.
+/** B70_ZK_2754_Composer.java
 
 	Purpose:
 		

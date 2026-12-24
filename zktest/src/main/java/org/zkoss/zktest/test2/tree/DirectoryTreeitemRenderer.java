@@ -1,4 +1,4 @@
-/* SimpleTreeitemRenderer.java
+/* DirectoryTreeitemRenderer.java
 
 {{IS_NOTE
  Purpose:

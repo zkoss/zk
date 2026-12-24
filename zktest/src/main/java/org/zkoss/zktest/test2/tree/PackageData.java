@@ -1,4 +1,4 @@
-/* PackageDataUnit.java
+/* PackageData.java
 
 {{IS_NOTE
  Purpose:

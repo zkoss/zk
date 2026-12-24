@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* SelectboxModelSelectionVM.java
 
 	Purpose:
 		

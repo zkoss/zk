@@ -1,4 +1,4 @@
-/** B80_ZK_3605Test.java.
+/* B80_ZK_3605Test.java
 
 	Purpose:
 		

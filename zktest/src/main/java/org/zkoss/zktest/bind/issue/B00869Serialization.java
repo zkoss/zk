@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* B00869Serialization.java
 
 	Purpose:
 		

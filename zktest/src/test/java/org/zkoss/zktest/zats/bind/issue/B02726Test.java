@@ -1,4 +1,4 @@
-/** B02726Test.java.
+/** B02726Test.java
 
 	Purpose:
 		

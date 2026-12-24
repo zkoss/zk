@@ -1,4 +1,4 @@
-/* B90_ZK_4344VM.java
+/* B90_ZK_4344Tab2VM.java
 
 	Purpose:
 		

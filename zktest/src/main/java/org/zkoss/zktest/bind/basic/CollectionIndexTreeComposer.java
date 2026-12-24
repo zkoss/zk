@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* CollectionIndexTreeComposer.java
 
 	Purpose:
 		

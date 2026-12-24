@@ -1,4 +1,4 @@
-/* B70_ZK_2534.java
+/* B70_ZK_2534Group.java
 
 	Purpose:
 		

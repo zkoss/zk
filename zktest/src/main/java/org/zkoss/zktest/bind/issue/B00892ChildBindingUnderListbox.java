@@ -1,4 +1,4 @@
-/* CollectionInCollection.java
+/* B00892ChildBindingUnderListbox.java
 
 	Purpose:
 		

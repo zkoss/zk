@@ -1,4 +1,4 @@
-/* AuSyncEbox.java
+/* AuSyncErrorbox.java
 
         Purpose:
         

@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* B00877NPEInSaveOnlyBinding.java
 
 	Purpose:
 		

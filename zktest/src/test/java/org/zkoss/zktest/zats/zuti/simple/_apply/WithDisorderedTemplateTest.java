@@ -1,4 +1,4 @@
-/** WithDisorderedTemplateTest.java.
+/** WithDisorderedTemplateTest.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* B96_ZK_4898_treeTest.java.
+/* B96_ZK_4898_treeTest.java
 
 	Purpose:
 		

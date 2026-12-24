@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* CollectionIndexListboxComposer.java
 
 	Purpose:
 		

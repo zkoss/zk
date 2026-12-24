@@ -1,4 +1,4 @@
-/** FormProxyDirtyVM.java.
+/** FormProxyDirtyVM.java
 
 	Purpose:
 		

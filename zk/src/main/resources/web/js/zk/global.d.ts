@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/triple-slash-reference */
-/* globals.d.ts
+/* global.d.ts
 
 	Purpose:
 		Type definitions for ZK

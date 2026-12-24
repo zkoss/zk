@@ -1,4 +1,4 @@
-/** HierarchyVerifier.java.
+/** HierarchyVerifier.java
 
 	Purpose:
 		

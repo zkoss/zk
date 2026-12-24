@@ -1,4 +1,4 @@
-/** FormWithListTest.java.
+/** FormWithListTest.java
 
 	Purpose:
 		

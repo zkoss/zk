@@ -1,4 +1,4 @@
-/* ComboboxSelectedIndexConverter.java
+/* ListboxSelectedIndexConverter.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* BasicPropertyBindingVM.java
+/* CommandVM.java
 	Purpose:
 
 	Description:

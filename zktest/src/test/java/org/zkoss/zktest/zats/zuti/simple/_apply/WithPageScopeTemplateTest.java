@@ -1,4 +1,4 @@
-/** WithPageScopeTemplateTest.java.
+/** WithPageScopeTemplateTest.java
 
 	Purpose:
 		

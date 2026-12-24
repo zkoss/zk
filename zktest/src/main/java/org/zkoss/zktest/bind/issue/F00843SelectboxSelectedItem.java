@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* F00843SelectboxSelectedItem.java
 
 	Purpose:
 		

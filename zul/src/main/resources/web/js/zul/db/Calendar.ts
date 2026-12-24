@@ -1,4 +1,4 @@
-/* Calendar.js
+/* Calendar.ts
 
 {{IS_NOTE
 	Purpose:

@@ -1,4 +1,4 @@
-/** B80_ZK_2983Test.java.
+/* B80_ZK_2983Test.java
 
  Purpose:
 

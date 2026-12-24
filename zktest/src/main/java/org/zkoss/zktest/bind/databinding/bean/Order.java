@@ -1,5 +1,4 @@
-package org.zkoss.zktest.bind.databinding.bean;
-/* Item.java
+/* Order.java
 
 	Purpose:
 		
@@ -10,6 +9,7 @@ package org.zkoss.zktest.bind.databinding.bean;
 
 Copyright (C) 2011 Potix Corporation. All Rights Reserved.
  */
+package org.zkoss.zktest.bind.databinding.bean;
 
 
 import java.util.Calendar;

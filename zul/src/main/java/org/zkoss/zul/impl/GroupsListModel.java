@@ -1,4 +1,4 @@
-/* GroupsListModelImpl.java
+/* GroupsListModel.java
 
 	Purpose:
 		

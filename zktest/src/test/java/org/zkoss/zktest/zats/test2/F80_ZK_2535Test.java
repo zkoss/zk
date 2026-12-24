@@ -1,4 +1,4 @@
-/** F80_ZK_2535Test.java.
+/* F80_ZK_2535Test.java
 
  Purpose:
 

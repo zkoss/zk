@@ -1,4 +1,4 @@
-/** F80_ZK_2650.java.
+/** F80_ZK_2650.java
 
 	Purpose:
 		

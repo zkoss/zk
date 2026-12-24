@@ -1,4 +1,4 @@
-/* mesg_zh_SG.js "charset=utf-8"
+/* msgzul_zh_SG.js "charset=utf-8"
 
 	Purpose:
 		Locale dependent message

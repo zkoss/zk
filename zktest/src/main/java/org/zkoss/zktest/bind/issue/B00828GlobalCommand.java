@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* B00828GlobalCommand.java
 
 	Purpose:
 		

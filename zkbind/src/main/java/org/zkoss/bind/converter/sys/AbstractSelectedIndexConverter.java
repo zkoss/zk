@@ -1,4 +1,4 @@
-/* SelectedIndexConverter.java
+/* AbstractSelectedIndexConverter.java
 
 	Purpose:
 		

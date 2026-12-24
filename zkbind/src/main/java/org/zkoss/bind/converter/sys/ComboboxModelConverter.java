@@ -1,4 +1,4 @@
-/* GridModelConverter.java
+/* ComboboxModelConverter.java
 
 	Purpose:
 		

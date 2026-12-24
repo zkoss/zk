@@ -1,4 +1,4 @@
-/* BasicPropertyBindingTest.java
+/* DeferredPropertyBindingTest.java
 	Purpose:
 
 	Description:

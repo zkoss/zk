@@ -1,4 +1,4 @@
-/** ManipulateInsertionTest.java.
+/** ManipulateInsertionTest.java
 
 	Purpose:
 		

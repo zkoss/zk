@@ -1,4 +1,4 @@
-/* EventDemoController.java
+/* Z60EventWiringController.java
 
 {{IS_NOTE
  Purpose:

@@ -1,4 +1,4 @@
-/** FormWithNullTest.java.
+/** FormWithNullTest.java
 
 	Purpose:
 		

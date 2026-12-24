@@ -1,4 +1,4 @@
-/** ChooseTest.java.
+/** ChooseTest.java
 
 	Purpose:
 		

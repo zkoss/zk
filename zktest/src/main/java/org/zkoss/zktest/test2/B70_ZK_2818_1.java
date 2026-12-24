@@ -1,4 +1,4 @@
-/** B70_ZK_2818_1.java.
+/** B70_ZK_2818_1.java
 
  Purpose:
 

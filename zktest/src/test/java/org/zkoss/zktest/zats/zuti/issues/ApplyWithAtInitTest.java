@@ -1,4 +1,4 @@
-/** ApplyWithAtInitTest.java.
+/** ApplyWithAtInitTest.java
 
 	Purpose:
 		

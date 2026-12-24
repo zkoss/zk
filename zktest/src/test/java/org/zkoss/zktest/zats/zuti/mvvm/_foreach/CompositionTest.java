@@ -1,4 +1,4 @@
-/** CompositionTest.java.
+/** CompositionTest.java
 
 	Purpose:
 		

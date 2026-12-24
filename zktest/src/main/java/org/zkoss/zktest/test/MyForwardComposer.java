@@ -1,4 +1,4 @@
-/* MyAutowireComposer.java
+/* MyForwardComposer.java
 
 {{IS_NOTE
 	Purpose:

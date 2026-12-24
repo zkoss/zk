@@ -1,4 +1,4 @@
-/* FormBindingHelper.java
+/* FormBindingHandler.java
 
 	Purpose:
 

@@ -1,4 +1,4 @@
-/* Datebox.js
+/* datebox.js
 
 {{IS_NOTE
 	Purpose:

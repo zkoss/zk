@@ -1,4 +1,4 @@
-/** F1Test.java.
+/** F1Test.java
 
 	Purpose:
 		

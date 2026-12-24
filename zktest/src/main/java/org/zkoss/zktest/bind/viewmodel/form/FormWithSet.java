@@ -1,4 +1,4 @@
-/** FormWithSet.java.
+/** FormWithSet.java
 
 	Purpose:
 		

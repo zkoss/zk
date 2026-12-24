@@ -1,4 +1,4 @@
-/* inaryTreeModel.java
+/* BinaryTreeModel.java
 
 {{IS_NOTE
 	Purpose:

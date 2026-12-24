@@ -1,4 +1,4 @@
-/* SimpleLocalDateConstraint.java
+/* SimpleLocalTimeConstraint.java
 
 	Purpose:
 		

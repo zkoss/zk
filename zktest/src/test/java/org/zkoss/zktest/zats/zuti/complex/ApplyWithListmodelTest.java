@@ -1,4 +1,4 @@
-/** ApplyWithListmodelTest.java.
+/** ApplyWithListmodelTest.java
 
 	Purpose:
 		

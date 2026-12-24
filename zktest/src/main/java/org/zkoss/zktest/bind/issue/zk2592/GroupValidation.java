@@ -1,4 +1,4 @@
-/** GroupValidation.java.
+/** GroupValidation.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* RowLabelComparator.java
+/* RowDetailComparator.java
 
 {{IS_NOTE
 	Purpose:

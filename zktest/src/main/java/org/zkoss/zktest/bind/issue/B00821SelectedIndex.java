@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* B00821SelectedIndex.java
 
 	Purpose:
 		

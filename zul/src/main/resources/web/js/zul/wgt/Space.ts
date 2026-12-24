@@ -1,4 +1,4 @@
-/* Space.js
+/* Space.ts
 
 	Purpose:
 

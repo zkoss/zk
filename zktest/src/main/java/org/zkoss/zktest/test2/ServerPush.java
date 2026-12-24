@@ -1,4 +1,4 @@
-/* ServerPushWindow.java
+/* ServerPush.java
 
 {{IS_NOTE
 	Purpose:

@@ -1,4 +1,4 @@
-/* CommandInfo.java
+/* ValidationInfo.java
 
 	Purpose:
 		

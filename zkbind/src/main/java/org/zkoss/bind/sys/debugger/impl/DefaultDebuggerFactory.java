@@ -1,4 +1,4 @@
-/* DefaultCollectorFactory.java
+/* DefaultDebuggerFactory.java
 
 	Purpose:
 		

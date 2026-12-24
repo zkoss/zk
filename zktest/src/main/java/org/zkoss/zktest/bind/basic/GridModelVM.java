@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* GridModelVM.java
 
 	Purpose:
 		

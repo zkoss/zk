@@ -1,4 +1,4 @@
-/* DynamicPropertyELResolver.java
+/* DynamicPropertiedELResolver.java
 
 	Purpose:
 		

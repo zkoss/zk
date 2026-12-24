@@ -1,4 +1,4 @@
-/* F00823RadiogroupModel.java
+/* F00823RadiogroupModel2.java
 
 	Purpose:
 		

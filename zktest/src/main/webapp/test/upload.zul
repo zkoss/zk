@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?page id="${param.pageId}" title="Upload Photo" style="${param.style}"?>
 <!--
-upload-demo.zul
+upload.zul
 
 {{IS_NOTE
 	Purpose:

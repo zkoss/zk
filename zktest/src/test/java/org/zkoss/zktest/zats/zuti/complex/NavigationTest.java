@@ -1,4 +1,4 @@
-/** NavigationTest.java.
+/** NavigationTest.java
 
 	Purpose:
 		

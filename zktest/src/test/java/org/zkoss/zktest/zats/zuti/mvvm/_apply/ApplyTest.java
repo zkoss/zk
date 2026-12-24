@@ -1,4 +1,4 @@
-/** ApplyTest.java.
+/** ApplyTest.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/** ZutiBasicTestCase.java.
+/** ZutiBasicTestCase.java
 
 	Purpose:
 		

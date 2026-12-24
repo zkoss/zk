@@ -1,4 +1,4 @@
-/* NotifyChangeOnSetterVM.java
+/* DependsOnVM.java
 
 	Purpose:
 		

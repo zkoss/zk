@@ -1,4 +1,4 @@
-/** B70_ZK_2764_3.java.
+/** B70_ZK_2764_3.java
 
 	Purpose:
 		

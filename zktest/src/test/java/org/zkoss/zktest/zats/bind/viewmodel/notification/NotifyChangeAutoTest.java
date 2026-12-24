@@ -1,4 +1,4 @@
-/* NotifyChangeOnSetterTest.java
+/* NotifyChangeAutoTest.java
 
 	Purpose:
 		

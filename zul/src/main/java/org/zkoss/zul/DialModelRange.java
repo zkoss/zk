@@ -1,4 +1,4 @@
-/* DialRange.java
+/* DialModelRange.java
 
 	Purpose:
 		

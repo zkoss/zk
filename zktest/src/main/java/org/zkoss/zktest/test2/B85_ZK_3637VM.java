@@ -1,4 +1,4 @@
-/** B85_ZK_3637VM.java.
+/** B85_ZK_3637VM.java
 
  Purpose:
 

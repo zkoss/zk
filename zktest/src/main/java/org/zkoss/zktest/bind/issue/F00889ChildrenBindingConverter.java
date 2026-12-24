@@ -1,4 +1,4 @@
-/* CollectionIndexComposer.java
+/* F00889ChildrenBindingConverter.java
 
 	Purpose:
 		

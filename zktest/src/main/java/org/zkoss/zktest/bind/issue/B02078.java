@@ -1,4 +1,4 @@
-/** B02078.java.
+/** B02078.java
 
 	Purpose:
 		

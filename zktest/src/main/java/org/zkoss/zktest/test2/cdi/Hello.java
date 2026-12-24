@@ -1,4 +1,4 @@
-/* TestBean.java
+/* Hello.java
 
 	Purpose:
 		

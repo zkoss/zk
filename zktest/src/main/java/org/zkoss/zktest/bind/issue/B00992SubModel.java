@@ -1,4 +1,4 @@
-/* ListboxModelVM.java
+/* B00992SubModel.java
 
 	Purpose:
 		

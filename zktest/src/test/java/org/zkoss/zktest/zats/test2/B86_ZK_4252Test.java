@@ -1,4 +1,4 @@
-/* B86_ZK_4252.java
+/* B86_ZK_4252Test.java
 
 	Purpose:
 		

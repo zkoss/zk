@@ -1,4 +1,4 @@
-/* Z60_Listbox_GroupsModelArrayTest.java
+/* Z60_Listbox_GroupsModelArray_RODTest.java
 
 	Purpose:
 		

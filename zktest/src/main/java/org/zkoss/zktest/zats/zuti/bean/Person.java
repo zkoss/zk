@@ -1,4 +1,4 @@
-/** Person.java.
+/** Person.java
 
 	Purpose:
 		

@@ -1,4 +1,4 @@
-/* InitPropertyBindingImpl
+/* InitFormBindingImpl.java
 
 	Purpose:
 		

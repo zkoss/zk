@@ -2,7 +2,7 @@
 <?component name="username" macroURI="macro.zul"?>
 
 <!--
-usemacro.zul
+usemacro2.zul
 
 {{IS_NOTE
 	Purpose:
