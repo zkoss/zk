@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
-/* eslint-disable @typescript-eslint/dot-notation */
 /* zk.ts
 
 	Purpose:
@@ -87,8 +86,8 @@ _zk.copy = function<T, U> (dst: T, src: U, backup?: Record<string, unknown>): T 
 	return dst as T & U;
 };
 
-type Getter = Function; // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
-type Setter = Function; // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
+type Getter = Function; // eslint-disable-line @typescript-eslint/no-restricted-types
+type Setter = Function; // eslint-disable-line @typescript-eslint/no-restricted-types
 type GeneratedSetter = (this: zk.Widget, v: unknown, opts: Partial<{ force: boolean }>) => zk.Widget;
 
 var _oid = 0,
@@ -344,7 +343,6 @@ function _stampout(): void {
 	_zk.stamp('ending');
 	_zk.stamp();
 }
-// eslint-disable-next-line @typescript-eslint/consistent-indexed-object-style
 interface R<T> {
 	[keys: string]: T;
 }
@@ -2057,7 +2055,7 @@ export abstract class ZKObject {
 		if (!supers) supers = this._$supers = {};
 
 		if (typeof nm != 'string') { //zk.Class assumed
-			let method: Function, // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
+			let method: Function, // eslint-disable-line @typescript-eslint/no-restricted-types
 				old = supers[args as string], //args is method's name
 				p: object;
 			if (!(p = nm.prototype._$super as never || Object.getPrototypeOf(nm.prototype)) || !(method = p[args as string] as never)) //nm is zk.Class
@@ -2072,7 +2070,7 @@ export abstract class ZKObject {
 		}
 
 		var old = supers[nm],
-			m: undefined | Function, // eslint-disable-line @typescript-eslint/no-restricted-types, @typescript-eslint/no-unsafe-function-type
+			m: undefined | Function, // eslint-disable-line @typescript-eslint/no-restricted-types
 			p: object & { _$super?: object },
 			oldmtd: CallableFunction;
 		if (old) {

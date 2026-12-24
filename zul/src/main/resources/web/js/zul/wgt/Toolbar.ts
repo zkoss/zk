@@ -339,7 +339,6 @@ export class Toolbar extends zul.Widget {
 
 	// Bug ZK-1706 issue: we have to expand the width of the content div when
 	// align="left", others won't support
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setFlexSizeW_(flexSizeW: HTMLElement, zkn: zk.JQZK, width: number, isFlexMin?: boolean): void {
 		super.setFlexSizeW_(flexSizeW, zkn, width, isFlexMin);
 		if (!isFlexMin && this.getAlign() == 'start') {

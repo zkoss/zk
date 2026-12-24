@@ -1094,7 +1094,6 @@ export class Panel extends zul.Widget {
 	 * content (`min` flex).
 	 * @protected
 	 */
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin) {
 			height += this._titleHeight();
@@ -1107,7 +1106,6 @@ export class Panel extends zul.Widget {
 	 * sized by its caption (`min` flex).
 	 * @protected
 	 */
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setFlexSizeW_(flexSizeW: HTMLElement, zkn: zk.JQZK, width: number, isFlexMin?: boolean): void {
 		if (isFlexMin && this.caption) {
 			if (width == this.caption.$n_().offsetWidth) {

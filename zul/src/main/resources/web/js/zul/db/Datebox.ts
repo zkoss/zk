@@ -1354,7 +1354,6 @@ export class CalendarPop extends zul.db.Calendar {
 		if (!evt.data.shiftView)
 			db.getInputNode()!.value = db.coerceToString_(date);
 
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
 		if (this._view == db._selectLevel && evt.data.shallClose !== false) {
 			this.close();
 

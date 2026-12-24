@@ -62,5 +62,9 @@ module.exports = [
 			'@microsoft/sdl/no-winjs-html-unsafe': 'error',
 			'@microsoft/sdl/no-unsafe-alloc': 'error',
 		}
+	},
+
+	{
+		linterOptions: { reportUnusedDisableDirectives: 'error' },
 	}
 ];

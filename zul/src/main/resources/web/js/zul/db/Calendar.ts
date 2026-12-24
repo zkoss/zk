@@ -939,7 +939,6 @@ export class Calendar extends zul.Widget {
 			format = 'yyyyMMdd',
 			len = format.length + 1,
 			tz = _getTimeZone(this);
-		// eslint-disable-next-line @typescript-eslint/prefer-for-of
 		for (var i = 0; i < constraints.length; i++) {
 			constraint = jq.trim(constraints[i]); //Bug ZK-1718: should trim whitespace
 			if (constraint.startsWith('between')) {

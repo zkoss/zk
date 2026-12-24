@@ -82,14 +82,11 @@ function _create(parent: zk.Widget, e: HTMLElement | undefined, args: unknown, c
 
 	var forEach = _eval(parent, e.getAttribute('forEach'), args);
 	if (forEach != null) {
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		var oldEach = window['each'] as never;
 		for (var l = forEach.length, j = 0; j < l; j++) {
-			// eslint-disable-next-line @typescript-eslint/dot-notation
 			window['each'] = forEach[j];
 			_create0(parent, e, args, cwgts);
 		}
-		// eslint-disable-next-line @typescript-eslint/dot-notation
 		window['each'] = oldEach;
 	} else
 		_create0(parent, e, args, cwgts);

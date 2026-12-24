@@ -67,9 +67,7 @@ window.$eval = function<T> (s: unknown): T | undefined {
 	// Despite the official TS definition for `eval`, `eval` can actually accept anything.
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
 zk.touchEnabled = zk.touchEnabled !== false && (!!zk.mobile || navigator.maxTouchPoints > 0);
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
 zk.tabletUIEnabled = zk.tabletUIEnabled !== false && !!zk.mobile;
 if (zk.touchEnabled) {
 	require('./ext/inputdevicecapabilities-polyfill');

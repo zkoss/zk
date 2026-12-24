@@ -807,7 +807,6 @@ export class Paging extends zul.Widget {
 					wideChanged = this._lastIsWide != isWide;
 				if (wideChanged)
 					this._lastIsWide = this._showFirstLast = isWide;
-				// eslint-disable-next-line @typescript-eslint/prefer-for-of
 				for (let i = 0; i < nodes.length; i++)
 					Paging._fixControl(nodes[i], this, wideChanged);
 			}

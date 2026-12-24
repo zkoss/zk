@@ -1846,7 +1846,6 @@ export class Window extends zul.ContainerWidget {
 	 * content (`min` flex).
 	 * @protected
 	 */
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	override setFlexSizeH_(flexSizeH: HTMLElement, zkn: zk.JQZK, height: number, isFlexMin?: boolean): void {
 		if (isFlexMin) {
 			height += this._titleHeight();

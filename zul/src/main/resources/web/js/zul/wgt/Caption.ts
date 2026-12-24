@@ -147,7 +147,6 @@ export class Caption extends zul.LabelImageWidget<HTMLDivElement> {
 	}
 
 	// override for the bug ZK-1799
-	// eslint-disable-next-line zk/javaStyleSetterSignature
 	/**
 	 * Adds the width of the close, maximize, minimize and collapse buttons of the
 	 * parent when computing the minimal flex width.

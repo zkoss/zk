@@ -197,7 +197,6 @@ export class Binder extends zk.Object {
 			this._cookies = cookies;
 			var binder = this,
 				mqls: MediaQueryListWithHandler[] = [];
-			// eslint-disable-next-line @typescript-eslint/prefer-for-of
 			for (var i = 0; i < widget.$ZKMATCHMEDIA$.length; i++) {
 				var media = widget.$ZKMATCHMEDIA$[i],
 					mql = window.matchMedia(media.substring(16)),
@@ -261,7 +260,6 @@ export class Binder extends zk.Object {
 		this._aftercmd = undefined;
 		if (this._mediaQueryLists != null) {
 			var mqls = this._mediaQueryLists;
-			// eslint-disable-next-line @typescript-eslint/prefer-for-of
 			for (var i = 0; i < mqls.length; i++) {
 				mqls[i].mql.removeListener(mqls[i].handler);
 			}

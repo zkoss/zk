@@ -20,7 +20,6 @@ function updateImg(drag: zk.Draggable): void {
 	const dragImg = drag._dragImg as JQuery | undefined;
 	if (dragImg) {
 		const allow = jq(drag.node).hasClass('z-drop-allow');
-		// eslint-disable-next-line @typescript-eslint/prefer-for-of
 		for (let len = 0; len < dragImg.length; len++) {
 			if (allow)
 				jq(dragImg[len]).removeClass('z-icon-times').addClass('z-icon-check');
