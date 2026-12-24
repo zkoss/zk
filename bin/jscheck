@@ -18,4 +18,5 @@ OUT=$(npx eslint --no-error-on-unmatched-pattern "$maindir/$srcdir" "$@") || {
 	exit 1
 }
 
+[ -z "$OUT" ] || echo "$OUT"
 echo "passed"

@@ -38,7 +38,7 @@ To update version:
 npm run build        # build all TS/JS (gulp)
 npm run dev          # watch mode
 npm run type-check   # type check only, no output
-npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what CI's jscheck runs); the repo-wide form cannot pass and rewrites files
+npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, reporting warnings (./gradlew :<module>:jscheck runs it with the module's warning cap); the repo-wide form cannot pass and rewrites files
 ```
 
 ### CSS (Marble)
@@ -58,7 +58,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module (what C
 - Never verify a change with `-PgradleFrontendSkip=true`: `compileTypeScript`, `jscheck`, `compileMarbleCss`, `checkMarbleCss` and `tscheck` are each `setOnlyIf { gradleFrontendSkip == 'false' }`, so the flag skips them and the build still ends `BUILD SUCCESSFUL` having checked nothing.
 - `./gradlew :<mod>:jscheck` lints that module's `src/main/resources/web/js` and exits 0 for a module without one (`lint` passes `--no-error-on-unmatched-pattern`); `./gradlew :<mod>:jsfix` applies the autofixes. A module's `check`, and so `build`, depends on `jscheck` only when a sibling `../zkcml` exists: the TS sources refer to EE types.
 - Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs zk's `tsc --noEmit` over zkcml's `tsconfig.json`, which extends `../zk/tsconfig`. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
-- Only `'error'` rules block: `lint` runs `eslint --quiet`, so a `'warn'` rule is never reported and cannot fail CI. Register a new rule as `'error'`.
+- `lint` reports warnings too. A warning fails `jscheck` only when it lifts its module above that module's entry in the `eslintMaxWarnings` map of the `jscheck` task in `build.gradle` (zkcml: its own `build.gradle`); CI's `lint` job never fails on one. Register a new rule as `'error'`, and lower a module's entry after fixing its warnings.
 - The `*.js` and `*.ts` overrides in `.eslintrc.js` are configured separately: a rule or option set in one does not reach the other (`zk/noMixedHtml` carries its options in both).
 
 ## Code Style
@@ -227,7 +227,7 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 4. Register the ZUL page in `zktest/src/main/webapp/test2/config.properties`
 5. Implement the fix
 6. If ZUL component API changed (attribute/element added or removed), update `zul/src/main/resources/metainfo/xml/zul.xsd`
-7. Run `npm run lint -- <module>/src/main/resources/web/js && npm run type-check && ./gradlew checkstyleMain` (per module — the repo-wide lint cannot pass on any checkout and rewrites files through zk/preferNativeClass)
+7. Run `./gradlew :<module>:jscheck && npm run type-check && ./gradlew checkstyleMain` (jscheck lints per module and fails when the module's warnings rise above its cap — the repo-wide lint cannot pass on any checkout and rewrites files through zk/preferNativeClass)
 8. Verify the test passes
 9. Add the issue to `zkdoc/release-note` (see Release Note below)
 10. PR title must reference the issue ID
