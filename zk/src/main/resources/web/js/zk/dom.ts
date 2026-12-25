@@ -2560,7 +2560,7 @@ Object.assign(jq, {
 			return ts;
 		}
 
-		let ts: Record<string, string> = {};
+		const ts: Record<string, string> = {};
 		for (var nm in style)
 			if (_txtStyles.$contains(nm) || _txtStyles2.$contains(nm)
 			|| (plus && plus.$contains(nm)))

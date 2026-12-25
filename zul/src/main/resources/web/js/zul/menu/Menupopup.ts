@@ -572,7 +572,7 @@ export class Menupopup extends zul.wgt.Popup {
 	 * @since 5.0.5
 	 */
 	getMenubar(): zul.menu.Menubar | undefined {
-		let p: zk.Widget | undefined = this.parent;
+		const p: zk.Widget | undefined = this.parent;
 		if (p) {
 			if (p instanceof zul.menu.Menubar)
 				return p;

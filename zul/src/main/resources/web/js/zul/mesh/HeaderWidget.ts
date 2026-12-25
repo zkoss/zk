@@ -393,9 +393,9 @@ export abstract class HeaderWidget extends zul.LabelImageWidget<HTMLTableCellEle
 	 * @internal
 	 */
 	fixFaker_(): void {
-		let n = this.$n();
+		const n = this.$n();
 		if (!(this.parent instanceof zul.mesh.Auxhead) && n) {
-			let index = zk(n).cellIndex(),
+			const index = zk(n).cellIndex(),
 				owner = this.getMeshWidget()!;
 			for (var faker: HTMLElement | undefined, fs = HeaderWidget._faker, i = fs.length; i--;) {
 				type MethodName = `e${typeof fs[number]}`;

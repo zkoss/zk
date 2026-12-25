@@ -28,7 +28,7 @@ function _aftCreate(wgt: zk.Widget | undefined, cwgts: zk.Widget[], node: HTMLEl
 		return undefined;
 
 	do {
-		let sib = c.nextSibling;
+		const sib = c.nextSibling;
 		wgt.removeChild(c);
 		cwgts.push(c);
 		c = sib as never;

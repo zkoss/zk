@@ -1581,7 +1581,7 @@ export class LayoutRegion extends zul.Widget {
 			switch (pos) {
 				case BL.NORTH:
 				case BL.SOUTH: {
-					let r = ol.center ?? (pos == BL.NORTH ? ol.south : ol.north);
+					const r = ol.center ?? (pos == BL.NORTH ? ol.south : ol.north);
 					if (r) {
 						if (BL.CENTER == r.getPosition()) {
 							maxs = Math.min(maxs, (real.offsetHeight + r.$n_('real').offsetHeight) - min);
@@ -1597,7 +1597,7 @@ export class LayoutRegion extends zul.Widget {
 				}
 				case BL.WEST:
 				case BL.EAST: {
-					let r = ol.center ?? (pos == BL.WEST ? ol.east : ol.west);
+					const r = ol.center ?? (pos == BL.WEST ? ol.east : ol.west);
 					if (r) {
 						if (BL.CENTER == r.getPosition()) {
 							maxs = Math.min(maxs, (real.offsetWidth

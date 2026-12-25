@@ -375,7 +375,7 @@ export namespace eff {
 				//Chrome and Safari only, HTML tag's zIndex value is empty
 				if (n.tagName == 'HTML' && zk.webkit)
 					n.style.zIndex = 'auto';
-				let zic = n.style.zIndex || jq(n).css('z-index');
+				const zic = n.style.zIndex || jq(n).css('z-index');
 				if (zic && zic != 'auto') {
 					zicv = zk.parseInt(zic);
 					if (zi == 'auto' || zicv > (zi as number))

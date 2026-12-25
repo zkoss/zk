@@ -706,7 +706,7 @@ export class Box extends zul.Widget {
 			var zkc = zk(c),
 				fixedSize = false;
 			if (zkc.isVisible()) {
-				let j = (c as HTMLElement).id ? (c as HTMLElement).id.indexOf('-') : 1,
+				const j = (c as HTMLElement).id ? (c as HTMLElement).id.indexOf('-') : 1,
 					cwgt = j < 0 ? zk.Widget.$((c as HTMLElement).id) : undefined,
 					boxFlexSize = this._hflexsz,
 					clearWidth = zk.chrome && boxFlexSize;
@@ -759,7 +759,7 @@ export class Box extends zul.Widget {
 		//avoid floating number calculation error(TODO: shall distribute error evenly)
 		var lastsz = hgh > 0 ? hgh : 0;
 		for (var j = vflexs.length - 1; j > 0; --j) {
-			let cwgt = vflexs.shift()!,
+			const cwgt = vflexs.shift()!,
 				vsz = (cwgt._nvflex! * hgh / vflexsz) | 0,
 				//B50-3014664.zul offtop = cwgt.$n().offsetTop,
 				isz = vsz,
@@ -779,7 +779,7 @@ export class Box extends zul.Widget {
 			if (vert) lastsz -= vsz;
 		}
 		if (vflexs.length) {
-			let cwgt = vflexs.shift()!,
+			const cwgt = vflexs.shift()!,
 				// B50-3014664.zul offtop = cwgt.$n().offsetTop,
 				isz = lastsz,
 				chdex = cwgt.$n('chdex')!,
@@ -800,7 +800,7 @@ export class Box extends zul.Widget {
 		//avoid floating number calculation error(TODO: shall distribute error evenly)
 		lastsz = wdh > 0 ? wdh : 0;
 		for (var j = hflexs.length - 1; j > 0; --j) {
-			let cwgt = hflexs.shift()!, //{n: node, f: hflex}
+			const cwgt = hflexs.shift()!, //{n: node, f: hflex}
 				hsz = (cwgt._nhflex! * wdh / hflexsz) | 0,
 				chdex = cwgt.$n('chdex')!,
 				$chdex = zk(chdex),
@@ -817,7 +817,7 @@ export class Box extends zul.Widget {
 			if (!vert) lastsz -= hsz;
 		}
 		if (hflexs.length) {
-			let cwgt = hflexs.shift()!,
+			const cwgt = hflexs.shift()!,
 				chdex = cwgt.$n('chdex')!,
 				$chdex = zk(chdex),
 				minus = $chdex.padBorderWidth();
