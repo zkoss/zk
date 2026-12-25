@@ -474,7 +474,7 @@ public class Input extends AbstractTag {
 	 * @since 8.0.3
 	 */
 	public void setReadonly(Boolean readonly) throws WrongValueException {
-		setDynamicProperty("readonly", readonly == Boolean.TRUE ? true : null);
+		setDynamicProperty("readonly", Boolean.TRUE.equals(readonly) ? true : null);
 	}
 	/**
 	 * Returns whether the user must give a value before the form can be submitted (the

@@ -78,7 +78,7 @@ public class TagRenderContext {
 			boolean lookup) {
 		if (_2ndChild.isEmpty())
 			_jsout.append("zkx(");
-		else if (_2ndChild.get(0) == Boolean.TRUE)
+		else if (Boolean.TRUE.equals(_2ndChild.get(0)))
 			_2ndChild.set(0, Boolean.FALSE);
 		else
 			_jsout.append(',');

@@ -154,6 +154,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 
 	private static final Map<Class<? extends Component>, Map<String, Integer>> _clientEvents = new ConcurrentHashMap<Class<? extends Component>, Map<String, Integer>>(
 			128);
+	private static final Object _clientEventsLock = new Object();
 	private static final String DEFAULT = Impls.DEFAULT;
 	private static final String ANONYMOUS_ID = "z__i";
 	private static int _anonymousId;
@@ -2532,7 +2533,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 		Map<String, Integer> events = _clientEvents.get(cls);
 
 		if (events == null) {
-			synchronized (cls.getClass()) {
+			synchronized (_clientEventsLock) {
 				events = _clientEvents.get(cls);
 				if (events == null) {
 					//for better performance, we pack all event names of super

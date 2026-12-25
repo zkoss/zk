@@ -571,7 +571,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 				write(out, "})();");
 			} else {
 				if (partialNum > 1 && totalPartialCount > 1) {
-					if (!noDependsMarkLoaded && partialNum == totalPartialCount) {
+					if (!noDependsMarkLoaded && partialNum.equals(totalPartialCount)) {
 						write(out, "zk.setLoaded('");
 						write(out, name);
 						write(out, "');");

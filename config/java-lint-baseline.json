@@ -1,7 +1,7 @@
 {
   "zcommon": {"javac:deprecation":31,"javac:rawtypes":211,"javac:serial":57,"javac:unchecked":16},
   "zhtml": {"javac:rawtypes":14,"javac:serial":118},
-  "zk": {"checkstyle:ModifiedControlVariable":19,"javac:deprecation":58,"javac:rawtypes":434,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
+  "zk": {"checkstyle:ModifiedControlVariable":19,"javac:deprecation":58,"javac:rawtypes":433,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
   "zkbind": {"checkstyle:ModifiedControlVariable":5,"javac:deprecation":47,"javac:rawtypes":151,"javac:serial":19,"javac:unchecked":49},
   "zkplus": {"javac:deprecation":3,"javac:rawtypes":31,"javac:serial":1,"javac:unchecked":2},
   "zul": {"checkstyle:ModifiedControlVariable":2,"javac:deprecation":16,"javac:rawtypes":327,"javac:serial":172,"javac:unchecked":32},

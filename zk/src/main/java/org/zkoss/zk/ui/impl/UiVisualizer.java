@@ -1005,7 +1005,7 @@ class UiVisualizer implements Visualizer {
 
 	/** Used to hold smart update and response with a time stamp.
 	 */
-	private static class TimedValue implements Comparable {
+	private static class TimedValue implements Comparable<TimedValue> {
 		private final int _priority;
 		private final int _timed;
 		private final AuResponse _response;
@@ -1026,8 +1026,7 @@ class UiVisualizer implements Visualizer {
 			return '(' + _timed + ":" + _response + ')';
 		}
 
-		public int compareTo(Object o) {
-			final TimedValue tv = (TimedValue) o;
+		public int compareTo(TimedValue tv) {
 			return _priority == tv._priority ? _timed > tv._timed ? 1 : _timed == tv._timed ? 0 : -1
 					: _priority > tv._priority ? -1 : 1; //higher priority, earlier (smaller)
 		}
