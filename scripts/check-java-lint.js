@@ -6,18 +6,23 @@
 
         Description:
                 Each module's lintJava task writes the javac output of its main sources to a report,
-                which checkJavaLint passes here. config/java-lint-baseline.json holds each module's
-                count per check ("javac:<lint category>"); a missing entry is 0.
+                and its checkstyleMain an XML report, which checkJavaLint passes here.
+                config/java-lint-baseline.json holds each module's count per check ("javac:<lint
+                category>", "checkstyle:<module id, else check name>"); a missing entry is 0. Only
+                Checkstyle's severity="warning" entries count: an error fails checkstyleMain, and
+                an info is not enforced.
                 A count above its entry fails, and one below it too unless the change leaves the
                 module untouched, its entry as on the base, and what decides the counts as on the
-                base: build.gradle and this script. Only a warning located in a .java file under
+                base: build.gradle, config/checkstyle/checkstyle.xml and suppressions.xml, and this
+                script. Only a warning located in a .java file under
                 the module's directory counts: not one with no location, in a jar or elsewhere, nor
                 one under a build/ directory (generated code).
 
         Usage:
                 node scripts/check-java-lint.js --report <module>=<file>... [--root <dir>] [--base <rev>] [--update]
                   --report <module>=<file>  a report of the module, its directory relative to the
-                                root; one or more, from Gradle: ./gradlew checkJavaLint
+                                root, Checkstyle's when <file> ends in .xml, else javac's; one or
+                                more, from Gradle: ./gradlew checkJavaLint
                   --root <dir>  repository to check (default: the checkout holding this script)
                   --base <rev>  base to compare with (default: nearest master or N.N version
                                 branch on upstream, else on origin, else a local master; without one,
@@ -41,13 +46,24 @@ const { gitExec, gitShowOptional, resolveBaseRef, getChanges, isPlainObject } = 
 const BASELINE_REL = 'config/java-lint-baseline.json';
 const UPDATE_HINT = './gradlew checkJavaLint -PjavaLintUpdate';
 // These decide what counts, so changing one can change the counts of an untouched module.
-const COUNTING_RELS = ['build.gradle', 'scripts/check-java-lint.js'];
+const COUNTING_RELS = ['build.gradle', 'config/checkstyle/checkstyle.xml', 'config/checkstyle/suppressions.xml',
+	'scripts/check-java-lint.js'];
 const MAX_FINDINGS = 20;
 
 // The first line of a javac diagnostic located in a source file: "<file>.java[:<line>]: warning: ".
 const WARNING_RE = /^(\S.*?\.java)(?::(\d+))?: warning: (?:\[([\w-]+)\] )?(.*)$/;
 const KEY_RE = /^[a-z]+:\S+$/;
 const BUILD_DIR_RE = /(?:^|\/)build\//;
+const CHECKSTYLE_FILE_RE = /<file name="([^"]*)"\s*(?:\/>|>([\s\S]*?)<\/file>)/g;
+const CHECKSTYLE_ERROR_RE = /<error\b([^>]*?)\/?>/g;
+const XML_ATTR_RE = /([\w-]+)="([^"]*)"/g;
+const XML_ENTITIES = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+
+// The repository-relative path of a .java file under the module's directory, outside build/; else undefined.
+function moduleSource(root, module, file) {
+	const rel = path.relative(root, file).split(path.sep).join('/');
+	return rel.startsWith(`${module}/`) && rel.endsWith('.java') && !BUILD_DIR_RE.test(rel) ? rel : undefined;
+}
 
 // Each warning of a module's javac report in a source file of the module: its check key, file, line and message.
 function parseJavacReport(root, module, text) {
@@ -56,8 +72,8 @@ function parseJavacReport(root, module, text) {
 		const m = WARNING_RE.exec(line);
 		if (!m) continue;
 		const [, file, lineNo, category, message] = m;
-		const rel = path.relative(root, file).split(path.sep).join('/');
-		if (!rel.startsWith(`${module}/`) || BUILD_DIR_RE.test(rel)) continue;
+		const rel = moduleSource(root, module, file);
+		if (!rel) continue;
 		findings.push({
 			key: `javac:${category || 'uncategorized'}`,
 			file: rel,
@@ -68,12 +84,41 @@ function parseJavacReport(root, module, text) {
 	return findings;
 }
 
+function decodeXml(value) {
+	return value.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) =>
+		hex ? String.fromCodePoint(parseInt(hex, 16)) : dec ? String.fromCodePoint(Number(dec)) : XML_ENTITIES[name] ?? all);
+}
+
+// Each severity="warning" entry of a module's Checkstyle XML report in a source file of the module.
+function parseCheckstyleReport(root, module, text) {
+	const findings = [];
+	for (const [, name, body = ''] of text.matchAll(CHECKSTYLE_FILE_RE)) {
+		const rel = moduleSource(root, module, decodeXml(name));
+		if (!rel) continue;
+		for (const [, attrText] of body.matchAll(CHECKSTYLE_ERROR_RE)) {
+			const attrs = Object.fromEntries(Array.from(attrText.matchAll(XML_ATTR_RE), ([, k, v]) => [k, decodeXml(v)]));
+			if (attrs.severity !== 'warning') continue;
+			// source is the module's id, else the check's class name
+			const source = attrs.source || '';
+			const check = source.includes('.') ? source.split('.').pop().replace(/Check$/, '') : source;
+			findings.push({
+				key: `checkstyle:${check}`,
+				file: rel,
+				line: attrs.line ? Number(attrs.line) : undefined,
+				message: `[${check}] ${attrs.message}`,
+			});
+		}
+	}
+	return findings;
+}
+
 // Each module's findings, from the reports Gradle passes.
 function readReports(root, reports) {
 	const byModule = {};
 	for (const { module, file } of reports) {
 		if (!fs.existsSync(file)) throw new Error(`no report for ${module}: ${file} does not exist (run ./gradlew checkJavaLint)`);
-		(byModule[module] = byModule[module] || []).push(...parseJavacReport(root, module, fs.readFileSync(file, 'utf8')));
+		const parse = file.endsWith('.xml') ? parseCheckstyleReport : parseJavacReport;
+		(byModule[module] = byModule[module] || []).push(...parse(root, module, fs.readFileSync(file, 'utf8')));
 	}
 	return byModule;
 }
@@ -274,6 +319,7 @@ if (require.main === module) {
 module.exports = {
 	BASELINE_REL,
 	parseJavacReport,
+	parseCheckstyleReport,
 	formatBaseline,
 	runCheck,
 	runUpdate,

@@ -1,10 +1,10 @@
 {
   "zcommon": {"javac:deprecation":31,"javac:rawtypes":211,"javac:serial":57,"javac:unchecked":16},
   "zhtml": {"javac:rawtypes":14,"javac:serial":118},
-  "zk": {"javac:deprecation":58,"javac:rawtypes":434,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
-  "zkbind": {"javac:deprecation":47,"javac:rawtypes":151,"javac:serial":19,"javac:unchecked":49},
+  "zk": {"checkstyle:ModifiedControlVariable":19,"javac:deprecation":58,"javac:rawtypes":434,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
+  "zkbind": {"checkstyle:ModifiedControlVariable":5,"javac:deprecation":47,"javac:rawtypes":151,"javac:serial":19,"javac:unchecked":49},
   "zkplus": {"javac:deprecation":3,"javac:rawtypes":31,"javac:serial":1,"javac:unchecked":2},
-  "zul": {"javac:deprecation":16,"javac:rawtypes":327,"javac:serial":172,"javac:unchecked":32},
-  "zweb": {"javac:deprecation":9,"javac:rawtypes":87,"javac:serial":3,"javac:unchecked":18},
+  "zul": {"checkstyle:ModifiedControlVariable":2,"javac:deprecation":16,"javac:rawtypes":327,"javac:serial":172,"javac:unchecked":32},
+  "zweb": {"checkstyle:ModifiedControlVariable":11,"javac:deprecation":9,"javac:rawtypes":87,"javac:serial":3,"javac:unchecked":18},
   "zweb-dsp": {"javac:rawtypes":2,"javac:serial":1}
 }
