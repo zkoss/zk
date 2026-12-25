@@ -596,16 +596,19 @@ check.dependsOn(csscheck)
 
 task checkJavaLint(type: Exec, dependsOn: 'npm_install') {
 	def lints = { subprojects.collect { it.tasks.findByName('lintJava') }.findAll() }
-	dependsOn lints
+	def checkstyles = { subprojects.findAll { it.plugins.hasPlugin('checkstyle') }.collect { it.tasks.checkstyleMain } }
+	dependsOn lints, checkstyles
 	setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
 	commandLine 'node', "$rootDir/scripts/check-java-lint.js", '--root', "$rootDir"
 	if (project.hasProperty('javaLintBase'))
 		args '--base', project.property('javaLintBase')
 	if (project.hasProperty('javaLintUpdate'))
 		args '--update'
-	// zel has no report: its sources are all third-party
+	// zel has no javac report: its sources are all third-party
 	doFirst {
-		args lints().findAll { !it.source.isEmpty() }.collectMany { ['--report', "${relativePath(it.project.projectDir)}=${it.report.get().asFile}"] }
+		def report = { task, file -> ['--report', "${relativePath(task.project.projectDir)}=$file"] }
+		args lints().findAll { !it.source.isEmpty() }.collectMany { report(it, it.report.get().asFile) }
+		args checkstyles().findAll { !it.source.isEmpty() }.collectMany { report(it, it.reports.xml.outputLocation.get().asFile) }
 	}
 }
 check.dependsOn(checkJavaLint)

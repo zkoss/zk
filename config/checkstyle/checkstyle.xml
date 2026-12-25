@@ -311,5 +311,10 @@
             <property name="severity" value="info"/>
         </module>
         <module name="RedundantImport"/>
+        <module name="SuperFinalize"/>
+        <module name="AvoidDoubleBraceInitialization"/>
+        <module name="ModifiedControlVariable">
+            <property name="severity" value="warning"/>
+        </module>
     </module>
 </module>

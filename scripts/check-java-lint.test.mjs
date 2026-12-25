@@ -121,6 +121,50 @@ test('A warning in a file under a build/ directory is not counted', () => {
 	assert.deepEqual(found.map(f => f.file), ['stateless/src/main/java/Z.java']);
 });
 
+const CHECKSTYLE_XML = [
+	'<?xml version="1.0" encoding="UTF-8"?>',
+	'<checkstyle version="10.18.1">',
+	'<file name="/repo/a/src/A.java">',
+	'<error line="7" column="5" severity="warning" message="Control variable &apos;i&apos; is modified." source="com.puppycrawl.tools.checkstyle.checks.coding.ModifiedControlVariableCheck"/>',
+	'<error line="9" column="1" severity="warning" message="&apos;}&apos; at column 1 should be alone on a line." source="RightCurlyAlone"/>',
+	'<error line="11" column="3" severity="info" message="Unnecessary parentheses around expression." source="com.puppycrawl.tools.checkstyle.checks.coding.UnnecessaryParenthesesCheck"/>',
+	'<error line="12" column="3" severity="info" message="Private member name &apos;x&apos; must match pattern." source="MemberNamePrivate"/>',
+	'<error line="13" column="3" severity="error" message="Avoid double brace initialization." source="com.puppycrawl.tools.checkstyle.checks.coding.AvoidDoubleBraceInitializationCheck"/>',
+	'</file>',
+	'<file name="/repo/a/src/Clean.java">',
+	'</file>',
+	'<file name="/repo/a/build/generated/G.java">',
+	'<error line="1" column="1" severity="warning" message="m" source="com.puppycrawl.tools.checkstyle.checks.coding.ModifiedControlVariableCheck"/>',
+	'</file>',
+	'<file name="/repo/b/src/B.java">',
+	'<error line="1" column="1" severity="warning" message="m" source="com.puppycrawl.tools.checkstyle.checks.coding.ModifiedControlVariableCheck"/>',
+	'</file>',
+	'</checkstyle>',
+	'',
+].join('\n');
+
+test('A Checkstyle report counts each warning entry, keyed by the module id or else the check name; info and error entries do not count', () => {
+	const found = jl.parseCheckstyleReport('/repo', 'a', CHECKSTYLE_XML);
+	assert.deepEqual(found, [
+		{ key: 'checkstyle:ModifiedControlVariable', file: 'a/src/A.java', line: 7, message: "[ModifiedControlVariable] Control variable 'i' is modified." },
+		{ key: 'checkstyle:RightCurlyAlone', file: 'a/src/A.java', line: 9, message: "[RightCurlyAlone] '}' at column 1 should be alone on a line." },
+	]);
+});
+
+test('A report ending in .xml is read as Checkstyle\'s, the others as javac\'s', () => {
+	const repo = initTempGitRepo();
+	try {
+		const [javac] = repo.reports({ a: raw(A, 2) });
+		const xml = javac.file.replace(/\.txt$/, '.xml');
+		fs.writeFileSync(xml, CHECKSTYLE_XML.replaceAll('/repo/', `${repo.dir}/`), 'utf8');
+		assert.equal(jl.runUpdate(repo.dir, [javac, { module: 'a', file: xml }]).ok, true);
+		assert.equal(repo.read(jl.BASELINE_REL),
+			'{\n  "a": {"checkstyle:ModifiedControlVariable":1,"checkstyle:RightCurlyAlone":1,"javac:rawtypes":2}\n}\n');
+	} finally {
+		repo.cleanup();
+	}
+});
+
 test('--update writes the canonical baseline: modules and checks sorted, zero counts left out', () => {
 	const repo = initTempGitRepo();
 	try {
@@ -274,7 +318,8 @@ test('Without --base and with no master or N.N branch, HEAD is the base and a no
 });
 
 test('A change to what decides the counts excuses no drop in an untouched module', () => {
-	for (const rel of ['build.gradle', 'scripts/check-java-lint.js']) {
+	for (const rel of ['build.gradle', 'config/checkstyle/checkstyle.xml', 'config/checkstyle/suppressions.xml',
+		'scripts/check-java-lint.js']) {
 		withBaseline(repo => {
 			repo.git('checkout', '-q', 'master');
 			repo.write(rel, 'seed\n');
