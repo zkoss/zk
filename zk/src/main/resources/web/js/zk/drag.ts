@@ -690,7 +690,7 @@ export class Draggable extends zk.Object {
 	/** @internal */
 	_updateDrag(pt: zk.Offset, evt: zk.Event): void {
 		if (!this.dragging) {
-			let v = this.opts.initSensitivity;
+			const v = this.opts.initSensitivity;
 			if (v && pt[0] <= _initPt[0] + v && pt[0] >= _initPt[0] - v
 			&& pt[1] <= _initPt[1] + v && pt[1] >= _initPt[1] - v)
 				return;

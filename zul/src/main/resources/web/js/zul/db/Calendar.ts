@@ -974,7 +974,7 @@ export class Calendar extends zul.Widget {
 	
 	/** @internal */
 	_parseBetweenDates(constraint: string, format: string, len: number, tz: string | undefined): DateImpl[] {
-		let j = constraint.indexOf('and', 7);
+		const j = constraint.indexOf('and', 7);
 		if (j < 0 && zk.debugJS) {
 			zk.error('Unknown constraint: ' + constraint);
 		}

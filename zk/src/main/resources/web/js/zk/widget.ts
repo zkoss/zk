@@ -2003,15 +2003,15 @@ new zul.wnd.Window({
 		if (name.startsWith('$$')) {
 			const cls = this.$class as typeof Widget;
 			if (name.startsWith('$$on')) {
-				let ime = cls._importantEvts;
+				const ime = cls._importantEvts;
 				(ime || (cls._importantEvts = {}))[name.substring(2)] = value;
 				return this;
 			} else if (name.startsWith('$$0on')) {
-				let ime = cls._duplicateIgnoreEvts;
+				const ime = cls._duplicateIgnoreEvts;
 				(ime || (cls._duplicateIgnoreEvts = {}))[name.substring(3)] = value;
 				return this;
 			} else if (name.startsWith('$$1on')) {
-				let ime = cls._repeatIgnoreEvts;
+				const ime = cls._repeatIgnoreEvts;
 				(ime || (cls._repeatIgnoreEvts = {}))[name.substring(3)] = value;
 				return this;
 			}

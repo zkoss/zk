@@ -56,7 +56,7 @@ function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offs
 				zs[margins[len]] = ps[margins[len]] = '0px';
 			}
 
-			let offset = $prev.zk.revisedOffset();
+			const offset = $prev.zk.revisedOffset();
 			pos[0] = offset[0] + $prev.zk.offsetWidth();
 			pos[1] = offset[1] + $prev.zk.offsetHeight();
 		}
@@ -142,7 +142,7 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 
 					for (; cwgt; cwgt = cwgt.nextSibling) { //bug 3132199: hflex="min" in hlayout
 						if (!cwgt.ignoreFlexSize_(o)) {
-							let c = cwgt.$n();
+							const c = cwgt.$n();
 							if (c) { //node might not exist if rod on
 								const cpos = c.style.position;
 								if (cpos == 'absolute' || cpos == 'fixed')
@@ -241,7 +241,7 @@ function _fixMinFlex(isVflex?): ((wgt: zk.Widget, wgtn: HTMLElement, o: FlexOrie
 
 
 			// ZK-970: refixed for caption
-			let map: Record<string, number> = {},
+			const map: Record<string, number> = {},
 				wn = wgt.$n()!,
 				hasChildren = zk.isLoaded('zul.wgt') && (wgt instanceof zul.wgt.Caption) && wgt.nChildren > 0,
 				size = hasChildren ? (zk(wgt.$n('cave'))[offsetPos] as (() => number))() : max;
@@ -709,7 +709,7 @@ export namespace flex_global {
 					if (flex != 1 || fcc.style.flexGrow)
 						fcc.style.flexGrow = flex as unknown as string;
 					if (fcc != c && !c.style[dim]) {
-						let cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
+						const cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
 							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%';
 						c.style[dim] = cDimValue;
 					} else
@@ -728,7 +728,7 @@ export namespace flex_global {
 					const marginSize = isRow ? zk(jqFcc).marginHeight() : zk(jqFcc).marginWidth();
 					fcc.style[dim] = marginSize > 0 ? 'calc(100% - ' + jq.px0(marginSize) + ')' : '100%';
 					if (fcc != c) {
-						let cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
+						const cMarginSize = isRow ? zk(c).marginHeight() : zk(c).marginWidth(),
 							cDimValue = cMarginSize > 0 ? 'calc(100% - ' + jq.px0(cMarginSize) + ')' : '100%';
 						c.style[dim] = cDimValue;
 					} else

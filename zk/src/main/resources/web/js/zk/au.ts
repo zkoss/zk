@@ -167,7 +167,7 @@ function doProcess(cmd: string, data: ({ $u?: string } & zk.Widget | undefined)[
 				return zAu.showError('ILLEGAL_RESPONSE', 'uuid required', cmd);
 
 			// fix stateless JQ selector issue on client ROD case
-			let selector = String(data[0]),
+			const selector = String(data[0]),
 				hasStateless = zk.isLoaded('stateless') && (selector.includes('@') || selector.includes('$'));
 			try {
 				if (hasStateless) {
@@ -680,7 +680,7 @@ export namespace au_global {
 			} else {
 				var dts = zk.Desktop.all;
 				for (var dtid in dts) {
-					let dt = dts[dtid];
+					const dt = dts[dtid];
 					zAu.getAuRequests(dt).unshift(aureq);
 					ajaxSend2(dt, timeout);
 				}
@@ -2561,7 +2561,7 @@ zk.afterAuResponse = afterAuResponse;
  */
 export function doAfterAuResponse(): void {
 	// Fix ZK-5017, not to use a live array for doAfterAuResponse();
-	let backup = _aftAuResp.splice(0, _aftAuResp.length);
+	const backup = _aftAuResp.splice(0, _aftAuResp.length);
 	for (var fn: CallableFunction | undefined; fn = backup.shift();) {
 		fn();
 	}
