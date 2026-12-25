@@ -2019,6 +2019,7 @@ new zul.wnd.Window({
 			this._asaps[name.substring(1)] = value;
 			return this;
 		}
+		return undefined;
 	}
 
 	/**
@@ -2053,6 +2054,7 @@ new zul.wnd.Window({
 					return w as T;
 			}
 		}
+		return undefined;
 	}
 
 	/**
@@ -3030,6 +3032,7 @@ new zul.wnd.Window({
 		for (var wgt: zk.Widget | undefined = this; wgt; wgt = wgt.parent)
 			if (wgt._floating)
 				return wgt;
+		return undefined;
 	}
 
 	/**
@@ -3932,6 +3935,7 @@ new zul.wnd.Window({
 			const n = _getFirstNodeDown(w);
 			if (n) return n;
 		}
+		return undefined;
 	}
 
 	/** Removes the corresponding DOM content of the specified child.
@@ -5073,6 +5077,7 @@ new zul.wnd.Window({
 				msg = n ? n.innerText || '' : '';
 			return msg ? zUtl.encodeXML(msg) : msg;
 		}
+		return undefined;
 	}
 
 	/** Called when a widget is dropped on this widget, to fire the `onDrop` event.
@@ -7776,6 +7781,7 @@ export class Skipper extends zk.Object {
 
 			return skip;
 		}
+		return undefined;
 	}
 
 	/** Restores the DOM elements that are detached (i.e., skipped) by {@link skip}.

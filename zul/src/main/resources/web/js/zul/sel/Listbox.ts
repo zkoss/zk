@@ -443,6 +443,7 @@ export class Listbox extends zul.sel.SelectWidget {
 			if (this.desktop)
 				_syncFrozen(this);
 		}
+		return undefined;
 	}
 
 	override removeChild(child: zk.Widget, ignoreDom?: boolean): boolean {

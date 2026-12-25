@@ -57,6 +57,7 @@ function _nextChild(popup: zul.menu.Menupopup, child: zk.Widget | undefined): zk
 			popup._curIndex = 0;
 			return w;
 		}
+	return undefined;
 }
 function _indexOfVisibleMenu(popup: zul.menu.Menupopup, child: zk.Widget): number {
 	var i = -1,

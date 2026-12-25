@@ -1787,6 +1787,7 @@ export class PanelSkipper extends zk.Skipper {
 				//don't use jq to remove, since it unlisten events
 			return skip;
 		}
+		return undefined;
 	}
 
 	/**

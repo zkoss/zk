@@ -317,6 +317,7 @@ export class SimpleConstraint extends zk.Object {
 		}
 
 		if (!val && f.NO_EMPTY) return msg.NO_EMPTY || msgzul.EMPTY_NOT_ALLOWED;
+		return undefined;
 	}
 
 	/** @internal */

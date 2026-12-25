@@ -1074,6 +1074,7 @@ export abstract class MeshWidget extends zul.Widget {
 					}
 				}
 			}
+			return undefined;
 		});
 		return td;
 	}
@@ -2355,6 +2356,7 @@ export abstract class MeshWidget extends zul.Widget {
 				return tbodyrows[0].cells;
 			}
 		}
+		return undefined;
 	}
 
 	/** @internal */
@@ -2515,6 +2517,7 @@ export abstract class MeshWidget extends zul.Widget {
 			this._visiRows = v;
 		} else
 			return this.getRows() || this._visiRows || 0;
+		return undefined;
 	}
 
 	/* Height of the head row. If no header, defval is returned. */

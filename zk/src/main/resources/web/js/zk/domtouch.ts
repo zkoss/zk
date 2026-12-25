@@ -333,6 +333,7 @@ zk.override(zk.Widget.prototype, _xWidget, {
 			}
 			this._cancelClick = undefined;
 		}
+		return undefined;
 	},
 	/** @internal */
 	_tapHoldEnd(evt: JQuery.TouchEventBase) {
@@ -345,6 +346,7 @@ zk.override(zk.Widget.prototype, _xWidget, {
 			return false;
 		}
 		this._cancelHold!();
+		return undefined;
 	}
 });
 var _jqEvent: Partial<JQuery.Event> = {},

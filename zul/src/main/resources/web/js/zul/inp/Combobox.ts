@@ -341,6 +341,7 @@ export class Combobox extends zul.inp.ComboWidget {
 				if (item == sel) break;
 			}
 		}
+		return undefined;
 	}
 
 	/** @internal */

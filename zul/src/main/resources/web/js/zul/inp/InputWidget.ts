@@ -1062,6 +1062,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 			if (!msg && cst.serverValidate) return false; //client + server
 			return msg as string;
 		}
+		return undefined;
 	}
 
 	/** @internal */

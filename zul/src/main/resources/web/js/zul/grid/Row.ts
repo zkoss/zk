@@ -335,6 +335,7 @@ export class Row extends zul.Widget<HTMLTableRowElement> implements zul.mesh.Ite
 			out.push('</div></td>');
 		if (!opts.out)
 			return out.join('');
+		return undefined;
 	}
 
 	/** @internal */

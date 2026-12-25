@@ -367,6 +367,7 @@ export class Popup extends zul.Widget {
 			dim.left += $n.sumStyles('l', jq.margins);
 			return {pos: pos, dim: dim};
 		}
+		return undefined;
 	}
 
 	/**

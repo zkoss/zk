@@ -523,6 +523,7 @@ export class Box extends zul.Widget {
 
 		for (var j = 0, len = oo.length; j < len; ++j)
 			out.push(/*safe*/ oo[j]);
+		return undefined;
 	}
 
 	/** @internal */

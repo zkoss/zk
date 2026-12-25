@@ -837,6 +837,7 @@ jq(function () {
 			if (evt.keyCode == 27
 				&& (zk._noESC > 0 || zAu.shallIgnoreESC())) //Bug 1927788: prevent FF from closing connection
 				return false; //eat
+			return undefined;
 		})
 		.keyup(function (evt) {
 			var wgt = zk.keyCapture;
@@ -932,6 +933,7 @@ jq(function () {
 				if (wevt.domStopped)
 					return false;
 			}
+			return undefined;
 		})
 		.on((document.hidden !== undefined ? '' : zk.vendor_) + 'visibilitychange', function (evt) {
 			zAu._onVisibilityChange();
@@ -1072,7 +1074,8 @@ jq(function () {
 
 		// B65-ZK-2051: Remove desktop if not IE.
 		rmDesktop();
-		//Return nothing
+		// any value but undefined or null makes the browser ask before leaving the page
+		return undefined;
 	};
 
 	zk.afterMount(function () {
