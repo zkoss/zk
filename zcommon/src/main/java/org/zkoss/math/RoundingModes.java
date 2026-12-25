@@ -17,8 +17,7 @@ Copyright (C) 2007 Potix Corporation. All Rights Reserved.
 package org.zkoss.math;
 
 import java.math.BigDecimal;
-
-import de.thetaphi.forbiddenapis.SuppressForbidden;
+import java.util.Locale;
 
 /**
  * Utilities to handle the rounding mode.
@@ -86,13 +85,12 @@ public class RoundingModes {
 <dt>UP</dt>
 	<dd>Rounding mode to round away from zero.</dd>
 </dl>
-	 * The name is case-insensitive: it is upper-cased in the default locale.
+	 * The name is case-insensitive, whatever the default locale.
 	 * @return one of the ROUND_xxx constants of {@link BigDecimal}
 	 * @exception IllegalArgumentException if the name is not a known rounding mode
 	 */
-	@SuppressForbidden
 	public static final int valueOf(String name) {
-		name = name.toUpperCase();
+		name = name.toUpperCase(Locale.ROOT);
 		if ("CEILING".equals(name)) return BigDecimal.ROUND_CEILING;
 		if ("DOWN".equals(name)) return BigDecimal.ROUND_DOWN;
 		if ("FLOOR".equals(name)) return BigDecimal.ROUND_FLOOR;

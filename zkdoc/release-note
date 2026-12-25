@@ -23,6 +23,7 @@ ZK 11.0.0
   ZK-6405: Errorbox stays shown if its input scrolls away while fading in
   ZK-6416: Marble: a ROD Tree scrolled to its end stops 1px short
   ZK-6375: Fix the Java bugs Error Prone reports in StyleSheet and four stateless factories
+  ZK-6378: Fix the Turkish-locale bugs in Uploadable, Pdfviewer, RoundingModes, Filedownload and RequestWrapper
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
