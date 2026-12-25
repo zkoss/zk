@@ -24,6 +24,7 @@ ZK 11.0.0
   ZK-6416: Marble: a ROD Tree scrolled to its end stops 1px short
   ZK-6375: Fix the Java bugs Error Prone reports in StyleSheet and four stateless factories
   ZK-6378: Fix the Turkish-locale bugs in Uploadable, Pdfviewer, RoundingModes, Filedownload and RequestWrapper
+  ZK-6379: A UTF-8 ZUL page in a web-fragment jar is garbled when the platform charset is not UTF-8
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
@@ -34,6 +35,8 @@ ZK 11.0.0
     and put org.zkoss.theme:iceblue (and org.zkoss.theme:iceblue_c for the compact variants) of the
     same version on the class path; a Maven or Gradle build has to add them. If one is missing, a
     warning is logged and the default theme is used.
+  + A ZUL page served from a web-fragment jar is decoded by its XML encoding declaration, else as UTF-8,
+    no longer with the platform charset; a page saved in another encoding must declare it.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
