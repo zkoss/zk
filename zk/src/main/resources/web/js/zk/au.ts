@@ -374,6 +374,7 @@ function _beforeAction(wgt: zk.Widget, actnm: string): unknown {
 		wgt.z$display = 'none'; //control zk.Widget.domAttrs_
 		return act;
 	}
+	return undefined;
 }
 function _afterAction(wgt: zk.Widget, act: [CallableFunction, unknown]): boolean {
 	if (act) {

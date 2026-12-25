@@ -99,6 +99,7 @@ export function $(n: string | HTMLElement | zk.Event | JQuery.Event, opts?: Bind
 	if (widget)
 		return widget.$binder();
 	zk.error('Not found ZK Binder with [' + String(n) + ']');
+	return undefined;
 }
 zkbind.$ = $;
 

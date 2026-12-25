@@ -120,5 +120,6 @@ export class Inputgroup extends zul.Widget {
 			w.redraw(out);
 		}
 		if (!opts.out) return out.join('');
+		return undefined;
 	}
 }

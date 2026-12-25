@@ -372,6 +372,7 @@ export class Combobutton extends zul.wgt.Button {
 			this.fire('onClick');
 		} else if (keyCode == 27 && bOpen)
 			this.close();
+		return undefined;
 	}
 
 	override focus_(timeout: number): boolean {

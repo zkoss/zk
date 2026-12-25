@@ -1601,6 +1601,7 @@ _zk.getDataHandler = function (name: string) {
 		}};
 	}
 	_zk.error('not found: ' + name);
+	return undefined;
 };
 /**
  * Intercepts a widget, when specific method has been called, the interceptor would be called first.
@@ -2255,6 +2256,7 @@ _zk._Erbx = class _Erbx extends ZKObject { //used in HTML tags
 			.append(/*safe*/ '<div class="newmessage">' + zUtl.encodeXML(msg) + '</hr></div>');
 		jq('#' + id + ' .newmessage')
 			.removeClass('newmessage').addClass('message').slideDown(600);
+		return undefined;
 	}
 	static remove(): void {
 		if (_erbx) (_erbx as _Erbx).destroy();

@@ -605,6 +605,7 @@ export class Splitter extends zul.Widget {
 			box.style.tableLayout = 'fixed';
 			return fl;
 		}
+		return undefined;
 	}
 
 	/** @internal */
@@ -613,5 +614,6 @@ export class Splitter extends zul.Widget {
 			return false;
 		}
 		if (fl) fl[0].style.tableLayout = fl[1];
+		return undefined;
 	}
 }

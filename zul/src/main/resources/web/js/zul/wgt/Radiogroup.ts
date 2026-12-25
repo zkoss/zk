@@ -45,6 +45,7 @@ function _getAt0(cmp: zk.Widget, cur: {value: number}, index: number): zul.wgt.R
 			if (r != null) return r;
 		}
 	}
+	return undefined;
 }
 
 function _fixSelIndex(group: zul.wgt.Radiogroup, cur: {value: number}): number {

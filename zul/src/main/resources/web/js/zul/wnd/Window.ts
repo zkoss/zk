@@ -1966,6 +1966,7 @@ export class Window extends zul.ContainerWidget {
 			else if (b - y <= 5)
 				return 5;
 		}
+		return undefined;
 	}
 
 	/** @internal */

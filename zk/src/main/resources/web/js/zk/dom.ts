@@ -236,6 +236,7 @@ function _scrlIntoView(outer: HTMLElement | null, inner: HTMLElement | null, inf
 
 		return info;
 	}
+	return undefined;
 }
 
 
@@ -1674,6 +1675,7 @@ export class JQZK {
 			if (real)
 				return el.parentNode as HTMLElement | undefined;
 		}
+		return undefined;
 	}
 	/**
 	 * Creates a virtual parent for the first matched element. Creating a virtual parent

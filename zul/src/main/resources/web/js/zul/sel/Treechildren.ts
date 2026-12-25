@@ -16,6 +16,7 @@ function _prevsib(child: zul.sel.Treeitem): zul.sel.Treeitem | undefined {
 	const p = child.parent;
 	if (p && p.lastChild == child)
 		return child.previousSibling;
+	return undefined;
 }
 function _fixOnAdd(oldsib: zul.sel.Treeitem | undefined, child: zul.sel.Treeitem, ignoreDom?: boolean): void {
 	if (!ignoreDom) {
@@ -171,6 +172,7 @@ export class Treechildren extends zul.Widget {
 				return cn;
 			}
 		}
+		return undefined;
 	}
 
 	/**

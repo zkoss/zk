@@ -17,8 +17,10 @@
     "noImplicitAny": false,
     "noImplicitOverride": true,
     "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
     "noEmitHelpers": true,
-    "useUnknownInCatchVariables": false,
     "skipLibCheck": true,
     "typeRoots": [
       "node_modules",

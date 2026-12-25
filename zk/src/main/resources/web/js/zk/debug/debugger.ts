@@ -82,7 +82,7 @@ function _dumpAttrs0(out: string[], nm: string, wgt: zk.Widget): void {
                     }
                 }
             } catch (e) {
-                zk.debugLog((e as Error).message || e);
+                zk.debugLog((e as Error).message || e as string);
             }
         }
     } else if (nm.startsWith('is') && nm.length > 2 && !nm.endsWith('_')) {
@@ -109,7 +109,7 @@ function _dumpAttrs0(out: string[], nm: string, wgt: zk.Widget): void {
                     }
                 }
             } catch (e) {
-                zk.debugLog((e as Error).message || e);
+                zk.debugLog((e as Error).message || e as string);
             }
         }
     }

@@ -17,6 +17,7 @@ function _rerenderIfBothPaging(wgt: Paging): true | undefined {
 		wgt.parent!.rerender();
 		return true;
 	}
+	return undefined;
 }
 
 function _isUnsignedInteger(s: string | number): boolean {
@@ -841,6 +842,7 @@ export class Paging extends zul.Widget {
 						focusInfo.inpIdx = idx;
 						return false;
 					}
+					return undefined;
 				});
 			} else if (wgt.getMold() == 'os') {
 				wgt._doAfterGo((anc as HTMLAnchorElement).text);
@@ -906,6 +908,7 @@ export class Paging extends zul.Widget {
 				btnIdx = idx;
 				return false;
 			}
+			return undefined;
 		});
 		wgt._doAfterGo(postfix, btnIdx);
 	}

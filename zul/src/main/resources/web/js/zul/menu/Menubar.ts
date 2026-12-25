@@ -435,6 +435,7 @@ export class Menubar extends zul.Widget {
 			child = opts.child;
 		child.redraw(out);
 		if (!opts.out) return out.join('');
+		return undefined;
 	}
 
 	/** @internal */
