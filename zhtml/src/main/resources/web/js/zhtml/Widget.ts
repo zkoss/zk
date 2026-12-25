@@ -71,7 +71,7 @@ export class Widget extends zk.Widget<HTMLInputElement> {
 				n[nm] = 'true' == val;
 				break;
 			default:
-				n[nm] = val;
+				(n as unknown as Record<string, unknown>)[nm] = val;
 			}
 		}
 		return this;

@@ -57,6 +57,8 @@ jobs:
         run: npm run lint -- -c eslint.ci.config.js zk/src/main/resources/web/js zul/src/main/resources/web/js zkbind/src/main/resources/web/js zhtml/src/main/resources/web/js
       - name: Lint CSS
         run: npm run lint:css
+      - name: Test check-tsc
+        run: node --test scripts/check-tsc.test.mjs
       - name: Test eslint-plugin-zk
         run: npm test -w eslint-plugin-zk
 

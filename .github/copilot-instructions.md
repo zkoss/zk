@@ -38,6 +38,7 @@ To update version:
 npm run build        # build all TS/JS (gulp)
 npm run dev          # watch mode
 npm run type-check   # type check only, no output
+npm run check:tsc    # zk and ../zkcml: tsc, then each module's noImplicitAny count against config/tsc-baseline.json (-- --root . --update records zk's counts; a bare --update rewrites both repos' baselines)
 npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, reporting warnings (./gradlew :<module>:jscheck runs it with the module's warning cap); the repo-wide form cannot pass and rewrites files
 ```
 
@@ -58,7 +59,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 ### Pitfalls
 - Never verify a change with `-PgradleFrontendSkip=true`: `compileTypeScript`, `jscheck`, `compileMarbleCss`, `checkMarbleCss`, `csscheck` and `tscheck` are each `setOnlyIf { gradleFrontendSkip == 'false' }`, so the flag skips them and the build still ends `BUILD SUCCESSFUL` having checked nothing.
 - `./gradlew :<mod>:jscheck` lints that module's `src/main/resources/web/js` and exits 0 for a module without one (`lint` passes `--no-error-on-unmatched-pattern`); `./gradlew :<mod>:jsfix` applies the autofixes. A module's `check`, and so `build`, depends on `jscheck` only when a sibling `../zkcml` exists: the TS sources refer to EE types.
-- Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs zk's `tsc --noEmit` over zkcml's `tsconfig.json`, which extends `../zk/tsconfig`. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
+- Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs `scripts/check-tsc.js` over `../zk` and zkcml (zkcml's `tsconfig.json` extends `../zk/tsconfig`). A tsc error fails it, and so does a module whose noImplicitAny count rises above its entry in that repo's `config/tsc-baseline.json`, or above the merge-base's entry (a missing module counts 0). A drop must be recorded with `--update` (`npm run check:tsc -- --root . --update` in zk, `node ../zk/scripts/check-tsc.js --root . --update` in zkcml) whenever the change touches a tsc input (a script, `tsconfig*.json`, `package.json` or `package-lock.json`) in either checkout, and a drop the other repo causes needs the baseline commit in the repo that dropped. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
 - `lint` reports warnings too. A warning fails `jscheck` only when it lifts its module above that module's entry in the `eslintMaxWarnings` map of the `jscheck` task in `build.gradle` (zkcml: its own `build.gradle`); CI's `lint` job never fails on one. Register a new rule as `'error'`, and lower a module's entry after fixing its warnings.
 - The `*.js` and `*.ts` overrides in `.eslintrc.js` are configured separately: a rule or option set in one does not reach the other (`zk/noMixedHtml` carries its options in both).
 
@@ -204,7 +205,7 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 - The zktest test sources are a separate compile target: after adding or renaming a test class, or a composer a page needs, run `cd zktest && ./gradlew compileTestJava`. The root build and CI never compile them, so a file name that does not match its `public class` surfaces only there.
 
 ## CI
-- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip, runs `npm run lint:css` and the `eslint-plugin-zk` tests, and runs the comment ratchet (`npm run check:comments`) and its tests in a separate `comment-ratchet` job. Jenkins and the local gate verify the CE+EE pair, those four rules and `tsc` included.
+- `zk-build.yml` and `codeql.yml` run on `pull_request`: a PR's check builds and scans the PR itself, CE only. A fork PR gets no secrets, so neither checks out zkcml, and without `../zkcml` no module's `check` depends on `jscheck`. `zk-build.yml` then lints the CE modules' `web/js` through `eslint.ci.config.js`, which turns off the four `@typescript-eslint/no-unsafe-*` rules the unresolved EE types would trip, runs `npm run lint:css`, the `eslint-plugin-zk` tests and the `check-tsc` tests (`scripts/check-tsc.test.mjs`), and runs the comment ratchet (`npm run check:comments`) and its tests in a separate `comment-ratchet` job. Jenkins and the local gate verify the CE+EE pair, those four rules and `tsc` included. GitHub Actions does not run the tsc ratchet itself: zk's `tsconfig.json` loads the EE types from `../zkcml`. The joint Jenkins build runs it through zkcml's `check`, which depends on `tscheck`.
 - `check-pr-files.yml` stays on `pull_request_target` (it reads the PR through the API and writes labels, never checking out PR code), so a PR runs the base branch's copy: a change to it takes effect only once it merges. GitHub blocks `pull_request_target` on a public repository unless an Actions event policy allows it; a blocked run ends as `startup_failure`.
 - `zk-build.yml` and `codeql.yml` run `./gradlew clean build` after a `sed` comments out every `includeBuild` in `settings.gradle`, so CI never builds zkcml, zktest, zksandbox or zkthemelab.
 - `codeql.yml` analyses Java and TypeScript with `build-mode: none` (nothing is compiled), and its `init` step runs before that `sed`. Take its code-scanning results, or their absence, as no proof either way; verify locally.
@@ -228,7 +229,7 @@ public class B100_ZK_5529Test extends WebDriverTestCase {
 4. Register the ZUL page in `zktest/src/main/webapp/test2/config.properties`
 5. Implement the fix
 6. If ZUL component API changed (attribute/element added or removed), update `zul/src/main/resources/metainfo/xml/zul.xsd`
-7. Run `./gradlew :<module>:jscheck && npm run type-check && ./gradlew checkstyleMain` (jscheck lints per module and fails when the module's warnings rise above its cap — the repo-wide lint cannot pass on any checkout and rewrites files through zk/preferNativeClass)
+7. Run `./gradlew :<module>:jscheck && npm run check:tsc && ./gradlew checkstyleMain` (jscheck lints per module and fails when the module's warnings rise above its cap — the repo-wide lint cannot pass on any checkout and rewrites files through zk/preferNativeClass)
 8. Verify the test passes
 9. Add the issue to `zkdoc/release-note` (see Release Note below)
 10. PR title must reference the issue ID
