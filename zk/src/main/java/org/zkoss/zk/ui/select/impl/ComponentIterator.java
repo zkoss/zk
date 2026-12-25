@@ -547,7 +547,7 @@ public class ComponentIterator implements Iterator<Component> {
 				case DESCENDANT:
 					if (parent.isQualified(i, j) && checkIdSpace(selector, j + 1, ctx))
 						ctx.setQualified(i, j);
-					// no break
+					// fall through
 				case CHILD:
 					if (parent.isQualified(i, j) && match(selector, ctx, j + 1))
 						ctx.setQualified(i, j + 1);

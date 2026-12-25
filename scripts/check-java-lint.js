@@ -5,16 +5,17 @@
                 module gains one unnoticed.
 
         Description:
-                Each module's lintJava task writes the javac output of its main sources to a report,
-                and its checkstyleMain an XML report, which checkJavaLint passes here.
-                config/java-lint-baseline.json holds each module's count per check ("javac:<lint
-                category>", "checkstyle:<module id, else check name>"); a missing entry is 0. Only
-                Checkstyle's severity="warning" entries count: an error fails checkstyleMain, and
-                an info is not enforced.
+                Each module's lintJava task writes the javac and Error Prone output of its main
+                sources to a report, and its checkstyleMain an XML report, which checkJavaLint passes
+                here. config/java-lint-baseline.json holds each module's count per check ("javac:<lint
+                category>", "errorprone:<check>", "checkstyle:<module id, else check name>"); a
+                missing entry is 0. A bracketed name starting with an upper-case letter is an Error
+                Prone check, any other a javac lint category. Only Checkstyle's severity="warning"
+                entries count: an error fails checkstyleMain, and an info is not enforced.
                 A count above its entry fails, and one below it too unless the change leaves the
                 module untouched, its entry as on the base, and what decides the counts as on the
-                base: build.gradle, config/checkstyle/checkstyle.xml and suppressions.xml, and this
-                script. Only a warning located in a .java file under
+                base: build.gradle, config/errorprone/checks-off.txt, config/checkstyle/checkstyle.xml
+                and suppressions.xml, and this script. Only a warning located in a .java file under
                 the module's directory counts: not one with no location, in a jar or elsewhere, nor
                 one under a build/ directory (generated code).
 
@@ -46,8 +47,8 @@ const { gitExec, gitShowOptional, resolveBaseRef, getChanges, isPlainObject } = 
 const BASELINE_REL = 'config/java-lint-baseline.json';
 const UPDATE_HINT = './gradlew checkJavaLint -PjavaLintUpdate';
 // These decide what counts, so changing one can change the counts of an untouched module.
-const COUNTING_RELS = ['build.gradle', 'config/checkstyle/checkstyle.xml', 'config/checkstyle/suppressions.xml',
-	'scripts/check-java-lint.js'];
+const COUNTING_RELS = ['build.gradle', 'config/errorprone/checks-off.txt', 'config/checkstyle/checkstyle.xml',
+	'config/checkstyle/suppressions.xml', 'scripts/check-java-lint.js'];
 const MAX_FINDINGS = 20;
 
 // The first line of a javac diagnostic located in a source file: "<file>.java[:<line>]: warning: ".
@@ -75,7 +76,7 @@ function parseJavacReport(root, module, text) {
 		const rel = moduleSource(root, module, file);
 		if (!rel) continue;
 		findings.push({
-			key: `javac:${category || 'uncategorized'}`,
+			key: /^[A-Z]/.test(category) ? `errorprone:${category}` : `javac:${category || 'uncategorized'}`,
 			file: rel,
 			line: lineNo ? Number(lineNo) : undefined,
 			message: category ? `[${category}] ${message}` : message,

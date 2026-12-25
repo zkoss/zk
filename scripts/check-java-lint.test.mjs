@@ -99,6 +99,24 @@ test('A javac report counts each warning in a source file of the module by categ
 	assert.deepEqual(found[0], { key: 'javac:rawtypes', file: 'a/src/A.java', line: 3, message: '[rawtypes] found raw type: List' });
 });
 
+test('A bracketed name starting with an upper-case letter is an Error Prone check; only its first line counts', () => {
+	const found = jl.parseJavacReport('/repo', 'a', [
+		'/repo/a/src/A.java:3: warning: [ClassCanBeStatic] Inner class is non-static but does not reference enclosing class',
+		'\tprivate class Inner {',
+		'\t        ^',
+		'    (see https://errorprone.info/bugpattern/ClassCanBeStatic)',
+		'  Did you mean \'private static class Inner {\'?',
+		'/repo/a/src/A.java:9: warning: [rawtypes] found raw type: List',
+		'/repo/a/src/A.java:11: warning: [dep-ann] deprecated item is not annotated with @Deprecated',
+		'/repo/a/src/A.java:20: warning: [ReturnValueIgnored] Return value of \'valueOf\' must be used',
+		'  Did you mean \'var unused = Integer.valueOf(1);\' or to remove this line?',
+	].join('\n'));
+	assert.deepEqual(found.map(f => `${f.key}@${f.line}`), [
+		'errorprone:ClassCanBeStatic@3', 'javac:rawtypes@9', 'javac:dep-ann@11', 'errorprone:ReturnValueIgnored@20',
+	]);
+	assert.equal(found[0].message, '[ClassCanBeStatic] Inner class is non-static but does not reference enclosing class');
+});
+
 test('A warning with no location, in a jar or outside the module is not counted', () => {
 	const found = jl.parseJavacReport('/repo', 'a', [
 		'warning: [rawtypes] found raw type: Class',
@@ -318,8 +336,8 @@ test('Without --base and with no master or N.N branch, HEAD is the base and a no
 });
 
 test('A change to what decides the counts excuses no drop in an untouched module', () => {
-	for (const rel of ['build.gradle', 'config/checkstyle/checkstyle.xml', 'config/checkstyle/suppressions.xml',
-		'scripts/check-java-lint.js']) {
+	for (const rel of ['build.gradle', 'config/errorprone/checks-off.txt', 'config/checkstyle/checkstyle.xml',
+		'config/checkstyle/suppressions.xml', 'scripts/check-java-lint.js']) {
 		withBaseline(repo => {
 			repo.git('checkout', '-q', 'master');
 			repo.write(rel, 'seed\n');

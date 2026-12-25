@@ -1192,6 +1192,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				}
 				return true;
 			}
+			// fall through
 		case NEXT:
 			old = se._nextInsertion;
 			if (old != null) {
@@ -1218,6 +1219,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 				}
 				return true;
 			}
+			// fall through
 		case IN_RANGE: // check children
 		case FIRST:
 		case LAST:
@@ -1236,6 +1238,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 					return true;
 				}
 			}
+			// fall through
 		default:
 			return false;
 		}
@@ -1294,6 +1297,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 						return true;
 				}
 			}
+			// fall through
 		default:
 			return false;
 		}

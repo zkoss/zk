@@ -1562,6 +1562,7 @@ public class Tree extends MeshElement {
 		switch (_selItems.size()) {
 		case 1:
 			sel = _selItems.iterator().next();
+			// fall through
 		case 0:
 			break;
 		default:

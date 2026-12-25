@@ -95,6 +95,7 @@ public class Threads {
 	 * statements around it.
 	 * @param o the object to compute the hash code of; it is otherwise ignored
 	 */
+	@SuppressWarnings("ReturnValueIgnored") // the method only exists to evaluate its argument
 	public static final void dummy(Object o) {
 		Integer.valueOf(Objects.hashCode(o));
 	}

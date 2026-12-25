@@ -263,6 +263,7 @@ public class HtmlNativeComponent extends AbstractComponent implements DynamicTag
 								case '>':
 									disableUnavailable = true; //make output cleaner
 									jhead = j + 1;
+									// fall through
 								case '=': //it might have something depends on JS
 								case '"':
 									break l_loop;

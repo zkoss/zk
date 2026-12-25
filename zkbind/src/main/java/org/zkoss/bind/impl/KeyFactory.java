@@ -28,6 +28,7 @@ import java.util.Arrays;
  */
 @SuppressWarnings("unchecked")
 class KeyFactory {
+	@SuppressWarnings("ComparableType") // ZK-6370: NULL compares with keys of every type on purpose
 	static final Object NULL = new Comparable() {
 		public int compareTo(Object obj) {
 			return obj == this || obj == null ? 0 : 1;
@@ -483,6 +484,7 @@ class KeyFactory {
 	protected KeyFactory() {
 	}
 
+	@SuppressWarnings("ComparableType") // ZK-6370: array keys of different types compare with each other on purpose
 	private static interface ArrayKey extends Comparable, java.io.Serializable {
 		int hashCode();
 

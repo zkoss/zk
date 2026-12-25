@@ -132,6 +132,7 @@ class ModuleAwareClassManager extends ClassManagerImpl {
 	 * or through the bridge javac generates with m's parameter types, such as
 	 * {@code String.CaseInsensitiveComparator#compare(Object, Object)}.
 	 */
+	@SuppressWarnings("ReturnValueIgnored") // getDeclaredMethod only tests that the method exists
 	private static boolean isOverriddenBy(Class<?> clas, Method m, Method method) {
 		final Class<?>[] types = m.getParameterTypes();
 		if (Arrays.equals(types, method.getParameterTypes()))
