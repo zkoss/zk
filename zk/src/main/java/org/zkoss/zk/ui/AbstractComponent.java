@@ -1170,7 +1170,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 							}
 							return null; // avoid deadloop
 						}
-						return ((AbstractComponent) shadowHost).getShadowVariable0(shadowHost, name, recurse);
+						return shadowHost.getShadowVariable0(shadowHost, name, recurse);
 					}
 				}
 			}
@@ -1905,7 +1905,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, int value) {
-		smartUpdate(attr, new Integer(value));
+		smartUpdate(attr, Integer.valueOf(value));
 	}
 
 	/** Smart-updates a property of the peer widget with a long value.
@@ -1915,7 +1915,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, long value) {
-		smartUpdate(attr, new Long(value));
+		smartUpdate(attr, Long.valueOf(value));
 	}
 
 	/** Smart-updates a property of the peer widget with a byte value.
@@ -1925,7 +1925,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, byte value) {
-		smartUpdate(attr, new Byte(value));
+		smartUpdate(attr, Byte.valueOf(value));
 	}
 
 	/** Smart-updates a property of the peer widget with a character value.
@@ -1935,7 +1935,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, char value) {
-		smartUpdate(attr, new Character(value));
+		smartUpdate(attr, Character.valueOf(value));
 	}
 
 	/** Smart-updates a property of the peer widget with a boolean value.
@@ -1955,7 +1955,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, float value) {
-		smartUpdate(attr, new Float(value));
+		smartUpdate(attr, Float.valueOf(value));
 	}
 
 	/** Smart-updates a property of the peer widget with a double value.
@@ -1965,7 +1965,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 	 * @since 5.0.0
 	 */
 	protected void smartUpdate(String attr, double value) {
-		smartUpdate(attr, new Double(value));
+		smartUpdate(attr, Double.valueOf(value));
 	}
 
 	/** A special smart update to update an event listener for the
@@ -2550,7 +2550,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			}
 		}
 
-		events.put(evtnm, new Integer(flags));
+		events.put(evtnm, Integer.valueOf(flags));
 	}
 
 	public boolean addEventListener(String evtnm, EventListener<? extends Event> listener) {

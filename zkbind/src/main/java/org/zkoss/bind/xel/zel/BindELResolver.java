@@ -365,7 +365,7 @@ public class BindELResolver extends XelELResolver {
 			if (base != null) {
 				if (binding instanceof SaveBinding) {
 					if (nums == 0) { //a done save operation, form or not form
-						saveEqualBeans(elCtx, base, (String) propName, value);
+						saveEqualBeans(elCtx, base, propName, value);
 
 						//ZK-913 Value is reload after validation fail, 
 						//only when notify is allowed.
@@ -382,7 +382,7 @@ public class BindELResolver extends XelELResolver {
 								//ex, bean[a.b.c] of fx, if a.b.c is 'prop', them it notify bean.prop of fx 
 								if (!java.util.Objects.equals(script,
 										formFieldName)) {
-									BindELContext.addNotifys(base, (String) formFieldName, value, bctx);
+									BindELContext.addNotifys(base, formFieldName, value, bctx);
 								}
 								if (base instanceof FormLegacyExt) // ZK-4501: add SimpleForm back for compatibility
 									BindELContext.addNotifys(((FormLegacyExt) base).getStatus(), ".", null, bctx);
@@ -392,7 +392,7 @@ public class BindELResolver extends XelELResolver {
 								final Method m = (Method) ctx.getContext(Method.class);
 								//collect Property for @NotifyChange, kept in BindContext
 								//see BinderImpl$CommandEventListener#onEvent()
-								BindELContext.addNotifys(m, base, (String) propName, value, bctx);
+								BindELContext.addNotifys(m, base, propName, value, bctx);
 							}
 						}
 					}
@@ -418,7 +418,7 @@ public class BindELResolver extends XelELResolver {
 					final Method m = (Method) ctx.getContext(Method.class);
 					//collect Property for @NotifyChange, kept in BindContext
 					//see BinderImpl$CommandEventListener#onEvent()
-					BindELContext.addNotifys(m, base, (String) propName, value, bctx);
+					BindELContext.addNotifys(m, base, propName, value, bctx);
 				}
 			}
 		}

@@ -126,7 +126,7 @@ public abstract class AbstractAnnotatedMethodInvoker<T extends Annotation> {
 
 	protected void handleNotifyChange(Binder binder, BindContext ctx, Object viewModel, Method m, ParamCall parCall, Set<Property> changes) {
 		if (binder instanceof BinderImpl)
-			((BinderImpl) binder).handleNotifyChange(ctx, viewModel, m, parCall, changes);
+			BinderImpl.handleNotifyChange(ctx, viewModel, m, parCall, changes);
 	}
 
 	protected void fireNotifyChanges(Binder binder, Set<Property> changes) {

@@ -2092,7 +2092,7 @@ public class Listbox extends MeshElement {
 				final Paginal pgi = getPaginal();
 				int begin = pgi.getActivePage() * pgi.getPageSize();
 				for (int i = 0; i < begin && _it.hasNext();) {
-					getVisibleRow((Listitem) _it.next());
+					getVisibleRow(_it.next());
 					i++;
 				}
 			}
@@ -2108,7 +2108,7 @@ public class Listbox extends MeshElement {
 				}
 			}
 			while (!item.isVisible() && _it.hasNext())
-				item = (Listitem) _it.next();
+				item = _it.next();
 			return item;
 		}
 
@@ -2116,7 +2116,7 @@ public class Listbox extends MeshElement {
 			if (!inPagingMold())
 				return _it.next();
 			_count++;
-			final Listitem item = (Listitem) _it.next();
+			final Listitem item = _it.next();
 			return _it.hasNext() ? getVisibleRow(item) : item;
 		}
 

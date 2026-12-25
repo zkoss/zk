@@ -305,7 +305,7 @@ public class DHtmlLayoutServlet extends HttpServlet {
 						request.setAttribute("javax.servlet.error.exception_list", List.of(err));
 						request.setAttribute("javax.servlet.error.exception", err);
 						request.setAttribute("javax.servlet.error.exception_type", err.getClass());
-						request.setAttribute("javax.servlet.error.status_code", new Integer(500));
+						request.setAttribute("javax.servlet.error.status_code", Integer.valueOf(500));
 						if (process(sess, request, response, errpg, false))
 							return;
 

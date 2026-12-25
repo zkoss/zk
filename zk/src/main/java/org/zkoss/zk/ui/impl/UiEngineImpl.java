@@ -1598,7 +1598,7 @@ public class UiEngineImpl implements UiEngine {
 				exec.setAttribute("javax.servlet.error.exception_list", errs);
 				exec.setAttribute("javax.servlet.error.exception", err);
 				exec.setAttribute("javax.servlet.error.exception_type", err.getClass());
-				exec.setAttribute("javax.servlet.error.status_code", new Integer(500));
+				exec.setAttribute("javax.servlet.error.status_code", Integer.valueOf(500));
 				exec.setAttribute("javax.servlet.error.error_page", location);
 
 				//Future: consider to go thru UiFactory for the richlet
@@ -2037,7 +2037,7 @@ public class UiEngineImpl implements UiEngine {
 					// expected
 				}
 			}
-			_retryTimeout = new Integer(v > 0 ? v : 120 * 1000);
+			_retryTimeout = Integer.valueOf(v > 0 ? v : 120 * 1000);
 		}
 		return _retryTimeout.intValue();
 	}
@@ -2053,7 +2053,7 @@ public class UiEngineImpl implements UiEngine {
 					// expected
 				}
 			}
-			_destroyTimeout = new Integer(v > 0 ? v : 20 * 1000); //20 sec
+			_destroyTimeout = Integer.valueOf(v > 0 ? v : 20 * 1000); //20 sec
 		}
 		return _destroyTimeout.intValue();
 	}

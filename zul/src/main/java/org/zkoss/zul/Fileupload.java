@@ -386,7 +386,7 @@ public class Fileupload extends Button { //not XulElement since not applicable
 		final Execution exec = Executions.getCurrent();
 		params.put("message", message == null ? Messages.get(MZul.UPLOAD_MESSAGE) : message);
 		params.put("title", title == null ? Messages.get(MZul.UPLOAD_TITLE) : title);
-		params.put("max", new Integer(max == 0 ? 1 : max > 1000 ? 1000 : max < -1000 ? -1000 : max));
+		params.put("max", Integer.valueOf(max == 0 ? 1 : max > 1000 ? 1000 : max < -1000 ? -1000 : max));
 		params.put("accept", accept);
 		params.put("native", Boolean.valueOf(alwaysNative));
 		params.put("maxsize", String.valueOf(maxsize));

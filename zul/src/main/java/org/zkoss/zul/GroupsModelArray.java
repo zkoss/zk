@@ -178,7 +178,7 @@ public class GroupsModelArray<D, H, F, E> extends AbstractGroupsModel<D, H, F, E
 	public GroupsModelArray(D[] data, Comparator<D> cmpr, int col, boolean clone) {
 		if (data == null || cmpr == null)
 			throw new IllegalArgumentException("null parameter");
-		_nativedata = clone ? (D[]) ArraysX.duplicate(data) : data;
+		_nativedata = clone ? ArraysX.duplicate(data) : data;
 		_comparator = cmpr;
 		group(_comparator, true, col);
 	}

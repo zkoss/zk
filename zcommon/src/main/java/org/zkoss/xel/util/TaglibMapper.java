@@ -182,7 +182,7 @@ implements FunctionMapper, FunctionMapperExt, Cloneable, java.io.Serializable {
 		return Collections.emptyList();
 	}
 	public Class resolveClass(String name) {
-		return _clses != null ? (Class)_clses.get(name): null;
+		return _clses != null ? _clses.get(name): null;
 	}
 
 	public Object clone() {

@@ -397,7 +397,7 @@ public class AnnotateBinderHelper {
 	}
 
 	private void addCommand(Component comp, List<String> cmds, String[] cmdExprs) {
-		for (String cmdExpr : (String[]) cmdExprs) {
+		for (String cmdExpr : cmdExprs) {
 			addCommand(comp, cmds, cmdExpr);
 		}
 	}

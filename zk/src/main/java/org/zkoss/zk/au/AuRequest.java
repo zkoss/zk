@@ -177,7 +177,7 @@ public class AuRequest {
 			if (_comp != null)
 				_opts = ((ComponentCtrl) _comp).getClientEvents().get(_cmd);
 			if (_opts == null)
-				_opts = new Integer(0);
+				_opts = Integer.valueOf(0);
 		}
 		return _opts.intValue();
 	}

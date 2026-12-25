@@ -361,7 +361,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 
 		for (int i = 0, size = getChildCountOptimized(node); i < size; i++)
 			if (dfSearch(path, getChild(node, i), target)) {
-				path.add(0, new Integer(i));
+				path.add(0, Integer.valueOf(i));
 				return true;
 			}
 		return false;

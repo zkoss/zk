@@ -96,6 +96,6 @@ public class Threads {
 	 * @param o the object to compute the hash code of; it is otherwise ignored
 	 */
 	public static final void dummy(Object o) {
-		new Integer(Objects.hashCode(o));
+		Integer.valueOf(Objects.hashCode(o));
 	}
 }

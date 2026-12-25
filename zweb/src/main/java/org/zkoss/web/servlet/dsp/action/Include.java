@@ -52,10 +52,10 @@ public class Include extends AbstractAction {
 			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
-					new Object[] { this, new Integer(ac.getLineNumber()) });
+					new Object[] { this, Integer.valueOf(ac.getLineNumber()) });
 		if (_page == null)
 			throw new DspException(MWeb.DSP_ATTRIBUTE_REQUIRED,
-					new Object[] { this, "page", new Integer(ac.getLineNumber()) });
+					new Object[] { this, "page", Integer.valueOf(ac.getLineNumber()) });
 		ac.include(_page, null);
 	}
 

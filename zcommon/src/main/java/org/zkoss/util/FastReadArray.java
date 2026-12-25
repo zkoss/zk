@@ -86,7 +86,7 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 	 * @param val the object to add
 	 */
 	synchronized public void add(T val) {
-		Object[] ary = (Object[])ArraysX.resize(_ary, _ary.length + 1);
+		Object[] ary = ArraysX.resize(_ary, _ary.length + 1);
 		ary[_ary.length] = val;
 		_ary = ary;
 	}
@@ -106,7 +106,7 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 				found = true;
 
 		if (found)
-			_ary = (Object[])l.toArray((Object[])
+			_ary = l.toArray((Object[])
 				Array.newInstance(_ary.getClass().getComponentType(), l.size()));
 		return found;
 	}
@@ -132,7 +132,7 @@ public class FastReadArray<T> implements java.io.Serializable, Cloneable {
 				found = true;
 
 		if (found)
-			_ary = (Object[])l.toArray((Object[])
+			_ary = l.toArray((Object[])
 				Array.newInstance(_ary.getClass().getComponentType(), l.size()));
 		return found;
 	}

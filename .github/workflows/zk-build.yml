@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Set up Java 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -33,7 +34,7 @@ jobs:
       - name: Build Latest ZK
         run: |
           sed -i 's/includeBuild/\/\/includeBuild/' settings.gradle
-          ./gradlew clean build
+          ./gradlew clean build -PjavaLintBase=HEAD^1
 
   lint:
     # the master push only fills build's Gradle cache
@@ -61,6 +62,8 @@ jobs:
         run: node --test scripts/check-tsc.test.mjs
       - name: Test eslint-plugin-zk
         run: npm test -w eslint-plugin-zk
+      - name: Test check-java-lint
+        run: node --test scripts/check-java-lint.test.mjs
 
   comment-ratchet:
     # the master push only fills build's Gradle cache

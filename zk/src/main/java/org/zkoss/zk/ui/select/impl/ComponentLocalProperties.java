@@ -194,11 +194,11 @@ public class ComponentLocalProperties {
 	private static Object parseData(String source, Class<?> expectedType) {
 		// TODO: enhance type support
 		if (expectedType.equals(Integer.class))
-			return new Integer(source);
+			return Integer.valueOf(source);
 		if (expectedType.equals(Boolean.class))
-			return new Boolean(source);
+			return Boolean.valueOf(source);
 		if (expectedType.equals(Double.class))
-			return new Double(source);
+			return Double.valueOf(source);
 		return source;
 	}
 

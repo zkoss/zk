@@ -420,7 +420,7 @@ public class Rows extends XulElement {
 				final int[] g = _groupsInfo.get(getGroupCount() - 1);
 				g[2] = getChildren().size() - (isReorder ? 2 : 1);
 			} else {
-				final int idx = ((Row) refChild).getIndex();
+				final int idx = refChild.getIndex();
 				final int[] g = getGroupsInfoAt(idx);
 				if (g == null)
 					throw new UiException("Groupfoot cannot exist alone, you have to add a Group first");

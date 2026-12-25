@@ -80,7 +80,7 @@ public interface MessageConst {
 			synchronized (Aide.class) {
 				Integer iID;
 				final Map<Integer, BundleInfo> bis = new HashMap<Integer, BundleInfo>(_bis);
-				while (bis.containsKey(iID = new Integer(id)))
+				while (bis.containsKey(iID = Integer.valueOf(id)))
 					++id; //not deterministic
 				bis.put(iID, bi);
 				_bis = bis; //_bis itself is readonly (so no sync required)
@@ -96,7 +96,7 @@ public interface MessageConst {
 		 */
 		static final BundleInfo getBundleInfo(int code) {
 			final int id = code >>> 16;
-			final BundleInfo bi = _bis.get(new Integer(id));
+			final BundleInfo bi = _bis.get(Integer.valueOf(id));
 			if (bi == null)
 				throw new IllegalArgumentException("Wrong message ID: "+id
 					+" ("+code+")\nRegistered: "+_bis);

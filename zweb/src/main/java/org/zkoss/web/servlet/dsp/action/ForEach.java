@@ -164,12 +164,12 @@ public class ForEach extends AbstractAction {
 				|| (!_itemsSpecified && !_endSpecified) || !isEffective())
 			return;
 
-		final Object old1 = _var != null ? ac.getAttribute(_var, ac.PAGE_SCOPE) : null;
+		final Object old1 = _var != null ? ac.getAttribute(_var, ActionContext.PAGE_SCOPE) : null;
 		final Object old2;
 		final Status st;
 		if (_varStatus != null) {
-			old2 = ac.getAttribute(_varStatus, ac.PAGE_SCOPE);
-			ac.setAttribute(_varStatus, st = new Status(), ac.PAGE_SCOPE);
+			old2 = ac.getAttribute(_varStatus, ActionContext.PAGE_SCOPE);
+			ac.setAttribute(_varStatus, st = new Status(), ActionContext.PAGE_SCOPE);
 		} else {
 			old2 = null;
 			st = null;
@@ -212,21 +212,21 @@ public class ForEach extends AbstractAction {
 			renderWith(ac, st, (String) _items);
 		} else {
 			throw new DspException(MWeb.DSP_UNKNOWN_ATTRIBUTE_VALUE,
-					new Object[] { this, "items", new Integer(ac.getLineNumber()) });
+					new Object[] { this, "items", Integer.valueOf(ac.getLineNumber()) });
 		}
 
 		if (_var != null)
-			ac.setAttribute(_var, old1, ac.PAGE_SCOPE);
+			ac.setAttribute(_var, old1, ActionContext.PAGE_SCOPE);
 		if (_varStatus != null)
-			ac.setAttribute(_varStatus, old2, ac.PAGE_SCOPE);
+			ac.setAttribute(_varStatus, old2, ActionContext.PAGE_SCOPE);
 	}
 
 	private void renderWith(ActionContext ac, Status st) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j <= _end; ++j) {
-			final Object val = new Integer(j);
+			final Object val = Integer.valueOf(j);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -240,7 +240,7 @@ public class ForEach extends AbstractAction {
 		for (int j = 0, cnt = _end - _beg + 1; it.hasNext() && --cnt >= 0; ++j) {
 			final Object val = it.next();
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -258,7 +258,7 @@ public class ForEach extends AbstractAction {
 		for (int j = 0, cnt = _end - _beg + 1; it.hasNext() && --cnt >= 0; ++j) {
 			final Object val = it.next();
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -276,7 +276,7 @@ public class ForEach extends AbstractAction {
 		for (int j = 0, cnt = _end - _beg + 1; enm.hasMoreElements() && --cnt >= 0; ++j) {
 			final Object val = enm.nextElement();
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -290,7 +290,7 @@ public class ForEach extends AbstractAction {
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
 			final Object val = ary[j];
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -302,9 +302,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, int[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Integer(ary[j]);
+			final Object val = Integer.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -316,9 +316,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, short[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Short(ary[j]);
+			final Object val = Short.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -330,9 +330,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, long[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Long(ary[j]);
+			final Object val = Long.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -344,9 +344,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, char[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Character(ary[j]);
+			final Object val = Character.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -358,9 +358,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, byte[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Byte(ary[j]);
+			final Object val = Byte.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -372,9 +372,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, float[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Float(ary[j]);
+			final Object val = Float.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -386,9 +386,9 @@ public class ForEach extends AbstractAction {
 	private void renderWith(ActionContext ac, Status st, double[] ary) throws DspException, IOException {
 		final StringWriter out = getFragmentOut(ac, _trim);
 		for (int j = _beg; j < ary.length && j <= _end; ++j) {
-			final Object val = new Double(ary[j]);
+			final Object val = Double.valueOf(ary[j]);
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(j, val);
 			renderFragment(ac, out, _trim);
@@ -406,7 +406,7 @@ public class ForEach extends AbstractAction {
 			if (cc == ',') {
 				final Object val = sb.toString();
 				if (_var != null)
-					ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+					ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 				if (st != null)
 					st.update(idx++, val);
 				renderFragment(ac, out, _trim);
@@ -433,7 +433,7 @@ public class ForEach extends AbstractAction {
 		if (sb.length() > 0) {
 			final Object val = sb.toString();
 			if (_var != null)
-				ac.setAttribute(_var, val, ac.PAGE_SCOPE);
+				ac.setAttribute(_var, val, ActionContext.PAGE_SCOPE);
 			if (st != null)
 				st.update(idx++, val);
 			renderFragment(ac, out, _trim);

@@ -170,7 +170,7 @@ public class ConfigParser {
 		synchronized (ConfigParser.class) {
 			syscfgLoaded = _syscfgLoaded;
 			_syscfgLoaded = true;
-			syscfgLoadedConfig = config != null ? _syscfgLoadedConfigs.put(new Integer(System.identityHashCode(config)),
+			syscfgLoadedConfig = config != null ? _syscfgLoadedConfigs.put(Integer.valueOf(System.identityHashCode(config)),
 					//chance of two instances with same code is almost zero
 					Boolean.TRUE) != null : syscfgLoaded;
 		}
@@ -573,14 +573,14 @@ public class ConfigParser {
 
 	private static void parseDesktopConfig(Configuration config, Element conf) throws Exception {
 		for (Iterator<Element> it = conf.getElements("theme-uri").iterator(); it.hasNext();) {
-			final Element el = (Element) it.next();
+			final Element el = it.next();
 			final String uri = el.getText(true);
 			if (uri.length() != 0)
 				config.addThemeURI(uri);
 		}
 
 		for (Iterator<Element> it = conf.getElements("disable-theme-uri").iterator(); it.hasNext();) {
-			final Element el = (Element) it.next();
+			final Element el = it.next();
 			final String uri = el.getText(true);
 			if (uri.length() != 0)
 				config.addDisabledThemeURI(uri);
@@ -971,7 +971,7 @@ public class ConfigParser {
 							"The " + subnm + " element must be a "
 									+ (flag == POSITIVE_ONLY ? "positive" : "non-negative") + " number, not " + val,
 							el));
-				return new Integer(v);
+				return Integer.valueOf(v);
 			} catch (NumberFormatException ex) {
 				throw new UiException(message("The " + subnm + " element must be a number, not " + val, el));
 			}

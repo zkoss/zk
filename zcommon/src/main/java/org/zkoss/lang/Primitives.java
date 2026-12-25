@@ -59,7 +59,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Byte toWrapper(byte obj) {
-		return new Byte(obj);
+		return Byte.valueOf(obj);
 	}
 
 	/**
@@ -77,7 +77,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Character toWrapper(char obj) {
-		return new Character(obj);
+		return Character.valueOf(obj);
 	}
 
 	/**
@@ -95,7 +95,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Double toWrapper(double obj) {
-		return new Double(obj);
+		return Double.valueOf(obj);
 	}
 
 	/**
@@ -113,7 +113,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Float toWrapper(float obj) {
-		return new Float(obj);
+		return Float.valueOf(obj);
 	}
 
 	/**
@@ -131,7 +131,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Integer toWrapper(int obj) {
-		return new Integer(obj);
+		return Integer.valueOf(obj);
 	}
 
 	/**
@@ -149,7 +149,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Long toWrapper(long obj) {
-		return new Long(obj);
+		return Long.valueOf(obj);
 	}
 
 	/**
@@ -167,7 +167,7 @@ public class Primitives {
 	 * @return the wrapper object
 	 */
 	public static final Short toWrapper(short obj) {
-		return new Short(obj);
+		return Short.valueOf(obj);
 	}
 	
 	private static class PrimInfo {
@@ -186,21 +186,21 @@ public class Primitives {
 		Map<Class, Class> _primc2c = new HashMap<Class, Class>(16);
 	static {
 		_prims2i.put("int",
-			new PrimInfo(int.class, new Integer(0), 'I'));
+			new PrimInfo(int.class, Integer.valueOf(0), 'I'));
 		_prims2i.put("boolean",
 			new PrimInfo(boolean.class, Boolean.FALSE, 'Z'));
 		_prims2i.put("short",
-			new PrimInfo(short.class, new Short((short)0), 'S'));
+			new PrimInfo(short.class, Short.valueOf((short)0), 'S'));
 		_prims2i.put("byte",
-			new PrimInfo(byte.class, new Byte((byte)0), 'B'));
+			new PrimInfo(byte.class, Byte.valueOf((byte)0), 'B'));
 		_prims2i.put("char",
-			new PrimInfo(char.class, new Character((char)0), 'C'));
+			new PrimInfo(char.class, Character.valueOf((char)0), 'C'));
 		_prims2i.put("long",
-			new PrimInfo(long.class, new Long(0), 'L'));
+			new PrimInfo(long.class, Long.valueOf(0), 'L'));
 		_prims2i.put("double",
-			new PrimInfo(double.class, new Double(0), 'D'));
+			new PrimInfo(double.class, Double.valueOf(0), 'D'));
 		_prims2i.put("float",
-			new PrimInfo(float.class, new Float(0), 'F'));
+			new PrimInfo(float.class, Float.valueOf(0), 'F'));
 		_prims2i.put("void",
 			new PrimInfo(void.class, null, 'V'));
 

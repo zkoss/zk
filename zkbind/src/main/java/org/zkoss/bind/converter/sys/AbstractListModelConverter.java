@@ -106,7 +106,7 @@ public abstract class AbstractListModelConverter<C extends Component>
 		} else if (val instanceof Object[]) {
 			model = new ListModelArray((Object[]) val, false); //ZK-1528, doesn't use live
 		} else if ((val instanceof Class) && Enum.class.isAssignableFrom((Class) val)) {
-			model = new ListModelArray((Object[]) ((Class) val).getEnumConstants(), false); //ZK-1528, doesn't use live
+			model = new ListModelArray(((Class) val).getEnumConstants(), false); //ZK-1528, doesn't use live
 		} else if (val instanceof GroupsModel) { //feature#2866506: Data Binding shall support GroupsModel with Listbox/Grid
 			model = GroupsListModel.toListModel((GroupsModel) val);
 			return model;

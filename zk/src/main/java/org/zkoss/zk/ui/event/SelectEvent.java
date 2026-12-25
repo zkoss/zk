@@ -90,8 +90,8 @@ public class SelectEvent<T extends Component, E> extends Event {
 		final Desktop desktop = request.getDesktop();
 		final List<String> sitems = cast((List) data.get("items"));
 		final Set<T> items = AuRequests.convertToItems(desktop, sitems);
-		final Set<T> prevSelectedItems = (Set<T>) (handler == null ? null : handler.getPreviousSelectedItems());
-		final Set<T> unselectedItems = (Set<T>) (handler == null ? null : handler.getUnselectedItems());
+		final Set<T> prevSelectedItems = handler == null ? null : handler.getPreviousSelectedItems();
+		final Set<T> unselectedItems = handler == null ? null : handler.getUnselectedItems();
 		final Set<E> prevSelectedObjects = (Set<E>) (handler == null ? null : handler.getPreviousSelectedObjects());
 		final Set<E> unselectedObjects = (Set<E>) (handler == null ? null : handler.getUnselectedObjects());
 		final Set<E> objs = (Set<E>) (handler == null ? null : handler.getObjects(items));

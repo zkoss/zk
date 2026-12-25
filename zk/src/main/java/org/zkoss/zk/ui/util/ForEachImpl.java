@@ -397,7 +397,7 @@ public class ForEachImpl implements ForEach {
 			Integer ibeg = (Integer) eval(_begin);
 			int vbeg = ibeg != null ? ibeg.intValue() : 0;
 			if (vbeg < 0)
-				ibeg = new Integer(vbeg = 0);
+				ibeg = Integer.valueOf(vbeg = 0);
 			_status.setBegin(ibeg);
 			_status.setEnd((Integer) eval(_end));
 			_status.setStep((Integer) eval(_step));
@@ -519,7 +519,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Integer(ary[_j++]);
+					return Integer.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -539,7 +539,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Long(ary[_j++]);
+					return Long.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -559,7 +559,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Short(ary[_j++]);
+					return Short.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -579,7 +579,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Byte(ary[_j++]);
+					return Byte.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -599,7 +599,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Double(ary[_j++]);
+					return Double.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -619,7 +619,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Float(ary[_j++]);
+					return Float.valueOf(ary[_j++]);
 				}
 
 				public void remove() {
@@ -639,7 +639,7 @@ public class ForEachImpl implements ForEach {
 					if (!hasNext()) {
 						throw new NoSuchElementException();
 					}
-					return new Character(ary[_j++]);
+					return Character.valueOf(ary[_j++]);
 				}
 
 				public void remove() {

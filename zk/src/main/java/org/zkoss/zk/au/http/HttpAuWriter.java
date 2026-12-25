@@ -155,7 +155,7 @@ public class HttpAuWriter implements AuWriter {
 	}
 
 	public void writeResponseId(int resId) throws IOException {
-		_out.put("rid", new Integer(resId));
+		_out.put("rid", Integer.valueOf(resId));
 	}
 
 	public void write(AuResponse response) throws IOException {

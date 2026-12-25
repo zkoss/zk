@@ -167,7 +167,7 @@ public class ValidationMessagesELResolver extends ELResolver {
 		if (numOfKids == 0) { //case vmsgs.texts
 			return base.getMessages();
 		} else { //case vmsgs.texts[*]
-			return new TextsResolver((ValidationMessages) base);
+			return new TextsResolver(base);
 		}
 	}
 

@@ -153,14 +153,14 @@ public class Parser {
 			throws DspException, IOException, XelException {
 		int j = from + 2;
 		if (j + 1 >= to)
-			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { null, new Integer(ctx.nLines) });
+			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { null, Integer.valueOf(ctx.nLines) });
 
 		//0. comment
 		char cc = ctx.content.charAt(j);
 		if (cc == '-' && ctx.content.charAt(j + 1) == '-') {
 			for (int end = to - 4;; ++j) {
 				if (j > end)
-					throw new DspException(MWeb.DSP_COMMENT_NOT_TERMINATED, new Integer(ctx.nLines));
+					throw new DspException(MWeb.DSP_COMMENT_NOT_TERMINATED, Integer.valueOf(ctx.nLines));
 				if (ctx.content.charAt(j) == '\n')
 					++ctx.nLines;
 				else if (startsWith(ctx.content, j, to, "--%>"))
@@ -169,13 +169,13 @@ public class Parser {
 		}
 		if (cc != '@')
 			throw new DspException(MWeb.DSP_EXPECT_CHARACTER,
-					new Object[] { new Character('@'), new Integer(ctx.nLines) });
+					new Object[] { Character.valueOf('@'), Integer.valueOf(ctx.nLines) });
 
 		//1: which control
 		j = skipWhitespaces(ctx, j + 1, to);
 		int k = nextSeparator(ctx, j, to);
 		if (k >= to)
-			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { null, new Integer(ctx.nLines) });
+			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { null, Integer.valueOf(ctx.nLines) });
 		final ActionNode action;
 		final String ctlnm = ctx.content.substring(j, k);
 		if ("taglib".equals(ctlnm)) {
@@ -185,7 +185,7 @@ public class Parser {
 			trim(parent); //Bug 1798123: avoid getOut being called before Page
 			parent.addChild(action = new ActionNode(Page.class, ctx.nLines));
 		} else {
-			throw new DspException(MWeb.DSP_UNKNOWN_ACTION, new Object[] { ctlnm, new Integer(ctx.nLines) });
+			throw new DspException(MWeb.DSP_UNKNOWN_ACTION, new Object[] { ctlnm, Integer.valueOf(ctx.nLines) });
 		}
 
 		//2: parse attributes
@@ -194,19 +194,19 @@ public class Parser {
 		cc = ctx.content.charAt(k);
 		if (cc != '%')
 			throw new DspException(MWeb.DSP_EXPECT_CHARACTER,
-					new Object[] { new Character('%'), new Integer(ctx.nLines) });
+					new Object[] { Character.valueOf('%'), Integer.valueOf(ctx.nLines) });
 
 		if (action == null) { //taglib
 			final String uri = attrs.get("uri"), prefix = attrs.get("prefix");
 			if (prefix == null || uri == null)
-				throw new DspException(MWeb.DSP_TAGLIB_ATTRIBUTE_REQUIRED, new Integer(ctx.nLines));
+				throw new DspException(MWeb.DSP_TAGLIB_ATTRIBUTE_REQUIRED, Integer.valueOf(ctx.nLines));
 			ctx.loadTaglib(prefix, uri);
 		} else {
 			applyAttrs(ctlnm, action, attrs, ctx);
 		}
 
 		if (++k >= to || ctx.content.charAt(k) != '>')
-			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { ctlnm, new Integer(ctx.nLines) });
+			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { ctlnm, Integer.valueOf(ctx.nLines) });
 		return k;
 	}
 
@@ -234,15 +234,15 @@ public class Parser {
 		int k = nextSeparator(ctx, j, to);
 		if (k >= to)
 			throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED,
-					new Object[] { prefix + ':', new Integer(ctx.nLines) });
+					new Object[] { prefix + ':', Integer.valueOf(ctx.nLines) });
 		if (k == j)
-			throw new DspException(MWeb.DSP_ACTION_REQUIRED, new Integer(ctx.nLines));
+			throw new DspException(MWeb.DSP_ACTION_REQUIRED, Integer.valueOf(ctx.nLines));
 
 		final String actnm = ctx.content.substring(j, k);
 		final Class actcls = ctx.getActionClass(prefix, actnm);
 		if (actcls == null)
 			throw new DspException(MWeb.DSP_UNKNOWN_ACTION,
-					new Object[] { prefix + ':' + actnm, new Integer(ctx.nLines) });
+					new Object[] { prefix + ':' + actnm, Integer.valueOf(ctx.nLines) });
 		final ActionNode action = new ActionNode(actcls, ctx.nLines);
 		parent.addChild(action);
 
@@ -253,14 +253,14 @@ public class Parser {
 		boolean ended = cc == '/';
 		if (!ended && cc != '>')
 			throw new DspException(MWeb.DSP_UNEXPECT_CHARACTER,
-					new Object[] { new Character(cc), new Integer(ctx.nLines) });
+					new Object[] { Character.valueOf(cc), Integer.valueOf(ctx.nLines) });
 
 		applyAttrs(actnm, action, attrs, ctx);
 
 		if (ended) {
 			if (j + 1 >= to || ctx.content.charAt(j + 1) != '>')
 				throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED,
-						new Object[] { prefix + ':' + actnm, new Integer(action.getLineNumber()) });
+						new Object[] { prefix + ':' + actnm, Integer.valueOf(action.getLineNumber()) });
 			return j + 1;
 		}
 
@@ -269,7 +269,7 @@ public class Parser {
 		for (int depth = 0;; ++j) {
 			if (j >= to)
 				throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED,
-						new Object[] { actnm, new Integer(action.getLineNumber()) });
+						new Object[] { actnm, Integer.valueOf(action.getLineNumber()) });
 
 			cc = ctx.content.charAt(j);
 			if (j + 1 < to) {
@@ -355,7 +355,7 @@ public class Parser {
 			j = skipWhitespaces(ctx, k, to);
 			k = nextSeparator(ctx, j, to);
 			if (k >= to)
-				throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { actnm, new Integer(ctx.nLines) });
+				throw new DspException(MWeb.DSP_ACTION_NOT_TERMINATED, new Object[] { actnm, Integer.valueOf(ctx.nLines) });
 			if (j == k)
 				return j;
 
@@ -364,22 +364,22 @@ public class Parser {
 			j = skipWhitespaces(ctx, k + 1, to);
 			if (j >= to || ctx.content.charAt(k) != '=')
 				throw new DspException(MWeb.DSP_ATTRIBUTE_VALUE_REQUIRED,
-						new Object[] { actnm, attrnm, new Integer(ctx.nLines) });
+						new Object[] { actnm, attrnm, Integer.valueOf(ctx.nLines) });
 
 			final char quot = ctx.content.charAt(j);
 			if (quot != '"' && quot != '\'')
 				throw new DspException(MWeb.DSP_ATTRIBUTE_VALUE_QUOTE_REQUIRED,
-						new Object[] { actnm, attrnm, new Integer(ctx.nLines) });
+						new Object[] { actnm, attrnm, Integer.valueOf(ctx.nLines) });
 
 			final StringBuffer sbval = new StringBuffer();
 			for (k = ++j;; ++k) {
 				if (k >= to)
 					throw new DspException(MWeb.DSP_ATTRIBUTE_VALUE_QUOTE_REQUIRED,
-							new Object[] { actnm, attrnm, new Integer(ctx.nLines) });
+							new Object[] { actnm, attrnm, Integer.valueOf(ctx.nLines) });
 				final char cc = ctx.content.charAt(k);
 				if (cc == '\n')
 					throw new DspException(MWeb.DSP_ATTRIBUTE_VALUE_QUOTE_REQUIRED,
-							new Object[] { actnm, attrnm, new Integer(ctx.nLines) });
+							new Object[] { actnm, attrnm, Integer.valueOf(ctx.nLines) });
 
 				if (cc == quot) {
 					++k;
@@ -404,10 +404,10 @@ public class Parser {
 				action.addAttribute(attrnm, attrval, ctx);
 			} catch (NoSuchMethodException ex) {
 				throw new DspException(MWeb.DSP_ATTRIBUTE_NOT_FOUND,
-						new Object[] { actnm, attrnm, new Integer(action.getLineNumber()) });
+						new Object[] { actnm, attrnm, Integer.valueOf(action.getLineNumber()) });
 			} catch (ClassCastException ex) {
 				throw new DspException(MWeb.DSP_ATTRIBUTE_INVALID_VALUE,
-						new Object[] { actnm, attrnm, attrval, new Integer(action.getLineNumber()) }, ex);
+						new Object[] { actnm, attrnm, attrval, Integer.valueOf(action.getLineNumber()) }, ex);
 			}
 		}
 	}
@@ -425,7 +425,7 @@ public class Parser {
 	private static int endOfEL(Context ctx, int from, int to) throws DspException {
 		for (int j = from + 2;; ++j) {
 			if (j >= to)
-				throw new DspException(MWeb.EL_NOT_TERMINATED, new Integer(ctx.nLines));
+				throw new DspException(MWeb.EL_NOT_TERMINATED, Integer.valueOf(ctx.nLines));
 
 			final char cc = ctx.content.charAt(j);
 			if (cc == '}') {

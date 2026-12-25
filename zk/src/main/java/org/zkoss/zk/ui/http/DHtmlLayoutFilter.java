@@ -119,7 +119,7 @@ public class DHtmlLayoutFilter implements Filter {
 		final WebManager webman = WebManager.getWebManager(_ctx);
 		final WebApp wapp = webman.getWebApp();
 		final WebAppCtrl wappc = (WebAppCtrl) wapp;
-		final Session sess = webman.getSession(_ctx, request);
+		final Session sess = WebManager.getSession(_ctx, request);
 		final Object old = I18Ns.setup(sess, request, response, _charset);
 		try {
 			final String path = Https.getThisServletPath(request);

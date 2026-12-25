@@ -368,7 +368,7 @@ public abstract class HtmlShadowElement extends AbstractComponent implements Sha
 		if (_host != null) {
 			ComponentCtrl host = (ComponentCtrl) _host;
 			_host = null; // clear first to avoid endloop
-			((ComponentCtrl) host).removeShadowRoot(this);
+			host.removeShadowRoot(this);
 			onHostDetached((Component) host);
 		}
 		setParent0(null);

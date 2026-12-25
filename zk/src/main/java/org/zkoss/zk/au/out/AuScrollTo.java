@@ -35,6 +35,6 @@ public class AuScrollTo extends AuResponse {
 	 * @param y the vertical position to scroll to (in pixels)
 	 */
 	public AuScrollTo(int x, int y) {
-		super("scrollTo", new Integer[] { new Integer(x), new Integer(y) });
+		super("scrollTo", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

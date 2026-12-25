@@ -1073,8 +1073,6 @@ public class Components {
 		public boolean equals(Object o) {
 			if (this == o)
 				return true;
-			if (o instanceof Exec)
-				return Objects.equals(exec(), ((Exec) o).exec());
 			return Objects.equals(exec(), o);
 		}
 

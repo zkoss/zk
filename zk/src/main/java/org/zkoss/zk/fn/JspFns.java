@@ -187,7 +187,7 @@ public class JspFns {
 			response.setHeader("Cache-Control", "public, max-age=" + hours * 3600); //unit: seconds
 
 			final Calendar cal = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
-			cal.add(cal.HOUR, hours);
+			cal.add(Calendar.HOUR, hours);
 			response.setDateHeader("Expires", cal.getTime().getTime());
 			response.setDateHeader("Last-Modified", LAST_MODIFIED);
 		}
@@ -219,7 +219,7 @@ public class JspFns {
 			response.setHeader("Cache-Control", "public, max-age=" + hours * 3600); //unit: seconds
 
 			final Calendar cal = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
-			cal.add(cal.HOUR, hours);
+			cal.add(Calendar.HOUR, hours);
 			response.setDateHeader("Expires", cal.getTime().getTime());
 			response.setDateHeader("Last-Modified", LAST_MODIFIED);
 			if (shallETag()) {

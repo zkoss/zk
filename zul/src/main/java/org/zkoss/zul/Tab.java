@@ -272,7 +272,7 @@ public class Tab extends LabelImageElement {
 	 * @see #isSelected
 	 */
 	public void setSelected(boolean selected) {
-		final Tabbox tabbox = (Tabbox) getTabbox();
+		final Tabbox tabbox = getTabbox();
 		if (tabbox != null) {
 			// Note: we don't update it here but let its parent does the job
 			if (selected) { //Note that if already selected , tabbox will ignore it.
@@ -480,7 +480,7 @@ public class Tab extends LabelImageElement {
 								return null;
 							else {
 								Set<Object> s = new LinkedHashSet<Object>();
-								s.add(model.getElementAt(((Tab) items.iterator().next()).getIndex()));
+								s.add(model.getElementAt(items.iterator().next().getIndex()));
 								return s;
 							}
 						}
@@ -496,7 +496,7 @@ public class Tab extends LabelImageElement {
 				throw new UiException("Exactly one selected tab is required: " + selItems);
 
 			if (tabbox != null)
-				tabbox.selectTabDirectly((Tab) selItems.iterator().next(), true);
+				tabbox.selectTabDirectly(selItems.iterator().next(), true);
 
 			Events.postEvent(evt);
 		} else

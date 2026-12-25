@@ -36,6 +36,6 @@ public class AuResizeBy extends AuResponse {
 	 * @param y the offset of the height (in pixels)
 	 */
 	public AuResizeBy(int x, int y) {
-		super("resizeBy", new Integer[] { new Integer(x), new Integer(y) });
+		super("resizeBy", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

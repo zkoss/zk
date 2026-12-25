@@ -35,6 +35,6 @@ public class AuScrollBy extends AuResponse {
 	 * @param y the offset in the vertical direction (in pixels)
 	 */
 	public AuScrollBy(int x, int y) {
-		super("scrollBy", new Integer[] { new Integer(x), new Integer(y) });
+		super("scrollBy", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

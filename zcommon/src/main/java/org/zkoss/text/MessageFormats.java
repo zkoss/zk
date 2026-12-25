@@ -150,7 +150,7 @@ public class MessageFormats {
 				final String nm = pattern.substring(k + 1, l);
 				Integer pos = names.get(nm);
 				if (pos == null) {
-					pos = new Integer(names.size());
+					pos = Integer.valueOf(names.size());
 					names.put(nm, pos);
 				}
 				sb.append(pattern.substring(j, k + 1))

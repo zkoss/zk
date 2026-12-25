@@ -734,7 +734,7 @@ public class Include extends XulElement implements Includer, DynamicPropertied, 
 					exec.setAttribute("javax.servlet.error.exception_list", List.of(err));
 					exec.setAttribute("javax.servlet.error.exception", err);
 					exec.setAttribute("javax.servlet.error.exception_type", err.getClass());
-					exec.setAttribute("javax.servlet.error.status_code", new Integer(500));
+					exec.setAttribute("javax.servlet.error.status_code", Integer.valueOf(500));
 					exec.include(out, errpg, null, 0);
 					return;
 				} catch (IOException ex) { //eat it (connection off)
