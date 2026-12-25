@@ -60,7 +60,7 @@ public class StyleSheet implements java.io.Serializable, Cloneable {
 	 * @throws IllegalArgumentException if content is null
 	 */
 	public StyleSheet(String content, String type, String media, boolean byContent) {
-		this(content, type, null, byContent, false);
+		this(content, type, media, byContent, false);
 	}
 	/** Creates by assigning the content (style sheets).
 	 *

@@ -177,7 +177,7 @@ public class RepeatableReader extends Reader implements Repeatable, Serializable
 	 */
 	public static Reader getInstance(String filename, String charset)
 	throws FileNotFoundException {
-		return getInstance(new File(filename));
+		return getInstance(new File(filename), charset);
 	}
 	/**
 	 * Returns a reader to read a file, encoded in UTF-8,
