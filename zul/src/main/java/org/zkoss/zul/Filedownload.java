@@ -24,11 +24,10 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.net.URL;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-
-import de.thetaphi.forbiddenapis.SuppressForbidden;
 
 import org.zkoss.io.Files;
 import org.zkoss.util.media.AMedia;
@@ -266,7 +265,6 @@ public class Filedownload {
 	 * have the same name or a media cannot be read.
 	 * @since 10.3.0
 	 */
-	@SuppressForbidden
 	public static void saveAsZip(Map<Media, String> mediaMap, String zipFilename) {
 		if (mediaMap == null || mediaMap.isEmpty())
 			return;
@@ -322,7 +320,7 @@ public class Filedownload {
 
 			if (zipFilename == null || zipFilename.isEmpty()) {
 				zipFilename = "download.zip";
-			} else if (!zipFilename.toLowerCase().endsWith(".zip")) {
+			} else if (!zipFilename.toLowerCase(Locale.ROOT).endsWith(".zip")) {
 				zipFilename = zipFilename + ".zip";
 			}
 

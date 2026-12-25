@@ -11,7 +11,7 @@ Copyright (C) 2019 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zk.ui.ext;
 
-import de.thetaphi.forbiddenapis.SuppressForbidden;
+import java.util.Locale;
 
 import org.zkoss.zk.ui.util.Configuration;
 
@@ -116,9 +116,8 @@ public interface Uploadable {
 		 * @return the error type, such as <code>size-limit-exceeded</code>
 		 */
 		@Override
-		@SuppressForbidden
 		public String toString() {
-			return this.name().toLowerCase().replace('_', '-');
+			return this.name().toLowerCase(Locale.ROOT).replace('_', '-');
 		}
 	}
 }
