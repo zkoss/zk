@@ -506,7 +506,10 @@ export namespace anima_global {
 				wrapped = element.children('.ui-effects-wrapper');
 			if (wrapped.length) {
 				var children = wrapped.contents();
-				children.length ? children.unwrap() : wrapped.remove();
+				if (children.length)
+					children.unwrap();
+				else
+					wrapped.remove();
 				if (active && (element[0] === active || jq.contains(element[0], active))) {
 					jq(active).trigger('focus');
 				}

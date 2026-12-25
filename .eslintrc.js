@@ -262,6 +262,10 @@ module.exports = {
             'checkLoops': false
           }
         ],
+        'array-callback-return': 'error',
+        'no-constructor-return': 'error',
+        'no-promise-executor-return': 'error',
+        'no-template-curly-in-string': 'error',
         // Suggestions
         'no-alert': 'error',
         'no-console': 'error',
@@ -279,6 +283,11 @@ module.exports = {
         'prefer-rest-params': 'warn',
         'prefer-spread': 'error',
         'no-useless-call': 'error',
+        'default-case-last': 'error',
+        'no-caller': 'error',
+        'no-new-wrappers': 'error',
+        'no-proto': 'error',
+        'no-sequences': 'error',
         // Layout & Formatting
         'brace-style': [
           'error',
@@ -397,8 +406,9 @@ module.exports = {
         '@typescript-eslint/no-explicit-any': 'error',
         '@typescript-eslint/no-implied-eval': 'error',
         '@typescript-eslint/no-namespace': 'off',
-        '@typescript-eslint/no-non-null-asserted-nullish-coalescing': 'off',
-        '@typescript-eslint/no-non-null-asserted-optional-chain': 'off',
+        '@typescript-eslint/no-confusing-non-null-assertion': 'error',
+        '@typescript-eslint/no-non-null-asserted-nullish-coalescing': 'error',
+        '@typescript-eslint/no-non-null-asserted-optional-chain': 'error',
         '@typescript-eslint/no-non-null-assertion': 'off',
         '@typescript-eslint/parameter-properties': 'error', // deprecated
         '@typescript-eslint/no-require-imports': 'error',
@@ -423,7 +433,8 @@ module.exports = {
         '@typescript-eslint/only-throw-error': 'off', // new in v8, replaces no-throw-literal
         '@typescript-eslint/no-unsafe-function-type': 'off', // new in v8, covered by no-restricted-types
         '@typescript-eslint/no-base-to-string': 'warn', // v8 behavior expanded
-        '@typescript-eslint/no-unused-expressions': 'warn', // v8 TS version enabled by preset
+        '@typescript-eslint/no-unused-expressions': 'error',
+        '@typescript-eslint/no-misused-spread': 'error',
         '@typescript-eslint/no-duplicate-type-constituents': 'error',
         '@typescript-eslint/no-for-in-array': 'error',
         'zk/noMixedHtml': [ 2, {

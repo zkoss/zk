@@ -985,8 +985,8 @@ export class JQZK {
 			el.style.left = el.style.top = '-10000px'; //avoid annoying effect
 			el.style.display = 'block'; //we need to calculate the size
 			wdgap = this.offsetWidth();
-			hghgap = this.offsetHeight(),
-				el.style.display = 'none'; //avoid Firefox to display it too early
+			hghgap = this.offsetHeight();
+			el.style.display = 'none'; //avoid Firefox to display it too early
 		}
 
 		var left = jq.innerX(), top = jq.innerY(),

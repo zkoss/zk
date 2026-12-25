@@ -204,7 +204,7 @@ export var Renderer = {
 				startYear = yofs < minyear ? minyear : yofs,
 				startDate = new Date(startYear, m),
 				displayStartYear = this._getDisplayYear(startDate, localizedSymbols, localeDateTimeFormat, endYearLength),
-				expectedEndYear = yofs + yearGap;
+				expectedEndYear = yofs + yearGap,
 				endYear = expectedEndYear > maxyear ? maxyear : expectedEndYear,
 				endDate = new Date(endYear, m),
 				displayEndYear = this._getDisplayYear(endDate, localizedSymbols, localeDateTimeFormat, endYearLength);
@@ -1346,7 +1346,7 @@ export class Calendar extends zul.Widget {
 				animaCSSHTML = this.$s('anima'),
 				todayBtn = this.isShowTodayLink() ? jq(this.$n('today')).parent() : undefined;
 
-			if (todayBtn) todayBtn.is(':hidden') && todayBtn.css('display', 'none');
+			if (todayBtn && todayBtn.is(':hidden')) todayBtn.css('display', 'none');
 
 			(Renderer[view + 'View'] as ComputedView)(this, out, localizedSymbols);
 

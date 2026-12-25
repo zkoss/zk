@@ -238,7 +238,7 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 			this._tm.setTimezone(timeZone);
 			this._setTimeZonesIndex();
 			this._value?.tz(timeZone);
-			this._pop && this._pop._fixConstraint();
+			if (this._pop) this._pop._fixConstraint();
 			var cst = this._cst;
 			if (cst && cst instanceof zul.inp.SimpleConstraint)
 				cst.reparseConstraint();

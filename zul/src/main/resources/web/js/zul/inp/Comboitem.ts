@@ -67,7 +67,7 @@ export class Comboitem extends zul.LabelImageWidget implements zul.LabelImageWid
 			var n = this.$n();
 			if (n) {
 				var disd = this.$s('disabled');
-				disabled ? jq(n).addClass(disd) : jq(n).removeClass(disd);
+				jq(n).toggleClass(disd, !!disabled);
 			}
 		}
 

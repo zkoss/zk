@@ -264,7 +264,7 @@ export class SimpleConstraint extends zk.Object {
 	 */
 	validate(wgt: zk.Widget & {validateStrict?: SimpleConstraintValidateStrict}, val: unknown): SimpleConstraintErrorMessages | string | undefined {
 		if (!this._finishParseCst) {
-			this._cst && this._init(this._cst);
+			if (this._cst) this._init(this._cst);
 			this._finishParseCst = true;
 		}
 		const f = this._flags,

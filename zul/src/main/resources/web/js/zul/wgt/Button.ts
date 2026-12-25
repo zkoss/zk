@@ -243,8 +243,12 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 					if (this.desktop) {
 						jq(this.$n()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
 						// B70-ZK-2059: Initialize or clear upload when disabled attribute changes.
-						if (this._upload)
-							value ? _cleanUpld(this) : _initUpld(this);
+						if (this._upload) {
+							if (value)
+								_cleanUpld(this);
+							else
+								_initUpld(this);
+						}
 					}
 				};
 
