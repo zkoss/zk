@@ -923,7 +923,7 @@ public class AbstractComponent implements Component, ComponentCtrl, java.io.Seri
 			final Execution exec = getExecution();
 			if (exec != null)
 				return exec.getAttributes();
-			//fall thru
+			// fall through
 		default:
 			return Collections.emptyMap();
 		}

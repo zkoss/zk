@@ -1133,7 +1133,7 @@ public class Servlets {
 					if (Encodes.containsQuery(qstr, nm))
 						it.remove();
 				}
-				//flow thru
+				// fall through
 			case OVERWRITE_URI:
 				return Encodes.setToQueryString(sb, params).toString();
 			case APPEND_PARAM:
@@ -1455,6 +1455,7 @@ public class Servlets {
 					throw new IllegalArgumentException("Illegal path: " + path);
 				}
 				colon = j;
+				// fall through
 			default:
 				dot1 = dot2 = -100;
 			}

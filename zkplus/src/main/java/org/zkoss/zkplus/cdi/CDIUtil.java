@@ -51,6 +51,7 @@ public class CDIUtil {
 	 * @return the bean manager.
 	 * @throws XelException if the JNDI lookup fails.
 	 */
+	@SuppressWarnings("BanJNDI") // the JNDI name comes from a library property the administrator sets
 	public static BeanManager getBeanManager() {
 		if (_manager != null)
 			return _manager;

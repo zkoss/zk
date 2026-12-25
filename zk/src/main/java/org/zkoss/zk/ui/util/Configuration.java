@@ -3377,6 +3377,7 @@ public class Configuration {
 	/** Used with {@link FastReadArray} to check if an object is
 	 * the same class as specified.
 	 */
+	@SuppressWarnings("ComparableType") // compares any object with the class on purpose, to find it in a FastReadArray
 	private static class SameClass implements Comparable<Object> {
 		private final Class<?> _klass;
 

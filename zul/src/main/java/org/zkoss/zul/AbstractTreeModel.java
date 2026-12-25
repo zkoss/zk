@@ -828,6 +828,7 @@ public abstract class AbstractTreeModel<E> implements TreeModel<E>, TreeSelectab
 	 * are added or removed before the node.
 	 * @since 6.0.0
 	 */
+	@SuppressWarnings("ComparableType") // the raw Comparable is protected API; compareTo rejects anything but a Path
 	protected static class Path implements java.io.Serializable, Comparable {
 		/** The indexes of the path. */
 		public final int[] path;

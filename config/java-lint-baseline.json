@@ -1,10 +1,10 @@
 {
-  "zcommon": {"javac:deprecation":31,"javac:rawtypes":211,"javac:serial":57,"javac:unchecked":16},
-  "zhtml": {"javac:rawtypes":14,"javac:serial":118},
-  "zk": {"checkstyle:ModifiedControlVariable":19,"javac:deprecation":58,"javac:rawtypes":433,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
-  "zkbind": {"checkstyle:ModifiedControlVariable":5,"javac:deprecation":47,"javac:rawtypes":151,"javac:serial":19,"javac:unchecked":49},
-  "zkplus": {"javac:deprecation":3,"javac:rawtypes":31,"javac:serial":1,"javac:unchecked":2},
-  "zul": {"checkstyle:ModifiedControlVariable":2,"javac:deprecation":16,"javac:rawtypes":327,"javac:serial":172,"javac:unchecked":32},
-  "zweb": {"checkstyle:ModifiedControlVariable":11,"javac:deprecation":9,"javac:rawtypes":87,"javac:serial":3,"javac:unchecked":18},
+  "zcommon": {"errorprone:DefaultCharset":4,"errorprone:Finalize":4,"errorprone:ReferenceEquality":2,"errorprone:UnusedMethod":3,"errorprone:UnusedVariable":10,"javac:deprecation":31,"javac:rawtypes":211,"javac:serial":57,"javac:unchecked":16},
+  "zhtml": {"errorprone:ClassCanBeStatic":3,"errorprone:UnusedVariable":1,"javac:rawtypes":14,"javac:serial":118},
+  "zk": {"checkstyle:ModifiedControlVariable":19,"errorprone:AlreadyChecked":2,"errorprone:ClassCanBeStatic":6,"errorprone:DefaultCharset":2,"errorprone:FallThrough":1,"errorprone:Finally":2,"errorprone:IdentityHashMapUsage":1,"errorprone:ImmutableEnumChecker":1,"errorprone:LongDoubleConversion":2,"errorprone:MissingCasesInEnumSwitch":10,"errorprone:ModifiedButNotUsed":1,"errorprone:ModifyCollectionInEnhancedForLoop":1,"errorprone:Overrides":2,"errorprone:ShortCircuitBoolean":1,"errorprone:StringCaseLocaleUsage":1,"errorprone:SynchronizeOnNonFinalField":5,"errorprone:UnsafeReflectiveConstructionCast":1,"errorprone:UnusedMethod":11,"errorprone:UnusedNestedClass":1,"errorprone:UnusedVariable":32,"errorprone:WaitNotInLoop":2,"javac:deprecation":58,"javac:rawtypes":433,"javac:serial":130,"javac:uncategorized":2,"javac:unchecked":31},
+  "zkbind": {"checkstyle:ModifiedControlVariable":5,"errorprone:ClassCanBeStatic":2,"errorprone:Finally":1,"errorprone:ImmutableEnumChecker":1,"errorprone:MissingCasesInEnumSwitch":2,"errorprone:NonOverridingEquals":1,"errorprone:ReferenceEquality":1,"errorprone:ShortCircuitBoolean":3,"errorprone:UnusedMethod":6,"errorprone:UnusedVariable":16,"javac:deprecation":47,"javac:rawtypes":151,"javac:serial":19,"javac:unchecked":49},
+  "zkplus": {"errorprone:ClassCanBeStatic":1,"errorprone:UnusedVariable":2,"javac:deprecation":3,"javac:rawtypes":31,"javac:serial":1,"javac:unchecked":2},
+  "zul": {"checkstyle:ModifiedControlVariable":2,"errorprone:HidingField":1,"errorprone:JavaTimeDefaultTimeZone":6,"errorprone:ReferenceEquality":5,"errorprone:StringCaseLocaleUsage":5,"errorprone:SuperCallToObjectMethod":1,"errorprone:UndefinedEquals":3,"errorprone:UnusedMethod":8,"errorprone:UnusedVariable":6,"javac:deprecation":16,"javac:rawtypes":327,"javac:serial":172,"javac:unchecked":32},
+  "zweb": {"checkstyle:ModifiedControlVariable":11,"errorprone:ImmutableEnumChecker":1,"errorprone:StringCaseLocaleUsage":3,"errorprone:UnusedMethod":2,"errorprone:UnusedVariable":4,"javac:deprecation":9,"javac:rawtypes":87,"javac:serial":3,"javac:unchecked":18},
   "zweb-dsp": {"javac:rawtypes":2,"javac:serial":1}
 }

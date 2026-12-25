@@ -52,7 +52,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 ```bash
 ./gradlew clean build         # full build
 ./gradlew checkstyleMain      # Java style check only
-./gradlew checkJavaLint       # javac lint and Checkstyle warnings per module against config/java-lint-baseline.json; -PjavaLintUpdate records the counts
+./gradlew checkJavaLint       # javac lint, Error Prone and Checkstyle warnings per module against config/java-lint-baseline.json; -PjavaLintUpdate records the counts
 ./gradlew :zk:build           # single module build
 ./gradlew publishToMavenLocal # publish to local Maven so zktest picks up latest changes
 ```
@@ -63,8 +63,8 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 - Type-check EE against CE with `(cd ../zkcml && ./gradlew tscheck)`: it runs `scripts/check-tsc.js` over `../zk` and zkcml (zkcml's `tsconfig.json` extends `../zk/tsconfig`). A tsc error fails it, and so does a module whose noImplicitAny count rises above its entry in that repo's `config/tsc-baseline.json`, or above the merge-base's entry (a missing module counts 0). A drop must be recorded with `--update` (`npm run check:tsc -- --root . --update` in zk, `node ../zk/scripts/check-tsc.js --root . --update` in zkcml) whenever the change touches a tsc input (a script, `tsconfig*.json`, `package.json` or `package-lock.json`) in either checkout, and a drop the other repo causes needs the baseline commit in the repo that dropped. The root `./gradlew tscheck` fails while zkcml is an included build (Gradle 8: "Cannot use mustRunAfter to reference tasks from another build").
 - `lint` reports warnings too. A warning fails `jscheck` only when it lifts its module above that module's entry in the `eslintMaxWarnings` map of the `jscheck` task in `build.gradle` (zkcml: its own `build.gradle`); CI's `lint` job never fails on one. Register a new rule as `'error'`, and lower a module's entry after fixing its warnings.
 - The `*.js` and `*.ts` overrides in `.eslintrc.js` are configured separately: a rule or option set in one does not reach the other (`zk/noMixedHtml` carries its options in both).
-- `checkJavaLint`, which `check` runs on JDK `jdkVersion` only, fails on a module's count of a lint category above its `config/java-lint-baseline.json` entry, and on one below it when the change touches the module, edits its entry or changes what decides the counts (`build.gradle`, `config/checkstyle/`, `scripts/check-java-lint.js`); the change is measured from the nearest master or N.N branch on upstream, else origin, else a local master, or from `-PjavaLintBase=<rev>` (CI passes the PR base), and without either from `HEAD`, which it notes.
-- zkcml's `lintJava` compiles against zk, its `checkstyleMain` reads zk's `config/checkstyle/` (`checkstyle.xml` and `suppressions.xml`), and its `checkJavaLint` runs zk's `scripts/check-java-lint.js`, so a zk change that moves zkcml's counts (deprecating an API zkcml uses, changing those files) updates zkcml's `config/java-lint-baseline.json` in the paired EE PR; zk's CI does not build zkcml.
+- `checkJavaLint`, which `check` runs on JDK `jdkVersion` only, fails on a module's count of a lint category above its `config/java-lint-baseline.json` entry, and on one below it when the change touches the module, edits its entry or changes what decides the counts (`build.gradle`, `config/errorprone/checks-off.txt`, `config/checkstyle/`, `scripts/check-java-lint.js`); the change is measured from the nearest master or N.N branch on upstream, else origin, else a local master, or from `-PjavaLintBase=<rev>` (CI passes the PR base), and without either from `HEAD`, which it notes.
+- zkcml's `lintJava` compiles against zk and reads zk's `config/errorprone/checks-off.txt`, its `checkstyleMain` reads zk's `config/checkstyle/` (`checkstyle.xml` and `suppressions.xml`), and its `checkJavaLint` runs zk's `scripts/check-java-lint.js`, so a zk change that moves zkcml's counts (deprecating an API zkcml uses, changing those files) updates zkcml's `config/java-lint-baseline.json` in the paired EE PR; zk's CI does not build zkcml.
 
 ## Code Style
 
@@ -85,6 +85,7 @@ npm run lint -- <module>/src/main/resources/web/js   # ESLint per module, report
 ### Java
 - Checkstyle config: `config/checkstyle/`
 - A Checkstyle module's `severity` sets how it is enforced: `error` (the default) fails `checkstyleMain`, `warning` is capped per module by `checkJavaLint` against `config/java-lint-baseline.json`, and `info` is reported but not enforced.
+- `lintJava` also runs Error Prone, pinned at 2.42.0 because 2.43 and later run on Java 21 only; `checkJavaLint` caps each check per module (`errorprone:<Check>`; the checks in `config/errorprone/checks-off.txt` are off). The check does not tell ERROR-level checks from WARNING ones, so fix or suppress a new ERROR-level finding rather than record it; cap an ERROR-level check above 0 only for a known defect that has its own ticket. Suppress a deliberate finding at the narrowest element with `@SuppressWarnings("<Check>")` and a `// <reason>` on the same line.
 - Violations block CI
 
 ### Comments

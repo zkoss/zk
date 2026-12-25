@@ -20,7 +20,7 @@ logger.lifecycle("zk: building with JDK ${System.getProperty('java.version')} at
 // --- SBOM (CycloneDX) for CRA compliance ---
 cyclonedxBom {
 	includeConfigs = ["runtimeClasspath"]
-	skipConfigs    = ["compileClasspath", "testCompileClasspath"]
+	skipConfigs    = ["compileClasspath", "testCompileClasspath", "errorprone"]
 	projectType    = "library"
 	schemaVersion  = "1.6"
 	destination    = file("build/reports")
@@ -47,7 +47,7 @@ dependencyCheck {
 			skipDevDependencies = true
 		}
     }
-	skipConfigurations = ['checkstyle', 'osgiRuntime', 'osgiVerifyDeps']
+	skipConfigurations = ['checkstyle', 'osgiRuntime', 'osgiVerifyDeps', 'errorprone']
 	suppressionFile = "${rootDir}/owasp-suppressions.xml"
 }
 
@@ -122,6 +122,11 @@ if (project.ext['gradleFrontendSkip'] == 'false') {
 	}
 	classes.dependsOn buildESLintPlugin
 }
+
+// Error Prone in lintJava: the checks config/errorprone/checks-off.txt turns off, and the JVM access it needs
+def errorproneChecksOff = file('config/errorprone/checks-off.txt').readLines()*.trim().findAll()
+def errorproneJvmArgs = ['api', 'file', 'main', 'model', 'parser', 'processing', 'tree', 'util'].collect { "-J--add-exports=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED".toString() } +
+		['code', 'comp'].collect { "-J--add-opens=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED".toString() }
 
 // lintJava: javac -Xstdout writes its errors to the report as well, so a failed compile prints them
 abstract class LintJavaCompile extends JavaCompile {
@@ -236,6 +241,12 @@ subprojects {
 	}
 	check.dependsOn(checkDoclint)
 
+	configurations { errorprone }
+	dependencies {
+		// 2.42.0: 2.43 and later run on Java 21 only, and the build runs on JDK 17
+		errorprone 'com.google.errorprone:error_prone_core:2.42.0'
+	}
+
 	task lintJava(type: LintJavaCompile) {
 		// another JDK reports other warnings
 		setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
@@ -249,9 +260,12 @@ subprojects {
 		// the javac command takes -Xstdout, the compiler API does not; English, as check-java-lint.js reads it
 		options.fork = true
 		options.forkOptions.executable = "${System.getProperty('java.home')}/bin/javac"
-		options.forkOptions.jvmArgs = ['-J-Duser.language=en']
+		options.forkOptions.jvmArgs = ['-J-Duser.language=en'] + errorproneJvmArgs
+		options.annotationProcessorPath = configurations.errorprone
 		options.compilerArgs = ['-proc:none', '-implicit:none', '-Xlint:all,-fallthrough',
-				'-Xmaxwarns', '100000', '-Xmaxerrs', '100000', '-Xstdout', report.get().asFile.path]
+				'-Xmaxwarns', '100000', '-Xmaxerrs', '100000', '-Xstdout', report.get().asFile.path,
+				'-XDcompilePolicy=simple', '--should-stop=ifError=FLOW',
+				"-Xplugin:ErrorProne -XepAllErrorsAsWarnings -XepDisableWarningsInGeneratedCode ${errorproneChecksOff.collect { "-Xep:$it:OFF" }.join(' ')}".toString()]
 	}
 
 	checkstyle {
