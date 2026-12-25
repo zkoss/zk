@@ -16,16 +16,13 @@ Copyright (C) 2005 Potix Corporation. All Rights Reserved.
 */
 package org.zkoss.zk.ui.metainfo;
 
-import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.URL;
 
-import de.thetaphi.forbiddenapis.SuppressForbidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +30,6 @@ import org.zkoss.idom.Document;
 import org.zkoss.lang.Classes;
 import org.zkoss.lang.Library;
 import org.zkoss.util.resource.Locator;
-import org.zkoss.web.servlet.Servlets;
 import org.zkoss.web.util.resource.ResourceCache;
 import org.zkoss.web.util.resource.ResourceCaches;
 import org.zkoss.web.util.resource.ResourceLoader;
@@ -230,7 +226,6 @@ public class PageDefinitions {
 			_wapp = wapp;
 		}
 
-		@SuppressForbidden
 		protected PageDefinition parse(String path, File file, Object extra) throws Exception {
 			final Locator locator = extra != null ? (Locator) extra : getLocator(_wapp, path);
 			Parser parser = new Parser(_wapp, locator);
@@ -238,17 +233,10 @@ public class PageDefinitions {
 			if (file.exists()) {
 				return parser.parse(file, path);
 			} else {
-				InputStream stream = parser.getLocator().getResourceAsStream(path);
-				BufferedReader reader = null;
-				try {
-					reader = new BufferedReader(new InputStreamReader(stream));
-					PageDefinition pgdef = parser.parse(reader, Servlets.getExtension(path));
-					pgdef.setRequestPath(path);
-					return pgdef;
-				} finally {
-					if (reader != null)
-						reader.close();
-				}
+				final URL url = parser.getLocator().getResource(path);
+				if (url == null)
+					throw new FileNotFoundException(path);
+				return parser.parse(url, path);
 			}
 		}
 
