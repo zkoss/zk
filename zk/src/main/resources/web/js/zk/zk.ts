@@ -819,6 +819,46 @@ _zk.$default = function<T, U> (opts: T, defaults: U): T & U {
 	return opts as T & U;
 };
 
+// ZK-5840: the prototypes and constructors zk.WrapClass creates; the class they wrap declares the members
+const _wrappers = new WeakSet<object>();
+/** @internal */
+_zk._regWrapper = function (wrapper: NewableFunction): void {
+	_wrappers.add(wrapper);
+	_wrappers.add(wrapper.prototype as object);
+};
+// ZK-5840: an inherited method is looked up when the backup is called, so a later patch of an ancestor still runs
+function _backupOf(dst: object, nm: string): unknown {
+	const old = dst[nm] as unknown;
+	if (typeof old != 'function' || Object.prototype.hasOwnProperty.call(dst, nm))
+		return old;
+	const up = Object.getPrototypeOf(dst) as object;
+	if (_wrappers.has(dst) && Object.prototype.hasOwnProperty.call(up, nm))
+		return old;
+	return function (this: unknown): unknown {
+		// eslint-disable-next-line prefer-rest-params
+		return (up[nm] as (...args: unknown[]) => unknown).apply(this, arguments as never);
+	};
+}
+
+function _patch(dst: object, backup: Record<string, unknown>, src: object): void {
+	const props: string[] = [], hasInit = typeof dst['$init'] == 'function';
+	for (const nm in src) {
+		backup[nm] = _backupOf(dst, nm);
+		dst[nm] = src[nm] as never;
+		if (hasInit && backup[nm] == undefined && typeof dst[nm] != 'function')
+			props.push(nm);
+	}
+	if (props.length) {
+		const oldInit = _backupOf(dst, '$init') as CallableFunction;
+		dst['$init'] = function (...args: unknown[]) {
+			oldInit.bind(this)(...args);
+			// try to apply the properties again
+			for (const nm of props) {
+				this[nm] = src[nm] as never;
+			}
+		};
+	}
+}
 /**
  * Overrides the properties of a map.
  * It is similar to {@link zk.copy}, except
@@ -897,31 +937,7 @@ function override<T extends () => void, U> (dst: T, backup: Record<string, unkno
 		dst[backup] = src;
 		return dst;
 	}
-	if (typeof dst['$init'] == 'function') {
-		const props: string[] = [];
-		for (const nm in src) {
-			backup[nm] = dst[nm as string];
-			dst[nm as string] = src[nm];
-			if (backup[nm] == undefined && typeof dst[nm as string] != 'function') {
-				props.push(nm);
-			}
-		}
-		if (props.length) {
-			const oldInit = dst['$init'] as unknown as CallableFunction;
-			dst['$init'] = function (...args: unknown[]) {
-				oldInit.bind(this)(...args);
-				// try to apply the properties again
-				for (const nm of props) {
-					this[nm] = src![nm] as never;
-				}
-			};
-		}
-	} else {
-		for (const nm in src) {
-			backup[nm] = dst[nm as string];
-			dst[nm as string] = src[nm];
-		}
-	}
+	_patch(dst, backup, src as never);
 	return dst;
 }
 _zk.override = override;
@@ -958,31 +974,7 @@ _zk.override = override;
  */
 _zk.augment = function<D extends Pick<S, keyof D & keyof S>, S> (dst: D, src: S & Pick<D, keyof D & keyof S> & ThisType<D & S>) {
 	const backup = {} as Pick<D, keyof D & keyof S>;
-	if (typeof dst['$init'] == 'function') {
-		const props: string[] = [];
-		for (const nm in src) {
-			backup[nm] = dst[nm as keyof D];
-			dst[nm] = src[nm as keyof S];
-			if (backup[nm] == undefined && typeof dst[nm as keyof D] != 'function') {
-				props.push(nm);
-			}
-		}
-		if (props.length) {
-			const oldInit = dst['$init'] as unknown as CallableFunction;
-			dst['$init'] = function (...args: unknown[]) {
-				oldInit.bind(this)(...args);
-				// try to apply the properties again
-				for (const nm of props) {
-					this[nm] = src[nm] as never;
-				}
-			};
-		}
-	} else {
-		for (const nm in src) {
-			backup[nm] = dst[nm as keyof D];
-			dst[nm] = src[nm as keyof S];
-		}
-	}
+	_patch(dst as never, backup, src as never);
 	return backup;
 };
 
