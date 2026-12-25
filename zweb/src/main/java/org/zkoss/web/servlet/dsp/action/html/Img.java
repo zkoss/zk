@@ -251,7 +251,7 @@ public class Img extends AbstractAction {
 			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
-					new Object[] { this, new Integer(ac.getLineNumber()) });
+					new Object[] { this, Integer.valueOf(ac.getLineNumber()) });
 
 		final StringBuffer sb = new StringBuffer(64).append("<img src=\"").append(
 				Encode.forHtmlAttribute(ac.encodeURL(_src))).append('"');

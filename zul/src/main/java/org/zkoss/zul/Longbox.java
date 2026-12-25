@@ -55,7 +55,7 @@ public class Longbox extends NumberInputElement {
 	 */
 	public Longbox(long value) throws WrongValueException {
 		this();
-		setValue(new Long(value));
+		setValue(Long.valueOf(value));
 	}
 
 	/** Constructs a longbox with 11 columns and the given value.
@@ -63,7 +63,7 @@ public class Longbox extends NumberInputElement {
 	 */
 	public Longbox(int value) throws WrongValueException {
 		this();
-		setValue(new Long(value));
+		setValue(Long.valueOf(value));
 	}
 
 	/** Returns the value, or null if the input is empty.
@@ -116,7 +116,7 @@ public class Longbox extends NumberInputElement {
 	}
 
 	protected Object unmarshall(Object value) {
-		return value != null ? new Long((String) value) : value;
+		return value != null ? Long.valueOf((String) value) : value;
 	}
 
 	/**
@@ -169,7 +169,7 @@ public class Longbox extends NumberInputElement {
 			int divscale = vals[1] != null ? ((Integer) vals[1]).intValue() : 0;
 			while (v != 0 && --divscale >= 0)
 				v /= 10;
-			return new Long(v);
+			return Long.valueOf(v);
 		} catch (NumberFormatException ex) {
 			throw showCustomError(new WrongValueException(this, MZul.NUMBER_REQUIRED, value));
 		}

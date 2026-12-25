@@ -1576,11 +1576,11 @@ public class Classes {
 			} else if (val instanceof Float) {
 				return val;
 			} else if (val instanceof Number) {
-				return new Float(((Number)val).floatValue());
+				return Float.valueOf(((Number)val).floatValue());
 			} else if (val instanceof String) {
-				return new Float((String)val);
+				return Float.valueOf((String)val);
 			} else if (val instanceof Date) {
-				return new Float(((Date)val).getTime());
+				return Float.valueOf((float) ((Date)val).getTime());
 			}
 		} else if (Byte.class == cls || byte.class == cls) {
 			if (val == null) {
@@ -1588,9 +1588,9 @@ public class Classes {
 			} else if (val instanceof Byte) {
 				return val;
 			} else if (val instanceof Number) {
-				return new Byte(((Number)val).byteValue());
+				return Byte.valueOf(((Number)val).byteValue());
 			} else if (val instanceof String) {
-				return new Byte((String)val);
+				return Byte.valueOf((String)val);
 			}
 		} else if (Character.class == cls || char.class == cls) {
 			if (val == null) {
@@ -1598,10 +1598,10 @@ public class Classes {
 			} else if (val instanceof Character) {
 				return val;
 			} else if (val instanceof Number) {
-				return new Character((char)((Number)val).shortValue());
+				return Character.valueOf((char)((Number)val).shortValue());
 			} else if (val instanceof String) {
 				final String s = (String)val;
-				return s.length() > 0 ? new Character(s.charAt(0)): Objects.NULL_CHARACTER;
+				return s.length() > 0 ? Character.valueOf(s.charAt(0)): Objects.NULL_CHARACTER;
 			}
 		} else if (Date.class == cls) {
 			if (val == null) {

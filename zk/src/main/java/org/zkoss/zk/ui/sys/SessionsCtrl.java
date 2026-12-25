@@ -132,7 +132,7 @@ public class SessionsCtrl extends Sessions {
 		final int i = v != null ? v.intValue() + 1 : 1;
 		final int max = sess.getWebApp().getConfiguration().getSessionMaxRequests();
 		if (max < 0 || i <= max) {
-			sess.setAttribute(ATTR_REQUEST_COUNT, new Integer(i));
+			sess.setAttribute(ATTR_REQUEST_COUNT, Integer.valueOf(i));
 			return true;
 		}
 		return false;
@@ -149,7 +149,7 @@ public class SessionsCtrl extends Sessions {
 	public static void requestExit(Session sess) {
 		final Integer v = (Integer) sess.getAttribute(ATTR_REQUEST_COUNT);
 		final int i = v != null ? v.intValue() - 1 : 0;
-		sess.setAttribute(ATTR_REQUEST_COUNT, new Integer(i >= 0 ? i : 0));
+		sess.setAttribute(ATTR_REQUEST_COUNT, Integer.valueOf(i >= 0 ? i : 0));
 	}
 
 	private static final String ATTR_REQUEST_COUNT = "org.zkoss.zk.ui.sys.RequestCount";

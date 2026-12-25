@@ -24,6 +24,6 @@ public class ListboxSelectedIndexConverter extends AbstractSelectedIndexConverte
 	private static final long serialVersionUID = 201108171811L;
 
 	protected ListModel<?> getComponentModel(Listbox comp) {
-		return ((Listbox) comp).getModel();
+		return comp.getModel();
 	}
 }

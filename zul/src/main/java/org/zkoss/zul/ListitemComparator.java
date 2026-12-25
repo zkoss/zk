@@ -248,7 +248,7 @@ public class ListitemComparator implements Comparator, java.io.Serializable {
 			if (c instanceof String)
 				return ((String) c).toUpperCase();
 			if (c instanceof Character)
-				return new Character(Character.toUpperCase(((Character) c).charValue()));
+				return Character.valueOf(Character.toUpperCase(((Character) c).charValue()));
 		}
 		return c;
 	}

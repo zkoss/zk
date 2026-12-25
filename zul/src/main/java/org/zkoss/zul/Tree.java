@@ -2685,7 +2685,7 @@ public class Tree extends MeshElement {
 		Component curNode = lastNode;
 		while (!root.equals(curNode)) {
 			if (curNode instanceof Treeitem) {
-				l.add(0, new Integer(((Treeitem) curNode).getIndex()));
+				l.add(0, Integer.valueOf(((Treeitem) curNode).getIndex()));
 			}
 			curNode = curNode.getParent();
 		}

@@ -133,7 +133,7 @@ public class Out extends AbstractAction {
 			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
-					new Object[] { this, new Integer(ac.getLineNumber()) });
+					new Object[] { this, Integer.valueOf(ac.getLineNumber()) });
 
 		int len = _value != null ? _value.length() : 0;
 		if (len == 0 || (_nbsp && _value.trim().length() == 0)) {

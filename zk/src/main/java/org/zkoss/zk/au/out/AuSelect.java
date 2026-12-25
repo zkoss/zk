@@ -44,7 +44,7 @@ public class AuSelect extends AuResponse {
 	 * @param end the end position of the selection (excluded)
 	 */
 	public AuSelect(Component comp, int beg, int end) {
-		super("select", comp, new Object[] { comp, new Integer(beg), new Integer(end) });
+		super("select", comp, new Object[] { comp, Integer.valueOf(beg), Integer.valueOf(end) });
 	}
 
 	/** Default: zk.select (i.e., only one response of this class

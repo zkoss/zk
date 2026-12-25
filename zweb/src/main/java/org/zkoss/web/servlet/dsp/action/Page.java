@@ -62,7 +62,7 @@ public class Page extends AbstractAction {
 			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
-					new Object[] { this, new Integer(ac.getLineNumber()) });
+					new Object[] { this, Integer.valueOf(ac.getLineNumber()) });
 		if (_ctype != null)
 			ac.setContentType(_ctype);
 		else if (!ac.isIncluded() && _octype != null)

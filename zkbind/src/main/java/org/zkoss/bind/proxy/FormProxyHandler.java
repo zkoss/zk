@@ -85,7 +85,7 @@ public class FormProxyHandler<T> extends BeanProxyHandler<T> {
 		_defaultValues.put("getResetNullValue", null);
 		_defaultValues.put("getResetByteValue", (byte) 0);
 		_defaultValues.put("getResetShortValue", (short) 0);
-		_defaultValues.put("getResetIntValue", (int) 0);
+		_defaultValues.put("getResetIntValue", 0);
 		_defaultValues.put("getResetLongValue", 0L);
 		_defaultValues.put("getResetFloatValue", 0.0f);
 		_defaultValues.put("getResetDoubleValue", 0.0d);

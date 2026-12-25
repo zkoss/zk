@@ -36,6 +36,6 @@ public class AuMoveTo extends AuResponse {
 	 * @param y the top of the window (in pixels)
 	 */
 	public AuMoveTo(int x, int y) {
-		super("moveTo", new Integer[] { new Integer(x), new Integer(y) });
+		super("moveTo", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

@@ -249,7 +249,7 @@ public class Exceptions {
 		try {
 			return (Throwable)Classes.newInstance(targetExceptCls,
 				new Class[] {int.class, Object[].class, Throwable.class},
-				new Object[] {new Integer(code), fmtArgs, ex});
+				new Object[] {Integer.valueOf(code), fmtArgs, ex});
 		} catch (Exception e2) {
 			log.warn("Unable to wrap an exception in " + targetExceptCls, e2);
 			throw new SystemException(ex);
@@ -279,7 +279,7 @@ public class Exceptions {
 		try {
 			return (Throwable)Classes.newInstance(targetExceptCls,
 				new Class[] {int.class, Object.class, Throwable.class},
-				new Object[] {new Integer(code), fmtArg, ex});
+				new Object[] {Integer.valueOf(code), fmtArg, ex});
 		} catch (Exception e2) {
 			log.warn("Unable to wrap an exception in " + targetExceptCls, e2);
 			throw new SystemException(ex);
@@ -308,7 +308,7 @@ public class Exceptions {
 		try {
 			return (Throwable)Classes.newInstance(targetExceptCls,
 				new Class[] {int.class, Throwable.class},
-				new Object[] {new Integer(code), ex});
+				new Object[] {Integer.valueOf(code), ex});
 		} catch (Exception e2) {
 			log.warn("Unable to wrap an exception in " + targetExceptCls, e2);
 			throw new SystemException(ex);

@@ -423,7 +423,7 @@ public class Configuration {
 		}
 
 		if (!added) {
-			for (AggregationListener al : (List<AggregationListener>) Arrays.asList(_aggregations.toArray())) {
+			for (AggregationListener al : Arrays.asList(_aggregations.toArray())) {
 				if (al.isHandled(klass)) {
 					added = true;
 					break;

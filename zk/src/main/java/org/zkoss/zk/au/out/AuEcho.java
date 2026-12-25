@@ -93,10 +93,10 @@ public class AuEcho extends AuResponse {
 	private static Integer getKeyOfData(Component comp, Object data) {
 		Object[] inf = (Object[]) comp.getAttribute(Attributes.ECHO_DATA);
 		if (inf == null)
-			comp.setAttribute(Attributes.ECHO_DATA, inf = new Object[] { new Integer(0), new HashMap(4) });
+			comp.setAttribute(Attributes.ECHO_DATA, inf = new Object[] { Integer.valueOf(0), new HashMap(4) });
 		final Integer key = (Integer) inf[0];
 		((Map) inf[1]).put(key, data);
-		inf[0] = new Integer(key.intValue() + 1);
+		inf[0] = Integer.valueOf(key.intValue() + 1);
 		return key;
 	}
 

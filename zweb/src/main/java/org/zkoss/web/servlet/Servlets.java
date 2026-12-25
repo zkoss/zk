@@ -90,7 +90,7 @@ public class Servlets {
 	static {
 		boolean b = false;
 		try {
-			HttpSession.class.forName("javax.servlet.annotation.WebServlet");
+			Class.forName("javax.servlet.annotation.WebServlet");
 			b = true;
 		} catch (Throwable ex) {
 			// expected

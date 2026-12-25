@@ -69,7 +69,7 @@ public class Utils {
 		final List<Integer> vers = new LinkedList<Integer>();
 		for (int j = 0, len = version.length(); j < len;) {
 			int k = nextVerSeparator(version, j);
-			vers.add(new Integer(convertSubversion(version.substring(j, k))));
+			vers.add(Integer.valueOf(convertSubversion(version.substring(j, k))));
 			j = k + 1;
 		}
 

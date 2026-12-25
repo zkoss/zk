@@ -87,10 +87,10 @@ public class Set extends AbstractAction {
 			return;
 		if (nested)
 			throw new DspException(MWeb.DSP_NESTED_ACTION_NOT_ALLOWED,
-					new Object[] { this, new Integer(ac.getLineNumber()) });
+					new Object[] { this, Integer.valueOf(ac.getLineNumber()) });
 		if (_var == null)
 			throw new DspException(MWeb.DSP_ATTRIBUTE_REQUIRED,
-					new Object[] { this, "var", new Integer(ac.getLineNumber()) });
+					new Object[] { this, "var", Integer.valueOf(ac.getLineNumber()) });
 		ac.setAttribute(_var, _val, _scope);
 	}
 

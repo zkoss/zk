@@ -99,7 +99,7 @@ public class AuInvoke extends AuResponse {
 	 * @since 5.0.0
 	 */
 	public AuInvoke(Component comp, String function, int arg) {
-		super("invoke", comp, new Object[] { comp, function, new Integer(arg) });
+		super("invoke", comp, new Object[] { comp, function, Integer.valueOf(arg) });
 	}
 
 	/** Construct AuInvoke to call the peer widget's member function with
@@ -112,7 +112,7 @@ public class AuInvoke extends AuResponse {
 	 * @since 5.0.0
 	 */
 	public AuInvoke(Component comp, String function, double arg) {
-		super("invoke", comp, new Object[] { comp, function, new Double(arg) });
+		super("invoke", comp, new Object[] { comp, function, Double.valueOf(arg) });
 	}
 
 	/** Construct AuInvoke to call the peer widget's member function with

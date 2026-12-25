@@ -228,7 +228,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 				throw new java.io.FileNotFoundException("Failed to load the resource: " + path);
 				//have the includer to handle it
 			}
-			response.sendError(response.SC_NOT_FOUND, Encode.forJavaScript(Encode.forHtml(path)));
+			response.sendError(HttpServletResponse.SC_NOT_FOUND, Encode.forJavaScript(Encode.forHtml(path)));
 			return null;
 		}
 
@@ -428,7 +428,7 @@ public class WpdExtendlet extends AbstractExtendlet<Object> {
 						write(out, mold);
 						write(out, "']=");
 
-						String[] info = (String[]) moldInfos.get(uri);
+						String[] info = moldInfos.get(uri);
 						if (info != null) { //reuse
 							write(out, "[");
 							write(out, name);

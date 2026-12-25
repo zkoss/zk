@@ -1582,7 +1582,7 @@ public class DesktopImpl implements Desktop, DesktopCtrl, java.io.Serializable {
 				_spush = null;
 				--cnt;
 			}
-			_sess.setAttribute(ATTR_PUSH_COUNT, new Integer(cnt));
+			_sess.setAttribute(ATTR_PUSH_COUNT, Integer.valueOf(cnt));
 		} else if (enable) {
 			//B65-ZK-1840 make sure the serverpush resumes in case stopped during that executions
 			_spushShallStop = false;

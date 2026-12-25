@@ -329,7 +329,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 	 */
 	public void setText(String value) throws WrongValueException {
 		if (_auxinf != null && _auxinf.maxlength > 0 && value != null && value.length() > _auxinf.maxlength)
-			throw new WrongValueException(this, MZul.STRING_TOO_LONG, new Integer(_auxinf.maxlength));
+			throw new WrongValueException(this, MZul.STRING_TOO_LONG, Integer.valueOf(_auxinf.maxlength));
 
 		final Object val = coerceFromString(value);
 
@@ -940,7 +940,7 @@ public abstract class InputElement extends XulElement implements Constrainted, R
 
 	private void setValueByClient(Object value, String valstr) {
 		if (_auxinf != null && _auxinf.maxlength > 0 && valstr != null && valstr.length() > _auxinf.maxlength)
-			throw new WrongValueException(this, MZul.STRING_TOO_LONG, new Integer(_auxinf.maxlength));
+			throw new WrongValueException(this, MZul.STRING_TOO_LONG, Integer.valueOf(_auxinf.maxlength));
 
 		final boolean same = Objects.equals(_value, value);
 		boolean errFound = false;

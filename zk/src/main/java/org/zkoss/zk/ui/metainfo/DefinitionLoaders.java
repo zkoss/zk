@@ -880,7 +880,7 @@ public class DefinitionLoaders {
 			try {
 				final int v = Integer.parseInt(val);
 				if (!positiveOnly || v > 0)
-					return new Integer(v);
+					return Integer.valueOf(v);
 				log.warn("Ignored: the " + subnm + " element must be a positive number, not " + val + ", at "
 						+ el.getLocator());
 			} catch (NumberFormatException ex) {

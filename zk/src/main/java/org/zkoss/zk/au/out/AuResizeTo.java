@@ -36,6 +36,6 @@ public class AuResizeTo extends AuResponse {
 	 * @param y the height of the window (in pixels)
 	 */
 	public AuResizeTo(int x, int y) {
-		super("resizeTo", new Integer[] { new Integer(x), new Integer(y) });
+		super("resizeTo", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

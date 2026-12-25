@@ -121,7 +121,7 @@ public class InterpreterServlet extends HttpServlet {
 		final Object old = Charsets.setup(request, response, _charset);
 		final ServletContext ctx = getServletContext();
 		try {
-			final Interpretation cnt = (Interpretation) ResourceCaches.get(getCache(), ctx, path, null);
+			final Interpretation cnt = ResourceCaches.get(getCache(), ctx, path, null);
 			if (cnt == null) {
 				if (Https.isIncluded(request))
 					log.error("Not found: {}", path);

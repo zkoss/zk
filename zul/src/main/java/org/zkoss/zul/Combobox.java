@@ -177,7 +177,7 @@ public class Combobox extends Textbox {
 		if (val.length() > 0 && constr != null && constr instanceof SimpleConstraint
 				&& (((SimpleConstraint) constr).getFlags() & SimpleConstraint.STRICT) != 0) {
 			for (Iterator<Comboitem> it = getItems().iterator(); it.hasNext();) {
-				final String label = ((Comboitem) it.next()).getLabel();
+				final String label = it.next().getLabel();
 				if (val.equalsIgnoreCase(label))
 					return label;
 			}
@@ -1246,7 +1246,7 @@ public class Combobox extends Textbox {
 								return null;
 							else {
 								Set<Object> s = new LinkedHashSet<Object>();
-								s.add(_model.getElementAt(((Comboitem) items.iterator().next()).getIndex()));
+								s.add(_model.getElementAt(items.iterator().next().getIndex()));
 								return s;
 							}
 						}
@@ -1258,7 +1258,7 @@ public class Combobox extends Textbox {
 					});
 			Comboitem oldSel = _selItem;
 			Set<Comboitem> selItems = evt.getSelectedItems();
-			_selItem = selItems != null && !selItems.isEmpty() ? (Comboitem) selItems.iterator().next() : null;
+			_selItem = selItems != null && !selItems.isEmpty() ? selItems.iterator().next() : null;
 			if (getModel() instanceof ListSubModel && _selItem == null && ((List) request.getData().get("items")).size() != 0) {
 				_selItem = oldSel; // selItem might be missing when new items are created in the same AU, sync back
 				if (selItems != null) {

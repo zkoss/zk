@@ -216,12 +216,12 @@ public class FieldComparator implements Comparator, Serializable {
 			if (c instanceof String)
 				return ((String) c).toUpperCase();
 			if (c instanceof Character)
-				return new Character(Character.toUpperCase(((Character) c).charValue()));
+				return Character.valueOf(Character.toUpperCase(((Character) c).charValue()));
 		} else if ("LOWER".equals(func)) {
 			if (c instanceof String)
 				return ((String) c).toLowerCase(java.util.Locale.ENGLISH);
 			if (c instanceof Character)
-				return new Character(Character.toLowerCase(((Character) c).charValue()));
+				return Character.valueOf(Character.toLowerCase(((Character) c).charValue()));
 		}
 		return c;
 	}

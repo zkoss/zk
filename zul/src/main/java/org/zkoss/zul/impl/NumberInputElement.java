@@ -347,7 +347,7 @@ public abstract class NumberInputElement extends FormatInputElement {
 			}
 		}
 
-		return new Object[] { (sb != null ? sb.toString() : val), new Integer(divscale) };
+		return new Object[] { (sb != null ? sb.toString() : val), Integer.valueOf(divscale) };
 	}
 
 	private static HashMap<String, PropertyAccess> _properties = new HashMap<String, PropertyAccess>(2);

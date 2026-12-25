@@ -55,7 +55,7 @@ public class Doublespinner extends NumberInputElement {
 	 */
 	public Doublespinner(double value) throws WrongValueException {
 		this();
-		setValue(new Double(value));
+		setValue(Double.valueOf(value));
 	}
 
 	/** Returns the value, or null if the input is empty.
@@ -170,7 +170,7 @@ public class Doublespinner extends NumberInputElement {
 			double divscale = vals[1] != null ? ((Integer) vals[1]).intValue() : 0;
 			while (v != 0 && --divscale >= 0)
 				v /= 10;
-			return new Double(v);
+			return Double.valueOf(v);
 		} catch (NumberFormatException ex) {
 			throw showCustomError(new WrongValueException(this, MZul.NUMBER_REQUIRED, value));
 		}
@@ -184,7 +184,7 @@ public class Doublespinner extends NumberInputElement {
 
 	protected Object unmarshall(Object value) {
 		if (value instanceof Integer) {
-			return new Double(((Integer) value).doubleValue());
+			return Double.valueOf(((Integer) value).doubleValue());
 		}
 		return value;
 	}

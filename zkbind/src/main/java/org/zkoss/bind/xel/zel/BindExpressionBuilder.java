@@ -109,7 +109,7 @@ public class BindExpressionBuilder extends ExpressionBuilder {
 			}
 
 			final Iterator<String> it = series.iterator();
-			final String prop = (String) it.next();
+			final String prop = it.next();
 			final Binder binder = binding.getBinder();
 			final Tracker tracker = ((BinderCtrl) binder).getTracker();
 

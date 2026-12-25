@@ -146,7 +146,7 @@ public class WaferMapModel extends AbstractChartModel {
 		if (_values == null) {
 			_values = new HashMap<IntPair, Number>();
 		}
-		_values.put(new IntPair(x, y), new Integer(value));
+		_values.put(new IntPair(x, y), Integer.valueOf(value));
 		fireEvent(ChartDataEvent.CHANGED, null, null, -1, -1, null);
 	}
 

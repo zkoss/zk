@@ -136,7 +136,7 @@ public class Doublebox extends NumberInputElement {
 	 * @exception WrongValueException if the constraint rejects the value
 	 */
 	public void setValue(double value) throws WrongValueException {
-		setValue(new Double(value));
+		setValue(Double.valueOf(value));
 	}
 
 	public String getZclass() {
@@ -145,7 +145,7 @@ public class Doublebox extends NumberInputElement {
 
 	public Object unmarshall(Object value) {
 		return value instanceof Number //sometimes JSON might interpret value to Integer
-				? new Double(((Number) value).doubleValue()) : value;
+				? Double.valueOf(((Number) value).doubleValue()) : value;
 	}
 
 	/**
@@ -198,7 +198,7 @@ public class Doublebox extends NumberInputElement {
 			int divscale = vals[1] != null ? ((Integer) vals[1]).intValue() : 0;
 			if (divscale > 0)
 				v /= Math.pow(10, divscale);
-			return new Double(v);
+			return Double.valueOf(v);
 		} catch (NumberFormatException ex) {
 			throw showCustomError(new WrongValueException(this, MZul.NUMBER_REQUIRED, value));
 		}

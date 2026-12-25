@@ -153,7 +153,7 @@ public class Maps {
 					//res.token.length() could be zero
 					if (Strings.skipWhitespaces(line, res.next) < len)
 						throw new IllegalSyntaxException("Invalid nest: '{' must be the last character, line "+lno);
-					prefixes.add(new Integer(res.token.length()));
+					prefixes.add(Integer.valueOf(res.token.length()));
 					prefix = prefix != null ? prefix + res.token: res.token;
 					continue;
 				}
@@ -610,7 +610,7 @@ public class Maps {
 	}
 	private static final IllegalSyntaxException
 	newIllegalSyntaxException(int code, char cc, String src) {
-		return new IllegalSyntaxException(code, new Object[] {new Character(cc), src});
+		return new IllegalSyntaxException(code, new Object[] {Character.valueOf(cc), src});
 	}
 	private static class Token {
 		/** The next position right after token. */

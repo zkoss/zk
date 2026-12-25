@@ -68,7 +68,7 @@ public class RhinoInterpreter extends GenericInterpreter {
 		if (val == Scriptable.NOT_FOUND || val == Undefined.instance || val instanceof ScriptableObject || val == null)
 			return null;
 
-		return Context.getCurrentContext().jsToJava(val, ScriptRuntime.ObjectClass);
+		return Context.jsToJava(val, ScriptRuntime.ObjectClass);
 	}
 
 	protected void set(String name, Object value) {

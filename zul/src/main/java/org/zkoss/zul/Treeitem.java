@@ -651,15 +651,15 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		int visit = visited != null ? visited.intValue() + 1 : 1;
 		boolean shoulbBeVisited = ofs < visit + count;
 		if (visited == null)
-			visited = new Integer(shoulbBeVisited ? 1 : count + 1);
+			visited = Integer.valueOf(shoulbBeVisited ? 1 : count + 1);
 		else
-			visited = new Integer(visited.intValue() + (shoulbBeVisited ? 1 : count + 1));
+			visited = Integer.valueOf(visited.intValue() + (shoulbBeVisited ? 1 : count + 1));
 
 		Integer total = (Integer) tree.getAttribute(Attributes.VISITED_ITEM_TOTAL);
 		if (total == null)
-			total = new Integer(count + 1);
+			total = Integer.valueOf(count + 1);
 		else
-			total = new Integer(total.intValue() + count + 1);
+			total = Integer.valueOf(total.intValue() + count + 1);
 		tree.setAttribute(Attributes.VISITED_ITEM_COUNT, visited);
 		tree.setAttribute(Attributes.VISITED_ITEM_TOTAL, total);
 		return shoulbBeVisited;
@@ -672,9 +672,9 @@ public class Treeitem extends XulElement implements org.zkoss.zk.ui.ext.Disable 
 		if (ofs < visited.intValue()) {
 			Integer renderedCount = (Integer) tree.getAttribute(Attributes.RENDERED_ITEM_COUNT);
 			if (renderedCount == null)
-				renderedCount = new Integer(1);
+				renderedCount = Integer.valueOf(1);
 			else
-				renderedCount = new Integer(renderedCount.intValue() + 1);
+				renderedCount = Integer.valueOf(renderedCount.intValue() + 1);
 			tree.setAttribute(Attributes.RENDERED_ITEM_COUNT, renderedCount);
 			return true;
 		}

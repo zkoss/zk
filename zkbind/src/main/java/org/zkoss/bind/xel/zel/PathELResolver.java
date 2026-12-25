@@ -61,7 +61,7 @@ public class PathELResolver extends ELResolver {
 		if (numOfKids != null) {
 			//maintain the number of kids
 			int nums = numOfKids.intValue() - 1;
-			numOfKids = new Integer(nums);
+			numOfKids = Integer.valueOf(nums);
 			ctx.putContext(Integer.class, numOfKids);
 
 			//maintain the form path field
@@ -89,7 +89,7 @@ public class PathELResolver extends ELResolver {
 
 			//maintain the number of kids
 			int nums = numOfKids.intValue() - 1;
-			numOfKids = new Integer(nums);
+			numOfKids = Integer.valueOf(nums);
 			ctx.putContext(Integer.class, numOfKids);
 
 			//maintain the form path field

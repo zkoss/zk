@@ -36,6 +36,6 @@ public class AuMoveBy extends AuResponse {
 	 * @param y the offset in the vertical direction (in pixels)
 	 */
 	public AuMoveBy(int x, int y) {
-		super("moveBy", new Integer[] { new Integer(x), new Integer(y) });
+		super("moveBy", new Integer[] { Integer.valueOf(x), Integer.valueOf(y) });
 	}
 }

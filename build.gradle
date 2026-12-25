@@ -123,6 +123,32 @@ if (project.ext['gradleFrontendSkip'] == 'false') {
 	classes.dependsOn buildESLintPlugin
 }
 
+// lintJava: javac -Xstdout writes its errors to the report as well, so a failed compile prints them
+abstract class LintJavaCompile extends JavaCompile {
+	@OutputFile
+	abstract RegularFileProperty getReport()
+
+	@Override
+	protected void compile(InputChanges inputs) {
+		def report = getReport().get().asFile
+		report.parentFile.mkdirs()
+		try {
+			super.compile(inputs)
+		} catch (e) {
+			if (report.exists()) {
+				def inError = false
+				def errors = report.readLines().findAll { line ->
+					if (line =~ /^(\S.*: )?(error|warning): |^\d+ (error|warning)s?$/)
+						inError = line =~ /(^|: )error: /
+					inError
+				}
+				logger.error(errors.join('\n') + "\n(all output in $report)")
+			}
+			throw e
+		}
+	}
+}
+
 // ZK-6167: the root project applies 'java' too, and subprojects {} does not cover it
 tasks.withType(JavaCompile).configureEach {
 	options.release = jdkVersion as int
@@ -177,20 +203,22 @@ subprojects {
 	tasks.withType(JavaCompile) {
 		options.release = jdkVersion as int
 		options.encoding = 'UTF-8'
-		// doclint reports a missing comment as a warning, so checkDoclint must keep warnings
-		options.warnings = name == 'checkDoclint'
+		// doclint reports a missing comment as a warning, and lintJava counts the warnings
+		options.warnings = name in ['checkDoclint', 'lintJava']
 	}
+
+	// third-party, copied or generated sources
+	def foreignJavaSources = ['org/zkoss/zel/**', 'org/zkoss/bind/paranamer/**', 'org/zkoss/idom/Verifier.java',
+			'org/zkoss/json/JSONArray.java', 'org/zkoss/json/JSONObject.java', 'org/zkoss/json/JSONValue.java',
+			'org/zkoss/json/parser/**', 'org/zkoss/mesg/MCommon.java', 'org/zkoss/web/mesg/MWeb.java',
+			'org/zkoss/zk/mesg/MZk.java', 'org/zkoss/zul/mesg/MZul.java']
 
 	task checkDoclint(type: JavaCompile) {
 		// newer JDKs also report default constructors and class type parameters
 		setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
 		source 'src/main/java'
 		include '**/*.java'
-		// third-party, copied or generated sources
-		exclude 'org/zkoss/zel/**', 'org/zkoss/bind/paranamer/**', 'org/zkoss/idom/Verifier.java',
-				'org/zkoss/json/JSONArray.java', 'org/zkoss/json/JSONObject.java', 'org/zkoss/json/JSONValue.java',
-				'org/zkoss/json/parser/**', 'org/zkoss/mesg/MCommon.java', 'org/zkoss/web/mesg/MWeb.java',
-				'org/zkoss/zk/mesg/MZk.java', 'org/zkoss/zul/mesg/MZul.java'
+		exclude foreignJavaSources
 		// internal impl packages, except the ones applications extend
 		exclude { e ->
 			def f = e.relativePath.pathString
@@ -207,6 +235,24 @@ subprojects {
 				'-Xmaxwarns', '100000', '-Xmaxerrs', '100000', '-Werror']
 	}
 	check.dependsOn(checkDoclint)
+
+	task lintJava(type: LintJavaCompile) {
+		// another JDK reports other warnings
+		setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
+		source 'src/main/java'
+		include '**/*.java'
+		exclude foreignJavaSources
+		classpath = sourceSets.main.compileClasspath + sourceSets.main.output.classesDirs
+		destinationDirectory = layout.buildDirectory.dir('tmp/lintJava')
+		report = layout.buildDirectory.file('reports/lintJava/javac.txt')
+		options.incremental = false
+		// the javac command takes -Xstdout, the compiler API does not; English, as check-java-lint.js reads it
+		options.fork = true
+		options.forkOptions.executable = "${System.getProperty('java.home')}/bin/javac"
+		options.forkOptions.jvmArgs = ['-J-Duser.language=en']
+		options.compilerArgs = ['-proc:none', '-implicit:none', '-Xlint:all,-fallthrough',
+				'-Xmaxwarns', '100000', '-Xmaxerrs', '100000', '-Xstdout', report.get().asFile.path]
+	}
 
 	checkstyle {
 		toolVersion '10.18.1'
@@ -547,6 +593,22 @@ task csscheck(type: NpmTask, dependsOn: 'npm_install') {
 	args =['run', 'lint:css']
 }
 check.dependsOn(csscheck)
+
+task checkJavaLint(type: Exec, dependsOn: 'npm_install') {
+	def lints = { subprojects.collect { it.tasks.findByName('lintJava') }.findAll() }
+	dependsOn lints
+	setOnlyIf { JavaVersion.current() == JavaVersion.toVersion(jdkVersion) }
+	commandLine 'node', "$rootDir/scripts/check-java-lint.js", '--root', "$rootDir"
+	if (project.hasProperty('javaLintBase'))
+		args '--base', project.property('javaLintBase')
+	if (project.hasProperty('javaLintUpdate'))
+		args '--update'
+	// zel has no report: its sources are all third-party
+	doFirst {
+		args lints().findAll { !it.source.isEmpty() }.collectMany { ['--report', "${relativePath(it.project.projectDir)}=${it.report.get().asFile}"] }
+	}
+}
+check.dependsOn(checkJavaLint)
 
 // Version Check
 def fileCheck(file, regex) {

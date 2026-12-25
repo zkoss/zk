@@ -55,7 +55,7 @@ public class Spinner extends NumberInputElement {
 	 */
 	public Spinner(int value) throws WrongValueException {
 		this();
-		setValue(new Integer(value));
+		setValue(Integer.valueOf(value));
 	}
 
 	/** Returns the value, or null if the input is empty.
@@ -169,7 +169,7 @@ public class Spinner extends NumberInputElement {
 			int divscale = vals[1] != null ? ((Integer) vals[1]).intValue() : 0;
 			while (v != 0 && --divscale >= 0)
 				v /= 10;
-			return new Integer(v);
+			return Integer.valueOf(v);
 		} catch (NumberFormatException ex) {
 			throw showCustomError(new WrongValueException(this, MZul.NUMBER_REQUIRED, value));
 		}
