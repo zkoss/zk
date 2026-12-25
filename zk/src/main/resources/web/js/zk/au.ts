@@ -563,7 +563,10 @@ export namespace au_global {
 			var msg = msgzk[msgCode] as string;
 			const errMsg = (msg ? msg : msgCode) + '\n' + (msg2 ? msg2 + ': ' : '') + (cmd || '')
 				+ (ex ? '\n' + _exmsg(ex) : '');
-			ex ? zk.error(ex, false, errMsg) : zk.error(errMsg);
+			if (ex)
+				zk.error(ex, false, errMsg);
+			else
+				zk.error(errMsg);
 		}
 		/**
 		 * Returns the URI for the specified error.
@@ -1323,9 +1326,6 @@ export namespace au_global {
 				//handle MSIE's buggy HTTP status codes
 				//http://msdn2.microsoft.com/en-us/library/aa385465(VS.85).aspx
 				switch (rstatus) { //auto-retry for certain case
-					default:
-						if (!zAu.ajaxReqTries) break;
-					//fall through
 					case 12002: //server timeout
 					case 12030: //http://danweber.blogspot.com/2007/04/ie6-and-error-code-12030.html
 					case 12031:
@@ -1334,7 +1334,9 @@ export namespace au_global {
 					case 13030:
 					case 503: //service unavailable
 						if (!zAu.ajaxReqTries) zAu.ajaxReqTries = 3; //two more try
-						if (--zAu.ajaxReqTries) {
+					//fall through
+					default:
+						if (zAu.ajaxReqTries && --zAu.ajaxReqTries) {
 							zAu.ajaxReqResend(reqInf, zk.resendTimeout);
 							return true;
 						}

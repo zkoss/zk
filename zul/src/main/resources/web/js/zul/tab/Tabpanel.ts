@@ -162,14 +162,12 @@ export class Tabpanel extends zul.ContainerWidget {
 	 * @internal
 	 */
 	getPanelContentHeight_(): number {
-		// NOTE: Adding undefined to a number results in NaN. If any argument of
-		// Math.max is undefined, the result is NaN. Fortunately, zul.tab.Tabs.prototype._fixHgh
-		// validates the return value of this function before using it.
+		// NaN is tolerated: zul.tab.Tabs.prototype._fixHgh validates the return value of this function.
 		const node = this.$n(),
 			tabpanelsNode = this.parent?.$n(),
-			panelContentHeight = (tabpanelsNode?.scrollHeight!) + zk(tabpanelsNode).padBorderHeight();
+			panelContentHeight = (tabpanelsNode?.scrollHeight ?? NaN) + zk(tabpanelsNode).padBorderHeight();
 
-		return Math.max(node?.offsetHeight!, panelContentHeight); // B50-ZK-298: concern panel height
+		return Math.max(node?.offsetHeight ?? NaN, panelContentHeight); // B50-ZK-298: concern panel height
 	}
 
 	/** @internal */

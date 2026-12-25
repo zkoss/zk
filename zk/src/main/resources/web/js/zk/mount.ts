@@ -356,7 +356,7 @@ function mtBL1(): void {
 	zk.booted = true;
 	zk.mounting = false;
 	doAfterMount(mtBL1);
-	_paci && ++_paci.s;
+	if (_paci) ++_paci.s;
 	if (!zk.clientinfo) {// if existed, the endProcessing() will be invoked after onResponse()
 		zk.endProcessing();
 	} else {

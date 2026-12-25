@@ -359,7 +359,10 @@ export class Tabs extends zul.Widget {
 				return;
 			} else {
 				//high speed scroll, need break
-				move < step ? goscroll(tabs, to, move) : goscroll(tabs, to, step);
+				if (move < step)
+					goscroll(tabs, to, move);
+				else
+					goscroll(tabs, to, step);
 				move -= step;
 				move = move < 0 ? 0 : move;
 			}

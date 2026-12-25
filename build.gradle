@@ -296,7 +296,7 @@ subprojects {
 		workingDir = rootDir
 		// ZK-6327: the ESLint warning count of each module (missing = 0); jscheck fails when a module's
 		// count rises above its entry, so lower the entry after fixing warnings
-		def eslintMaxWarnings = [zk: 359, zul: 118, zkbind: 3]
+		def eslintMaxWarnings = [zk: 355, zul: 107, zkbind: 3]
 		args =['run', 'lint', '--', "$projectDir/$resources/web/js", '--max-warnings', "${eslintMaxWarnings[project.name] ?: 0}"]
 	}
 

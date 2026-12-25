@@ -81,8 +81,8 @@ function _tt_clearClosing_(): void {
 function _tt_open_(event: zk.Event): undefined {
 	var inf = _tt_inf;
 	if (inf) {
-		_tt_tip = inf.tip,
-			_tt_ref = inf.ref;
+		_tt_tip = inf.tip;
+		_tt_ref = inf.ref;
 		_tt_inf = undefined;
 
 		var n = _tt_ref.$n();

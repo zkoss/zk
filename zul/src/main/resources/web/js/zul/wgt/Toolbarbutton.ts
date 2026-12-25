@@ -171,8 +171,12 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 			const doDisable = (): void => {
 				if (this.desktop) {
 					jq(this.$n_()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
-					if (this._upload)
-						value ? _cleanUpld(this) : _initUpld(this);
+					if (this._upload) {
+						if (value)
+							_cleanUpld(this);
+						else
+							_initUpld(this);
+					}
 				}
 			};
 

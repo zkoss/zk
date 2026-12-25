@@ -109,7 +109,10 @@ export class Radio extends zul.wgt.Checkbox {
 			var n = this.$n<HTMLInputElement>('real');
 			if (n) {
 				n.checked = checked || false;
-				checked ? jq(n).attr('checked', 'checked') : jq(n).removeAttr('checked');
+				if (checked)
+					jq(n).attr('checked', 'checked');
+				else
+					jq(n).removeAttr('checked');
 				this.clearStateClassName_();
 				jq(this.$n_()).addClass(this.getClassNameByState_());
 				// Bug ZK-622
