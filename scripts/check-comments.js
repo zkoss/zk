@@ -1338,6 +1338,11 @@ if (require.main === module) {
 module.exports = {
 	BASELINE_REL,
 	isCommentedOutCode,
+	gitExec,
+	gitShowOptional,
+	resolveBaseRef,
+	getChanges,
+	isPlainObject,
 	analyzeFile,
 	parseBaselineFile,
 	formatBaseline,

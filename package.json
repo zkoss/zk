@@ -19,6 +19,7 @@
     "postpublish:dts": "cp jsdoc/README.md build/dts && cd build/dts && npm publish",
     "lint:css": "stylelint \"zul/src/main/resources/web/**/*.css\"",
     "check:comments": "node scripts/check-comments.js",
+    "check:tsc": "node scripts/check-tsc.js",
     "build:icon-catalog": "node scripts/build-css.js --module zul --icon-catalog"
   },
   "author": "Potix",

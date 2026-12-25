@@ -103,11 +103,11 @@ export function $(n: string | HTMLElement | zk.Event | JQuery.Event, opts?: Bind
 }
 zkbind.$ = $;
 
-function _fixCommandName(prefix: string, cmd: string, opts: zk.EventOptions, prop: string): void {
+function _fixCommandName(prefix: string, cmd: string, opts: zk.EventOptions, prop: 'duplicateIgnore' | 'repeatIgnore'): void {
 	if (opts[prop]) {
-		var ignores = {};
+		var ignores: Record<string, boolean> = {};
 		ignores[prefix + cmd] = true;
-		opts[prop] = ignores;
+		opts[prop] = ignores as never;
 	}
 }
 
