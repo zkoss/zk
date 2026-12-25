@@ -60,7 +60,7 @@ public class WriterOutputStream extends OutputStream {
 		_writer.write(new String(b, _charset));
 	}
 	public void write(byte[] b, int off, int len) throws IOException {
-		_writer.write(new String(b, 0, b.length, _charset));
+		_writer.write(new String(b, off, len, _charset));
 	}
 	public void write(int b) throws IOException {
 		if (_type != 0) {
