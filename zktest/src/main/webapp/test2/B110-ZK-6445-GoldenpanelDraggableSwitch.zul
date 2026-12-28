@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelDraggableSwitch.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 09:56:06 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Drops" lists the panels that sent onPanelDrop.
+		1. Click "A: draggable = false", then "A: closable = false". The tab "Panel A" cannot be dragged.
+		   Click "A: draggable = true" and drag the tab "Panel A" onto the tab "Panel C": the two panels are stacked and "Drops" shows A.
+		2. The tab "Panel C" cannot be dragged. Click "C: draggable = true": no error message shows.
+		   Drag the tab "Panel C" onto the tab "Panel B": the two panels are stacked and "Drops" shows C.
+		3. Click "A: draggable = false", then the close icon of the tab "Panel A": the panel and its tab are gone.
+		4. Click "A: draggable = false", then "move A to the stack of B": no error message shows and the two panels are stacked.
+		   The tab "Panel A" cannot be dragged.
+		5. Click "A: draggable = false", then "redraw the layout": no error message shows and the tab "Panel A" cannot be dragged.
+		6. Click "A: draggable = false". Press the tab "Panel A", move the mouse onto the tab "Panel C" and release.
+		   Close "Panel B" and click "show areas": the areas are "A C".
+		7. Drag the tab "Panel A" onto the tab "Panel C": the two panels are stacked. Click "A: draggable = false":
+		   no error message shows and the tab "Panel A" cannot be dragged. Click "A: draggable = true": it can be dragged again.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" onPanelDrop='drops.setValue(drops.getValue() + "A")'>A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C" draggable="false" onPanelDrop='drops.setValue(drops.getValue() + "C")'>C</goldenpanel>
+	</goldenlayout>
+	<button id="offA" label="A: draggable = false" onClick="pa.setDraggable(false)"/>
+	<button id="onA" label="A: draggable = true" onClick="pa.setDraggable(true)"/>
+	<button id="closableA" label="A: closable = false" onClick="pa.setClosable(false)"/>
+	<button id="onC" label="C: draggable = true" onClick="pc.setDraggable(true)"/>
+	<button id="moveA" label="move A to the stack of B" onClick='gl.movePanel(pa, pb, "stack")'/>
+	<button id="redraw" label="redraw the layout" onClick="gl.invalidate()"/>
+	<button id="showAreas" label="show areas" onClick='areas.setValue("" + gl.getAreas())'/>
+	<separator/>
+	Drops: <label id="drops"/>
+	<separator/>
+	Areas: <label id="areas"/>
+</zk>
