@@ -352,12 +352,13 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	/** Adds the `disabled`, `multiple`, `selectedIndex`, `size` and `name` attributes. */
 	override domAttrs_(no?: zk.DomAttrsOptions): string {
 		let v;
+		const name = this.getName();
 		return super.domAttrs_(no)
 			+ (this.isDisabled() ? ' disabled="disabled"' : '')
 			+ (this.isMultiple() ? ' multiple="multiple"' : '')
 			+ ((v = this.getSelectedIndex()) > -1 ? ' selectedIndex="' + v + '"' : '')
 			+ ((v = this.getRows()) > 0 ? ' size="' + v + '"' : '')
-			+ ((v = this.getName()) ? ' name="' + v + '"' : '');
+			+ (name ? ' name="' + zUtl.encodeXMLAttribute(name) + '"' : '');
 	}
 
 	/** Binds the widget and registers the `change`, focus and blur handlers. */
