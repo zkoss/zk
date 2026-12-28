@@ -333,7 +333,7 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 		return super.domAttrs_(no)
 			+ (this.isDisabled() ? ' disabled="disabled"' : '')
 			+ (index > -1 ? ` selectedIndex="${index}"` : '')
-			+ (name ? ' name="' + name + '"' : '')
+			+ (name ? ' name="' + zUtl.encodeXMLAttribute(name) + '"' : '')
 			+ (this._multiple ? ' multiple="multiple" style="height: auto; padding: 0;"' : '');
 	}
 }
