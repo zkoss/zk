@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelDraggableRestore.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "draggable = false". The tab "Panel A" cannot be dragged.
+		2. Click "draggable = true". No error message shows.
+		3. Drag the tab "Panel A" onto the tab "Panel B". "dropped" shows below the buttons.
+		4. Reload and open the browser console. Click "draggable = false", "closable = false", then "draggable = true".
+		   No error message shows.
+		5. Drag the tab "Panel A" onto the tab "Panel B". No error is logged.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" onPanelDrop='msg.setValue("dropped")'>A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+	</goldenlayout>
+	<button id="off" label="draggable = false" onClick="pa.setDraggable(false)"/>
+	<button id="on" label="draggable = true" onClick="pa.setDraggable(true)"/>
+	<button id="closable" label="closable = false" onClick="pa.setClosable(false)"/>
+	<separator/>
+	<label id="msg"/>
+</zk>
