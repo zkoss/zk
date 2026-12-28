@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-FrozenSizeTimerUnbound.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<script><![CDATA[
+		window.z30Errors = [];
+		window.addEventListener('error', function (evt) {
+			window.z30Errors.push('' + evt.message);
+			zk.log(evt.message);
+		});
+		window.z30SizeThenRemove = function (id) {
+			var frozen = zk.Widget.$('$' + id);
+			zWatch.fireDown('onSize', frozen.parent);
+			frozen.detach();
+		};
+	]]></script>
+	<label multiline="true">
+		1. Click "size the first grid, then remove its frozen". No JavaScript error is logged.
+		2. Click "size the second grid, then remove its frozen". No JavaScript error is logged.
+	</label>
+	<button id="b1" label="size the first grid, then remove its frozen" w:onClick="z30SizeThenRemove('fz1')"/>
+	<button id="b2" label="size the second grid, then remove its frozen" w:onClick="z30SizeThenRemove('fz2')"/>
+	<grid id="g1" width="400px">
+		<frozen id="fz1" columns="1"/>
+		<columns>
+			<column label="A" width="150px"/>
+			<column label="B" width="150px"/>
+			<column label="C" width="150px"/>
+			<column label="D" width="150px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="a1"/>
+				<label value="b1"/>
+				<label value="c1"/>
+				<label value="d1"/>
+			</row>
+		</rows>
+	</grid>
+	<grid id="g2" width="400px">
+		<custom-attributes org.zkoss.zul.frozen.smooth="false"/>
+		<frozen id="fz2" columns="1"/>
+		<columns>
+			<column label="A" width="150px"/>
+			<column label="B" width="150px"/>
+			<column label="C" width="150px"/>
+			<column label="D" width="150px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="a2"/>
+				<label value="b2"/>
+				<label value="c2"/>
+				<label value="d2"/>
+			</row>
+		</rows>
+	</grid>
+</zk>

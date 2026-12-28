@@ -454,6 +454,7 @@ export class Frozen extends zul.Widget {
 		if (p._nativebar)
 			this._syncFrozenCellsPosition();
 		setTimeout(() => {
+			if (!this.desktop) return;
 			this._freezeRightColumns();
 			this._onSizeLater();
 		});
@@ -485,6 +486,7 @@ export class Frozen extends zul.Widget {
 
 		// Bug 3218078, to do the sizing after the 'setAttr' command
 		setTimeout(() => {
+			if (!this.desktop) return;
 			_onSizeLater(this);
 			this._syncFrozenNow();
 		});
