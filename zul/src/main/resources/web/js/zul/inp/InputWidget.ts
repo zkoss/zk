@@ -574,7 +574,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		// bug ZK-1695: need to focus input and set selection range in Firefox
 		var inpNode = this.getInputNode();
 		if (inpNode) { // ZK-4538: can't be focused anyway unless rendered
-			if (zk.currentFocus != inpNode as unknown) // FIXME: comparing a zk.Widget with a HTMLElement?
+			if (document.activeElement != inpNode)
 				this.focus_();
 
 			if (start == null && end == null)
@@ -1432,7 +1432,7 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 			if (inp) {
 				var zkinp = zk(inp);
 				// IE/Edge would get caretPos as 0 if not getting focus first
-				if (zk.currentFocus != inp as unknown) // FIXME: comparing a zk.Widget with a HTMLElement?
+				if (document.activeElement != inp)
 					zkinp.focus();
 				var caretPos = zkinp.getSelectionRange()[0],
 					txt = this.getText(),

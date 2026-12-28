@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-InputSelectRefocus.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<script><![CDATA[
+		window.z19SelectWhileAnimating = function () {
+			jq(zk.Widget.$('$bar').$n()).animate({opacity: 0.2}, 3000);
+			zk.Widget.$('$a').select(0, 1);
+		};
+	]]></script>
+	<label multiline="true">
+		1. Click the button, then at once click into the first textbox and wait.
+		2. After 3 seconds the grey bar starts to fade and the first character of the first textbox is selected.
+		3. While the bar fades (3 seconds), press Tab. The focus moves to the second textbox.
+		4. When the bar has stopped fading, the focus is still in the second textbox.
+	</label>
+	<button id="btn" label="in 3 seconds: fade the bar and select in the first textbox">
+		<attribute w:name="onClick"><![CDATA[
+			setTimeout(window.z19SelectWhileAnimating, 3000);
+		]]></attribute>
+	</button>
+	<separator/>
+	<textbox id="a" value="abcd"/>
+	<textbox id="b" value="efgh"/>
+	<div id="bar" width="200px" height="20px" style="background: #999"/>
+</zk>
