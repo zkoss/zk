@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-SliderMarksFilteredByLabel.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Both sliders go from 10 to 110 and have the marks 0 = "Low", 50 = "1" and 100 = "High".
+		1. Each slider shows the mark "1" at 50 and the mark "High" at 100.
+		2. No slider shows the mark "Low": 0 is below the minimum.
+	</label>
+	<zscript><![CDATA[
+		Map marks = new LinkedHashMap();
+		marks.put(0, "Low");
+		marks.put(50, "1");
+		marks.put(100, "High");
+	]]></zscript>
+	<rangeslider id="range" width="400px" min="10" max="110" startValue="20" endValue="60" marks="${marks}"/>
+	<separator height="40px"/>
+	<multislider id="multi" width="400px" min="10" max="110" marks="${marks}">
+		<sliderbuttons startValue="20" endValue="60"/>
+	</multislider>
+</zk>
