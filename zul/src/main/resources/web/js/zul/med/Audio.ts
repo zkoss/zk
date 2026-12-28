@@ -353,7 +353,7 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 			length = src.length,
 			result = '';
 		for (var i = 0; i < length; i++) {
-			/*safe*/ result += '<source src="' + /*safe*/ src[i] + '" type="' + /*safe*/ this._MIMEtype(src[i]) + '">';
+			/*safe*/ result += '<source src="' + zUtl.encodeXMLAttribute(src[i]) + '" type="' + /*safe*/ this._MIMEtype(src[i]) + '">';
 		}
 		return result;
 	}
