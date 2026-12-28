@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TouchChosenboxResizeListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		ListModelList model = new ListModelList();
+		model.add("apple");
+		model.add("banana");
+		model.add("cherry");
+	]]></zscript>
+	<label multiline="true">
+		It requires a tablet, or a browser that emulates one, and the tablet UI.
+		1. Click "remove": the chosenbox disappears.
+		2. Rotate the device: no JavaScript error shows up.
+		The automated test counts the resize listeners of the window instead.
+	</label>
+	<button id="remove" label="remove" onClick="cb.detach()"/>
+	<div>
+		<chosenbox id="cb" width="300px" model="${model}"/>
+	</div>
+</zk>
