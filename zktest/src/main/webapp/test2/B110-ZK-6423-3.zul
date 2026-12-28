@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423-3.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 16:35:21 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open on a touch device, open the "closed" node and press "show row", then swipe each
+		component left: the frozen cells stay under their headers.
+	</label>
+	<button id="show" label="show row" onClick="hidden.setVisible(true)"/>
+	<tree id="tree" width="600px">
+		<!-- no client ROD: the rows of the closed node are rendered hidden -->
+		<custom-attributes org.zkoss.zul.client.rod="false"/>
+		<frozen columns="3"/>
+		<treecols>
+			<treecol label="0" width="150px"/>
+			<treecol label="1" width="100px"/>
+			<treecol label="2" width="80px"/>
+			<treecol label="3" width="300px"/>
+			<treecol label="4" width="300px"/>
+		</treecols>
+		<treechildren>
+			<treeitem id="closed" open="false">
+				<treerow>
+					<treecell label="0"/>
+					<treecell label="1"/>
+					<treecell label="2"/>
+					<treecell label="3"/>
+					<treecell label="4"/>
+				</treerow>
+				<treechildren>
+					<treeitem forEach="1,2">
+						<treerow>
+							<treecell label="0"/>
+							<treecell label="1"/>
+							<treecell label="2"/>
+							<treecell label="3"/>
+							<treecell label="4"/>
+						</treerow>
+					</treeitem>
+				</treechildren>
+			</treeitem>
+		</treechildren>
+	</tree>
+	<grid id="grid" width="600px">
+		<frozen columns="3"/>
+		<auxhead>
+			<auxheader label="0" rowspan="2"/>
+			<auxheader label="group" colspan="4"/>
+		</auxhead>
+		<auxhead>
+			<auxheader label="1"/>
+			<auxheader label="2"/>
+			<auxheader label="3"/>
+			<auxheader label="4"/>
+		</auxhead>
+		<columns>
+			<column label="0" width="150px"/>
+			<column label="1" width="100px"/>
+			<column label="2" width="80px"/>
+			<column label="3" width="300px"/>
+			<column label="4" width="300px"/>
+		</columns>
+		<rows>
+			<row>
+				<cell rowspan="2">0</cell>
+				<cell>1</cell>
+				<cell>2</cell>
+				<cell>3</cell>
+				<cell>4</cell>
+			</row>
+			<row>
+				<cell>1</cell>
+				<cell>2</cell>
+				<cell>3</cell>
+				<cell>4</cell>
+			</row>
+			<row id="hidden" visible="false">
+				<cell>0</cell>
+				<cell>1</cell>
+				<cell>2</cell>
+				<cell>3</cell>
+				<cell>4</cell>
+			</row>
+		</rows>
+	</grid>
+</zk>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423-4.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 16:35:21 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open on a touch device and swipe left: the frozen columns of this grid without
+		column labels stay side by side, also in the last grid whose first row is one cell.
+		The grid without columns freezes nothing.
+	</label>
+	<grid id="grid" width="600px">
+		<frozen columns="3"/>
+		<columns>
+			<column width="150px"/>
+			<column width="100px"/>
+			<column width="80px"/>
+			<column width="300px"/>
+			<column width="300px"/>
+		</columns>
+		<rows>
+			<row forEach="1,2,3">
+				<label value="Name ${each}"/>
+				<label value="Department"/>
+				<label value="${each}"/>
+				<label value="Cell 4"/>
+				<label value="Cell 5"/>
+			</row>
+		</rows>
+	</grid>
+	<grid id="headless" width="600px">
+		<frozen columns="2"/>
+		<rows>
+			<row>
+				<label value="one cell"/>
+			</row>
+			<row forEach="1,2">
+				<label value="Name ${each}"/>
+				<label value="Department"/>
+				<label value="${each}"/>
+			</row>
+		</rows>
+	</grid>
+	<grid id="shortFirstRow" width="600px">
+		<frozen columns="2"/>
+		<columns>
+			<column width="150px"/>
+			<column width="100px"/>
+			<column width="300px"/>
+			<column width="300px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="one cell"/>
+			</row>
+			<row forEach="1,2">
+				<label value="Name ${each}"/>
+				<label value="Department"/>
+				<label value="Cell 3"/>
+				<label value="Cell 4"/>
+			</row>
+		</rows>
+	</grid>
+</zk>

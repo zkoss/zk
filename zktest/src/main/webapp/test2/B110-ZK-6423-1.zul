@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423-1.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 16:35:21 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open on a touch device, click the button: the frozen columns stay side by side.
+	</label>
+	<button id="btn" label="update" onClick='out.setValue("updated")'/>
+	<label id="out"/>
+	<tree id="tree" width="600px">
+		<frozen columns="2" rightColumns="1"/>
+		<treecols>
+			<treecol label="Name" width="150px"/>
+			<treecol label="ID" width="100px"/>
+			<treecol label="Column 3" width="400px"/>
+			<treecol label="Last" width="100px"/>
+		</treecols>
+		<treechildren>
+			<treeitem forEach="1,2,3,4,5,6,7,8,9,10">
+				<treerow>
+					<treecell label="Name ${each}"/>
+					<treecell label="${each}"/>
+					<treecell label="Cell 3"/>
+					<treecell label="Last"/>
+				</treerow>
+				<treechildren>
+					<treeitem>
+						<treerow>
+							<treecell label="Child ${each}"/>
+							<treecell label="${each}"/>
+							<treecell label="Cell 3"/>
+							<treecell label="Last"/>
+						</treerow>
+					</treeitem>
+				</treechildren>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 15:18:40 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open on a touch device (or with device emulation), reload, and swipe each component left.
+		The Name, Department and ID columns must stay side by side at the left edge.
+	</label>
+	<grid id="grid" width="600px">
+		<frozen columns="3"/>
+		<columns>
+			<column label="Name" hflex="min"/>
+			<column label="Department" hflex="min"/>
+			<column label="ID" hflex="min"/>
+			<column label="Column 4" width="300px"/>
+			<column label="Column 5" width="300px"/>
+		</columns>
+		<rows>
+			<row forEach="1,2,3">
+				<label value="Name ${each}"/>
+				<label value="Research and Development"/>
+				<label value="${each}"/>
+				<label value="Cell 4"/>
+				<label value="Cell 5"/>
+			</row>
+		</rows>
+	</grid>
+	<listbox id="listbox" width="600px">
+		<frozen columns="3"/>
+		<listhead>
+			<listheader label="Name" hflex="min"/>
+			<listheader label="Department" hflex="min"/>
+			<listheader label="ID" hflex="min"/>
+			<listheader label="Column 4" width="300px"/>
+			<listheader label="Column 5" width="300px"/>
+		</listhead>
+		<listitem forEach="1,2,3">
+			<listcell label="Name ${each}"/>
+			<listcell label="Research and Development"/>
+			<listcell label="${each}"/>
+			<listcell label="Cell 4"/>
+			<listcell label="Cell 5"/>
+		</listitem>
+	</listbox>
+	<tree id="tree" width="600px">
+		<frozen columns="3"/>
+		<treecols>
+			<treecol label="Name" hflex="min"/>
+			<treecol label="Department" hflex="min"/>
+			<treecol label="ID" hflex="min"/>
+			<treecol label="Column 4" width="300px"/>
+			<treecol label="Column 5" width="300px"/>
+		</treecols>
+		<treechildren>
+			<treeitem forEach="1,2,3">
+				<treerow>
+					<treecell label="Name ${each}"/>
+					<treecell label="Research and Development"/>
+					<treecell label="${each}"/>
+					<treecell label="Cell 4"/>
+					<treecell label="Cell 5"/>
+				</treerow>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>

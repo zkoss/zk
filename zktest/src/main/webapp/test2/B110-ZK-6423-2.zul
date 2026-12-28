@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 16:35:21 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Two grids of 200 rows with frozen columns: resizing them must not measure every row.
+	</label>
+	<custom-attributes org.zkoss.zul.grid.rod="false"/>
+	<zscript><![CDATA[
+		java.util.List items = new java.util.ArrayList();
+		for (int i = 1; i <= 200; i++)
+			items.add(i);
+	]]></zscript>
+	<grid id="left" width="600px" height="300px">
+		<frozen columns="3"/>
+		<columns>
+			<column label="Name" hflex="min"/>
+			<column label="Department" hflex="min"/>
+			<column label="ID" hflex="min"/>
+			<column label="Column 4" width="300px"/>
+			<column label="Column 5" width="300px"/>
+		</columns>
+		<rows>
+			<row forEach="${items}">
+				<label value="Name ${each}"/>
+				<label value="Research and Development"/>
+				<label value="${each}"/>
+				<label value="Cell 4"/>
+				<label value="Cell 5"/>
+			</row>
+		</rows>
+	</grid>
+	<grid id="right" width="600px" height="300px">
+		<frozen columns="1" rightColumns="2"/>
+		<columns>
+			<column label="Name" hflex="min"/>
+			<column label="Department" hflex="min"/>
+			<column label="ID" hflex="min"/>
+			<column label="Column 4" width="300px"/>
+			<column label="Column 5" width="300px"/>
+		</columns>
+		<rows>
+			<row forEach="${items}">
+				<label value="Name ${each}"/>
+				<label value="Research and Development"/>
+				<label value="${each}"/>
+				<label value="Cell 4"/>
+				<label value="Cell 5"/>
+			</row>
+		</rows>
+	</grid>
+</zk>

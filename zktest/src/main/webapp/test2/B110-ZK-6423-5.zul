@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6423-5.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 18:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Press "show rows", then scroll each component horizontally: the two right-most cells of
+		every full row stay under the headers "4" and "5".
+		In the last two grids the header cells stay above their body cells, and the right-most
+		cells of the row that ends early do not cover each other.
+	</label>
+	<button id="show" label="show rows" onClick="hiddenRow.setVisible(true); hiddenItem.setVisible(true)"/>
+	<grid id="grid" width="600px">
+		<frozen rightColumns="2"/>
+		<columns>
+			<column label="0" width="200px"/>
+			<column label="1" width="200px"/>
+			<column label="2" width="200px"/>
+			<column label="3" width="200px"/>
+			<column label="4" width="200px"/>
+			<column label="5" width="200px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+				<label value="5"/>
+			</row>
+			<row id="hiddenRow" visible="false">
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+				<label value="5"/>
+			</row>
+		</rows>
+	</grid>
+	<listbox id="listbox" width="600px">
+		<frozen rightColumns="2"/>
+		<listhead>
+			<listheader label="0" width="200px"/>
+			<listheader label="1" width="200px"/>
+			<listheader label="2" width="200px"/>
+			<listheader label="3" width="200px"/>
+			<listheader label="4" width="200px"/>
+			<listheader label="5" width="200px"/>
+		</listhead>
+		<listitem>
+			<listcell label="0"/>
+			<listcell label="1"/>
+			<listcell label="2"/>
+			<listcell label="3"/>
+			<listcell label="4"/>
+			<listcell label="5"/>
+		</listitem>
+		<listitem id="hiddenItem" visible="false">
+			<listcell label="0"/>
+			<listcell label="1"/>
+			<listcell label="2"/>
+			<listcell label="3"/>
+			<listcell label="4"/>
+			<listcell label="5"/>
+		</listitem>
+	</listbox>
+	<!-- a first row short of cells says nothing about where the last columns are -->
+	<grid id="shortRow" width="600px">
+		<frozen rightColumns="2"/>
+		<columns>
+			<column label="0" width="100px"/>
+			<column label="1" width="100px"/>
+			<column label="2" width="100px"/>
+			<column label="3" width="100px"/>
+			<column label="4" width="150px"/>
+			<column label="5" width="250px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+			</row>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+				<label value="5"/>
+			</row>
+		</rows>
+	</grid>
+	<!-- an auxhead may leave the last column out, its row still has the scrollbar cell -->
+	<grid id="shortAuxhead" width="600px">
+		<frozen rightColumns="1"/>
+		<auxhead>
+			<auxheader colspan="4" label="0 - 3"/>
+		</auxhead>
+		<columns>
+			<column label="0" width="200px"/>
+			<column label="1" width="200px"/>
+			<column label="2" width="200px"/>
+			<column label="3" width="200px"/>
+			<column label="4" width="200px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+			</row>
+		</rows>
+	</grid>
+	<grid id="shortLaterRow" width="412px">
+		<frozen rightColumns="2"/>
+		<columns>
+			<column label="0" width="100px"/>
+			<column label="1" width="100px"/>
+			<column label="2" width="100px"/>
+			<column label="3" width="300px"/>
+			<column label="4" width="120px"/>
+		</columns>
+		<rows>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+			</row>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+			</row>
+			<row>
+				<label value="0"/>
+				<label value="1"/>
+				<label value="2"/>
+				<label value="3"/>
+				<label value="4"/>
+			</row>
+		</rows>
+	</grid>
+</zk>
