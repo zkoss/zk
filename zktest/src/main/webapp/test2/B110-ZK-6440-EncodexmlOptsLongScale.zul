@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-EncodexmlOptsLongScale.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 22:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "encode twice". The text next to the button becomes "abc...|abc...|3".
+		2. Click "scale". The text next to the button becomes "500|0|12".
+	</label>
+	<button id="encode" label="encode twice">
+		<attribute w:name="onClick"><![CDATA[
+			var opts = {maxlength: 3};
+			zk.Widget.$('$encoded').setValue(zUtl.encodeXML('abcdef', opts) + '|'
+				+ zUtl.encodeXML('abcdef', opts) + '|' + opts.maxlength);
+		]]></attribute>
+	</button>
+	<label id="encoded"/>
+	<separator/>
+	<button id="scale" label="scale">
+		<attribute w:name="onClick"><![CDATA[
+			var five = new zk.Long(5),
+				zero = new zk.Long(0),
+				big = new zk.Long(1234);
+			five.scale(2);
+			zero.scale(2);
+			big.scale(-2);
+			zk.Widget.$('$scaled').setValue(five.$toString() + '|' + zero.$toString() + '|' + big.$toString());
+		]]></attribute>
+	</button>
+	<label id="scaled"/>
+</zk>

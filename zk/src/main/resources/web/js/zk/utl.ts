@@ -280,7 +280,6 @@ export namespace utl_global {
 		 * the double quote, the single quote and the backtick with their entities.
 		 * @remarks
 		 * With `pre` or `multiline` set, only `&`, `<`, `>` and `"` are encoded.
-		 * When `maxlength` cuts the text, it sets `opts.maxlength` to `0`.
 		 * @param txt - the text to encode. `null` or `undefined` is taken as an
 		 * empty string.
 		 * @param opts - the options. See {@link EncodeXmlOptions}.
@@ -302,8 +301,7 @@ export namespace utl_global {
 				var j = maxlength;
 				while (j > 0 && txt.charAt(j - 1) == ' ')
 					--j;
-				opts.maxlength = 0; //no limit
-				return zUtl.encodeXML(txt.substring(0, j) + '...', opts);
+				return _encodeXML0(txt.substring(0, j) + '...');
 			}
 
 			var out = '', k = 0, enc;

@@ -181,8 +181,7 @@ export class Long extends zk.Object {
 	 * @remarks
 	 * A negative `digits` drops that many trailing characters (the result is `'0'` if
 	 * none is left; a leading sign counts as a character, so `-5` scaled by -1 gives
-	 * `'-'`). A positive one appends zeros to a local copy only, so the
-	 * stored value is not changed.
+	 * `'-'`). A positive one appends that many zeros; a single `0` stays `0`.
 	 * @param digits - the number of digits to scale.
 	 * If zero, nothing changed.
 	 * @since 5.0.10
@@ -192,9 +191,11 @@ export class Long extends zk.Object {
 			n = val.length;
 		if (n)
 			if (digits > 0) {
-				if (n > 1 || !val.startsWith('0'))
+				if (n > 1 || !val.startsWith('0')) {
 					while (digits-- > 0) //in case if digits is not an integer
 						val += '0';
+					this._value = val;
+				}
 			} else if (digits < 0)
 				this._value = (n += digits) <= 0 ? '0' : val.substring(0, n);
 	}
