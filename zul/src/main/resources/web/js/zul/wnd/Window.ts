@@ -625,8 +625,13 @@ export class Window extends zul.ContainerWidget {
 				if (sizable)
 					_makeSizer(this);
 				else if (this._sizer) {
+					const n = this.$n_();
 					this._sizer.destroy();
 					this._sizer = undefined;
+					this.domUnlisten_(n, 'onMouseMove');
+					this.domUnlisten_(n, 'onMouseOut');
+					// no mouseout will restore the resize cursor from now on
+					n.style.cursor = this._backupCursor || '';
 				}
 			}
 		}
