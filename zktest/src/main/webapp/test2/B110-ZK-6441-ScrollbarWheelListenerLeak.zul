@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-ScrollbarWheelListenerLeak.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:05:31 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Move the mouse over the grid and turn the mouse wheel one notch down. Remember how far the grid scrolls.
+		2. Click "tall": the grid shows all its rows without a scrollbar.
+		3. Click "small": the scrollbar is back.
+		4. Repeat step 2 and 3 a few times.
+		5. Turn the mouse wheel one notch down again: the grid scrolls as far as in step 1.
+	</label>
+	<button id="tall" label="tall" onClick='grid.setHeight("2000px")'/>
+	<button id="small" label="small" onClick='grid.setHeight("150px")'/>
+	<grid id="grid" width="300px" height="150px">
+		<custom-attributes org.zkoss.zul.nativebar="false"/>
+		<columns>
+			<column label="Column"/>
+		</columns>
+		<rows>
+			<row forEach="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20">
+				<label value="row ${each}"/>
+			</row>
+		</rows>
+	</grid>
+</zk>
