@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-MultisliderRangeChange.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The slider goes from 0 to 100 and its two buttons are at 20 and 60.
+		1. Click "max = 200". The buttons move to the marks 20 and 60 of the new scale: 10% and 30% of the track.
+		2. Reload and click "min = 20". The buttons move to 0% and 50% of the track.
+	</label>
+	<multislider id="multi" width="400px">
+		<sliderbuttons id="btns" startValue="20" endValue="60"/>
+	</multislider>
+	<separator height="40px"/>
+	<button id="max" label="max = 200" onClick="multi.setMax(200)"/>
+	<button id="min" label="min = 20" onClick="multi.setMin(20)"/>
+</zk>
