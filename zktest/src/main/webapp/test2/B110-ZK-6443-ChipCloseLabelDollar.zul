@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-ChipCloseLabelDollar.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 21:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y and a screen reader.
+		1. Move the focus to the close button of the first chip. It must be announced as "Remove A$&amp;B".
+		2. Click "rename" and move the focus to the close button of the second chip.
+		   It must be announced as "Remove Cost $$5".
+	</label>
+	<chip id="chip" label="A$&amp;B" closable="true"/>
+	<chip id="chip2" label="plain" closable="true"/>
+	<button id="rename" label="rename" onClick='chip2.setLabel("Cost $$5")'/>
+</zk>
