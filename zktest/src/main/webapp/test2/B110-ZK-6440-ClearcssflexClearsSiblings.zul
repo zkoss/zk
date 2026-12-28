@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ClearcssflexClearsSiblings.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Both blocks fill the 300px box, half each.
+		2. Click the button. The label next to it shows "a=false b=true box=true".
+	</label>
+	<div id="box" height="300px" style="border: 1px solid gray">
+		<div id="a" vflex="1" style="background: lightblue">a</div>
+		<div id="b" vflex="1" style="background: lightgreen">b</div>
+	</div>
+	<button id="btn" label="clear the CSS flex of a">
+		<attribute w:name="onClick"><![CDATA[
+			zFlex.clearCSSFlex(zk.Widget.$('$a'), 'w');
+			zk.Widget.$('$out').setValue('a=' + jq('$a').hasClass('z-flex-item')
+				+ ' b=' + jq('$b').hasClass('z-flex-item')
+				+ ' box=' + jq('$box').hasClass('z-flex'));
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
