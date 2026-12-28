@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6416.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 12:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+	import org.zkoss.zktest.test2.B70_ZK_2589HierarchyTreeModel;
+
+	TreeModel model = new B70_ZK_2589HierarchyTreeModel("test");
+	TreeModel wideModel = new B70_ZK_2589HierarchyTreeModel("wide");
+	model.setMultiple(true);
+	wideModel.setMultiple(true);
+	]]></zscript>
+
+	<label multiline="true">
+	In each tree: scroll down slightly, open the 8th node and close it, then drag the scrollbar to the bottom.
+	The last row should be fully visible and the tree should not scroll any further.
+	</label>
+	<tree id="tree" model="${model}" height="300px" checkmark="true" width="350px">
+		<treecols>
+			<treecol label="col 1"/>
+			<treecol label="col 2"/>
+		</treecols>
+		<template name="model">
+			<treeitem>
+				<treerow>
+					<treecell><label value="${each.data}"/></treecell>
+					<treecell><label value="${each.data}"/></treecell>
+				</treerow>
+			</treeitem>
+		</template>
+	</tree>
+	<tree id="wide" model="${wideModel}" height="300px" checkmark="true" width="350px">
+		<treecols>
+			<treecol label="col 1" width="300px"/>
+			<treecol label="col 2" width="300px"/>
+		</treecols>
+		<template name="model">
+			<treeitem>
+				<treerow>
+					<treecell><label value="${each.data}"/></treecell>
+					<treecell><label value="${each.data}"/></treecell>
+				</treerow>
+			</treeitem>
+		</template>
+	</tree>
+</zk>
