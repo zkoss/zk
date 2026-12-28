@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-WindowSizableListenerLeak.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:22:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "sizable off", then "sizable on".
+		2. Move the mouse over the border of the window: the resize cursor shows, and the window can be resized by dragging the border.
+		3. Click "sizable off" and move the mouse over the border again: the cursor does not change.
+	</label>
+	<window id="win" title="sizable window" border="normal" width="300px" height="150px" sizable="true">
+		content
+	</window>
+	<button id="off" label="sizable off" onClick="win.setSizable(false)"/>
+	<button id="on" label="sizable on" onClick="win.setSizable(true)"/>
+</zk>
