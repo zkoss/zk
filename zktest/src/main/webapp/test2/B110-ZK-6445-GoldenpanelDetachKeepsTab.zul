@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelDetachKeepsTab.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 12:37:37 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Panel B" is not closable. "Panel C" and "Panel D" share a stack.
+		1. Click "detach A": the tab "Panel A" is gone and the other panels fill its place. Click "show areas": the areas are "B C".
+		   Click "add A again": "Panel A" is back on the left, with one tab. Click "show areas": the areas are "A B C".
+		2. Click "detach B": the tab "Panel B" is gone. Click "show areas": the areas are "A C".
+		3. Click "delete the panels of area C": the tabs "Panel C" and "Panel D" are gone.
+		4. Click "close D on the server": the tab "Panel D" is gone and "Panel C" is shown.
+		5. Click the close icon of the tab "Panel A": the tab is gone, "Closed" shows "A", and no error is shown.
+		6. Click the close icon at the right end of the header of "Panel A", not the one of the tab: the tab is gone,
+		   "Closed" shows "A", and no error is shown.
+		7. Click the close icon at the right end of the header of "Panel C" and "Panel D": both tabs are gone, and no error is shown.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" onClose='closed.setValue(closed.getValue() + "A")'>A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B" closable="false">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+		<goldenpanel id="pd" area="C" title="Panel D">D</goldenpanel>
+	</goldenlayout>
+	<button id="detachA" label="detach A">
+		<attribute name="onClick">
+			gl.setAttribute("detached", pa);
+			pa.detach();
+		</attribute>
+	</button>
+	<button id="addA" label="add A again" onClick='gl.addPanelToRoot(gl.getAttribute("detached"), "west")'/>
+	<button id="detachB" label="detach B" onClick="pb.detach()"/>
+	<button id="deleteC" label="delete the panels of area C" onClick='gl.deletePanels("C")'/>
+	<button id="closeD" label="close D on the server" onClick="pd.onClose()"/>
+	<button id="showAreas" label="show areas" onClick='areas.setValue("" + gl.getAreas())'/>
+	<separator/>
+	Areas: <label id="areas"/>
+	Closed: <label id="closed"/>
+</zk>
