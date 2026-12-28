@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-GridStackingCellMarks.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The grids are 400px wide, so each one stacks its cells.
+		1. First grid: only "Name: John" shows. Click "remove the columns". Both "John" and "john-secret" show, without a label.
+		2. Second grid: the footer shows "Total" and the arrow image. The empty footer cell takes no space.
+		3. Click "add a row". In the grid inside the footer of the third grid, the cells stay labelled "Inner-X" and "Inner-Y".
+	</label>
+	<div width="400px">
+		<grid id="first" responsive="stacking">
+			<columns id="firstColumns">
+				<column label="Name"/>
+				<column label="Secret" responsiveVisible="false"/>
+			</columns>
+			<rows>
+				<row id="firstRow">
+					<label value="John"/>
+					<label value="john-secret"/>
+				</row>
+			</rows>
+		</grid>
+		<button id="removeColumns" label="remove the columns" onClick="firstColumns.detach()"/>
+		<separator/>
+		<grid id="second" responsive="stacking">
+			<columns>
+				<column label="Item"/>
+				<column label="State"/>
+				<column label="Note"/>
+			</columns>
+			<rows>
+				<row>
+					<label value="Order"/>
+					<label value="done"/>
+					<label value="none"/>
+				</row>
+			</rows>
+			<foot>
+				<footer id="textFooter" label="Total"/>
+				<footer id="imageFooter" image="/img/Centigrade-Widget-Icons/ArrowDown-16x16.png"/>
+				<footer id="emptyFooter"/>
+			</foot>
+		</grid>
+		<separator/>
+		<grid id="outer" responsive="stacking">
+			<columns>
+				<column label="Outer-A"/>
+				<column label="Outer-B"/>
+			</columns>
+			<rows id="outerRows">
+				<row>
+					<label value="a"/>
+					<label value="b"/>
+				</row>
+			</rows>
+			<foot>
+				<footer>
+					<grid id="inner" responsive="stacking">
+						<columns>
+							<column label="Inner-X"/>
+							<column label="Inner-Y"/>
+						</columns>
+						<rows>
+							<row id="innerRow">
+								<label value="x"/>
+								<label value="y"/>
+							</row>
+						</rows>
+					</grid>
+				</footer>
+				<footer label="end"/>
+			</foot>
+		</grid>
+		<button id="addRow" label="add a row">
+			<attribute name="onClick"><![CDATA[
+				org.zkoss.zul.Row row = new org.zkoss.zul.Row();
+				row.setId("addedRow");
+				row.appendChild(new org.zkoss.zul.Label("c"));
+				row.appendChild(new org.zkoss.zul.Label("d"));
+				outerRows.appendChild(row);
+			]]></attribute>
+		</button>
+	</div>
+</zk>
