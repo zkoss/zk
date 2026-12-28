@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-CombobuttonUnbindOpenPopup.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the arrow of "removed when opened". The combobutton and its menu disappear, and no error message shows.
+		2. Click the arrow of "redrawn by its popup", then "redraw". The popup closes, and no error message shows.
+		3. The second combobutton is for the automated test: it is redrawn with its parent while its menu is open.
+		4. Click "menu, redrawn when opened". The menu closes, and no error message shows. Click it again. The same happens.
+	</label>
+	<div id="host1">
+		<combobutton id="cb1" label="removed when opened" onOpen="if (event.isOpen()) self.detach();">
+			<menupopup>
+				<menuitem label="item 1"/>
+			</menupopup>
+		</combobutton>
+	</div>
+	<div id="host2">
+		<combobutton id="cb2" label="redrawn with its parent">
+			<menupopup>
+				<menuitem label="item 2"/>
+			</menupopup>
+		</combobutton>
+	</div>
+	<div id="host4">
+		<menubar>
+			<menu id="menu" label="menu, redrawn when opened">
+				<menupopup onOpen="if (event.isOpen()) host4.invalidate()">
+					<menu label="submenu">
+						<menupopup>
+							<menuitem label="item 4"/>
+						</menupopup>
+					</menu>
+				</menupopup>
+			</menu>
+		</menubar>
+	</div>
+	<hbox id="host3" width="400px">
+		<combobutton id="cb3" hflex="1" label="redrawn by its popup">
+			<popup hflex="1">
+				<button id="redraw" label="redraw" onClick="host3.invalidate()"/>
+			</popup>
+		</combobutton>
+	</hbox>
+</zk>
