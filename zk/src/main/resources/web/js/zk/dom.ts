@@ -168,6 +168,12 @@ function _select(n: HTMLInputElement | HTMLTextAreaElement): void {
 	}
 }
 
+// ZK-851, ZK-1324, ZK-1955, ZK-6417: Firefox and Safari fire no blur when the focused node is moved
+function _blurInside(el: HTMLElement): void {
+	const focused = document.activeElement;
+	if (focused && el.contains(focused)) (focused as HTMLElement).blur();
+}
+
 function _submit(this: HTMLElement): void {
 	if (this instanceof HTMLFormElement) {
 		if (this.requestSubmit) {
@@ -1726,6 +1732,7 @@ export class JQZK {
 		//B3178359: if no top and parent is relative+absolute, the following
 		//line causes browser crazy
 		//Strange: all browsers have the same behavior
+		_blurInside(el);
 		document.body.appendChild(el);
 		return this;
 	}
@@ -1749,24 +1756,13 @@ export class JQZK {
 				// Bug 3049181
 				zjq._fixedVParent(el);
 
+				_blurInside(el);
+
 				if (agtNode) {
 					parent.insertBefore(el, agtNode);
 					$agt.remove();
 				} else
 					parent.appendChild(el);
-
-				var cf: undefined | zk.Widget, parentWidget: undefined | zk.Widget, a: undefined | HTMLElement;
-				// ZK-851
-				if ((zk.ff || zk.opera) && (cf = zk._prevFocus)
-					&& (parentWidget = zk.Widget.$(el)) && zUtl.isAncestor(parentWidget, cf)) {
-					if (cf.getInputNode)
-						jq(cf.getInputNode()).trigger('blur');
-					else if ((a = cf.$n('a')) // ZK-1955
-						&& jq.nodeName(a, 'button', 'input', 'textarea', 'a', 'select', 'iframe'))
-						jq(a).trigger('blur');
-					else if (cf instanceof zul.wgt.Button) // ZK-1324: Trendy button inside bandbox popup doesn't lose focus when popup is closed
-						jq(cf.$n('btn') ?? cf.$n()).trigger('blur');
-				}
 			}
 		}
 		return this;

@@ -26,6 +26,7 @@ ZK 11.0.0
   ZK-6378: Fix the Turkish-locale bugs in Uploadable, Pdfviewer, RoundingModes, Filedownload and RequestWrapper
   ZK-6379: A UTF-8 ZUL page in a web-fragment jar is garbled when the platform charset is not UTF-8
   ZK-6406: Marble: disabled fields show no tooltip
+  ZK-6417: Bandbox: no onBlur in Firefox/Safari from its popup's Listbox
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
