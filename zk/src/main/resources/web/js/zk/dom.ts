@@ -508,7 +508,8 @@ export class JQZK {
 						c = _scrlIntoView(p, n, c, true);
 				} else {
 					// use browser's scrollIntoView() method instead of ours for F70-ZK-1924.zul
-					zk.delayFunction(this.$().uuid, function () {
+					const wgt = this.$();
+					zk.delayFunction(wgt ? wgt.uuid : 'nouuid', function () {
 						n!.scrollIntoView();
 					}, {urgent: true});
 				}
@@ -3138,6 +3139,10 @@ export function delayFunction(uuid: string, func: () => void, opts?: Partial<{ t
 					pendFunc();
 					pendFunc = idQue.shift();
 				}
+				// a function may have started a new queue for the same widget: that one stays
+				if (zk.delayQue[uuid] == idQue)
+					// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+					delete zk.delayQue[uuid];
 			}, Number(timeout) >= 0 ? timeout : 50);
 		} else {
 			if (urgent)
