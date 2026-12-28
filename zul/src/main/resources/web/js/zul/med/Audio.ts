@@ -302,6 +302,7 @@ export class Audio extends zul.Widget<HTMLAudioElement> {
 	 */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
+		this._isUnbinded = false;
 		const n = this.$n_();
 		n.addEventListener('play', this.proxy(this._audioOnPlay));
 		n.addEventListener('pause', this.proxy(this._audioOnPause));
