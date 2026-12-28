@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6444-BinderUnafterInCallback.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "once" two times. "once" shows 1.
+		2. Click "again" three times. "again" goes up by 1 each time.
+		3. Click "gone". The button disappears, "gone" shows below, and no error shows.
+	</label>
+	<div id="box" viewModel="@id('vm') @init('org.zkoss.zktest.test2.B110_ZK_6444_BinderUnafterInCallbackVM')">
+		<button id="once" label="once" onClick="@command('once')"/>
+		<button id="again" label="again" onClick="@command('again')"/>
+	</div>
+	<separator/>
+	<label value="once: "/><label id="onceOut" value="0"/>
+	<separator/>
+	<label value="again: "/><label id="againOut" value="0"/>
+	<div id="box2" viewModel="@id('vm') @init('org.zkoss.zktest.test2.B110_ZK_6444_BinderUnafterInCallbackVM')">
+		<button id="gone" label="gone" onClick="@command('gone')"/>
+	</div>
+	<label id="goneOut"/>
+	<script><![CDATA[
+	zk.afterMount(function () {
+		var once = 0, again = 0, box = zkbind.$('$box');
+		box.after('once', function fn() {
+			zk.Widget.$('$onceOut').setValue('' + ++once);
+			box.unAfter('once', fn);
+		});
+		box.after('again', function fn() {
+			zk.Widget.$('$againOut').setValue('' + ++again);
+			box.unAfter('again', fn);
+			box.after('again', fn);
+		});
+		var box2 = zkbind.$('$box2');
+		box2.after('gone', function fn() {
+			box2.unAfter('gone', fn);
+			zk.Widget.$('$box2').detach();
+			zk.Widget.$('$goneOut').setValue('gone');
+		});
+	});
+	]]></script>
+</zk>

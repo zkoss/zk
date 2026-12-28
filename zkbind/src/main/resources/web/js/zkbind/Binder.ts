@@ -170,11 +170,7 @@ export class Binder extends zk.Object {
 	_aftercmd?: Record<string, CallableFunction[]>;
 	/** @internal */
 	_mediaQueryLists?: MediaQueryListWithHandler[];
-	/** @internal */
-	_processingAfterCommand?: boolean;
 	$view?: zk.Widget;
-	/** @internal */
-	_toDoUnAftercmd: Record<string, CallableFunction[]>;
 	$currentTarget?: object;
 
 	constructor(widget: zk.Widget, currentTarget: object) {
@@ -182,7 +178,6 @@ export class Binder extends zk.Object {
 		this.$view = widget;
 		this.$currentTarget = currentTarget;
 		this._aftercmd = {};
-		this._toDoUnAftercmd = {};
 		//ZK-3133
 		if (widget.$ZKMATCHMEDIA$) {
 			var cookies: string[] = [],
@@ -239,16 +234,8 @@ export class Binder extends zk.Object {
 	unAfter(cmd: string, fn: CallableFunction): this {
 		var ac = this._aftercmd![cmd];
 		for (var j = ac ? ac.length : 0; j--;) {
-			if (ac[j] == fn) {
-				if (!this._processingAfterCommand)
-					ac.splice(j, 1);
-				else { // ZK-4482: queue unAfter if $doAfterCommand still processing
-					var tduac = this._toDoUnAftercmd[cmd];
-					if (!tduac) this._toDoUnAftercmd[cmd] = [fn];
-					else
-						tduac.push(fn);
-				}
-			}
+			if (ac[j] == fn)
+				ac.splice(j, 1);
 		}
 		return this;
 	}
@@ -311,16 +298,9 @@ export class Binder extends zk.Object {
 	}
 
 	$doAfterCommand(cmd: string, args?: unknown[]): void {
-		var ac = this._aftercmd![cmd],
-			tduac = this._toDoUnAftercmd[cmd];
-		this._processingAfterCommand = true; // ZK-4482
-		for (var i = 0, j = ac ? ac.length : 0; i < j; i++)
-			ac[i].bind(this)(args);
-		this._processingAfterCommand = false;
-		for (var i = 0, j = tduac ? tduac.length : 0; i < j; i++) { // ZK-4482: do unAfter
-			this.unAfter(cmd, tduac[i]);
-		}
-		this._toDoUnAftercmd[cmd] = [];
+		// ZK-4482: walk a copy, a callback may call after or unAfter for this command
+		for (const fn of this._aftercmd![cmd]?.slice() ?? [])
+			fn.bind(this)(args);
 	}
 
 	/**
