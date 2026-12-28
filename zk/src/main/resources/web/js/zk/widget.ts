@@ -7684,8 +7684,9 @@ export class Service extends zk.Object {
 	 * @param args - the arguments, passed to each function as one argument
 	 */
 	$doAfterCommand(cmd: string, args?: unknown[]): void {
-		const ac = this._aftercmd![cmd];
-		for (let i = 0, j = ac ? ac.length : 0; i < j; i++)
+		// A function may call unAfter for this command while it runs, so a copy is walked.
+		const ac = (this._aftercmd![cmd] || []).slice();
+		for (let i = 0, j = ac.length; i < j; i++)
 			ac[i].bind(this)(args);
 	}
 }
