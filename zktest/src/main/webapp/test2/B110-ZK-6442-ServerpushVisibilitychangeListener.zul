@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-ServerpushVisibilitychangeListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open the network panel of the browser.
+		1. Click "start". A request to zkcomet stays pending.
+		2. Click "stop". The request ends.
+		3. Switch to another browser tab and come back. No new request to zkcomet is sent.
+	</label>
+	<button id="start" label="start the server push with the smart connection">
+		<attribute name="onClick"><![CDATA[
+			String key = "org.zkoss.zkex.ui.comet.smartconnection.disabled";
+			String old = org.zkoss.lang.Library.setProperty(key, "false");
+			try {
+				desktop.enableServerPush(true);
+			} finally {
+				org.zkoss.lang.Library.setProperty(key, old);
+			}
+		]]></attribute>
+	</button>
+	<button id="stop" label="stop the server push" onClick="desktop.enableServerPush(false)"/>
+</zk>
