@@ -20,6 +20,8 @@ export interface LabelImageWidgetWithDisable extends LabelImageWidget {
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
+	_adbsBlurOff?: boolean;
+	/** @internal */
 	_disabled?: boolean;
 	isDisabled(): boolean;
 	setDisabled(disabled?: boolean, opts?: Record<string, boolean>): this;

@@ -41,6 +41,8 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
+	_adbsBlurOff?: boolean;
+	/** @internal */
 	_disabled?: boolean;
 	/** @internal */
 	_autodisable?: string;
@@ -171,6 +173,7 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 			const doDisable = (): void => {
 				if (this.desktop) {
 					jq(this.$n_()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
+					if (!value && this._adbsBlurOff) zul.wgt.ADBS._listenBlur(this);
 					if (this._upload) {
 						if (value)
 							_cleanUpld(this);

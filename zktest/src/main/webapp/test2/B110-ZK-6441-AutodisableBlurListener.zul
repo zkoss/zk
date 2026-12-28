@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-AutodisableBlurListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:40:22 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Test in Chrome.
+		1. Click "a". It disables "b" until the server answers.
+		2. Click "b", then click into the textbox.
+		3. "a lost the focus" shows 1 and "b lost the focus" shows 1.
+		4. Click "redrawn on click". It gets an icon. Click it again, then click into the textbox.
+		5. "redrawn button lost the focus" shows 1.
+		6. Do steps 4 and 5 with "renamed on click" and "toolbarbutton lost the focus".
+		7. Click "open a modal", then "close". The focus is on "open a modal" again.
+		8. The box at the end is for the automated test: a script puts a button into it.
+	</label>
+	<button id="a" label="a" autodisable="b" onClick='clicks.setValue("clicked")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$aBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<button id="b" label="b">
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$bBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<button id="redrawn" label="redrawn on click" autodisable="self" onClick='self.setIconSclass("z-icon-home")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$redrawnBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<toolbarbutton id="tb" label="renamed on click" autodisable="self" onClick='self.setLabel("renamed")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$tbBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</toolbarbutton>
+	<button id="opener" label="open a modal" autodisable="+self" onClick="win.doModal()">
+		<attribute w:name="onClick"><![CDATA[
+			// stands for the response of an earlier request, which arrives before the one of this click
+			if (window.earlierResponse)
+				Promise.resolve().then(function () {
+					zWatch.fire('onResponse', null, {timeout: -1});
+				});
+		]]></attribute>
+	</button>
+	<window id="win" title="modal" border="normal" visible="false">
+		<button id="close" label="close" onClick="win.setVisible(false); opener.setDisabled(false);"/>
+	</window>
+	<textbox id="other"/>
+	<div><label id="clicks"/></div>
+	<div>a lost the focus: <label id="aBlur" value="0"/></div>
+	<div>b lost the focus: <label id="bBlur" value="0"/></div>
+	<div>redrawn button lost the focus: <label id="redrawnBlur" value="0"/></div>
+	<div>toolbarbutton lost the focus: <label id="tbBlur" value="0"/></div>
+	<div id="box"/>
+</zk>

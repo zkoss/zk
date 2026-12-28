@@ -56,6 +56,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
+	_adbsBlurOff?: boolean;
+	/** @internal */
 	_autodisable?: string;
 
 	/**
@@ -242,6 +244,7 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 			var doDisable = (): void => {
 					if (this.desktop) {
 						jq(this.$n()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
+						if (!value && this._adbsBlurOff) ADBS._listenBlur(this);
 						// B70-ZK-2059: Initialize or clear upload when disabled attribute changes.
 						if (this._upload) {
 							if (value)
@@ -565,9 +568,17 @@ export class ADBS extends zk.Object {
 		for (var ads = this._ads, ad: zul.LabelImageWidgetWithAutodisable | undefined; ad = ads.shift();) {
 			// B60-ZK-1176: distinguish from other usages
 			ad.setDisabled(false, {adbs: false, skip: true});
-			if (zk.chrome) ad.domListen_(ad.$n()!, 'onBlur', 'doBlur_'); //ZK-2739: prevent chrome fire onBlur event after autodisabled
+			if (zk.chrome) ADBS._listenBlur(ad);
 		}
 		zWatch.unlisten({onResponse: this});
+	}
+
+	/** @internal */
+	static _listenBlur(ad: zul.LabelImageWidgetWithAutodisable): void {
+		const n = ad.$n();
+		ad._adbsBlurOff = false;
+		// domListen_ does not de-duplicate, and a redrawn widget listens already
+		if (n) ad.domUnlisten_(n, 'onBlur', 'doBlur_').domListen_(n, 'onBlur', 'doBlur_');
 	}
 
 	/**
@@ -584,7 +595,6 @@ export class ADBS extends zk.Object {
 			aded: zul.LabelImageWidgetWithAutodisable[] | undefined,
 			uplder: zul.Upload | undefined;
 		if (ads) {
-			if (zk.chrome) wgt.domUnlisten_(wgt.$n()!, 'onBlur', 'doBlur_'); //ZK-2739: prevent chrome fire onBlur event after autodisabled
 			ads = ads.split(',');
 			for (var j = ads.length; j--;) {
 				var ad: string | zul.LabelImageWidgetWithAutodisable | undefined = ads[j].trim();
@@ -600,6 +610,10 @@ export class ADBS extends zk.Object {
 						wgt._autodisable_self = true;
 					}
 					if (ad && !ad._disabled) {
+						if (zk.chrome && ad == wgt) { //ZK-2739: prevent chrome fire onBlur event after autodisabled
+							ad.domUnlisten_(ad.$n()!, 'onBlur', 'doBlur_');
+							ad._adbsBlurOff = true; // until it is enabled again
+						}
 						// B60-ZK-1176: distinguish from other usages
 						ad.setDisabled(true, {adbs: true, skip: true});
 						if (wgt.inServer) {
