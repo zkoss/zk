@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ZwatchDuplicateListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 15:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. The label next to it shows "1".
+	</label>
+	<div id="target"/>
+	<button id="btn" label="listen twice with [widget, function], then fire">
+		<attribute w:name="onClick"><![CDATA[
+			var w = zk.Widget.$('$target'), n = 0, fn = function () { n++; };
+			zWatch.listen({onB110ZkK5: [w, fn]});
+			zWatch.listen({onB110ZkK5: [w, fn]});
+			zWatch.fire('onB110ZkK5');
+			zWatch.unlisten({onB110ZkK5: [w, fn]});
+			zWatch.unlisten({onB110ZkK5: [w, fn]});
+			zk.Widget.$('$out').setValue('' + n);
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
