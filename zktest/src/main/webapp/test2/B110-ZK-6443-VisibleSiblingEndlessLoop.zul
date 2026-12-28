@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-VisibleSiblingEndlessLoop.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:25:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the header "A", then press the right arrow key.
+		2. The focus moves to the header "C": the header "B" between them is hidden. The page must not freeze.
+	</label>
+	<listbox id="lb" width="400px">
+		<listhead>
+			<listheader id="a" label="A"/>
+			<listheader id="b" label="B" visible="false"/>
+			<listheader id="c" label="C"/>
+		</listhead>
+		<listitem>
+			<listcell label="a1"/>
+			<listcell label="b1"/>
+			<listcell label="c1"/>
+		</listitem>
+	</listbox>
+</zk>
