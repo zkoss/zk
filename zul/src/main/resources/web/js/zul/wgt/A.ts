@@ -310,21 +310,15 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	 * `onClick` (client listeners first, then the server if it listens; a listener
 	 * that stops the event ends it) and applies {@link getAutodisable}. The base class
 	 * then only opens the `popup` of this widget.
-	 * A `mailto:` href is opened through a temporary frame and the event is stopped
-	 * from propagating.
+	 * A `mailto:` href is left to the browser, which opens it as the href of the
+	 * link, and the event is stopped from propagating.
 	 * @protected
 	 */
 	override doClick_(evt: zk.Event): void {
 		var href = this.getHref();
-		// ZK-2506: use iframe to open a 'mailto' href
-		if (href && href.toLowerCase().startsWith('mailto:')) {
-			var ifrm = jq.newFrame('mailtoFrame', href, undefined);
-			if (zk.chrome) // ZK-3646: for chrome, it need to let iframe exist for a longer time.
-				setTimeout(() => { jq(ifrm).remove(); }, 100);
-			else
-				jq(ifrm).remove();
-			evt.stop({propagation: true}); // ZK-5785: mailto link doesn't work
-		}
+		// ZK-2506, ZK-3646: a 'mailto' href was opened through an iframe
+		if (href && href.toLowerCase().startsWith('mailto:'))
+			evt.stop({propagation: true}); // ZK-5785: the browser opens the mailto link itself
 		if (this._disabled)
 			evt.stop();
 		else {
