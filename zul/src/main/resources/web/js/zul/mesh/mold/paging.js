@@ -17,7 +17,8 @@ function paging$mold$(out) {
 
 	out.push('<nav name="', uuid, '"', this.domAttrs_(), '>');
 	if (this.getMold() === 'os') {
-		out.push(DOMPurify.sanitize(this._innerTags()), '</nav>');
+		// a page link keeps its href="javascript:;": without it the link cannot take the focus
+		out.push(DOMPurify.sanitize(this._innerTags(), {ADD_URI_SAFE_ATTR: ['href']}), '</nav>');
 		return;
 	}
 
