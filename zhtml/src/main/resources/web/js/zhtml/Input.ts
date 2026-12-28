@@ -73,9 +73,8 @@ export class Input extends zhtml.Widget {
 	}
 
 	/**
-	 * Stops listening to `onChange` if it was started, and then unbinds the widget.
-	 *
-	 * The `onCheck` registration made by {@link bind_} is not removed here.
+	 * Stops listening to `onChange` and `onCheck` if they were started, and then
+	 * unbinds the widget.
 	 * @param skipper - the skipper passed to the super method
 	 * @param after - the functions to invoke after unbinding, passed to the super method
 	 * @param keepRod - passed to the super method
@@ -83,6 +82,8 @@ export class Input extends zhtml.Widget {
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this._defValue !== undefined)
 			this.domUnlisten_(this.$n_(), 'onChange');
+		if (this._defChecked !== undefined)
+			this.domUnlisten_(this.$n_(), 'onCheck');
 		super.unbind_(skipper, after, keepRod);
 	}
 }
