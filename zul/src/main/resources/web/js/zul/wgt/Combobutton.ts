@@ -175,7 +175,7 @@ export class Combobutton extends zul.wgt.Button {
 
 	override domImage_(): string {
 		var img = this._image;
-		return img ? '<img class="' + this.$s('image') + '" src="' + img + '" alt="" aria-hidden="true">' : '';
+		return img ? '<img class="' + this.$s('image') + '" src="' + zUtl.encodeXMLAttribute(img) + '" alt="" aria-hidden="true">' : '';
 	}
 
 	/**
