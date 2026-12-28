@@ -93,10 +93,11 @@ export class LayoutRegion extends zul.Widget {
 	/** @internal */
 	_autoscroll = false;
 	/**
-	 * Whether setAutoscroll listens to onResponse; bind_ listens again after a redraw.
+	 * Whether bind_ shall listen to onResponse again after a redraw. setAutoscroll sets
+	 * it; unbind_ stops listening and keeps it, so it does not tell the current state.
 	 * @internal
 	 */
-	_watchResponse?: boolean;
+	_shallWatchResponse?: boolean;
 	/** @internal */
 	_slide = false;
 	/** @internal */
@@ -348,7 +349,7 @@ export class LayoutRegion extends zul.Widget {
 						bodyEl.style.position = 'relative';
 						this.domListen_(bodyEl, 'onScroll');
 						zWatch.listen({ onResponse: this });
-						this._watchResponse = true;
+						this._shallWatchResponse = true;
 					} else {
 						zWatch.listen({ onSize: this });
 					}
@@ -358,7 +359,7 @@ export class LayoutRegion extends zul.Widget {
 						bodyEl.style.position = '';
 						this.domUnlisten_(bodyEl, 'onScroll');
 						zWatch.unlisten({ onResponse: this });
-						this._watchResponse = false;
+						this._shallWatchResponse = false;
 					} else {
 						zWatch.unlisten({ onSize: this });
 					}
@@ -969,7 +970,8 @@ export class LayoutRegion extends zul.Widget {
 				var bodyEl = this.isFlex() && this.getFirstChild() ?
 					this.getFirstChild()!.$n() : this.$n('cave');
 				this.domListen_(bodyEl!, 'onScroll');
-				if (this._watchResponse)
+				// unbind_ stopped listening but kept the flag
+				if (this._shallWatchResponse)
 					zWatch.listen({ onResponse: this });
 			} else {
 				zWatch.listen({ onSize: this });
