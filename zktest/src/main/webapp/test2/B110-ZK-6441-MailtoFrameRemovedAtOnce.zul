@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-MailtoFrameRemovedAtOnce.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 17:23:49 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Use Chrome on a machine with a mail client.
+		1. Click the button "mail": the mail client opens a mail to someone@example.com.
+		2. Click the toolbar button "mail": the same.
+		3. Click the menu item "mail": the same.
+	</label>
+	<button id="btn" label="mail" href="mailto:someone@example.com"/>
+	<toolbarbutton id="tbtn" label="mail" href="mailto:someone@example.com"/>
+	<menubar>
+		<menuitem id="item" label="mail" href="mailto:someone@example.com"/>
+	</menubar>
+</zk>
