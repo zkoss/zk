@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-TimepickerArrowSelection.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Open the list, press DOWN twice (01:00), then UP. The input shows 00:00. Press UP again: still 00:00.
+		2. Press DOWN (01:00) and ENTER. "changes" shows 01:00;
+		3. Click "set 05:30", then open the list and close it with the clock button.
+		4. "changes" is still 01:00; and the input still shows 05:30.
+	</label>
+	<timepicker id="tp" onChange='changes.setValue(changes.getValue() + event.getValue() + ";")'/>
+	<button id="set" label="set 05:30">
+		<attribute name="onClick"><![CDATA[
+			java.util.Calendar c = java.util.Calendar.getInstance();
+			c.set(java.util.Calendar.HOUR_OF_DAY, 5);
+			c.set(java.util.Calendar.MINUTE, 30);
+			c.set(java.util.Calendar.SECOND, 0);
+			c.set(java.util.Calendar.MILLISECOND, 0);
+			tp.setValue(c.getTime());
+		]]></attribute>
+	</button>
+	<separator/>
+	changes: <label id="changes"/>
+</zk>
