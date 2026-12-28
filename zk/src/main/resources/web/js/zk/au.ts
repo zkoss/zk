@@ -287,9 +287,11 @@ function ajaxSendNow(reqInf: AuRequestInfo): void {
 		.then(function (response: Response) {
 			return response.text().then(function (responseText) {
 				response.responseText = responseText;
-				zAu._onResponseReady(response);
+				return response;
 			});
-		}).catch(function (e: Error) {
+		}).then(function (response: Response) {
+			zAu._onResponseReady(response);
+		}, function (e: Error) {
 			zAu.ajaxReq = zAu.ajaxReqInf = undefined; // ZK-4775: should clear processing flag
 			if (!reqInf.ignorable && !zk.unloading) {
 				var msg = _exmsg(e);

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-AuCatchCoversProcessing.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the button. An error box saying that the command "invoke" failed appears.
+		2. No browser dialog asks whether to send the request again.
+	</label>
+	<button id="btn" label="respond with a command that fails at the client"
+		onClick='Clients.response(new org.zkoss.zk.au.out.AuInvoke(self, "noSuchMethodK2"))'/>
+</zk>
