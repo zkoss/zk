@@ -172,7 +172,7 @@ export class Timer extends zk.Widget {
 			delete this._tid;
 			clearTimeout(id);
 		}
-		zAu.unError(this._onErr.bind(this));
+		zAu.unError(this.proxy(this._onErr));
 	}
 
 	/** @internal */
