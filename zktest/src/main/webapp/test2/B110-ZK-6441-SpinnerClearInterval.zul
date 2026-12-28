@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-SpinnerClearInterval.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:55:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. The automated test starts the auto-step timer of each box through its widget, stops it, and checks that the value no longer changes.
+		2. By hand, only when the accessibility module (za11y) is not loaded: press and hold the up button, the value keeps increasing; release it, the value stops at once.
+		3. With za11y loaded, a press steps the value once, on release, and no timer runs.
+	</label>
+	<spinner id="sp" value="0"/>
+	<doublespinner id="dsp" value="0"/>
+</zk>
