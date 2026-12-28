@@ -43,6 +43,7 @@ const _WidgetX = zk.augment(zk.Widget.prototype, {
 		const binder = this.$binder();
 		if (binder)
 			binder.$doAfterCommand(command, args);
+		_WidgetX.$afterCommand.call(this, command, args);
 	},
 	/** @internal */
 	unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
