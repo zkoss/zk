@@ -1275,7 +1275,7 @@ export class CalendarPop extends zul.db.Calendar {
 			if (wd < dbn.offsetWidth)
 				wd = dbn.offsetWidth;
 			if (pp.offsetWidth > wd)
-				pp.style.width = wd as unknown as string;
+				pp.style.width = jq.px0(wd);
 		}
 		delete db._shortcut;
 
