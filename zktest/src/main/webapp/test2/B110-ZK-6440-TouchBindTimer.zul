@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-TouchBindTimer.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Use a touch device, or the tablet emulation of the browser.
+		1. Tap "render again twice" and wait one second.
+		2. Tap the gray box once. The counter stays 0.
+		3. Tap the gray box twice quickly. The counter becomes 1.
+	</label>
+	<div id="target" width="200px" height="100px" style="background: lightgray">
+		<attribute w:name="onDoubleClick"><![CDATA[
+			var out = zk.Widget.$('$out');
+			out.setValue('' + (zk.parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</div>
+	<button id="btn" label="render again twice">
+		<attribute w:name="onClick"><![CDATA[
+			var w = zk.Widget.$('$target');
+			w.rerender(-1);
+			w.rerender(-1);
+		]]></attribute>
+	</button>
+	<separator/>
+	double clicks: <label id="out" value="0"/>
+</zk>
