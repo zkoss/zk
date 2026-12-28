@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ClearcssflexStaleLayout.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Every block has its own buttons. Click them from left to right.
+		The last one, "redraw", does not change the layout of the block.
+	</label>
+	<div id="row1" width="400px" height="160px" style="border: 1px solid">
+		<button id="a1" hflex="1" vflex="min" label="a"/>
+		<button hflex="1" vflex="1" label="b"/>
+	</div>
+	<button id="grow1" label="a: vflex = 1" onClick='a1.setVflex("1")'/>
+	<button id="min1" label="a: vflex = min" onClick='a1.setVflex("min")'/>
+	<button id="redraw1" label="redraw" onClick="row1.invalidate()"/>
+	<separator/>
+	<tabbox width="500px">
+		<tabs>
+			<tab id="tab1" label="one"/>
+			<tab id="tab2" label="two"/>
+		</tabs>
+		<tabpanels>
+			<tabpanel>
+				<div id="row2" width="400px" height="160px">
+					<button id="a2" hflex="1" vflex="1" label="a"/>
+					<button hflex="1" vflex="1" label="b"/>
+				</div>
+			</tabpanel>
+			<tabpanel>
+				<label value="Go back to the first tab after a click on the next button."/>
+			</tabpanel>
+		</tabpanels>
+	</tabbox>
+	<button id="clear2" label="a: no hflex and no vflex" onClick="a2.setVflex(null); a2.setHflex(null)"/>
+	<button id="redraw2" label="redraw" onClick="row2.invalidate()"/>
+	<separator/>
+	<div id="row3" width="400px" style="border: 1px solid">
+		<button hflex="1" label="a"/>
+		<button hflex="1" label="b"/>
+	</div>
+	<button id="add3" label="add a block with hflex">
+		<attribute name="onClick"><![CDATA[
+			Div g = new Div();
+			g.setHflex("1");
+			g.setStyle("background: yellow");
+			new Label("g").setParent(g);
+			g.setParent(row3);
+		]]></attribute>
+	</button>
+	<button id="redraw3" label="redraw" onClick="row3.invalidate()"/>
+	<separator/>
+	<div id="row4" width="400px" height="160px" style="border: 1px solid">
+		<button hflex="1" vflex="1" label="a"/>
+		<button hflex="1" vflex="1" label="b"/>
+		<div id="g4" vflex="1" visible="false" style="background: yellow">g</div>
+	</div>
+	<button id="show4" label="show the block" onClick="g4.setVisible(true)"/>
+	<button id="invalidate4" label="redraw it once" onClick="row4.invalidate()"/>
+	<button id="remove4" label="remove the block" onClick="g4.detach()"/>
+	<button id="redraw4" label="redraw" onClick="row4.invalidate()"/>
+	<separator/>
+	<div id="row5" width="400px" style="border: 1px solid">
+		<button hflex="1" label="a"/>
+		<button hflex="1" label="b"/>
+	</div>
+	<button id="add5" label="add a block without flex">
+		<attribute name="onClick"><![CDATA[
+			Div g = new Div();
+			g.setStyle("background: yellow");
+			new Label("g").setParent(g);
+			g.setParent(row5);
+		]]></attribute>
+	</button>
+	<button id="redraw5" label="redraw" onClick="row5.invalidate()"/>
+	<separator/>
+	<div id="row6" width="400px" height="300px" style="border: 1px solid">
+		<div id="a6" vflex="1" style="background: lightblue">a</div>
+		<div vflex="1" style="background: lightgreen">b</div>
+		<div vflex="1" style="background: yellow">c</div>
+	</div>
+	<button id="hide6" label="hide" onClick="row6.setVisible(false)"/>
+	<button id="two6" label="a: vflex = 2" onClick='a6.setVflex("2")'/>
+	<button id="none6" label="a: no vflex" onClick="a6.setVflex(null)"/>
+	<button id="show6" label="show" onClick="row6.setVisible(true)"/>
+	<button id="redraw6" label="redraw" onClick="row6.invalidate()"/>
+	<separator/>
+	<div id="row7" width="400px" height="300px" style="border: 1px solid">
+		<div id="a7" vflex="1" style="background: lightblue">a</div>
+		<div id="b7" vflex="1" style="background: lightgreen">b</div>
+		<div vflex="1" style="background: yellow">c</div>
+	</div>
+	<button id="min7" label="b: vflex = min" onClick='b7.setVflex("min")'/>
+	<button id="none7" label="a: no vflex" onClick="a7.setVflex(null)"/>
+	<button id="add7" label="add a block to b">
+		<attribute name="onClick"><![CDATA[
+			Div x = new Div();
+			x.setHeight("80px");
+			x.setStyle("background: pink");
+			x.setParent(b7);
+		]]></attribute>
+	</button>
+	<button id="redraw7" label="redraw" onClick="row7.invalidate()"/>
+	<separator/>
+	<vlayout id="row8" width="400px" height="300px" style="border: 1px solid">
+		<div id="a8" vflex="min" style="background: lightblue">a</div>
+		<div vflex="1" style="background: lightgreen">b</div>
+	</vlayout>
+	<button id="grow8" label="a: vflex = 1" onClick='a8.setVflex("1")'/>
+	<button id="redraw8" label="redraw" onClick="row8.invalidate()"/>
+</zk>
