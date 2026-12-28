@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-CombobuttonAutodisableReenable.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:25:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the label of the combo button (not its arrow). The text next to it becomes "clicked".
+		2. The combo button stays disabled.
+	</label>
+	<combobutton id="cb" label="disable me in onClick" autodisable="self">
+		<attribute name="onClick"><![CDATA[
+			self.setDisabled(true);
+			msg.setValue("clicked");
+		]]></attribute>
+		<menupopup>
+			<menuitem label="item"/>
+		</menupopup>
+	</combobutton>
+	<label id="msg"/>
+</zk>
