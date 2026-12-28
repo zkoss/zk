@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6447-SelectNameEncode.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 09:16:46 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Inspect the "select" element: it has no "data-b110n5" attribute, and its "name" is n" data-b110n5="1
+	</label>
+	<listbox id="lb" mold="select" name='n" data-b110n5="1'>
+		<listitem label="item 1"/>
+		<listitem label="item 2"/>
+	</listbox>
+</zk>
