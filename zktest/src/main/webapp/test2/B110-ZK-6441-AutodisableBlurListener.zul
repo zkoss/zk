@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-AutodisableBlurListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:40:22 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Test in Chrome.
+		1. Click "a". It disables "b" until the server answers.
+		2. Click "b", then click into the textbox.
+		3. "a lost the focus" shows 1 and "b lost the focus" shows 1.
+	</label>
+	<button id="a" label="a" autodisable="b" onClick='clicks.setValue("clicked")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$aBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<button id="b" label="b">
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$bBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<textbox id="other"/>
+	<div><label id="clicks"/></div>
+	<div>a lost the focus: <label id="aBlur" value="0"/></div>
+	<div>b lost the focus: <label id="bBlur" value="0"/></div>
+</zk>
