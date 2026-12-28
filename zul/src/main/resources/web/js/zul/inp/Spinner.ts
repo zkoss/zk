@@ -208,7 +208,8 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 			this._stepUp = isOverUpBtn; // _btnUp does the work
 		else {
 			this._btnStep(isOverUpBtn);
-			this._startAutoIncProc(isOverUpBtn);
+			if (this._currentbtn) // an onChanging listener may have detached, moved or redrawn this widget
+				this._startAutoIncProc(isOverUpBtn);
 		}
 
 		// disable browser's text selection
@@ -373,6 +374,13 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 		if (this.timerId) {
 			clearInterval(this.timerId);
 			this.timerId = undefined;
+		}
+		// a spin button is still pressed: its release must not reach a widget without DOM
+		if (this._currentbtn) {
+			this.domUnlisten_(document.body, 'onZMouseup', '_ondropbtnup')
+				.domUnlisten_(document.body, 'onTouchCancel', '_ondropbtnup');
+			this._currentbtn = undefined;
+			this._stepUp = undefined;
 		}
 		zWatch.unlisten({onSize: this});
 		var btn = this.$n('btn');
