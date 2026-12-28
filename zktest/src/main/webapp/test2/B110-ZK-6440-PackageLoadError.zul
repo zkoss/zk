@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-PackageLoadError.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "load a missing package". An error box says that it failed to load, and "check" still answers.
+		2. Reload the page, click "load a missing script" and do the same check.
+	</label>
+	<button id="pkg" label="load a missing package" w:onClick="zk.load('b110zkk3.nosuch')"/>
+	<button id="script" label="load a missing script"
+		w:onClick="zk.loadScript('/b110-zk-k3-no-such-context/nosuch.js', 'b110zkk3.script')"/>
+	<button id="check" label="check" onClick='out.setValue("alive")'/>
+	<label id="out"/>
+</zk>

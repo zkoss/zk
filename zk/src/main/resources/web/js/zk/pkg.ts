@@ -46,6 +46,18 @@ function doEnd(afs: CallableFunction[], wait?): void {
 function updCnt(): number {
 	return (zk.loading = _xloadings.length);
 }
+// A script that fails to load never reports itself as loaded: tell the user and stop waiting for it.
+function loadFailed(nm: string, uri: string): void {
+	_loading[nm] = false;
+	_xloadings.$remove(nm);
+	const done = !updCnt();
+	zk.error(window.msgzk ? msgzk.FAILED_TO_LOAD + uri + '\n' + msgzk.FAILED_TO_LOAD_DETAIL : 'Failed to load ' + uri);
+	if (done) {
+		zk.enableESC();
+		doEnd(_afterLoadFronts);
+		doEnd(_afterLoads, 1);
+	}
+}
 
 /**
  * Marks a package as loaded (or as loading, if it is waiting for its initialization),
@@ -187,6 +199,9 @@ export function _load(pkg: string, dt?: zk.Desktop): boolean { //called by mount
 	else
 		uri = zk.ajaxResourceURI('/js' + uri, zk.getVersion(pkg), {desktop: dt});
 	e.src = uri;
+	e.onerror = function () {
+		loadFailed(pkg, uri);
+	};
 	jq.head()?.appendChild(e);
 	return false;
 }
@@ -219,6 +234,11 @@ export function loadScript(src: string, name?: string, charset?: string, force?:
 	if (callback) {
 		e.onload = function () {
 			callback();
+		};
+	}
+	if (name) {
+		e.onerror = function () {
+			loadFailed(name, src);
 		};
 	}
 	jq.head()?.appendChild(e);
