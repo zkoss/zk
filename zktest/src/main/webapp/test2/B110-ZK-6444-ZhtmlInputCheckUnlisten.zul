@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6444-ZhtmlInputCheckUnlisten.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:36:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:x="xhtml" xmlns:zk="zk" xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. The label next to it shows "1,0,1".
+		2. Click the checkbox. The label next to it shows "checked: true".
+	</label>
+	<div>
+		<x:input id="cb" type="checkbox" zk:onCheck='msg.setValue("checked: " + event.isChecked())'/>
+		<label id="msg"/>
+	</div>
+	<button id="btn" label="count the listeners of the DOM check event: bound, unbound, bound again">
+		<attribute w:name="onClick"><![CDATA[
+			var w = zk.Widget.$('$cb'), n = w.$n(), dt = w.desktop, res = [],
+				count = function () {
+					var evts = jq._data(n, 'events');
+					return evts && evts.check ? evts.check.length : 0;
+				};
+			res.push(count());
+			w.unbind();
+			res.push(count());
+			w.bind(dt);
+			res.push(count());
+			zk.Widget.$('$out').setValue(res.join(','));
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
