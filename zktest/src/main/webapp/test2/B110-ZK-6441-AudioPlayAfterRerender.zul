@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-AudioPlayAfterRerender.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "play the second source". The guitar plays. Wait until it ends.
+		2. Click "play the third source". The guitar plays again.
+	</label>
+	<audio id="au" src="/media/guitar.wav?n=1" controls="true"/>
+	<separator/>
+	<button id="second" label="play the second source" onClick='au.setSrc("/media/guitar.wav?n=2"); au.play();'/>
+	<button id="third" label="play the third source" onClick='au.setSrc("/media/guitar.wav?n=3"); au.play();'/>
+</zk>
