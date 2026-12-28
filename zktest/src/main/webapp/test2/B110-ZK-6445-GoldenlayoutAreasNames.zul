@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutAreasNames.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 19:58:12 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes the areas of the server, the area of each panel, and the names of
+		getAreasNames(); "(X)" stands for the uuid of Panel X.
+		1. Close the tab "Panel B" and click "show": the names are "A C".
+		2. Click "move B to the stack of A" and "show": the names are "A C".
+		   Click "add E, of the area B, to the east of C": "Panel E" is in a stack of its own, to the right of "Panel C".
+		3. Drag the tab "Panel A" onto the tab "Panel C" and click "show": the names are "B C".
+		4. Click "move B to the stack of A", "move B to the east of A", "move A to the stack of B" and "show":
+		   it shows "(B) C, A=(B), B=(B), C=C" and the names "(B) C".
+		   Click the tab "Panel B", close it, and click "show": it shows "(A) C, A=(A), C=C" and the names "(A) C".
+		5. Do the three moves of step 4, drag the tab "Panel B" onto the tab "Panel C", and click "show":
+		   it shows "(A) C, A=(A), B=C, C=C" and the names "(A) C".
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	java.util.Map panels = new java.util.LinkedHashMap();
+	panels.put("A", pa);
+	panels.put("B", pb);
+	panels.put("C", pc);
+	String named(String s) {
+		for (java.util.Iterator it = panels.entrySet().iterator(); it.hasNext();) {
+			java.util.Map.Entry e = it.next();
+			s = s.replace(e.getValue().getUuid(), "(" + e.getKey() + ")");
+		}
+		return s;
+	}
+	String describe() {
+		StringBuilder sb = new StringBuilder(named(gl.getAreas().trim().replaceAll("\\s*\n\\s*", "/").replaceAll("[ \t]+", " ")));
+		for (java.util.Iterator it = panels.entrySet().iterator(); it.hasNext();) {
+			java.util.Map.Entry e = it.next();
+			if (e.getValue().getParent() != null)
+				sb.append(", ").append(e.getKey()).append("=").append(named(e.getValue().getArea()));
+		}
+		return sb.toString();
+	}
+	String describeNames() {
+		java.util.List list = new java.util.ArrayList();
+		for (java.util.Iterator it = gl.getAreasNames().iterator(); it.hasNext();)
+			list.add(named(it.next()));
+		java.util.Collections.sort(list);
+		StringBuilder sb = new StringBuilder();
+		for (java.util.Iterator it = list.iterator(); it.hasNext();)
+			sb.append(sb.length() > 0 ? " " : "").append(it.next());
+		return sb.toString();
+	}
+	]]></zscript>
+	<button id="stackBOnA" label="move B to the stack of A" onClick='gl.movePanel(pb, pa, "stack")'/>
+	<button id="moveBEastOfA" label="move B to the east of A" onClick='gl.movePanel(pb, pa, "east")'/>
+	<button id="stackAOnB" label="move A to the stack of B" onClick='gl.movePanel(pa, pb, "stack")'/>
+	<button id="addE" label="add E, of the area B, to the east of C">
+		<attribute name="onClick"><![CDATA[
+		GoldenPanel pe = new GoldenPanel("B");
+		pe.setTitle("Panel E");
+		pe.appendChild(new Label("E"));
+		panels.put("E", pe);
+		gl.addPanel(pe, pc, "east");
+		]]></attribute>
+	</button>
+	<button id="show" label="show" onClick="state.setValue(describe()); names.setValue(describeNames());"/>
+	<separator/>
+	State: <label id="state"/>
+	<separator/>
+	Names: <label id="names"/>
+</zk>
