@@ -18,6 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class B110_ZK_6442_AnchornavScrollListenersTest extends WebDriverTestCase {
+	private static final String BOX_A = "zk.Widget.$('$boxA').$n()";
+	private static final String BOX_B = "zk.Widget.$('$boxB').$n()";
+
 	@Test
 	public void windowListenerIsRemovedWithTheAnchornav() {
 		connect();
@@ -41,13 +44,13 @@ public class B110_ZK_6442_AnchornavScrollListenersTest extends WebDriverTestCase
 	public void listenerMovesToTheContainerOfTheNewName() {
 		connect();
 		waitResponse();
-		assertEquals("1", scrollListeners("zk.Widget.$('$boxA').$n()", "nav2"));
-		assertEquals("0", scrollListeners("zk.Widget.$('$boxB').$n()", "nav2"));
+		assertEquals("1", scrollListeners(BOX_A, "nav2"));
+		assertEquals("0", scrollListeners(BOX_B, "nav2"));
 
 		click(jq("$rename"));
 		waitResponse();
-		assertEquals("0", scrollListeners("zk.Widget.$('$boxA').$n()", "nav2"));
-		assertEquals("1", scrollListeners("zk.Widget.$('$boxB').$n()", "nav2"));
+		assertEquals("0", scrollListeners(BOX_A, "nav2"));
+		assertEquals("1", scrollListeners(BOX_B, "nav2"));
 	}
 
 	@Test
@@ -60,6 +63,77 @@ public class B110_ZK_6442_AnchornavScrollListenersTest extends WebDriverTestCase
 		waitResponse();
 		assertEquals("1", scrollListeners("zk.Widget.$('$boxC').$n()", "nav3"));
 		assertEquals("0", scrollListeners("window", "nav3"));
+	}
+
+	@Test
+	public void containerOfTheNewNameReplacesTheWindow() {
+		connect();
+		waitResponse();
+		assertEquals("1", scrollListeners("window", "nav"));
+
+		click(jq("$renameNav"));
+		waitResponse();
+		assertEquals("1", scrollListeners(BOX_B, "nav"));
+		assertEquals("0", scrollListeners("window", "nav"));
+	}
+
+	@Test
+	public void windowIsFollowedWhenTheNewNameHasNoContainer() {
+		connect();
+		waitResponse();
+		click(jq("$renameNone"));
+		waitResponse();
+		assertEquals("0", scrollListeners(BOX_A, "nav2"));
+		assertEquals("1", scrollListeners("window", "nav2"));
+	}
+
+	@Test
+	public void containerListenerIsRemovedWithTheAnchornav() {
+		connect();
+		waitResponse();
+		assertEquals("1", scrollListeners(BOX_A, "nav2"));
+
+		click(jq("$detach2"));
+		waitResponse();
+		assertEquals("0", scrollListeners(BOX_A, "nav2"));
+		assertEquals("0:", getEval("(function () { var errs = [], f = function (e) { errs.push(e.message); };"
+				+ " window.addEventListener('error', f);"
+				+ " zk.Widget.$('$boxA').$n().dispatchEvent(new Event('scroll'));"
+				+ " window.removeEventListener('error', f);"
+				+ " return errs.length + ':' + errs.join('|'); })()"));
+	}
+
+	@Test
+	public void redrawnAnchornavKeepsOneListenerOnItsContainer() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$nav2').rerender(-1)");
+		assertEquals("1", scrollListeners(BOX_A, "nav2"));
+
+		// the server draws a new widget: the listener must be the one of that widget
+		click(jq("$redraw2"));
+		waitResponse();
+		assertEquals("1", scrollListeners(BOX_A, "nav2"));
+		assertEquals("true", getEval("'' + jq._data(" + BOX_A + ", 'events').scroll.some(function (h) {"
+				+ " return h.data && h.data.anchorwgt == zk.Widget.$('$nav2'); })"));
+		assertEquals("0", scrollListeners("window", "nav2"));
+	}
+
+	@Test
+	public void redrawnContainerKeepsOneListenerOfTheAnchornav() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$boxA').rerender(-1)");
+		assertEquals("1", scrollListeners(BOX_A, "nav2"));
+		assertEquals("0", scrollListeners("window", "nav2"));
+	}
+
+	@Test
+	public void containerBeforeTheAnchornavIsFollowed() {
+		connect();
+		waitResponse();
+		assertEquals("1", scrollListeners("zk.Widget.$('$boxD').$n()", "nav4"));
+		assertEquals("0", scrollListeners("window", "nav4"));
 	}
 
 	// the number of scroll listeners that the anchornav of the given id has on the node
