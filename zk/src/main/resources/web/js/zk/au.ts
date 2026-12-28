@@ -993,7 +993,8 @@ export namespace au_global {
 				return true;
 			}
 
-			var ajaxReqMaxCount = zAu.ajaxReqMaxCount;
+			var ajaxReqMaxCount = zAu.ajaxReqMaxCount,
+				queue = es;
 			if (es.length > ajaxReqMaxCount) {
 				console.warn('The count of au requests is unexpectedly huge: ' + es.length); // eslint-disable-line no-console
 				es = es.splice(0, ajaxReqMaxCount);
@@ -1091,6 +1092,9 @@ export namespace au_global {
 				}
 				zk.copy(rtags, (aureq.opts || {}).rtags);
 			}
+			// Only the head of a too long queue was taken: what is left of it goes back to the queue.
+			if (es != queue)
+				queue.unshift(...es);
 			requri = lasturi;
 			// B65-ZK-2210: get resourceURL by desktop id
 			if (zk.portlet2Data && zk.portlet2Data[dt.id!]) {
