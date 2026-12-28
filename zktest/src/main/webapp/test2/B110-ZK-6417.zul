@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6417.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 12:24:14 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Run with Firefox or Safari. For each bandbox:
+		1. Click its input, then its drop-down button.
+		2. Click "item 1" (or the checkbox). The last bandbox closes itself when you select its item.
+		3. Click "outside".
+		4. The zk log should show exactly one "... blur" and one "... client blur" for that bandbox.
+	</label>
+	<div id="outside" height="40px">outside</div>
+	<vlayout>
+		<bandbox id="listboxBandbox" onFocus='Clients.log("listbox focus")' onBlur='Clients.log("listbox blur")'
+				w:onBlur='zk.log("listbox client blur")'>
+			<bandpopup>
+				<listbox width="200px">
+					<listitem id="listboxItem" label="item 1"/>
+					<listitem label="item 2"/>
+				</listbox>
+			</bandpopup>
+		</bandbox>
+		<bandbox id="treeBandbox" onFocus='Clients.log("tree focus")' onBlur='Clients.log("tree blur")'
+				w:onBlur='zk.log("tree client blur")'>
+			<bandpopup>
+				<tree width="200px">
+					<treechildren>
+						<treeitem id="treeItem" label="item 1"/>
+						<treeitem label="item 2"/>
+					</treechildren>
+				</tree>
+			</bandpopup>
+		</bandbox>
+		<bandbox id="checkboxBandbox" onFocus='Clients.log("checkbox focus")' onBlur='Clients.log("checkbox blur")'
+				w:onBlur='zk.log("checkbox client blur")'>
+			<bandpopup>
+				<checkbox id="checkboxItem" label="check"/>
+			</bandpopup>
+		</bandbox>
+		<bandbox id="closingBandbox" onFocus='Clients.log("closing focus")' onBlur='Clients.log("closing blur")'
+				w:onBlur='zk.log("closing client blur")'>
+			<bandpopup>
+				<listbox width="200px" onSelect="closingBandbox.close()">
+					<listitem id="closingItem" label="item 1"/>
+					<listitem label="item 2"/>
+				</listbox>
+			</bandpopup>
+		</bandbox>
+	</vlayout>
+</zk>

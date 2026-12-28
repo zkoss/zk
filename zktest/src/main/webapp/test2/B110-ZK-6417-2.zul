@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6417-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 14:17:27 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client" xmlns:ca="client/attribute">
+	<label multiline="true">
+		Run with Firefox or Safari and compare with Chrome.
+		1. Searchbox 1: open it, press Tab: one "tab blur" and one "tab client blur".
+		2. Searchbox 2: open it, type "i", click "outside": it closes itself; one "server blur" and one "server client blur".
+		3. Bandbox 1: open it, click "open popup", click "item 1": the popup closes, the bandbox stays open.
+		4. Bandbox 2: open it, type in the editor, click "outside": one "editor change".
+		5. Bandbox 3: open it, click "item 1": it closes; the box around the list has aria-hidden="true" again.
+		6. Panel: focus its textbox, press Enter: the panel maximizes; one "maximize blur" and one "maximize client blur".
+	</label>
+	<div id="outside" height="40px">outside</div>
+	<zscript><![CDATA[
+		ListModelList model = new ListModelList(new String[] {"item 1", "item 2"});
+	]]></zscript>
+	<vlayout>
+		<searchbox id="tabSearchbox" model="${model}" onBlur='Clients.log("tab blur")'
+				w:onBlur='zk.log("tab client blur")'/>
+		<searchbox id="serverSearchbox" model="${model}" onBlur='Clients.log("server blur")'
+				w:onBlur='zk.log("server client blur")' onSearching="serverSearchbox.setOpen(false)"/>
+		<bandbox id="popupBandbox">
+			<bandpopup>
+				<label id="popupOpener" value="open popup" popup="innerPopup"/>
+				<popup id="innerPopup">
+					<listbox width="200px" onSelect="innerPopup.close()">
+						<listitem id="popupItem" label="item 1"/>
+						<listitem label="item 2"/>
+					</listbox>
+				</popup>
+			</bandpopup>
+		</bandbox>
+		<bandbox id="editorBandbox">
+			<bandpopup>
+				<codeeditor id="editor" width="300px" height="100px"
+						onChange='Clients.log("editor change " + event.value)'/>
+			</bandpopup>
+		</bandbox>
+		<bandbox id="hiddenBandbox">
+			<bandpopup>
+				<div id="hiddenBox" ca:aria-hidden="true">
+					<listbox width="200px" onSelect="hiddenBandbox.close()">
+						<listitem id="hiddenItem" label="item 1"/>
+						<listitem label="item 2"/>
+					</listbox>
+				</div>
+			</bandpopup>
+		</bandbox>
+	</vlayout>
+	<portallayout maximizedMode="whole">
+		<portalchildren width="100%">
+			<panel id="maxPanel" title="panel" maximizable="true" height="100px">
+				<panelchildren>
+					<textbox id="maxTextbox" onOK="maxPanel.setMaximized(true)"
+							onBlur='Clients.log("maximize blur")' w:onBlur='zk.log("maximize client blur")'/>
+				</panelchildren>
+			</panel>
+		</portalchildren>
+	</portallayout>
+</zk>
