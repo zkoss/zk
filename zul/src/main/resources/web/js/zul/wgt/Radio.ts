@@ -128,7 +128,7 @@ export class Radio extends zul.wgt.Checkbox {
 									jq(item).removeAttr('checked');
 								}
 								items[i].clearStateClassName_();
-								jq(items[i].$n_()).addClass(this.$s(this.getMoldPrefix_() + 'off'));
+								jq(items[i].$n()).addClass(this.$s(this.getMoldPrefix_() + 'off'));
 								items[i]._checked = false;
 							}
 						}

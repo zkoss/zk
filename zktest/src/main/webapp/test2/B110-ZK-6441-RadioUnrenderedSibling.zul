@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-RadioUnrenderedSibling.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Do not open the group box. Click the radio "one".
+		2. The text below the radio group becomes "checked: one".
+	</label>
+	<radiogroup id="rg">
+		<radio id="r1" label="one" onCheck='msg.setValue("checked: " + self.getLabel())'/>
+		<groupbox id="gb" open="false" title="more (closed: its content is not rendered yet)">
+			<radio id="r2" label="two"/>
+		</groupbox>
+	</radiogroup>
+	<separator/>
+	<label id="msg"/>
+</zk>
