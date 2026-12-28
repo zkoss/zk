@@ -2451,8 +2451,13 @@ export namespace au_global {
 			 */
 			export function rm(wgt: zk.Widget): void {
 				if (wgt) {
+					const p = wgt.parent;
 					wgt.detach();
 					_detached.push(wgt); //used by mount.js
+					if (p?._cssflex)
+						zk.afterMount(() => {
+							if (p.desktop && zFlex.isDirectionStale(p)) zUtl.fireSized(p);
+						}, -1);
 				}
 			}
 			/**

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ClearcssflexClearsSiblings.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Both blocks fill the 300px box, half each.
+		2. Click the button. The label next to it shows "a=false b=true box=true".
+		3. Click "c: no vflex" or "c: vflex = min". "c" and "d" stay side by side, half of the width each.
+		4. Click "replace both by blocks". A blue block is above a green one, both as wide as the area.
+		5. Click "first: vflex = 2". The blue block takes two thirds of the height, the green one takes one third.
+		6. Click "add a block". The yellow block takes a quarter of the height, below the other two.
+		7. Reload. Click "add a block", then "redraw". The layout does not change.
+		8. Click "add a block to the last row". The button "q" keeps the height of a button. "redraw" does not change the layout.
+		9. Reload. Click "hide", "change" and "show" in this order. A yellow block fills the box together with "b".
+	</label>
+	<div id="box" height="300px" style="border: 1px solid gray">
+		<div id="a" vflex="1" style="background: lightblue">a</div>
+		<div id="b" vflex="1" style="background: lightgreen">b</div>
+	</div>
+	<button id="btn" label="clear the CSS flex of a">
+		<attribute w:name="onClick"><![CDATA[
+			zFlex.clearCSSFlex(zk.Widget.$('$a'), 'w');
+			zk.Widget.$('$out').setValue('a=' + jq('$a').hasClass('z-flex-item')
+				+ ' b=' + jq('$b').hasClass('z-flex-item')
+				+ ' box=' + jq('$box').hasClass('z-flex'));
+		]]></attribute>
+	</button>
+	<label id="out"/>
+	<separator/>
+	<div id="row" width="400px" height="160px">
+		<button id="c" hflex="1" vflex="1" label="c"/>
+		<button id="d" hflex="1" vflex="1" label="d"/>
+	</div>
+	<button id="none" label="c: no vflex" onClick="c.setVflex(null)"/>
+	<button id="min" label="c: vflex = min" onClick='c.setVflex("min")'/>
+	<button id="replace" label="replace both by blocks">
+		<attribute name="onClick"><![CDATA[
+			row.getChildren().clear();
+			Div e = new Div();
+			e.setId("e");
+			e.setVflex("1");
+			e.setStyle("background: lightblue");
+			e.setParent(row);
+			Div f = new Div();
+			f.setId("f");
+			f.setVflex("1");
+			f.setStyle("background: lightgreen");
+			f.setParent(row);
+		]]></attribute>
+	</button>
+	<button id="grow" label="first: vflex = 2" onClick='((Div) row.getFirstChild()).setVflex("2")'/>
+	<button id="add" label="add a block">
+		<attribute name="onClick"><![CDATA[
+			Div g = new Div();
+			g.setId("g");
+			g.setVflex("1");
+			g.setStyle("background: lightyellow");
+			g.setParent(row);
+		]]></attribute>
+	</button>
+	<button id="redraw" label="redraw" onClick="row.invalidate()"/>
+	<separator/>
+	<button id="hide" label="hide" onClick="box.setVisible(false)"/>
+	<button id="change" label="change">
+		<attribute name="onClick"><![CDATA[
+			Div added = new Div();
+			added.setId("added");
+			added.setVflex("1");
+			added.setStyle("background: lightyellow");
+			added.setParent(box);
+			a.setVflex(null);
+		]]></attribute>
+	</button>
+	<button id="show" label="show" onClick="box.setVisible(true)"/>
+	<separator/>
+	<div id="row2" width="400px" height="160px">
+		<button id="p" hflex="1" vflex="1" label="p"/>
+		<button id="q" hflex="1" label="q"/>
+	</div>
+	<button id="add2" label="add a block to the last row">
+		<attribute name="onClick"><![CDATA[
+			Div r = new Div();
+			r.setVflex("1");
+			r.setStyle("background: lightyellow");
+			r.setParent(row2);
+		]]></attribute>
+	</button>
+	<button id="redraw2" label="redraw" onClick="row2.invalidate()"/>
+</zk>
