@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-ColorboxHexInputFilter.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the colorbox. Select the text of the text box in the popup and paste "zzFF00". The text box shows "FF00".
+		2. Click the picker icon at the top right of the popup. Select the text of the "HEX" text box and paste "zzFF00". The text box shows "FF00".
+	</label>
+	<colorbox id="cb"/>
+</zk>
