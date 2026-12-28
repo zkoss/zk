@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-CameraRecordTimerUnbind.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		This page gives the camera the stream of a canvas, so it needs no real camera.
+		1. Click "start recording" and wait two seconds.
+		2. Click "detach the camera".
+		3. Click "show the ticks of the record timer" twice, three seconds apart. The number does not change.
+		4. Reload the page and do the same, but before step 2 click "stop streaming" and "start recording" again.
+		5. Reload the page and do the same, but in step 1 click "start recording in two seconds" twice.
+	</label>
+	<script><![CDATA[
+		(function () {
+			var setInterval0 = window.setInterval, ticks = {}, records = [];
+			window.setInterval = function (fn, ms) {
+				var id;
+				if (typeof fn != 'function')
+					return setInterval0.apply(window, arguments);
+				id = setInterval0.call(window, function () {
+					ticks[id] = (ticks[id] || 0) + 1;
+					return fn.apply(this, arguments);
+				}, ms);
+				if (ms == 1000)
+					records.push(id);
+				return id;
+			};
+			zUtl.getUserMedia = function () {
+				var canvas = document.createElement('canvas');
+				canvas.width = canvas.height = 16;
+				canvas.getContext('2d').fillRect(0, 0, 16, 16);
+				return Promise.resolve(canvas.captureStream());
+			};
+			window.b110E17 = {
+				timer: null,
+				ticks: function () {
+					return ticks[this.timer] || 0;
+				},
+				// how many record timers were started, and the ticks of all of them
+				records: function () {
+					return records.length;
+				},
+				allTicks: function () {
+					return records.reduce(function (sum, id) { return sum + (ticks[id] || 0); }, 0);
+				}
+			};
+		})();
+	]]></script>
+	<camera id="cam"/>
+	<separator/>
+	<button id="start" label="start recording" onClick="cam.start(0.1)"/>
+	<button id="startLater" label="start recording in two seconds" onClick="cam.start(2)"/>
+	<button id="stopStreaming" label="stop streaming" onClick="cam.stopStreaming()"/>
+	<button id="detach" label="detach the camera" onClick="cam.detach()"
+		w:onClick="b110E17.timer = zk.Widget.$('$cam')._timer"/>
+	<button id="ticks" label="show the ticks of the record timer"
+		w:onClick="zk.Widget.$('$out').setValue('' + b110E17.ticks())"/>
+	<label id="out"/>
+</zk>
