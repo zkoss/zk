@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-CalendarViewTouchRebind.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:05:33 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:a="client/attribute" xmlns:w="client">
+	<label multiline="true">
+		Test on a tablet.
+		1. Swipe left on the calendar: it shows the next month.
+		2. Tap the year in the title: the calendar shows the years. Tap a year, then a month.
+		3. Swipe left on the calendar again: it still shows the next month.
+		4. On the second calendar tap the year in the title, then tap a year once: no double tap is counted.
+		5. Tap twice quickly: one double tap is counted (window.z7dbl in the browser console).
+		6. On the third calendar tap the year in the title, then the today link, then a day once: no double tap is counted (window.z7dbl3).
+	</label>
+	<calendar id="cal" width="400px" a:data-swipeable="true"/>
+	<calendar id="cal2" width="400px" w:onDoubleClick="window.z7dbl = (window.z7dbl || 0) + 1"/>
+	<calendar id="cal3" width="400px" showTodayLink="true" w:onDoubleClick="window.z7dbl3 = (window.z7dbl3 || 0) + 1"/>
+</zk>
