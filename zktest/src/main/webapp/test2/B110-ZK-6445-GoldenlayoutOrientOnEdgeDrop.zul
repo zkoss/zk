@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutOrientOnEdgeDrop.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 09:37:24 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes getOrient() of the two layouts, the upper one first.
+		1. Drag the tab "Panel D" to the right edge of the upper layout, beside "Panel B": it takes the right side at full height.
+		   Click "show": the first value is "horizontal".
+		2. Drag the tab "Panel J" to the lower edge of the lower layout: it takes the lower side at full width.
+		   Click "show": the second value is "vertical".
+		3. Click "stack the panels of the lower layout", drag the tab "Panel J" to the lower part of the panel
+		   and click "show": the second value is "vertical".
+		4. Click "stack the panels of the upper layout", drag the tab "Panel D" to the right part of the panel
+		   and click "show": the first value is "horizontal".
+	</label>
+	<goldenlayout id="gl" width="600px" height="240px">
+		<attribute name="areas">
+			A B
+			C D
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+		<goldenpanel id="pd" area="D" title="Panel D">D</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" orient="horizontal" width="600px" height="240px">
+		<attribute name="areas">
+			G I
+			H J
+		</attribute>
+		<goldenpanel id="pg" area="G" title="Panel G">G</goldenpanel>
+		<goldenpanel id="ph" area="H" title="Panel H">H</goldenpanel>
+		<goldenpanel id="pi" area="I" title="Panel I">I</goldenpanel>
+		<goldenpanel id="pj" area="J" title="Panel J">J</goldenpanel>
+	</goldenlayout>
+	<button id="stackGl" label="stack the panels of the upper layout"
+		onClick='gl.movePanel(pb, pa, "stack"); gl.movePanel(pc, pa, "stack"); gl.movePanel(pd, pa, "stack");'/>
+	<button id="stackGh" label="stack the panels of the lower layout"
+		onClick='gh.movePanel(ph, pg, "stack"); gh.movePanel(pi, pg, "stack"); gh.movePanel(pj, pg, "stack");'/>
+	<button id="moveDWest" label="move D to the west of the upper layout" onClick='gl.movePanelToRoot(pd, "west")'/>
+	<button id="moveDNorth" label="move D to the north of the upper layout" onClick='gl.movePanelToRoot(pd, "north")'/>
+	<button id="redrawGl" label="redraw the upper layout" onClick="gl.invalidate()"/>
+	<button id="redrawGh" label="redraw the lower layout" onClick="gh.invalidate()"/>
+	<button id="show" label="show" onClick='orients.setValue(gl.getOrient() + " " + gh.getOrient())'/>
+	<separator/>
+	Orient: <label id="orients"/>
+</zk>
