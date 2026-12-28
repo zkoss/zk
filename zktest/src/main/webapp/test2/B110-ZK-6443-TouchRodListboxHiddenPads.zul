@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TouchRodListboxHiddenPads.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		ListModelList model = new ListModelList();
+		for (int i = 0; i < 300; i++)
+			model.add("Item " + i);
+	]]></zscript>
+	<label multiline="true">
+		Open this page on a touch device.
+		1. Click "hide", "append an item" and "show", in this order.
+		2. Scroll the listbox down to its end: the items load while scrolling and the last one is "New item".
+		3. Click "hide", "append an item" and "show" again. The listbox still shows its last items.
+		4. Click "hide", "append an item" and "show" for the tree. Scroll it down: the nodes load while scrolling.
+	</label>
+	<button id="hide" label="hide" onClick="lb.setVisible(false)"/>
+	<button id="add" label="append an item" onClick='model.add("New item")'/>
+	<button id="show" label="show" onClick="lb.setVisible(true)"/>
+	<listbox id="lb" model="${model}" width="300px" height="300px">
+		<custom-attributes org.zkoss.zul.listbox.rod="true"/>
+		<listhead>
+			<listheader label="Item"/>
+		</listhead>
+	</listbox>
+	<button id="hideTree" label="hide" onClick="tree.setVisible(false)"/>
+	<button id="addNode" label="append an item" onClick='new Treeitem("New node").setParent(nodes)'/>
+	<button id="showTree" label="show" onClick="tree.setVisible(true)"/>
+	<tree id="tree" width="300px" height="300px">
+		<custom-attributes org.zkoss.zul.tree.rod="true"/>
+		<treechildren id="nodes"/>
+	</tree>
+	<zscript><![CDATA[
+		for (int i = 0; i < 1000; i++)
+			new Treeitem("Node " + i).setParent(nodes);
+	]]></zscript>
+</zk>
