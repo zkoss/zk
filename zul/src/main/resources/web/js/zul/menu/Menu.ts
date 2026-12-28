@@ -545,6 +545,8 @@ export class Menu extends zul.LabelImageWidget implements zul.LabelImageWidgetWi
 	 * @see {@link zk.Widget.unbind_}
 	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
+		if (this.menupopup?.isOpen())
+			this.menupopup.close(); // ZK-6441: it needs the DOM of this menu, which is gone once it unbinds itself
 		var anc = this.getAnchor_()!;
 		this.domUnlisten_(anc, 'onFocus', 'doFocus_')
 			.domUnlisten_(anc, 'onBlur', 'doBlur_')

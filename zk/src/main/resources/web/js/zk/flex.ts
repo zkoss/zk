@@ -461,6 +461,8 @@ export namespace flex_global {
 				delete wgt._flexFixed;
 				return;
 			}
+			// a parent being unbound has no DOM to measure; a zk.Desktop is the parent of a root widget in a native page
+			if (!wgt.parent?.desktop && !(wgt.parent instanceof zk.Desktop)) return;
 			//avoid firedown("onSize") calling in again
 			if ((wgt._vflex === undefined || (wgt._vflexsz && wgt._vflex == 'min'))
 				&& (wgt._hflex === undefined || (wgt._hflexsz && wgt._hflex == 'min')))
