@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-TimepickerPopupWidthUnit.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:55:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<timepicker id="tp" format="HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss HH:mm:ss"/>
+	<separator/>
+	<label multiline="true">
+		1. Make the browser window 320px wide, or zoom a 1280px wide window to 400%.
+		2. Click the clock button of the timepicker. The list of times is not wider than the window: the page gets no horizontal scrollbar.
+	</label>
+</zk>
