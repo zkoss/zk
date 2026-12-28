@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ServiceUnafterInCallback.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:25:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<window id="win" xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. It registers two callbacks of a service, the first one removes itself
+		when it runs, and the command is processed twice.
+		2. The label next to the button shows "once,always,always".
+	</label>
+	<button id="btn" label="process a command twice">
+		<attribute w:name="onClick"><![CDATA[
+			var w = zk.Widget.$('$win'), service = new zk.Service(w, w), log = [],
+				once = function () {
+					service.unAfter('b110ZkK9', once);
+					log.push('once');
+				};
+			service.after('b110ZkK9', once);
+			service.after('b110ZkK9', function () {
+				log.push('always');
+			});
+			try {
+				service.$doAfterCommand('b110ZkK9');
+				service.$doAfterCommand('b110ZkK9');
+			} catch (e) {
+				log.push('error');
+			}
+			zk.Widget.$('$out').setValue(log.join(','));
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</window>
