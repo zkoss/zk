@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-AuQueueLosesRequests.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:35:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. It queues 305 requests, the 11th with its own URI, and sends once.
+		2. The label next to it shows "295 10 304": 295 requests are still queued, from the 11th to the last.
+	</label>
+	<div id="target"/>
+	<button id="btn" label="queue 305 requests and send">
+		<attribute w:name="onClick"><![CDATA[
+			var dt = zk.Desktop._dt, w = zk.Widget.$('$target'), orig = zAu._fetch, q;
+			// nothing is really sent
+			zAu._fetch = function () { return new Promise(function () {}); };
+			for (var i = 0; i < 305; i++)
+				zAu.addAuRequest(dt, new zk.Event(w, 'onB110ZkK7', {i: i}, i == 10 ? {uri: '/b110-zk-k7'} : {}));
+			zAu.sendNow(dt);
+			q = zAu.getAuRequests(dt);
+			zk.Widget.$('$out').setValue(q.length + ' ' + (q.length ? q[0].data.i + ' ' + q[q.length - 1].data.i : ''));
+			// put the engine back
+			q.length = 0;
+			zAu._fetch = orig;
+			zAu.ajaxReq = zAu.ajaxReqInf = undefined;
+			zk.ausending = false;
+			zk.endProcessing();
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
