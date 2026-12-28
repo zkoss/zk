@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-SpinButtonBodyListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<script><![CDATA[
+		window.z13Errors = [];
+		window.addEventListener('error', function (evt) {
+			window.z13Errors.push('' + evt.message);
+			zk.log(evt.message);
+		});
+	]]></script>
+	<label id="lbl" multiline="true">
+		1. Click "remove the boxes in 3 seconds".
+		2. At once press an arrow button of the first box and keep the mouse button down until the boxes are gone.
+		3. Release the mouse button. No JavaScript error is logged.
+		4. Reload the page and repeat with the second and the third box.
+		5. The other boxes are for the automated test. A client listener removes each of the first three on its first step.
+		   It moves each of the last three to the end of the page, where the value must not change after the release.
+	</label>
+	<button id="rm" label="remove the boxes in 3 seconds">
+		<attribute w:name="onClick"><![CDATA[
+			setTimeout(function () {
+				zk.Widget.$('$host').detach();
+			}, 3000);
+		]]></attribute>
+	</button>
+	<div id="host">
+		<spinner id="sp"/>
+		<doublespinner id="dsp"/>
+		<timebox id="tb"/>
+	</div>
+	<spinner id="spGone" value="1" w:onChanging="this.detach()"/>
+	<doublespinner id="dspGone" value="1" w:onChanging="this.detach()"/>
+	<timebox id="tbGone" w:onChanging="this.detach()"/>
+	<spinner id="spMoved" value="1" w:onChanging="zk.Widget.$('$moved').appendChild(this)"/>
+	<doublespinner id="dspMoved" value="1" w:onChanging="zk.Widget.$('$moved').appendChild(this)"/>
+	<timebox id="tbMoved" w:onChanging="zk.Widget.$('$moved').appendChild(this)"/>
+	<div id="moved" style="margin-top: 100px"/>
+</zk>
