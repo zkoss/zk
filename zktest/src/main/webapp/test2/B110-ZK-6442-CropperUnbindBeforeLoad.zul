@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-CropperUnbindBeforeLoad.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 20:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The image of the cropper does not exist, so it never loads.
+		1. Click "detach". The cropper goes away and no error shows.
+		2. Reload and click "set an image". The cropper shows the sun image and an area can be selected on it.
+	</label>
+	<div id="host">
+		<cropper id="crop" width="300px" height="200px" src="/test2/img/B110-ZK-6442-CropperUnbindBeforeLoad-missing.png"/>
+	</div>
+	<button id="detach" label="detach" onClick="crop.detach()"/>
+	<button id="setSrc" label="set an image" onClick='crop.setSrc("/test2/img/sun.jpg")'/>
+</zk>
