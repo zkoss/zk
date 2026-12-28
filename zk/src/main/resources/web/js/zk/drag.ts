@@ -151,7 +151,6 @@ export interface DraggableOptions {
 					opacity: toOpacity
 				}, { // properties
 					duration: 200,
-					queue: '_draggable',
 					complete: function () {
 						_dragging.delete(node);
 					}
@@ -160,8 +159,8 @@ export interface DraggableOptions {
 	}
 	/** @internal */
 	function _defRevertEffect(dg: Draggable, offset: zk.Offset): void {
-		var dx: number | undefined, dy: number | undefined;
-		if ((dx = offset[0]) && (dy = offset[1])) {
+		var dx = offset[0], dy = offset[1];
+		if (dx || dy) {
 			var node = dg.node,
 				orgpos = node?.style.position,
 				dur = Math.sqrt(Math.abs(dy ^ 2) + Math.abs(dx ^ 2)) * 20;
@@ -173,7 +172,6 @@ export interface DraggableOptions {
 						top: `-=${dy}`
 					}, { // properties
 						duration: dur,
-						queue: '_draggable',
 						complete: function () {
 							node!.style.position = orgpos || '';
 						}
@@ -774,8 +772,8 @@ export class Draggable extends zk.Object {
 		var pt: zk.Offset = [evt.pageX, evt.pageY],
 			revert = this.opts.revert,
 			revertResult = false;
-		if (revert && typeof revert == 'function')
-			revertResult = revert(this, pt, evt);
+		if (revert)
+			revertResult = typeof revert == 'function' ? revert(this, pt, evt) : true;
 
 		var d = this._currentDelta(),
 			d2 = this.delta;
