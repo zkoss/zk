@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-EncodeurlQueryFragment.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:45:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+String flagParam = "none";
+if (Executions.getCurrent().getParameterMap().containsKey("flag"))
+	flagParam = "[" + Executions.getCurrent().getParameter("flag") + "]";
+String aParam = "" + Executions.getCurrent().getParameter("a");
+String sParam = "" + Executions.getCurrent().getParameter("s");
+String qParam = "" + Executions.getCurrent().getParameter("q");
+
+public void redirect(String page) {
+	Executions.sendRedirect(page + "?flag&a=b=c&s=x%20y&q=it's#top");
+}
+
+public String fromRoot() {
+	String path = Executions.getCurrent().getDesktop().getRequestPath();
+	int i = path.lastIndexOf('/');
+	return path.substring(0, i) + "/." + path.substring(i);
+}
+	]]></zscript>
+	<label multiline="true">
+		1. Click the first button. It redirects to this page with "?flag&amp;a=b=c&amp;s=x%20y&amp;q=it's#top".
+		2. The four values below are "[]", "b=c", "x y" and "it's".
+		   The address ends with "?flag&amp;a=b%3Dc&amp;s=x%20y&amp;q=it%27s#top".
+		3. Click the first button again, then the second one. The address stays the same each time.
+		4. Click "ping". "pong" shows: the page still sends its requests.
+		5. Click the third button. The page is loaded again: "pong" is gone, and the address is the same.
+		6. Click "ping". "pong" shows.
+	</label>
+	<separator/>
+	flag: <label id="flag" value="${flagParam}"/>
+	a: <label id="a" value="${aParam}"/>
+	s: <label id="s" value="${sParam}"/>
+	q: <label id="q" value="${qParam}"/>
+	<separator/>
+	<button id="btn" label="redirect with a query string and a fragment" onClick='redirect("B110-ZK-6440-EncodeurlQueryFragment.zul")'/>
+	<button id="dot" label='the same redirect with "./" in front' onClick='redirect("./B110-ZK-6440-EncodeurlQueryFragment.zul")'/>
+	<button id="root" label='the same redirect from the root, with "/./" in the path' onClick="redirect(fromRoot())"/>
+	<button id="ping" label="ping" onClick='pong.setValue("pong")'/>
+	<label id="pong"/>
+</zk>
