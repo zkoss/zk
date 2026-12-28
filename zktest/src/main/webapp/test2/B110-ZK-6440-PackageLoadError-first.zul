@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-PackageLoadError-first.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?script content="(function () { var uri = zk.ajaxResourceURI; zk.ajaxResourceURI = function (path) { return path == '/js/zul.db.wpd' ? '/b110-zk-k3-no-such-context/nosuch.wpd' : uri.apply(this, arguments); }; })();"?>
+<zk>
+	<label multiline="true">
+		The package of the datebox below cannot be loaded.
+		1. An error box says so, and this text and the button show.
+		2. Close the error box and click "check". "alive" appears.
+	</label>
+	<div>
+		<label id="before" value="before the datebox"/>
+		<datebox/>
+		<label id="after" value="after the datebox"/>
+	</div>
+	<button id="check" label="check" onClick='out.setValue("alive")'/>
+	<label id="out"/>
+</zk>

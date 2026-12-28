@@ -22,6 +22,7 @@ var _loaded = {'zk': true},
 	_pkgver: Record<string, string> = {},
 	_pkghosts: Record<string, string[]> = {}/*package host*/,
 	_defhost: string[] = []/*default host*/,
+	_loadFailed = false, //a package or a named script failed since the last time everything was loaded
 	_loading = Object.assign({'zul.lang': true}, _loaded); //loading (include loaded)
 
 //We don't use e.onload since Safari doesn't support t
@@ -40,11 +41,42 @@ function doEnd(afs: CallableFunction[], wait?): void {
 			afs.unshift(fn);
 			return;
 		}
-		fn();
+		try {
+			fn();
+		} catch (e) { // the others, such as a waiting mount, still have to run
+			setTimeout(function () {
+				throw e;
+			}, 0);
+		}
 	}
 }
 function updCnt(): number {
 	return (zk.loading = _xloadings.length);
+}
+function unmarkLoading(nm: string): void {
+	(_loading as Record<string, boolean>)[nm] = false;
+}
+// A script that fails to load never reports itself as loaded: tell the user and stop waiting for it.
+function loadFailed(nm: string, uri: string): void {
+	if (!_xloadings.$remove(nm)) return; // it did report itself
+	unmarkLoading(nm);
+	_loadFailed = true;
+	const done = !updCnt();
+	zk.error(window.msgzk ? msgzk.FAILED_TO_LOAD + uri + '\n' + msgzk.FAILED_TO_LOAD_DETAIL : 'Failed to load ' + uri);
+	if (done) {
+		zk.enableESC();
+		doAllEnd();
+	}
+}
+// Runs what waits for all packages.
+function doAllEnd(): void {
+	doEnd(_afterLoadFronts);
+	if (_loadFailed && !updCnt()) {
+		_loadFailed = false;
+		// What is not initialized yet waits for the one that failed: a later load has to try both again.
+		_loadedsemis.splice(0).forEach(unmarkLoading);
+	}
+	doEnd(_afterLoads, 1);
 }
 
 /**
@@ -89,8 +121,7 @@ export function setLoaded(pkg: string, wait?: boolean): void {
 		} catch (ex) {
 			zk.debugLog((ex as Error).message ?? ex);
 		}
-		doEnd(_afterLoadFronts);
-		doEnd(_afterLoads, 1);
+		doAllEnd();
 	}
 }
 /**
@@ -187,6 +218,10 @@ export function _load(pkg: string, dt?: zk.Desktop): boolean { //called by mount
 	else
 		uri = zk.ajaxResourceURI('/js' + uri, zk.getVersion(pkg), {desktop: dt});
 	e.src = uri;
+	// a script that cannot be parsed, or an HTML page sent in its place, fires load, not error
+	e.onload = e.onerror = function () {
+		loadFailed(pkg, uri);
+	};
 	jq.head()?.appendChild(e);
 	return false;
 }
@@ -219,6 +254,11 @@ export function loadScript(src: string, name?: string, charset?: string, force?:
 	if (callback) {
 		e.onload = function () {
 			callback();
+		};
+	}
+	if (name) {
+		e.onerror = function () {
+			loadFailed(name, src);
 		};
 	}
 	jq.head()?.appendChild(e);

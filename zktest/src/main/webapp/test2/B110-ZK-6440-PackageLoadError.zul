@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-PackageLoadError.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "load a missing package". An error box says that it failed to load, and "check" still answers.
+		2. Reload the page, click "load a missing script" and do the same check.
+		3. Reload the page, click "break zul.inp", then "add a datebox". An error box appears, and "check" still answers.
+		4. Click "repair", then "add a datebox". A datebox appears.
+		5. Do 3 and 4 again with "break zul.db".
+		6. Do 3 and 4 again with "zul.db: a syntax error" and with "zul.db: an HTML page".
+		7. Reload the page, click "break zul.db", then "add a group". "first" and "last" appear without a datebox between them.
+		8. Reload the page, click "add a datebox that cannot be bound". An error box appears, "sibling" appears, and "check" answers.
+		9. Reload the page, click "redraw a label that cannot be set". An error box appears, and "old content" stays.
+	</label>
+	<button id="pkg" label="load a missing package" w:onClick="zk.load('b110zkk3.nosuch')"/>
+	<button id="script" label="load a missing script"
+		w:onClick="zk.loadScript('/b110-zk-k3-no-such-context/nosuch.js', 'b110zkk3.script')"/>
+	<button id="breakInp" label="break zul.inp" w:onClick="b110K3Broken = 'zul.inp'"/>
+	<button id="breakDb" label="break zul.db" w:onClick="b110K3Broken = 'zul.db'"/>
+	<button id="syntaxError" label="zul.db: a syntax error" w:onClick="b110K3Broken = 'zul.db'; b110K3Uri = 'data:text/javascript,(('"/>
+	<button id="htmlPage" label="zul.db: an HTML page" w:onClick="b110K3Broken = 'zul.db'; b110K3Uri = location.href"/>
+	<button id="repair" label="repair" w:onClick="b110K3Broken = ''"/>
+	<button id="add" label="add a datebox" onClick="host.appendChild(new Datebox())"/>
+	<button id="addGroup" label="add a group">
+		<attribute name="onClick"><![CDATA[
+			Div group = new Div();
+			new Label("first ").setParent(group);
+			group.appendChild(new Datebox());
+			new Label("last").setParent(group);
+			host.appendChild(group);
+		]]></attribute>
+	</button>
+	<button id="addUnbindable" label="add a datebox that cannot be bound">
+		<attribute name="onClick"><![CDATA[
+			Datebox unbindable = new Datebox();
+			unbindable.setWidgetOverride("bind_", "function () { throw new Error('b110 bind'); }");
+			host.appendChild(unbindable);
+			host.appendChild(new Label("sibling"));
+		]]></attribute>
+	</button>
+	<button id="redrawBroken" label="redraw a label that cannot be set" w:onClick="breakLabel()" onClick="kept.invalidate()"/>
+	<div id="kept"><label value="old content"/></div>
+	<button id="check" label="check" onClick='out.setValue("alive")'/>
+	<label id="out"/>
+	<div id="host"/>
+	<script><![CDATA[
+		var b110K3Broken = '', b110K3Uri = '/b110-zk-k3-no-such-context/nosuch.wpd';
+		function breakLabel() {
+			var proto = zul.wgt.Label.prototype, setValue = proto.setValue;
+			proto.setValue = function (value) {
+				if (value == 'old content') throw new Error('b110 set');
+				return setValue.apply(this, arguments);
+			};
+		}
+		zk.afterMount(function () {
+			var uri = zk.ajaxResourceURI;
+			zk.ajaxResourceURI = function (path) {
+				return b110K3Broken && path == '/js/' + b110K3Broken + '.wpd' ? b110K3Uri
+					: uri.apply(this, arguments);
+			};
+		});
+	]]></script>
+</zk>
