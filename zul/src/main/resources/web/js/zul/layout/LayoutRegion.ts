@@ -92,6 +92,12 @@ export class LayoutRegion extends zul.Widget {
 	_flex = false;
 	/** @internal */
 	_autoscroll = false;
+	/**
+	 * Whether bind_ shall listen to onResponse again after a redraw. setAutoscroll sets
+	 * it; unbind_ stops listening and keeps it, so it does not tell the current state.
+	 * @internal
+	 */
+	_shallWatchResponse?: boolean;
 	/** @internal */
 	_slide = false;
 	/** @internal */
@@ -343,6 +349,7 @@ export class LayoutRegion extends zul.Widget {
 						bodyEl.style.position = 'relative';
 						this.domListen_(bodyEl, 'onScroll');
 						zWatch.listen({ onResponse: this });
+						this._shallWatchResponse = true;
 					} else {
 						zWatch.listen({ onSize: this });
 					}
@@ -352,6 +359,7 @@ export class LayoutRegion extends zul.Widget {
 						bodyEl.style.position = '';
 						this.domUnlisten_(bodyEl, 'onScroll');
 						zWatch.unlisten({ onResponse: this });
+						this._shallWatchResponse = false;
 					} else {
 						zWatch.unlisten({ onSize: this });
 					}
@@ -962,6 +970,9 @@ export class LayoutRegion extends zul.Widget {
 				var bodyEl = this.isFlex() && this.getFirstChild() ?
 					this.getFirstChild()!.$n() : this.$n('cave');
 				this.domListen_(bodyEl!, 'onScroll');
+				// unbind_ stopped listening but kept the flag
+				if (this._shallWatchResponse)
+					zWatch.listen({ onResponse: this });
 			} else {
 				zWatch.listen({ onSize: this });
 			}
@@ -969,6 +980,10 @@ export class LayoutRegion extends zul.Widget {
 
 		if (this.isFlex())
 			_setFirstChildFlex(this, true, true);
+
+		// unbind_ stopped listening; a region redrawn while slid out is still marked as slid
+		if (this._isSlide)
+			jq(document).on('click', this.proxy(this._docClick));
 	}
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
@@ -977,10 +992,14 @@ export class LayoutRegion extends zul.Widget {
 				var bodyEl = this.isFlex() && this.getFirstChild() ?
 					this.getFirstChild()!.$n() : this.$n('cave');
 				this.domUnlisten_(bodyEl!, 'onScroll');
+				zWatch.unlisten({ onResponse: this });
 			} else {
 				zWatch.unlisten({ onSize: this });
 			}
 		}
+
+		if (this._isSlide)
+			jq(document).off('click', this.proxy(this._docClick));
 
 		this.destroyBar_();
 
