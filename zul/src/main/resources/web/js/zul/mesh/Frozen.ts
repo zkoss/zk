@@ -83,6 +83,8 @@ export class Frozen extends zul.Widget {
 	/** @internal */
 	_delayedScroll?: number;
 	/** @internal */
+	_onSizeTimer?: number;
+	/** @internal */
 	_lastScale?: number;
 	/** @internal */
 	_shallSync?: boolean;
@@ -453,8 +455,13 @@ export class Frozen extends zul.Widget {
 		// ZK-6171: MeshWidget.onSize has restored the position, move the frozen cells with it
 		if (p._nativebar)
 			this._syncFrozenCellsPosition();
-		setTimeout(() => {
+		// ZK-6423: a tree calls onSize once per treechildren, one deferred pass serves them all
+		clearTimeout(this._onSizeTimer);
+		this._onSizeTimer = setTimeout(() => {
 			if (!this.desktop) return;
+			// ZK-6423: the sticky offsets need the column widths of the finished onSize pass
+			if (zk.mobile && p.$n('headrows')) // without a head nothing is frozen, see _syncColumnBorders
+				this._adjustStickyFrozenCols(false);
 			this._freezeRightColumns();
 			this._onSizeLater();
 		});
@@ -870,34 +877,44 @@ export class Frozen extends zul.Widget {
 	/** @internal ZK-6065: freeze the right-most columns (sticky). */
 	_freezeRightColumns(): void {
 		const rightColClass = this.$s('right-col'),
-			rightColumns = this._rightColumns,
-			mesh = this.parent;
-		jq(mesh!).find('.' + rightColClass).removeClass(rightColClass).css('right', '');
-		if (!rightColumns)
-			return;
-		if (mesh?._nativebar) {
+			mesh = this.parent,
+			offsets: [HTMLTableCellElement, number][] = [];
+		// ZK-6423: read every width before the first write, or each read forces a layout
+		if (this._rightColumns && mesh?._nativebar) {
 			const hasHeadBar = mesh.head?.$n('bar');
-			this._calcRightPosition(mesh.eheadrows, !!hasHeadBar);
-			this._calcRightPosition(mesh.ebodyrows, false);
-			this._calcRightPosition(mesh.efootrows, true);
+			this._calcRightPosition(mesh.eheadrows, !!hasHeadBar, offsets);
+			this._calcRightPosition(mesh.ebodyrows, false, offsets);
+			this._calcRightPosition(mesh.efootrows, true, offsets);
 		}
+		jq(mesh!).find('.' + rightColClass).removeClass(rightColClass).css('right', '');
+		for (const [cell, right] of offsets)
+			jq(cell).addClass(rightColClass).css('right', right);
 	}
 
 	/** @internal */
-	_calcRightPosition(rows: HTMLElement | undefined, includeBar: boolean): void {
+	_calcRightPosition(rows: HTMLTableSectionElement | undefined, includeBar: boolean, offsets: [HTMLTableCellElement, number][]): void {
 		if (!rows)
 			return;
+		const rightCount = this._rightColumns + (includeBar ? 1 : 0),
+			full = (this.parent!.head?.nChildren ?? 1) + (includeBar ? 1 : 0),
+			// ZK-6423: per column, not per row: a hidden row measures 0
+			shared = this._getColumnRights(rows, rightCount, full);
 		for (let i = 0; i < rows.children.length; i++) {
-			const headers = rows.children[i].children,
-				length = headers.length;
-			let rightColumns = this._rightColumns + (includeBar ? 1 : 0),
+			const headers = rows.children[i].children as HTMLCollectionOf<HTMLTableCellElement>,
+				length = headers.length,
+				// ZK-6423: offsets apply by position, so only to a row covering the measured columns
+				rights = shared && shared.columns === Array.from(headers).reduce((n, cell) => n + cell.colSpan, 0)
+					? shared.rights : undefined;
+			let rightColumns = rightCount,
 				right = 0;
-			for (let j = 0; j < rightColumns; j++) {
+			for (let j = 0, column = 0; j < rightColumns; j++) {
 				const head = headers[length - 1 - j] as HTMLTableCellElement | undefined;
 				if (head) {
-					jq(head).addClass(this.$s('right-col')).css('right', right);
-					right += head.getBoundingClientRect().width;
+					offsets.push([head, rights?.[column] ?? right]);
+					if (!rights)
+						right += head.getBoundingClientRect().width;
 					const colSpan = head.colSpan;
+					column += colSpan;
 					if (colSpan > 1) {
 						if (colSpan >= rightColumns - j)
 							break;
@@ -906,6 +923,30 @@ export class Frozen extends zul.Widget {
 				}
 			}
 		}
+	}
+
+	/**
+	 * @internal
+	 * The right offset of each column counted from the end and the number of columns the
+	 * measured row covers, or `undefined` if the tbody has no row to measure.
+	 */
+	_getColumnRights(tbody: HTMLTableSectionElement, count: number, full: number): { rights: number[]; columns: number } | undefined {
+		if (!tbody.offsetHeight) return;
+		const mesh = this.parent!,
+			cells = mesh._getFirstRowCells(tbody);
+		if (!cells) return;
+		const columns = cells.length;
+		let rights: number[] | undefined;
+		// ZK-6423: a row short of cells cannot tell which columns are the last
+		if (columns >= full) {
+			rights = [];
+			for (let i = columns - 1, right = 0; rights.length < count && i >= 0; i--) {
+				rights.push(right);
+				right += cells[i].getBoundingClientRect().width;
+			}
+		}
+		mesh._deleteFakeRow(tbody);
+		return rights && { rights, columns };
 	}
 
 	/** @internal ZK-6065: mark/refresh frozen column borders (smooth only). */
@@ -941,7 +982,7 @@ export class Frozen extends zul.Widget {
 	}
 
 	/** @internal */
-	_adjustFrozenCols(rowNodes: NodeListOf<ChildNode>, frozenColNum: number, adjustFrozenFunction: (cellNode: HTMLElement, cssLeft: number) => void, isHeadInit?: boolean): void {
+	_adjustFrozenCols(rowNodes: NodeListOf<ChildNode>, frozenColNum: number, adjustFrozenFunction: (cellNode: HTMLElement, cssLeft: number) => void, isHeadInit?: boolean, lefts?: number[]): void {
 		if (!rowNodes) return;
 		if (isHeadInit)
 			this._firstNotFrozenCols = [];
@@ -951,14 +992,16 @@ export class Frozen extends zul.Widget {
 			const rowNode = rowNodes[rowIndex],
 				cellNodes = rowNode.childNodes as NodeListOf<HTMLTableCellElement>,
 				cellsLength = cellNodes.length;
-			let curCellCssLeft = 0;
-			for (let cellIndex = 0, colIndex = 0; cellIndex < cellsLength; cellIndex++) {
+			for (let cellIndex = 0, colIndex = 0, rowLeft = 0; cellIndex < cellsLength; cellIndex++) {
 				const cellNode = cellNodes[cellIndex];
 				while (spanLookup[`${rowIndex}/${colIndex}`]) {
 					colIndex++; //adjust colIndex by previous rowSpans
 				}
 				if (colIndex < frozenColNum) {
-					adjustFrozenFunction(cellNode, curCellCssLeft);
+					adjustFrozenFunction(cellNode, lefts?.[colIndex] ?? rowLeft);
+					// ZK-6423: a column the measured row lacks falls back to this row's own widths
+					if (lefts && lefts.length < frozenColNum)
+						rowLeft += cellNode.getBoundingClientRect().width;
 					const colSpan = cellNode.colSpan || 1,
 						rowSpan = cellNode.rowSpan || 1;
 					for (let i = 0; i < rowSpan; i++) {
@@ -966,14 +1009,34 @@ export class Frozen extends zul.Widget {
 							spanLookup[`${rowIndex + i}/${colIndex + j}`] = true;
 						}
 					}
-				} else if (isHeadInit) {
-					this._firstNotFrozenCols!.push(cellNode);
-					jq(cellNode).css('border-left', '0');
+				} else {
+					if (isHeadInit) {
+						this._firstNotFrozenCols!.push(cellNode);
+						jq(cellNode).css('border-left', '0');
+					}
 					break;
 				}
-				curCellCssLeft += jq(cellNode).outerWidth()!;
 			}
 		}
+	}
+
+	/**
+	 * @internal
+	 * The left offset of each frozen column, or `undefined` if the tbody has no visible row.
+	 */
+	_getColumnLefts(tbody: HTMLTableSectionElement, frozenColNum: number): number[] | undefined {
+		if (!tbody.offsetHeight) return;
+		const mesh = this.parent!,
+			cells = mesh._getFirstRowCells(tbody);
+		if (!cells?.length) return;
+		const lefts: number[] = [];
+		for (let i = 0, left = 0; i < frozenColNum && cells[i]; i++) {
+			lefts.push(left);
+			// not outerWidth(): the cells may be those of a bare fake row
+			left += cells[i].getBoundingClientRect().width;
+		}
+		mesh._deleteFakeRow(tbody);
+		return lefts;
 	}
 
 	/** @internal */
@@ -990,19 +1053,29 @@ export class Frozen extends zul.Widget {
 				jq(mesh.$n('head')).find('tbody')[0],
 				jq(mesh.$n('cave')).find('tbody')[0],
 				jq(mesh.$n('foot')).find('tbody')[0],
-			],
+			] as (HTMLTableSectionElement | undefined)[],
 			stickyCls = this.$s('sticky'),
+			offsets: [HTMLElement, number][] = [],
 			adjustFrozenFunction = isClear ? function (cellNode) {
 				jq(cellNode).css('left', '').removeClass(stickyCls);
 			} : function (cellNode: HTMLElement, cssLeft: number) {
-				jq(cellNode).css('left', jq.px0(cssLeft)).addClass(stickyCls);
-			};
+				offsets.push([cellNode, cssLeft]);
+			},
+			// ZK-6423: per column, not per row: a hidden row measures 0
+			lefts = tableRows.map(tbody => isClear || !tbody ? undefined : this._getColumnLefts(tbody, frozenColNum)),
+			fullest = lefts.reduce((a, b) => (b?.length ?? 0) > (a?.length ?? 0) ? b : a, undefined);
 
 		for (let i = 0; i < tableRows.length; i++) {
-			if (!tableRows[i])
+			const tbody = tableRows[i];
+			if (!tbody)
 				continue;
-			this._adjustFrozenCols(tableRows[i].childNodes, frozenColNum, adjustFrozenFunction);
+			const own = lefts[i];
+			this._adjustFrozenCols(tbody.childNodes, frozenColNum, adjustFrozenFunction, false,
+				isClear ? undefined : own && own.length >= (fullest?.length ?? 0) ? own : fullest ?? []);
 		}
+		// ZK-6423: written after the walk, which may still read widths
+		for (const [cell, left] of offsets)
+			jq(cell).css('left', jq.px0(left)).addClass(stickyCls);
 	}
 
 	/** @internal */

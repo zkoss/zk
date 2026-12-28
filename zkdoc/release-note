@@ -45,6 +45,7 @@ ZK 11.0.0
   ZK-5840: zk.augment calls original superclass method instead of overridden method
   ZK-6447: Some widgets write a property value into an HTML attribute without encoding it
   ZK-6404: Datebox stays empty on Enter after retyping the shown time
+  ZK-6423: Frozen columns overlap on touch devices when sized by hflex
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
