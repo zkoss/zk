@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-UploadSyncAfterDestroy.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 09:14:21 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Open the console of the browser.
+		2. Click "change": the upload button gets an image and, right after it, another label.
+		3. Wait a second: the console shows no JavaScript error.
+	</label>
+	<button id="up" label="Upload" upload="true"/>
+	<button id="chg" label="change">
+		<attribute w:name="onClick"><![CDATA[
+			var up = zk.Widget.$('$up');
+			up.setImage('../img/ZK-Logo.gif');
+			setTimeout(function () {
+				up.setLabel('Upload a file');
+			}, 10);
+		]]></attribute>
+	</button>
+</zk>
