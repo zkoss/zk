@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TouchSpinnerStepOnRelease.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires a tablet, or a browser that emulates one, the tablet UI and za11y.
+		1. Press the plus button of each box and keep it pressed: the value does not change.
+		2. Lift the finger: the value goes up by one step.
+		3. Press the plus button, move the finger off the button and lift it: the value does not change.
+	</label>
+	<div>
+		<spinner id="sp" value="5"/>
+	</div>
+	<div>
+		<doublespinner id="dsp" value="1.5" step="0.5"/>
+	</div>
+</zk>
