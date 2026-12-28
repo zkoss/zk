@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-CellAttributesWithoutRow.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. A cell is created at the client and added to the div with the dashed border.
+		2. The text next to the button reads "id: true, class: true, colspan: 2".
+	</label>
+	<div id="host" style="border: 1px dashed; min-height: 30px"/>
+	<button id="btn" label="add a cell to the div">
+		<attribute w:name="onClick"><![CDATA[
+			var host = zk.Widget.$('$host'), cell = new zul.wgt.Cell(), label = new zul.wgt.Label(), n;
+			label.setValue('in cell');
+			cell.setColspan(2);
+			cell.appendChild(label);
+			host.appendChild(cell);
+			n = host.$n().getElementsByTagName('td')[0];
+			zk.Widget.$('$out').setValue(n ? 'id: ' + (n.id == cell.uuid) + ', class: ' + jq(n).hasClass('z-cell')
+				+ ', colspan: ' + n.getAttribute('colspan') : 'no td element');
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>

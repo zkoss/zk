@@ -253,7 +253,7 @@ export class Cell extends zul.Widget<HTMLTableCellElement> {
 			if (style)
 				m1.style = '"' + style + '"';
 		}
-		return ' ' + zUtl.mapToString(m1!); // FIXME: m1 could be undefined
+		return ' ' + zUtl.mapToString(m1 ?? m2);
 	}
 
 	override deferRedrawHTML_(out: string[]): void {
