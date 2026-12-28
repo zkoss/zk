@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-ChosenboxStateAfterRerender.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		List list = new ArrayList();
+		for (int i = 0; i < 30; i++)
+			list.add("item" + i);
+		ListModelList model = new ListModelList(list);
+	]]></zscript>
+	<label multiline="true">
+		1. Click "add a caption". The groupbox is drawn again, and the chosenbox in it.
+		2. Click the chosenbox. The list of items is shown.
+		3. Press DOWN and then the comma key. One item is selected and no comma is typed.
+		4. Click "separator = .". No error is shown.
+	</label>
+	<groupbox id="gb">
+		<chosenbox id="cb" separator="," model="${model}" width="300px"/>
+	</groupbox>
+	<button id="caption" label="add a caption" onClick='new Caption("caption").setParent(gb)'/>
+	<button id="dot" label="separator = ." onClick='cb.setSeparator(".")'/>
+</zk>
