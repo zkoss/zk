@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-DrawerAutodropAfterRerender.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:45:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "rerender the drawer".
+		2. Move the mouse to the right edge of the page. The drawer opens.
+	</label>
+	<drawer id="dr" autodrop="true" position="right" title="Drawer">content of the drawer</drawer>
+	<button id="rerender" label="rerender the drawer" w:onClick="zk.Widget.$('$dr').rerender(-1)"/>
+</zk>
