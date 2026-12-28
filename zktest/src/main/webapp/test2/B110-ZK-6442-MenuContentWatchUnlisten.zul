@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-MenuContentWatchUnlisten.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:25:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "fire onFloatUp". Both labels next to it show "1": each menu is called once.
+		2. Click "detach the menus". Both menus disappear.
+		3. Click "fire onFloatUp" again. Both labels show "0": a detached menu is not called.
+	</label>
+	<script><![CDATA[
+		window.b110E13 = {
+			n: {},
+			watch: function (id) {
+				var w = zk.Widget.$('$' + id), n = this.n, old;
+				if (!w || id in n) return;
+				old = w.onFloatUp;
+				n[id] = 0;
+				w.onFloatUp = function () {
+					n[id]++;
+					return old.apply(this, arguments);
+				};
+			},
+			fire: function (origin) {
+				this.watch('menuHtml');
+				this.watch('menuColor');
+				this.n.menuHtml = this.n.menuColor = 0;
+				zWatch.fire('onFloatUp', origin);
+				zk.Widget.$('$outHtml').setValue('' + this.n.menuHtml);
+				zk.Widget.$('$outColor').setValue('' + this.n.menuColor);
+			}
+		};
+	]]></script>
+	<menubar>
+		<menu id="menuHtml" label="html content" content="&lt;b&gt;hello&lt;/b&gt;"/>
+		<menu id="menuColor" label="color content" content="#color=#FF0000"/>
+		<menuitem label="item"/>
+	</menubar>
+	<button id="detach" label="detach the menus" onClick="menuHtml.detach(); menuColor.detach()">
+		<attribute w:name="onClick"><![CDATA[
+			b110E13.watch('menuHtml');
+			b110E13.watch('menuColor');
+		]]></attribute>
+	</button>
+	<button id="fire" label="fire onFloatUp" w:onClick="b110E13.fire(this)"/>
+	html content: <label id="outHtml"/>, color content: <label id="outColor"/>
+</zk>
