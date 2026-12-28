@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-DateboxPopupWidthUnit.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<style>
+		.z-datebox-popup .z-calendar { min-width: 3000px !important; }
+	</style>
+	<label multiline="true">
+		The style of this page makes the calendar of the datebox 3000px wide, wider than the browser window.
+		1. Click the button of the datebox to open its calendar.
+		2. The popup is 20px narrower than the browser window.
+	</label>
+	<datebox id="db"/>
+</zk>
