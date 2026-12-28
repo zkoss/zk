@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TreecellTabindexZero.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 20:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y.
+		1. Click the text box and press Tab. The focus moves to the tree.
+		2. Press Tab again. The focus must move to the cell "first", which has tabindex="0".
+		3. Press the right arrow key, then Shift+Tab. The focus must return to "first".
+	</label>
+	<textbox id="before"/>
+	<tree id="tree" width="400px">
+		<treecols>
+			<treecol label="A"/>
+			<treecol label="B"/>
+		</treecols>
+		<treechildren>
+			<treeitem>
+				<treerow>
+					<treecell id="first" label="first" tabindex="0"/>
+					<treecell id="second" label="second"/>
+				</treerow>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>
