@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-RowAriaLabelStale.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 20:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y and a screen reader.
+		1. Click "rename". Each row shows a new label.
+		2. Move the focus to each row. The screen reader must announce the new label, not the old one.
+		3. Reload. Click "name the tree row", then "rename". The screen reader must announce "my node" on the tree row.
+		4. Reload. Select the first row of the list and of the tree. Click "clear the first labels", then
+		   "restore the first labels". The screen reader must announce "old name selected" and "old node selected".
+		5. "disable the second item" is for the automated test. It redraws a selected row that a script gave a name.
+	</label>
+	<listbox id="lb" width="300px">
+		<listitem id="item">
+			<listcell id="cell" label="old name"/>
+		</listitem>
+		<listitem id="item2">
+			<listcell id="cell2" label="old second"/>
+		</listitem>
+	</listbox>
+	<tree id="tree" width="300px">
+		<treechildren>
+			<treeitem id="ti">
+				<treerow id="tr">
+					<treecell id="tc" label="old node"/>
+				</treerow>
+			</treeitem>
+			<treeitem id="ti2" label="second node"/>
+		</treechildren>
+	</tree>
+	<button id="rename" label="rename"
+		onClick='cell.setLabel("new name"); cell2.setLabel("new second"); tc.setLabel("new node");'/>
+	<button id="clear" label="clear the first labels" onClick='cell.setLabel(""); tc.setLabel("");'/>
+	<button id="restore" label="restore the first labels" onClick='cell.setLabel("old name"); tc.setLabel("old node");'/>
+	<button id="disable" label="disable the second item" onClick="item2.setDisabled(true)"/>
+	<button id="nameRow" label="name the tree row"
+		onClick='tr.setClientAttribute("aria-label", "my node"); tr.invalidate();'/>
+</zk>
