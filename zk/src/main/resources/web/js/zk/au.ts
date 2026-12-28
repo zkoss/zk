@@ -163,8 +163,10 @@ function doProcess(cmd: string, data: ({ $u?: string } & zk.Widget | undefined)[
 		//1. process zAu.cmd1 (cmd1 has higher priority)
 		var fn: undefined | CallableFunction = zAu.cmd1[cmd] as CallableFunction | undefined;
 		if (fn) {
-			if (!data.length)
+			if (!data.length) {
+				zAu.processPhase = undefined;
 				return zAu.showError('ILLEGAL_RESPONSE', 'uuid required', cmd);
+			}
 
 			// fix stateless JQ selector issue on client ROD case
 			let selector = String(data[0]),
@@ -181,6 +183,7 @@ function doProcess(cmd: string, data: ({ $u?: string } & zk.Widget | undefined)[
 			}
 			// Bug ZK-2827
 			if (!data[0] && cmd != 'invoke' && cmd != 'addChd' /*Bug ZK-2839*/) {
+				zAu.processPhase = undefined;
 				return;
 			}
 
@@ -194,8 +197,10 @@ function doProcess(cmd: string, data: ({ $u?: string } & zk.Widget | undefined)[
 		} else {
 			//2. process zAu.cmd0
 			fn = zAu.cmd0[cmd] as CallableFunction | undefined;
-			if (!fn)
+			if (!fn) {
+				zAu.processPhase = undefined;
 				return zAu.showError('ILLEGAL_RESPONSE', 'Unknown', cmd);
+			}
 		}
 		fn.bind(zAu)(...data);
 		zAu.processPhase = undefined;
@@ -453,7 +458,7 @@ export namespace au_global {
 		export let ajaxErrorHandler: AjaxErrorHandler | undefined;
 		/**
 		 * The name of the AU command being processed, or `undefined` if none. If a command
-		 * is skipped or fails, its name remains until a later command completes.
+		 * fails with an exception, its name remains until a later command completes.
 		 */
 		export let processPhase: string | undefined;
 		/** @internal */
