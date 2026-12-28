@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TouchMenuitemColorpickerForks.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires a tablet, or a browser that emulates one, and the tablet UI.
+		1. Open the column menu of the listbox and tap "Publisher": the column hides and the menu stays open.
+		2. Tap the color box, open the color picker and type a letter such as "z" in the hex field: the letter does not stay.
+	</label>
+	<listbox id="lb" width="600px">
+		<listhead menupopup="auto-keep">
+			<listheader id="author" label="Author"/>
+			<listheader id="title" label="Title"/>
+			<listheader id="publisher" label="Publisher"/>
+		</listhead>
+		<listitem>
+			<listcell label="a"/>
+			<listcell label="b"/>
+			<listcell label="c"/>
+		</listitem>
+	</listbox>
+	<colorbox id="cb"/>
+</zk>
