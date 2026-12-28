@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-MenubarScrollTimer.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:05:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<script><![CDATA[
+		window.z14Errors = [];
+		window.addEventListener('error', function (evt) {
+			if (window.z14Errors.push('' + evt.message) < 4)
+				zk.log(evt.message);
+		});
+	]]></script>
+	<label multiline="true">
+		1. Click the button. It clicks the right arrow of the menubar and removes the menubar while it scrolls.
+		2. The text next to the button is "true" and no JavaScript error is logged.
+	</label>
+	<div>
+		<menubar id="mb" width="200px" scrollable="true">
+			<menuitem label="Menu item number one"/>
+			<menuitem label="Menu item number two"/>
+			<menuitem label="Menu item number three"/>
+			<menuitem label="Menu item number four"/>
+			<menuitem label="Menu item number five"/>
+			<menuitem label="Menu item number six"/>
+		</menubar>
+	</div>
+	<button id="btn" label="scroll right, then remove the menubar at once">
+		<attribute w:name="onClick"><![CDATA[
+			var mb = zk.Widget.$('$mb');
+			mb.$n('right').click();
+			zk.Widget.$('$started').setValue('' + !!mb._runId);
+			mb.detach();
+		]]></attribute>
+	</button>
+	<label id="started"/>
+</zk>
