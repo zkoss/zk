@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6446.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 12:47:39 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Run with za11y, on a desktop browser and on a touch device with the tablet UI.
+		1. Open the combobox. Its root element has aria-expanded "true".
+		2. Close it. Its root element has aria-expanded "false".
+	</label>
+	<combobox id="cb">
+		<comboitem label="A"/>
+		<comboitem label="B"/>
+	</combobox>
+</zk>
