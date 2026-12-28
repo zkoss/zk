@@ -74,7 +74,7 @@ function delegateEventFunc (event: JQuery.TouchEventBase): void {
 		sourceCapabilities = touchEvt.sourceCapabilities;
 	if (touches && touches.length > 1) return;
 	else if (touches && touches.length == 1) {
-		zk.currentPointer = [touches['clientX'], touches['clientY']] as zk.Offset;
+		zk.currentPointer = [touches[0].pageX, touches[0].pageY] as zk.Offset;
 	}
 	if (touchEvt instanceof MouseEvent
 		&& sourceCapabilities && sourceCapabilities['firesTouchEvents']) return; // handled by touch handler
