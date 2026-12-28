@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-ToolbarbuttonAnchorFocusListener.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:55:41 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. The toolbarbutton and the anchor are disabled. Click "enable".
+		2. Click the toolbarbutton, then click into the textbox: the first line shows "focus 1, blur 1".
+		3. Click the anchor, then click into the textbox: the second line shows "focus 1, blur 1".
+	</label>
+	<button id="enable" label="enable" onClick="tb.setDisabled(false); anchor.setDisabled(false);"/>
+	<toolbarbutton id="tb" label="toolbarbutton" disabled="true" tabindex="0">
+		<attribute w:name="onFocus"><![CDATA[
+			var out = zk.Widget.$('$tbFocus');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$tbBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</toolbarbutton>
+	<a id="anchor" label="anchor" disabled="true">
+		<attribute w:name="onFocus"><![CDATA[
+			var out = zk.Widget.$('$aFocus');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$aBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</a>
+	<textbox id="other"/>
+	<div>toolbarbutton: focus <label id="tbFocus" value="0"/>, blur <label id="tbBlur" value="0"/></div>
+	<div>anchor: focus <label id="aFocus" value="0"/>, blur <label id="aBlur" value="0"/></div>
+</zk>

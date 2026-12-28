@@ -409,11 +409,9 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
-		if (!this._disabled) {
-			var n = this.$n_();
-			this.domListen_(n, 'onFocus', 'doFocus_')
-				.domListen_(n, 'onBlur', 'doBlur_');
-		}
+		var n = this.$n_();
+		this.domListen_(n, 'onFocus', 'doFocus_')
+			.domListen_(n, 'onBlur', 'doBlur_');
 		if (!this._disabled && this._upload) _initUpld(this);
 	}
 

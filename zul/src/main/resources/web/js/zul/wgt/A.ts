@@ -248,11 +248,9 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
-		if (!this._disabled) {
-			var n = this.$n()!;
-			this.domListen_(n, 'onFocus', 'doFocus_')
-				.domListen_(n, 'onBlur', 'doBlur_');
-		}
+		var n = this.$n()!;
+		this.domListen_(n, 'onFocus', 'doFocus_')
+			.domListen_(n, 'onBlur', 'doBlur_');
 	}
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
