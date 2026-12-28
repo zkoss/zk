@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-WscrollListenersNeverRemoved.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 09:16:46 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		The biglistbox listens to the mouse wheel on its body, once for each of its two scrollbars.
+		1. Click "destroy the scrollbars". The label next to it shows "0": no wheel listener is left on the body.
+	</label>
+	<zscript><![CDATA[
+		import org.zkoss.zktest.test2.big.*;
+		FakerMatrixModel bigData = new FakerMatrixModel(100, 30);
+	]]></zscript>
+	<biglistbox id="big" width="800px" height="400px" model="${bigData}"/>
+	<button id="destroy" label="destroy the scrollbars">
+		<attribute w:name="onClick"><![CDATA[
+			var big = zk.Widget.$('$big'),
+				body = big.$n('body');
+			big._vbar.destroy();
+			big._hbar.destroy();
+			big._vbar = big._hbar = undefined;
+			zk.Widget.$('$out').setValue('' + ((jq._data(body, 'events') || {}).mousewheel || []).length);
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
