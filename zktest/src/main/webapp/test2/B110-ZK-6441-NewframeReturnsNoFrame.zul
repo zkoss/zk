@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-NewframeReturnsNoFrame.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 09:15:08 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the button "mail": a hidden frame asks the browser to open a mail to someone@example.com.
+		2. Click the link "mail": the browser opens a mail to someone@example.com once, as the href of the link.
+		3. Inspect the body element: the image map below has added no frame to it.
+	</label>
+	<button id="btn" label="mail" href="mailto:someone@example.com?subject=a&amp;body=b"/>
+	<a id="link" label="mail" href="mailto:someone@example.com"/>
+	<imagemap id="map" src="../img/ZK-Logo.gif"/>
+</zk>
