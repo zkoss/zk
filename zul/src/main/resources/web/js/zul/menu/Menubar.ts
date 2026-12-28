@@ -164,6 +164,9 @@ export class Menubar extends zul.Widget {
 	 * @see {@link zk.Widget.unbind_}
 	 */
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
+		// a scroll still running would go on moving a body that is gone
+		if (this._runId)
+			this._afterMove();
 		if (this.checkScrollable()) {
 			var left = this.$n('left'),
 				right = this.$n('right');
