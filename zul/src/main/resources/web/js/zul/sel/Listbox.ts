@@ -277,18 +277,19 @@ export class Listbox extends zul.sel.SelectWidget {
 			// ZK-3103: if in paging mode, should also scroll when setting selected item/index
 			const $class = this.$class as typeof Listbox;
 			if (!this.paging || $class.shallSyncSelInView?.[this.uuid] || this._listbox$shallSyncSelInView) {
-				var selItems = this._selItems,
-					selItemIndex = -1;
-				// FIXME: If the purpose of the following loop is to find the selItem with the smallest _index, then the logic is wrong.
-				for (var i = 0; i < selItems.length; i++) { // ZK-4323: find item that has the smallest index
-					if (selItems[i]._index! < selItemIndex || selItemIndex < 0)
-						selItemIndex = i;
-				}
-				var selItem = selItems[selItemIndex],
+				var selItem: zul.sel.ItemWidget | undefined,
+					selItemTop = 0,
 					isSetSelectedItemIndexCalled = this._listbox$shallSyncSelInView;
+				// ZK-4323: find the topmost item; its _index is stale once the server inserts an item above it
+				for (const item of this._selItems) {
+					const n = item.$n();
+					if (n?.offsetHeight && (!selItem || n.offsetTop < selItemTop)) {
+						selItem = item;
+						selItemTop = n.offsetTop;
+					}
+				}
 				if (selItem) {
-					var bar = this._scrollbar,
-						selItemTop = selItem.$n_().offsetTop;
+					var bar = this._scrollbar;
 					if (bar) {
 						if (isSetSelectedItemIndexCalled)
 							bar.scrollToElement(selItem.$n_());
