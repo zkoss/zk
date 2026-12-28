@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-NotificationFloatupFloatingChild.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label id="out" multiline="true">
+		1. Click the button. A notification appears in the middle of the page.
+		2. Click the notification. It stays open.
+		3. Click this text. The notification closes.
+		The automated test also checks that a float-up from a floating child of the notification
+		does not bring the notification itself to the top; a page cannot show that by hand.
+	</label>
+	<button id="show" label="show a notification"
+		onClick='Clients.showNotification("a notification", "info", null, "middle_center", 0)'/>
+</zk>

@@ -156,7 +156,7 @@ export class Notification extends zul.wgt.Popup {
 			}
 			if (wgt == this.parent && wgt.ignoreDescendantFloatUp_(this))
 				return;
-			floatFound = floatFound ?? wgt.isFloating_();
+			floatFound = floatFound || wgt.isFloating_();
 		}
 		if (!this._closable && this._dur! <= 0)
 			this.close({sendOnOpen: true});
