@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-TouchTimepickerViewportHeight.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 21:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires a tablet, or a browser that emulates one, and the tablet UI.
+		1. Change the height of the viewport without turning the device:
+		   resize the split screen on Android, or the window in Stage Manager on an iPad.
+		2. Tap the clock button. The list must slide in and end at the bottom edge of the viewport.
+	</label>
+	<timepicker id="tp"/>
+</zk>
