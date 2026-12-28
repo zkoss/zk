@@ -279,9 +279,8 @@ export class Listbox extends zul.sel.SelectWidget {
 			if (!this.paging || $class.shallSyncSelInView?.[this.uuid] || this._listbox$shallSyncSelInView) {
 				var selItems = this._selItems,
 					selItemIndex = -1;
-				// FIXME: If the purpose of the following loop is to find the selItem with the smallest _index, then the logic is wrong.
 				for (var i = 0; i < selItems.length; i++) { // ZK-4323: find item that has the smallest index
-					if (selItems[i]._index! < selItemIndex || selItemIndex < 0)
+					if (selItemIndex < 0 || selItems[i]._index! < selItems[selItemIndex]._index!)
 						selItemIndex = i;
 				}
 				var selItem = selItems[selItemIndex],
