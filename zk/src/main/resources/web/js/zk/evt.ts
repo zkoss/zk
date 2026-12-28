@@ -660,7 +660,7 @@ function _isListened(wts: unknown[] | undefined, inf: unknown): boolean {
 	if (wts) {
 		if (Array.isArray(inf)) {
 			let isListen = false;
-			for (let i = wts.length; i > 0; i--) {
+			for (let i = wts.length; i--;) {
 				if (Array.isArray(wts[i]) && (wts[i] as []).$equals(inf)) {
 					isListen = true;
 					break;
