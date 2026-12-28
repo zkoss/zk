@@ -94,18 +94,17 @@ export var Utl = {
 	},
 
 	/**
-	 * Visits only the child elements and appends each one's `data` property.
-	 * A normal element has none, so the result is usually empty; text nodes are
-	 * not read.
+	 * Returns the text of the element: the `data` of its child text and CDATA
+	 * nodes, concatenated. The text inside its child elements is not included.
 	 * @param el - the DOM element.
 	 * @returns the concatenated text
 	 */
 	getElementValue(el: HTMLElement): string {
 		var txt = '';
 		// eslint-disable-next-line zk/noNull
-		for (let target: Element | null = el.firstElementChild; target; target = target.nextElementSibling)
-			// eslint-disable-next-line @typescript-eslint/dot-notation
-			if (target['data']) txt += target['data'];
+		for (let target: ChildNode | null = el.firstChild; target; target = target.nextSibling)
+			if (target.nodeType == 3 || target.nodeType == 4) // a text or a CDATA node, not a comment
+				txt += (target as CharacterData).data;
 		return txt;
 	}
 };
