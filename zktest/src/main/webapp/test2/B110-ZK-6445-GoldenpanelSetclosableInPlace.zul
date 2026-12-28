@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelSetclosableInPlace.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 10:56:22 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Panel B" and "Panel D" share a stack.
+		1. Click "A: closable = false": the tab "Panel A" has no close icon. Click "A: closable = true": the icon is back.
+		   Click it: the panel is gone and "Closed" shows A.
+		2. Click "move A to the stack of C", "A: closable = false", then "A: title = New A": no error message shows and the tab reads "New A".
+		3. Click "B: closable = false", then "D: title = New D": the tab "Panel D" reads "New D".
+		4. Click the tab "Panel D": "Active" shows D. Click "B: closable = false": the tab "Panel D" stays selected and "Active" still shows D once.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" onClose='closed.setValue(closed.getValue() + "A")'>A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B" onActive='actives.setValue(actives.getValue() + "B")'>B</goldenpanel>
+		<goldenpanel id="pd" area="B" title="Panel D" onActive='actives.setValue(actives.getValue() + "D")'>D</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+	</goldenlayout>
+	<button id="offA" label="A: closable = false" onClick="pa.setClosable(false)"/>
+	<button id="onA" label="A: closable = true" onClick="pa.setClosable(true)"/>
+	<button id="offB" label="B: closable = false" onClick="pb.setClosable(false)"/>
+	<button id="moveA" label="move A to the stack of C" onClick='gl.movePanel(pa, pc, "stack")'/>
+	<button id="titleA" label="A: title = New A" onClick='pa.setTitle("New A")'/>
+	<button id="titleD" label="D: title = New D" onClick='pd.setTitle("New D")'/>
+	<separator/>
+	Closed: <label id="closed"/>
+	<separator/>
+	Active: <label id="actives"/>
+</zk>
