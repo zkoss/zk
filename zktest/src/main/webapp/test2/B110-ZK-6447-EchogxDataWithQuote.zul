@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6447-EchogxDataWithQuote.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		import org.zkoss.zk.au.*;
+		desktop.addListener(new AuService() {
+			public boolean service(AuRequest request, boolean everError) {
+				if (!"onB110E1Echo".equals(request.getCommand()))
+					return false;
+				String data = request.getData() == null ? "no data" : String.valueOf(request.getData().get(""));
+				request.getDesktop().getFirstPage().getFellow("result").setValue(data);
+				return true;
+			}
+		});
+		EventQueues.lookup("b110E1", "group", true).subscribe(new EventListener() {
+			public void onEvent(Event event) {
+				page.getFellow("published").setValue(String.valueOf(event.getData()));
+			}
+		});
+	]]></zscript>
+	<label multiline="true">
+		1. Click the button. The label next to it shows "it's".
+		2. Click the button in the frame. The frame goes away, and the label below it shows "from the frame".
+	</label>
+	<button id="echo" label="echo the data it's to this desktop">
+		<attribute name="onClick"><![CDATA[
+			Clients.response(new org.zkoss.zk.au.out.AuEchoGlobal("onB110E1Echo", "it's", desktop));
+		]]></attribute>
+	</button>
+	<label id="result"/>
+	<separator/>
+	<iframe src="/test2/B110-ZK-6447-EchogxDataWithQuote-frame.zul" width="400px" height="100px"/>
+	<separator/>
+	<label id="published"/>
+</zk>

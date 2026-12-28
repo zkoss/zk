@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6447-EchogxDataWithQuote-frame.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 29 18:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<button id="publish" label="publish an event, then remove this frame">
+		<attribute name="onClick"><![CDATA[
+			EventQueues.lookup("b110E1", "group", true).publish(new Event("onPublish", null, "from the frame"));
+			Clients.evalJavaScript("parent.document.querySelector('iframe').remove()");
+		]]></attribute>
+	</button>
+</zk>
