@@ -124,20 +124,23 @@ export class Combobutton extends zul.wgt.Button {
 	 * Sets whether it is disabled.
 	 * If disabled is true, user cannot tab into the element.
 	 * @param disabled - whether to disable the button
-	 * @param opts - set `force` to `true` to update the DOM even if the value is
-	 * unchanged
+	 * @param opts - `force` updates the DOM even if the value is unchanged; `adbs` is
+	 * passed by the autodisable mechanism ({@link zul.wgt.ADBS}), so that it does not
+	 * re-enable a button that the application disabled meanwhile
 	 * @returns this widget
 	 * @see isDisabled
 	 */
 	override setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
-		this._disabled = disabled;
+		// Button decides the value: autodisable may not re-enable what the application disabled
+		super.setDisabled(disabled, opts);
+		const value = this._disabled;
 
-		if (o !== disabled || opts?.force) {
+		if (o !== value || opts?.force) {
 			var n = this.$n();
 			if (n) {
-				jq(n).attr('disabled', disabled ? 'disabled' : null);
-				jq(n).attr('tabindex', disabled ? null : this._tabindex! | 0);
+				jq(n).attr('disabled', value ? 'disabled' : null);
+				jq(n).attr('tabindex', value ? null : this._tabindex! | 0);
 			}
 		}
 
