@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutAreasOnDetach.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 14:06:01 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Panel A" and "Panel A2" share a stack. "Areas at once" is read on the server in the
+		request that changes the layout; "Areas" is read by "show areas".
+		1. Click "detach B": the tab "Panel B" is gone and "Areas at once" shows "A C D". Click "show areas": "Areas" shows "A C D".
+		2. Click "detach C": "Areas at once" shows "A B D". Click "show areas": "Areas" shows "A B D".
+		3. Click "detach D": "Areas at once" shows "A B/A C". Click "show areas": "Areas" shows "A B/A C".
+		4. Click "delete the panels of area A": "Areas at once" shows "B D/C D".
+		5. Click "detach A2": "Areas at once" shows "A B D/A C D", because the area A still has a panel.
+		6. Click "detach B and redraw": the layout is redrawn without the tab "Panel B", and no error is shown.
+		   Click "show areas": "Areas" shows "A C D".
+		7. Click "detach B and add E": the tab "Panel B" is gone, the tab "Panel E" is at the right of "Panel A", and
+		   no error is shown. Click "show areas": "Areas" shows "A E C D".
+	</label>
+	<zscript><![CDATA[
+	String areasOf(org.zkoss.zkmax.zul.GoldenLayout layout) {
+		StringBuilder sb = new StringBuilder();
+		String[] lines = layout.getAreas().split("\n");
+		for (int i = 0; i < lines.length; i++) {
+			String line = lines[i].trim().replaceAll("\\s+", " ");
+			if (line.length() > 0)
+				sb.append(sb.length() > 0 ? "/" : "").append(line);
+		}
+		return sb.toString();
+	}
+	]]></zscript>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B D
+			A C D
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">A</goldenpanel>
+		<goldenpanel id="pa2" area="A" title="Panel A2">A2</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+		<goldenpanel id="pd" area="D" title="Panel D">D</goldenpanel>
+	</goldenlayout>
+	<button id="detachB" label="detach B" onClick="pb.detach(); now.setValue(areasOf(gl));"/>
+	<button id="detachC" label="detach C" onClick="pc.detach(); now.setValue(areasOf(gl));"/>
+	<button id="detachD" label="detach D" onClick="pd.detach(); now.setValue(areasOf(gl));"/>
+	<button id="deleteA" label="delete the panels of area A" onClick='gl.deletePanels("A"); now.setValue(areasOf(gl));'/>
+	<button id="detachA2" label="detach A2" onClick="pa2.detach(); now.setValue(areasOf(gl));"/>
+	<button id="detachRedraw" label="detach B and redraw" onClick="pb.detach(); gl.invalidate();"/>
+	<button id="detachAdd" label="detach B and add E">
+		<attribute name="onClick">
+			pb.detach();
+			org.zkoss.zkmax.zul.GoldenPanel e = new org.zkoss.zkmax.zul.GoldenPanel("E");
+			e.setTitle("Panel E");
+			gl.addPanel(e, pa, "east");
+		</attribute>
+	</button>
+	<button id="showAreas" label="show areas" onClick="areas.setValue(areasOf(gl))"/>
+	<separator/>
+	Areas at once: <label id="now"/>
+	Areas: <label id="areas"/>
+</zk>
