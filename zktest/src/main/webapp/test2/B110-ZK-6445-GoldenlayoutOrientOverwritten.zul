@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutOrientOverwritten.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 21:06:40 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes getOrient() of the three layouts, from the top one down.
+		1. Click "show": it shows "vertical horizontal vertical".
+		2. Close the tab "Panel C" and click "show": the first value is still "vertical".
+		   Click "redraw the first layout": "Panel A" and "Panel B" still share the upper half, as wide as before.
+		3. Close the tab "Panel J" and click "show": the second value is still "horizontal".
+		4. Click "move I, J and H to the stack of G" and "show": the second value is still "horizontal".
+		5. Click "move O below M", "move P below N" and "show": the third value is "horizontal".
+		   Click "redraw the third layout": "Panel M" is above "Panel O" and "Panel N" above "Panel P", as before.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="200px">
+		<attribute name="areas">
+			A B C
+			D E F
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+		<goldenpanel id="pd" area="D" title="Panel D">D</goldenpanel>
+		<goldenpanel id="pe" area="E" title="Panel E">E</goldenpanel>
+		<goldenpanel id="pf" area="F" title="Panel F">F</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" orient="horizontal" hflex="1" height="200px">
+		<attribute name="areas">
+			G I
+			H J
+		</attribute>
+		<goldenpanel id="pg" area="G" title="Panel G">G</goldenpanel>
+		<goldenpanel id="ph" area="H" title="Panel H">H</goldenpanel>
+		<goldenpanel id="pi" area="I" title="Panel I">I</goldenpanel>
+		<goldenpanel id="pj" area="J" title="Panel J">J</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gv" hflex="1" height="200px">
+		<attribute name="areas">
+			M N O P
+		</attribute>
+		<goldenpanel id="pm" area="M" title="Panel M">M</goldenpanel>
+		<goldenpanel id="pn" area="N" title="Panel N">N</goldenpanel>
+		<goldenpanel id="po" area="O" title="Panel O">O</goldenpanel>
+		<goldenpanel id="pp" area="P" title="Panel P">P</goldenpanel>
+	</goldenlayout>
+	<button id="redrawGl" label="redraw the first layout" onClick="gl.invalidate()"/>
+	<button id="redrawGh" label="redraw the second layout" onClick="gh.invalidate()"/>
+	<button id="redrawGv" label="redraw the third layout" onClick="gv.invalidate()"/>
+	<button id="moveO" label="move O below M" onClick='gv.movePanel(po, pm, "south")'/>
+	<button id="moveP" label="move P below N" onClick='gv.movePanel(pp, pn, "south")'/>
+	<button id="stackOnG" label="move I, J and H to the stack of G" onClick='gh.movePanel(pi, pg, "stack"); gh.movePanel(pj, pg, "stack"); gh.movePanel(ph, pg, "stack");'/>
+	<button id="show" label="show" onClick='orients.setValue(gl.getOrient() + " " + gh.getOrient() + " " + gv.getOrient())'/>
+	<separator/>
+	Orient: <label id="orients"/>
+</zk>
