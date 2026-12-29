@@ -44,4 +44,17 @@ public class B110_ZK_6441_CombobuttonUnbindOpenPopupTest extends WebDriverTestCa
 		assertEquals("true", getEval("'' + zk.Widget.$('$cb2').isOpen()"));
 		assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
 	}
+
+	@Test
+	public void serverRedrawsTheParentOfAFlexCombobutton() {
+		connect();
+		waitResponse();
+		click(jq("$cb3").find(".z-combobutton-button"));
+		waitResponse();
+		click(jq("$redraw"));
+		waitResponse();
+		assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
+		assertEquals("false", getEval("'' + zk.Widget.$('$cb3').isOpen()"));
+		assertEquals("true", getEval("'' + (jq('$cb3').outerWidth() > 300)"), "the combobutton fills its parent");
+	}
 }

@@ -413,6 +413,7 @@ export namespace flex_global {
 				delete wgt._flexFixed;
 				return;
 			}
+			if (!wgt.parent?.desktop) return; // the parent is being unbound, and its DOM is not accessible
 			//avoid firedown("onSize") calling in again
 			if ((wgt._vflex === undefined || (wgt._vflexsz && wgt._vflex == 'min'))
 				&& (wgt._hflex === undefined || (wgt._hflexsz && wgt._hflex == 'min')))
