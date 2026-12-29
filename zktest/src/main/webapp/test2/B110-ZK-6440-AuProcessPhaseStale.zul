@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-AuProcessPhaseStale.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 21:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. It processes a setAttr command for a widget that does not exist,
+		then turns on the check marks of the listbox at the client.
+		2. Each of the two items shows a check mark.
+	</label>
+	<button id="btn" label="process a command for a missing widget, then show check marks">
+		<attribute w:name="onClick"><![CDATA[
+			zAu.doCmds(zk.Desktop._dt.id, [['setAttr', ['b110ZkK13NoSuchWidget', 'label', 'x']]]);
+			zk.Widget.$('$lb').setCheckmark(true);
+		]]></attribute>
+	</button>
+	<listbox id="lb" width="300px">
+		<listitem label="item 1"/>
+		<listitem label="item 2"/>
+	</listbox>
+</zk>
