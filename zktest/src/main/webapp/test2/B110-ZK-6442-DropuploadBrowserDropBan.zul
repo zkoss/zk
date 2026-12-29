@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-DropuploadBrowserDropBan.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "detach the first dropupload".
+		2. Drag a file from the desktop over the "outside" box. The cursor shows that the drop is refused.
+		3. Drop the file there. The browser does not open the file.
+	</label>
+	<div id="host">
+		<dropupload id="first" detection="none" content="first"/>
+		<dropupload id="second" detection="self" content="second"/>
+	</div>
+	<div id="outside" style="border: 1px solid; padding: 20px">outside</div>
+	<button id="detachFirst" label="detach the first dropupload" onClick="first.detach()"/>
+	<button id="detachSecond" label="detach the second dropupload" onClick="second.detach()"/>
+	<button id="add" label="add a dropupload with detection=browser">
+		<attribute name="onClick"><![CDATA[
+			org.zkoss.zkmax.zul.Dropupload d = new org.zkoss.zkmax.zul.Dropupload();
+			d.setId("third");
+			d.setParent(host);
+		]]></attribute>
+	</button>
+</zk>
