@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-PagingOsAnchorHref.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sat Dec 26 09:16:46 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click this text, then press Tab until the page number "2" of the paging has the focus.
+		2. Press Enter: the label below shows "page 2".
+	</label>
+	<paging id="pg" mold="os" totalSize="100" pageSize="10"
+		onPaging='msg.setValue("page " + (event.getActivePage() + 1))'/>
+	<label id="msg" value="page 1"/>
+</zk>
