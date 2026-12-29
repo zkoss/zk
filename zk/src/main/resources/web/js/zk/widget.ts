@@ -857,6 +857,8 @@ export class Widget<TElement extends HTMLElement = HTMLElement> extends zk.Objec
 	declare _cssFlexApplied?: {flexApplied?; minFlexInfoList?: MinFlexInfo[]};
 	/** @internal */
 	declare _beforeSizeHasScroll?: boolean;
+	/** @internal */
+	declare _touchBindTimer?: number;
 	/**
 	 * The arguments of the postponed {@link rerender}, kept by {@link rerenderLater_}.
 	 */
@@ -4358,7 +4360,7 @@ new zul.wnd.Window({
 
 		if ((zk.mobile || zk.touchEnabled) && after) {
 			after.push(function () {
-				setTimeout(function () {// lazy init
+				self._touchBindTimer = setTimeout(function () {// lazy init
 					if (self.desktop) { //might be unbound
 						self.bindSwipe_();
 						self.bindDoubleTap_();
@@ -4432,6 +4434,7 @@ new zul.wnd.Window({
 
 		this.unbindChildren_(skipper, after, keepRod);
 		this.cleanDrag_(); //ok to invoke even if not init
+		clearTimeout(this._touchBindTimer);
 		this.unbindSwipe_();
 		this.unbindDoubleTap_();
 		this.unbindTapHold_();
