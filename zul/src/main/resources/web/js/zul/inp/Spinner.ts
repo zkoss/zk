@@ -334,7 +334,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	/** @internal */
 	_stopAutoIncProc(): void {
 		if (this.timerId)
-			clearTimeout(this.timerId);
+			clearInterval(this.timerId);
 
 		this.timerId = undefined;
 		jq('.' + this.$s('icon'), this.$n_('btn')).removeClass(this.$s('active'));
@@ -371,7 +371,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		if (this.timerId) {
-			clearTimeout(this.timerId);
+			clearInterval(this.timerId);
 			this.timerId = undefined;
 		}
 		// a spin button is still pressed: its release must not reach a widget without DOM
