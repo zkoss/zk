@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-5840.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 11:37:25 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="http://www.zkoss.org/2005/zk/client">
+	<script>
+	zk.afterLoad("zul.sel", function() {
+		zul.sel.LegacyTree5840 = zk.$extends(zul.sel.Tree, {
+			bind_: function() {
+				this.$supers("bind_", arguments);
+				this._legacyBound = true;
+			}
+		});
+	});
+	</script>
+	<label multiline="true">
+		Run with za11y, on a desktop browser and on a touch device with the tablet UI.
+		1. The focus anchor of each tree has aria-labelledby.
+		2. The combobox has aria-expanded "true" while it is open and "false" after it closes.
+		3. Open the datebox. No JS error shows, and its time wheels are created once.
+	</label>
+	<tree id="tree" width="300px">
+		<treechildren>
+			<treeitem label="A"/>
+			<treeitem label="B"/>
+		</treechildren>
+	</tree>
+	<tree id="legacy" width="300px" w:use="zul.sel.LegacyTree5840">
+		<treechildren>
+			<treeitem label="C"/>
+		</treechildren>
+	</tree>
+	<combobox id="cb">
+		<comboitem label="A"/>
+		<comboitem label="B"/>
+	</combobox>
+	<datebox id="db" format="yyyy/MM/dd HH:mm:ss"/>
+	<timebox id="tb"/>
+</zk>

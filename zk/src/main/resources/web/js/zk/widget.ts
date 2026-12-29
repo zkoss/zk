@@ -729,6 +729,8 @@ export function WrapClass(pkg: string) {
 			}
 		}
 
+		zk._regWrapper($subclass$);
+
 		let pkges = pkg.split('.'),
 			context = window;
 		// ignore zk module

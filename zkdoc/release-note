@@ -34,6 +34,7 @@ ZK 11.0.0
   ZK-6443: za11y and touch devices: keyboard navigation freezes, wrong ARIA attributes and tablet-only defects
   ZK-6441: zul widgets: listeners left behind after detach, errors when a widget is removed or redrawn, and other client-side defects
   ZK-6446: Combobox: on the tablet UI aria-expanded stays "false" while the popup is open
+  ZK-5840: zk.augment calls original superclass method instead of overridden method
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
@@ -44,6 +45,11 @@ ZK 11.0.0
     and put org.zkoss.theme:iceblue (and org.zkoss.theme:iceblue_c for the compact variants) of the
     same version on the class path; a Maven or Gradle build has to add them. If one is missing, a
     warning is logged and the default theme is used.
+  + zk.augment and zk.override(dst, backup, map): when the patched class inherits a method, its
+    backup now calls the ancestor's method as it is at call time, so a patch applied to the
+    ancestor later still runs (ZK-5840). Such a backup is a new function, not the ancestor's
+    function itself. Code that relied on skipping a later patch of an ancestor has to call the
+    method it wants directly.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
