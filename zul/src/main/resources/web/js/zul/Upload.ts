@@ -179,12 +179,12 @@ export class Upload extends zk.Object {
 	/**
 	 * Synchronizes the visual states of the element with fileupload: moves the file
 	 * input over the widget. It does nothing if the form has been detached for
-	 * uploading.
+	 * uploading, or after {@link destroy}.
 	 */
 	sync(): void {
-		if (!this._formDetached) {
-			var wgt = this._wgt,
-				ref = wgt!.$n()!,
+		const wgt = this._wgt;
+		if (wgt && !this._formDetached) {
+			var ref = wgt.$n()!,
 				parent = this._parent,
 				outer = (parent ? parent.lastChild : ref.nextSibling) as HTMLElement,
 				inp = outer.firstChild!.firstChild as HTMLElement,
