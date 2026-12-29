@@ -33,6 +33,14 @@ function _pathname(url: string): string {
 	}
 	return '';
 }
+// Whether the browser resolves the URL to the address of this page, the fragment aside.
+function _isAddressOfThisPage(url: string): boolean {
+	try {
+		return new URL(url, document.baseURI).href == location.href.split('#')[0];
+	} catch (e) {
+		return false;
+	}
+}
 
 function _frames(ary: Window[], w: Window): void {
 	//Note: the access of frames is allowed for any window (even if it connects other website)
@@ -69,6 +77,10 @@ function _encodeXMLAttr0(string: string): string {
 }
 function _encodeXML0(string: string): string {
 	return testRegexp.test(string) ? string.replace(replaceRegexp, escaper) : string;
+}
+// Encodes a name or a value of a query string as a browser writes it: an existing %XX escape is kept, ' is %27.
+function _encodeQueryPart(part: string): string {
+	return encodeURIComponent(part).replace(/%25([0-9A-Fa-f]{2})/g, '%$1').replace(/'/g, '%27');
 }
 
 /**
@@ -236,8 +248,10 @@ export namespace utl_global {
 		 * Encodes the string to a valid URL string.
 		 * An absolute `http(s)` URL is normalized by `new URL(url).href`. Otherwise
 		 * the name and the value of each query parameter are encoded with
-		 * `encodeURIComponent`, and the path is left as is. A query parameter
-		 * without `=` is written as `name=undefined`.
+		 * `encodeURIComponent`, and the path and the `#` fragment are left as is.
+		 * A query parameter without `=` is kept without it, a value is everything
+		 * after the first `=`, and an existing `%XX` escape is not encoded again.
+		 * A `'` in the query string becomes `%27`, as a browser writes it to the address.
 		 * @param url - the url to encode
 		 * @returns the encoded URL
 		 * @since 10.0.0
@@ -247,17 +261,23 @@ export namespace utl_global {
 			if (url.startsWith('https://') || url.startsWith('http://')) {
 				return new URL(url).href;
 			} else {
-				const [baseUrl, queryString] = url.split('?');
+				const hashIndex = url.indexOf('#'),
+					hash = hashIndex < 0 ? '' : url.substring(hashIndex),
+					path = hashIndex < 0 ? url : url.substring(0, hashIndex),
+					queryIndex = path.indexOf('?'),
+					baseUrl = queryIndex < 0 ? path : path.substring(0, queryIndex),
+					queryString = queryIndex < 0 ? '' : path.substring(queryIndex + 1);
 				if (!queryString) {
-					return baseUrl;
+					return baseUrl + hash;
 				}
 
 				const encodedParams = queryString.split('&').map(param => {
-					const [key, value] = param.split('=');
-					return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+					const index = param.indexOf('=');
+					return index < 0 ? _encodeQueryPart(param)
+						: `${_encodeQueryPart(param.substring(0, index))}=${_encodeQueryPart(param.substring(index + 1))}`;
 				}).join('&');
 
-				return `${baseUrl}?${encodedParams}`;
+				return `${baseUrl}?${encodedParams}${hash}`;
 			}
 		}
 
@@ -574,7 +594,8 @@ export namespace utl_global {
 		 * current window navigates to `url`, and the page is reloaded if `url`
 		 * is empty, or if it has a `#` fragment and the part before it is exactly
 		 * the current path and query (such as `/foo.zul#x`, but not `#x` alone or
-		 * an absolute URL).
+		 * an absolute URL). With a query string, a URL that starts with `/` is also
+		 * compared as the browser resolves it (`/a/../foo.zul?x=1#x`).
 		 */
 		static go(url: string, opts?: Partial<GoOptions>): void {
 			opts = opts || {};
@@ -586,17 +607,21 @@ export namespace utl_global {
 				if (url) {
 					location.href = zUtl.encodeURL(url);
 
-					var j = url.indexOf('#');
+					// the address holds the encoded URL, so that is what it is compared with
+					const encoded = zUtl.encodeURL(url);
+					var j = encoded.indexOf('#');
 					//bug 3363687, only if '#" exist, has to reload()
 					if (j < 0)
 						return;
 
-					var	un = j >= 0 ? url.substring(0, j) : url,
+					var	un = encoded.substring(0, j),
 						pn = _pathname(location.href);
 
 					j = pn.indexOf('#');
 					if (j >= 0) pn = pn.substring(0, j);
-					if (pn != un)
+					// With a query string, a URL from the root that the browser resolves to this page loaded the page
+					// again while its fragment was encoded into the query string: it is still reloaded.
+					if (pn != un && !(un.startsWith('/') && un.includes('?') && _isAddressOfThisPage(un)))
 						return;
 					//fall thru (bug 2882149)
 				}

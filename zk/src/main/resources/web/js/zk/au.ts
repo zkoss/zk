@@ -385,6 +385,15 @@ function _afterAction(wgt: zk.Widget, act: [CallableFunction, unknown]): boolean
 	}
 	return false;
 }
+// Whether the URL, encoded as zUtl.go writes it, resolves to the address of this page:
+// the browser then changes the fragment only and stays on the page.
+function _isAddressOfThisPage(url: string): boolean {
+	try {
+		return new URL(zUtl.encodeURL(url), document.baseURI).href == location.href.split('#')[0];
+	} catch (e) {
+		return false;
+	}
+}
 
 /**
  * The AU Engine used to send the AU requests to the server and to process
@@ -1682,7 +1691,7 @@ export namespace au_global {
 						if (locHash) {
 							locUrl = locUrl.substring(0, locUrl.length - locHash.length); // excluding '#'
 						}
-						if (locUrl.endsWith(uri))
+						if (locUrl.endsWith(uri) || _isAddressOfThisPage(uri))
 							return; // not to disable request for Bug ZK-2844
 					}
 
