@@ -33,6 +33,7 @@ ZK 11.0.0
   ZK-6445: GoldenLayout: panels, tabs and areas get out of step with the server when panels are changed at run time
   ZK-6443: za11y and touch devices: keyboard navigation freezes, wrong ARIA attributes and tablet-only defects
   ZK-6441: zul widgets: listeners left behind after detach, errors when a widget is removed or redrawn, and other client-side defects
+  ZK-6446: Combobox: on the tablet UI aria-expanded stays "false" while the popup is open
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
