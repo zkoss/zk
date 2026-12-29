@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6447-AudioSelectboxEncode.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:12 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Inspect the "source" element inside the audio: it has no "data-b110z2" attribute, and its "src" ends with ?v=" data-b110z2="1
+		2. Inspect the "select" element: it has no "data-b110z2" attribute, and its "name" is n" data-b110z2="1
+	</label>
+	<audio id="audio" controls="true" src='/media/guitar.wav?v=" data-b110z2="1'/>
+	<selectbox id="sb" name='n" data-b110z2="1'/>
+</zk>
