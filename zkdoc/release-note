@@ -29,6 +29,7 @@ ZK 11.0.0
   ZK-6440: Client engine: defects in AU request handling, watches, flex, dragging and the zUtl utilities
   ZK-6441: zul widgets: listeners left behind after detach, errors when a widget is removed or redrawn, and other client-side defects
   ZK-6444: Client MVVM, stateless, zkbind and zhtml: bindings and listeners left behind, and other client-side defects
+  ZK-6441: zul widgets: listeners left behind after detach, errors when a widget is removed or redrawn, and other client-side defects
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
