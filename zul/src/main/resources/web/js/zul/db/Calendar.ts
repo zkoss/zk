@@ -1311,9 +1311,18 @@ export class Calendar extends zul.Widget {
 
 			jq(this.$n('mid')).after(out.join('')).remove();
 
+			// The root element stays, so these listeners must go while $n() still resolves.
+			this.unbindDoubleTap_();
+			this.unbindTapHold_();
 			var after = [];
 			this.unbind_(undefined, after);
 			this.bind_(this.desktop, undefined, after);
+			// The dropped queue holds the touch binding of zk.Widget.bind_; only that is redone.
+			if (zk.mobile || zk.touchEnabled) {
+				this.bindSwipe_();
+				this.bindDoubleTap_();
+				this.bindTapHold_();
+			}
 
 			out = [];
 			Renderer.titleHTML(this, out, localizedSymbols);
