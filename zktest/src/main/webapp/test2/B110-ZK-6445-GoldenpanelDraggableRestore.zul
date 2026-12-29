@@ -15,7 +15,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	<label multiline="true">
 		1. Click "draggable = false". The tab "Panel A" cannot be dragged.
 		2. Click "draggable = true". No error message shows.
-		3. Drag the tab "Panel A" onto the tab "Panel B". The two panels are stacked and "dropped" shows below the buttons.
+		3. Drag the tab "Panel A" onto the tab "Panel B". "dropped" shows below the buttons.
 		4. Reload and open the browser console. Click "draggable = false", "closable = false", then "draggable = true".
 		   No error message shows.
 		5. Drag the tab "Panel A" onto the tab "Panel B". No error is logged.

@@ -19,9 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class B110_ZK_6445_GoldenpanelDraggableRestoreTest extends WebDriverTestCase {
-	private static final String TAB_DRAG_LISTENERS = "(function () { var w = zk.Widget.$('$pa'),"
-			+ " s = w._goldenComp.layoutManager.root.getItemsById(w.uuid)[0].tab._dragListener._mSubscriptions;"
-			+ " return s.dragStart.length + ',' + s.dragStop.length; })()";
 	// a listener of the tab has the tab or its content item as context
 	private static final String LISTENERS_ARE_OF_THE_TAB = "(function () { var w = zk.Widget.$('$pa'),"
 			+ " tab = w._goldenComp.layoutManager.root.getItemsById(w.uuid)[0].tab, s = tab._dragListener._mSubscriptions,"
@@ -32,25 +29,16 @@ public class B110_ZK_6445_GoldenpanelDraggableRestoreTest extends WebDriverTestC
 	public void panelIsDraggableAgainAfterFalseThenTrue() {
 		connect();
 		waitResponse();
-		String listeners = getEval(TAB_DRAG_LISTENERS);
-
 		click(jq("$off"));
 		waitResponse();
 		assertFalse(jq(".z-error").exists(), "setDraggable(false) fails on the client");
-		assertEquals("0,0", getEval(TAB_DRAG_LISTENERS));
+		dragPanelAOntoPanelB();
+		assertEquals("", jq("$msg").text(), "a panel that is not draggable is dragged");
 
 		click(jq("$on"));
 		waitResponse();
 		assertFalse(jq(".z-error").exists(), "setDraggable(true) fails on the client");
-		assertEquals(listeners, getEval(TAB_DRAG_LISTENERS), "the drag listeners of the tab are back");
-
-		getActions().moveToElement(toElement(jq(".lm_title:contains(Panel A)")))
-				.clickAndHold()
-				.moveByOffset(15, 15)
-				.moveToElement(toElement(jq(".lm_title:contains(Panel B)")))
-				.release()
-				.perform();
-		waitResponse();
+		dragPanelAOntoPanelB();
 		assertEquals("dropped", jq("$msg").text());
 	}
 
@@ -77,5 +65,15 @@ public class B110_ZK_6445_GoldenpanelDraggableRestoreTest extends WebDriverTestC
 		waitResponse();
 		assertFalse(jq(".z-error").exists(), "setDraggable(true) fails on the new tab");
 		assertEquals("true", getEval(LISTENERS_ARE_OF_THE_TAB), "every drag listener belongs to the tab that is shown");
+	}
+
+	private void dragPanelAOntoPanelB() {
+		getActions().moveToElement(toElement(jq(".lm_title:contains(Panel A)")))
+				.clickAndHold()
+				.moveByOffset(15, 15)
+				.moveToElement(toElement(jq(".lm_title:contains(Panel B)")))
+				.release()
+				.perform();
+		waitResponse();
 	}
 }
