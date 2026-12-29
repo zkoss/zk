@@ -1829,10 +1829,13 @@ export abstract class MeshWidget extends zul.Widget {
 			var zero = MeshWidget.WIDTH0;
 			//refix B70-ZK-2114: remove hdfakerbar when there is no native scrollbar
 			if (hdfakerbar) {
-				if (isCSSFlex && hdbar)
-					hdbar.style.flex = '0 1 ' + zero + 'px';
-				else
+				if (isCSSFlex && hdbar) {
+					// A bar without an inline flex had no scrollbar gap: HeadWidget keeps it hidden.
+					if (hdbar.style.flex)
+						hdbar.style.flex = '0 1 ' + zero;
+				} else {
 					hdfakerbar.style.width = zero;
+				}
 			}
 			if (ftfakerbar)
 				ftfakerbar.style.width = zero;

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-MeshHeaderBarFlex.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:05:47 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Test with scrollbars that take space (not the overlay scrollbars of macOS).
+		1. The last grid has a vertical scrollbar. Its header leaves a gap above the scrollbar.
+		2. Click "tall": the scrollbar is gone, and the header of column B ends at the right edge of the grid, without a gap.
+		3. Click "short": the scrollbar and the gap above it are back.
+		4. The first grid never has a scrollbar: its header has no gap.
+		5. In the listbox every header is as wide as the cell below it.
+	</label>
+	<button id="tall" label="tall" onClick='grid.setHeight("2000px")'/>
+	<button id="short" label="short" onClick='grid.setHeight("150px")'/>
+	<grid id="grid2" width="400px">
+		<columns>
+			<column label="A" hflex="1"/>
+			<column label="B" hflex="1"/>
+		</columns>
+		<rows>
+			<row forEach="1,2">
+				<label value="a ${each}"/>
+				<label value="b ${each}"/>
+			</row>
+		</rows>
+	</grid>
+	<separator/>
+	<listbox id="lb">
+		<listhead>
+			<listheader label="Col 1" width="200px"/>
+			<listheader label="Col 2" width="200px"/>
+			<listheader label="Col 3" hflex="2" visible="false"/>
+			<listheader label="Col 4" width="200px"/>
+			<listheader label="Col 5" width="200px"/>
+		</listhead>
+		<listitem>
+			<listcell label="cell 1"/>
+			<listcell label="cell 2"/>
+			<listcell label="cell 3"/>
+			<listcell label="cell 4"/>
+			<listcell label="cell 5"/>
+		</listitem>
+	</listbox>
+	<separator/>
+	<grid id="grid" width="400px" height="150px">
+		<columns>
+			<column label="A" hflex="1"/>
+			<column label="B" hflex="1"/>
+		</columns>
+		<rows>
+			<row forEach="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20">
+				<label value="a ${each}"/>
+				<label value="b ${each}"/>
+			</row>
+		</rows>
+	</grid>
+</zk>
