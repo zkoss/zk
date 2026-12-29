@@ -2601,11 +2601,13 @@ Object.assign(jq, {
 			//IE: prevent secure/nonsecure warning with HTTPS
 
 		// eslint-disable-next-line zk/noMixedHtml
-		var html = '<iframe id="' + id + '" name="' + id + '" src="' + src + '"';
+		var html = '<iframe id="' + zUtl.encodeXMLAttribute(id) + '" name="' + zUtl.encodeXMLAttribute(id)
+			+ '" src="' + zUtl.encodeXMLAttribute(src) + '"';
 		if (style == null) style = 'display:none';
 		// eslint-disable-next-line zk/noMixedHtml
-		html += ' style="' + style + '"></iframe>';
-		jq(document.body).append(DOMPurify.sanitize(html));
+		html += ' style="' + zUtl.encodeXMLAttribute(style) + '"></iframe>';
+		// DOMPurify drops an iframe unless the tag is allowed; it still checks the src
+		jq(document.body).append(DOMPurify.sanitize(html, {ADD_TAGS: ['iframe']}));
 		return zk(id).jq[0] as HTMLIFrameElement;
 	},
 	/**
