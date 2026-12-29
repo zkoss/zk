@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-AriaHiddenFalseFocusout.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:45:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:ca="client/attribute">
+	<label multiline="true">
+		It requires za11y.
+		1. Click the first text box, then the last one. The first box's frame still has aria-hidden="false".
+		2. Click the second text box: its frame turns to aria-hidden="false".
+		3. Click the last text box: the second frame is back to aria-hidden="true".
+	</label>
+	<div id="shown" ca:aria-hidden="false">
+		<textbox id="in1"/>
+	</div>
+	<div id="hidden" ca:aria-hidden="true">
+		<textbox id="in2"/>
+	</div>
+	<textbox id="out"/>
+</zk>
