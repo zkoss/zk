@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.zkoss.test.webdriver.WebDriverTestCase;
 
 public class B110_ZK_6441_NewframeReturnsNoFrameTest extends WebDriverTestCase {
-	// the button removes its frame at once, so record what jq.newFrame returns
+	// the button removes its frame at once or 100 ms later, so record what jq.newFrame returns
 	private void recordNewFrame() {
 		eval("(function () { window.b110n2 = []; var f = jq.newFrame; jq.newFrame = function () {"
 				+ " var n = f.apply(this, arguments);"

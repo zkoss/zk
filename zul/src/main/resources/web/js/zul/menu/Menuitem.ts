@@ -533,8 +533,12 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 				if (!this._upload) //if upload=true, it won't fire onbeforeunload in IE <= 10
 					evt.stop(); //if we stop evt when upload=true, it won't open upload window in IE <= 10
 			} else if (anc.href.toLowerCase().startsWith('mailto:')) { // ZK-2506
+				jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
 				var ifrm = jq.newFrame('mailtoFrame', anc.href, undefined);
-				jq(ifrm).remove();
+				if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
+					setTimeout(() => { jq(ifrm).remove(); }, 100);
+				else
+					jq(ifrm).remove();
 				evt.stop();
 			} else {
 				if (zk.gecko && topmost && this.$n_().id != anc.id) {

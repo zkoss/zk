@@ -490,8 +490,12 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 				if (href) {
 					// ZK-2506: use iframe to open a 'mailto' href
 					if (isMailTo) {
+						jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
 						var ifrm = jq.newFrame('mailtoFrame', href, undefined);
-						jq(ifrm).remove();
+						if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
+							setTimeout(() => { jq(ifrm).remove(); }, 100);
+						else
+							jq(ifrm).remove();
 					} else {
 						zUtl.go(href, {target: this._target || ((evt.data as zk.EventMetaData).ctrlKey ? '_blank' : '')});
 					}
