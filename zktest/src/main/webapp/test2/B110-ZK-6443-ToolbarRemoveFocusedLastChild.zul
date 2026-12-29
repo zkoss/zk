@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-ToolbarRemoveFocusedLastChild.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y.
+		1. Click "remove me". The button disappears and no error message shows up.
+	</label>
+	<toolbar id="tb">
+		<toolbarbutton id="btn" label="remove me" onClick="self.detach()"/>
+	</toolbar>
+	<toolbar id="tb2">
+		<toolbarbutton id="btn2" label="removed by the automated test"/>
+	</toolbar>
+</zk>
