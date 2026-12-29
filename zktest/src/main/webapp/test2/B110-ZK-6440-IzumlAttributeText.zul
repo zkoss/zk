@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-IzumlAttributeText.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click the button. A label with the text "hello iZUML" appears below it.
+	</label>
+	<button id="btn" label="create a label with iZUML">
+		<attribute w:name="onClick"><![CDATA[
+			var host = zk.Widget.$('$host');
+			zk.load('zk.zuml', function () {
+				zk.zuml.Parser.create(host, '<label><attribute name="value">hello iZUML</attribute></label>');
+			});
+		]]></attribute>
+	</button>
+	<div id="host"/>
+</zk>
