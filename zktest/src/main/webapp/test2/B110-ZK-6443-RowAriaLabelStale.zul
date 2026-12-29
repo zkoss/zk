@@ -16,6 +16,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		It requires za11y and a screen reader.
 		1. Click "rename". Each row shows a new label.
 		2. Move the focus to each row. The screen reader must announce the new label, not the old one.
+		3. Reload. Click "name the tree row", then "rename". The screen reader must announce "my node" on the tree row.
 	</label>
 	<listbox id="lb" width="300px">
 		<listitem id="item">
@@ -28,7 +29,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	<tree id="tree" width="300px">
 		<treechildren>
 			<treeitem id="ti">
-				<treerow>
+				<treerow id="tr">
 					<treecell id="tc" label="old node"/>
 				</treerow>
 			</treeitem>
@@ -36,4 +37,6 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	</tree>
 	<button id="rename" label="rename"
 		onClick='cell.setLabel("new name"); cell2.setLabel("new second"); tc.setLabel("new node");'/>
+	<button id="nameRow" label="name the tree row"
+		onClick='tr.setClientAttribute("aria-label", "my node"); tr.invalidate();'/>
 </zk>

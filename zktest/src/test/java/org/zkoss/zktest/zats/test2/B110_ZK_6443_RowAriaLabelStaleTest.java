@@ -69,4 +69,40 @@ public class B110_ZK_6443_RowAriaLabelStaleTest extends WebDriverTestCase {
 		rename();
 		assertRowName("new node", "ti", "after the label changed");
 	}
+
+	@Test
+	public void nameGivenToARedrawnTreerowIsKept() {
+		connect();
+		waitResponse();
+		click(jq("$nameRow"));
+		waitResponse();
+		assertEquals("my node", rowName("ti"));
+		rename();
+		assertEquals("my node", rowName("ti"));
+	}
+
+	@Test
+	public void nameGivenByAScriptIsKept() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$item').$n().setAttribute('aria-label', 'my item')");
+		rename();
+		assertEquals("my item", rowName("item"));
+	}
+
+	@Test
+	public void nameGivenToASelectedItemIsKept() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$item2').$n().setAttribute('aria-label', 'my item')");
+		click(jq("$item2"));
+		waitResponse();
+		String selectedName = rowName("item2");
+		assertTrue(selectedName.contains("my item") && !selectedName.equals("my item"), "the row is named: " + selectedName);
+		rename();
+		assertEquals(selectedName, rowName("item2"));
+		click(jq("$item"));
+		waitResponse();
+		assertEquals("my item", rowName("item2"));
+	}
 }
