@@ -311,16 +311,17 @@ export class Binder extends zk.Object {
 	}
 
 	$doAfterCommand(cmd: string, args?: unknown[]): void {
-		var ac = this._aftercmd![cmd],
-			tduac = this._toDoUnAftercmd[cmd];
+		var ac = this._aftercmd![cmd];
 		this._processingAfterCommand = true; // ZK-4482
 		for (var i = 0, j = ac ? ac.length : 0; i < j; i++)
 			ac[i].bind(this)(args);
 		this._processingAfterCommand = false;
-		for (var i = 0, j = tduac ? tduac.length : 0; i < j; i++) { // ZK-4482: do unAfter
+		// read after the callbacks: one of them may have called unAfter, or destroyed this binder
+		var tduac = this._toDoUnAftercmd[cmd];
+		delete this._toDoUnAftercmd[cmd];
+		for (var i = 0, j = tduac && this._aftercmd ? tduac.length : 0; i < j; i++) { // ZK-4482: do unAfter
 			this.unAfter(cmd, tduac[i]);
 		}
-		this._toDoUnAftercmd[cmd] = [];
 	}
 
 	/**
