@@ -786,6 +786,10 @@ export namespace flex_global {
 
 			const pwgt = wgt.parent;
 			if (!pwgt) return;
+			const notApplied: zk.Widget[] = [];
+			for (let w = pwgt.firstChild; w; w = w.nextSibling) {
+				if (!w._cssFlexApplied) notApplied.push(w);
+			}
 			let fContainer = pwgt instanceof zk.Page ? pwgt.$n() : pwgt.getFlexContainer_(),
 				isHorizontal = o == 'h',
 				flexInfo = zFlex.getFlexInfo(wgt),
@@ -794,6 +798,8 @@ export namespace flex_global {
 				cwgts = flexInfo.childrenWidgets,
 				noSibFlex = true,
 				flexItemClass = 'z-flex-item';
+			// getFlexInfo marks every child: one that waits for its layout (hidden, or just added) still needs it
+			for (const w of notApplied) delete w._cssFlexApplied;
 
 			for (let i = 0, length = fccs.length; i < length; i++) {
 				let fcc = fccs[i],
@@ -841,8 +847,9 @@ export namespace flex_global {
 		 * them out.
 		 * @param wgt - a child of the widget whose flex container is examined
 		 * @returns `isFlexRow` is whether the container's main axis is the row
-		 * (the parent's {@link zk.Widget.getFlexDirection_}, or the guess made
-		 * from the `display` of the items if it gives none), and
+		 * (the parent's {@link zk.Widget.getFlexDirection_}; if it gives none, a
+		 * container laid out in a row stays a row, and any other is guessed from
+		 * the `display` of the items), and
 		 * `flexContainerChildren` and `childrenWidgets` are the flex items and the
 		 * widgets inside them, in the same order
 		 */
@@ -886,7 +893,8 @@ export namespace flex_global {
 			}
 
 			if (flexD == null) {
-				isRow = !toColumn;
+				// a flex container makes its items block-level: their display no longer tells the direction it has
+				isRow = !toColumn || (jq(fContainer).hasClass('z-flex-row') && fccs.some((n) => jq(n).hasClass('z-flex-item')));
 				return {
 					isFlexRow: isRow,
 					flexContainerChildren: fccs,

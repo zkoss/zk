@@ -15,6 +15,9 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	<label multiline="true">
 		1. Both blocks fill the 300px box, half each.
 		2. Click the button. The label next to it shows "a=false b=true box=true".
+		3. Click "c: no vflex" or "c: vflex = min". "c" and "d" stay side by side, half of the width each.
+		4. Click "replace both by blocks". A blue block is above a green one, both as wide as the area.
+		5. Reload. Click "hide", "change" and "show" in this order. A yellow block fills the box together with "b".
 	</label>
 	<div id="box" height="300px" style="border: 1px solid gray">
 		<div id="a" vflex="1" style="background: lightblue">a</div>
@@ -29,4 +32,39 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		]]></attribute>
 	</button>
 	<label id="out"/>
+	<separator/>
+	<div id="row" width="400px" height="160px">
+		<button id="c" hflex="1" vflex="1" label="c"/>
+		<button id="d" hflex="1" vflex="1" label="d"/>
+	</div>
+	<button id="none" label="c: no vflex" onClick="c.setVflex(null)"/>
+	<button id="min" label="c: vflex = min" onClick='c.setVflex("min")'/>
+	<button id="replace" label="replace both by blocks">
+		<attribute name="onClick"><![CDATA[
+			row.getChildren().clear();
+			Div e = new Div();
+			e.setId("e");
+			e.setVflex("1");
+			e.setStyle("background: lightblue");
+			e.setParent(row);
+			Div f = new Div();
+			f.setId("f");
+			f.setVflex("1");
+			f.setStyle("background: lightgreen");
+			f.setParent(row);
+		]]></attribute>
+	</button>
+	<separator/>
+	<button id="hide" label="hide" onClick="box.setVisible(false)"/>
+	<button id="change" label="change">
+		<attribute name="onClick"><![CDATA[
+			Div added = new Div();
+			added.setId("added");
+			added.setVflex("1");
+			added.setStyle("background: lightyellow");
+			added.setParent(box);
+			a.setVflex(null);
+		]]></attribute>
+	</button>
+	<button id="show" label="show" onClick="box.setVisible(true)"/>
 </zk>
