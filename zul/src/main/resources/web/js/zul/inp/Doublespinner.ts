@@ -456,6 +456,13 @@ export class Doublespinner extends zul.inp.NumberInputWidget<number> {
 			clearTimeout(this.timerId);
 			this.timerId = undefined;
 		}
+		// a spin button is still pressed: its release must not reach a widget without DOM
+		if (this._currentbtn) {
+			this.domUnlisten_(document.body, 'onZMouseup', '_ondropbtnup')
+				.domUnlisten_(document.body, 'onTouchCancel', '_ondropbtnup');
+			this._currentbtn = undefined;
+			this._stepUp = undefined;
+		}
 		zWatch.unlisten({onSize: this});
 		var btn = this.$n('btn');
 		if (btn)
