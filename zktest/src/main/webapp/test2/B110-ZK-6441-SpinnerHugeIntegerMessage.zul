@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-SpinnerHugeIntegerMessage.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Type 12345678901234567890123 into the intbox and leave it. The error says the value is out of range.
+		2. Type 12345678901234567890123 into the spinner and leave it. It shows the same error as the intbox.
+	</label>
+	<intbox id="ib"/>
+	<separator/>
+	<spinner id="sp"/>
+</zk>
