@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6443-ToolbarArrowKeyEndlessLoop.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 18:50:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y.
+		1. Click "disable me": the button becomes disabled and keeps the focus.
+		2. Press the right arrow key, then the left arrow key. The page must not freeze.
+	</label>
+	<toolbar>
+		<toolbarbutton label="disable me" onClick="self.setDisabled(true)"/>
+	</toolbar>
+	<separator/>
+	<label value="The automated test uses this toolbar: both buttons are disabled."/>
+	<toolbar id="tb">
+		<toolbarbutton id="b1" label="one" disabled="true"/>
+		<toolbarbutton id="b2" label="two" disabled="true"/>
+	</toolbar>
+</zk>
