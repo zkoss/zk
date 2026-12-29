@@ -24,7 +24,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * @since 6.0.0
  */
 @zk.WrapClass('zul.wgt.Selectbox')
-export class Selectbox extends zul.Widget<HTMLSelectElement> {
+export class Selectbox extends zul.HtmlSelectWidget {
 	/** @internal */
 	_selectedIndex?: number;
 	/** @internal */
@@ -252,9 +252,7 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		var n = this.$n_();
-		this.domListen_(n, 'onChange')
-			.domListen_(n, 'onFocus', 'doFocus_')
-			.domListen_(n, 'onBlur', 'doBlur_');
+		this.domListen_(n, 'onChange');
 
 		if (!zk.gecko) {
 			const fn: [zul.wgt.Selectbox, CallableFunction] = [this, this._fixSelIndex];
@@ -266,9 +264,7 @@ export class Selectbox extends zul.Widget<HTMLSelectElement> {
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		var n = this.$n_();
-		this.domUnlisten_(n, 'onChange')
-			.domUnlisten_(n, 'onFocus', 'doFocus_')
-			.domUnlisten_(n, 'onBlur', 'doBlur_');
+		this.domUnlisten_(n, 'onChange');
 		super.unbind_(skipper, after, keepRod);
 
 		const fn: [zul.wgt.Selectbox, CallableFunction] = [this, this._fixSelIndex];

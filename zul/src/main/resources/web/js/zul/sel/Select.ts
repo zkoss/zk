@@ -17,7 +17,7 @@ it will be useful, but WITHOUT ANY WARRANTY.
  * children are {@link Option} and {@link Optgroup}.
  */
 @zk.WrapClass('zul.sel.Select')
-export class Select extends zul.Widget<HTMLSelectElement> {
+export class Select extends zul.HtmlSelectWidget {
 	/** @internal */
 	_selectedIndex = -1;
 	/** @internal */
@@ -361,14 +361,12 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 			+ (name ? ' name="' + zUtl.encodeXMLAttribute(name) + '"' : '');
 	}
 
-	/** Binds the widget and registers the `change`, focus and blur handlers. */
+	/** Binds the widget and registers the `change` handler. */
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 
 		const n = this.$n_();
-		this.domListen_(n, 'onChange')
-			.domListen_(n, 'onFocus', 'doFocus_')
-			.domListen_(n, 'onBlur', 'doBlur_');
+		this.domListen_(n, 'onChange');
 
 		if (!zk.gecko) {
 			const fn: [unknown, CallableFunction] = [this, this._fixSelIndex];
@@ -383,9 +381,7 @@ export class Select extends zul.Widget<HTMLSelectElement> {
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
 		zWatch.unlisten({ onCommandReady: this });
 		const n = this.$n_();
-		this.domUnlisten_(n, 'onChange')
-			.domUnlisten_(n, 'onFocus', 'doFocus_')
-			.domUnlisten_(n, 'onBlur', 'doBlur_');
+		this.domUnlisten_(n, 'onChange');
 		super.unbind_(skipper, after, keepRod);
 
 		const fn: [unknown, CallableFunction] = [this, this._fixSelIndex];
