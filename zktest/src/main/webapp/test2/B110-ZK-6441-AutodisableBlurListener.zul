@@ -17,6 +17,10 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		1. Click "a". It disables "b" until the server answers.
 		2. Click "b", then click into the textbox.
 		3. "a lost the focus" shows 1 and "b lost the focus" shows 1.
+		4. Click "redrawn on click". It gets an icon. Click it again, then click into the textbox.
+		5. "redrawn button lost the focus" shows 1.
+		6. Do steps 4 and 5 with "renamed on click" and "toolbarbutton lost the focus".
+		7. Click "open a modal", then "close". The focus is on "open a modal" again.
 	</label>
 	<button id="a" label="a" autodisable="b" onClick='clicks.setValue("clicked")'>
 		<attribute w:name="onBlur"><![CDATA[
@@ -30,8 +34,26 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 			out.setValue('' + (parseInt(out.getValue()) + 1));
 		]]></attribute>
 	</button>
+	<button id="redrawn" label="redrawn on click" autodisable="self" onClick='self.setIconSclass("z-icon-home")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$redrawnBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</button>
+	<toolbarbutton id="tb" label="renamed on click" autodisable="self" onClick='self.setLabel("renamed")'>
+		<attribute w:name="onBlur"><![CDATA[
+			var out = zk.Widget.$('$tbBlur');
+			out.setValue('' + (parseInt(out.getValue()) + 1));
+		]]></attribute>
+	</toolbarbutton>
+	<button id="opener" label="open a modal" autodisable="+self" onClick="win.doModal()"/>
+	<window id="win" title="modal" border="normal" visible="false">
+		<button id="close" label="close" onClick="win.setVisible(false); opener.setDisabled(false);"/>
+	</window>
 	<textbox id="other"/>
 	<div><label id="clicks"/></div>
 	<div>a lost the focus: <label id="aBlur" value="0"/></div>
 	<div>b lost the focus: <label id="bBlur" value="0"/></div>
+	<div>redrawn button lost the focus: <label id="redrawnBlur" value="0"/></div>
+	<div>toolbarbutton lost the focus: <label id="tbBlur" value="0"/></div>
 </zk>

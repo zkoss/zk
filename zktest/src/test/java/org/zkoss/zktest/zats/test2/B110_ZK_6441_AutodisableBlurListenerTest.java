@@ -45,4 +45,40 @@ public class B110_ZK_6441_AutodisableBlurListenerTest extends WebDriverTestCase 
 		waitResponse();
 		assertEquals("1", jq("$bBlur").text());
 	}
+
+	@Test
+	public void redrawnButtonFiresOnBlurOnce() {
+		clickThenLeave("redrawn");
+		assertEquals("1", jq("$redrawnBlur").text());
+	}
+
+	@Test
+	public void renamedToolbarbuttonFiresOnBlurOnce() {
+		clickThenLeave("tb");
+		assertEquals("renamed", jq("$tb").text().trim());
+		assertEquals("1", jq("$tbBlur").text());
+	}
+
+	private void clickThenLeave(String id) {
+		connect();
+		waitResponse();
+		click(jq("$" + id));
+		waitResponse();
+		eval("zk.Widget.$('$" + id + "').$n().focus()");
+		click(jq("$other"));
+		waitResponse();
+	}
+
+	@Test
+	public void focusReturnsToThePermanentlyDisabledOpener() {
+		connect();
+		waitResponse();
+		click(jq("$opener"));
+		waitResponse();
+		assertEquals("true", getEval("'' + zk.Widget.$('$opener').isDisabled()"));
+		click(jq("$close"));
+		waitResponse();
+		sleep(500);
+		assertEquals("opener", getEval("(zk.Widget.$(document.activeElement) || {}).id || 'none'"));
+	}
 }
