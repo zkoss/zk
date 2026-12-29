@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-LayoutregionUnbindListeners.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:52:10 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click "slide": the collapsed west region slides out.
+		2. Click "detach west" in the west region: the region is gone.
+		3. In the browser console, jq._data(document, 'events').click must hold no listener of the west region.
+		4. Click "autoscroll", then "detach east": the east region is gone.
+		5. Click "ping": "pong" shows, and the east region is not called any more (its onResponse).
+		6. Reload. Click "slide", then "retitle" in the west region: the region is collapsed again.
+		7. Click the arrow of the collapsed west bar: the region opens.
+		8. Reload. Click "slide", then "retitle". Click the collapsed west bar two times: the region slides out.
+		9. Reload. Click "autoscroll", then "retitle east", then "ping": the east region is still called (its onResponse).
+	</label>
+	<button id="slide" label="slide" onClick="west.setSlide(true)"/>
+	<button id="autoscroll" label="autoscroll" onClick="east.setAutoscroll(true)"/>
+	<button id="detachEast" label="detach east" onClick="east.detach()"/>
+	<button id="retitleEast" label="retitle east" onClick='east.setTitle("East 2")'/>
+	<button id="ping" label="ping" onClick='pong.setValue("pong")'/>
+	<label id="pong"/>
+	<borderlayout width="600px" height="300px">
+		<west id="west" title="West" size="200px" collapsible="true" open="false">
+			<div>
+				<button id="detachWest" label="detach west" onClick="west.detach()"/>
+				<button id="retitle" label="retitle" onClick='west.setTitle("West 2")'/>
+			</div>
+		</west>
+		<center>
+			<label value="center"/>
+		</center>
+		<east id="east" title="East" size="150px">
+			<custom-attributes org.zkoss.zul.nativebar="true"/>
+			<label value="east"/>
+		</east>
+	</borderlayout>
+</zk>
