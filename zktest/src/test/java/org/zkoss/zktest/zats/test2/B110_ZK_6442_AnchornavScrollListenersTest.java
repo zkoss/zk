@@ -141,4 +141,22 @@ public class B110_ZK_6442_AnchornavScrollListenersTest extends WebDriverTestCase
 		return getEval("(function (n) { return '' + jq.grep((jq._data(n, 'events') || {}).scroll || [], function (h) {"
 				+ " return h.data && h.data.anchorwgt && h.data.anchorwgt.id == '" + navId + "'; }).length; })(" + node + ")");
 	}
+
+	@Test
+	public void centerRegionOfTheNewNameIsFollowed() {
+		connect();
+		waitResponse();
+		String scrollNode = "zk.Widget.$('$centerE').getCaveNode()";
+		assertEquals("0", scrollListeners(scrollNode, "nav5"));
+
+		click(jq("$renameE"));
+		waitResponse();
+		assertEquals("1", scrollListeners(scrollNode, "nav5"));
+		assertEquals("0", scrollListeners("window", "nav5"));
+
+		click(jq("$renameE2"));
+		waitResponse();
+		assertEquals("0", scrollListeners(scrollNode, "nav5"));
+		assertEquals("1", scrollListeners("window", "nav5"));
+	}
 }
