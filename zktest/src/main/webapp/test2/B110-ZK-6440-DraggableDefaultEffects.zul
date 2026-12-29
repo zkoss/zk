@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-DraggableDefaultEffects.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:55:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Drag the blue box and drop it. It becomes fully opaque again, and you can drag it a second time.
+		2. Drag the green box straight to the right and drop it. It moves back to where it was.
+	</label>
+	<div id="area" style="position: relative; height: 260px; border: 1px solid gray">
+		<div id="box" style="position: absolute; left: 20px; top: 20px; width: 100px; height: 40px; background: lightblue">default</div>
+		<div id="rev" style="position: absolute; left: 20px; top: 120px; width: 100px; height: 40px; background: lightgreen">revert: true</div>
+	</div>
+	<script defer="true"><![CDATA[
+		new zk.Draggable(zk.Widget.$('$box'), null, {});
+		new zk.Draggable(zk.Widget.$('$rev'), null, {
+			revert: true,
+			change: function () {
+				window.b110ZkK11Moved = true;
+			}
+		});
+	]]></script>
+</zk>
