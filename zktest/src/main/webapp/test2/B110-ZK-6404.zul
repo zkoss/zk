@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6404.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Thu Dec 24 15:14:06 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Open the datebox's popup, click just before the hour in its timebox and type the hour it shows.
+		2. Press Enter: the datebox should show today with the timebox's time, and onChange should be 1.
+		3. Reload, do step 1 again and click outside the popup instead: the result should be the same.
+		4. Reload, open the popup, click its timebox and click outside without typing: the datebox should stay empty.
+		5. Open the second datebox's popup (it shows 01:15), click just after the hour, press Backspace, ArrowUp
+		   (the timebox shows 01:15 again) and Enter: the second datebox should show 2026/01/02 01:15.
+		6. Reload, open the first datebox's popup, type 0305 in its timebox, clear the datebox while the popup is open,
+		   click the timebox, then click outside: the datebox should stay empty.
+		7. Click the empty timebox (it shows 00:00), select and copy its text, paste it back and leave the timebox:
+		   it should still show 00:00.
+		8. Reload, click the empty timebox, type a character with an input method such as Zhuyin and leave the timebox:
+		   it should be empty.
+		9. Click the button, erase the time of the second timebox with Backspace and leave the timebox:
+		   it should be empty.
+		10. Reload, click the button, open the first datebox's popup, select the time in its timebox, quickly type
+		   the same time and press Enter: the datebox should show today with that time, and onChange should be 1.
+	</label>
+	<zscript>
+		java.time.LocalDateTime shown = java.time.LocalDateTime.of(2026, 1, 2, 1, 15);
+	</zscript>
+	<datebox id="db" width="250px" format="yyyy/MM/dd HH:mm"
+			 onChange="changes.value = changes.value + 1"/>
+	<datebox id="fixed" width="250px" format="yyyy/MM/dd HH:mm" defaultDateTime="${shown}"/>
+	<hlayout>onChange: <intbox id="changes" value="0" readonly="true"/></hlayout>
+	<timebox id="tb" format="HH:mm"/>
+	<timebox id="tb2" format="HH:mm" valueInLocalDateTime="${shown}"/>
+	<button id="unformater" label="set an unformater" w:onClick="zk.$('$tb2').setUnformater(function () {})"/>
+</zk>

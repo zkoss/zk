@@ -1520,6 +1520,19 @@ export class CalendarTime extends zul.db.Timebox {
 	}
 
 	/**
+	 * Makes sure that an empty datebox gets the time if the user changed it; then calls
+	 * the super method.
+	 * @param evt - the widget event
+	 */
+	override doBlur_(evt: zk.Event): void {
+		// ZK-6404: the datebox has no time yet, so report it even if unchanged
+		if (this._changed && !this.parent.getInputNode()!.value)
+			this._lastChg = undefined;
+		super.doBlur_(evt);
+		this._changed = false;
+	}
+
+	/**
 	 * Converts the time typed in the time box into the date of the datebox, and fires
 	 * `onChanging` of the datebox with the formatted value. An unparsable time is
 	 * ignored.

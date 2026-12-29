@@ -504,7 +504,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 				// so we have to block them here to prevent the further event propagation
 				evt.stop();
 			} else {
-				// if char more than 1 character, might triggered by doPaste_(),
+				// if char more than 1 character, might be triggered by a paste,
 				// we only handle single-character here,
 				// do nothing to let the event continue to propagate,
 				// the further doInput_() will handle it
@@ -592,27 +592,16 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	}
 
 	/**
-	 * Handles the pasted text.
+	 * Marks the time as changed if the input is not empty, except while the user composes
+	 * a character with an input method; then calls the super method.
 	 * @param evt - the widget event
 	 */
-	override doPaste_(evt: zk.Event): void {
-		this._updateChanged();
-		super.doPaste_(evt);
-	}
-
-	/** @internal */
-	_updateChanged(): void {
-		var inp = this.getInputNode()!,
-			self = this,
-			curVal = inp.value;
-		setTimeout(function () {
-			var inpNode = self.getInputNode();
-			if (inpNode) {
-				if (curVal != inpNode.value) {
-					self._changed = true;
-				}
-			}
-		}, 0);
+	override doInput_(evt: zk.Event): void {
+		const nativeEvt = evt.domEvent?.originalEvent as InputEvent | undefined;
+		// ZK-6404: retyping or pasting the shown time is a change too
+		if (!nativeEvt?.inputType?.includes('Composition'))
+			this._changed = !!this.getInputNode()!.value;
+		super.doInput_(evt);
 	}
 
 	/** @internal */
