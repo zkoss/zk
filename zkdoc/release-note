@@ -35,6 +35,7 @@ ZK 11.0.0
   ZK-6441: zul widgets: listeners left behind after detach, errors when a widget is removed or redrawn, and other client-side defects
   ZK-6446: Combobox: on the tablet UI aria-expanded stays "false" while the popup is open
   ZK-5840: zk.augment calls original superclass method instead of overridden method
+  ZK-6447: Some widgets write a property value into an HTML attribute without encoding it
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
