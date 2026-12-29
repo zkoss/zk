@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutGetpanelsBounds.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 29 13:28:45 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step.
+		1. Click "read every cell": it shows "A B C" for the first layout and "D E/D F/D G" for the second one.
+		2. Click "read outside": every line starts with "UiException: Index out of bound", and the limits are
+		   column 2 and row 0 for the first layout, column 1 and row 2 for the second one, -1 and -1 for the one without areas.
+		3. Click "move A to the east of column 2, row 0": "Panel A" is to the right of "Panel C".
+		4. Click "add H to the south of column 1, row 2": "Panel H" is below "Panel G".
+	</label>
+	<goldenlayout id="gl" width="600px" height="200px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">text of A</goldenpanel>
+		<goldenpanel area="B" title="Panel B">text of B</goldenpanel>
+		<goldenpanel area="C" title="Panel C">text of C</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" width="600px" height="300px">
+		<attribute name="areas">
+			D E
+			D F
+			D G
+		</attribute>
+		<goldenpanel area="D" title="Panel D">text of D</goldenpanel>
+		<goldenpanel area="E" title="Panel E">text of E</goldenpanel>
+		<goldenpanel area="F" title="Panel F">text of F</goldenpanel>
+		<goldenpanel area="G" title="Panel G">text of G</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	String read(GoldenLayout layout, int col, int row) {
+		try {
+			return layout.getPanels(col, row).get(0).getTitle().replace("Panel ", "");
+		} catch (Exception ex) {
+			return ex.getClass().getSimpleName() + ": " + ex.getMessage();
+		}
+	}
+	String readAll(GoldenLayout layout, int cols, int rows) {
+		StringBuilder sb = new StringBuilder();
+		for (int row = 0; row < rows; row++) {
+			for (int col = 0; col < cols; col++)
+				sb.append(col > 0 ? " " : row > 0 ? "/" : "").append(read(layout, col, row));
+		}
+		return sb.toString();
+	}
+	]]></zscript>
+	<button id="cells" label="read every cell" onClick="wide.setValue(readAll(gl, 3, 1)); tall.setValue(readAll(gh, 2, 3));"/>
+	<button id="outside" label="read outside">
+		<attribute name="onClick"><![CDATA[
+		wide.setValue(read(gl, 3, 0) + " | " + read(gl, 0, 1));
+		tall.setValue(read(gh, 2, 0) + " | " + read(gh, 0, 3));
+		none.setValue(read(new GoldenLayout(), 0, 0));
+		]]></attribute>
+	</button>
+	<button id="moveA" label="move A to the east of column 2, row 0" onClick='gl.movePanel(pa, 2, 0, "east")'/>
+	<button id="addH" label="add H to the south of column 1, row 2">
+		<attribute name="onClick"><![CDATA[
+		GoldenPanel panel = new GoldenPanel("H");
+		panel.setTitle("Panel H");
+		gh.addPanel(panel, 1, 2, "south");
+		]]></attribute>
+	</button>
+	<separator/>
+	First layout: <label id="wide"/>
+	<separator/>
+	Second layout: <label id="tall"/>
+	<separator/>
+	Without areas: <label id="none"/>
+</zk>
