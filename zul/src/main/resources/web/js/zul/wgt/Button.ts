@@ -577,7 +577,6 @@ export class ADBS extends zk.Object {
 			aded: zul.LabelImageWidgetWithAutodisable[] | undefined,
 			uplder: zul.Upload | undefined;
 		if (ads) {
-			if (zk.chrome) wgt.domUnlisten_(wgt.$n()!, 'onBlur', 'doBlur_'); //ZK-2739: prevent chrome fire onBlur event after autodisabled
 			ads = ads.split(',');
 			for (var j = ads.length; j--;) {
 				var ad: string | zul.LabelImageWidgetWithAutodisable | undefined = ads[j].trim();
@@ -594,6 +593,8 @@ export class ADBS extends zk.Object {
 						wgt._autodisable_self = true;
 					}
 					if (ad && !ad._disabled) {
+						// unlisten only what onResponse listens again: the widgets queued in aded below
+						if (zk.chrome && wgt.inServer && !perm) ad.domUnlisten_(ad.$n()!, 'onBlur', 'doBlur_'); //ZK-2739: prevent chrome fire onBlur event after autodisabled
 						// B60-ZK-1176: distinguish from other usages
 						ad.setDisabled(true, {adbs: true, skip: true});
 						if (wgt.inServer) {
