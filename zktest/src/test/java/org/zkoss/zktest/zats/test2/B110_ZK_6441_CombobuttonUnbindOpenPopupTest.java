@@ -1,0 +1,47 @@
+/* B110_ZK_6441_CombobuttonUnbindOpenPopupTest.java
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+*/
+package org.zkoss.zktest.zats.test2;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import org.junit.jupiter.api.Test;
+
+import org.zkoss.test.webdriver.WebDriverTestCase;
+
+public class B110_ZK_6441_CombobuttonUnbindOpenPopupTest extends WebDriverTestCase {
+	@Test
+	public void serverRemovesTheOpenCombobutton() {
+		connect();
+		waitResponse();
+		click(jq("$cb1").find(".z-combobutton-button"));
+		waitResponse();
+		assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
+		assertFalse(jq("$host1").find(".z-combobutton").exists());
+	}
+
+	@Test
+	public void parentIsRedrawnWhileTheMenuIsOpen() {
+		connect();
+		waitResponse();
+		click(jq("$cb2").find(".z-combobutton-button"));
+		waitResponse();
+		assertEquals("true", getEval("'' + zk.Widget.$('$cb2').isOpen()"));
+		assertEquals("redrawn", getEval("(function () { try { zk.Widget.$('$host2').rerender(-1); }"
+				+ " catch (e) { return 'error: ' + e; } return 'redrawn'; })()"));
+		assertEquals("false", getEval("'' + zk.Widget.$('$cb2').isOpen()"));
+		click(jq("$cb2").find(".z-combobutton-button"));
+		waitResponse();
+		assertEquals("true", getEval("'' + zk.Widget.$('$cb2').isOpen()"));
+		assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
+	}
+}

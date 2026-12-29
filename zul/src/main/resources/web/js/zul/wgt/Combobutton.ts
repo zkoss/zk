@@ -245,6 +245,10 @@ export class Combobutton extends zul.wgt.Button {
 	}
 
 	override unbind_(skipper?: zk.Skipper, after?: CallableFunction[], keepRod?: boolean): void {
+		// the hook put on the popup's close() needs the DOM of this widget: run it
+		// now, not when a menupopup closes itself while unbinding
+		if (this.isOpen())
+			this.close();
 		var pp = this.firstChild?.$n();
 		// ZK-983
 		if (pp)
