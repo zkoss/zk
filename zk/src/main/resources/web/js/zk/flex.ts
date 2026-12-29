@@ -769,9 +769,8 @@ export namespace flex_global {
 		},
 		/**
 		 * Removes the CSS flex properties that {@link applyCSSFlex} gave to the
-		 * widget's flex item (and, approximately, to its siblings' if asked), and
-		 * the flex classes of
-		 * the container once no sibling uses them. It then calls
+		 * widget's flex item (and to its siblings' if asked), and the flex classes
+		 * of the container once no sibling uses them. It then calls
 		 * {@link zk.Widget.afterClearFlex_}. It does nothing if no CSS flex was
 		 * applied to the widget.
 		 * @remarks
@@ -780,9 +779,7 @@ export namespace flex_global {
 		 * @param wgt - the widget
 		 * @param o - `'h'` to clear the horizontal flex (`hflex`), `'w'` to clear
 		 * the vertical one (`vflex`)
-		 * @param clearAllSiblings - whether to clear the siblings as well. It gates
-		 * only part of the condition that decides which properties are removed
-		 * (operator precedence), so it is not an exact switch.
+		 * @param clearAllSiblings - whether to clear the siblings as well
 		 */
 		clearCSSFlex(wgt: zk.Widget, o: FlexOrient, clearAllSiblings?: boolean): void {
 			if (!wgt._cssFlexApplied) return;
@@ -806,7 +803,7 @@ export namespace flex_global {
 					c = cwgt.$n()!,
 					dim = isRow ? 'width' : 'height';
 
-				if ((clearAllSiblings || isTargetWgt) && (isHorizontal && isRow) || (!isHorizontal && !isRow)) {
+				if ((clearAllSiblings || isTargetWgt) && ((isHorizontal && isRow) || (!isHorizontal && !isRow))) {
 					fcc.style.flexGrow = '';
 					jqFcc.removeClass(flexItemClass);
 					if (fcc != c && !c.style[dim])

@@ -26,6 +26,7 @@ ZK 11.0.0
   ZK-6442: zkex and zkmax widgets: listeners left behind after detach and other client-side defects
   ZK-6445: GoldenLayout: panels, tabs and areas get out of step with the server when panels are changed at run time
   ZK-6442: zkex and zkmax widgets: listeners left behind after detach and other client-side defects
+  ZK-6440: Client engine: defects in AU request handling, watches, flex, dragging and the zUtl utilities
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
