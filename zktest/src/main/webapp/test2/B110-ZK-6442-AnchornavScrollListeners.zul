@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-AnchornavScrollListeners.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 17:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:ca="client/attribute">
+	<label multiline="true">
+		Open the browser console.
+		1. Click "detach nav" and scroll the page. No error is logged.
+		2. Click "nav2: name = b" and "add the container c". Nothing on the page shows the result:
+		   the automated test counts the scroll listeners that nav2 keeps on the box "a" and nav3 on the window.
+		3. Reload. Click "detach nav2" and scroll the box "a". No error is logged.
+		4. Reload. Click "nav: name = b", "nav2: name = none" or "redraw nav2". Nothing on the page shows the result:
+		   the automated test counts the scroll listeners on the window and on the boxes, and those of nav4, which is after its box.
+	</label>
+	<div id="host">
+		<anchornav id="nav" name="none" positionFixed="false">
+			<label value="nav: no container has its name, it follows the page"/>
+		</anchornav>
+	</div>
+	<button id="detach" label="detach nav" onClick="nav.detach()"/>
+	<button id="renameNav" label="nav: name = b" onClick='nav.setName("b")'/>
+	<separator/>
+	<anchornav id="nav2" name="a" positionFixed="false">
+		<label value="nav2: follows the box a"/>
+	</anchornav>
+	<button id="rename" label="nav2: name = b" onClick='nav2.setName("b")'/>
+	<button id="renameNone" label="nav2: name = none" onClick='nav2.setName("none")'/>
+	<button id="redraw2" label="redraw nav2" onClick="nav2.invalidate()"/>
+	<button id="detach2" label="detach nav2" onClick="nav2.detach()"/>
+	<div id="boxA" height="60px" style="overflow: auto; border: 1px solid" ca:data-anchornav-scroll="a">
+		<div height="200px">a</div>
+	</div>
+	<div id="boxB" height="60px" style="overflow: auto; border: 1px solid" ca:data-anchornav-scroll="b">
+		<div height="200px">b</div>
+	</div>
+	<separator/>
+	<anchornav id="nav3" name="c" positionFixed="false">
+		<label value="nav3: its container c is added later"/>
+	</anchornav>
+	<button id="addC" label="add the container c">
+		<attribute name="onClick"><![CDATA[
+			Div boxC = new Div();
+			boxC.setId("boxC");
+			boxC.setHeight("60px");
+			boxC.setStyle("overflow: auto; border: 1px solid");
+			boxC.setClientAttribute("data-anchornav-scroll", "c");
+			boxC.appendChild(new Label("c"));
+			boxC.setParent(hostC);
+		]]></attribute>
+	</button>
+	<div id="hostC"/>
+	<separator/>
+	<div id="boxD" height="60px" style="overflow: auto; border: 1px solid" ca:data-anchornav-scroll="d">
+		<div height="200px">d</div>
+	</div>
+	<anchornav id="nav4" name="d" positionFixed="false">
+		<label value="nav4: follows the box d, which is before it"/>
+	</anchornav>
+	<div height="1500px"/>
+</zk>
