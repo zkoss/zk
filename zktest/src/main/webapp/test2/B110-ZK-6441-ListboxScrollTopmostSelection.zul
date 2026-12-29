@@ -18,10 +18,20 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		3. Scroll to the bottom of the listbox.
 		4. Click "rerender" and wait a second.
 		5. The listbox scrolls to "item 3", the selected item nearest to the top: it is the first row in view.
+		6. Click "hide item 3", then do steps 3 and 4. The first row in view is "item 15".
+		7. Reload. Click "insert 30 rows at the top". Check "new 10" and "item 5", then do steps 3 and 4. The first row in view is "new 10".
 	</label>
 	<button id="rerender" label="rerender">
 		<attribute w:name="onClick"><![CDATA[
 			zk.Widget.$('$lb').rerender();
+		]]></attribute>
+	</button>
+	<button id="hide" label="hide item 3" onClick="lb.getItemAtIndex(3).setVisible(false)"/>
+	<button id="insert" label="insert 30 rows at the top">
+		<attribute name="onClick"><![CDATA[
+			Listitem first = lb.getItemAtIndex(0);
+			for (int i = 0; i < 30; i++)
+				lb.insertBefore(new Listitem("new " + i), first);
 		]]></attribute>
 	</button>
 	<listbox id="lb" width="300px" height="200px" multiple="true" checkmark="true">
