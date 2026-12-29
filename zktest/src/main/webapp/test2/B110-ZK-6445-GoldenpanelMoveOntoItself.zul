@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelMoveOntoItself.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 29 13:20:56 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes the areas of the server and the area of each panel; "(X)" stands for the uuid of Panel X.
+		No step shows an alert or an error.
+		1. Click each of the buttons "move B to the ... of itself", and "move B to the west of the area B": the first layout stays as it is.
+		   Click "show": it shows "A B C, A=A B=B C=C" and the names "[A, B, C]".
+		   Click "move B to the west of A": "Panel B" is the first panel.
+		2. Click "move B to the stack of A", then "move B to the east of itself": "Panel B" leaves the stack
+		   and is between "Panel A" and "Panel C". Click "show": it shows "A (B) C, A=A B=(B) C=C".
+		3. Click "move B to the stack of A", "move B to the east of A", "move A to the stack of B", then "move B to the east of itself":
+		   "Panel B" is between "Panel A" and "Panel C". Click "show": it shows "(A) (B) C, A=(A) B=(B) C=C".
+		4. Click "move H to the south of the area G": "Panel H" leaves the stack and is below "Panel G".
+	</label>
+	<goldenlayout id="gl" width="600px" height="200px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">text of A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">text of B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">text of C</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" width="600px" height="200px">
+		<attribute name="areas">
+			G I
+		</attribute>
+		<goldenpanel id="pg" area="G" title="Panel G">text of G</goldenpanel>
+		<goldenpanel id="ph" area="G" title="Panel H">text of H</goldenpanel>
+		<goldenpanel area="I" title="Panel I">text of I</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	String describe() {
+		StringBuilder sb = new StringBuilder(gl.getAreas().trim().replaceAll("\\s*\n\\s*", "/"));
+		sb.append(",");
+		for (java.util.Iterator it = gl.getChildren().iterator(); it.hasNext();) {
+			GoldenPanel panel = it.next();
+			sb.append(" ").append(panel.getTitle().replace("Panel ", "")).append("=").append(panel.getArea());
+		}
+		return sb.toString().replace(pa.getUuid(), "(A)").replace(pb.getUuid(), "(B)");
+	}
+	]]></zscript>
+	<button forEach="north,south,east,west,stack" id="self_${each}" label="move B to the ${each} of itself"
+		onClick='gl.movePanel(pb, pb, self.getAttribute("region"))'>
+		<custom-attributes region="${each}"/>
+	</button>
+	<button id="westOfAreaB" label="move B to the west of the area B" onClick='gl.movePanel(pb, "B", "west")'/>
+	<separator/>
+	<button id="westOfA" label="move B to the west of A" onClick='gl.movePanel(pb, pa, "west")'/>
+	<button id="stackBOnA" label="move B to the stack of A" onClick='gl.movePanel(pb, pa, "stack")'/>
+	<button id="eastOfA" label="move B to the east of A" onClick='gl.movePanel(pb, pa, "east")'/>
+	<button id="stackAOnB" label="move A to the stack of B" onClick='gl.movePanel(pa, pb, "stack")'/>
+	<button id="southOfAreaG" label="move H to the south of the area G" onClick='gh.movePanel(ph, "G", "south")'/>
+	<button id="show" label="show" onClick="state.setValue(describe()); names.setValue(new java.util.TreeSet(gl.getAreasNames()).toString());"/>
+	<separator/>
+	State: <label id="state"/>
+	<separator/>
+	Names: <label id="names"/>
+</zk>
