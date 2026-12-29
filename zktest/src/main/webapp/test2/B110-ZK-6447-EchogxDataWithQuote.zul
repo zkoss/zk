@@ -23,9 +23,15 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 				return true;
 			}
 		});
+		EventQueues.lookup("b110E1", "group", true).subscribe(new EventListener() {
+			public void onEvent(Event event) {
+				page.getFellow("published").setValue(String.valueOf(event.getData()));
+			}
+		});
 	]]></zscript>
 	<label multiline="true">
 		1. Click the button. The label next to it shows "it's".
+		2. Click the button in the frame. The frame goes away, and the label below it shows "from the frame".
 	</label>
 	<button id="echo" label="echo the data it's to this desktop">
 		<attribute name="onClick"><![CDATA[
@@ -33,4 +39,8 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		]]></attribute>
 	</button>
 	<label id="result"/>
+	<separator/>
+	<iframe src="/test2/B110-ZK-6447-EchogxDataWithQuote-frame.zul" width="400px" height="100px"/>
+	<separator/>
+	<label id="published"/>
 </zk>

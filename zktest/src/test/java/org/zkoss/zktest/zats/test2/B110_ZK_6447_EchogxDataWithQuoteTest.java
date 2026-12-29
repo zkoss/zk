@@ -37,10 +37,28 @@ public class B110_ZK_6447_EchogxDataWithQuoteTest extends WebDriverTestCase {
 		assertEquals("x'+(window.b110E1=1)+'", jq("$result").text());
 	}
 
-	// the echo is sent by a timer that starts after the response of the click
+	// the echo is a request of its own that starts after the response of the click
 	private void waitEcho() {
 		waitResponse();
 		sleep(500);
 		waitResponse();
+	}
+
+	@Test
+	public void eventOfARemovedFrameArrives() {
+		connect();
+		waitResponse();
+		String button = "jq('iframe')[0].contentWindow.jq('button')";
+		waitUntil("jq('iframe').length && !!jq('iframe')[0].contentWindow.jq && " + button + ".length > 0");
+		eval(button + "[0].click()");
+		waitUntil("jq('iframe').length == 0");
+		waitEcho();
+		assertEquals("from the frame", jq("$published").text());
+	}
+
+	private void waitUntil(String condition) {
+		for (int i = 0; i < 50 && !"true".equals(getEval("'' + !!(" + condition + ")")); i++)
+			sleep(100);
+		assertEquals("true", getEval("'' + !!(" + condition + ")"), condition);
 	}
 }
