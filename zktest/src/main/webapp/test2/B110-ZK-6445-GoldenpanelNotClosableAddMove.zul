@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelNotClosableAddMove.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 11:34:07 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Panel A" is not closable: its tab has no close icon.
+		1. Click "move A to the stack of C": the tab "Panel A" is beside the tab "Panel C" and has no close icon.
+		   No tab is left where the panel was. Click "show areas": the areas are "B C".
+		   Click "move A to the east of C": "Panel A" is alone on the right, without a close icon.
+		2. Click "move A to the east of C": "Panel A" is alone on the right, without a close icon, and no tab is left where the panel was.
+		3. Click "add E, not closable": the tab "Panel E" has no close icon.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" closable="false">A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+	</goldenlayout>
+	<button id="moveA" label="move A to the stack of C" onClick='gl.movePanel(pa, pc, "stack")'/>
+	<button id="moveAEast" label="move A to the east of C" onClick='gl.movePanel(pa, pc, "east")'/>
+	<button id="addE" label="add E, not closable">
+		<attribute name="onClick">
+			org.zkoss.zkmax.zul.GoldenPanel e = new org.zkoss.zkmax.zul.GoldenPanel("E");
+			e.setTitle("Panel E");
+			e.setClosable(false);
+			gl.addPanel(e, pc, "east");
+		</attribute>
+	</button>
+	<button id="showAreas" label="show areas" onClick='areas.setValue("" + gl.getAreas())'/>
+	<separator/>
+	Areas: <label id="areas"/>
+</zk>
