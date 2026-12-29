@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-ScrollintoviewDelayQueue.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 22:10:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "scroll to a plain element". The text next to the buttons becomes "ok" and the
+		browser scrolls down to the line "a plain element".
+		2. Reload the page and click "scroll to the target". The browser scrolls down to "target".
+	</label>
+	<button id="plain" label="scroll to a plain element">
+		<attribute w:name="onClick"><![CDATA[
+			var el = document.getElementById('b110ZkK14Plain'),
+				out = zk.Widget.$('$out');
+			if (!el) {
+				el = document.createElement('div');
+				el.id = 'b110ZkK14Plain';
+				el.style.marginTop = '3000px';
+				el.textContent = 'a plain element';
+				document.body.appendChild(el);
+			}
+			try {
+				zk(el).scrollIntoView();
+				out.setValue('ok');
+			} catch (e) {
+				out.setValue('error: ' + e.message);
+			}
+		]]></attribute>
+	</button>
+	<button id="scroll" label="scroll to the target" onClick="Clients.scrollIntoView(target)"/>
+	<label id="out"/>
+	<div height="3000px"/>
+	<label id="target" value="target"/>
+</zk>
