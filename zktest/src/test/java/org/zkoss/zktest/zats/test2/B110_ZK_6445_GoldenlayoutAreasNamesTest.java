@@ -41,6 +41,22 @@ public class B110_ZK_6445_GoldenlayoutAreasNamesTest extends WebDriverTestCase {
 	}
 
 	@Test
+	public void namesAreEmptyAfterTheUserClosesTheLastPanel() {
+		connect();
+		waitResponse();
+		closeTab("Panel A");
+		closeTab("Panel B");
+		show();
+		assertEquals("C", jq("$names").text());
+
+		closeTab("Panel C");
+		show();
+		assertNoError();
+		assertEquals("", getEval(LAYOUT));
+		assertEquals("", jq("$names").text(), GONE);
+	}
+
+	@Test
 	public void namesLoseTheAreaOfAPanelMovedToTheStackOfAnother() {
 		connect();
 		waitResponse();

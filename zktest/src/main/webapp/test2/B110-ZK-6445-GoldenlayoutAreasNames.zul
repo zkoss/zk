@@ -24,6 +24,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		   Click the tab "Panel B", close it, and click "show": it shows "(A) C, A=(A), C=C" and the names "(A) C".
 		5. Do the three moves of step 4, drag the tab "Panel B" onto the tab "Panel C", and click "show":
 		   it shows "(A) C, A=(A), B=C, C=C" and the names "(A) C".
+		6. Close the three tabs and click "show": the names are empty and no error is shown.
 	</label>
 	<goldenlayout id="gl" hflex="1" height="300px">
 		<attribute name="areas">
