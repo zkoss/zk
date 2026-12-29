@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutOnlyPanelMove.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 29 13:06:49 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes the areas of the server, the names of getAreasNames(), and the area of each panel.
+		No step shows an alert or an error.
+		1. Click "move A to the west of the layout": the panel fills the layout and shows "text of A".
+		   Click "show": it shows "A, [A], A=A". Do the same once more: the result is the same.
+		2. Click "move A to the east of its own location", or "move A to an area that does not exist": as in step 1.
+		3. Click "move A to the west of the layout", then "add E to the east of A": "Panel E" is to the right of "Panel A".
+		   Click "show": it shows "A E, [A, E], A=A E=E".
+		4. Click "move A to the west of the layout", then "redraw": the panel fills the layout.
+		5. Click "move A to the west of the layout", then drag the tab "Panel A" to the middle of its layout and drop it:
+		   the panel fills the layout.
+		6. Close the tabs "Panel C" and "Panel D", then click "move B to the north of the layout":
+		   the panel fills the layout and shows "text of B".
+	</label>
+	<goldenlayout id="gl" width="600px" height="200px">
+		<attribute name="areas">
+			A
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">text of A</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" width="600px" height="200px">
+		<attribute name="areas">
+			B C
+			B D
+		</attribute>
+		<goldenpanel id="pb" area="B" title="Panel B">text of B</goldenpanel>
+		<goldenpanel area="C" title="Panel C">text of C</goldenpanel>
+		<goldenpanel area="D" title="Panel D">text of D</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	String describe(GoldenLayout layout) {
+		StringBuilder sb = new StringBuilder(layout.getAreas().trim().replaceAll("\\s*\n\\s*", "/"));
+		sb.append(", ").append(new java.util.TreeSet(layout.getAreasNames())).append(",");
+		for (java.util.Iterator it = layout.getChildren().iterator(); it.hasNext();) {
+			GoldenPanel panel = it.next();
+			sb.append(" ").append(panel.getTitle().replace("Panel ", "")).append("=").append(panel.getArea());
+		}
+		return sb.toString();
+	}
+	]]></zscript>
+	<button id="moveAWest" label="move A to the west of the layout" onClick='gl.movePanelToRoot(pa, "west")'/>
+	<button id="moveAOnItself" label="move A to the east of its own location" onClick='gl.movePanel(pa, 0, 0, "east")'/>
+	<button id="moveAToNone" label="move A to an area that does not exist" onClick='gl.movePanel(pa, "none", "south")'/>
+	<button id="moveBNorth" label="move B to the north of the layout" onClick='gh.movePanelToRoot(pb, "north")'/>
+	<button id="addE" label="add E to the east of A">
+		<attribute name="onClick"><![CDATA[
+		GoldenPanel pe = new GoldenPanel("E");
+		pe.setTitle("Panel E");
+		pe.appendChild(new Label("text of E"));
+		gl.addPanel(pe, pa, "east");
+		]]></attribute>
+	</button>
+	<button id="redraw" label="redraw" onClick="gl.invalidate()"/>
+	<button id="show" label="show" onClick="stateGl.setValue(describe(gl)); stateGh.setValue(describe(gh));"/>
+	<separator/>
+	First layout: <label id="stateGl"/>
+	<separator/>
+	Second layout: <label id="stateGh"/>
+</zk>

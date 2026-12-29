@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutOnlyPanelDrag.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 29 12:47:24 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes the areas of the server, the names of getAreasNames(), and the area of each panel.
+		1. Drag the tab "Panel A" to the middle of its layout and drop it: the panel fills the layout again and shows "text of A".
+		   Click "show": it shows "A, [A], A=A". Do the same once more: the result is the same.
+		2. Drag and drop as in step 1, then click "add E to the east of A": "Panel E" is to the right of "Panel A".
+		   Click "show": it shows "A E, [A, E], A=A E=E".
+		3. Drag and drop as in step 1, then click "redraw": the panel fills the layout again, with no error.
+		4. Drag and drop as in step 1, then click "add F to the stack of A": "Panel F" is a tab beside "Panel A".
+		   Click "show": it shows "A, [A], A=A F=A", with no error.
+		5. Close the tabs "Panel C" and "Panel D", then drag the tab "Panel B" to the middle of its layout and drop it:
+		   the panel fills the layout again and shows "text of B".
+	</label>
+	<goldenlayout id="gl" width="600px" height="200px">
+		<attribute name="areas">
+			A
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">text of A</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" width="600px" height="200px">
+		<attribute name="areas">
+			B C
+			B D
+		</attribute>
+		<goldenpanel area="B" title="Panel B">text of B</goldenpanel>
+		<goldenpanel area="C" title="Panel C">text of C</goldenpanel>
+		<goldenpanel area="D" title="Panel D">text of D</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	String describe(GoldenLayout layout) {
+		StringBuilder sb = new StringBuilder(layout.getAreas().trim().replaceAll("\\s*\n\\s*", "/"));
+		sb.append(", ").append(new java.util.TreeSet(layout.getAreasNames())).append(",");
+		for (java.util.Iterator it = layout.getChildren().iterator(); it.hasNext();) {
+			GoldenPanel panel = it.next();
+			sb.append(" ").append(panel.getTitle().replace("Panel ", "")).append("=").append(panel.getArea());
+		}
+		return sb.toString();
+	}
+	]]></zscript>
+	<button id="addE" label="add E to the east of A">
+		<attribute name="onClick"><![CDATA[
+		GoldenPanel pe = new GoldenPanel("E");
+		pe.setTitle("Panel E");
+		pe.appendChild(new Label("text of E"));
+		gl.addPanel(pe, pa, "east");
+		]]></attribute>
+	</button>
+	<button id="stackF" label="add F to the stack of A">
+		<attribute name="onClick"><![CDATA[
+		GoldenPanel pf = new GoldenPanel("F");
+		pf.setTitle("Panel F");
+		pf.appendChild(new Label("text of F"));
+		gl.addPanel(pf, pa, "stack");
+		]]></attribute>
+	</button>
+	<button id="redraw" label="redraw" onClick="gl.invalidate()"/>
+	<button id="show" label="show" onClick="stateGl.setValue(describe(gl)); stateGh.setValue(describe(gh));"/>
+	<separator/>
+	First layout: <label id="stateGl"/>
+	<separator/>
+	Second layout: <label id="stateGh"/>
+</zk>
