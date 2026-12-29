@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenpanelRedrawSecondTab.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 18:21:48 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "Panel C" and "Panel D" share a stack, and "Panel C" is the one shown. "Panel B" is not
+		draggable. "show" writes the areas of the server and then the area of each panel.
+		1. Click "redraw A": the layout is as before, with one tab "Panel A", and the panel says "A, redrawn".
+		   Click "show": it shows "A B C, A=A, B=B, C=C, D=C". Click "redraw the layout": no error is shown.
+		2. Click "redraw A", then the close icon of the tab "Panel A": the tab is gone and "Closed" shows "A".
+		3. Click "redraw A", then drag the tab "Panel A" onto the tab "Panel C": "Panel A" is a third tab of that stack and
+		   "Dropped" shows "A".
+		4. Click "redraw D": "Panel C" is still shown, "Panel D" is still the second tab, and "Active" stays empty.
+		5. Click "title and redraw A": the tab is "Panel A2".
+		6. Click "not closable and redraw A": the tab "Panel A" has no close icon, and the header has none at its right end.
+		7. Click "not draggable and redraw A", then drag the tab "Panel A" onto the tab "Panel C": nothing moves.
+		8. Click "redraw B", then drag the tab "Panel B" onto the tab "Panel C": nothing moves.
+		9. Click "draggable and redraw B", then drag the tab "Panel B" onto the tab "Panel C": "Panel B" is a third tab of
+		   that stack and "Dropped" shows "B".
+		10. Click "not draggable A", then "redraw A": no error is shown. Drag the tab "Panel A" onto the tab "Panel C":
+		   nothing moves.
+	</label>
+	<goldenlayout id="gl" hflex="1" height="300px">
+		<attribute name="areas">
+			A B C
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A" onClose='closed.setValue(closed.getValue() + "A")'
+			onPanelDrop='drops.setValue(drops.getValue() + "A")' onActive='actives.setValue(actives.getValue() + "A")'>
+			<label id="la" value="A"/>
+		</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B" draggable="false" onPanelDrop='drops.setValue(drops.getValue() + "B")'>B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C" onActive='actives.setValue(actives.getValue() + "C")'>C</goldenpanel>
+		<goldenpanel id="pd" area="C" title="Panel D" onActive='actives.setValue(actives.getValue() + "D")'>
+			<label id="ld" value="D"/>
+		</goldenpanel>
+	</goldenlayout>
+	<zscript><![CDATA[
+	java.util.Map panels = new java.util.LinkedHashMap();
+	panels.put("A", pa);
+	panels.put("B", pb);
+	panels.put("C", pc);
+	panels.put("D", pd);
+	String named(String s) {
+		for (java.util.Iterator it = panels.entrySet().iterator(); it.hasNext();) {
+			java.util.Map.Entry e = it.next();
+			s = s.replace(e.getValue().getUuid(), "(" + e.getKey() + ")");
+		}
+		return s;
+	}
+	String describe() {
+		StringBuilder sb = new StringBuilder(named(gl.getAreas().trim().replaceAll("\\s*\n\\s*", "/").replaceAll("[ \t]+", " ")));
+		for (java.util.Iterator it = panels.entrySet().iterator(); it.hasNext();) {
+			java.util.Map.Entry e = it.next();
+			if (e.getValue().getParent() != null)
+				sb.append(", ").append(e.getKey()).append("=").append(named(e.getValue().getArea()));
+		}
+		return sb.toString();
+	}
+	]]></zscript>
+	<button id="redrawA" label="redraw A" onClick='la.setValue("A, redrawn"); pa.invalidate();'/>
+	<button id="redrawD" label="redraw D" onClick='ld.setValue("D, redrawn"); pd.invalidate();'/>
+	<button id="titleRedraw" label="title and redraw A" onClick='pa.setTitle("Panel A2"); pa.invalidate();'/>
+	<button id="closableRedraw" label="not closable and redraw A" onClick="pa.setClosable(false); pa.invalidate();"/>
+	<button id="draggableRedraw" label="not draggable and redraw A" onClick="pa.setDraggable(false); pa.invalidate();"/>
+	<button id="notDraggableA" label="not draggable A" onClick="pa.setDraggable(false)"/>
+	<button id="redrawB" label="redraw B" onClick="pb.invalidate()"/>
+	<button id="draggableRedrawB" label="draggable and redraw B" onClick="pb.setDraggable(true); pb.invalidate();"/>
+	<button id="redraw" label="redraw the layout" onClick="gl.invalidate()"/>
+	<button id="show" label="show" onClick="state.setValue(describe())"/>
+	<separator/>
+	State: <label id="state"/>
+	Closed: <label id="closed"/>
+	Dropped: <label id="drops"/>
+	Active: <label id="actives"/>
+</zk>
