@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6445-GoldenlayoutOrientOfOldRoot.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Sun Dec 27 21:36:20 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Reload before each step. "show" writes getOrient() of the three layouts, from the top one down.
+		1. Click "move C to the west of the first layout": "Panel C" takes the left side at full height.
+		   Close the tab "Panel C" and click "show": the first value is "vertical".
+		   Click "redraw the first layout": "Panel A" and "Panel B" still share the upper half, as wide as before.
+		2. Click "move J to the north of the second layout", close the tab "Panel J" and click "show":
+		   the second value is "horizontal".
+		3. Close the tab "Panel L" and click "show": the third value is still "vertical".
+		4. Click "move C to the west of the first layout", "move C to the stack of A" and "show":
+		   the first value is "vertical".
+	</label>
+	<goldenlayout id="gl" hflex="1" height="200px">
+		<attribute name="areas">
+			A B C
+			D E F
+		</attribute>
+		<goldenpanel id="pa" area="A" title="Panel A">A</goldenpanel>
+		<goldenpanel id="pb" area="B" title="Panel B">B</goldenpanel>
+		<goldenpanel id="pc" area="C" title="Panel C">C</goldenpanel>
+		<goldenpanel id="pd" area="D" title="Panel D">D</goldenpanel>
+		<goldenpanel id="pe" area="E" title="Panel E">E</goldenpanel>
+		<goldenpanel id="pf" area="F" title="Panel F">F</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gh" orient="horizontal" hflex="1" height="200px">
+		<attribute name="areas">
+			G I
+			H J
+		</attribute>
+		<goldenpanel id="pg" area="G" title="Panel G">G</goldenpanel>
+		<goldenpanel id="ph" area="H" title="Panel H">H</goldenpanel>
+		<goldenpanel id="pi" area="I" title="Panel I">I</goldenpanel>
+		<goldenpanel id="pj" area="J" title="Panel J">J</goldenpanel>
+	</goldenlayout>
+	<goldenlayout id="gk" hflex="1" height="100px">
+		<attribute name="areas">
+			K L
+		</attribute>
+		<goldenpanel id="pk" area="K" title="Panel K">K</goldenpanel>
+		<goldenpanel id="pl" area="L" title="Panel L">L</goldenpanel>
+	</goldenlayout>
+	<button id="moveCWest" label="move C to the west of the first layout" onClick='gl.movePanelToRoot(pc, "west")'/>
+	<button id="stackCOnA" label="move C to the stack of A" onClick='gl.movePanel(pc, pa, "stack")'/>
+	<button id="moveJNorth" label="move J to the north of the second layout" onClick='gh.movePanelToRoot(pj, "north")'/>
+	<button id="redrawGl" label="redraw the first layout" onClick="gl.invalidate()"/>
+	<button id="redrawGh" label="redraw the second layout" onClick="gh.invalidate()"/>
+	<button id="show" label="show" onClick='orients.setValue(gl.getOrient() + " " + gh.getOrient() + " " + gk.getOrient())'/>
+	<separator/>
+	Orient: <label id="orients"/>
+</zk>
