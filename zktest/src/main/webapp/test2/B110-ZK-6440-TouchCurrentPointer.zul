@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-TouchCurrentPointer.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 20:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Use a computer with a touch screen and a desktop browser, not a phone or a tablet.
+		1. Tap the button with a finger. The popup opens where the finger touched the button.
+	</label>
+	<div id="target" width="300px" height="120px" style="background: lightgray">
+		<button id="btn" label="tap me" popup="pp, position=at_pointer"/>
+	</div>
+	<popup id="pp">opened at the pointer</popup>
+</zk>
