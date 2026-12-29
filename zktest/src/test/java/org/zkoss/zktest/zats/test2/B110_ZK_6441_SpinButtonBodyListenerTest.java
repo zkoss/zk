@@ -49,4 +49,31 @@ public class B110_ZK_6441_SpinButtonBodyListenerTest extends WebDriverTestCase {
 	private int bodyListeners() {
 		return Integer.parseInt(getEval("'' + ((jq._data(document.body, 'events') || {}).touchcancel || []).length"));
 	}
+
+	@Test
+	public void spinnerRemovedByItsOwnStep() {
+		pressToRemove("spGone", ".z-spinner-up", "zul.inp.Spinner");
+	}
+
+	@Test
+	public void doublespinnerRemovedByItsOwnStep() {
+		pressToRemove("dspGone", ".z-doublespinner-up", "zul.inp.Doublespinner");
+	}
+
+	@Test
+	public void timeboxRemovedByItsOwnStep() {
+		pressToRemove("tbGone", ".z-timebox-up", "zul.db.Timebox");
+	}
+
+	private void pressToRemove(String id, String upButton, String widgetClass) {
+		connect();
+		waitResponse();
+		// za11y steps on the release, where no repeat starts
+		eval(widgetClass + ".prototype.shallStepOnRelease_ = function () { return false; }");
+		getActions().clickAndHold(toElement(jq("$" + id).find(upButton))).perform();
+		assertEquals("0", getEval("'' + jq('$" + id + "').length"), "the first step removes the box");
+		getActions().release().perform();
+		sleep(1500);
+		assertEquals("none", getEval("window.z13Errors.join(' | ') || 'none'"), "JavaScript errors after the release");
+	}
 }

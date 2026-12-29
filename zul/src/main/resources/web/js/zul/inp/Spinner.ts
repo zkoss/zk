@@ -200,7 +200,8 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 			this._stepUp = isOverUpBtn; // _btnUp does the work
 		else {
 			this._btnStep(isOverUpBtn);
-			this._startAutoIncProc(isOverUpBtn);
+			if (this.desktop) // an onChanging listener may have detached this widget
+				this._startAutoIncProc(isOverUpBtn);
 		}
 
 		// disable browser's text selection

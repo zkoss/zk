@@ -649,7 +649,8 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 			this._stepUp = isOverUpBtn; // _btnUp does the work
 		else {
 			this._btnStep(isOverUpBtn);
-			this._startAutoIncProc(isOverUpBtn);
+			if (this.desktop) // an onChanging listener may have detached this widget
+				this._startAutoIncProc(isOverUpBtn);
 		}
 
 		zk.Widget.mimicMouseDown_(this); //set zk.currentFocus
