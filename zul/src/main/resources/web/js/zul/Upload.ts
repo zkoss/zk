@@ -376,13 +376,13 @@ export class Upload extends zk.Object {
 	 * It checks the uploader queue ({@link files}) for an uploader whose ID starts with
 	 * the UUID of the widget.
 	 * @param wgt - the widget
-	 * @returns `false` if the uploader being uploaded (the first in {@link files})
+	 * @returns `false` if an uploader in {@link files}, being uploaded or waiting,
 	 * belongs to the widget; `true` otherwise.
 	 */
 	static isFinish(wgt: zk.Widget): boolean {
 		for (var key = (typeof wgt == 'string' ? wgt : wgt.uuid) + '_uplder_',
 				f = zul.Upload.files, i = f.length; i--;)
-			if (f[0].id.startsWith(key))
+			if (f[i].id.startsWith(key))
 				return false;
 		return true;
 	}

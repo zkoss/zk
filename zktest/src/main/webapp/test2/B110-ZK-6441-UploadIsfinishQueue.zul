@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-UploadIsfinishQueue.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 19:30:05 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "check". It puts an upload of "a" and then an upload of "b" in the upload queue and asks for each button whether its upload has finished.
+		2. The label shows: a false, b false, c true
+	</label>
+	<button id="a" label="a" upload="true"/>
+	<button id="b" label="b" upload="true"/>
+	<button id="c" label="c" upload="true"/>
+	<separator/>
+	<button id="check" label="check">
+		<attribute w:name="onClick"><![CDATA[
+			var files = zul.Upload.files, res = [];
+			files.push({id: zk.Widget.$('$a').uuid + '_uplder_0'}, {id: zk.Widget.$('$b').uuid + '_uplder_0'});
+			['a', 'b', 'c'].forEach(function (id) {
+				res.push(id + ' ' + zul.Upload.isFinish(zk.Widget.$('$' + id)));
+			});
+			files.length = 0;
+			zk.Widget.$('$out').setValue(res.join(', '));
+		]]></attribute>
+	</button>
+	<label id="out"/>
+</zk>
