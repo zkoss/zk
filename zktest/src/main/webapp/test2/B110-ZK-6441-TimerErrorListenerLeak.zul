@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6441-TimerErrorListenerLeak.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Fri Dec 25 16:58:20 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The page holds a repeating timer. It handles a failed request once: it stops on a 404, 405 or 410.
+		1. Click "restart" twice: the timer starts again with a longer delay each time.
+		   The timer must still handle a failed request once, not three times.
+		2. Click "detach": the timer is gone. It must not handle a failed request any more.
+	</label>
+	<timer id="timer" delay="60000" repeats="true"/>
+	<button id="restart" label="restart" onClick="timer.setDelay(timer.getDelay() + 1000)"/>
+	<button id="detach" label="detach" onClick="timer.detach()"/>
+</zk>
