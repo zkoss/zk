@@ -55,6 +55,7 @@ ZK 11.0.0
   ZK-6268: tree: client ROD keeps showing the rows of an earlier scroll position when an AU response is handled just before the scroll event
   ZK-6463: Upgrade third-party dependencies with known vulnerabilities
   ZK-6215: slider: decimal mode snaps one step low when the position lands exactly on a step
+  ZK-6457: Button family: one helper for the autodisable step of setDisabled, and one upload/href click handler for Button and Toolbarbutton
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven

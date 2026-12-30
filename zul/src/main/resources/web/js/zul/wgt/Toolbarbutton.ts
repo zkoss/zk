@@ -145,28 +145,8 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
-		const o = this._disabled;
-
-		// eslint-disable-next-line zk/preferStrictBooleanType
-		let value: boolean | undefined = disabled;
-
-		//B60-ZK-1176
-		// Autodisable should not re-enable when setDisabled(true) is called during onClick
-		if (opts?.adbs)
-			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;
-		else if (!opts || opts.adbs === undefined)
-			// called somewhere else (including server-side)
-			this._adbs = false;
-		if (!value) {
-			if (this._adbs)
-				// autodisable is still active, enable allowed
-				this._adbs = false;
-			else if (opts && opts.adbs === false)
-				// ignore re-enable by autodisable mechanism
-				value = this._disabled;
-		}
-
+		const o = this._disabled,
+			value = zul.wgt.ADBS._resolveDisabled(this, disabled, opts);
 		this._disabled = value;
 
 		if (o !== value || opts?.force) {
@@ -489,29 +469,7 @@ export class Toolbarbutton extends zul.LabelImageWidget implements zul.LabelImag
 	override doClick_(evt: zk.Event<zk.EventMetaData>, popupOnly?: boolean): void {
 		if (!this._disabled) {
 			this.fireX(evt);
-			if (!this._upload)
-				zul.wgt.ADBS.autodisable(this);
-			else
-				this._uplder!.openFileDialog();
-
-			if (!evt.stopped) {
-				var href = this._href,
-					isMailTo = href ? href.toLowerCase().startsWith('mailto:') : false;
-
-				if (href) {
-					// ZK-2506: use iframe to open a 'mailto' href
-					if (isMailTo) {
-						jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
-						var ifrm = jq.newFrame('mailtoFrame', href, undefined);
-						if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
-							setTimeout(() => { jq(ifrm).remove(); }, 100);
-						else
-							jq(ifrm).remove();
-					} else {
-						zUtl.go(href, { target: this._target || (evt.data!.ctrlKey ? '_blank' : '') });
-					}
-				}
-
+			if (zul.wgt.Button._openUploadOrHref(this, evt)) {
 				super.doClick_(evt, true);
 
 				if (this._mode == 'toggle') {

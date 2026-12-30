@@ -217,27 +217,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
-		const oldDisabled = this._disabled;
-
-		// eslint-disable-next-line zk/preferStrictBooleanType
-		let value: boolean | undefined = disabled;
-
-		// B60-ZK-1176
-		// Autodisable should not re-enable when setDisabled(true) is called during onClick
-		if (opts?.adbs)
-			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;
-		else if (!opts || opts.adbs === undefined)
-			// called somewhere else (including server-side)
-			this._adbs = false;
-		if (!value) {
-			if (this._adbs) {
-				// autodisable is still active, allow enabling
-				this._adbs = false;
-			} else if (opts && opts.adbs === false)
-				// ignore re-enable by autodisable mechanism
-				value = this._disabled;
-		}
+		const oldDisabled = this._disabled,
+			value = zul.wgt.ADBS._resolveDisabled(this, disabled, opts);
 		this._disabled = value;
 
 		if (oldDisabled !== value || opts?.force) {
@@ -484,33 +465,44 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 
 		if (!this._disabled) {
 			this.fireX(evt);
-			if (!this._upload)
-				zul.wgt.ADBS.autodisable(this);
-			else
-				this._uplder!.openFileDialog();
-
-			if (!evt.stopped) {
-				var href = this._href,
-					isMailTo = href ? href.toLowerCase().startsWith('mailto:') : false;
-
-				if (href) {
-					// ZK-2506: use iframe to open a 'mailto' href
-					if (isMailTo) {
-						jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
-						var ifrm = jq.newFrame('mailtoFrame', href, undefined);
-						if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
-							setTimeout(() => { jq(ifrm).remove(); }, 100);
-						else
-							jq(ifrm).remove();
-					} else {
-						zUtl.go(href, {target: this._target || ((evt.data as zk.EventMetaData).ctrlKey ? '_blank' : '')});
-					}
-				}
+			if (zul.wgt.Button._openUploadOrHref(this, evt)) {
 				super.doClick_(evt, true);
 			}
 		}
 		//Unlike DOM, we don't proprogate to parent (otherwise, onClick
 		//will fired)
+	}
+
+	/**
+	 * The upload and `href` part of a click: applies `autodisable` or opens the upload
+	 * dialog, then follows `href` unless the event is stopped.
+	 * @returns whether the event is not stopped, so the caller goes on handling it
+	 * @internal
+	 */
+	static _openUploadOrHref(wgt: zul.wgt.Button | zul.wgt.Toolbarbutton, evt: zk.Event): boolean {
+		if (!wgt._upload)
+			zul.wgt.ADBS.autodisable(wgt);
+		else
+			wgt._uplder!.openFileDialog();
+
+		if (evt.stopped)
+			return false;
+
+		const href = wgt._href;
+		if (href) {
+			// ZK-2506: use iframe to open a 'mailto' href
+			if (href.toLowerCase().startsWith('mailto:')) {
+				jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
+				const ifrm = jq.newFrame('mailtoFrame', href, undefined);
+				if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
+					setTimeout(() => { jq(ifrm).remove(); }, 100);
+				else
+					jq(ifrm).remove();
+			} else {
+				zUtl.go(href, {target: wgt._target || ((evt.data as zk.EventMetaData).ctrlKey ? '_blank' : '')});
+			}
+		}
+		return true;
 	}
 
 	override setFlexSize_(flexSize: zk.FlexSize): void { //Bug #2870652
@@ -579,6 +571,33 @@ export class ADBS extends zk.Object {
 		ad._adbsBlurOff = false;
 		// domListen_ does not de-duplicate, and a redrawn widget listens already
 		if (n) ad.domUnlisten_(n, 'onBlur', 'doBlur_').domListen_(n, 'onBlur', 'doBlur_');
+	}
+
+	/**
+	 * The autodisable step of `setDisabled`: records whether autodisable disabled `wgt`.
+	 * @returns the value that `setDisabled` shall store: `wgt._disabled` when a re-enable by
+	 * autodisable is ignored, else `disabled`
+	 * @internal
+	 */
+	static _resolveDisabled(wgt: zul.LabelImageWidgetWithDisable,
+		disabled: boolean, opts?: Record<string, boolean>): zul.LabelImageWidgetWithDisable['_disabled'] {
+		// B60-ZK-1176
+		// Autodisable should not re-enable when setDisabled(true) is called during onClick
+		if (opts?.adbs)
+			// called from zul.wgt.ADBS.autodisable
+			wgt._adbs = true;
+		else if (!opts || opts.adbs === undefined)
+			// called somewhere else (including server-side)
+			wgt._adbs = false;
+		if (!disabled) {
+			if (wgt._adbs)
+				// autodisable is still active, allow enabling
+				wgt._adbs = false;
+			else if (opts && opts.adbs === false)
+				// ignore re-enable by autodisable mechanism
+				return wgt._disabled;
+		}
+		return disabled;
 	}
 
 	/**

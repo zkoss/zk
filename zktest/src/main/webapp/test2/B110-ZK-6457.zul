@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6457.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 00:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Click each widget: it is disabled for a moment. A "keeps disabled" one stays disabled,
+		an "enabled again" one is enabled again. The two links open a new window.
+	</label>
+	<separator/>
+	<button id="btnOff" label="keeps disabled" autodisable="self" onClick="Thread.sleep(2000); self.setDisabled(true)"/>
+	<button id="btnOn" label="enabled again" autodisable="self" onClick="Thread.sleep(2000)"/>
+	<toolbarbutton id="tbOff" label="keeps disabled" autodisable="self" onClick="Thread.sleep(2000); self.setDisabled(true)"/>
+	<toolbarbutton id="tbOn" label="enabled again" autodisable="self" onClick="Thread.sleep(2000)"/>
+	<a id="aOff" label="keeps disabled" autodisable="self" onClick="Thread.sleep(2000); self.setDisabled(true)"/>
+	<a id="aOn" label="enabled again" autodisable="self" onClick="Thread.sleep(2000)"/>
+	<checkbox id="cbOff" label="keeps disabled" autodisable="self" onCheck="self.setDisabled(true)"/>
+	<checkbox id="cbOn" label="enabled again" autodisable="self" onCheck=""/>
+	<menubar>
+		<menuitem id="miOff" label="keeps disabled" autodisable="self" onClick="Thread.sleep(2000); self.setDisabled(true)"/>
+		<menuitem id="miOn" label="enabled again" autodisable="self" onClick="Thread.sleep(2000)"/>
+	</menubar>
+	<separator/>
+	<button id="btnHref" label="button link" href="B110-ZK-6457.zul" target="_blank"/>
+	<toolbarbutton id="tbHref" label="toolbarbutton link" href="B110-ZK-6457.zul" target="_blank"/>
+</zk>
