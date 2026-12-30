@@ -1,0 +1,21 @@
+<?page complete="true"?>
+<!--
+B110-ZK-6441-CombobuttonUnbindOpenPopup-native.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 11:20:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<n:html xmlns:n="native">
+	<n:head>
+		<n:title>The blue block fills the body of the page, which is 400px high.</n:title>
+	</n:head>
+	<n:body style="height: 400px; margin: 0">
+		<div id="fill" vflex="1" style="background: lightblue">fills the body</div>
+	</n:body>
+</n:html>

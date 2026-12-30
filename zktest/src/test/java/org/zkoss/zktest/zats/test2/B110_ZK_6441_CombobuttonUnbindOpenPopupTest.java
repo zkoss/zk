@@ -13,6 +13,7 @@ package org.zkoss.zktest.zats.test2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -56,5 +57,13 @@ public class B110_ZK_6441_CombobuttonUnbindOpenPopupTest extends WebDriverTestCa
 		assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
 		assertEquals("false", getEval("'' + zk.Widget.$('$cb3').isOpen()"));
 		assertEquals("true", getEval("'' + (jq('$cb3').outerWidth() > 300)"), "the combobutton fills its parent");
+	}
+
+	@Test
+	public void rootWidgetOfANativePageKeepsItsVflex() {
+		connect("/test2/B110-ZK-6441-CombobuttonUnbindOpenPopup-native.zul");
+		waitResponse();
+		int height = jq("$fill").outerHeight();
+		assertTrue(height > 300, "the block fills the body, its height is " + height);
 	}
 }
