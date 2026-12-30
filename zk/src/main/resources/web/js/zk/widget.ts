@@ -4168,6 +4168,17 @@ new zul.wnd.Window({
 	}
 
 	/**
+	 * Called when this widget is bound as part of the content that ROD (render on demand)
+	 * keeps out of the DOM tree. In this case {@link Widget.bind_} is not called.
+	 * @see {@link unbindRod_}
+	 * @since 11.0.0
+	 * @protected
+	 */
+	bindRod_(): void {
+		// for override
+	}
+
+	/**
 	 * Returns the page that this widget belongs to. If no ancestor is a page,
 	 * the desktop's body page is returned (created on first use), so this
 	 * widget must be bound to a desktop.
@@ -6892,6 +6903,7 @@ zk.Widget.getClass('cool'); //widget name
 		this._bind0(wgt);
 		if (!wgt.z_rod)
 			wgt.z_rod = 9; //Bug 2948829: don't use true which is used by real ROD, such as combo-rod.js
+		wgt.bindRod_();
 
 		for (var child = wgt.firstChild; child; child = child.nextSibling)
 			this._bindrod(child);
