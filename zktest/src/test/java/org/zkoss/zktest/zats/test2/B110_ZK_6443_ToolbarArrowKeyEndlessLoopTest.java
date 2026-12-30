@@ -28,8 +28,12 @@ public class B110_ZK_6443_ToolbarArrowKeyEndlessLoopTest extends WebDriverTestCa
 			+ "return v; }});";
 
 	private String arrowKeyOnDisabledButton(String key) {
+		return arrowKeyOn("b1", key);
+	}
+
+	private String arrowKeyOn(String target, String key) {
 		return getEval("(function () {" + COUNT_READS
-				+ "try { zk.Widget.$('$tb').doKeyDown_(new zk.Event(b1, 'onKeyDown', {key: '" + key + "'}));"
+				+ "try { zk.Widget.$('$tb').doKeyDown_(new zk.Event(" + target + ", 'onKeyDown', {key: '" + key + "'}));"
 				+ "return 'returned'; } catch (e) { return e.message; }"
 				+ "finally { delete b1._disabled; b1._disabled = v; } })()");
 	}
@@ -40,6 +44,29 @@ public class B110_ZK_6443_ToolbarArrowKeyEndlessLoopTest extends WebDriverTestCa
 		waitResponse();
 		assertEquals("returned", arrowKeyOnDisabledButton("ArrowRight"));
 		assertEquals("returned", arrowKeyOnDisabledButton("ArrowLeft"));
+	}
+
+	@Test
+	public void arrowKeyOnTheToolbarItselfReturns() {
+		connect();
+		waitResponse();
+		assertEquals("returned", arrowKeyOn("zk.Widget.$('$tb')", "ArrowRight"));
+		assertEquals("returned", arrowKeyOn("zk.Widget.$('$tb')", "ArrowLeft"));
+	}
+
+	@Test
+	public void arrowKeySkipsUnusableButtons() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$b2').setDisabled(false)");
+		String focused = "zk.currentFocus && zk.currentFocus.id";
+		for (String key : new String[] {"ArrowRight", "ArrowLeft"}) {
+			for (String target : new String[] {"b1", "zk.Widget.$('$tb')", "zk.Widget.$('$b2')"}) {
+				eval("zk.currentFocus = undefined");
+				assertEquals("returned", arrowKeyOn(target, key));
+				assertEquals("b2", getEval(focused), key + " on " + target);
+			}
+		}
 	}
 
 	@Test

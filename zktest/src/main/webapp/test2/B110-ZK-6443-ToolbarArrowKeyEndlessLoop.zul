@@ -21,9 +21,14 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		<toolbarbutton label="disable me" onClick="self.setDisabled(true)"/>
 	</toolbar>
 	<separator/>
-	<label value="The automated test uses this toolbar: both buttons are disabled."/>
-	<toolbar id="tb">
-		<toolbarbutton id="b1" label="one" disabled="true"/>
-		<toolbarbutton id="b2" label="two" disabled="true"/>
-	</toolbar>
+	<label multiline="true">
+		3. Click the button before the toolbar below, press the tab key and then the arrow keys. The page must not freeze.
+	</label>
+	<button label="click me"/>
+	<div>
+		<toolbar id="tb" tabindex="0">
+			<toolbarbutton id="b1" label="one" disabled="true"/>
+			<toolbarbutton id="b2" label="two" disabled="true"/>
+		</toolbar>
+	</div>
 </zk>
