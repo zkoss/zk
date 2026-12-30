@@ -47,7 +47,7 @@ public class F102_ZK_5640Test {
     }
     protected static Logger _logger = null;
     protected static TestLogHandler _handler = null;
-    protected static final String tempFileName = "F102-ZK-5640-temp-tzdb-version.json";
+    protected static final String tempFileName = "F102-ZK-5640-temp-tzdb-version-" + ProcessHandle.current().pid() + ".json";
 
     protected static void beforeAll0() throws Exception {
         _logger = Logger.getLogger("org.zkoss.zk.au.http.TimeZoneDataBaseVersionChecker");
