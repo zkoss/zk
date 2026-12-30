@@ -76,4 +76,32 @@ public class B110_ZK_6441_SpinButtonBodyListenerTest extends WebDriverTestCase {
 		sleep(1500);
 		assertEquals("none", getEval("window.z13Errors.join(' | ') || 'none'"), "JavaScript errors after the release");
 	}
+
+	@Test
+	public void spinnerMovedByItsOwnStepStops() {
+		pressToMove("spMoved", ".z-spinner-up", "zul.inp.Spinner");
+	}
+
+	@Test
+	public void doublespinnerMovedByItsOwnStepStops() {
+		pressToMove("dspMoved", ".z-doublespinner-up", "zul.inp.Doublespinner");
+	}
+
+	@Test
+	public void timeboxMovedByItsOwnStepStops() {
+		pressToMove("tbMoved", ".z-timebox-up", "zul.db.Timebox");
+	}
+
+	private void pressToMove(String id, String upButton, String widgetClass) {
+		connect();
+		waitResponse();
+		eval(widgetClass + ".prototype.shallStepOnRelease_ = function () { return false; }");
+		getActions().clickAndHold(toElement(jq("$" + id).find(upButton))).perform();
+		assertEquals("moved", getEval("zk.Widget.$('$" + id + "').parent.id"), "the first step moves the box");
+		getActions().release().perform();
+		String value = "zk.Widget.$('$" + id + "').getInputNode().value",
+				released = getEval(value);
+		sleep(1500);
+		assertEquals(released, getEval(value), "the value after the release");
+	}
 }
