@@ -105,4 +105,49 @@ public class B110_ZK_6443_RowAriaLabelStaleTest extends WebDriverTestCase {
 		waitResponse();
 		assertEquals("my item", rowName("item2"));
 	}
+
+	@Test
+	public void selectedItemKeepsItsNameAfterItsLabelIsClearedAndRestored() {
+		selectClearRestore("item", "item2", "old name");
+	}
+
+	@Test
+	public void selectedTreeitemKeepsItsNameAfterItsLabelIsClearedAndRestored() {
+		selectClearRestore("ti", "ti2", "old node");
+	}
+
+	private void selectClearRestore(String row, String other, String name) {
+		connect();
+		waitResponse();
+		click(jq("$" + row));
+		waitResponse();
+		String selectedName = rowName(row);
+		assertTrue(selectedName.contains(name) && !selectedName.equals(name), "the row is named: " + selectedName);
+		click(jq("$clear"));
+		waitResponse();
+		assertEquals("", rowName(row).replace('\u00a0', ' ').trim());
+		click(jq("$restore"));
+		waitResponse();
+		assertEquals(selectedName, rowName(row));
+		click(jq("$" + other));
+		waitResponse();
+		assertEquals(name, rowName(row));
+	}
+
+	@Test
+	public void nameGivenBetweenTwoSelectionsIsKept() {
+		connect();
+		waitResponse();
+		click(jq("$item"));
+		waitResponse();
+		click(jq("$item2"));
+		waitResponse();
+		eval("zk.Widget.$('$item').$n().setAttribute('aria-label', 'my item')");
+		click(jq("$item"));
+		waitResponse();
+		assertTrue(rowName("item").contains("my item"), "the selected row is named: " + rowName("item"));
+		click(jq("$item2"));
+		waitResponse();
+		assertEquals("my item", rowName("item"));
+	}
 }
