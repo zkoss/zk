@@ -1,0 +1,44 @@
+<?page title="Renderdefer placeholder" contentType="text/html;charset=UTF-8"?>
+<!-- Fixture for explicit-size.spec.ts (renderdefer). The delay is long so nothing renders during a test. -->
+<zk>
+	<grid width="400px">
+		<columns><column label="Name"/><column label="Qty"/></columns>
+		<rows>
+			<row><label value="Apple"/><label value="1"/></row>
+			<row id="r1" renderdefer="600000"><label value="Banana"/><label value="2"/></row>
+			<row id="r2" renderdefer="600000"><label value="Cherry"/><label value="3"/></row>
+		</rows>
+	</grid>
+	<div id="d" renderdefer="600000" width="400px" height="120px">deferred content</div>
+	<label id="after" value="Text below the deferred div"/>
+	<listbox width="400px">
+		<listhead><listheader label="First"/><listheader label="Second"/></listhead>
+		<listitem>
+			<listcell id="lc" renderdefer="600000" label="x"/>
+			<listcell id="next" label="next"/>
+		</listitem>
+	</listbox>
+	<vlayout>
+		<label id="above" value="Text above the grid"/>
+		<grid id="g" width="640px" height="300px" renderdefer="600000">
+			<columns><column label="Item"/></columns>
+		</grid>
+		<label id="below" value="Text below the grid"/>
+	</vlayout>
+	<tabbox width="500px">
+		<tabs>
+			<tab label="One"/>
+			<tab id="tabTop" label="Two" renderdefer="600000"/>
+			<tab label="Three"/>
+		</tabs>
+		<tabpanels><tabpanel/><tabpanel/><tabpanel/></tabpanels>
+	</tabbox>
+	<tabbox width="500px" orient="bottom">
+		<tabs>
+			<tab label="One"/>
+			<tab id="tabBottom" label="Two" renderdefer="600000"/>
+			<tab label="Three"/>
+		</tabs>
+		<tabpanels><tabpanel/><tabpanel/><tabpanel/></tabpanels>
+	</tabbox>
+</zk>

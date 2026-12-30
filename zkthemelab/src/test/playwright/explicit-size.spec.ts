@@ -173,3 +173,66 @@ test.describe('empty mesh body', () => {
     });
   }
 });
+
+// ZK-6461 (misc.css): the placeholder has the widget's own tag and inline size; only its ::before spins.
+// Fixture: web/pv/renderdefer-placeholder-guard.zul
+test.describe('renderdefer placeholder', () => {
+  // A deferred widget is not bound, so only its uuid reaches the placeholder
+  const probe = (page: import('@playwright/test').Page, id: string) =>
+    page.evaluate((id) => {
+      const widget = zk.Widget.$('$' + id);
+      const el = widget.$n() || document.getElementById(widget.uuid)!;
+      const { top, bottom, left, width, height } = el.getBoundingClientRect();
+      const { display, transform } = getComputedStyle(el);
+      const ring = getComputedStyle(el, '::before');
+      return { top, bottom, left, width, height, display, transform,
+        ring: [ring.width, ring.height, ring.animationName] };
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    const resp = await page.goto('/pv/renderdefer-placeholder-guard.zul', { waitUntil: 'networkidle' });
+    expect(resp?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+  });
+
+  test('div — a deferred placeholder keeps the set size, stays still and spins a 24px ring', { tag: '@ZK-6461' }, async ({ page }) => {
+    const div = await probe(page, 'd');
+    expect(div.transform).toBe('none');
+    expect(div.width).toBeCloseTo(400, 0);
+    expect(div.height).toBeCloseTo(120, 0);
+    expect((await probe(page, 'after')).top).toBeGreaterThanOrEqual(div.bottom - 1);
+    expect(div.ring).toEqual(['24px', '24px', 'z-loading-spin']);
+  });
+
+  test('grid — a deferred placeholder keeps the set size and leaves the labels above and below in place', { tag: '@ZK-6461' }, async ({ page }) => {
+    const grid = await probe(page, 'g');
+    expect(grid.transform).toBe('none');
+    expect(grid.width).toBeCloseTo(640, 0);
+    expect(grid.height).toBeCloseTo(300, 0);
+    expect((await probe(page, 'above')).bottom).toBeLessThanOrEqual(grid.top + 1);
+    expect((await probe(page, 'below')).top).toBeGreaterThanOrEqual(grid.bottom - 1);
+  });
+
+  test('tab — a deferred placeholder in a horizontal tabbox centres the ring', { tag: '@ZK-6461' }, async ({ page }) => {
+    for (const id of ['tabTop', 'tabBottom']) {
+      const { height } = await probe(page, id);
+      expect(height, id).toBeGreaterThan(24);
+      const marginTop = await page.evaluate((id) =>
+        parseFloat(getComputedStyle(document.getElementById(zk.Widget.$('$' + id).uuid)!, '::before').marginTop), id);
+      expect.soft(Math.abs(marginTop - (height - 24) / 2), id).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('row — a deferred placeholder keeps its own line', { tag: '@ZK-6461' }, async ({ page }) => {
+    const first = await probe(page, 'r1');
+    const second = await probe(page, 'r2');
+    expect([first.display, second.display]).toEqual(['table-row', 'table-row']);
+    expect(second.top).toBeGreaterThanOrEqual(first.bottom - 1);
+  });
+
+  test('listcell — a deferred placeholder stays a table cell under its header', { tag: '@ZK-6461' }, async ({ page }) => {
+    expect((await probe(page, 'lc')).display).toBe('table-cell');
+    const header = await page.locator('.z-listheader').nth(1).boundingBox();
+    expect((await probe(page, 'next')).left).toBeCloseTo(header!.x, 0);
+  });
+});

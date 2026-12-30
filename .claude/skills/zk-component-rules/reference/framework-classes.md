@@ -47,7 +47,7 @@ their effect onto a component root that ZK JS manages. The machine-readable list
 | `.z-drop-allow` | `zk/widget.ts:DD_dragging` (JS hook; **no stock CSS**) | theme-defined valid-drop state | Toggled on the message ghost over a valid target |
 | `.z-drop-disallow` | `zk/widget.ts:ghost` + `DD_dragging` (JS hook; **no stock CSS**) | theme-defined invalid-drop state | Initial + invalid state on the message ghost |
 | `.z-word-nowrap` | `zul/mesh/Frozen.ts:bind_` / `unbind_` | `white-space: nowrap` | Added to grid/listbox body + foot when `<frozen>` is bound |
-| `.z-renderdefer` | `zk/widget.ts:redraw_` | sizing + spinner background | Placeholder emitted while `_renderdefer` timer has not yet fired |
+| `.z-renderdefer` | `zk/widget.ts:deferRedrawHTML_` | theme-defined indicator on a pseudo-element (see `zk-core-emitted-selectors.md`) | Placeholder emitted while `_renderdefer` timer has not yet fired |
 
 ### Detailed required CSS for contract classes
 
@@ -61,7 +61,7 @@ their effect onto a component root that ZK JS manages. The machine-readable list
 
 .z-word-nowrap { white-space: nowrap; }
 /* .z-dragged, .z-drag-over, .z-drag-ghost, .z-drop-allow, .z-drop-disallow: theme-defined look */
-/* .z-renderdefer: sizing + spinner background (see the decorative section) */
+/* .z-renderdefer: theme-defined indicator, see zk-core-emitted-selectors.md */
 ```
 
 The flex block must be byte-equivalent to stock — **do not modify**.
