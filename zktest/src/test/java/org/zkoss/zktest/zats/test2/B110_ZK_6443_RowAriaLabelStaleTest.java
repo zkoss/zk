@@ -107,6 +107,21 @@ public class B110_ZK_6443_RowAriaLabelStaleTest extends WebDriverTestCase {
 	}
 
 	@Test
+	public void nameGivenToASelectedItemIsKeptWhenItIsRedrawn() {
+		connect();
+		waitResponse();
+		eval("zk.Widget.$('$item2').$n().setAttribute('aria-label', 'my item')");
+		click(jq("$item2"));
+		waitResponse();
+		String selectedName = rowName("item2");
+		assertTrue(selectedName.contains("my item"), "the row is named: " + selectedName);
+		click(jq("$disable"));
+		waitResponse();
+		assertTrue(jq("$item2").hasClass("z-listitem-disabled"), "the item must be redrawn as disabled");
+		assertEquals(selectedName, rowName("item2"));
+	}
+
+	@Test
 	public void selectedItemKeepsItsNameAfterItsLabelIsClearedAndRestored() {
 		selectClearRestore("item", "item2", "old name");
 	}
