@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6425.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Tue Dec 29 17:06:09 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Scroll the box below to its right end and down, until the navbar shows.
+		2. Click "Contact": its popup should open right under it, inside the box.
+		3. Scroll the box back to its left end and drag over the picture: the toolbar should show next to the selection.
+		4. Scroll the box a little to the right and drag the slider: its thumb should follow the mouse.
+	</label>
+	<div id="box" height="300px" style="overflow:auto">
+		<div width="3000px" style="position:relative">
+			<div height="800px"/>
+			<navbar orient="horizontal" style="float:right">
+				<navitem label="Home"/>
+				<nav id="contact" label="Contact">
+					<navitem id="reply" label="Reply"/>
+					<navitem label="Reply all"/>
+					<navitem label="Inbox"/>
+				</nav>
+			</navbar>
+			<slider id="slider" width="200px" curpos="50"/>
+			<cropper id="cropper" src="/test2/img/F86-ZK-3962.jpg"/>
+			<div id="target" style="position:absolute" width="20px" height="20px"/>
+			<div height="800px" style="clear:both"/>
+		</div>
+	</div>
+</zk>

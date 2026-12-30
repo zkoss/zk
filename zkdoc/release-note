@@ -47,6 +47,7 @@ ZK 11.0.0
   ZK-6404: Datebox stays empty on Enter after retyping the shown time
   ZK-6423: Frozen columns overlap on touch devices when sized by hflex
   ZK-6459: Responsive Grid and Listbox: move the stacking code they share into one module, with one behaviour for both
+  ZK-6425: Navbar: Nav popup opens far above it in a scrolled container
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
