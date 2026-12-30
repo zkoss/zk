@@ -21,10 +21,15 @@ public class B95_ZK_4714Test extends WebDriverTestCase {
 	@Test
 	public void test() throws Exception {
 		connect();
-		waitResponse(20000);
+		waitResponse();
 		assertNoJSError();
 		JQuery test04 = jq("@test04");
 		Assertions.assertEquals("700", test04.css("font-weight"));
 		Assertions.assertEquals("rgb(255, 0, 0)", test04.css("color"));
+	}
+
+	@Override
+	protected int getTimeout() {
+		return 20000; // the page loads four scripts one after another, 2 seconds each
 	}
 }
