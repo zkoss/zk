@@ -52,13 +52,24 @@
     to { transform: rotate(360deg); }
 }
 
-/* Render-defer placeholder (emitted by zk/widget.ts as <div class="z-renderdefer">
-   while a widget's renderdefer timer has not yet fired). Reuses the same spinner
-   as `.z-loading-icon` so the deferred-render experience matches showBusy. */
-.z-renderdefer {
-    display: inline-block;
+/* The renderdefer placeholder takes the deferred widget's own tag and inline size, so set no display or size on it
+   except to centre a div or li; the ring is a fixed-size pseudo-element. */
+div.z-renderdefer,
+li.z-renderdefer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.z-renderdefer::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
     width: 24px;
     height: 24px;
+    margin: auto;
     border: 3px solid var(--zk-color-primary-container);
     border-top-color: var(--zk-color-primary);
     border-radius: 50%;

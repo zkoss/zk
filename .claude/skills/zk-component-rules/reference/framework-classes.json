@@ -108,7 +108,7 @@
     "class": ".z-renderdefer",
     "source": "iceblue norm.css.dsp",
     "jsSite": "zk/widget.ts:deferRedrawHTML_",
-    "css": "width:<applyLoadingIconSize>;height:<applyLoadingIconSize>;background:transparent no-repeat center <spinner-gif>;background-size:contain",
+    "css": "—(theme-defined indicator on a pseudo-element; see zk-core-emitted-selectors.md)",
     "type": "contract"
   },
   {

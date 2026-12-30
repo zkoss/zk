@@ -117,7 +117,7 @@ CSS requirements:
 
 ## Render-defer placeholder (`.z-renderdefer`)
 
-`zk/widget.ts redraw_()` emits `<div ... class="z-renderdefer"></div>` while the widget's `_renderdefer` timer has not yet fired (set by `renderdefer="N"` attribute). The default ZK theme renders this with the same progress GIF as `.z-loading-icon` — visually consistent with showBusy. Themes should reuse the showBusy spinner so the deferred-render experience matches.
+While the widget's `renderdefer="N"` timer has not yet fired, `zk/widget.ts redraw_()` calls `deferRedrawHTML_()`, which writes the widget's own tag (`div` by default; `tr`, `td`, `th`, `tbody` or `li` where a table or list widget overrides it) with the widget's `domAttrs_()` (id, inline width/height). A theme that gives `.z-renderdefer` a `display` takes a table part out of the table layout, and a size on it is overridden by the inline size or, on a `td`/`th` without one, sets the column's width in a fixed-layout mesh, so draw the indicator on a pseudo-element.
 
 ## ThemeProvider wiring (ZK-1671)
 
