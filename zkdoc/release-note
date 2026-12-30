@@ -50,6 +50,7 @@ ZK 11.0.0
   ZK-6425: Navbar: Nav popup opens far above it in a scrolled container
   ZK-6465: Daterangebox: with a set width or hflex, the calendar button is not at the right edge (Marble)
   ZK-6461: renderdefer: in Marble the placeholder of a widget with a width or height is a large rotating ellipse that covers its neighbours
+  ZK-6458: Barcodescanner and client MVVM ship a second copy of ZXing and zone.js in their JavaScript
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
@@ -74,6 +75,8 @@ ZK 11.0.0
     ancestor later still runs (ZK-5840). Such a backup is a new function, not the ancestor's
     function itself. Code that relied on skipping a later patch of an ancestor has to call the
     method it wants directly.
+  + The META-INF/LICENSE of client-bind and the SBOM no longer list zone.js 0.11.8: only the bundled
+    zone.js 0.15.0 ships. ts-custom-error 3.3.1 (MIT), part of the bundled ZXing, stays listed for zkmax.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
