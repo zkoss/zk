@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6411.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Mon Dec 28 16:55:00 CST 2026, Created by peggypeng
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the first selectbox: the log should add "sbx.onFocus" as the list opens.
+		2. Pick "Banana": the log should add only "sbx.onSelect".
+		3. Click "Leave": the log should add "sbx.onBlur".
+		4. Click the first selectbox, and click the textbox while the list is open: the log should add "sbx.onFocus sbx.onBlur tbx.onFocus", and the textbox should keep the focus.
+		5. Click the empty selectbox, then "Leave": the log should add "empty.onFocus empty.onClick" on the first click and "empty.onBlur" on the second.
+		6. Click the listbox, pick "Banana", then click "Leave": the log should add only "lbx.onFocus lbx.onSelect".
+		7. Click the listbox, and click "Leave" while the list is open: the log should add only "lbx.onFocus".
+	</label>
+	<zscript>
+		ListModelList items = new ListModelList(new String[] {"Apple", "Banana", "Cherry"});
+		void log(String text) {
+			msg.setValue(msg.getValue() + " " + text);
+		}
+	</zscript>
+	<label id="msg" value="log:"/>
+	<separator/>
+	<selectbox id="sbx" model="${items}" onFocus='log("sbx.onFocus")' onBlur='log("sbx.onBlur")' onSelect='log("sbx.onSelect")'/>
+	<selectbox id="empty" onClick='log("empty.onClick")' onFocus='log("empty.onFocus")' onBlur='log("empty.onBlur")'/>
+	<listbox id="lbx" mold="select" onFocus='log("lbx.onFocus")' onSelect='log("lbx.onSelect")'>
+		<listitem label="Apple"/>
+		<listitem label="Banana"/>
+	</listbox>
+	<separator height="200px"/>
+	<button id="leave" label="Leave"/>
+	<textbox id="tbx" onFocus='log("tbx.onFocus")'/>
+</zk>
