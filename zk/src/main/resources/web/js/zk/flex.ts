@@ -36,6 +36,29 @@ function _addFlexClass(jqContainer: JQuery, isRow: boolean): void {
 		.addClass('z-flex').addClass(isRow ? 'z-flex-row' : 'z-flex-column');
 }
 
+// Whether an item is block-level outside a flex container, which makes every item so. Copies are read:
+// switching the display of the container itself can scroll its content back to 0.
+function _hasBlockLevelItem(fContainer: HTMLElement, items: HTMLElement[]): boolean {
+	const isBlockLevel = (n: Element): boolean => blockLevelComputedDisplays.has(jq(n).css('display'));
+	if (!jq(fContainer).hasClass('z-flex')) return items.some(isBlockLevel);
+
+	const holder = document.createElement('div');
+	holder.style.cssText = 'display:block;position:absolute;visibility:hidden';
+	for (const item of items) {
+		const copy = document.createElement(item.tagName);
+		copy.className = item.className;
+		copy.style.cssText = item.style.cssText;
+		copy.hidden = item.hidden;
+		holder.appendChild(copy);
+	}
+	fContainer.appendChild(holder);
+	try {
+		return Array.from(holder.children).some(isBlockLevel);
+	} finally {
+		holder.remove();
+	}
+}
+
 function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offset {
 	let $zkc = zkc.jq,
 		$prev = $zkc.prev(),
@@ -822,9 +845,9 @@ export namespace flex_global {
 
 			const pwgt = wgt.parent;
 			if (!pwgt) return;
-			let fContainer = pwgt instanceof zk.Page ? pwgt.$n() : pwgt.getFlexContainer_(),
-				jqContainer = jq(fContainer),
-				isHorizontal = o == 'h',
+			const fContainer = pwgt instanceof zk.Page ? pwgt.$n() : pwgt.getFlexContainer_(),
+				jqContainer = jq(fContainer);
+			let isHorizontal = o == 'h',
 				flexInfo = zFlex.getFlexInfo(wgt),
 				// undo the direction laid out, which the items may no longer have
 				isRow = jqContainer.hasClass('z-flex') ? jqContainer.hasClass('z-flex-row') : flexInfo.isFlexRow,
@@ -913,11 +936,7 @@ export namespace flex_global {
 				flexD = pwgt!.getFlexDirection_(),
 				isRow = 'row' == flexD,
 				fccs: HTMLElement[] = [],
-				cwgts: zk.Widget[] = [],
-				checkColumn = flexD == null,
-				toColumn = false,
-				// a flex container makes its items block-level: read the display they have without it
-				jqBlockified = checkColumn && jq(fContainer).hasClass('z-flex') ? jq(fContainer).removeClass('z-flex') : undefined;
+				cwgts: zk.Widget[] = [];
 
 			for (let c: HTMLElement | undefined; fcc && cwgt;) { // assume cwgt -> fcc
 				c = cwgt.$n();
@@ -931,12 +950,6 @@ export namespace flex_global {
 						if (markApplied) cwgt._cssFlexApplied = {flexApplied: true};
 						fccs.push(fcc);
 						cwgts.push(cwgt);
-						// if no default direction (flex container not Hbox, Vbox, Hlayout or Vlayout)
-						// no block-level display child exists, then flex row, otherwise flex column
-						if (checkColumn && blockLevelComputedDisplays.has(jq(fcc).css('display'))) {
-							toColumn = true;
-							checkColumn = false;
-						}
 					} else {
 						fcc = fcc.nextElementSibling as HTMLElement; //skip c not in fcc (ex. splitter)
 						continue;
@@ -946,15 +959,10 @@ export namespace flex_global {
 				cwgt = cwgt.nextSibling;
 			}
 
-			jqBlockified?.addClass('z-flex');
-			if (flexD == null) {
-				isRow = !toColumn;
-				return {
-					isFlexRow: isRow,
-					flexContainerChildren: fccs,
-					childrenWidgets: cwgts
-				};
-			}
+			// if no default direction (flex container not Hbox, Vbox, Hlayout or Vlayout)
+			// no block-level display child exists, then flex row, otherwise flex column
+			if (flexD == null)
+				isRow = !_hasBlockLevelItem(fContainer, fccs);
 			return {
 				isFlexRow: isRow,
 				flexContainerChildren: fccs,
