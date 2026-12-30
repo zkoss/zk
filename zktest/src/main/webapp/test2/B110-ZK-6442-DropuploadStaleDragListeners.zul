@@ -17,6 +17,10 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		2. Drag a file from the desktop over this page. The cursor must not be the copy cursor, and no drop area appears.
 		3. Reload, click "add, detection: area", then "remove".
 		4. Drag a file over the gray area. Nothing happens.
+		5. Reload, click "add, detection: browser", "detection = none" and "remove". Repeat step 2.
+		6. Reload, click "add, detection: later", "add its area" and "remove". Repeat step 2.
+		7. Reload, click "add, detection: self" and "add, detection: browser". Drag a file over the page and back out.
+		   Click "remove". Drop a file beside the box that is left. The browser must not open the file.
 	</label>
 	<button id="addBrowser" label="add, detection: browser">
 		<attribute name="onClick"><![CDATA[
@@ -33,7 +37,35 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 			d.setParent(host);
 		]]></attribute>
 	</button>
+	<button id="addLater" label="add, detection: later">
+		<attribute name="onClick"><![CDATA[
+			d = new org.zkoss.zkmax.zul.Dropupload();
+			d.setDetection("later");
+			d.setContent("drop here");
+			d.setParent(host);
+		]]></attribute>
+	</button>
+	<button id="addSelf" label="add, detection: self">
+		<attribute name="onClick"><![CDATA[
+			d = new org.zkoss.zkmax.zul.Dropupload();
+			d.setDetection("self");
+			d.setContent("this one stays");
+			d.setParent(host2);
+		]]></attribute>
+	</button>
+	<button id="none" label="detection = none" onClick='host.getFirstChild().setDetection("none")'/>
+	<button id="addLaterArea" label="add its area">
+		<attribute name="onClick"><![CDATA[
+			Div later = new Div();
+			later.setId("later");
+			later.setHeight("60px");
+			later.setStyle("background: lightyellow");
+			later.setParent(areaHost);
+		]]></attribute>
+	</button>
 	<button id="remove" label="remove" onClick="host.getChildren().clear()"/>
 	<div id="area" height="60px" style="background: lightgray">detection area</div>
+	<div id="areaHost"/>
 	<div id="host"/>
+	<div id="host2"/>
 </zk>
