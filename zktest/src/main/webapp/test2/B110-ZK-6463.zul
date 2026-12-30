@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6463.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 13:06:21 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Run in the browser console, for each payload p below:
+		d = document.createElement('div'); d.innerHTML = DOMPurify.sanitize(p, {SAFE_FOR_TEMPLATES: true}); d.textContent
+		The result contains neither two opening braces nor two closing braces in a row.
+		1. &lt;form>&lt;div>{&lt;/form>&lt;form>{constructor.constructor('alert(1)')()}&lt;/form>}
+		2. &lt;b>&lt;i>}&lt;x>&lt;/x>}{&lt;/i>{constructor.constructor('alert(1)')()}&lt;/b>}
+	</label>
+</zk>
