@@ -301,7 +301,11 @@ function mtBL(): void {
 		if (!inf)
 			break;
 
-		_crInfBL1.push([inf[0], create(inf[3] || inf[0], inf[1] as never, true), inf[2], inf[4]]);
+		try {
+			_crInfBL1.push([inf[0], create(inf[3] || inf[0], inf[1] as never, true), inf[2], inf[4]]);
+		} catch (e) {
+			mountFailed(e);
+		}
 		//inf[0]: desktop used as default parent if no owner
 		//inf[3]: owner passed from zkx
 		//inf[2]: bindOnly
@@ -356,6 +360,7 @@ function mtBL1(): void {
 
 	zk.booted = true;
 	zk.mounting = false;
+	_mountFailures.clear();
 	doAfterMount(mtBL1);
 	_paci && ++_paci.s;
 	if (!zk.clientinfo) {// if existed, the endProcessing() will be invoked after onResponse()
@@ -399,7 +404,11 @@ function mtAU(): void {
 		} finally {
 			if (filter && _wgt_$) Widget.$ = _wgt_$;
 		}
-		(inf[4]![0] as CallableFunction)(wgt); //invoke stub
+		try {
+			(inf[4]![0] as CallableFunction)(wgt); //invoke stub
+		} catch (e) {
+			mountFailed(e);
+		}
 
 		if (breathe(mtAU))
 			return; //mtAU has been scheduled for later execution
@@ -407,7 +416,11 @@ function mtAU(): void {
 	mtAU0();
 }
 
+const _UNKNOWN_WIDGET = 'Unknown widget: ',
+	_mountFailures = new Set<unknown>();
 function mountFailed(e: unknown): void {
+	if (_mountFailures.has(e)) return; // every row of a list may have the same unknown widget
+	_mountFailures.add(e);
 	if (e instanceof Error) {
 		e.message = 'Failed to mount: ' + e.message;
 		zk.error(e);
@@ -419,6 +432,7 @@ function mountFailed(e: unknown): void {
 
 function mtAU0(): void {
 	zk.mounting = false;
+	_mountFailures.clear();
 	doAfterMount(mtAU0);
 
 	zAu._doCmds(); //server-push (w/ afterLoad) and _pfdone
@@ -472,7 +486,7 @@ function create(parent: zk.Widget | undefined, wi: WidgetInfo, ignoreDom?: boole
 		} else {
 			const cls = zk.$import(type as string) as typeof zk.Widget;
 			if (!cls)
-				throw 'Unknown widget: ' + type;
+				throw _UNKNOWN_WIDGET + type;
 			(wgt = new cls(window.zkac)).inServer = true;
 			//zkac used as token to optimize the performance of zk.Widget.$init
 			wgt.uuid = uuid;
@@ -523,8 +537,15 @@ function create(parent: zk.Widget | undefined, wi: WidgetInfo, ignoreDom?: boole
 	}
 
 	for (var j = 0, childs = wi[4], len = childs.length;
-		 j < len; ++j)
-		create(wgt, childs[j] as never);
+		 j < len; ++j) {
+		try {
+			create(wgt, childs[j] as never);
+		} catch (e) {
+			// after any other error, the content that this one replaces has to stay
+			if (typeof e != 'string' || !e.startsWith(_UNKNOWN_WIDGET)) throw e;
+			mountFailed(e);
+		}
+	}
 
 	// call afterCompose_() after zk.loaded, because some packages may not
 	// be loaded yet or call afterCompose_() directly if every required

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6440-PackageLoadError-script.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:00:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?script content="zk.load('b110zkk3.nosuch'); zk.afterLoad(function () { new b110zkk3.nosuch.Any(); });"?>
+<zk>
+	<label multiline="true">
+		A script in the head of this page uses a package that cannot be loaded.
+		1. An error box says so, and this text and the button show.
+		2. Close the error box and click "check". "alive" appears.
+	</label>
+	<button id="check" label="check" onClick='out.setValue("alive")'/>
+	<label id="out"/>
+</zk>

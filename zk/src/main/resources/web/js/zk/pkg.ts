@@ -41,7 +41,13 @@ function doEnd(afs: CallableFunction[], wait?): void {
 			afs.unshift(fn);
 			return;
 		}
-		fn();
+		try {
+			fn();
+		} catch (e) { // the others, such as a waiting mount, still have to run
+			setTimeout(function () {
+				throw e;
+			}, 0);
+		}
 	}
 }
 function updCnt(): number {
@@ -52,8 +58,8 @@ function unmarkLoading(nm: string): void {
 }
 // A script that fails to load never reports itself as loaded: tell the user and stop waiting for it.
 function loadFailed(nm: string, uri: string): void {
+	if (!_xloadings.$remove(nm)) return; // it did report itself
 	unmarkLoading(nm);
-	_xloadings.$remove(nm);
 	_loadFailed = true;
 	const done = !updCnt();
 	zk.error(window.msgzk ? msgzk.FAILED_TO_LOAD + uri + '\n' + msgzk.FAILED_TO_LOAD_DETAIL : 'Failed to load ' + uri);
@@ -212,7 +218,8 @@ export function _load(pkg: string, dt?: zk.Desktop): boolean { //called by mount
 	else
 		uri = zk.ajaxResourceURI('/js' + uri, zk.getVersion(pkg), {desktop: dt});
 	e.src = uri;
-	e.onerror = function () {
+	// a script that cannot be parsed, or an HTML page sent in its place, fires load, not error
+	e.onload = e.onerror = function () {
 		loadFailed(pkg, uri);
 	};
 	jq.head()?.appendChild(e);

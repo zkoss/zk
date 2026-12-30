@@ -57,6 +57,75 @@ public class B110_ZK_6440_PackageLoadErrorTest extends WebDriverTestCase {
 		aBrokenPackageDoesNotHaltTheEngine("breakInp");
 	}
 
+	@Test
+	public void clicksAreSentAfterAPackageWithASyntaxError() {
+		aBrokenPackageDoesNotHaltTheEngine("syntaxError");
+	}
+
+	@Test
+	public void clicksAreSentAfterAnHtmlPageCameInsteadOfAPackage() {
+		aBrokenPackageDoesNotHaltTheEngine("htmlPage");
+	}
+
+	@Test
+	public void siblingsOfAWidgetThatCannotBeCreatedAppear() {
+		connect();
+		waitResponse();
+		click(jq("$breakDb"));
+		click(jq("$addGroup"));
+		waitForTheReport();
+		assertEquals("first last", jq("$host").text().replace('\u00a0', ' '));
+		theEngineAnswers();
+	}
+
+	@Test
+	public void siblingsOfAWidgetThatCannotBeBoundAppear() {
+		connect();
+		waitResponse();
+		assertEquals("false", getEval("'' + zk.isLoaded('zul.db', true)"), "the package must not be loaded yet");
+		click(jq("$addUnbindable"));
+		waitForTheReport();
+		assertEquals("sibling", jq("$host").text());
+		theEngineAnswers();
+	}
+
+	@Test
+	public void contentStaysWhenItCannotBeRedrawn() {
+		connect();
+		waitResponse();
+		click(jq("$redrawBroken"));
+		waitForTheReport();
+		assertEquals("old content", jq("$kept").text().replace('\u00a0', ' '));
+		theEngineAnswers();
+	}
+
+	@Test
+	public void firstPageAppearsWithoutTheWidgetThatCannotBeCreated() {
+		connect("/test2/B110-ZK-6440-PackageLoadError-first.zul");
+		waitForTheReport();
+		assertEquals("true", getEval("'' + !!zk.booted"));
+		assertEquals("before the datebox", jq("$before").text());
+		assertEquals("after the datebox", jq("$after").text());
+		theEngineAnswers();
+	}
+
+	@Test
+	public void firstPageAppearsAfterAScriptThatUsesAMissingPackage() {
+		connect("/test2/B110-ZK-6440-PackageLoadError-script.zul");
+		waitForTheReport();
+		assertEquals("true", getEval("'' + !!zk.booted"));
+		theEngineAnswers();
+	}
+
+	private void theEngineAnswers() {
+		assertTrue(jq(".z-error").exists(), "the failure is reported");
+		assertEquals("0 false", getEval("zk.loading + ' ' + !!zk.mounting"), "nothing is waited for any more");
+		eval("jq('.z-error').remove()");
+		click(jq("$check"));
+		waitResponse();
+		assertEquals("alive", jq("$out").text());
+	}
+
 	private void aBrokenPackageDoesNotHaltTheEngine(String breakIt) {
 		connect();
 		waitResponse();
@@ -65,12 +134,7 @@ public class B110_ZK_6440_PackageLoadErrorTest extends WebDriverTestCase {
 		click(jq("$" + breakIt));
 		click(jq("$add"));
 		waitForTheReport();
-		assertTrue(jq(".z-error").exists(), "the failure is reported");
-		assertEquals("0 false", getEval("zk.loading + ' ' + !!zk.mounting"), "nothing is waited for any more");
-		eval("jq('.z-error').remove()");
-		click(jq("$check"));
-		waitResponse();
-		assertEquals("alive", jq("$out").text());
+		theEngineAnswers();
 
 		click(jq("$repair"));
 		click(jq("$add"));
