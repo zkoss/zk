@@ -238,6 +238,31 @@ test.describe('checkbox ring in compact density', () => {
   }
 });
 
+// A daterangebox widened past its content gives the room to its inputs, so the button stays at the right edge.
+// Fixture: web/pv/input-narrow-guard.zul
+test('daterangebox — a widened field keeps its button at the right edge', { tag: '@ZK-6465' }, async ({ page }) => {
+  const resp = await page.goto('/pv/input-narrow-guard.zul', { waitUntil: 'networkidle' });
+  expect(resp?.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+
+  const boxes = page.locator('.ing-wide .z-daterangebox');
+  await expect(boxes).toHaveCount(2);
+  const gaps = await boxes.evaluateAll(els => els.map((el) => {
+    const b = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const rect = (part: string) => el.querySelector(`.z-daterangebox-${part}`)!.getBoundingClientRect();
+    const off = (gap: number) => Math.abs(gap) <= 0.5 ? 0 : gap;
+    return {
+      width: Math.round(b.width),
+      buttonToRightEdge: off(b.right - parseFloat(style.borderRightWidth) - rect('button').right),
+      leftEdgeToBegin: off(rect('begin').left - b.left - parseFloat(style.borderLeftWidth)),
+      endToButton: off(rect('button').left - rect('end').right),
+    };
+  }));
+  const filled = { width: 400, buttonToRightEdge: 0, leftEdgeToBegin: 0, endToButton: 0 };
+  expect(gaps).toEqual([filled, filled]);
+});
+
 // WebDriver refuses a click on a label or an icon when the control around it takes the hit; a mouse click works either way.
 test.describe('label and icon of a control', () => {
   // [widget name, part, page, selector of the part]

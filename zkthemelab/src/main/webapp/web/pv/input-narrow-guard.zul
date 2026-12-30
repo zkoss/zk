@@ -6,7 +6,7 @@
      the chosenbox there has no trigger button, and its input used to keep a 60px floor past the box.
      The .ing-width row gives a selectbox, slider and multislider a width below their 120px floor; the .ing-floor row
      leaves every floored field without a width, where the floor still applies. The .ing-hflex row sizes them by
-     hflex instead of width.
+     hflex instead of width. The .ing-wide row widens daterangeboxes past their content.
      Lives under pv/ so gallery-scan does not pick it up. -->
 <zk xmlns:ca="client/attribute">
 <vlayout spacing="12px">
@@ -55,6 +55,10 @@
         <div width="120px"><daterangebox hflex="1"/></div>
         <div width="80px"><timepicker hflex="1"/></div>
         <div width="80px"><selectbox hflex="1"/></div>
+    </div>
+    <div sclass="ing-wide">
+        <daterangebox width="400px"/>
+        <div width="400px"><daterangebox hflex="1"/></div>
     </div>
 </vlayout>
 </zk>
