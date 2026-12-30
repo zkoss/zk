@@ -6926,8 +6926,9 @@ zk.Widget.getClass('cool'); //widget name
 	static _unbindrod(wgt: zk.Widget, nest?: boolean, keepRod?: boolean): void {
 		this._unbind0(wgt);
 
-		if (!nest || wgt.z_rod === 9) { //Bug 2948829: don't delete value set by real ROD
-			if (!keepRod) delete wgt.z_rod;
+		// ZK-6444: the content of a real ROD, such as a closed popup, is unbound too
+		if (!nest || wgt.z_rod) {
+			if (!keepRod && (!nest || wgt.z_rod === 9)) delete wgt.z_rod; //Bug 2948829: don't delete value set by real ROD
 
 			for (var child = wgt.firstChild; child; child = child.nextSibling) {
 				this._unbindrod(child, true, keepRod);
