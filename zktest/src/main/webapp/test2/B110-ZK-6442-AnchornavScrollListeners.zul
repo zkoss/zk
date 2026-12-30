@@ -11,19 +11,30 @@ B110-ZK-6442-AnchornavScrollListeners.zul
 
 Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 -->
-<zk xmlns:ca="client/attribute">
+<zk xmlns:ca="client/attribute" xmlns:n="native">
 	<label multiline="true">
-		Open the browser console.
-		1. Click "detach nav" and scroll the page. No error is logged.
-		2. Click "nav2: name = b" and "add the container c". Nothing on the page shows the result:
-		   the automated test counts the scroll listeners that nav2 keeps on the box "a" and nav3 on the window.
-		3. Reload. Click "detach nav2" and scroll the box "a". No error is logged.
-		4. Reload. Click "nav: name = b", "nav2: name = none" or "redraw nav2". Nothing on the page shows the result:
-		   the automated test counts the scroll listeners on the window and on the boxes, and those of nav4, which is after its box.
-		5. Click "nav5: name = e", then "nav5: name = none". The automated test counts the scroll listeners on the center region.
-		6. Click "add the container c", then "remove the container c". nav3 follows the page again.
-		7. nav6 is before the center region that it follows. The automated test redraws that region.
+		Open the browser console. After each scroll, it logs the anchornavs that follow the box or the page.
+		1. Scroll the page, then the box "a". The console logs nav for the page and nav2 for the box.
+		2. Click "detach nav" and scroll the page. The console no longer logs nav.
+		3. Click "nav2: name = b". The console logs nav2 for the box "b", no longer for the box "a".
+		4. Click "add the container c". The console logs nav3 for the box "c", no longer for the page.
+		   Click "remove the container c". It logs nav3 for the page again.
+		5. Click "nav5: name = e". The console logs nav5 for the center region.
+		6. Click "nav7: name = g", then "nav7: name = h". The console logs nav7 for the box "g", then for the box "h".
+		7. Open the groupbox and scroll it. The console logs nav9.
+		8. Click "closable" and scroll the box "k". The console logs nav10 once.
 	</label>
+	<script><![CDATA[
+		window.followers = [];
+		zk.afterLoad('zkmax.nav', function () {
+			var proto = zkmax.nav.Anchornav.prototype, onScroll = proto.onAnchorTargetScroll;
+			proto.onAnchorTargetScroll = function (evt) {
+				followers.push(evt.data.anchorwgt.id);
+				zk.log('followed by ' + evt.data.anchorwgt.id);
+				return onScroll.apply(this, arguments);
+			};
+		});
+	]]></script>
 	<div id="host">
 		<anchornav id="nav" name="none" positionFixed="false">
 			<label value="nav: no container has its name, it follows the page"/>
@@ -88,5 +99,48 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 			<div height="400px">f</div>
 		</center>
 	</borderlayout>
+	<anchornav id="nav7" name="none" positionFixed="false">
+		<label value="nav7: follows the native box g, or the box h of an html component, once it has the name"/>
+	</anchornav>
+	<button id="renameG" label="nav7: name = g" onClick='nav7.setName("g")'/>
+	<button id="redrawG" label="redraw the box g" onClick="hostG.invalidate()"/>
+	<button id="removeG" label="remove the box g" onClick="hostG.detach()"/>
+	<button id="renameH" label="nav7: name = h" onClick='nav7.setName("h")'/>
+	<anchornav id="nav8" name="g" positionFixed="false">
+		<label value="nav8: follows the native box g, which is after it"/>
+	</anchornav>
+	<div id="hostG">
+		<n:div data-anchornav-scroll="g" style="height: 60px; overflow: auto; border: 1px solid">
+			<n:div style="height: 200px">g</n:div>
+		</n:div>
+	</div>
+	<html><![CDATA[
+		<div id="boxH" data-anchornav-scroll="h" style="height: 60px; overflow: auto; border: 1px solid">
+			<div style="height: 200px">h</div>
+		</div>
+	]]></html>
+	<anchornav id="nav9" name="j" positionFixed="false">
+		<label value="nav9: follows the groupbox, which is closed at first"/>
+	</anchornav>
+	<groupbox id="boxJ" title="open me" open="false" contentStyle="overflow: auto; height: 60px" ca:data-anchornav-scroll="j">
+		<div height="200px">j</div>
+	</groupbox>
+	<window id="win" border="normal">
+		<caption>
+			<anchornav id="nav10" name="k" positionFixed="false">
+				<label value="nav10: follows the box k; the caption is redrawn alone"/>
+			</anchornav>
+		</caption>
+		<div id="boxK" height="60px" style="overflow: auto; border: 1px solid" ca:data-anchornav-scroll="k">
+			<div height="200px">k</div>
+		</div>
+	</window>
+	<button id="closable" label="closable" onClick="win.setClosable(!win.isClosable())"/>
+	<anchornav id="nav11" name="l" positionFixed="false">
+		<label value="nav11: the idspace of its name has no DOM, it follows the page"/>
+	</anchornav>
+	<idspace mold="nodom" ca:data-anchornav-scroll="l">
+		<label value="l"/>
+	</idspace>
 	<div height="1500px"/>
 </zk>
