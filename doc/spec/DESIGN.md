@@ -165,7 +165,7 @@ datebox and timebox always render a `size` on the `<input>` (`Datebox` defaults 
 | **combobox, bandbox** (free-text) | keep the default / container-fill width. Content-hug would resize the box on every keystroke while typing — jarring. |
 | **spinner, doublespinner** (numeric) | keep the default / container-fill width (numeric length is unbounded and typed). |
 
-datebox/timebox use `flex: 1 1 auto` (basis = `size`, and they still **fill** an `hflex`/width-forced root — forms are unaffected); daterangebox uses `flex: 0 1 auto` because its two side-by-side inputs must not grow.
+datebox, timebox and daterangebox inputs use `flex: 1 1 auto`: the basis is `size` (datebox, timebox) or the content (daterangebox), and they still **fill** an `hflex`/width-forced root, a daterangebox's two inputs sharing the extra room, so the button stays at the right edge.
 
 This is a deliberate divergence from MUI, whose single `OutlinedInput` fills its container (or the UA default) with left-aligned text and no content-hug. MUI has no opinion on a *standalone* date field's width; Marble sizes it to its content so a bare date/time field reads as one compact field rather than a fixed box with dead space, and long formats are never clipped. See contracts `datebox.md` / `timebox.md` / `daterangebox.md`.
 
