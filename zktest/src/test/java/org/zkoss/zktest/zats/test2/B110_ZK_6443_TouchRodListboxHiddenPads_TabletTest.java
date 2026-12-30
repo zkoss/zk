@@ -45,5 +45,13 @@ public class B110_ZK_6443_TouchRodListboxHiddenPads_TabletTest extends TabletWeb
 		waitResponse();
 		int bottomPad = Integer.parseInt(getEval("'' + zk.Widget.$('$lb').$n('bpad').offsetHeight"));
 		assertTrue(bottomPad > 0, "height of the pad that stands for the rows not loaded yet: " + bottomPad);
+
+		String lastRow = "zk.Widget.$('$lb').lastItem.getLabel()";
+		for (int i = 0; i < 20 && !"New item".equals(getEval(lastRow)); i++) {
+			eval("zk.Widget.$('$lb').ebody.scrollTop = 1e6");
+			sleep(500);
+			waitResponse();
+		}
+		assertEquals("New item", getEval(lastRow), "the last row after scrolling to the end");
 	}
 }
