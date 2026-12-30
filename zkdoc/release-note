@@ -51,6 +51,7 @@ ZK 11.0.0
   ZK-6465: Daterangebox: with a set width or hflex, the calendar button is not at the right edge (Marble)
   ZK-6461: renderdefer: in Marble the placeholder of a widget with a width or height is a large rotating ellipse that covers its neighbours
   ZK-6458: Barcodescanner and client MVVM ship a second copy of ZXing and zone.js in their JavaScript
+  ZK-6262: Video: crossorigin is not sent to the client by setCrossorigin, and is rendered without its opening quote
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
