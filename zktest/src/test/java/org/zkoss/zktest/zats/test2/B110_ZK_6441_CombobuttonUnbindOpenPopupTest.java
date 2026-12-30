@@ -47,6 +47,19 @@ public class B110_ZK_6441_CombobuttonUnbindOpenPopupTest extends WebDriverTestCa
 	}
 
 	@Test
+	public void menubarIsRedrawnWhileItsMenuIsOpen() {
+		connect();
+		waitResponse();
+		for (int i = 0; i < 2; i++) {
+			click(jq("$menu").find("a").eq(0));
+			waitResponse();
+			assertFalse(jq(".z-error").exists(), "error box: " + jq(".z-error").text());
+			assertEquals("false", getEval("'' + zk.Widget.$('$menu').menupopup.isOpen()"));
+			assertEquals("0", getEval("'' + (zul.menu._nOpen || 0)"), "no menupopup is counted as open");
+		}
+	}
+
+	@Test
 	public void serverRedrawsTheParentOfAFlexCombobutton() {
 		connect();
 		waitResponse();
