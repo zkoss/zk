@@ -286,6 +286,26 @@ function _cmOffset(el: HTMLElement): zk.Offset {
 	} while (el);
 	return [l, t];
 }
+// Where `el` is laid out on the page: unlike cmOffset(), it follows the scroll of the containers;
+// unlike revisedOffset(), it leaves out the CSS transform of `el`, which e.g. centers the slider's tip
+function _pageOffset(el: HTMLElement): zk.Offset {
+	var ofs = zk(el).cmOffset(),
+		parent = el.offsetParent;
+	if (!parent) return ofs; // fixed
+
+	if (parent != document.body) {
+		ofs = zk(parent).revisedOffset();
+		ofs[0] += parent.clientLeft - parent.scrollLeft + el.offsetLeft;
+		ofs[1] += parent.clientTop - parent.scrollTop + el.offsetTop;
+	}
+	if (jq(el).css('position') != 'absolute') {
+		for (var p = el.parentElement; p && p != parent; p = p.parentElement) {
+			ofs[0] -= p.scrollLeft;
+			ofs[1] -= p.scrollTop;
+		}
+	}
+	return ofs;
+}
 // Derived from Position.positionedOffset of Prototype 1.5.0, (c) 2005-2007 Sam Stephenson, MIT license
 function _posOffset(el: HTMLElement): zk.Offset {
 	if (zk.webkit && el instanceof HTMLTableRowElement && el.cells.length)
@@ -924,14 +944,18 @@ export class JQZK {
 		var el = this.jq[0],
 			oldx = el.style.left, oldy = el.style.top,
 			x2 = Math.ceil(zk.parseFloat(oldx)),
-			y2 = Math.ceil(zk.parseFloat(oldy));
-		// ZK-6422: cmOffset() rounds, so use whole pixels; not 0, as the page may scroll
+			y2 = Math.ceil(zk.parseFloat(oldy)),
+			hidden = !this.isVisible() && !this.offsetWidth();
+		// ZK-6422: offsetLeft and offsetTop round, so use whole pixels; not 0, as the page may scroll
 		el.style.left = jq.px(x2);
 		el.style.top = jq.px(y2);
+		if (hidden) el.style.display = '';
 
-		var ofs1 = this.cmOffset();
+		// ZK-6425: not cmOffset(), which ignores the scroll of a container
+		var ofs1 = _pageOffset(el);
 		ofs1 = [x - ofs1[0] + x2, y - ofs1[1] + y2];
 
+		if (hidden) el.style.display = 'none';
 		el.style.left = oldx; el.style.top = oldy;
 		return ofs1;
 	}

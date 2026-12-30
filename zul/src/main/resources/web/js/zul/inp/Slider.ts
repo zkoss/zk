@@ -486,7 +486,7 @@ export class Slider extends zul.Widget {
 
 	/** @internal */
 	_snap(x: number, y: number): zk.Offset {
-		var btn = this.$n('btn'), ofs = zk(this.$n()).cmOffset();
+		var btn = this.$n('btn'), ofs = zk(this.$n()).revisedOffset();
 		ofs = zk(btn).toStyleOffset(ofs[0], ofs[1]);
 		if (x <= ofs[0]) {
 			x = ofs[0];
@@ -804,7 +804,7 @@ export class Slider extends zul.Widget {
 		wgt.updateFormData(curpos);
 	
 		var isVertical = wgt.isVertical(),
-			ofs = zk(wgt.$n()).cmOffset(),
+			ofs = zk(wgt.$n()).revisedOffset(),
 			totalLen = isVertical ? wgt._getHeight() : wgt._getWidth(),
 			x = totalLen > 0 ? ((curpos - wgt._minpos) * totalLen) / (wgt._maxpos - wgt._minpos) : 0;
 		if (!isDecimal)
