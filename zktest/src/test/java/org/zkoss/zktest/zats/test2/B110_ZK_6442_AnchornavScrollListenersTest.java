@@ -159,4 +159,30 @@ public class B110_ZK_6442_AnchornavScrollListenersTest extends WebDriverTestCase
 		assertEquals("0", scrollListeners(scrollNode, "nav5"));
 		assertEquals("1", scrollListeners("window", "nav5"));
 	}
+
+	@Test
+	public void windowIsFollowedAgainAfterTheContainerIsRemoved() {
+		connect();
+		waitResponse();
+		click(jq("$addC"));
+		waitResponse();
+		assertEquals("0", scrollListeners("window", "nav3"));
+
+		click(jq("$removeC"));
+		waitResponse();
+		assertEquals("1", scrollListeners("window", "nav3"));
+	}
+
+	@Test
+	public void centerRegionAfterTheAnchornavIsFollowed() {
+		connect();
+		waitResponse();
+		String scrollNode = "zk.Widget.$('$centerF').getCaveNode()";
+		assertEquals("1", scrollListeners(scrollNode, "nav6"));
+		assertEquals("0", scrollListeners("window", "nav6"));
+
+		eval("zk.Widget.$('$layoutF').rerender(-1)");
+		assertEquals("1", scrollListeners(scrollNode, "nav6"));
+		assertEquals("0", scrollListeners("window", "nav6"));
+	}
 }

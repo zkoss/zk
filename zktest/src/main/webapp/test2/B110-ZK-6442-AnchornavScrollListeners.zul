@@ -21,6 +21,8 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 		4. Reload. Click "nav: name = b", "nav2: name = none" or "redraw nav2". Nothing on the page shows the result:
 		   the automated test counts the scroll listeners on the window and on the boxes, and those of nav4, which is after its box.
 		5. Click "nav5: name = e", then "nav5: name = none". The automated test counts the scroll listeners on the center region.
+		6. Click "add the container c", then "remove the container c". nav3 follows the page again.
+		7. nav6 is before the center region that it follows. The automated test redraws that region.
 	</label>
 	<div id="host">
 		<anchornav id="nav" name="none" positionFixed="false">
@@ -58,6 +60,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 			boxC.setParent(hostC);
 		]]></attribute>
 	</button>
+	<button id="removeC" label="remove the container c" onClick="hostC.getChildren().clear()"/>
 	<div id="hostC"/>
 	<separator/>
 	<div id="boxD" height="60px" style="overflow: auto; border: 1px solid" ca:data-anchornav-scroll="d">
@@ -75,6 +78,14 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	<borderlayout height="100px" width="300px">
 		<center id="centerE" autoscroll="true" ca:data-anchornav-scroll="e">
 			<div height="400px">e</div>
+		</center>
+	</borderlayout>
+	<anchornav id="nav6" name="f" positionFixed="false">
+		<label value="nav6: follows the center region f, which is after it"/>
+	</anchornav>
+	<borderlayout id="layoutF" height="100px" width="300px">
+		<center id="centerF" autoscroll="true" ca:data-anchornav-scroll="f">
+			<div height="400px">f</div>
 		</center>
 	</borderlayout>
 	<div height="1500px"/>
