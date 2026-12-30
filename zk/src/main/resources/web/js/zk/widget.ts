@@ -1729,6 +1729,7 @@ new zul.wnd.Window({
 	 * @protected
 	 */
 	setHflex_(hflex?: string | boolean): void {
+		const wasMin = this._nhflex! < 0;
 		this._nhflex = (true === hflex || 'true' == hflex) ? 1 : hflex == 'min' ? -65500 : zk.parseInt(hflex);
 		if (this._nhflex < 0 && hflex != 'min')
 			this._nhflex = 0;
@@ -1747,7 +1748,13 @@ new zul.wnd.Window({
 				if (!this._nvflex)
 					_unlistenFlex(this);
 			} else {
-				if (this._cssflex) delete this._cssFlexApplied;
+				if (this._cssflex) {
+					if (this._cssFlexApplied) this._cssFlexApplied = {flexApplied: false};
+					if (wasMin && this._nhflex > 0) { // the size of min is no longer valid
+						delete this._hflexsz;
+						this.setFlexSize_({width: 'auto'}, true);
+					}
+				}
 				_listenFlex(this);
 			}
 		}
@@ -1769,6 +1776,7 @@ new zul.wnd.Window({
 	 * @protected
 	 */
 	setVflex_(vflex?: string | boolean): void {
+		const wasMin = this._nvflex! < 0;
 		this._nvflex = (true === vflex || 'true' == vflex) ? 1 : vflex == 'min' ? -65500 : zk.parseInt(vflex);
 		if (this._nvflex < 0 && vflex != 'min')
 			this._nvflex = 0;
@@ -1784,7 +1792,13 @@ new zul.wnd.Window({
 				if (!this._nhflex)
 					_unlistenFlex(this);
 			} else {
-				if (this._cssflex) delete this._cssFlexApplied;
+				if (this._cssflex) {
+					if (this._cssFlexApplied) this._cssFlexApplied = {flexApplied: false};
+					if (wasMin && this._nvflex > 0) { // the size of min is no longer valid
+						delete this._vflexsz;
+						this.setFlexSize_({height: 'auto'}, true);
+					}
+				}
 				_listenFlex(this);
 			}
 		}
