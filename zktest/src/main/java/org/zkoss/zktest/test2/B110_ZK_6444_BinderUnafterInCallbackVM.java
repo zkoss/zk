@@ -14,10 +14,14 @@ package org.zkoss.zktest.test2;
 import org.zkoss.bind.annotation.Command;
 import org.zkoss.bind.annotation.ToClientCommand;
 
-@ToClientCommand({"once", "gone"})
+@ToClientCommand({"once", "again", "gone"})
 public class B110_ZK_6444_BinderUnafterInCallbackVM {
 	@Command
 	public void once() {
+	}
+
+	@Command
+	public void again() {
 	}
 
 	@Command

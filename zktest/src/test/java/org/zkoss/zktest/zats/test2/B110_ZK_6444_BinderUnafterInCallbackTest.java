@@ -31,6 +31,17 @@ public class B110_ZK_6444_BinderUnafterInCallbackTest extends WebDriverTestCase 
 	}
 
 	@Test
+	public void afterFollowingUnAfterInsideCallbackKeepsIt() {
+		connect();
+		waitResponse();
+		for (int i = 1; i <= 3; i++) {
+			click(jq("$again"));
+			waitResponse();
+			assertEquals(String.valueOf(i), jq("$againOut").text());
+		}
+	}
+
+	@Test
 	public void unAfterThenDetachInsideCallbackRaisesNoError() {
 		connect();
 		waitResponse();
