@@ -53,6 +53,7 @@ ZK 11.0.0
   ZK-6458: Barcodescanner and client MVVM ship a second copy of ZXing and zone.js in their JavaScript
   ZK-6262: Video: crossorigin is not sent to the client by setCrossorigin, and is rendered without its opening quote
   ZK-6268: tree: client ROD keeps showing the rows of an earlier scroll position when an AU response is handled just before the scroll event
+  ZK-6463: Upgrade third-party dependencies with known vulnerabilities
 
 * Upgrade Notes
   + zk-bom no longer manages the version of the Atlantic theme (deprecated since ZK 10.0.0), so a Maven
@@ -79,6 +80,7 @@ ZK 11.0.0
     method it wants directly.
   + The META-INF/LICENSE of client-bind and the SBOM no longer list zone.js 0.11.8: only the bundled
     zone.js 0.15.0 ships. ts-custom-error 3.3.1 (MIT), part of the bundled ZXing, stays listed for zkmax.
+  + Upgrade DOMPurify to 3.5.2 to fix CVE-2026-140391 and CVE-2026-144292
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice
