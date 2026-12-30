@@ -56,6 +56,8 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
+	_adbsBlurOff?: boolean;
+	/** @internal */
 	_autodisable?: string;
 
 	/**
@@ -243,6 +245,7 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 			var doDisable = (): void => {
 					if (this.desktop) {
 						jq(this.$n()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
+						if (!value && this._adbsBlurOff) ADBS._listenBlur(this);
 						// B70-ZK-2059: Initialize or clear upload when disabled attribute changes.
 						if (this._upload)
 							value ? _cleanUpld(this) : _initUpld(this);
@@ -543,39 +546,32 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 export class ADBS extends zk.Object {
 	/** @internal */
 	_ads: zul.LabelImageWidgetWithAutodisable[];
-	/** @internal */
-	_perms: zul.LabelImageWidgetWithAutodisable[];
 	/**
 	 * @param ads - the widgets to re-enable on the next server response
-	 * @param perms - the widgets that stay disabled, and only listen to `onBlur` again
-	 * on the next server response
 	 */
-	constructor(ads: zul.LabelImageWidgetWithAutodisable[], perms: zul.LabelImageWidgetWithAutodisable[] = []) {
+	constructor(ads: zul.LabelImageWidgetWithAutodisable[]) {
 		super();
 		this._ads = ads;
-		this._perms = perms;
 	}
 
 	/**
-	 * Re-enables the pending widgets, and lets all the disabled widgets listen to
-	 * `onBlur` again; it is called once when the server responds.
+	 * Re-enables the pending widgets; it is called once when the server responds.
 	 */
 	onResponse(): void {
 		for (var ads = this._ads, ad: zul.LabelImageWidgetWithAutodisable | undefined; ad = ads.shift();) {
 			// B60-ZK-1176: distinguish from other usages
 			ad.setDisabled(false, {adbs: false, skip: true});
-			this._listenBlur(ad);
+			if (zk.chrome) ADBS._listenBlur(ad);
 		}
-		for (const perm of this._perms.splice(0))
-			this._listenBlur(perm);
 		zWatch.unlisten({onResponse: this});
 	}
 
 	/** @internal */
-	_listenBlur(ad: zul.LabelImageWidgetWithAutodisable): void { //ZK-2739: prevent chrome fire onBlur event after autodisabled
+	static _listenBlur(ad: zul.LabelImageWidgetWithAutodisable): void {
 		const n = ad.$n();
+		ad._adbsBlurOff = false;
 		// domListen_ does not de-duplicate, and a redrawn widget listens already
-		if (zk.chrome && n) ad.domUnlisten_(n, 'onBlur', 'doBlur_').domListen_(n, 'onBlur', 'doBlur_');
+		if (n) ad.domUnlisten_(n, 'onBlur', 'doBlur_').domListen_(n, 'onBlur', 'doBlur_');
 	}
 
 	/**
@@ -590,7 +586,6 @@ export class ADBS extends zk.Object {
 	static autodisable(wgt: zul.LabelImageWidgetWithAutodisable): void {
 		var ads: string[] | string | undefined = wgt._autodisable,
 			aded: zul.LabelImageWidgetWithAutodisable[] | undefined,
-			perms: zul.LabelImageWidgetWithAutodisable[] = [],
 			uplder: zul.Upload | undefined;
 		if (ads) {
 			ads = ads.split(',');
@@ -609,24 +604,25 @@ export class ADBS extends zk.Object {
 						wgt._autodisable_self = true;
 					}
 					if (ad && !ad._disabled) {
-						// onResponse listens again: each widget is queued in perms or aded below
-						if (zk.chrome && wgt.inServer) ad.domUnlisten_(ad.$n()!, 'onBlur', 'doBlur_'); //ZK-2739: prevent chrome fire onBlur event after autodisabled
+						if (zk.chrome && ad == wgt) { //ZK-2739: prevent chrome fire onBlur event after autodisabled
+							ad.domUnlisten_(ad.$n()!, 'onBlur', 'doBlur_');
+							ad._adbsBlurOff = true; // until it is enabled again
+						}
 						// B60-ZK-1176: distinguish from other usages
 						ad.setDisabled(true, {adbs: true, skip: true});
 						if (wgt.inServer) {
-							if (perm) {
+							if (perm)
 								ad.smartUpdate('disabled', true);
-								perms.push(ad);
-							} else if (!aded) aded = [ad];
+							else if (!aded) aded = [ad];
 							else aded.push(ad);
 						}
 					}
 				}
 			}
 		}
-		if (aded || perms.length) {
-			const adbs = new zul.wgt.ADBS(aded ?? [], perms);
-			if (aded && uplder) {
+		if (aded) {
+			const adbs = new zul.wgt.ADBS(aded);
+			if (uplder) {
 				uplder._aded = adbs;
 				wgt._uplder = uplder;//zul.Upload.sendResult came on it.
 			} else if (wgt.isListen('onClick', {asapOnly: true}))

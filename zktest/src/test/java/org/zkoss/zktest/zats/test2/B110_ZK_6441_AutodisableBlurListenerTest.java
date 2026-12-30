@@ -73,6 +73,18 @@ public class B110_ZK_6441_AutodisableBlurListenerTest extends WebDriverTestCase 
 	public void focusReturnsToThePermanentlyDisabledOpener() {
 		connect();
 		waitResponse();
+		openThenClose();
+	}
+
+	@Test
+	public void focusReturnsToTheOpenerAfterAnEarlierResponse() {
+		connect();
+		waitResponse();
+		eval("window.earlierResponse = true");
+		openThenClose();
+	}
+
+	private void openThenClose() {
 		click(jq("$opener"));
 		waitResponse();
 		assertEquals("true", getEval("'' + zk.Widget.$('$opener').isDisabled()"));
@@ -80,5 +92,37 @@ public class B110_ZK_6441_AutodisableBlurListenerTest extends WebDriverTestCase 
 		waitResponse();
 		sleep(500);
 		assertEquals("opener", getEval("(zk.Widget.$(document.activeElement) || {}).id || 'none'"));
+	}
+
+	@Test
+	public void buttonEnabledWithoutAResponseFiresOnBlur() {
+		assertBlurAfterEnabledByTheClient("Button");
+	}
+
+	@Test
+	public void linkEnabledWithoutAResponseFiresOnBlur() {
+		assertBlurAfterEnabledByTheClient("A");
+	}
+
+	@Test
+	public void toolbarbuttonEnabledWithoutAResponseFiresOnBlur() {
+		assertBlurAfterEnabledByTheClient("Toolbarbutton");
+	}
+
+	private void assertBlurAfterEnabledByTheClient(String widgetClass) {
+		connect();
+		waitResponse();
+		eval("(function () { window.blurs = 0;"
+				+ " var w = window.added = new zul.wgt." + widgetClass + "({label: 'added', autodisable: '+self'});"
+				+ " w.listen({onBlur: function () { window.blurs++; }}); zk.Widget.$('$box').appendChild(w); })()");
+		click(jq("$box").children().first());
+		waitResponse();
+		assertEquals("true", getEval("'' + window.added.isDisabled()"));
+		eval("jq('$other')[0].focus()");
+		assertEquals("0", getEval("'' + window.blurs"), "onBlur of a button that disabled itself");
+		eval("(function () { window.added.setDisabled(false); window.blurs = 0; window.added.$n().focus(); })()");
+		click(jq("$other"));
+		waitResponse();
+		assertEquals("1", getEval("'' + window.blurs"));
 	}
 }
