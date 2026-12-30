@@ -393,6 +393,9 @@ function mtAU(): void {
 			}
 		try {
 			wgt = create(undefined, inf[1] as never);
+		} catch (e) {
+			mountFailed(e); // go on, or zk.mounting stays true and nothing is sent any more
+			continue;
 		} finally {
 			if (filter && _wgt_$) Widget.$ = _wgt_$;
 		}
@@ -402,6 +405,16 @@ function mtAU(): void {
 			return; //mtAU has been scheduled for later execution
 	}
 	mtAU0();
+}
+
+function mountFailed(e: unknown): void {
+	if (e instanceof Error) {
+		e.message = 'Failed to mount: ' + e.message;
+		zk.error(e);
+	} else zk.error('Failed to mount: ' + (e as string));
+	setTimeout(function () {
+		throw e;
+	}, 0);
 }
 
 function mtAU0(): void {
@@ -635,13 +648,7 @@ export namespace mount_global {
 			doAuCmds(aucmds);
 		} catch (e) {
 			zk.mounting = false;
-			if (e instanceof Error) {
-				e.message = 'Failed to mount: ' + e.message;
-				zk.error(e);
-			} else zk.error('Failed to mount: ' + (e as string));
-			setTimeout(function () {
-				throw e;
-			}, 0);
+			mountFailed(e);
 		}
 	}
 

@@ -15,10 +15,28 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 	<label multiline="true">
 		1. Click "load a missing package". An error box says that it failed to load, and "check" still answers.
 		2. Reload the page, click "load a missing script" and do the same check.
+		3. Reload the page, click "break zul.inp", then "add a datebox". An error box appears, and "check" still answers.
+		4. Click "repair", then "add a datebox". A datebox appears.
+		5. Do 3 and 4 again with "break zul.db".
 	</label>
 	<button id="pkg" label="load a missing package" w:onClick="zk.load('b110zkk3.nosuch')"/>
 	<button id="script" label="load a missing script"
 		w:onClick="zk.loadScript('/b110-zk-k3-no-such-context/nosuch.js', 'b110zkk3.script')"/>
+	<button id="breakInp" label="break zul.inp" w:onClick="b110K3Broken = 'zul.inp'"/>
+	<button id="breakDb" label="break zul.db" w:onClick="b110K3Broken = 'zul.db'"/>
+	<button id="repair" label="repair" w:onClick="b110K3Broken = ''"/>
+	<button id="add" label="add a datebox" onClick="host.appendChild(new Datebox())"/>
 	<button id="check" label="check" onClick='out.setValue("alive")'/>
 	<label id="out"/>
+	<div id="host"/>
+	<script><![CDATA[
+		var b110K3Broken = '';
+		zk.afterMount(function () {
+			var uri = zk.ajaxResourceURI;
+			zk.ajaxResourceURI = function (path) {
+				return b110K3Broken && path == '/js/' + b110K3Broken + '.wpd' ? '/b110-zk-k3-no-such-context/nosuch.wpd'
+					: uri.apply(this, arguments);
+			};
+		});
+	]]></script>
 </zk>

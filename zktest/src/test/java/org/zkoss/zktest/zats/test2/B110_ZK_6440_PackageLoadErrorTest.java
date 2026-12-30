@@ -12,6 +12,7 @@ Copyright (C) 2026 Potix Corporation. All Rights Reserved.
 package org.zkoss.zktest.zats.test2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,40 @@ public class B110_ZK_6440_PackageLoadErrorTest extends WebDriverTestCase {
 		waitForTheReport();
 		assertEquals("0", getEval("'' + zk.loading"));
 		assertTrue(jq(".z-error").exists(), "the failure is reported");
+	}
+
+	@Test
+	public void clicksAreSentAfterAPackageOfANewComponentFailed() {
+		aBrokenPackageDoesNotHaltTheEngine("breakDb");
+	}
+
+	@Test
+	public void clicksAreSentAfterAPackageThatAnotherOneNeedsFailed() {
+		aBrokenPackageDoesNotHaltTheEngine("breakInp");
+	}
+
+	private void aBrokenPackageDoesNotHaltTheEngine(String breakIt) {
+		connect();
+		waitResponse();
+		assertEquals("false,false", getEval("zk.isLoaded('zul.db', true) + ',' + zk.isLoaded('zul.inp', true)"),
+				"the page must not have loaded the packages of a datebox yet");
+		click(jq("$" + breakIt));
+		click(jq("$add"));
+		waitForTheReport();
+		assertTrue(jq(".z-error").exists(), "the failure is reported");
+		assertEquals("0 false", getEval("zk.loading + ' ' + !!zk.mounting"), "nothing is waited for any more");
+		eval("jq('.z-error').remove()");
+		click(jq("$check"));
+		waitResponse();
+		assertEquals("alive", jq("$out").text());
+
+		click(jq("$repair"));
+		click(jq("$add"));
+		waitResponse();
+		for (int i = 0; i < 60 && !jq("@datebox").exists(); i++)
+			sleep(100);
+		assertTrue(jq("@datebox").exists(), "the packages are loaded again when they are needed");
+		assertFalse(jq(".z-error").exists());
 	}
 
 	@Test
