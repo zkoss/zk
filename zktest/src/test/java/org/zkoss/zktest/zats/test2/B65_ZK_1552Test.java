@@ -41,6 +41,7 @@ public class B65_ZK_1552Test extends WebDriverTestCase {
 			click(wgt.$n("btn"));
 			waitResponse();
 			center.scrollTop(center.scrollHeight());
+			waitResponse();
 			center.scrollTop(0);
 			assertFalse(jq(wgt.$n("pp")).isVisible(), "should not show the " + comp + " popup");
 		}

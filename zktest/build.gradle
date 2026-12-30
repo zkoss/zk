@@ -211,6 +211,7 @@ task testGroupForkJVMTestOnly(type: Test) {
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
 	systemProperty "zkWebdriverSkipTrailingWait", "true"
+	systemProperty "zkWebdriverIdleWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -234,6 +235,7 @@ task testWCAGOnly(type: Test) {
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
 	systemProperty "zkWebdriverSkipTrailingWait", "true"
+	systemProperty "zkWebdriverIdleWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -273,6 +275,7 @@ task testIceBlueOnly(type: Test) {
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
 	systemProperty "zkWebdriverSkipTrailingWait", "true"
+	systemProperty "zkWebdriverIdleWait", "true"
 
 	// a way to pass -Dtags=...
 	options {
@@ -338,6 +341,7 @@ test {
 	systemProperty "zkWebdriverContextPath", "/zktest"
 	systemProperty "zkWebdriverTestURLPackage", "org.zkoss.zktest.zats"
 	systemProperty "zkWebdriverSkipTrailingWait", "true"
+	systemProperty "zkWebdriverIdleWait", "true"
 	// prints the JVM-wide state a class leaves for the next class in its JVM; zk.xml's F80_ZK_3351ClassLoader sets 3762-labels at every webapp start
 	systemProperty "zkWebdriverGlobalStateReport", "true"
 	systemProperty "zkWebdriverGlobalStateIgnoredKeys", "3762-labels"
