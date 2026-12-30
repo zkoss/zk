@@ -66,10 +66,8 @@ Copyright (C) 2018 Potix Corporation. All Rights Reserved.
 		<separator height="15px"/>
 		<hlayout>
 			<zscript><![CDATA[
-				import java.net.URL;
 				import org.zkoss.image.AImage;
-				URL url = new URL("https://upload.wikimedia.org/wikipedia/en/3/36/Characters.png");
-				AImage img = new AImage(url);
+				AImage img = new AImage("t", desktop.webApp.getResourceAsStream("/test2/img/F86-ZK-3962.jpg"));
 			]]></zscript>
 			<cropper id="cr3" content="${img}" onCrop="img3.setContent(event.getMedia())" toolbarVisible="true"/>
 			<image id="img3" />
