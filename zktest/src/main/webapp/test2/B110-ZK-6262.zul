@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6262.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 13:30:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Inspect the three video elements. Their "crossorigin" is: use-credentials, anonymous, and no such attribute.
+		2. Click the buttons from left to right. After each click the first video element has the value on the button.
+		   After "invalid" it is anonymous, and after "null" the attribute is gone.
+	</label>
+	<video id="credentials" src="/test2/F86-ZK-3845.mp4" width="200px" crossorigin="use-credentials"/>
+	<video id="anonymous" src="/test2/F86-ZK-3845.mp4" width="200px" crossorigin="anonymous"/>
+	<video id="none" src="/test2/F86-ZK-3845.mp4" width="200px"/>
+	<separator/>
+	<button id="toAnonymous" label="anonymous" onClick='credentials.setCrossorigin("anonymous"); lbl.setValue(credentials.getCrossorigin());'/>
+	<button id="toCredentials" label="use-credentials" onClick='credentials.setCrossorigin("use-credentials"); lbl.setValue(credentials.getCrossorigin());'/>
+	<button id="toInvalid" label="invalid" onClick='credentials.setCrossorigin("foo"); lbl.setValue(credentials.getCrossorigin());'/>
+	<button id="toNull" label="null" onClick='credentials.setCrossorigin(null); lbl.setValue("" + credentials.getCrossorigin());'/>
+	<label id="lbl"/>
+</zk>
