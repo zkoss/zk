@@ -4181,6 +4181,17 @@ new zul.wnd.Window({
 	}
 
 	/**
+	 * Called when this widget is bound as part of the content that ROD (render on demand)
+	 * keeps out of the DOM tree. In this case {@link Widget.bind_} is not called.
+	 * @see {@link unbindRod_}
+	 * @since 11.0.0
+	 * @protected
+	 */
+	bindRod_(): void {
+		// for override
+	}
+
+	/**
 	 * Returns the page that this widget belongs to. If no ancestor is a page,
 	 * the desktop's body page is returned (created on first use), so this
 	 * widget must be bound to a desktop.
@@ -6903,6 +6914,7 @@ zk.Widget.getClass('cool'); //widget name
 		this._bind0(wgt);
 		if (!wgt.z_rod)
 			wgt.z_rod = 9; //Bug 2948829: don't use true which is used by real ROD, such as combo-rod.js
+		wgt.bindRod_();
 
 		for (var child = wgt.firstChild; child; child = child.nextSibling)
 			this._bindrod(child);
@@ -6925,8 +6937,9 @@ zk.Widget.getClass('cool'); //widget name
 	static _unbindrod(wgt: zk.Widget, nest?: boolean, keepRod?: boolean): void {
 		this._unbind0(wgt);
 
-		if (!nest || wgt.z_rod === 9) { //Bug 2948829: don't delete value set by real ROD
-			if (!keepRod) delete wgt.z_rod;
+		// ZK-6444: the content of a real ROD, such as a closed popup, is unbound too
+		if (!nest || wgt.z_rod) {
+			if (!keepRod && (!nest || wgt.z_rod === 9)) delete wgt.z_rod; //Bug 2948829: don't delete value set by real ROD
 
 			for (var child = wgt.firstChild; child; child = child.nextSibling) {
 				this._unbindrod(child, true, keepRod);
