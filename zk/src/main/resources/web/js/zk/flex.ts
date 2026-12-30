@@ -31,6 +31,11 @@ declare module '@zk/widget' {
 
 const blockLevelComputedDisplays: Set<string> = new Set(['block', 'flex', 'grid', 'flow-root', 'table', 'table-row', 'list-item']);
 
+function _addFlexClass(jqContainer: JQuery, isRow: boolean): void {
+	jqContainer.removeClass(isRow ? 'z-flex-column' : 'z-flex-row')
+		.addClass('z-flex').addClass(isRow ? 'z-flex-row' : 'z-flex-column');
+}
+
 function _getTextSize(zkc: zk.JQZK, zkp: zk.JQZK, zkpOffset: zk.Offset): zk.Offset {
 	let $zkc = zkc.jq,
 		$prev = $zkc.prev(),
@@ -670,7 +675,7 @@ export namespace flex_global {
 				const fcWgt: zk.Widget & {_cssflexContainer?: boolean} | undefined = zk.$(fContainer),
 					fcJQ = jq(fContainer);
 				if (fcWgt && fcWgt._cssflexContainer && !fcJQ.hasClass('z-flex') /* fix for B95-ZK-4764.zul */) {
-					fcJQ.addClass('z-flex').addClass(zFlex.getFlexInfo(wgt).isFlexRow ? 'z-flex-row' : 'z-flex-column');
+					_addFlexClass(fcJQ, zFlex.getFlexInfo(wgt).isFlexRow);
 				}
 				if (fContainer && fcJQ.hasClass('z-flex'))
 					_fixContentSizedFlex(fContainer, ctl);
@@ -703,6 +708,10 @@ export namespace flex_global {
 					dim = isRow ? 'width' : 'height',
 					flex = flexs[isRow ? 1 : 0];
 
+				if (!(flex && flex > 0) && jqFcc.hasClass(flexItemClass)) { // laid out in the other direction before
+					jqFcc.removeClass(flexItemClass);
+					fcc.style.flexGrow = '';
+				}
 				if (flex && flex > 0) {
 					isAllMin = false;
 					jqFcc.addClass(flexItemClass);
@@ -749,7 +758,7 @@ export namespace flex_global {
 				if (fcWgt) {
 					fcWgt._cssflexContainer = true;
 				}
-				jq(fContainer).addClass('z-flex').addClass(isRow ? 'z-flex-row' : 'z-flex-column');
+				_addFlexClass(jq(fContainer), isRow);
 			} else {
 				if (fcWgt) {
 					delete fcWgt._cssflexContainer;
@@ -791,9 +800,11 @@ export namespace flex_global {
 				if (!w._cssFlexApplied) notApplied.push(w);
 			}
 			let fContainer = pwgt instanceof zk.Page ? pwgt.$n() : pwgt.getFlexContainer_(),
+				jqContainer = jq(fContainer),
 				isHorizontal = o == 'h',
 				flexInfo = zFlex.getFlexInfo(wgt),
-				isRow = flexInfo.isFlexRow,
+				// undo the direction laid out, which the items may no longer have
+				isRow = jqContainer.hasClass('z-flex') ? jqContainer.hasClass('z-flex-row') : flexInfo.isFlexRow,
 				fccs = flexInfo.flexContainerChildren,
 				cwgts = flexInfo.childrenWidgets,
 				noSibFlex = true,
@@ -833,7 +844,7 @@ export namespace flex_global {
 			if (clearAllSiblings || noSibFlex) {
 				const fcWgt: zk.Widget & {_cssflexContainer?: boolean} | undefined = zk.$(fContainer);
 				if (fcWgt) delete fcWgt._cssflexContainer;
-				jq(fContainer).removeClass('z-flex').removeClass(isRow ? 'z-flex-row' : 'z-flex-column').removeClass('z-flex-content');
+				jqContainer.removeClass('z-flex').removeClass(isRow ? 'z-flex-row' : 'z-flex-column').removeClass('z-flex-content');
 			}
 
 			wgt.afterClearFlex_();
@@ -847,9 +858,9 @@ export namespace flex_global {
 		 * them out.
 		 * @param wgt - a child of the widget whose flex container is examined
 		 * @returns `isFlexRow` is whether the container's main axis is the row
-		 * (the parent's {@link zk.Widget.getFlexDirection_}; if it gives none, a
-		 * container laid out in a row stays a row, and any other is guessed from
-		 * the `display` of the items), and
+		 * (the parent's {@link zk.Widget.getFlexDirection_}, or the guess made
+		 * from the `display` of the items outside a flex container if it gives
+		 * none), and
 		 * `flexContainerChildren` and `childrenWidgets` are the flex items and the
 		 * widgets inside them, in the same order
 		 */
@@ -863,7 +874,9 @@ export namespace flex_global {
 				fccs: HTMLElement[] = [],
 				cwgts: zk.Widget[] = [],
 				checkColumn = flexD == null,
-				toColumn = false;
+				toColumn = false,
+				// a flex container makes its items block-level: read the display they have without it
+				jqBlockified = checkColumn && jq(fContainer).hasClass('z-flex') ? jq(fContainer).removeClass('z-flex') : undefined;
 
 			for (let c: HTMLElement | undefined; fcc && cwgt;) { // assume cwgt -> fcc
 				c = cwgt.$n();
@@ -892,9 +905,9 @@ export namespace flex_global {
 				cwgt = cwgt.nextSibling;
 			}
 
+			jqBlockified?.addClass('z-flex');
 			if (flexD == null) {
-				// a flex container makes its items block-level: their display no longer tells the direction it has
-				isRow = !toColumn || (jq(fContainer).hasClass('z-flex-row') && fccs.some((n) => jq(n).hasClass('z-flex-item')));
+				isRow = !toColumn;
 				return {
 					isFlexRow: isRow,
 					flexContainerChildren: fccs,

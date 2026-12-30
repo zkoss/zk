@@ -74,4 +74,52 @@ public class B110_ZK_6440_ClearcssflexClearsSiblingsTest extends WebDriverTestCa
 		waitResponse();
 		assertTrue(jq("$added").outerHeight() > 100, "the added block has its share, its height is " + jq("$added").outerHeight());
 	}
+
+	@Test
+	public void blocksThatReplaceTheButtonsFollowALaterChange() {
+		connect();
+		waitResponse();
+		click(jq("$replace"));
+		waitResponse();
+		click(jq("$grow"));
+		waitResponse();
+		assertEquals(107, jq("$e").outerHeight(), 2);
+		assertEquals(53, jq("$f").outerHeight(), 2);
+		click(jq("$add"));
+		waitResponse();
+		assertEquals(80, jq("$e").outerHeight(), 2);
+		assertEquals(40, jq("$f").outerHeight(), 2);
+		assertEquals(40, jq("$g").outerHeight(), 2);
+		assertEquals(120, jq("$g").offsetTop() - jq("$e").offsetTop(), 2);
+	}
+
+	@Test
+	public void blockAddedBesideTheButtonsIsLaidOutAsAfterARedraw() {
+		connect();
+		waitResponse();
+		addThenRedraw("");
+	}
+
+	@Test
+	public void buttonWithoutVflexKeepsItsHeightWhenTheRowBecomesAColumn() {
+		connect();
+		waitResponse();
+		int natural = jq("$add2").outerHeight();
+		addThenRedraw("2");
+		assertEquals(natural, jq("$q").outerHeight(), 2);
+	}
+
+	private void addThenRedraw(String suffix) {
+		click(jq("$add" + suffix));
+		waitResponse();
+		String added = layoutOf("row" + suffix);
+		click(jq("$redraw" + suffix));
+		waitResponse();
+		assertEquals(layoutOf("row" + suffix), added);
+	}
+
+	private String layoutOf(String id) {
+		return getEval("Array.from(jq('$" + id + "')[0].children).map(function (n) {"
+				+ " return [n.offsetLeft, n.offsetTop, n.offsetWidth, n.offsetHeight].join(); }).join(' ')");
+	}
 }
