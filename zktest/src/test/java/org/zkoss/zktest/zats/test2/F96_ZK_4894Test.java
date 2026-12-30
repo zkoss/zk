@@ -26,6 +26,7 @@ public class F96_ZK_4894Test extends WebDriverTestCase {
 
 		final JQuery textbox = jq("@textbox");
 		click(textbox);
+		waitResponse(); // ZK ignores a blur until its timer after the mousedown has fired
 		blur(textbox);
 		waitResponse();
 
