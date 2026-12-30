@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6458.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 10:08:34 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Run zk.load('zkmax.barscanner') in the console: zkmax.barscanner.wpd holds "No MultiFormat Readers were able to detect the code" once.
+	</label>
+</zk>
