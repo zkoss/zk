@@ -66,6 +66,22 @@ public class B110_ZK_6442_ServerpushVisibilitychangeListenerTest extends WebDriv
 				+ "})()"));
 	}
 
+	// the client does not always get the stop command: a new push then replaces the old one
+	@Test
+	public void replacedServerPushLeavesTheDocument() {
+		connect();
+		waitResponse();
+		int before = visibilityListeners();
+		click(jq("$start"));
+		waitResponse();
+		waitUntilPushIs("object");
+
+		eval("window.b110E10 = " + PUSH);
+		eval("zkmax.cmsp.start(zk.Desktop.$().id, false, -1, -1, -1, false)");
+		assertEquals("false", getEval("'' + (window.b110E10 == " + PUSH + ")"), "a new push must replace the old one");
+		assertEquals(before + 1, visibilityListeners(), "listeners of the new push only");
+	}
+
 	private void waitUntilPushIs(String type) {
 		new WebDriverWait(driver, Duration.ofSeconds(10))
 				.until(d -> type.equals(getEval("typeof " + PUSH)));
