@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6459.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 10:25:44 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		The grids and listboxes are 500px wide, so each one stacks its cells.
+		1. The grid without rows and the listbox without items label their footer cells "Name", "Email" and "Note".
+		2. Click "update foot": the cell "Total: 2" is still labelled "Name".
+		3. Click "rerender name": "John" is still labelled "Name". Click "rerender email": "john@example.com" stays hidden.
+		4. Click "rerender foot", then "rerender rows": "Total: 2" and "John" stay labelled "Name", and "john@example.com" stays hidden.
+	</label>
+	<div width="500px">
+		<grid id="noRowsGrid" responsive="stacking">
+			<columns>
+				<column label="Name"/>
+				<column label="Email"/>
+				<column label="Note"/>
+			</columns>
+			<foot>
+				<footer id="gridFoot0" label="Count"/>
+				<footer id="gridFoot1" label="Sum"/>
+				<footer id="gridFoot2" label="Avg"/>
+			</foot>
+		</grid>
+		<separator/>
+		<listbox id="noItemsBox" responsive="stacking">
+			<listhead>
+				<listheader label="Name"/>
+				<listheader label="Email"/>
+				<listheader label="Note"/>
+			</listhead>
+			<listfoot>
+				<listfooter id="boxFoot0" label="Count"/>
+				<listfooter id="boxFoot1" label="Sum"/>
+				<listfooter id="boxFoot2" label="Avg"/>
+			</listfoot>
+		</listbox>
+		<separator/>
+		<grid id="rowsGrid" responsive="stacking">
+			<columns>
+				<column label="Name"/>
+				<column label="Email" responsiveVisible="false"/>
+				<column label="Note"/>
+			</columns>
+			<rows id="stackRows">
+				<row id="row1">
+					<cell id="nameCell"><label value="John"/></cell>
+					<cell id="emailCell"><label value="john@example.com"/></cell>
+					<label value="Engineering"/>
+				</row>
+			</rows>
+			<foot id="stackFoot">
+				<footer id="footCell" label="Total: 1"/>
+				<footer label="-"/>
+				<footer label="-"/>
+			</foot>
+		</grid>
+		<button id="updateFoot" label="update foot" onClick='footCell.setLabel("Total: 2")'/>
+		<button id="rerenderName" label="rerender name" onClick="Clients.evalJavaScript(&quot;zk.Widget.$('$nameCell').rerender()&quot;)"/>
+		<button id="rerenderEmail" label="rerender email" onClick="Clients.evalJavaScript(&quot;zk.Widget.$('$emailCell').rerender()&quot;)"/>
+		<button id="zclassFoot" label="rerender foot" onClick='stackFoot.setZclass("z-foot")'/>
+		<button id="zclassRows" label="rerender rows" onClick='stackRows.setZclass("z-rows")'/>
+	</div>
+</zk>
