@@ -351,7 +351,7 @@ zk.override(zk.Widget.prototype, _xWidget, {
 });
 var _jqEvent: Partial<JQuery.Event> = {},
 	_jqEventSpecial = {};
-zk.augment(jq.fn, {
+zk.augment<import('./dom').JQOverrides, Pick<import('./dom').JQOverrides, 'on' | 'off'>>(jq.fn, {
 	/**
 	 * Registers an event listener. For the ZK event names in {@link JQZK.eventTypes}
 	 * (`zmousedown`, `zmouseup`, `zmousemove`, `zdblclick` and `zcontextmenu`), it
@@ -359,8 +359,7 @@ zk.augment(jq.fn, {
 	 * event is converted to the corresponding mouse event before the listener is called.
 	 * Any other type is passed to jQuery.
 	 */
-	// @ts-expect-error: incompatible with the signature in the original jQuery
-	on: function (this: JQuery, type: string, selector, data: unknown, fn: unknown, ...rest: unknown[]) {
+	on: function (this: JQuery, type: string, selector: unknown, data: unknown, fn: unknown, ...rest: unknown[]) {
 		var evtType: string | undefined;
 		if ((evtType = zjq.eventTypes[type])) {
 			// refer to jquery on function for reassign args
@@ -390,7 +389,6 @@ zk.augment(jq.fn, {
 	/**
 	 * Unregisters an event listener registered by {@link on}.
 	 */
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	off: function (this: JQuery, type: string, selector: unknown, fn: unknown, ...rest: unknown[]) {
 		var evtType: string | undefined;
 		if ((evtType = zjq.eventTypes[type])) {

@@ -3470,20 +3470,7 @@ new zul.wnd.Window({
 			s = /*safe*/ this.getSclass();
 		if (!no || !no.zclass)
 			z = /*safe*/ this.getZclass();
-		let domClass = zUtl.encodeXMLAttribute(s ? z ? s + ' ' + z : s : z || ''),
-			n = this.$n();
-		// FIX ZK-5137: modifying sclass clears vflex="1 here to avoid circular dependency issue in ZK 10
-		if (n) {
-			const jqn = jq(n),
-				flexClasses = ['z-flex', 'z-flex-row', 'z-flex-column', 'z-flex-item'];
-			for (let i = 0, length = flexClasses.length; i < length; i++) {
-				const flexClass = flexClasses[i];
-				if (jqn.hasClass(flexClass)) {
-					domClass += ' ' + flexClass;
-				}
-			}
-		}
-		return domClass;
+		return zUtl.encodeXMLAttribute(s ? z ? s + ' ' + z : s : z || '');
 	}
 
 	/**
@@ -7596,13 +7583,42 @@ export namespace widget_global {
 		}
 	};
 }
-function _fixCommandName(prefix: string, cmd: string, opts: zk.EventOptions, prop: string): void {
+function _fixCommandName(evtnm: string, opts: zk.EventOptions, prop: 'duplicateIgnore' | 'repeatIgnore'): void {
 	if (opts[prop]) {
-		var ignores = {};
-		ignores[prefix + cmd] = true;
-		opts[prop] = ignores;
+		const ignores: Record<string, boolean> = {};
+		ignores[evtnm] = true;
+		opts[prop] = ignores as never; // zkmax/au.ts looks the event name up in it
 	}
 }
+/** @internal */
+export function _sendCommand(owner: {$view?: Widget; _lastcmd?: string}, prefix: string, cmd: string,
+	args: unknown, opts?: zk.EventOptions, timeout?: number): void {
+	const evtnm = prefix + cmd;
+	if (opts) {
+		_fixCommandName(evtnm, opts, 'duplicateIgnore');
+		_fixCommandName(evtnm, opts, 'repeatIgnore');
+	}
+	zAu.send(new zk.Event(owner.$view, evtnm, {cmd, args}, zk.copy({toServer: true}, opts)), timeout ?? 38);
+	owner._lastcmd = cmd;
+}
+zk._sendCommand = _sendCommand;
+/** @internal */
+export function _addAfterCommand(aftercmd: Record<string, CallableFunction[]>, cmd: string, fn: CallableFunction): void {
+	const ac = aftercmd[cmd];
+	if (!ac) aftercmd[cmd] = [fn];
+	else
+		ac.push(fn);
+}
+zk._addAfterCommand = _addAfterCommand;
+/** @internal */
+export function _removeAfterCommand(aftercmd: Record<string, CallableFunction[]>, cmd: string, fn: CallableFunction): void {
+	const ac = aftercmd[cmd];
+	for (let j = ac ? ac.length : 0; j--;) {
+		if (ac[j] == fn)
+			ac.splice(j, 1);
+	}
+}
+zk._removeAfterCommand = _removeAfterCommand;
 /**
  * The client-side service of a component that has `$ZKAUS$` (see
  * {@link Widget.$service}). It sends commands to the server by {@link command}
@@ -7646,12 +7662,8 @@ export class Service extends zk.Object {
 			cmd = this._lastcmd!;
 		}
 
-		if (typeof cmd === 'string') {
-			var ac = this._aftercmd![cmd];
-			if (!ac) this._aftercmd![cmd] = [fn];
-			else
-				ac.push(fn);
-		}
+		if (typeof cmd === 'string')
+			_addAfterCommand(this._aftercmd!, cmd, fn);
 		return this;
 	}
 
@@ -7662,11 +7674,7 @@ export class Service extends zk.Object {
 	 * @returns this service
 	 */
 	unAfter(cmd: string, fn: CallableFunction): this {
-		var ac = this._aftercmd![cmd];
-		for (var j = ac ? ac.length : 0; j--;) {
-			if (ac[j] == fn)
-				ac.splice(j, 1);
-		}
+		_removeAfterCommand(this._aftercmd!, cmd, fn);
 		return this;
 	}
 
@@ -7695,21 +7703,7 @@ export class Service extends zk.Object {
 		opts?: zk.EventOptions & {duplicateIgnore?: boolean; repeatIgnore?: boolean},
 		timeout?: number
 	): this {
-		var wgt = this.$view;
-		if (opts) {
-			if (opts.duplicateIgnore)
-				_fixCommandName('onAuServiceCommand$', cmd, opts, 'duplicateIgnore');
-			if (opts.repeatIgnore)
-				_fixCommandName('onAuServiceCommand$', cmd, opts, 'repeatIgnore');
-		}
-		zAu.send(new zk.Event(
-			wgt,
-			'onAuServiceCommand$' + cmd,
-			{cmd, args},
-			zk.copy({toServer: true}, opts)),
-			timeout ?? 38,
-		);
-		this._lastcmd = cmd;
+		_sendCommand(this, 'onAuServiceCommand$', cmd, args, opts, timeout);
 		return this;
 	}
 	/**

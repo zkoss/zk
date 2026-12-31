@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6464-G1AuSizing.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:17:30 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:n="native" xmlns:w="client">
+	<script><![CDATA[
+	var fireSized = zUtl.fireSized;
+	window.g1Sized = [];
+	zUtl.fireSized = function (wgt) {
+		g1Sized.push(wgt.id || wgt.uuid);
+		return fireSized.apply(this, arguments);
+	};
+	['addAft', 'addBfr', 'addChd'].forEach(function (cmd) {
+		var fn = zAu.cmd1[cmd];
+		zAu.cmd1[cmd] = function () {
+			g1Sized.push(cmd);
+			return fn.apply(this, arguments);
+		};
+	});
+	]]></script>
+	<zscript><![CDATA[
+	void add(Component parent, String id, Component before) {
+		Div child = new Div();
+		child.setId(id);
+		parent.insertBefore(child, before);
+	}
+	]]></zscript>
+	<label multiline="true">
+		Click an "add" button, then "show": it lists the AU command and the widgets zUtl.fireSized received.
+		With the parent hidden, the new child is listed, except after "before native"; with the parent shown,
+		the parent is listed.
+	</label>
+	<button id="show" label="show" w:onClick="jq('$out').text(g1Sized.join())"/>
+	<label id="out"/>
+	<separator/>
+	<button id="hAppend" label="add to hidden: append" w:onClick="g1Sized = []"
+		onClick='add(hParent, "hChild1", null)'/>
+	<button id="hBefore" label="add to hidden: before" w:onClick="g1Sized = []"
+		onClick='add(hParent, "hChild2", hFirst)'/>
+	<button id="hNative" label="add to hidden: before native" w:onClick="g1Sized = []"
+		onClick='add(hParent, "hChild3", hFirst.getNextSibling())'/>
+	<!-- hidden by CSS: visible="false" would make the new children ROD -->
+	<div id="hParent" style="display: none">
+		<div id="hFirst"/>
+		<n:span>native</n:span>
+	</div>
+	<separator/>
+	<button id="vAppend" label="add to shown: append" w:onClick="g1Sized = []"
+		onClick='add(vParent, "vChild1", null)'/>
+	<button id="vBefore" label="add to shown: before" w:onClick="g1Sized = []"
+		onClick='add(vParent, "vChild2", vFirst)'/>
+	<button id="vNative" label="add to shown: before native" w:onClick="g1Sized = []"
+		onClick='add(vParent, "vChild3", vFirst.getNextSibling())'/>
+	<div id="vParent">
+		<div id="vFirst"/>
+		<n:span>native</n:span>
+	</div>
+</zk>

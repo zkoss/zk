@@ -2080,6 +2080,35 @@ export class JQZK {
 jq.fn.zon = jq.fn.on;
 jq.fn.zoff = jq.fn.off;
 /**
+ * Resets the `src` of the iframes inside the matched elements to {@link JQZK.src0}, so the browser
+ * does not keep them alive (Bug 3076384). Installed as {@link JQZK.beforeHideOnUnbind} by
+ * domgecko.ts and domsafari.ts.
+ * @returns the jQuery object of the matched elements
+ * @internal
+ */
+export function _resetIframes(this: JQZK): unknown {
+	return this.jq.each(function () {
+		for (var ns = this.getElementsByTagName('iframe'), j = ns.length; j--;)
+			ns[j].src = zjq.src0;
+	});
+}
+zk._resetIframes = _resetIframes;
+/**
+ * The members of `jq.fn` that ZK overrides, in dom.ts and domtouch.ts, typed as the overrides
+ * take them: one override serves several of jQuery's overloads, so it cannot match their
+ * signatures. Passing `jq.fn` as this type checks that it still declares a matching overload.
+ * `init` is optional because jQuery's typings do not declare it.
+ * @internal
+ */
+export interface JQOverrides {
+	init?(this: JQuery, sel: string | zk.Widget | HTMLElement, ctx: unknown, ...rest: unknown[]): JQuery;
+	replaceWith(this: JQuery, w: unknown, desktop: zk.Desktop, skipper: zk.Skipper): JQuery;
+	on(this: JQuery, type: string, selector: string | undefined, data: unknown, fn: CallableFunction, ...rest: unknown[]): JQuery;
+	off(this: JQuery, type: string, selector: string | undefined, fn: CallableFunction, ...rest: unknown[]): JQuery;
+	bind(this: JQuery, types: string, data: unknown, fn: CallableFunction): JQuery;
+	unbind(this: JQuery, types: string, fn: CallableFunction): JQuery;
+}
+/**
  * @class jq
  * @import jq.Event
  * @import zk.Widget
@@ -2215,7 +2244,7 @@ jq.fn.zoff = jq.fn.off;
  *
  * @author tomyeh
  */
-var _jq /** original jQuery */ = zk.augment(jq.fn, {
+var _jq /** original jQuery */ = zk.augment<JQOverrides, JQOverrides>(jq.fn, {
 	init(sel: string | zk.Widget | HTMLElement, ctx, ...rest: unknown[]): JQuery {
 		if (ctx === zk) {
 			if (typeof sel == 'string'
@@ -2248,7 +2277,6 @@ var _jq /** original jQuery */ = zk.augment(jq.fn, {
 	 * @param skipper - the skipper. It is optional.
 	 * @returns the jq object of the matched elements
 	 */
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	replaceWith(w: zk.Widget | unknown, desktop: zk.Desktop, skipper: zk.Skipper): JQuery {
 		if (!(w instanceof zk.Widget))
 			return (_jq['replaceWith'] as CallableFunction).bind(this)(w, desktop, skipper) as JQuery;
@@ -2257,21 +2285,17 @@ var _jq /** original jQuery */ = zk.augment(jq.fn, {
 		if (n) w.replaceHTML(n, desktop, skipper);
 		return this;
 	},
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	on(type: string, selector: string | undefined, data, fn: CallableFunction, ...rest: unknown[]): JQuery {
 		type = zjq.eventTypes[type] ?? type;
 		return this.zon(type, selector, data, fn, ...rest);
 	},
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	off(type: string, selector: string | undefined, fn: CallableFunction, ...rest: unknown[]): JQuery {
 		type = zjq.eventTypes[type] || type;
 		return this.zoff(type, selector, fn, ...rest);
 	},
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	bind(types: string, data: unknown, fn: CallableFunction): JQuery {
 		return this.on(types, undefined, data, fn);
 	},
-	// @ts-expect-error: incompatible with the signature in the original jQuery
 	unbind: function (types: string, fn: CallableFunction): JQuery {
 		return this.off(types, undefined, fn);
 	}
@@ -2956,6 +2980,16 @@ export interface EventKeyData extends EventMetaData {
 	/** The value of `KeyboardEvent.key`, normalized to the standard key names. */
 	key: string | undefined;
 }
+function _metaDataOf(src: Partial<EventMetaData>): EventMetaData {
+	var inf: EventMetaData = {
+		which: src.which || 0
+	};
+	if (src.altKey) inf.altKey = true;
+	if (src.ctrlKey) inf.ctrlKey = true;
+	if (src.shiftKey) inf.shiftKey = true;
+	if (src.metaKey) inf.metaKey = true;
+	return inf;
+}
 /** @internal */
 export const _JQEvent = {
 	/**
@@ -3032,14 +3066,7 @@ export const _JQEvent = {
 	 * @see {@link zk.Event.data}
 	 */
 	metaData(this: JQuery.Event): EventMetaData {
-		var inf: EventMetaData = {
-			which: this.which || 0
-		};
-		if (this.altKey) inf.altKey = true;
-		if (this.ctrlKey) inf.ctrlKey = true;
-		if (this.shiftKey) inf.shiftKey = true;
-		if (this.metaKey) inf.metaKey = true;
-		return inf;
+		return _metaDataOf(this);
 	}
 };
 zk.copy(jq.Event.prototype, _JQEvent);
@@ -3082,14 +3109,7 @@ export const _JQEventStatic = {
 	 * @returns the meta data
 	 */
 	filterMetaData(data: EventMetaData): EventMetaData {
-		var inf: EventMetaData = {
-			which: data.which || 0
-		};
-		if (data.altKey) inf.altKey = true;
-		if (data.ctrlKey) inf.ctrlKey = true;
-		if (data.shiftKey) inf.shiftKey = true;
-		if (data.metaKey) inf.metaKey = true;
-		return inf;
+		return _metaDataOf(data);
 	},
 	/**
 	 * Converts a DOM event to a ZK event ({@link zk.Event}). The name of the ZK event

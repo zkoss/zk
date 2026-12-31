@@ -133,6 +133,11 @@ declare global {
 
 		// fix JQuery.unmousewheel() type error.
 		unmousewheel(handler: JQueryMousewheel.JQueryMousewheelEventHandler): JQuery;
+		// declared first, so an unannotated handler keeps the jQuery event type
+		mousewheel(handler: JQueryMousewheel.JQueryMousewheelEventHandler): JQuery;
+		// for handlers that take a zk.Event; jquery-mousewheel passes (event, delta, deltaX, deltaY)
+		mousewheel(handler: (evt: import('./evt').Event, delta: number, deltaX: number, deltaY: number) => void): this;
+		unmousewheel(handler: (evt: import('./evt').Event, delta: number, deltaX: number, deltaY: number) => void): this;
 
 		/**
 		 * Removes all matched elements from the DOM.

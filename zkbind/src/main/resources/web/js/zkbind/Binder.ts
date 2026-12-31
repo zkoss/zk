@@ -104,14 +104,6 @@ export function $(n: string | HTMLElement | zk.Event | JQuery.Event, opts?: Bind
 }
 zkbind.$ = $;
 
-function _fixCommandName(prefix: string, cmd: string, opts: zk.EventOptions, prop: 'duplicateIgnore' | 'repeatIgnore'): void {
-	if (opts[prop]) {
-		var ignores: Record<string, boolean> = {};
-		ignores[prefix + cmd] = true;
-		opts[prop] = ignores as never;
-	}
-}
-
 // see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
 function encodeRFC5987ValueChars(str: string | string[]): string {
 	return encodeURIComponent(str).replace(/['()]/g, escape).replace(/\*/g, '%2A').replace(/%(?:7C|60|5E)/g, unescape);
@@ -219,10 +211,7 @@ export class Binder extends zk.Object {
 			cmd = this._lastcmd!;
 		}
 
-		var ac = this._aftercmd![cmd as string];
-		if (!ac) this._aftercmd![cmd as string] = [fn];
-		else
-			ac.push(fn);
+		zk._addAfterCommand(this._aftercmd!, cmd as string, fn);
 		return this;
 	}
 
@@ -232,11 +221,7 @@ export class Binder extends zk.Object {
 	 * @param fn - the function to execute
 	 */
 	unAfter(cmd: string, fn: CallableFunction): this {
-		var ac = this._aftercmd![cmd];
-		for (var j = ac ? ac.length : 0; j--;) {
-			if (ac[j] == fn)
-				ac.splice(j, 1);
-		}
+		zk._removeAfterCommand(this._aftercmd!, cmd, fn);
 		return this;
 	}
 
@@ -265,15 +250,7 @@ export class Binder extends zk.Object {
 	 * @param timeout - the time (milliseconds) to wait before sending the request.
 	 */
 	command(cmd: string, args?: Record<string, unknown>, opts?: zk.EventOptions, timeout?: number): this {
-		var wgt = this.$view;
-		if (opts) {
-			if (opts.duplicateIgnore)
-				_fixCommandName('onBindCommand$', cmd, opts, 'duplicateIgnore');
-			if (opts.repeatIgnore)
-				_fixCommandName('onBindCommand$', cmd, opts, 'repeatIgnore');
-		}
-		zAu.send(new zk.Event(wgt, 'onBindCommand$' + cmd, { cmd: cmd, args: args }, zk.copy({ toServer: true }, opts)), timeout != undefined ? timeout : 38);
-		this._lastcmd = cmd;
+		zk._sendCommand(this, 'onBindCommand$', cmd, args, opts, timeout);
 		return this;
 	}
 
@@ -285,15 +262,7 @@ export class Binder extends zk.Object {
 	 * @param timeout - the time (milliseconds) to wait before sending the request.
 	 */
 	globalCommand(cmd: string, args?: Record<string, unknown>, opts?: zk.EventOptions, timeout?: number): this {
-		var wgt = this.$view;
-		if (opts) {
-			if (opts.duplicateIgnore)
-				_fixCommandName('onBindGlobalCommand$', cmd, opts, 'duplicateIgnore');
-			if (opts.repeatIgnore)
-				_fixCommandName('onBindGlobalCommand$', cmd, opts, 'repeatIgnore');
-		}
-		zAu.send(new zk.Event(wgt, 'onBindGlobalCommand$' + cmd, { cmd: cmd, args: args }, zk.copy({ toServer: true }, opts)), timeout != undefined ? timeout : 38);
-		this._lastcmd = cmd;
+		zk._sendCommand(this, 'onBindGlobalCommand$', cmd, args, opts, timeout);
 		return this;
 	}
 

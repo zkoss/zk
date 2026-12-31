@@ -104,6 +104,7 @@ ZK 11.0.0
     + ZK-6370: Add Error Prone and tighten Checkstyle in zk and zkcml, and fail only on new findings
     + ZK-6377: Count lint suppressions per file and require a rule and a reason on each new one in zk and zkcml
     + ZK-6466: Wait in zktest and zephyr-test until the page is idle instead of for a fixed time
+    + ZK-6464: Remove duplicated client code across zk and zkcml widgets
 
    --------
 ZK 11.0.0-Beta
