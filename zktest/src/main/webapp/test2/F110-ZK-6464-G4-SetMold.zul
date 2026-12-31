@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G4-SetMold.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Wed Dec 30 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		With the tablet UI (a tablet, or tablet emulation and org.zkoss.zkmax.tablet.ui.disabled=false),
+		click the four buttons.
+		- Expected: the checkbox turns into a switch, the paging takes the "os" look and the grid gets a paging bar.
+		- Expected: the combobutton keeps its "default" look, not "toolbar".
+	</label>
+	<hlayout>
+		<button id="cbMold" label="checkbox to switch" onClick='cb.setMold("switch")'/>
+		<button id="pgMold" label="paging to os" onClick='pg.setMold("os")'/>
+		<button id="gridMold" label="grid to paging" onClick='grid.setMold("paging")'/>
+		<button id="cbtnMold" label="combobutton to toolbar" onClick='cbtn.setMold("toolbar")'/>
+	</hlayout>
+	<checkbox id="cb" label="checkbox"/>
+	<paging id="pg" totalSize="100" pageSize="10"/>
+	<grid id="grid">
+		<rows>
+			<row><label value="row"/></row>
+		</rows>
+	</grid>
+	<combobutton id="cbtn" label="combobutton"/>
+	<toolbar>
+		<toolbarbutton label="toolbarbutton"/>
+	</toolbar>
+	<hbox>
+		<label value="box"/>
+	</hbox>
+	<listbox mold="select">
+		<listitem label="option"/>
+	</listbox>
+</zk>

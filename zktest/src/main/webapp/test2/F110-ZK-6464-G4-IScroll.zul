@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G4-IScroll.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Wed Dec 30 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<custom-attributes org.zkoss.zul.nativebar="false" scope="page"/>
+	<zscript><![CDATA[
+		void fill(Component parent) {
+			for (int i = 0; i < 20; i++) {
+				Div row = new Div();
+				row.setHeight("30px");
+				new Label("added " + i).setParent(row);
+				row.setParent(parent);
+			}
+		}
+	]]></zscript>
+	<label multiline="true">
+		With the tablet UI (a tablet, or tablet emulation and org.zkoss.zkmax.tablet.ui.disabled=false):
+		1. Click each "add" button. Expected: the box can be swiped up and down to the last added row.
+		2. Click each "detach" button. Expected: the box disappears without an error.
+		3. The "native bar" tabbox, groupbox, window and panel keep the browser's own scrollbar.
+	</label>
+	<hlayout>
+		<button id="gbAdd" label="add groupbox" onClick="fill(gb)"/>
+		<button id="winAdd" label="add window" onClick="fill(win)"/>
+		<button id="pnlAdd" label="add panel" onClick="fill(pc)"/>
+		<button id="tpAdd" label="add tabpanel" onClick="fill(tp)"/>
+		<button id="acAdd" label="add accordion" onClick="fill(ac)"/>
+	</hlayout>
+	<hlayout>
+		<button id="gbDetach" label="detach groupbox" onClick="gb.detach()"/>
+		<button id="winDetach" label="detach window" onClick="win.detach()"/>
+		<button id="pnlDetach" label="detach panel" onClick="pnl.detach()"/>
+		<button id="tpDetach" label="detach tabpanel" onClick="tp.detach(); tpTab.detach()"/>
+		<button id="acDetach" label="detach accordion" onClick="ac.detach(); acTab.detach()"/>
+	</hlayout>
+	<hlayout>
+		<groupbox id="gb" width="180px" height="200px" contentStyle="overflow:auto">
+			<caption label="groupbox"/>
+			<div height="30px">row</div>
+		</groupbox>
+		<window id="win" title="window" border="normal" width="180px" height="200px" contentStyle="overflow:auto">
+			<div height="30px">row</div>
+		</window>
+		<panel id="pnl" title="panel" border="normal" width="180px" height="200px">
+			<panelchildren id="pc" style="overflow:auto">
+				<div height="30px">row</div>
+			</panelchildren>
+		</panel>
+		<tabbox width="180px" height="200px">
+			<tabs>
+				<tab id="tpTab" label="tabpanel"/>
+			</tabs>
+			<tabpanels>
+				<tabpanel id="tp" style="overflow:auto">
+					<div height="30px">row</div>
+				</tabpanel>
+			</tabpanels>
+		</tabbox>
+		<tabbox mold="accordion" width="180px" height="250px">
+			<tabs>
+				<tab id="acTab" label="accordion"/>
+			</tabs>
+			<tabpanels>
+				<tabpanel id="ac" style="overflow:auto">
+					<div height="30px">row</div>
+				</tabpanel>
+			</tabpanels>
+		</tabbox>
+	</hlayout>
+	<tabbox width="180px" height="100px">
+		<custom-attributes org.zkoss.zul.nativebar="true"/>
+		<tabs>
+			<tab label="native bar"/>
+		</tabs>
+		<tabpanels>
+			<tabpanel id="nb" style="overflow:auto">
+				<div height="300px">row</div>
+			</tabpanel>
+		</tabpanels>
+	</tabbox>
+	<hlayout>
+		<groupbox id="gbNb" width="180px" height="100px" contentStyle="overflow:auto">
+			<custom-attributes org.zkoss.zul.nativebar="true"/>
+			<caption label="native bar"/>
+			<div height="300px">row</div>
+		</groupbox>
+		<window id="winNb" title="native bar" border="normal" width="180px" height="100px" contentStyle="overflow:auto">
+			<custom-attributes org.zkoss.zul.nativebar="true"/>
+			<div height="300px">row</div>
+		</window>
+		<panel id="pnlNb" title="native bar" border="normal" width="180px" height="100px">
+			<custom-attributes org.zkoss.zul.nativebar="true"/>
+			<panelchildren style="overflow:auto">
+				<div height="300px">row</div>
+			</panelchildren>
+		</panel>
+	</hlayout>
+</zk>

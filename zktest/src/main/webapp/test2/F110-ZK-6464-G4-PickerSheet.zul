@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G4-PickerSheet.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 16:57:45 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		With the tablet UI on an Android tablet (or tablet emulation with an Android user agent):
+		1. Open the datebox and each timebox, turn the hour and the minute wheel, press OK. Expected: the input shows the chosen time.
+		The datebox and the hh:mm:ss a timebox have an AM/PM wheel, the HH:mm and HH:mm a timeboxes have none.
+		2. Open the combobox and the timepicker, tap the second item. Expected: the input and the label beside it show that item.
+		The combobox also shows "true" in a second label, from its onOpen listener.
+		3. Open the two other dateboxes. Expected: the yyyy/MM/dd HH one has an hour wheel only, the yyyy/MM/dd one has none.
+	</label>
+	<datebox id="db" format="yyyy/MM/dd hh:mm a" width="250px"
+			onCreate='self.value = new java.text.SimpleDateFormat("yyyyMMdd HHmm").parse("20241225 1030")'/>
+	<datebox id="db2" format="yyyy/MM/dd HH" width="250px"/>
+	<datebox id="db3" format="yyyy/MM/dd" width="250px"/>
+	<timebox id="tb1" format="HH:mm"
+			onCreate='self.value = new java.text.SimpleDateFormat("HHmm").parse("1030")'/>
+	<timebox id="tb2" format="hh:mm:ss a"
+			onCreate='self.value = new java.text.SimpleDateFormat("HHmm").parse("1030")'/>
+	<timebox id="tb3" format="HH:mm a"
+			onCreate='self.value = new java.text.SimpleDateFormat("HHmm").parse("1030")'/>
+	<hlayout>
+		<combobox id="cb" onChange='cbOut.value = self.value'
+				onOpen='cbOpen.value = "" + event.isOpen()'>
+			<comboitem label="One"/>
+			<comboitem id="cbi2" label="Two"/>
+			<comboitem label="Three"/>
+		</combobox>
+		<label id="cbOut"/>
+		<label id="cbOpen"/>
+	</hlayout>
+	<hlayout>
+		<timepicker id="tp" format="HH:mm"
+				onChange='tpOut.value = new java.text.SimpleDateFormat("HH:mm").format(self.value)'/>
+		<label id="tpOut"/>
+	</hlayout>
+</zk>

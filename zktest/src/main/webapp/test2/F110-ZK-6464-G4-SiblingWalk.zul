@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G4-SiblingWalk.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 18:03:26 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client" xmlns:ca="client/attribute">
+	<label multiline="true">
+		It requires za11y.
+		1. Focus a child of each widget below and press the arrow keys.
+		2. The focus moves to the next or previous child, skipping hidden ones (and disabled ones in the Toolbar, Tabbox, Fisheyebar and Stepbar).
+		3. In the last Toolbar, no child can take the focus: an arrow key must leave the focus where it is, and the page must not freeze.
+	</label>
+	<script><![CDATA[
+		window.g42 = {
+			key: null,
+			label: function () {
+				var el = document.activeElement, w = zk.Widget.$(el);
+				if (!w || w == zk.Widget.$(document.body)) return el ? el.tagName : 'none';
+				return (w.id || w.widgetName) + (el.id == w.uuid ? '' : el.id.indexOf(w.uuid + '-') == 0 ? el.id.substring(w.uuid.length) : '/' + el.tagName);
+			},
+			focus: function (spec) {
+				var i = spec.indexOf('-'), w = zk.Widget.$('$' + (i < 0 ? spec : spec.substring(0, i)));
+				(i < 0 ? w.$n() : w.$n(spec.substring(i + 1))).focus();
+				g42.key = null;
+				g42.fired = null;
+				return g42.label();
+			},
+			record: function () {
+				var k = g42.key;
+				return g42.label() + (!k ? ' no-key' : k.defaultPrevented ? ' prevented' : '')
+					+ (g42.fired ? ' onKeyDown(' + g42.fired + ')' : '');
+			}
+		};
+		// ZK stops a handled key at document: only a capture listener on window sees each one
+		window.addEventListener('keydown', function (e) { g42.key = e; }, true);
+	]]></script>
+	<toolbar id="tbA">
+		<toolbarbutton id="ta1" label="a1"/>
+		<toolbarbutton id="ta2" label="a2" visible="false"/>
+		<toolbarbutton id="ta3" label="a3"/>
+		<toolbarbutton id="ta4" label="a4" disabled="true"/>
+		<toolbarbutton id="ta5" label="a5"/>
+	</toolbar>
+	<toolbar id="tbO">
+		<toolbarbutton id="to1" label="o1"/>
+	</toolbar>
+	<toolbar id="tbS">
+		<toolbarbutton id="ts1" label="s1"/>
+		<toolbarbutton id="ts2" label="s2" visible="false"/>
+		<toolbarbutton id="ts3" label="s3" disabled="true"/>
+	</toolbar>
+	<toolbar id="tbN">
+		<toolbarbutton id="tn1" label="n1"/>
+		<div id="tnd">
+			<button id="tnb1" label="nb1"/>
+			<button id="tnb2" label="nb2"/>
+		</div>
+		<toolbarbutton id="tn3" label="n3"/>
+	</toolbar>
+	<tabbox id="tabA">
+		<tabs>
+			<tab id="tA1" label="A1"/>
+			<tab id="tA2" label="A2" visible="false"/>
+			<tab id="tA3" label="A3"/>
+			<tab id="tA4" label="A4" disabled="true"/>
+			<tab id="tA5" label="A5"/>
+		</tabs>
+		<tabpanels>
+			<tabpanel/>
+			<tabpanel/>
+			<tabpanel/>
+			<tabpanel/>
+			<tabpanel/>
+		</tabpanels>
+	</tabbox>
+	<tabbox id="tabO">
+		<tabs>
+			<tab id="tO1" label="O1"/>
+		</tabs>
+		<tabpanels>
+			<tabpanel/>
+		</tabpanels>
+	</tabbox>
+	<tabbox id="tabS">
+		<tabs>
+			<tab id="tS1" label="S1"/>
+			<tab id="tS2" label="S2" visible="false"/>
+			<tab id="tS3" label="S3" disabled="true"/>
+		</tabs>
+		<tabpanels>
+			<tabpanel/>
+			<tabpanel/>
+			<tabpanel/>
+		</tabpanels>
+	</tabbox>
+	<grid id="gA" width="400px">
+		<columns>
+			<column id="gc1" label="1"/>
+			<column id="gc2" label="2" visible="false"/>
+			<column id="gc3" label="3"/>
+			<column id="gc4" label="4" ca:aria-hidden="true"/>
+			<column id="gc5" label="5"/>
+		</columns>
+	</grid>
+	<grid id="gO" width="400px">
+		<columns>
+			<column id="go1" label="1"/>
+		</columns>
+	</grid>
+	<listbox id="lb" checkmark="true" multiple="true" width="400px">
+		<listhead>
+			<listheader id="lh1" label="1"/>
+			<listheader id="lh2" label="2" visible="false"/>
+			<listheader id="lh3" label="3"/>
+		</listhead>
+		<listitem>
+			<listcell id="lc1" label="a"/>
+			<listcell id="lc2" label="b"/>
+			<listcell id="lc3" label="c"/>
+		</listitem>
+	</listbox>
+	<tree id="tr" checkmark="true" multiple="true" width="400px">
+		<treecols>
+			<treecol id="tc1" label="1"/>
+			<treecol id="tc2" label="2" visible="false"/>
+			<treecol id="tc3" label="3"/>
+		</treecols>
+		<treechildren>
+			<treeitem>
+				<treerow>
+					<treecell id="tce1" label="a"/>
+					<treecell id="tce2" label="b"/>
+					<treecell id="tce3" label="c"/>
+				</treerow>
+			</treeitem>
+		</treechildren>
+	</tree>
+	<organigram id="og" width="600px">
+		<orgchildren>
+			<orgitem id="oRoot" label="root" open="true">
+				<orgchildren>
+					<orgitem id="o0" label="o0" visible="false"/>
+					<orgitem id="o1" label="o1"/>
+					<orgitem id="o2" label="o2" visible="false"/>
+					<orgitem id="o3" label="o3"/>
+					<orgitem id="o4" label="o4" disabled="true"/>
+					<orgitem id="o5" label="o5"/>
+				</orgchildren>
+			</orgitem>
+		</orgchildren>
+	</organigram>
+	<linelayout id="ll">
+		<lineitem id="li1"/>
+		<lineitem id="li2">
+			<label id="la1" value="a1"/>
+			<label id="la2" value="a2"/>
+		</lineitem>
+		<lineitem id="li3" visible="false">
+			<label id="lc" value="c"/>
+		</lineitem>
+		<lineitem id="li4">
+			<label id="ld1" value="d1" visible="false"/>
+			<label id="ld2" value="d2"/>
+		</lineitem>
+		<lineitem id="li5" opposite="true">
+			<label id="le1" value="e1"/>
+			<label id="le2" value="e2"/>
+		</lineitem>
+	</linelayout>
+	<linelayout id="llO">
+		<lineitem id="lo">
+			<label id="lo1" value="o1"/>
+		</lineitem>
+	</linelayout>
+	<navbar id="nbA" orient="horizontal">
+		<navitem id="n1" label="n1"/>
+		<navitem id="n2" label="n2" visible="false"/>
+		<navseparator id="nsep"/>
+		<navitem id="n3" label="n3"/>
+		<navitem id="n4" label="n4" disabled="true"/>
+		<navitem id="n5" label="n5"/>
+	</navbar>
+	<navbar id="nbO" orient="horizontal">
+		<navitem id="no1" label="o1"/>
+	</navbar>
+	<navbar id="nbS" orient="horizontal">
+		<navitem id="ns1" label="s1"/>
+		<navseparator/>
+		<navitem id="ns2" label="s2" visible="false"/>
+	</navbar>
+	<fisheyebar id="fbA" style="position: relative">
+		<fisheye id="f1" label="f1"/>
+		<fisheye id="f2" label="f2" visible="false"/>
+		<fisheye id="f3" label="f3"/>
+		<fisheye id="f4" label="f4" w:onBind="this._disabled = true"/>
+		<fisheye id="f5" label="f5"/>
+	</fisheyebar>
+	<fisheyebar id="fbO" style="position: relative">
+		<fisheye id="fo1" label="o1"/>
+	</fisheyebar>
+	<fisheyebar id="fbS" style="position: relative">
+		<fisheye id="fs1" label="s1"/>
+		<fisheye id="fs2" label="s2" visible="false"/>
+		<fisheye id="fs3" label="s3" w:onBind="this._disabled = true"/>
+	</fisheyebar>
+	<stepbar id="sbA" linear="false">
+		<step id="s1" title="s1"/>
+		<step id="s2" title="s2" visible="false"/>
+		<step id="s3" title="s3"/>
+		<step id="s4" title="s4" w:onBind="this._disabled = true"/>
+		<step id="s5" title="s5"/>
+	</stepbar>
+	<stepbar id="sbO" linear="false">
+		<step id="so1" title="o1"/>
+	</stepbar>
+	<stepbar id="sbS" linear="false">
+		<step id="ss1" title="s1"/>
+		<step id="ss2" title="s2" visible="false"/>
+		<step id="ss3" title="s3" w:onBind="this._disabled = true"/>
+	</stepbar>
+	<toolbar id="tbX" w:onKeyDown="g42.fired = this.id">
+		<toolbarbutton id="tx1" label="x1" w:onBind="this._disabled = true"/>
+	</toolbar>
+	<toolbar id="tbXN" w:onKeyDown="g42.fired = this.id">
+		<div id="txd" w:onBind="this._disabled = true">
+			<button id="txb" label="xb"/>
+		</div>
+	</toolbar>
+</zk>
