@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G4-A11yMessages.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 12:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		It requires za11y and a screen reader.
+		1. Move the focus to each dot of the carousel. They must be announced as "Go to slide 1" to "Go to slide 3".
+		2. Click the next arrow. "Slide 2 of 3" must be announced.
+		3. Move the focus to the "..." button of the breadcrumb. It must be announced as "Show 3 more".
+		4. Move the focus to the close button of the chip without a label. It must be announced as "Remove".
+		5. Move to the first slide of the carousel. It must be announced as "Slide 1 of 3".
+	</label>
+	<carousel id="cr" width="320px" height="120px">
+		<carouselitem id="ci1">one</carouselitem>
+		<carouselitem>two</carouselitem>
+		<carouselitem>three</carouselitem>
+	</carousel>
+	<breadcrumb id="bc" maxItems="3">
+		<breadcrumbitem label="A" href="#a"/>
+		<breadcrumbitem label="B" href="#b"/>
+		<breadcrumbitem label="C" href="#c"/>
+		<breadcrumbitem label="D" href="#d"/>
+		<breadcrumbitem label="E" href="#e"/>
+		<breadcrumbitem label="F"/>
+	</breadcrumb>
+	<chip id="chip" closable="true"/>
+</zk>

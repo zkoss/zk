@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?script content="zk.tabletUIEnabled = true;"?>
+<!--
+F110-ZK-6464-G4-SetMoldPageScript.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+		Thu Dec 31 17:30:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		On a desktop browser (the page script turns the tablet UI on after zkmax has loaded), click the four buttons.
+		- Expected: the page shows no error.
+		- Expected: the box turns vertical, the checkbox turns into a switch, the paging takes the "os" look and the grid gets a paging bar.
+	</label>
+	<hlayout>
+		<button id="boxMold" label="box to vertical" onClick='box.setOrient("vertical")'/>
+		<button id="cbMold" label="checkbox to switch" onClick='cb.setMold("switch")'/>
+		<button id="pgMold" label="paging to os" onClick='pg.setMold("os")'/>
+		<button id="gridMold" label="grid to paging" onClick='grid.setMold("paging")'/>
+	</hlayout>
+	<box id="box" orient="horizontal">
+		<label value="box"/>
+	</box>
+	<checkbox id="cb" label="checkbox"/>
+	<paging id="pg" totalSize="100" pageSize="10"/>
+	<grid id="grid">
+		<rows>
+			<row><label value="row"/></row>
+		</rows>
+	</grid>
+	<toolbar>
+		<toolbarbutton label="toolbarbutton"/>
+	</toolbar>
+	<listbox mold="select">
+		<listitem label="option"/>
+	</listbox>
+</zk>
