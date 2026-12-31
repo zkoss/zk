@@ -33,59 +33,16 @@ export class Doublebox extends zul.inp.NumberInputWidget<number> {
 	override coerceFromString_(value: string | undefined): zul.inp.CoerceFromStringResult | number | undefined {
 		if (!value) return undefined;
 
-		var info = zk.fmt.Number.unformat(this._format!, value, false, this._localizedSymbols),
-			raw = info.raw,
-			val = parseFloat(raw),
-			valstr = '' + val,
-			valind = valstr.indexOf('.'),
-			rawind = raw.indexOf('.');
-
-		if (isNaN(val) || !valstr.includes('e')) {
-			if (rawind == 0) {
-				raw = '0' + raw;
-				++rawind;
-			}
-
-			if (rawind >= 0 && raw.substring(raw.substring(rawind + 1) as unknown as number) && valind < 0) {
-				valind = valstr.length;
-				valstr += '.';
-			}
-
-			var len = raw.length,
-				vallen = valstr.length;
-
-			if (valind >= 0 && valind < rawind) {
-				vallen -= valind;
-				len -= rawind;
-				for (var zerolen = rawind - valind; zerolen-- > 0;)
-					valstr = '0' + valstr;
-			}
-
-			if (vallen < len) {
-				for (var zerolen = len - vallen; zerolen-- > 0;)
-					valstr += '0';
-			}
-
-			if (isNaN(val) || (raw != valstr && raw != '-' + valstr && !raw.includes('e'))) { //1e2: assumes OK
-				if (!isNaN(val) && raw != valstr) //Bug ZK-1218: show Illegal value instead if input is number but too long
-					return {error: zk.fmt.Text.format(msgzul.ILLEGAL_VALUE)};
-				return {error: zk.fmt.Text.format(msgzul.NUMBER_REQUIRED, value)};
-			}
-		}
+		var parsed = this.parseDouble_(value);
+		if ('error' in parsed) return parsed;
+		var val = parsed.val;
 
 		if (this._rounding == 7 && (this._errmsg/*server has to clean up*/
 			|| zk.fmt.Number.isRoundingRequired(value, this.getFormat()!, this._localizedSymbols)))
 					return {server: true};
 
-		if (info.divscale) val = val / Math.pow(10, info.divscale);
+		if (parsed.divscale) val = val / Math.pow(10, parsed.divscale);
 		return val;
-	}
-
-	/** @internal */
-	_allzero(val: string): boolean {
-		for (var len = val.length; len-- > 0;)
-			if (val.charAt(len) != '0') return false;
-		return true;
 	}
 
 	override coerceToString_(value?: number | string): string {

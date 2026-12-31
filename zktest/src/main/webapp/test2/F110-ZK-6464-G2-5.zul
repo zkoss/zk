@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-5.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 16:43:18 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+Click a header twice: the rows sort ascending, then descending; rows with equal cells keep their order, "number" sorts as numbers.
+The trees sort the items of both levels. Choose "Group" in a listbox or grid column menu: the rows are grouped by that column,
+and each group is titled by the first cell's label, else by the cell's child label, else "Other".
+The second listbox: "not sortable" neither sorts nor groups, "descending only" groups descending, and the third column
+sorts and groups ascending as text but descending as numbers.
+	</label>
+	<listbox id="lb" width="500px">
+		<listhead menupopup="auto">
+			<listheader id="lh0" label="key" sort="client"/>
+			<listheader id="lh1" label="child label" sort="client"/>
+			<listheader id="lh2" label="neither" sort="client"/>
+			<listheader id="lh3" label="number" sort="client(number)"/>
+		</listhead>
+		<listitem id="r1">
+			<listcell label="b"/>
+			<listcell label="x"/>
+			<listcell/>
+			<listcell label="10"/>
+		</listitem>
+		<listitem id="r2">
+			<listcell label="a"/>
+			<listcell><label value="Kid"/></listcell>
+			<listcell label="y"/>
+			<listcell label="9"/>
+		</listitem>
+		<listitem id="r3">
+			<listcell label="c"/>
+			<listcell label="x"/>
+			<listcell label="y"/>
+			<listcell label="100"/>
+		</listitem>
+		<listitem id="r4">
+			<listcell label="a"/>
+			<listcell label="w"/>
+			<listcell label="v"/>
+			<listcell label="20"/>
+		</listitem>
+	</listbox>
+	<listbox id="lbn" width="500px">
+		<listhead menupopup="auto">
+			<listheader id="nh0" label="not sortable"/>
+			<listheader id="nh1" label="descending only" sortDescending="client"/>
+			<listheader id="nh2" label="text up, number down" sortAscending="client" sortDescending="client(number)"/>
+		</listhead>
+		<listitem id="n1">
+			<listcell label="c"/>
+			<listcell label="a"/>
+			<listcell label="10"/>
+		</listitem>
+		<listitem id="n2">
+			<listcell label="a"/>
+			<listcell label="c"/>
+			<listcell label="9"/>
+		</listitem>
+		<listitem id="n3">
+			<listcell label="d"/>
+			<listcell label="b"/>
+			<listcell label="100"/>
+		</listitem>
+		<listitem id="n4">
+			<listcell label="b"/>
+			<listcell label="d"/>
+			<listcell label="20"/>
+		</listitem>
+	</listbox>
+	<grid id="grid" width="500px">
+		<columns menupopup="auto">
+			<column id="c0" label="key" sort="client"/>
+			<column id="c1" label="title" sort="client"/>
+		</columns>
+		<rows>
+			<row id="g1"><label value="b"/><button label="z"/></row>
+			<row id="g2"><label value="a"/><a label="k"><label value="Kid"/></a></row>
+			<row id="g3"><label value="c"/><label value="m"/></row>
+			<row id="g4"><label value="a"/><button label="z"/></row>
+		</rows>
+	</grid>
+	<tree id="tree" width="500px">
+		<treecols>
+			<treecol id="tc" label="name" sort="client"/>
+		</treecols>
+		<treechildren>
+			<treeitem label="b">
+				<treechildren>
+					<treeitem label="b2"/>
+					<treeitem label="b1"/>
+				</treechildren>
+			</treeitem>
+			<treeitem label="a">
+				<treechildren>
+					<treeitem label="a3"/>
+					<treeitem id="x" label="a2"/>
+					<treeitem label="a1"/>
+					<treeitem id="y" label="a2"/>
+				</treechildren>
+			</treeitem>
+			<treeitem label="c"/>
+		</treechildren>
+	</tree>
+	<tree id="ntree" width="500px">
+		<treecols>
+			<treecol id="ntc" label="number" sort="client(number)"/>
+		</treecols>
+		<treechildren>
+			<treeitem label="10">
+				<treechildren>
+					<treeitem label="30"/>
+					<treeitem label="4"/>
+				</treechildren>
+			</treeitem>
+			<treeitem label="100"/>
+			<treeitem label="9"/>
+		</treechildren>
+	</tree>
+</zk>

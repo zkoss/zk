@@ -764,7 +764,7 @@ export namespace flex_global {
 					isAllMin = false;
 					jqFcc.addClass(flexItemClass);
 					if (flex != 1 || fcc.style.flexGrow)
-						fcc.style.flexGrow = flex as unknown as string;
+						fcc.style.flexGrow = String(flex);
 					if (/^(100%$|calc\(100% - )/.test(fcc.style.getPropertyValue(dim))) // it was the cross axis before
 						fcc.style.removeProperty(dim);
 					if (fcc != c && !c.style[dim]) {

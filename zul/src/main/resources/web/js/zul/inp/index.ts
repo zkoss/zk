@@ -33,6 +33,7 @@ export * from './Bandpopup';
 export * from './Slider';
 export * from './Spinner';
 export * from './Doublespinner';
+export * from './SpinUtl';
 /** Whether an {@link InputWidget} is validating; it stops a re-entrant validation. */
 export declare let validating: boolean; // zul.inp.InputWidget
 

@@ -124,6 +124,67 @@ export class NumberInputWidget<ValueType> extends zul.inp.FormatWidget<ValueType
 		return this._allowKeys ?? _allowKeys;
 	}
 
+	/**
+	 * Parses the text of a floating point number, for {@link Doublebox} and {@link Doublespinner}.
+	 * @returns the error for a text that is not a number or is too long to keep its digits;
+	 * otherwise the number, not yet divided by the `divscale` of the format.
+	 * @internal
+	 */
+	parseDouble_(value: string): {error: string} | {val: number; divscale: number} {
+		var info = zk.fmt.Number.unformat(this._format!, value, false, this._localizedSymbols),
+			raw = info.raw,
+			val = parseFloat(raw),
+			valstr = '' + val,
+			valind = valstr.indexOf('.'),
+			rawind = raw.indexOf('.');
+
+		if (isNaN(val) || !valstr.includes('e')) {
+			if (rawind == 0) {
+				raw = '0' + raw;
+				++rawind;
+			}
+
+			if (rawind >= 0 && raw.substring(raw.substring(rawind + 1) as unknown as number) && valind < 0) {
+				valind = valstr.length;
+				valstr += '.';
+			}
+
+			var len = raw.length,
+				vallen = valstr.length;
+
+			if (valind >= 0 && valind < rawind) {
+				vallen -= valind;
+				len -= rawind;
+				for (var zerolen = rawind - valind; zerolen-- > 0;)
+					valstr = '0' + valstr;
+			}
+
+			if (vallen < len) {
+				for (var zerolen = len - vallen; zerolen-- > 0;)
+					valstr += '0';
+			}
+
+			if (isNaN(val) || (raw != valstr && raw != '-' + valstr && !raw.includes('e'))) { //1e2: assumes OK
+				if (!isNaN(val) && raw != valstr) //Bug ZK-1218: show Illegal value instead if input is number but too long
+					return {error: zk.fmt.Text.format(msgzul.ILLEGAL_VALUE)};
+				return {error: zk.fmt.Text.format(msgzul.NUMBER_REQUIRED, value)};
+			}
+		}
+
+		return {val, divscale: info.divscale};
+	}
+
+	/**
+	 * Coerces the value of a {@link Longbox} or a {@link Decimalbox} into text; a string is returned as it is.
+	 * @internal
+	 */
+	formatBigNumber_(value?: zk.Long | zk.BigDecimal | string): string {
+		var fmt = this._format;
+		return value != null ? typeof value == 'string' ? value :
+			fmt ? zk.fmt.Number.format(fmt, value.$toString(), this._rounding!, this._localizedSymbols)
+			: value.$toLocaleString() : '';
+	}
+
 	override doKeyPress_(evt: zk.Event): void {
 		//Bug ZK-1373: ALTGR + 3 key in Spanish keyboard is a combination of Ctrl + Alt + 3 for € sign.
 		if (evt.ctrlKey && evt.altKey)

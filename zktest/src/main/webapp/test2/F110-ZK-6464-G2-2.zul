@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 14:26:01 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		import java.util.Date;
+
+		Date tbTime = new Date(70, 0, 1, 10, 20, 30);
+		Date dbDate = new Date(120, 4, 6);
+	</zscript>
+	<vlayout>
+		<label multiline="true">
+Click "toggle buttonVisible": each box hides its button and its input takes the full width; click again to show them.
+In an inplace box, Enter gives the inplace look back and any other key takes it away.
+		</label>
+		<hlayout>
+			<spinner id="sp" value="5"/>
+			<doublespinner id="dsp" value="1.5" step="0.5"/>
+			<combobox id="cb" value="a">
+				<comboitem label="a"/>
+				<comboitem label="b"/>
+			</combobox>
+			<timebox id="tb" format="HH:mm:ss" value="${tbTime}"/>
+			<datebox id="db" format="yyyy-MM-dd" value="${dbDate}"/>
+		</hlayout>
+		<button id="toggle" label="toggle buttonVisible">
+			<attribute name="onClick">
+				sp.setButtonVisible(!sp.isButtonVisible());
+				dsp.setButtonVisible(!dsp.isButtonVisible());
+				cb.setButtonVisible(!cb.isButtonVisible());
+				tb.setButtonVisible(!tb.isButtonVisible());
+				db.setButtonVisible(!db.isButtonVisible());
+			</attribute>
+		</button>
+		<hlayout>
+			<spinner id="spIn" value="5" inplace="true"/>
+			<doublespinner id="dspIn" value="1.5" step="0.5" inplace="true"/>
+			<combobox id="cbIn" value="a" inplace="true">
+				<comboitem label="a"/>
+				<comboitem label="b"/>
+			</combobox>
+			<timebox id="tbIn" format="HH:mm:ss" value="${tbTime}" inplace="true"/>
+			<datebox id="dbIn" format="yyyy-MM-dd" value="${dbDate}" inplace="true"/>
+		</hlayout>
+	</vlayout>
+	<spinner id="spRoot" value="5" inplace="true"/>
+	<doublespinner id="dspRoot" value="1.5" step="0.5" inplace="true"/>
+	<combobox id="cbRoot" value="a" inplace="true">
+		<comboitem label="a"/>
+	</combobox>
+	<timebox id="tbRoot" format="HH:mm:ss" value="${tbTime}" inplace="true"/>
+	<datebox id="dbRoot" format="yyyy-MM-dd" value="${dbDate}" inplace="true"/>
+</zk>

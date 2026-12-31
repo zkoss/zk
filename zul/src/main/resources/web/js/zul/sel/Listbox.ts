@@ -21,23 +21,7 @@ function _syncFrozen(wgt: zul.sel.Listbox): void {
 		frozen._syncFrozen();
 }
 function _fixForEmpty(wgt: zul.sel.Listbox): void {
-	if (wgt.desktop) {
-		var empty = wgt.$n_<HTMLTableCellElement>('empty'),
-			colspan = 0;
-		if (wgt._nrows) {
-			empty.style.display = 'none';
-		} else {
-			if (wgt.listhead) {
-				for (var w = wgt.listhead.firstChild; w; w = w.nextSibling)
-					colspan++;
-			}
-			empty.colSpan = colspan || 1;
-			// ZK-2365 table cell needs the "display:table-cell" when colspan is enable.
-			empty.style.display = 'table-cell';
-		}
-		wgt._updateEmptyBody();
-	}
-	wgt._shallFixEmpty = false;
+	zul.mesh.EmptyUtl.fix(wgt, !!wgt._nrows, wgt.listhead);
 }
 
 /**
@@ -110,22 +94,7 @@ export class Listbox extends zul.sel.SelectWidget {
 	 * @since 5.0.7
 	 */
 	setEmptyMessage(emptyMessage: string, opts?: Record<string, boolean>): this {
-		const o = this._emptyMessage;
-		this._emptyMessage = emptyMessage;
-
-		if (o !== emptyMessage || opts?.force) {
-			if (this.desktop) {
-				var emptyContentDiv = jq(this.$n_('empty-content')),
-					emptyContentClz = this.$s('emptybody-content');
-				if (emptyMessage && emptyMessage.trim().length != 0)
-					emptyContentDiv.addClass(emptyContentClz);
-				else
-					emptyContentDiv.removeClass(emptyContentClz);
-				emptyContentDiv.text(emptyMessage);
-				this._updateEmptyBody();
-			}
-		}
-
+		zul.mesh.EmptyUtl.setEmptyMessage(this, emptyMessage, opts);
 		return this;
 	}
 
@@ -234,15 +203,6 @@ export class Listbox extends zul.sel.SelectWidget {
 				this._syncSelInView();
 			}
 		}, 300);
-	}
-
-	/** @internal */
-	destroyBar_(): void {
-		var bar = this._scrollbar;
-		if (bar) {
-			bar.destroy();
-			bar = this._scrollbar = undefined;
-		}
 	}
 
 	/**
@@ -504,12 +464,7 @@ export class Listbox extends zul.sel.SelectWidget {
 	 * @protected
 	 */
 	redrawEmpty_(out: string[]): void {
-		out.push('<tbody class="', this.$s('emptybody'), '"><tr><td id="',
-			this.uuid, '-empty" style="display:none">',
-			'<div id="', this.uuid, '-empty-content"');
-		if (this._emptyMessage && this._emptyMessage.trim().length != 0)
-			out.push('class="', this.$s('emptybody-content'), '"');
-		out.push('>', zUtl.encodeXML(this._emptyMessage!), '</div></td></tr></tbody>');
+		zul.mesh.EmptyUtl.redrawEmpty(this, out);
 	}
 
 	override replaceChildHTML_(child: zk.Widget, n: HTMLElement | string, desktop?: zk.Desktop, skipper?: zk.Skipper, _trim_?: boolean): void {

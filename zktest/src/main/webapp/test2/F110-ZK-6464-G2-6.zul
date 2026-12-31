@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-6.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 17:12:40 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+Each row shows a grid, a listbox and a tree sized the same way: hflex="min", sizedByContent with span="true" (and a
+hidden column), sizedByContent with span="1", frozen with a flexible column, frozen with hflex="min" columns, and flexible
+columns. The header, body and foot columns line up in every one of them, before and after clicking "act".
+	</label>
+	<zscript><![CDATA[
+		import org.zkoss.zul.*;
+		import org.zkoss.zul.impl.MeshElement;
+
+		String[] TYPES = {"g", "l", "t"};
+
+		Div box(int width) {
+			Div d = new Div();
+			d.setWidth(width + "px");
+			d.setHeight("8px");
+			return d;
+		}
+		Component wrap(Component c, int width) {
+			c.appendChild(box(width));
+			return c;
+		}
+		Component header(String t, String id, int i, String spec) {
+			HtmlBasedComponent h = t.equals("g") ? new Column() : t.equals("l") ? new Listheader() : new Treecol();
+			h.setId(id + "H" + i);
+			if (spec.equals("-"))
+				h.setVisible(false);
+			else if (spec.endsWith("px"))
+				h.setWidth(spec);
+			else if (spec.length() > 0)
+				h.setHflex(spec);
+			return wrap(h, 25 + 5 * i);
+		}
+		Component row(String t, int r, int ncols) {
+			Component row = t.equals("g") ? new Row() : t.equals("l") ? new Listitem() : new Treerow();
+			for (int i = 0; i < ncols; i++) {
+				int width = 20 + 7 * ((r * 3 + i) % 5);
+				row.appendChild(t.equals("g") ? box(width) : wrap(t.equals("l") ? new Listcell() : new Treecell(), width));
+			}
+			if (!t.equals("t"))
+				return row;
+			Treeitem item = new Treeitem();
+			item.appendChild(row);
+			return item;
+		}
+		void mesh(String t, String cfg, String hflex, String width, String height, boolean sbc, String span,
+				String[] specs, int frozenStart, int nrows) {
+			String id = t + cfg;
+			MeshElement m = t.equals("g") ? new Grid() : t.equals("l") ? new Listbox() : new Tree();
+			m.setId(id);
+			if (hflex != null) m.setHflex(hflex);
+			if (width != null) m.setWidth(width);
+			if (height != null) m.setHeight(height);
+			m.setSizedByContent(sbc);
+			if (span != null) m.setSpan(span);
+			Component head = t.equals("g") ? new Columns() : t.equals("l") ? new Listhead() : new Treecols();
+			Component foot = t.equals("g") ? new Foot() : t.equals("l") ? new Listfoot() : new Treefoot();
+			for (int i = 0; i < specs.length; i++) {
+				head.appendChild(header(t, id, i, specs[i]));
+				foot.appendChild(wrap(t.equals("g") ? new Footer() : t.equals("l") ? new Listfooter() : new Treefooter(), i == 0 ? 35 : 15));
+			}
+			m.appendChild(head);
+			Component body = t.equals("g") ? new Rows() : t.equals("l") ? null : new Treechildren();
+			if (body != null)
+				m.appendChild(body);
+			for (int r = 0; r < nrows; r++)
+				(body != null ? body : m).appendChild(row(t, r, specs.length));
+			m.appendChild(foot);
+			if (frozenStart >= 0) {
+				Frozen f = new Frozen();
+				f.setColumns(1);
+				f.setStart(frozenStart);
+				f.setAttribute("org.zkoss.zul.frozen.smooth", "false");
+				m.appendChild(f);
+			}
+			grids.getFellow(cfg).appendChild(m);
+		}
+		void act() {
+			for (String t : TYPES) {
+				((HtmlBasedComponent) grids.getFellow(t + "minH3")).setWidth("80px");
+				grids.getFellow(t + "sbcH1").setVisible(false);
+				grids.getFellow(t + "span1").setInnerWidth("700px");
+				((HtmlBasedComponent) grids.getFellow(t + "frz")).setWidth("450px");
+				((HtmlBasedComponent) grids.getFellow(t + "flex")).setWidth("400px");
+				grids.getFellow(t + "frzminH1").setVisible(false);
+			}
+		}
+	]]></zscript>
+	<button id="act" label="act" onClick="act()"/>
+	<vlayout id="grids">
+		<hlayout id="min"/>
+		<hlayout id="sbc"/>
+		<hlayout id="span1"/>
+		<hlayout id="frz"/>
+		<hlayout id="frzmin"/>
+		<hlayout id="flex"/>
+	</vlayout>
+	<zscript><![CDATA[
+		for (String t : TYPES) {
+			mesh(t, "min", "min", null, null, false, null, new String[] {"min", "min", "min", "60px"}, -1, 3);
+			mesh(t, "sbc", null, "600px", "120px", true, "true", new String[] {"", "", "-", ""}, -1, 8);
+			mesh(t, "span1", null, "600px", null, true, "1", new String[] {"", "", ""}, -1, 3);
+			mesh(t, "frz", null, "500px", null, false, null, new String[] {"120px", "120px", "1", "120px"}, 1, 3);
+			mesh(t, "frzmin", null, "500px", null, false, null, new String[] {"min", "min", "min", "60px"}, 0, 3);
+			mesh(t, "flex", null, "500px", null, false, null, new String[] {"1", "2", "100px"}, -1, 3);
+		}
+	]]></zscript>
+</zk>

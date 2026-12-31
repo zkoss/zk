@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-7.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 17:21:55 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+The listboxes and grids show their empty message as plain text, across all their columns: it hides after "add",
+shows again after "remove", and follows "message", "blank" and "invalidate".
+The three meshes below use the embedded scrollbar: the mouse wheel scrolls them, before and after "detach" then "attach".
+The last grid scrolls too; after its frozen column is removed, its horizontal scrollbar starts at the left edge.
+	</label>
+	<zscript><![CDATA[
+		void add() {
+			lb.appendChild(new Listitem("item"));
+			Row row = new Row();
+			row.appendChild(new Label("row"));
+			grid.getRows().appendChild(row);
+		}
+		void remove() {
+			lb.getItemAtIndex(lb.getItemCount() - 1).detach();
+			grid.getRows().getLastChild().detach();
+		}
+		void message(String msg) {
+			lb.setEmptyMessage(msg);
+			grid.setEmptyMessage(msg);
+		}
+		void detachMeshes() {
+			for (Component c : meshes)
+				c.detach();
+		}
+		void attachMeshes() {
+			for (Component c : meshes)
+				bars.appendChild(c);
+		}
+		List items = new ArrayList();
+		for (int i = 0; i < 30; i++)
+			items.add("item " + i);
+	]]></zscript>
+	<hlayout>
+		<button id="add" label="add" onClick="add()"/>
+		<button id="remove" label="remove" onClick="remove()"/>
+		<button id="message" label="message" onClick='message("new &lt;i&gt;msg&lt;/i&gt; &amp; more")'/>
+		<button id="blank" label="blank" onClick='message("  ")'/>
+		<button id="invalidate" label="invalidate" onClick="lb.invalidate(); grid.invalidate()"/>
+		<button id="detach" label="detach" onClick="detachMeshes()"/>
+		<button id="attach" label="attach" onClick="attachMeshes()"/>
+	</hlayout>
+	<hlayout>
+		<listbox id="lb" width="300px" emptyMessage="&lt;b&gt;none&lt;/b&gt; &amp; co">
+			<listhead>
+				<listheader label="A"/>
+				<listheader label="B"/>
+				<listheader label="C"/>
+			</listhead>
+		</listbox>
+		<grid id="grid" width="300px" emptyMessage="&lt;b&gt;none&lt;/b&gt; &amp; co">
+			<columns>
+				<column label="A"/>
+				<column label="B"/>
+			</columns>
+			<rows/>
+		</grid>
+		<listbox id="lb0" width="200px" emptyMessage="no head"/>
+		<grid id="grid0" width="200px" emptyMessage="no columns">
+			<rows/>
+		</grid>
+	</hlayout>
+	<hlayout id="bars">
+		<tree id="ntree" width="200px" height="150px">
+			<custom-attributes org.zkoss.zul.nativebar="false"/>
+			<treecols>
+				<treecol label="tree"/>
+			</treecols>
+			<treechildren>
+				<treeitem forEach="${items}" label="${each}"/>
+			</treechildren>
+		</tree>
+		<listbox id="nlb" width="200px" height="150px">
+			<custom-attributes org.zkoss.zul.nativebar="false"/>
+			<listhead>
+				<listheader label="listbox"/>
+			</listhead>
+			<listitem forEach="${items}" label="${each}"/>
+		</listbox>
+		<grid id="ngrid" width="200px" height="150px">
+			<custom-attributes org.zkoss.zul.nativebar="false"/>
+			<columns>
+				<column label="grid"/>
+			</columns>
+			<rows>
+				<row forEach="${items}">
+					<label value="${each}"/>
+				</row>
+			</rows>
+		</grid>
+	</hlayout>
+	<button id="unfreeze" label="remove the frozen column" onClick="frozen.detach()"/>
+	<grid id="fgrid" width="200px" height="150px">
+		<custom-attributes org.zkoss.zul.nativebar="false"/>
+		<frozen id="frozen" columns="1"/>
+		<columns>
+			<column label="A" width="100px"/>
+			<column label="B" width="300px"/>
+		</columns>
+		<rows>
+			<row forEach="${items}">
+				<label value="${each}"/>
+				<label value="${each}"/>
+			</row>
+		</rows>
+	</grid>
+	<zscript>Component[] meshes = {ntree, nlb, ngrid};</zscript>
+</zk>

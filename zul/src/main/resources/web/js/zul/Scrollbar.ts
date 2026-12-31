@@ -18,7 +18,7 @@ function _showScrollbar(wgt: Scrollbar, orient: string, opacity: number): void {
 	if (bar) {
 		style = bar.style;
 		style.display = isHide ? 'none' : 'block';
-		style.opacity = opacity as unknown as string;
+		style.opacity = String(opacity);
 	}
 	if (embed) {
 		style = embed.style;

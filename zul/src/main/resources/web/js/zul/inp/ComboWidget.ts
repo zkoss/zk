@@ -83,16 +83,9 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
-		const o = this._buttonVisible;
-		this._buttonVisible = buttonVisible;
-
-		if (o !== buttonVisible || opts?.force) {
-			zul.inp.RoundUtl.buttonVisible(this, buttonVisible);
-			// the button's room in the input's padding changed, so the width hflex="min" cached is stale
-			if (this._hflex == 'min')
-				zUtl.fireSized(this);
-		}
-
+		// the button's room in the input's padding changed, so the width hflex="min" cached is stale
+		if (zul.inp.SpinUtl.setButtonVisible(this, buttonVisible, opts) && this._hflex == 'min')
+			zUtl.fireSized(this);
 		return this;
 	}
 
@@ -421,7 +414,7 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 			/*safe*/ sclass = this.getSclass();
 		pp.className = this.$s('popup') + (sclass ? ' ' + sclass : ''); // ZK-4234: updated sclass on combobox doesn't update popup
 
-		pp.style.zIndex = (topZIndex > 0 ? topZIndex : 1) as unknown as string;
+		pp.style.zIndex = String(topZIndex > 0 ? topZIndex : 1);
 		pp.style.position = 'absolute'; //just in case
 		pp.style.display = 'block';
 
@@ -827,9 +820,7 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 	}
 
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
-		if (!simulated && this._inplace)
-			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
-
+		this._toggleInplaceOnKey(evt, simulated);
 		return super.afterKeyDown_(evt, simulated);
 	}
 
@@ -869,14 +860,6 @@ export class ComboWidget extends zul.inp.InputWidget<string> {
 		this.domUnlisten_(this.$n('real')!, 'onInput', '_dnInputOpen');
 
 		super.unbind_(skipper, after, keepRod);
-	}
-
-	/**
-	 * Returns whether this widget is rendered in the rounded mold.
-	 * @returns always `true`.
-	 */
-	override inRoundedMold(): boolean {
-		return true;
 	}
 
 	/** @internal */

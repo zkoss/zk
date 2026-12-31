@@ -36,7 +36,7 @@ export var ButtonRenderer = {
 			openIcon = isOpen ? wgt.getCollapseOpenIconClass_() : wgt.getCollapseCloseIconClass_(),
 			collapsibleLabel = isOpen ? msgzul.PANEL_COLLAPSE : msgzul.PANEL_EXPAND;
 		out.push('<button id="', /*safe*/ uuid, '-exp" class="', /*safe*/ icon, ' ', wgt.$s('expand'), '"');
-		if (tabindex != undefined) out.push(' tabindex="', tabindex as unknown as string, '"');
+		if (tabindex != undefined) out.push(' tabindex="', /*safe*/ String(tabindex), '"');
 		out.push(' title="', /*safe*/ collapsibleLabel, '" aria-label="', /*safe*/ collapsibleLabel, '">');
 		out.push('<i class="', /*safe*/ openIcon, '" aria-hidden="true"></i></button>');
 	},
@@ -52,7 +52,7 @@ export var ButtonRenderer = {
 			icon = wgt.$s('icon'),
 			minLabel = msgzul.PANEL_MINIMIZE;
 		out.push('<button id="', /*safe*/ uuid, '-min" class="', /*safe*/ icon, ' ', wgt.$s('minimize'), '"');
-		if (tabindex != undefined) out.push(' tabindex="', tabindex as unknown as string, '"');
+		if (tabindex != undefined) out.push(' tabindex="', /*safe*/ String(tabindex), '"');
 		out.push(' title="', /*safe*/ minLabel, '" aria-label="', /*safe*/ minLabel, '">');
 		out.push('<i class="', /*safe*/ wgt.getMinimizableIconClass_(), '" aria-hidden="true"></i></button>');
 	},
@@ -71,7 +71,7 @@ export var ButtonRenderer = {
 		out.push('<button id="', /*safe*/ uuid, '-max" class="', /*safe*/ icon, ' ', wgt.$s('maximize'));
 		if (maxd) out.push(' ', wgt.$s('maximized'));
 		var maxIcon = maxd ? wgt.getMaximizedIconClass_() : wgt.getMaximizableIconClass_();
-		if (tabindex != undefined) out.push('" tabindex="', tabindex as unknown as string);
+		if (tabindex != undefined) out.push('" tabindex="', /*safe*/ String(tabindex));
 		out.push('" title="', /*safe*/ maxLabel, '" aria-label="', /*safe*/ maxLabel, '">');
 		out.push('<i class="', /*safe*/ maxIcon, '" aria-hidden="true"></i></button>');
 	},
@@ -87,7 +87,7 @@ export var ButtonRenderer = {
 			icon = wgt.$s('icon'),
 			closeLabel = msgzul.PANEL_CLOSE;
 		out.push('<button id="', /*safe*/ uuid, '-close" class="', /*safe*/ icon, ' ', wgt.$s('close'), '"');
-		if (tabindex != undefined) out.push(' tabindex="', tabindex as unknown as string, '"');
+		if (tabindex != undefined) out.push(' tabindex="', /*safe*/ String(tabindex), '"');
 		out.push(' title="', /*safe*/ closeLabel, '" aria-label="', /*safe*/ closeLabel, '">');
 		out.push('<i class="', /*safe*/ wgt.getClosableIconClass_(), '" aria-hidden="true"></i></button>');
 	}

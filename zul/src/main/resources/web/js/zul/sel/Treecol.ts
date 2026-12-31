@@ -23,32 +23,18 @@ function _updCells(tch: zul.sel.Treechildren | undefined, jcol: number): void {
 		}
 }
 
-type Comparator = (a: zul.mesh.SortableWidget, b: zul.mesh.SortableWidget, isNumber: boolean) => number
-function _sort0(treechildren: zul.sel.Treechildren, col: number, dir: zul.mesh.SortDirection, sorting: Comparator, isNumber: boolean): void {
-	interface Data {
-		wgt: zul.sel.Treecell;
-		index: number;
-	}
-	var d: Data[] = [];
-	for (var i = 0, z = 0, w = treechildren.firstChild; w; w = w.nextSibling, z++) {
+function _sort0(wgt: Treecol, treechildren: zul.sel.Treechildren, dir: zul.mesh.SortDirection, isNumber: boolean): void {
+	for (var w = treechildren.firstChild; w; w = w.nextSibling)
 		if (w.treechildren)
-			_sort0(w.treechildren, col, dir, sorting, isNumber);
-		for (var k = 0, cell = w.getFirstCell(); cell; cell = cell.nextSibling, k++)
-			if (k == col) {
-				d[i++] = {
-					wgt: cell,
-					index: z
-				};
+			_sort0(wgt, w.treechildren, dir, isNumber);
+	var item = treechildren.firstChild,
+		d = wgt._sortedCells({
+			next() {
+				const row = item;
+				item = item?.nextSibling;
+				return row;
 			}
-	}
-	var dsc = dir == 'ascending' ? -1 : 1;
-	d.sort(function (a, b) {
-		var v = sorting(a.wgt, b.wgt, isNumber) * dsc;
-		if (v == 0) {
-			v = (a.index < b.index ? -1 : 1);
-		}
-		return v;
-	});
+		}, (row) => row.getFirstCell(), dir, isNumber);
 	for (var i = 0, k = d.length; i < k; i++) {
 		treechildren.appendChild(d[i].wgt.parent!.parent!);
 	}
@@ -108,7 +94,7 @@ export class Treecol extends zul.mesh.SortWidget {
 			desktop = body.desktop;
 		try {
 			body.unbind();
-			_sort0(body, this.getChildIndex(), this.getSortDirection(), this.sorting,
+			_sort0(this, body, this.getSortDirection(),
 				(this[ascending ? '_sortAscending' : '_sortDescending'] == 'client(number)'));
 			this._fixDirection(ascending);
 		} finally {

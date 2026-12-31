@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-4.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:58:42 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		java.text.SimpleDateFormat ymd = new java.text.SimpleDateFormat("yyyy/MM/dd");
+		java.util.Date mar15 = ymd.parse("2026/03/15");
+		java.util.Date apr20 = ymd.parse("2026/04/20");
+		void setAttrs(String attrs) {
+			cb.setInputAttributes(attrs);
+			dr.setInputAttributes(attrs);
+			combo.setInputAttributes(attrs);
+			spin.setInputAttributes(attrs);
+		}
+		// BeanShell resolves a null argument to the String overload, which ignores it.
+		void clearAttrs() {
+			for (Object box : new Object[] {cb, dr, combo, spin})
+				box.getClass().getMethod("setInputAttributes", new Class[] {java.util.Map.class}).invoke(box, new Object[] {null});
+		}
+	]]></zscript>
+	<vlayout>
+		<label multiline="true">
+Click the buttons in turn and inspect the chosenbox, daterangebox (both), combobox and spinner inputs: each shows the attributes on its button
+and no attribute of an earlier click; autocomplete="off" is there unless the button sets its own autocomplete.
+In the next row every box has locale="de": the datebox inputs and popups show German month names (März, Mär).
+Click "locale fr": the daterangeboxes beside it show French month names (mars, avril).
+		</label>
+		<hlayout>
+			<chosenbox id="cb" width="200px"/>
+			<daterangebox id="dr"/>
+			<combobox id="combo"/>
+			<spinner id="spin"/>
+		</hlayout>
+		<hlayout>
+			<button id="set" label="aaa=1;bbb=2" onClick='setAttrs("aaa=1;bbb=2")'/>
+			<button id="custom" label="ccc=3;autocomplete=bday" onClick='setAttrs("ccc=3;autocomplete=bday")'/>
+			<button id="replace" label="ddd=4" onClick='setAttrs("ddd=4")'/>
+			<button id="clear" label="clear" onClick="clearAttrs()"/>
+		</hlayout>
+		<hlayout>
+			<timebox id="tb" locale="de" format="hh:mm a"/>
+			<datebox id="db1" locale="de" format="d. MMMM yyyy" value="${mar15}"/>
+			<datebox id="db2" locale="de" format="d. MMMM yyyy" value="${apr20}"/>
+		</hlayout>
+		<hlayout>
+			<button id="fr" label="locale fr" onClick='dr3.setLocale("fr"); dr4.setLocale("fr");'/>
+			<daterangebox id="dr3" format="d. MMMM yyyy" beginValue="${mar15}" endValue="${apr20}"/>
+			<daterangebox id="dr4" format="d. MMMM yyyy" beginValue="${mar15}" endValue="${apr20}"/>
+		</hlayout>
+	</vlayout>
+</zk>

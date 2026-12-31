@@ -607,7 +607,7 @@ export class WScroll extends zk.Object {
 						} else {
 							moving = opts.startPosition + opts.viewportSize - (this.edrag.offsetHeight - this._gap);
 						}
-						this.epos.style.top = moving as unknown as string;
+						this.epos.style.top = String(moving);
 					$drag.animate({top: moving}, 500);
 						if (typeof this.opts.onScrollY == 'function')
 							this.opts.onScrollY.call(this.widget, opts.startStep + opts.offset);
@@ -618,7 +618,7 @@ export class WScroll extends zk.Object {
 						} else {
 							moving = opts.startPosition + opts.viewportSize - (this.edrag.offsetWidth - this._gap);
 						}
-						this.epos.style.left = moving as unknown as string;
+						this.epos.style.left = String(moving);
 					$drag.animate({left: moving}, 500);
 						if (typeof this.opts.onScrollX == 'function')
 							this.opts.onScrollX.call(this.widget, opts.startStep + opts.offset);

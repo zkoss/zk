@@ -288,28 +288,7 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 			node = body.$n_();
 		try {
 			body.unbind();
-			interface Data {
-				wgt: zk.Widget;
-				index: number;
-			}
-			var d: Data[] = [], col = this.getChildIndex();
-			for (var i = 0, z = 0, it = mesh.getBodyWidgetIterator(), w: zk.Widget | undefined; (w = it.next()); z++)
-				for (var k = 0, cell = w.firstChild; cell; cell = cell.nextSibling, k++)
-					if (k == col) {
-						d[i++] = {
-							wgt: cell,
-							index: z
-						};
-					}
-
-			var dsc = dir == 'ascending' ? -1 : 1, fn = this.sorting, isNumber = sorter == 'client(number)';
-			d.sort(function (a, b) {
-				var v = fn(a.wgt, b.wgt, isNumber) * dsc;
-				if (v == 0) {
-					v = (a.index < b.index ? -1 : 1);
-				}
-				return v;
-			});
+			var d = this._sortedCells(mesh.getBodyWidgetIterator(), (w) => w.firstChild, dir, sorter == 'client(number)');
 			for (var i = 0, k = d.length; i < k; i++) {
 				body.appendChild(d[i].wgt.parent!);
 			}
@@ -318,6 +297,118 @@ export abstract class SortWidget extends zul.mesh.HeaderWidget {
 		} finally {
 			body.replaceHTML(node, desktop);
 		}
+	}
+
+	/**
+	 * Collects the cell of this column in each row and sorts them by {@link sorting}; the cells
+	 * that compare equal keep the order of their rows.
+	 * @param rows - gives the rows in order, then `undefined`
+	 * @param firstCell - returns the first cell of a row
+	 * @param dir - the sort direction of this column before sorting
+	 * @param isNumber - whether the cells are compared as numbers
+	 * @returns each cell with the index of its row
+	 * @internal
+	 */
+	_sortedCells<TRow extends zk.Widget, TCell extends zk.Widget & {nextSibling?: TCell}>(rows: {next(): TRow | undefined},
+			firstCell: (row: TRow) => TCell | undefined, dir: zul.mesh.SortDirection, isNumber: boolean): {wgt: TCell; index: number}[] {
+		var d: {wgt: TCell; index: number}[] = [], col = this.getChildIndex();
+		for (var i = 0, z = 0, w: TRow | undefined; (w = rows.next()); z++)
+			for (var k = 0, cell = firstCell(w); cell; cell = cell.nextSibling, k++)
+				if (k == col) {
+					d[i++] = {
+						wgt: cell,
+						index: z
+					};
+				}
+
+		var dsc = dir == 'ascending' ? -1 : 1, fn = this.sorting;
+		d.sort(function (a, b) {
+			var v = fn(a.wgt, b.wgt, isNumber) * dsc;
+			if (v == 0) {
+				v = (a.index < b.index ? -1 : 1);
+			}
+			return v;
+		});
+		return d;
+	}
+
+	/**
+	 * Groups and sorts the rows by the cells of this column at the client: the body of
+	 * {@link zul.sel.Listheader.group} and {@link zul.grid.Column.group}.
+	 * @param pkg - the package of the group widget, which must be loaded
+	 * @param removeRows - removes the rows from the body, whose groups are removed already
+	 * @param newGroup - creates a group, given the cell of this column in its first row
+	 * @returns whether the rows are grouped
+	 * @internal
+	 */
+	_groupRows<TBody extends zk.Widget & {hasGroup(): boolean; getGroups(): zk.Widget[]}, TCell extends zk.Widget>(
+			ascending: boolean, evt: zk.Event, pkg: string, removeRows: (body: TBody) => void,
+			newGroup: (cell: TCell | undefined) => zk.Widget): boolean {
+		var dir = this.getSortDirection();
+		if (ascending) {
+			if ('ascending' == dir) return false;
+		} else {
+			if ('descending' == dir) return false;
+		}
+
+		var sorter = ascending ? this._sortAscending : this._sortDescending;
+		if (sorter == 'fromServer')
+			return false;
+		else if (sorter == 'none') {
+			evt.stop();
+			return false;
+		}
+
+		var mesh = this.getMeshWidget();
+		if (!mesh || mesh.isModel() || !zk.feature.pe || !zk.isLoaded(pkg)) return false;
+			// if in model, the sort should be done by server
+
+		var	body = this.getMeshBody() as TBody | undefined;
+		if (!body) return false;
+		evt.stop();
+
+		var desktop = body.desktop,
+			node = body.$n_();
+		try {
+			body.unbind();
+			if (body.hasGroup()) {
+				for (var gs = body.getGroups(), len = gs.length; --len >= 0;)
+					body.removeChild(gs[len]);
+			}
+
+			var fn = this.sorting,
+				isNumber = sorter == 'client(number)',
+				d = this._sortedCells(mesh.getBodyWidgetIterator(), (w) => w.firstChild, dir, isNumber);
+
+			removeRows(body);
+
+			for (var previous: typeof d[number] | undefined, index = this.getChildIndex(), i = 0, k = d.length; i < k; i++) {
+				const row = d[i];
+				if (!previous || fn(previous.wgt, row.wgt, isNumber) != 0)
+					body.appendChild(newGroup(row.wgt.parent!.getChildAt<TCell>(index)));
+				body.appendChild(row.wgt.parent!);
+				previous = row;
+			}
+			this._fixDirection(ascending);
+		} finally {
+			body.replaceHTML(node, desktop);
+		}
+		return true;
+	}
+
+	/**
+	 * Calls `group` in the direction {@link onSort} would sort: descending if this column is
+	 * ascending, ascending if it is descending, otherwise ascending and, failing that, descending.
+	 * @internal
+	 */
+	_groupNext(evt: zk.Event, group: (ascending: boolean, evt: zk.Event) => boolean): void {
+		var dir = this.getSortDirection();
+		if ('ascending' == dir)
+			group(false, evt);
+		else if ('descending' == dir)
+			group(true, evt);
+		else if (!group(true, evt))
+			group(false, evt);
 	}
 
 	/**

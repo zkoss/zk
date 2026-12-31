@@ -452,8 +452,6 @@ export class Uploader extends zk.Object {
 	viewer?: UploadViewer;
 	/** @internal */
 	_echo?: boolean;
-	/** @internal */
-	static _tmupload: boolean;
 	/** Whether it has been started by {@link Upload.start}. */
 	isStart?: boolean;
 	/**
@@ -615,7 +613,7 @@ export class Uploader extends zk.Object {
 
 	/**
 	 * Updates the status of the file being uploaded.
-	 * @param sent - how many percentage being sent
+	 * @param sent - ignored
 	 * @param total - the size of the file
 	 * @returns `true` if the caller shall keep asking for the status; `false` if the
 	 * upload has ended or the status is not available.
@@ -627,11 +625,6 @@ export class Uploader extends zk.Object {
 				this.end();
 			else
 				return true; // B50-3309632: server may not even see the file yet, keep asking
-		} else if (zul.Uploader._tmupload) {
-			this._echo = true;
-			if (sent >= 0 && sent <= 100)
-				this.viewer!.update(sent, total);
-			return sent >= 0 && sent < 100;
 		}
 		return false;
 	}
@@ -688,7 +681,14 @@ function _initUM(uplder: Uploader, flnm: string): void {
 	if (zul.UploadManager)
 		return _addUM(uplder, flnm);
 
+	_loadUM(function () {
+		_addUM(uplder, flnm);
+	});
+}
+function _loadUM(callback: () => void, reuse?: boolean): void {
 	zk.load('zul.wgt,zul.box', function () {
+		if (reuse && zul.UploadManager)
+			return callback();
 		class UploadManager extends zul.wgt.Popup {
 			/** @internal */
 			_files: Record<string, zul.wgt.Div>;
@@ -720,7 +720,7 @@ function _initUM(uplder: Uploader, flnm: string): void {
 			 */
 			addFile(uplder: zul.Uploader): zul.wgt.Div {
 				var id = uplder.id,
-					flnm = uplder.flnm,
+					flnm = this.getFileName_(uplder),
 					prog = this.getFileItem(id);
 				if (!prog) {
 					prog = new zul.wgt.Div({
@@ -752,6 +752,11 @@ function _initUM(uplder: Uploader, flnm: string): void {
 					this._files[id] = prog;
 				}
 				return prog;
+			}
+
+			/** @internal */
+			getFileName_(uplder: zul.Uploader): string {
+				return uplder.flnm;
 			}
 
 			/**
@@ -798,7 +803,7 @@ function _initUM(uplder: Uploader, flnm: string): void {
 			}
 		}
 		zul.UploadManager = zk.regClass(UploadManager);
-		_addUM(uplder, flnm);
+		callback();
 	});
 }
 
@@ -823,6 +828,12 @@ export declare class UploadManager extends zul.wgt.Popup {
 	 * @returns the file item {@link zul.wgt.Div} widget
 	 */
 	addFile(uplder: zul.Uploader): zul.wgt.Div
+	/**
+	 * Returns the file name that {@link addFile} shows: {@link Uploader.flnm}; a subclass
+	 * can show another name.
+	 * @internal
+	 */
+	getFileName_(uplder: zul.Uploader): string
 	/**
 	 * Updates the status of the file item.
 	 * @param uplder - the uploader of the file
@@ -892,5 +903,14 @@ export class UploadViewer extends zk.Object {
 		var flman = zul.UploadViewer.flman;
 		if (flman)
 			flman.removeFile(this._uplder);
+	}
+
+	/**
+	 * Loads the packages of {@link UploadManager}, defines it if it is not defined yet, and
+	 * then calls `callback`, where a subclass of it can be defined.
+	 * @internal
+	 */
+	static _loadManager(callback: () => void): void {
+		_loadUM(callback, true);
 	}
 }
