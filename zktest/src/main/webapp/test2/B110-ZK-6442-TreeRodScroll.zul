@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-TreeRodScroll.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 09:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "start: 60000" and wait for the rows (about node-1133).
+		2. Click one of the other buttons and wait until the tree stops loading.
+		3. The tree should be at the position on the button and show its rows: a row is about 53px high, so about node-3019 at 160000. A blank view or the rows of an earlier position are wrong.
+		4. Reload the page before the next button.
+	</label>
+	<script><![CDATA[
+		// scrolls to each position at its time, in ms; the rows of the first one are still loading by then
+		function scrollBy(latency, steps) {
+			var tree = zk.$('$tree');
+			tree.simulatedLatency = latency;
+			steps.forEach(function (step) {
+				setTimeout(function () {
+					tree.ebody.scrollTop = step[1];
+				}, step[0]);
+			});
+		}
+		// scrolls on when the rows are answered; another scroll waits for the throttle (300 ms) by then
+		function scrollOnResponse(top) {
+			var tree = zk.$('$tree'),
+				onResponse = tree.onResponse;
+			tree.onResponse = function () {
+				if (this._shallRedrawTree) {
+					this.onResponse = onResponse;
+					this.ebody.scrollTop = top;
+				}
+				return onResponse.apply(this, arguments);
+			};
+		}
+	]]></script>
+	<button label="start: 60000" w:onClick="scrollBy(0, [[0, 60000]])"/>
+	<button label="one pixel on: 160001" w:onClick="scrollBy(150, [[0, 160000], [40, 160001]])"/>
+	<button label="one pixel back: 159999" w:onClick="scrollBy(150, [[0, 160000], [40, 159999]])"/>
+	<button label="on when answered: 170000" w:onClick="scrollOnResponse(170000); scrollBy(150, [[0, 160000], [40, 160001]])"/>
+	<button label="back up: 150000" w:onClick="scrollBy(700, [[0, 160000], [350, 150000]])"/>
+	<button label="away and back: 60000" w:onClick="scrollBy(700, [[0, 160000], [350, 60000]])"/>
+	<tree id="tree" height="600px"
+		w:onScrollPos="this.fire('onDelay', this.simulatedLatency || 0, {toServer: true, duplicateIgnore: {onDelay: true}})"
+		onDelay="Thread.sleep(event.getData());"/>
+	<zscript><![CDATA[
+		List nodes = new ArrayList();
+		for (int i = 0; i < 8000; i++)
+			nodes.add(new DefaultTreeNode("node-" + i));
+		tree.setModel(new DefaultTreeModel(new DefaultTreeNode("root", nodes)));
+	]]></zscript>
+</zk>
