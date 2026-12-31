@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6421.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+			Thu Dec 31 09:51:01 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Tab to a button, checkbox or anchor and press Enter or Space, or click the combobutton
+		with the mouse (Enter or Space on it skips autodisable), then click "close" (in Firefox
+		too). The focus must return to the component that opened the modal window.
+	</label>
+	<button id="plain" label="without autodisable" onClick="modal.doModal()"/>
+	<button id="auto" label="with autodisable" autodisable="self" onClick="modal.doModal()"/>
+	<checkbox id="cb" label="checkbox" autodisable="self" onCheck="modal.doModal()"/>
+	<combobutton id="combo" label="combobutton" autodisable="self" onClick="modal.doModal()">
+		<popup/>
+	</combobutton>
+	<a id="anchor" label="anchor" onClick="modal.doModal()" autodisable="self"/>
+	<window id="modal" title="modal" border="normal" visible="false">
+		<button id="close" label="close" onClick="modal.setVisible(false)"/>
+	</window>
+</zk>

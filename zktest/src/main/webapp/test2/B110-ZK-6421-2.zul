@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6421-2.zul
+
+	Purpose:
+
+	Description:
+
+	History:
+			Thu Dec 31 09:51:01 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Losing the focus logs "blur" and "client blur" once each, except for a widget that
+		disabled itself by autodisable: it logs no blur until it is enabled again, so permLink
+		and permTb (+self) log nothing.
+	</label>
+	<button id="src" label="src" autodisable="other" onClick=""
+		onBlur='Clients.log("src blur")' w:onBlur='zk.log("src client blur")'/>
+	<button id="other" label="other"
+		onBlur='Clients.log("other blur")' w:onBlur='zk.log("other client blur")'/>
+	<button id="perm" label="perm" autodisable="+self" onClick=""
+		onBlur='Clients.log("perm blur")' w:onBlur='zk.log("perm client blur")'/>
+	<button id="enable" label="enable perm" onClick="perm.setDisabled(false)"/>
+	<button id="own" label="own" autodisable="self" onClick=""
+		onBlur='Clients.log("own blur")' w:onBlur='zk.log("own client blur")'/>
+	<a id="link" label="link" autodisable="self" onClick=""
+		onBlur='Clients.log("link blur")' w:onBlur='zk.log("link client blur")'/>
+	<a id="permLink" label="permLink" autodisable="+self" onClick=""
+		onBlur='Clients.log("permLink blur")' w:onBlur='zk.log("permLink client blur")'/>
+	<toolbarbutton id="permTb" label="permTb" autodisable="+self" onClick=""
+		onBlur='Clients.log("permTb blur")' w:onBlur='zk.log("permTb client blur")'/>
+	<a id="slowLink" label="slowLink" autodisable="self" onClick="Thread.sleep(1500)"
+		onBlur='Clients.log("slowLink blur")' w:onBlur='zk.log("slowLink client blur")'/>
+	<checkbox id="cbx" label="cbx" autodisable="self" onCheck=""
+		onBlur='Clients.log("cbx blur")' w:onBlur='zk.log("cbx client blur")'/>
+	<combobutton id="cbtn" label="cbtn" autodisable="self" onClick=""
+		onBlur='Clients.log("cbtn blur")' w:onBlur='zk.log("cbtn client blur")'/>
+	<textbox/>
+</zk>

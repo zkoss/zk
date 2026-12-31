@@ -114,27 +114,8 @@ export class Menuitem extends zul.LabelImageWidget implements zul.LabelImageWidg
 	 * @see {@link isDisabled}
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
-		const o = this._disabled;
-
-		// eslint-disable-next-line zk/preferStrictBooleanType
-		let value: boolean | undefined = disabled;
-
-		//B60-ZK-1176
-		// Autodisable should not re-enable when setDisabled(true) is called during onClick
-		if (opts?.adbs)
-			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;
-		else if (!opts || opts.adbs === undefined)
-			// called somewhere else (including server-side)
-			this._adbs = false;
-		if (!value) {
-			if (this._adbs)
-				// autodisable is still active, enable allowed
-				this._adbs = false;
-			else if (opts && opts.adbs === false)
-				// ignore re-enable by autodisable mechanism
-				value = this._disabled;
-		}
+		const o = this._disabled,
+			value = zul.wgt.ADBS._resolveDisabled(this, disabled, opts);
 		this._disabled = value;
 
 		if (o !== value || opts?.force) {

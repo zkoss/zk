@@ -72,20 +72,7 @@ export class Checkbox extends zul.LabelImageWidget implements zul.LabelImageWidg
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
 		const o = this._disabled;
 
-		if (opts?.adbs)
-			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;
-		else if (!opts || opts.adbs === undefined)
-			// called somewhere else (including server-side)
-			this._adbs = false;
-		if (!disabled) {
-			if (this._adbs) {
-				// autodisable is still active, allow enabling
-				this._adbs = false;
-			} else if (opts && opts.adbs === false)
-				// ignore re-enable by autodisable mechanism
-				disabled = !!this._disabled;
-		}
+		disabled = !!zul.wgt.ADBS._resolveDisabled(this, disabled, opts);
 		this._disabled = disabled;
 
 		if (o !== disabled || opts?.force) {

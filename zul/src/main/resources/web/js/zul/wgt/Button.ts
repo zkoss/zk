@@ -27,6 +27,11 @@ function _cleanUpld(wgt: zul.wgt.Button): void {
 	}
 }
 
+// a Checkbox (and Radio) listens to blur on its input, not on $n()
+function _blurNode(wgt: zul.LabelImageWidgetWithDisable): HTMLElement | undefined {
+	return wgt instanceof zul.wgt.Checkbox ? wgt.$n('real') : wgt.$n();
+}
+
 /**
  * A button.
  *
@@ -55,8 +60,6 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	_disabled?: boolean;
 	/** @internal */
 	_adbs?: boolean;
-	/** @internal */
-	_adbsBlurOff?: boolean;
 	/** @internal */
 	_autodisable?: string;
 
@@ -217,34 +220,14 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 	 * @see isDisabled
 	 */
 	setDisabled(disabled: boolean, opts?: Record<string, boolean>): this {
-		const oldDisabled = this._disabled;
-
-		// eslint-disable-next-line zk/preferStrictBooleanType
-		let value: boolean | undefined = disabled;
-
-		// B60-ZK-1176
-		// Autodisable should not re-enable when setDisabled(true) is called during onClick
-		if (opts?.adbs)
-			// called from zul.wgt.ADBS.autodisable
-			this._adbs = true;
-		else if (!opts || opts.adbs === undefined)
-			// called somewhere else (including server-side)
-			this._adbs = false;
-		if (!value) {
-			if (this._adbs) {
-				// autodisable is still active, allow enabling
-				this._adbs = false;
-			} else if (opts && opts.adbs === false)
-				// ignore re-enable by autodisable mechanism
-				value = this._disabled;
-		}
+		const oldDisabled = this._disabled,
+			value = zul.wgt.ADBS._resolveDisabled(this, disabled, opts);
 		this._disabled = value;
 
 		if (oldDisabled !== value || opts?.force) {
 			var doDisable = (): void => {
 					if (this.desktop) {
 						jq(this.$n()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
-						if (!value && this._adbsBlurOff) ADBS._listenBlur(this);
 						// B70-ZK-2059: Initialize or clear upload when disabled attribute changes.
 						if (this._upload) {
 							if (value)
@@ -484,33 +467,44 @@ export class Button extends zul.LabelImageWidget<HTMLButtonElement> implements z
 
 		if (!this._disabled) {
 			this.fireX(evt);
-			if (!this._upload)
-				zul.wgt.ADBS.autodisable(this);
-			else
-				this._uplder!.openFileDialog();
-
-			if (!evt.stopped) {
-				var href = this._href,
-					isMailTo = href ? href.toLowerCase().startsWith('mailto:') : false;
-
-				if (href) {
-					// ZK-2506: use iframe to open a 'mailto' href
-					if (isMailTo) {
-						jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
-						var ifrm = jq.newFrame('mailtoFrame', href, undefined);
-						if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
-							setTimeout(() => { jq(ifrm).remove(); }, 100);
-						else
-							jq(ifrm).remove();
-					} else {
-						zUtl.go(href, {target: this._target || ((evt.data as zk.EventMetaData).ctrlKey ? '_blank' : '')});
-					}
-				}
+			if (zul.wgt.Button._openUploadOrHref(this, evt)) {
 				super.doClick_(evt, true);
 			}
 		}
 		//Unlike DOM, we don't proprogate to parent (otherwise, onClick
 		//will fired)
+	}
+
+	/**
+	 * The upload and `href` part of a click: applies `autodisable` or opens the upload
+	 * dialog, then follows `href` unless the event is stopped.
+	 * @returns whether the event is not stopped, so the caller goes on handling it
+	 * @internal
+	 */
+	static _openUploadOrHref(wgt: zul.wgt.Button | zul.wgt.Toolbarbutton, evt: zk.Event): boolean {
+		if (!wgt._upload)
+			zul.wgt.ADBS.autodisable(wgt);
+		else
+			wgt._uplder!.openFileDialog();
+
+		if (evt.stopped)
+			return false;
+
+		const href = wgt._href;
+		if (href) {
+			// ZK-2506: use iframe to open a 'mailto' href
+			if (href.toLowerCase().startsWith('mailto:')) {
+				jq('#mailtoFrame').remove(); // of a click less than 100 ms ago: only one at a time
+				const ifrm = jq.newFrame('mailtoFrame', href, undefined);
+				if (zk.chrome) // ZK-3646: Chrome needs the frame to exist a little longer
+					setTimeout(() => { jq(ifrm).remove(); }, 100);
+				else
+					jq(ifrm).remove();
+			} else {
+				zUtl.go(href, {target: wgt._target || ((evt.data as zk.EventMetaData).ctrlKey ? '_blank' : '')});
+			}
+		}
+		return true;
 	}
 
 	override setFlexSize_(flexSize: zk.FlexSize): void { //Bug #2870652
@@ -568,17 +562,44 @@ export class ADBS extends zk.Object {
 		for (var ads = this._ads, ad: zul.LabelImageWidgetWithAutodisable | undefined; ad = ads.shift();) {
 			// B60-ZK-1176: distinguish from other usages
 			ad.setDisabled(false, {adbs: false, skip: true});
-			if (zk.chrome) ADBS._listenBlur(ad);
 		}
 		zWatch.unlisten({onResponse: this});
 	}
 
 	/** @internal */
-	static _listenBlur(ad: zul.LabelImageWidgetWithAutodisable): void {
-		const n = ad.$n();
+	static _listenBlur(ad: zul.LabelImageWidgetWithDisable): void {
+		const n = _blurNode(ad);
 		ad._adbsBlurOff = false;
 		// domListen_ does not de-duplicate, and a redrawn widget listens already
 		if (n) ad.domUnlisten_(n, 'onBlur', 'doBlur_').domListen_(n, 'onBlur', 'doBlur_');
+	}
+
+	/**
+	 * The autodisable step of `setDisabled`: records whether autodisable disabled `wgt`.
+	 * @returns the value that `setDisabled` shall store: `wgt._disabled` when a re-enable by
+	 * autodisable is ignored, else `disabled`
+	 * @internal
+	 */
+	static _resolveDisabled(wgt: zul.LabelImageWidgetWithDisable,
+		disabled: boolean, opts?: Record<string, boolean>): zul.LabelImageWidgetWithDisable['_disabled'] {
+		// B60-ZK-1176
+		// Autodisable should not re-enable when setDisabled(true) is called during onClick
+		if (opts?.adbs)
+			// called from zul.wgt.ADBS.autodisable
+			wgt._adbs = true;
+		else if (!opts || opts.adbs === undefined)
+			// called somewhere else (including server-side)
+			wgt._adbs = false;
+		if (!disabled) {
+			if (wgt._adbs)
+				// autodisable is still active, allow enabling
+				wgt._adbs = false;
+			else if (opts && opts.adbs === false)
+				// ignore re-enable by autodisable mechanism
+				return wgt._disabled;
+			if (wgt._adbsBlurOff) ADBS._listenBlur(wgt);
+		}
+		return disabled;
 	}
 
 	/**
@@ -588,6 +609,10 @@ export class ADBS extends zk.Object {
 	 * the server responds, or after 800 ms if the widget does not listen to `onClick`;
 	 * an upload button is re-enabled once its upload finishes. If the clicked widget
 	 * does not exist on the server, none of the listed widgets is re-enabled.
+	 *
+	 * When the clicked widget's own `autodisable` lists it, it does not report blur (no
+	 * `doBlur_`, no `onBlur`) until it is enabled again, in every browser, so
+	 * `zk.currentFocus` stays on it and a modal window can return the focus to it.
 	 * @param wgt - the clicked button or anchor
 	 */
 	static autodisable(wgt: zul.LabelImageWidgetWithAutodisable): void {
@@ -610,8 +635,9 @@ export class ADBS extends zk.Object {
 						wgt._autodisable_self = true;
 					}
 					if (ad && !ad._disabled) {
-						if (zk.chrome && ad == wgt) { //ZK-2739: prevent chrome fire onBlur event after autodisabled
-							ad.domUnlisten_(ad.$n()!, 'onBlur', 'doBlur_');
+						if (ad == wgt) { // ZK-2739, ZK-6421: disabling a focused widget fires a blur that would clear zk.currentFocus
+							const n = _blurNode(ad);
+							if (n) ad.domUnlisten_(n, 'onBlur', 'doBlur_');
 							ad._adbsBlurOff = true; // until it is enabled again
 						}
 						// B60-ZK-1176: distinguish from other usages
