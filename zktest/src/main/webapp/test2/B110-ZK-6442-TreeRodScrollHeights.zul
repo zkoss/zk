@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6442-TreeRodScrollHeights.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 09:40:00 CST 2026, Created by jumperchen
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		1. Click "39100" and wait until the tree stops loading.
+		2. The tree should show rows. The first ten rows are 160px high and the others about 53px, so the first estimate of the position is far off; a blank view is wrong.
+	</label>
+	<button label="39100" w:onClick="zk.$('$tree').ebody.scrollTop = 39100"/>
+	<tree id="tree" height="600px">
+		<template name="model">
+			<treeitem>
+				<treerow height="${each.data.length() lt 7 ? '160px' : ''}">
+					<treecell label="${each.data}"/>
+				</treerow>
+			</treeitem>
+		</template>
+	</tree>
+	<zscript><![CDATA[
+		List nodes = new ArrayList();
+		for (int i = 0; i < 4000; i++)
+			nodes.add(new DefaultTreeNode("node-" + i));
+		tree.setModel(new DefaultTreeModel(new DefaultTreeNode("root", nodes)));
+	]]></zscript>
+</zk>
