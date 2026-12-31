@@ -979,6 +979,7 @@ const _xWidget = zk.augment(zk.Widget.prototype, {
 	domClass_(no?: zk.DomClassOptions): string {
 		let domClass = /*safe*/ _xWidget.domClass_.call(this, no),
 			n = this.$n() as HTMLElement | undefined;
+		// FIX ZK-5137: modifying sclass clears vflex="1"
 		if (n) {
 			const jqn = jq(n),
 				flexClasses = ['z-flex', 'z-flex-row', 'z-flex-column', 'z-flex-item', 'z-flex-content'];

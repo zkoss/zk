@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6464-G1DomClassFlex.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 14:50:35 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<style>
+		.changed { background: lightgreen; }
+	</style>
+	<label multiline="true">
+		Click "change sclass": the boxes turn green and keep filling their rows and columns.
+	</label>
+	<button id="btn" label="change sclass"
+		onClick='col.setSclass("changed"); mid.setSclass("changed"); left.setSclass("changed"); natural.setSclass("changed");'/>
+	<div id="col" height="200px">
+		<div id="mid" vflex="1">
+			<span id="left" hflex="1">left</span>
+			<span id="right" hflex="1">right</span>
+		</div>
+		<div id="bottom" vflex="1">bottom</div>
+	</div>
+	<div id="natural">
+		<div id="natural1" vflex="1"><div height="80px"/></div>
+		<div id="natural2" vflex="1"><div height="80px"/></div>
+	</div>
+</zk>

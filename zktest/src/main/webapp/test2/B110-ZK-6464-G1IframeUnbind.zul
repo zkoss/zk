@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6464-G1IframeUnbind.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:17:30 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		In Firefox or Safari, click "detach", then "show": the label shows "src: []", as the iframe of the detached
+		window has an empty src.
+	</label>
+	<button id="detach" label="detach" w:onClick="window.g1Iframe = jq('$win').find('iframe')[0]"
+		onClick="win.detach()"/>
+	<button id="show" label="show" w:onClick="jq('$out').text('src: [' + g1Iframe.getAttribute('src') + ']')"/>
+	<label id="out"/>
+	<window id="win" title="window" border="normal" width="300px">
+		<iframe src="about:blank" width="100%" height="80px"/>
+	</window>
+</zk>

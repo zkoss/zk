@@ -402,10 +402,8 @@ export class WScroll extends zk.Object {
 	/** @internal */
 	_listenMouseEvent(): void {
 		if (this._isVer) {
-			// @ts-expect-error: zk.Event is not completely compatible with JQueryMousewheelEventObject
 			jq(this.control).mousewheel(this.proxy(this._mousewheelY));
 		} else if (!zk.opera) { // ie and opera unsupported
-			// @ts-expect-error: zk.Event is not completely compatible with JQueryMousewheelEventObject
 			jq(this.control).mousewheel(this.proxy(this._mousewheelX));
 		}
 
@@ -421,10 +419,8 @@ export class WScroll extends zk.Object {
 	/** @internal */
 	_unlistenMouseEvent(): void {
 		if (this._isVer)
-			// @ts-expect-error: unmousewheel expects 0 arguments, but got 1
 			jq(this.control).unmousewheel(this.proxy(this._mousewheelY));
 		else if (!zk.opera) // ie and opera unsupported
-			// @ts-expect-error: unmousewheel expects 0 arguments, but got 1
 			jq(this.control).unmousewheel(this.proxy(this._mousewheelX));
 
 		var $drag = jq(this.edrag);

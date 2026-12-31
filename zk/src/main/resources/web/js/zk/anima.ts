@@ -82,6 +82,32 @@ function _checkPosition(self: zk.JQZK, css: Record<string, string>): zk.JQZK {
 		css.position = 'relative';
 	return self;
 }
+// `name` is the slide method that replays a request queued while the element is animated;
+// `anchorStyles` adds the start CSS and the target of the anchor to `css` and `anima`.
+function _slide(self: anima_global.zjq, wgt: zk.Widget, opts: zk.SlideOptions | undefined, name: string,
+	duration: number, prop: string[], css: Record<string, string>,
+	anchorStyles: (anchor: string, dims: zk.Dimension, css: Record<string, string>, anima: Record<string, string>) => void,
+	visible?: boolean): void {
+	if (_checkAnimated(self, wgt, opts, name))
+		return;
+
+	var anchor = opts ? opts.anchor || 't' : 't',
+		anima: Record<string, string> = {},
+		dims = self.dimension();
+
+	opts = opts || {};
+	_checkPosition(_saveProp(self, prop), css);
+	anchorStyles(anchor, dims, css, anima);
+
+	var elem = self._createWrapper(self.defaultAnimaOpts(wgt, opts, prop, visible).jq).css(css);
+	if (visible)
+		elem.show();
+	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- jQuery types `always` with other parameters than afterAnima
+	elem.animate(anima, {
+		queue: false, easing: opts.easing, duration: self.getAnimationSpeed(opts.duration === 0 ? 0 : opts.duration || duration),
+		always: opts.afterAnima
+	} as JQuery.EffectsOptions<HTMLElement>);
+}
 
 /**
  * Tells whether some animation is taking place, i.e., whether the jQuery
@@ -179,47 +205,32 @@ export namespace anima_global {
 		 * @returns this object
 		 */
 		slideDown(wgt: zk.Widget, opts?: zk.SlideOptions): this {
-			if (_checkAnimated(this, wgt, opts, 'slideDown'))
-				return this;
-
-			var anchor = opts ? opts.anchor || 't' : 't',
-				prop = ['top', 'left', 'height', 'width', 'overflow', 'position', 'border', 'margin', 'padding'],
-				anima: Record<string, string> = {},
-				css: Record<string, string> = {overflow: 'hidden'},
-				dims = this.dimension();
-
-			opts = opts || {};
-			_checkPosition(_saveProp(this, prop), css);
-
-			switch (anchor) {
-			case 't':
-				css.height = '0';
-				anima.height = jq.px0(dims.height);
-				break;
-			case 'b':
-				css.height = '0';
-				css.top = jq.px(dims.top + dims.height);
-				anima.height = jq.px0(dims.height);
-				anima.top = jq.px(dims.top);
-				break;
-			case 'l':
-				css.width = '0';
-				anima.width = jq.px0(dims.width);
-				break;
-			case 'r':
-				css.width = '0';
-				css.left = jq.px(dims.left + dims.width);
-				anima.width = jq.px0(dims.width);
-				anima.left = jq.px(dims.left);
-				break;
-			}
-
-			this._createWrapper(this.defaultAnimaOpts(wgt, opts, prop, true).jq)
-				// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-				.css(css).show().animate(anima, {
-				queue: false, easing: opts.easing, duration: this.getAnimationSpeed(opts.duration === 0 ? 0 : opts.duration || 250),
-				always: opts.afterAnima
-			} as JQuery.EffectsOptions<HTMLElement>);
+			_slide(this, wgt, opts, 'slideDown', 250,
+				['top', 'left', 'height', 'width', 'overflow', 'position', 'border', 'margin', 'padding'], {overflow: 'hidden'},
+				function (anchor, dims, css, anima) {
+					switch (anchor) {
+					case 't':
+						css.height = '0';
+						anima.height = jq.px0(dims.height);
+						break;
+					case 'b':
+						css.height = '0';
+						css.top = jq.px(dims.top + dims.height);
+						anima.height = jq.px0(dims.height);
+						anima.top = jq.px(dims.top);
+						break;
+					case 'l':
+						css.width = '0';
+						anima.width = jq.px0(dims.width);
+						break;
+					case 'r':
+						css.width = '0';
+						css.left = jq.px(dims.left + dims.width);
+						anima.width = jq.px0(dims.width);
+						anima.left = jq.px(dims.left);
+						break;
+					}
+				}, true);
 			return this;
 		}
 		/**
@@ -240,43 +251,28 @@ export namespace anima_global {
 		 * @returns this object
 		 */
 		slideUp(wgt: zk.Widget, opts?: zk.SlideOptions): this {
-			if (_checkAnimated(this, wgt, opts, 'slideUp'))
-				return this;
-
-			var anchor = opts ? opts.anchor || 't' : 't',
-				prop = ['top', 'left', 'height', 'width', 'overflow', 'position', 'border', 'margin', 'padding'],
-				anima: Record<string, string> = {},
-				css: Record<string, string> = {overflow: 'hidden'},
-				dims = this.dimension();
-
-			opts = opts || {};
-			_checkPosition(_saveProp(this, prop), css);
-
-			switch (anchor) {
-			case 't':
-				anima.height = 'hide';
-				break;
-			case 'b':
-				css.height = jq.px0(dims.height);
-				anima.height = 'hide';
-				anima.top = jq.px(dims.top + dims.height);
-				break;
-			case 'l':
-				anima.width = 'hide';
-				break;
-			case 'r':
-				css.width = jq.px0(dims.width);
-				anima.width = 'hide';
-				anima.left = jq.px(dims.left + dims.width);
-				break;
-			}
-
-			this._createWrapper(this.defaultAnimaOpts(wgt, opts, prop).jq)
-				// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-				.css(css).animate(anima, {
-				queue: false, easing: opts.easing, duration: this.getAnimationSpeed(opts.duration === 0 ? 0 : opts.duration || 250),
-				always: opts.afterAnima
-			} as JQuery.EffectsOptions<HTMLElement>);
+			_slide(this, wgt, opts, 'slideUp', 250,
+				['top', 'left', 'height', 'width', 'overflow', 'position', 'border', 'margin', 'padding'], {overflow: 'hidden'},
+				function (anchor, dims, css, anima) {
+					switch (anchor) {
+					case 't':
+						anima.height = 'hide';
+						break;
+					case 'b':
+						css.height = jq.px0(dims.height);
+						anima.height = 'hide';
+						anima.top = jq.px(dims.top + dims.height);
+						break;
+					case 'l':
+						anima.width = 'hide';
+						break;
+					case 'r':
+						css.width = jq.px0(dims.width);
+						anima.width = 'hide';
+						anima.left = jq.px(dims.left + dims.width);
+						break;
+					}
+				});
 			return this;
 		}
 		/**
@@ -297,39 +293,23 @@ export namespace anima_global {
 		 * @returns this object
 		 */
 		slideOut(wgt: zk.Widget, opts?: zk.SlideOptions): this {
-			if (_checkAnimated(this, wgt, opts, 'slideOut'))
-				return this;
-
-			var anchor = opts ? opts.anchor || 't' : 't',
-				prop = ['top', 'left', 'position', 'border', 'margin', 'padding'],
-				anima: Record<string, string> = {},
-				css: Record<string, string> = {},
-				dims = this.dimension();
-
-			opts = opts || {};
-			_checkPosition(_saveProp(this, prop), css);
-
-			switch (anchor) {
-			case 't':
-				anima.top = jq.px(dims.top - dims.height);
-				break;
-			case 'b':
-				anima.top = jq.px(dims.top + dims.height);
-				break;
-			case 'l':
-				anima.left = jq.px(dims.left - dims.width);
-				break;
-			case 'r':
-				anima.left = jq.px(dims.left + dims.width);
-				break;
-			}
-
-			this._createWrapper(this.defaultAnimaOpts(wgt, opts, prop).jq)
-				// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-				.css(css).animate(anima, {
-				queue: false, easing: opts.easing, duration: this.getAnimationSpeed(opts.duration === 0 ? 0 : opts.duration || 350),
-				always: opts.afterAnima
-			} as JQuery.EffectsOptions<HTMLElement>);
+			_slide(this, wgt, opts, 'slideOut', 350, ['top', 'left', 'position', 'border', 'margin', 'padding'], {},
+				function (anchor, dims, css, anima) {
+					switch (anchor) {
+					case 't':
+						anima.top = jq.px(dims.top - dims.height);
+						break;
+					case 'b':
+						anima.top = jq.px(dims.top + dims.height);
+						break;
+					case 'l':
+						anima.left = jq.px(dims.left - dims.width);
+						break;
+					case 'r':
+						anima.left = jq.px(dims.left + dims.width);
+						break;
+					}
+				});
 			return this;
 		}
 		/**
@@ -349,43 +329,27 @@ export namespace anima_global {
 		 * @returns this object
 		 */
 		slideIn(wgt: zk.Widget, opts?: zk.SlideOptions): this {
-			if (_checkAnimated(this, wgt, opts, 'slideIn'))
-				return this;
-
-			var anchor = opts ? opts.anchor || 't' : 't',
-				prop = ['top', 'left', 'position', 'border', 'margin', 'padding'],
-				anima: Record<string, string> = {},
-				css: Record<string, string> = {},
-				dims = this.dimension();
-
-			opts = opts || {};
-			_checkPosition(_saveProp(this, prop), css);
-
-			switch (anchor) {
-			case 't':
-				css.top = jq.px(dims.top - dims.height);
-				anima.top = jq.px(dims.top);
-				break;
-			case 'b':
-				css.top = jq.px(dims.top + dims.height);
-				anima.top = jq.px(dims.top);
-				break;
-			case 'l':
-				css.left = jq.px(dims.left - dims.width);
-				anima.left = jq.px(dims.left);
-				break;
-			case 'r':
-				css.left = jq.px(dims.left + dims.width);
-				anima.left = jq.px(dims.left);
-				break;
-			}
-
-			this._createWrapper(this.defaultAnimaOpts(wgt, opts, prop, true).jq)
-				// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-				.css(css).show().animate(anima, {
-				queue: false, easing: opts.easing, duration: this.getAnimationSpeed(opts.duration === 0 ? 0 : opts.duration || 350),
-				always: opts.afterAnima
-			} as JQuery.EffectsOptions<HTMLElement>);
+			_slide(this, wgt, opts, 'slideIn', 350, ['top', 'left', 'position', 'border', 'margin', 'padding'], {},
+				function (anchor, dims, css, anima) {
+					switch (anchor) {
+					case 't':
+						css.top = jq.px(dims.top - dims.height);
+						anima.top = jq.px(dims.top);
+						break;
+					case 'b':
+						css.top = jq.px(dims.top + dims.height);
+						anima.top = jq.px(dims.top);
+						break;
+					case 'l':
+						css.left = jq.px(dims.left - dims.width);
+						anima.left = jq.px(dims.left);
+						break;
+					case 'r':
+						css.left = jq.px(dims.left + dims.width);
+						anima.left = jq.px(dims.left);
+						break;
+					}
+				}, true);
 			return this;
 		}
 		/** @internal */

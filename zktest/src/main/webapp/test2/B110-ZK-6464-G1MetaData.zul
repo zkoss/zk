@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6464-G1MetaData.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:17:30 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Hold Shift and click the button: the label shows 260 (Shift plus the left button).
+	</label>
+	<button id="btn" label="click with Shift" onClick='keys.setValue("" + event.getKeys())'/>
+	<label id="keys"/>
+</zk>

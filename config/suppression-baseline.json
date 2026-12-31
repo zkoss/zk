@@ -20,7 +20,7 @@
   "zk/src/main/java/org/zkoss/zk/scripting/jython/JythonInterpreter.java": {"checkstyle":1},
   "zk/src/main/java/org/zkoss/zk/ui/AbstractComponent.java": {"checkstyle":2},
   "zk/src/main/java/org/zkoss/zk/ui/HtmlShadowElement.java": {"checkstyle":1},
-  "zk/src/main/resources/web/js/zk/anima.ts": {"eslint":5},
+  "zk/src/main/resources/web/js/zk/anima.ts": {"eslint":2},
   "zk/src/main/resources/web/js/zk/au.ts": {"eslint":7},
   "zk/src/main/resources/web/js/zk/crashmsg.ts": {"eslint":1},
   "zk/src/main/resources/web/js/zk/dateImpl.ts": {"eslint":16},

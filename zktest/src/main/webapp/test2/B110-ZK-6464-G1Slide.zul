@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6464-G1Slide.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:17:30 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<script><![CDATA[
+	window.g1Slide = {
+		lines: [],
+		done: false,
+		run: function () {
+			var box = jq('$box')[0], wgt = zk.Widget.$(box), base = 'width: 100px; height: 40px;',
+				calls = [], cases = [], afterAnima = wgt.afterAnima_, animate = jq.fn.animate;
+			jq.fn.animate = function (props, opts) {
+				if (this[0] == box)
+					calls.push(this.attr('style') + ' | ' + JSON.stringify(props) + ' | ' + opts.duration);
+				return animate.apply(this, arguments);
+			};
+			['slideDown', 'slideUp', 'slideOut', 'slideIn'].forEach(function (m) {
+				['', 't', 'b', 'l', 'r'].forEach(function (a) {
+					cases.push([m, a]);
+				});
+			});
+			function finish(name, ends) {
+				var n = 0;
+				wgt.afterAnima_ = function (visible) {
+					afterAnima.call(this, visible);
+					if (++n < ends) return;
+					delete wgt.afterAnima_;
+					g1Slide.lines.push(name + ' | ' + calls.join(' || ') + ' | ' + box.getAttribute('style'));
+					calls = [];
+					setTimeout(next);
+				};
+			}
+			function next() {
+				var c = cases.shift();
+				if (c) {
+					var m = c[0], a = c[1];
+					box.setAttribute('style', base + (m == 'slideDown' || m == 'slideIn' ? ' display: none;' : ''));
+					finish(m + ' ' + (a || '-'), 1);
+					zk(box)[m](wgt, a ? {anchor: a} : undefined);
+				} else if (!g1Slide.replayed) {
+					g1Slide.replayed = true;
+					box.setAttribute('style', base);
+					finish('slideUp then slideDown', 2);
+					zk(box).slideUp(wgt);
+					zk(box).slideDown(wgt);
+					g1Slide.lines.push('queued | ' + (zk._anique[wgt.uuid] || []).map(function (d) { return d.anima; }).join());
+				} else {
+					jq.fn.animate = animate;
+					g1Slide.done = true;
+					jq('$result').text(g1Slide.lines.join('\n'));
+				}
+			}
+			next();
+		}
+	};
+	]]></script>
+	<label multiline="true">
+		Click "run": the blue box slides 22 times. Each line below lists a slide, the style, target and
+		duration of its animation, and the style afterwards. The last two lines are for slideUp then slideDown: the
+		queued slide, then both animations and the final style. The box is visible at the end.
+	</label>
+	<button id="run" label="run" w:onClick="g1Slide.run()"/>
+	<div style="position: relative; padding: 30px 20px; height: 120px">
+		<div id="box" style="width: 100px; height: 40px;" sclass="g1box"/>
+	</div>
+	<label id="result" multiline="true" pre="true"/>
+	<style>
+		.g1box { background: lightblue; }
+	</style>
+</zk>
