@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G3-RenderPairs.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:58:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Click the second header of the frozen columns: it shows a descending mark.
+		2. Scroll both ways: the headers stay in step with the cells, every other row has the odd-row style and row 4 stays selected.
+		3. Each item of the navbar shows its image or icon, label and badge; the first item of the menu also shows its content.
+	</label>
+	<zscript><![CDATA[
+		import org.zkoss.zktest.test2.big.*;
+		import org.zkoss.zkmax.zul.MatrixComparatorProvider;
+		FakerMatrixModel data = new FakerMatrixModel(40, 100, 2);
+		data.addToSelection(data.getElementAt(95));
+		String dirty = "<span onclick=\"x()\">dirty</span><script>x()</script>";
+		List head = data.getHeadAt(0);
+		head.set(1, dirty);
+		head.set(2, dirty);
+		// {model row, column}: sorted descending, so model rows 95 and 38 show as rows 4 and 61
+		for (int[] at : new int[][] {{95, 0}, {95, 3}, {38, 0}, {38, 21}}) {
+			List row = data.getElementAt(at[0]);
+			row.set(at[1], dirty);
+		}
+		MatrixComparatorProvider ascending = new MatrixComparatorProvider() {
+			java.util.Comparator getColumnComparator(int columnIndex) {
+				return null;
+			}
+		};
+	]]></zscript>
+	<biglistbox id="big" frozenCols="2" cols="6" rows="6" autoCols="false" autoRows="false" colWidth="100px"
+		width="600px" height="300px" oddRowSclass='odd-row x"y' sortAscending="${ascending}" sortDescending="${ascending}"
+		model="${data}"/>
+	<label id="away" value="away"/>
+	<navbar orient="vertical" width="300px">
+		<nav id="navAll" label="Menu &lt;&amp;&quot;" badgeText="9 &lt;&amp;&quot;" iconSclass="z-icon-home"
+			image="data:image/gif;base64,R0lGODlhAQABAAAAACw=#&quot;&apos;">
+			<navitem id="itemAll" label="Item &lt;&amp;&quot;" badgeText="3 &lt;&amp;&quot;" iconSclass="z-icon-user"
+				image="data:image/gif;base64,R0lGODlhAQABAAAAACw=#&quot;&apos;"
+				content="&lt;em onclick=&quot;x()&quot;&gt;more&lt;/em&gt;&lt;script&gt;x()&lt;/script&gt;"/>
+			<navitem id="itemIcon" label="Icon only" iconSclass="z-icon-user"/>
+			<navitem id="itemImage" label="Image only" image="data:image/gif;base64,R0lGODlhAQABAAAAACw="/>
+			<navitem id="itemBare" label="Bare"/>
+		</nav>
+		<nav id="navIcon" label="Icon only" iconSclass="z-icon-home"/>
+		<nav id="navImage" label="Image only" image="data:image/gif;base64,R0lGODlhAQABAAAAACw="/>
+		<nav id="navBare" label="Bare"/>
+	</navbar>
+</zk>

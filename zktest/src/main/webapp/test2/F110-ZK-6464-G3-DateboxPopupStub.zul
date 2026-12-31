@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G3-DateboxPopupStub.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		Open the datebox: the calendar shows.
+	</label>
+	<datebox id="db"/>
+</zk>

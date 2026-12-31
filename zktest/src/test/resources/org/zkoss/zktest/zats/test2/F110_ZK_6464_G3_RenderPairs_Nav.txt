@@ -1,0 +1,8 @@
+navAll	<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=#&quot;&#x27;" class="z-nav-image" align="absmiddle" alt="" aria-hidden="true" /> <i class="z-icon-home" aria-hidden="true"></i><span id="UUID-text" class="z-nav-text">Menu &lt;&amp;&quot;</span><span id="UUID-info" class="z-nav-info">9 &lt;&amp;&quot;</span>
+navIcon	<i class="z-icon-home" aria-hidden="true"></i><span id="UUID-text" class="z-nav-text">Icon only</span>
+navImage	<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" class="z-nav-image" align="absmiddle" alt="" aria-hidden="true" /><span id="UUID-text" class="z-nav-text">Image only</span>
+navBare	<img src="data:image/png;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="z-nav-image" align="absmiddle" alt="" aria-hidden="true" /><span id="UUID-text" class="z-nav-text">Bare</span>
+itemAll	<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=#&quot;&#x27;" class="z-navitem-image" align="absmiddle" alt="" aria-hidden="true" /> <i class="z-icon-user" aria-hidden="true"></i><span id="UUID-text" class="z-navitem-text">Item &lt;&amp;&quot;</span><em>more</em><span id="UUID-info" class="z-navitem-info">3 &lt;&amp;&quot;</span>
+itemIcon	<i class="z-icon-user" aria-hidden="true"></i><span id="UUID-text" class="z-navitem-text">Icon only</span>
+itemImage	<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" class="z-navitem-image" align="absmiddle" alt="" aria-hidden="true" /><span id="UUID-text" class="z-navitem-text">Image only</span>
+itemBare	<img src="data:image/png;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="z-navitem-image" align="absmiddle" alt="" aria-hidden="true" /><span id="UUID-text" class="z-navitem-text">Bare</span>

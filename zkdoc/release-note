@@ -82,6 +82,9 @@ ZK 11.0.0
   + The META-INF/LICENSE of client-bind and the SBOM no longer list zone.js 0.11.8: only the bundled
     zone.js 0.15.0 ships. ts-custom-error 3.3.1 (MIT), part of the bundled ZXing, stays listed for zkmax.
   + Upgrade DOMPurify to 3.5.2 to fix CVE-2026-140391 and CVE-2026-144292
+  + Multislider now inherits redrawMarks_ from Rangeslider, so an override of
+    zkex.slider.Rangeslider.prototype.redrawMarks_ also applies to Multislider; with za11y,
+    Multislider's mark labels now get aria-hidden="true" like Rangeslider's.
   * Other Changes
     + ZK-6320: Comment rules: which existing comments to keep or delete
     + ZK-6321: Source files in zk and zkcml without a copyright line or notice

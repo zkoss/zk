@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G3-RodScroll.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 14:18:17 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript><![CDATA[
+		ListModelList model(String prefix) {
+			List list = new ArrayList();
+			for (int i = 0; i < 1000; i++)
+				list.add(prefix + " " + i);
+			return new ListModelList(list);
+		}
+		ListModelList gridModel = model("item");
+		ListModelList listboxModel = model("item");
+	]]></zscript>
+	<hlayout>
+		<grid id="grid" model="${gridModel}" width="300px" height="300px">
+			<custom-attributes org.zkoss.zul.grid.rod="true"/>
+		</grid>
+		<listbox id="listbox" model="${listboxModel}" width="300px" height="300px">
+			<custom-attributes org.zkoss.zul.listbox.rod="true"/>
+		</listbox>
+	</hlayout>
+	<button id="replaceGrid" label="replace grid model" onClick='grid.setModel(model("new"))'/>
+	<button id="replaceListbox" label="replace listbox model" onClick='listbox.setModel(model("new"))'/>
+</zk>
