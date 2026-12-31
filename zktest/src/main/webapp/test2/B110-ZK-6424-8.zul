@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-8.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 28 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk xmlns:w="client">
+	<label multiline="true">
+		Click "load the font": the menus and the toolbar buttons get a wider web font. After it has arrived, the
+		scrollable menubar must show its scroll arrows and reach "Menu item 5", and the toolbar must show an
+		overflow button, with the buttons that do not fit in its popup and none cut off.
+		"load another font" loads a font nothing uses: nothing must move.
+	</label>
+	<style>
+		.z-menuitem-text, .z-toolbarbutton-content { font-family: 'ZK6424Wide', sans-serif; }
+	</style>
+	<script>
+	window.zk6424Fired = 0;
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6424Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
+	window.zk6424Load = function (family) {
+		var face = new FontFace(family,
+			'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')',
+			{sizeAdjust: '150%'});
+		document.fonts.add(face);
+		face.load().then(function () {
+			window[family] = true;
+		});
+	};
+	</script>
+	<script>
+	window.zk6424Calls = {};
+	zk.afterMount(function () {
+		[[zul.menu.Menubar, '_onFontsLoaded'], [zul.menu.Menubar, '_checkScrolling'],
+			[zul.wgt.Toolbar, '_onFontsLoaded'], [zul.wgt.Toolbar, '_adjustContent'],
+			[zul.menu.Menubar, '_menusWidth'], [zul.menu.Menubar, 'isWatchable_'],
+			[zul.wgt.Toolbar, 'isWatchable_']].forEach(function (spied) {
+			var proto = spied[0].prototype, name = spied[1], fn = proto[name];
+			if (fn)
+				proto[name] = function (watch) {
+					var key = this.id + '.' + name;
+					// isWatchable_ serves every watch, and only the font one is counted
+					if (name != 'isWatchable_' || watch == '_onFontsLoaded')
+						window.zk6424Calls[key] = (window.zk6424Calls[key] || 0) + 1;
+					return fn.apply(this, arguments);
+				};
+		});
+	});
+	</script>
+	<button id="load" label="load the font" w:onClick="zk6424Load('ZK6424Wide')"/>
+	<button id="other" label="load another font" w:onClick="zk6424Load('ZK6424Other')"/>
+	<button id="detach" label="detach" onClick="bar.detach(); tools.detach()"/>
+	<menubar id="bar" scrollable="true" width="600px">
+		<menuitem label="Menu item 1"/><menuitem label="Menu item 2"/><menuitem label="Menu item 3"/>
+		<menuitem label="Menu item 4"/><menuitem label="Menu item 5"/>
+	</menubar>
+	<toolbar id="tools" overflowPopup="true" width="600px">
+		<toolbarbutton label="Toolbar button 1"/><toolbarbutton label="Toolbar button 2"/>
+		<toolbarbutton label="Toolbar button 3"/><toolbarbutton label="Toolbar button 4"/>
+	</toolbar>
+	<menubar id="plainBar" width="600px">
+		<menuitem label="Menu item 1"/>
+	</menubar>
+	<toolbar id="plainTools" width="600px">
+		<toolbarbutton label="Toolbar button 1"/>
+	</toolbar>
+</zk>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-2.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 12:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?script content="(function (fonts) { var add = fonts.addEventListener; fonts.addEventListener = function (type) { if (type != 'loadingdone') return add.apply(this, arguments); }; })(document.fonts);"?>
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		The two grids use a web font that arrives two seconds after the page opens, and the label above them one that
+		arrives after six. Neither grid's columns get wider or narrower. Do not scroll anything. Nothing may move when
+		the fonts arrive: the first grid gets no empty row, and the second keeps its clipped cell. Ten seconds after the
+		page opened, click "mount": the grid that appears must show up once, without moving afterwards.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Font'; src: url(?ZK6424Font=true&delay=2000); size-adjust: 150%; }
+		@font-face { font-family: 'ZK6424Other'; src: url(?ZK6424Other=true&delay=6000); size-adjust: 150%; }
+		.group6424 .z-row-content, .clip6424 .z-row-content { font-family: 'ZK6424Font', sans-serif; }
+		.other6424 { font-family: 'ZK6424Other', sans-serif; }
+		.clip6424 .z-row-content { max-width: 60px; white-space: nowrap; }
+		.early .z-column-content { font-family: 'ZK6424Early', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Faces = function () {
+		return Array.prototype.slice.call(arguments).map(function (family) {
+			return Array.from(document.fonts).find(function (face) {
+				return face.family.indexOf(family) >= 0;
+			});
+		});
+	};
+	window.zk6424Fired = 0;
+	window.zk6424Seen = {}; // how often the second grid was sized, by the status of the second font at a check
+	(function (fire) {
+		zWatch.fire = function (name) {
+			var result = fire.apply(this, arguments);
+			if (name == '_onFontsLoaded') {
+				window.zk6424Fired++;
+				var faces = zk6424Faces('ZK6424Font', 'ZK6424Other');
+				if (faces[0].status == 'loaded')
+					window.zk6424Seen[faces[1].status] = window.zk6424Sized;
+			}
+			return result;
+		};
+	})(zWatch.fire);
+	zk.afterMount(function () {
+		window.zk6424Sized = 0;
+		var w = zk.Widget.$('$clipped'), size = w._calcSize;
+		w._calcSize = function () { window.zk6424Sized++; return size.apply(this, arguments); };
+		var grouped = zk.Widget.$('$grouped'), measure = grouped._calcMinWds;
+		window.zk6424Measured = 0;
+		grouped._calcMinWds = function () {
+			if (!this._minWd) window.zk6424Measured++;
+			return measure.apply(this, arguments);
+		};
+		setTimeout(function () {
+			var faces = zk6424Faces('ZK6424Font', 'ZK6424Other');
+			window.zk6424TraceAtMount = zk6424Trace();
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 100);
+	});
+	(function () {
+		var face = new FontFace('ZK6424Early',
+			'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')');
+		face.load().then(function () {
+			window.zk6424Early = face;
+		});
+	})();
+	// the style of the tables and foot cells of the first grid, and how wide its columns are
+	window.zk6424Trace = function () {
+		return jq('$grouped').find('table, .z-grid-footer td').toArray().map(function (n) {
+			return n.getAttribute('style');
+		}).concat(jq('$grouped').find('.z-column').toArray().map(function (n) {
+			return n.offsetWidth;
+		})).join('|');
+	};
+	window.zk6424Observe = function () {
+		zk.afterMount(function () {
+			window.zk6424Changes = 0;
+			window.zk6424Fired = 0;
+			new MutationObserver(function (list) {
+				window.zk6424Changes += list.length;
+			}).observe(jq('$early')[0], {attributes: true, subtree: true});
+		});
+	};
+	</script>
+	<button id="mount" label="mount" xmlns:w="client" w:onClick="document.fonts.add(zk6424Early)">
+		<attribute name="onClick">
+			host.getTemplate("early").create(host, null, null, null);
+			Clients.evalJavaScript("zk6424Observe()");
+		</attribute>
+	</button>
+	<label sclass="other6424" value="a text in the later font"/>
+	<grid id="grouped" width="400px" innerWidth="380px" sclass="group6424">
+		<columns>
+			<column hflex="min" label="col-aaa"/>
+			<column label="col-bbb"/>
+		</columns>
+		<rows>
+			<group label="group"/>
+			<row><label value="1"/><label value="2"/></row>
+		</rows>
+		<foot><footer label="foot"/><footer/></foot>
+	</grid>
+	<grid id="clipped" width="400px" sclass="clip6424">
+		<columns>
+			<column hflex="min" label="col"/>
+		</columns>
+		<rows>
+			<row><label value="a cell text that is much longer than the maximum width of its box"/></row>
+		</rows>
+	</grid>
+	<div id="host">
+		<template name="early">
+			<grid id="early" width="400px" sclass="early">
+				<columns><column hflex="min" label="col"/></columns>
+				<rows><row><label value="1"/></row></rows>
+			</grid>
+		</template>
+	</div>
+</zk>

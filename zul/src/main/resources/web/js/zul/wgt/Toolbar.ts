@@ -47,6 +47,8 @@ export class Toolbar extends zul.Widget {
 	_overflowPopup?: boolean;
 	/** @internal */
 	_open?: boolean;
+	/** @internal */
+	_checkedChildrenWidth?: number;
 
 	/**
 	 * Returns the alignment of any children added to this toolbar. Valid values
@@ -182,7 +184,7 @@ export class Toolbar extends zul.Widget {
 	override bind_(desktop?: zk.Desktop, skipper?: zk.Skipper, after?: CallableFunction[]): void {
 		super.bind_(desktop, skipper, after);
 		if (this.isOverflowPopup()) {
-			zWatch.listen({ onFloatUp: this, onCommandReady: this, onSize: this });
+			zWatch.listen({ onFloatUp: this, onCommandReady: this, onSize: this, _onFontsLoaded: this });
 			this.domListen_(this.$n_('overflowpopup-button'), 'onClick', '_openPopup');
 		}
 	}
@@ -191,7 +193,7 @@ export class Toolbar extends zul.Widget {
 		const popup = this.$n('pp');
 		if (popup) {
 			this.domUnlisten_(this.$n_('overflowpopup-button'), 'onClick', '_openPopup');
-			zWatch.unlisten({ onFloatUp: this, onCommandReady: this, onSize: this });
+			zWatch.unlisten({ onFloatUp: this, onCommandReady: this, onSize: this, _onFontsLoaded: this });
 		}
 		super.unbind_(skipper, after, keepRod);
 	}
@@ -212,7 +214,9 @@ export class Toolbar extends zul.Widget {
 		zWatch.fire('onFloatUp', this);
 		const topZIndex = this.setTopmost();
 		popup.style.zIndex = String(topZIndex > 0 ? topZIndex : 1);
-		jq(popup).removeClass(this.$s('popup-close')).addClass(this.$s('popup-open')).zk.makeVParent();
+		this._reparentPopup(() => {
+			jq(popup).removeClass(this.$s('popup-close')).addClass(this.$s('popup-open')).zk.makeVParent();
+		});
 		this._syncPopupPosition();
 	}
 
@@ -238,7 +242,9 @@ export class Toolbar extends zul.Widget {
 
 		this._open = false;
 		const jqPopup = jq(this.$n_('pp'));
-		jqPopup.removeClass(this.$s('popup-open')).addClass(this.$s('popup-close')).zk.undoVParent();
+		this._reparentPopup(() => {
+			jqPopup.removeClass(this.$s('popup-open')).addClass(this.$s('popup-close')).zk.undoVParent();
+		});
 		this.setFloating_(false);
 	}
 
@@ -257,6 +263,36 @@ export class Toolbar extends zul.Widget {
 	 */
 	override onSize(): void {
 		super.onSize();
+		this._refit();
+	}
+
+	/** @internal */
+	_onFontsLoaded(): void {
+		// ZK-6424: refitting is not idempotent, so a font that does not resize the children must not refit
+		if (this.desktop && this.isOverflowPopup() && this._childrenWidth() != this._checkedChildrenWidth)
+			this._refit();
+	}
+
+	/** @internal */
+	_childrenWidth(): number {
+		let width = 0;
+		jq([this.$n_('cave'), this.$n_('pp')]).children().each(function () {
+			width += jq(this).outerWidth(true)!;
+		});
+		return width;
+	}
+
+	/** @internal */
+	_reparentPopup(reparent: () => void): void {
+		// ZK-6424: moving the popup can restyle its children; a change not yet refitted stays unrecorded
+		const checked = this._childrenWidth() == this._checkedChildrenWidth;
+		reparent();
+		if (checked)
+			this._checkedChildrenWidth = this._childrenWidth();
+	}
+
+	/** @internal */
+	_refit(): void {
 		if (this.desktop && this.isOverflowPopup()) {
 			this._adjustContent();
 			if (this._open)
@@ -292,8 +328,10 @@ export class Toolbar extends zul.Widget {
 		}
 
 		const popupChildrenDiff = newPopupChildrenAmount - oldPopupChildren.length;
-		if (!popupChildrenDiff)
+		if (!popupChildrenDiff) {
+			this._checkedChildrenWidth = this._childrenWidth();
 			return;
+		}
 
 		const overflowpopupOn = this.$s('overflowpopup-on'),
 			overflowpopupOff = this.$s('overflowpopup-off');
@@ -313,6 +351,8 @@ export class Toolbar extends zul.Widget {
 			while (oldPopupChildren.length)
 				cave.appendChild(oldPopupChildren.shift()!);
 		}
+		// after the moves: a child's margin depends on where it sits
+		this._checkedChildrenWidth = this._childrenWidth();
 	}
 
 	/**

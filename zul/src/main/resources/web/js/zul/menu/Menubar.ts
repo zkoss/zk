@@ -52,7 +52,11 @@ export class Menubar extends zul.Widget {
 	/** @internal */
 	_scrolling?: boolean;
 	/** @internal */
+	_checkedMenusWidth?: number;
+	/** @internal */
 	_runId?: number;
+	/** @internal */
+	_pendingScrollcheck?: boolean;
 
 	/**
 	 * Returns the orient.
@@ -167,6 +171,7 @@ export class Menubar extends zul.Widget {
 		// a scroll still running would go on moving a body that is gone
 		if (this._runId)
 			this._afterMove();
+		this._pendingScrollcheck = undefined;
 		if (this.checkScrollable()) {
 			var left = this.$n('left'),
 				right = this.$n('right');
@@ -174,7 +179,7 @@ export class Menubar extends zul.Widget {
 				this.domUnlisten_(left, 'onClick', '_doScroll')
 					.domUnlisten_(right, 'onClick', '_doScroll');
 			}
-			zWatch.unlisten({ onSize: this });
+			zWatch.unlisten({ onSize: this, _onFontsLoaded: this });
 		}
 		var n = this.$n_();
 		n.removeEventListener('mouseleave', this.proxy(this._doMouseLeave));
@@ -201,7 +206,7 @@ export class Menubar extends zul.Widget {
 				this.domListen_(left, 'onClick', '_doScroll')
 					.domListen_(right, 'onClick', '_doScroll');
 			}
-			zWatch.listen({ onSize: this });
+			zWatch.listen({ onSize: this, _onFontsLoaded: this });
 		}
 	}
 
@@ -242,8 +247,29 @@ export class Menubar extends zul.Widget {
 	}
 
 	/** @internal */
+	_onFontsLoaded(): void {
+		// ZK-6424: a font that does not resize the menus must not check the scrolling again
+		if (this.checkScrollable() && this._menusWidth() != this._checkedMenusWidth)
+			this._checkScrolling();
+	}
+
+	/** @internal */
+	_menusWidth(): number {
+		let width = 0;
+		jq(this.$n_('cave')).children().filter(':visible').each(function () {
+			width += jq(this).outerWidth(true)!; //ZK-3095
+		});
+		return width;
+	}
+
+	/** @internal */
 	_checkScrolling(): void {
 		if (!this.checkScrollable()) return;
+		// ZK-6424: the running arrow scroll would move the menus back after a check reset them
+		if (this._runId) {
+			this._pendingScrollcheck = true;
+			return;
+		}
 
 		var node = this.$n();
 		if (!node) return;
@@ -252,11 +278,7 @@ export class Menubar extends zul.Widget {
 		var nodeWidth = zk(node).contentWidth(),
 			body = this.$n_('body'),
 			children = jq(this.$n_('cave')).children().filter(':visible'),
-			childrenLen = children.length,
-			totalWidth = 0;
-
-		for (var i = childrenLen; i--;)
-			totalWidth += jq(children[i]).outerWidth(true)!; //ZK-3095
+			totalWidth = this._checkedMenusWidth = this._menusWidth();
 
 		if (totalWidth >= nodeWidth)
 			this._scrolling = true;
@@ -350,7 +372,7 @@ export class Menubar extends zul.Widget {
 						if (isNaN(movePos)) return;
 						this._runId = setInterval(() => {
 							if (!this._moveTo(body, movePos)) {
-								this._afterMove();
+								this._finishMove();
 							}
 						}, 10);
 						return;
@@ -366,7 +388,7 @@ export class Menubar extends zul.Widget {
 						if (isNaN(movePos)) return;
 						this._runId = setInterval(() => {
 							if (!this._moveTo(body, movePos)) {
-								this._afterMove();
+								this._finishMove();
 							}
 						}, 10);
 						return;
@@ -390,6 +412,15 @@ export class Menubar extends zul.Widget {
 
 		this._fixBodyScrollLeft(setTo);
 		return true;
+	}
+
+	/** @internal */
+	_finishMove(): void {
+		this._afterMove();
+		if (this._pendingScrollcheck) {
+			this._pendingScrollcheck = false;
+			this._checkScrolling();
+		}
 	}
 
 	/** @internal */

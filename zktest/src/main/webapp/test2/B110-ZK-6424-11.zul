@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-11.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Thu Dec 31 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		A wider web font arrives seven seconds after this page opens, and a narrower one for the last grid in a box.
+		Before that, scroll the page until the first grid is out of view above and the second is in view: when the font
+		arrives, the second grid gets a wider first column, the first keeps its own and nothing moves. Scroll back to
+		the top: the first grid then gets a wider first column too.
+		Then reload, and before the font arrives scroll the first box a little (its grid stays in view), the second box
+		until its grid is out of view above, the third box (which scrolls from the bottom) a little up, the fourth box
+		to the right, and the fifth box to its bottom. When the fonts arrive, of the grids in the boxes only the grid of
+		the first box may change its column widths, and no box may move.
+		Then reload, scroll the page a little, and click "modal": when the font arrives, the grid in the window gets a
+		wider first column.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Wide'; src: url(?ZK6424Wide=true&delay=7000&dt=${desktop.id}); size-adjust: 150%; }
+		@font-face { font-family: 'ZK6424Narrow'; src: url(?ZK6424Narrow=true&delay=7000&dt=${desktop.id}); size-adjust: 60%; }
+		.wide .z-column-content { font-family: 'ZK6424Wide', sans-serif; }
+		.narrow .z-column-content { font-family: 'ZK6424Narrow', sans-serif; }
+		.narrow .z-row-content { font-family: sans-serif; white-space: normal; }
+		.box { overflow: auto; border: 1px solid gray; margin-bottom: 10px; }
+	]]></style>
+	<script>
+	window.zk6424Faces = function () {
+		return Array.from(document.fonts).filter(function (face) {
+			return face.family.indexOf('ZK6424') >= 0;
+		});
+	};
+	// the capture-phase scroll listeners on document, and the scroll listeners on visualViewport
+	window.zk6424Listeners = [];
+	window.zk6424ViewportListeners = [];
+	(function (viewport) {
+		if (!viewport)
+			return;
+		var add = viewport.addEventListener, remove = viewport.removeEventListener;
+		viewport.addEventListener = function (type, fn) {
+			if (type == 'scroll' &amp;&amp; zk6424ViewportListeners.indexOf(fn) == -1)
+				zk6424ViewportListeners.push(fn);
+			return add.apply(this, arguments);
+		};
+		viewport.removeEventListener = function (type, fn) {
+			var i = type == 'scroll' ? zk6424ViewportListeners.indexOf(fn) : -1;
+			if (i >= 0)
+				zk6424ViewportListeners.splice(i, 1);
+			return remove.apply(this, arguments);
+		};
+	})(window.visualViewport);
+	(function (add, remove) {
+		var find = function (fn, opts) {
+			return opts === true || opts &amp;&amp; opts.capture ? zk6424Listeners.indexOf(fn) : -2;
+		};
+		document.addEventListener = function (type, fn, opts) {
+			if (type == 'scroll' &amp;&amp; find(fn, opts) == -1)
+				zk6424Listeners.push(fn);
+			return add.apply(this, arguments);
+		};
+		document.removeEventListener = function (type, fn, opts) {
+			var i = type == 'scroll' ? find(fn, opts) : -2;
+			if (i >= 0)
+				zk6424Listeners.splice(i, 1);
+			return remove.apply(this, arguments);
+		};
+	})(document.addEventListener, document.removeEventListener);
+	zk.afterMount(function () {
+		setTimeout(function () {
+			var faces = zk6424Faces();
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 300);
+	});
+	</script>
+	<grid id="above" width="400px" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows><row forEach="1,2,3"><label value="row-${each}"/><label value="b"/></row></rows>
+	</grid>
+	<div height="1000px"/>
+	<grid id="below" width="400px" sclass="wide">
+		<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+		<rows><row forEach="1,2,3"><label value="row-${each}"/><label value="b"/></row></rows>
+	</grid>
+	<div id="down" sclass="box" width="450px" height="200px">
+		<div height="100px"/>
+		<grid id="inDown" width="400px" sclass="wide">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row><label value="a"/><label value="b"/></row></rows>
+		</grid>
+		<div height="400px"/>
+	</div>
+	<div id="past" sclass="box" width="450px" height="150px">
+		<grid id="inPast" width="400px" sclass="wide">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row><label value="a"/><label value="b"/></row></rows>
+		</grid>
+		<div height="600px"/>
+	</div>
+	<div id="reverse" sclass="box" width="450px" height="200px" style="display: flex; flex-direction: column-reverse">
+		<grid id="inReverse" width="400px" sclass="wide" style="flex: none">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row><label value="a"/><label value="b"/></row></rows>
+		</grid>
+		<div height="400px" style="flex: none"/>
+	</div>
+	<div id="side" sclass="box" width="300px">
+		<div width="800px">a wide text in a box scrolled to the right</div>
+		<grid id="inSide" width="250px" sclass="wide">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row><label value="a"/><label value="b"/></row></rows>
+		</grid>
+	</div>
+	<div id="end" sclass="box" width="350px" height="400px">
+		<div height="300px"/>
+		<grid id="atEnd" width="300px" sclass="narrow">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows>
+				<row forEach="1,2">
+					<label value="row-${each}"/>
+					<label value="a text long enough to wrap over several lines in the rest column, fewer once it is wider"/>
+				</row>
+			</rows>
+		</grid>
+	</div>
+	<window id="win" title="window" border="normal" width="450px">
+		<grid id="inWin" width="400px" sclass="wide">
+			<columns><column hflex="min" label="first-long-header"/><column label="rest"/></columns>
+			<rows><row><label value="a"/><label value="b"/></row></rows>
+		</grid>
+	</window>
+	<button id="modal" label="modal" onClick="win.doModal()"/>
+	<div height="1500px"/>
+</zk>

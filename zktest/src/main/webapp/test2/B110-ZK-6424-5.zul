@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424-5.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Tue Dec 22 18:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?taglib uri="http://www.zkoss.org/dsp/web/core" prefix="c"?>
+<zk>
+	<label multiline="true">
+		Click "change": the cell gets a longer text, which does not resize its column, and the label below the grid
+		starts to use a font that the page declares but did not use before. After that font has loaded, the column must
+		still have the same width. After reloading the page, click "add a font" instead: the cell gets the longer text
+		and the page loads a font that nothing uses. Both columns must keep their widths.
+	</label>
+	<style>
+		@font-face { font-family: 'ZK6424Declared'; src: url(${c:encodeURL('~./zul/font/inter-latin-variable.woff2')}); }
+		.declared { font-family: 'ZK6424Declared'; }
+	</style>
+	<script>
+	window.zk6424Fired = 0;
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6424Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
+	window.zk6424Status = function (family) {
+		return Array.from(document.fonts).filter(function (face) {
+			return !family || face.family.includes(family);
+		}).map(function (face) {
+			return face.status;
+		}).join();
+	};
+	window.zk6424AddFont = function () {
+		var face = new FontFace('ZK6424Added',
+			'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')');
+		document.fonts.add(face);
+		face.load().then(function () {
+			window.zk6424Added = true;
+		});
+	};
+	</script>
+	<button id="add" label="add a font" onClick='cell.setValue("a much longer text of the application"); Clients.evalJavaScript("zk6424AddFont()")'/>
+	<button id="change" label="change" onClick='cell.setValue("a much longer text of the application"); text.setSclass("declared")'/>
+	<grid width="600px">
+		<columns><column hflex="min" label="col"/><column/></columns>
+		<rows><row><label id="cell" value="short"/><label value="1"/></row></rows>
+	</grid>
+	<label id="text" value="text"/>
+</zk>

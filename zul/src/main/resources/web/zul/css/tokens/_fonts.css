@@ -25,10 +25,10 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Metric-matched fallback for Inter. ZK measures a widget once when it mounts (a sizedByContent
-   column) and does not measure again when a web font arrives, so text
+/* Metric-matched fallback for Inter. ZK measures a widget once at mount and only some again when
+   a web font arrives (doc/spec/DESIGN.md, "Metric-matched fallback"), so text
    laid out in the fallback face and then redrawn in Inter would overflow what was measured: a
-   sizedByContent cell is cut by an ellipsis whenever Inter takes longer than ZK's first
+   sizedByContent cell not measured again is cut by an ellipsis if Inter arrives after ZK's first
    measurement (a 150 ms font delay is enough; reproduced with a one-listbox page). This face
    makes the fallback about as wide as Inter, so the measurement stays close to the final width.
    It is only used until Inter has loaded and needs no download: local() takes the installed

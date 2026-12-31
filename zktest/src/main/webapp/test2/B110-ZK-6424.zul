@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+B110-ZK-6424.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Mon Dec 21 10:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<?script content="(function (fonts) { var add = fonts.addEventListener; fonts.addEventListener = function (type) { if (type != 'loadingdone') return add.apply(this, arguments); }; })(document.fonts);"?>
+<zk>
+	<zscript>
+		String delay = execution.getParameter("delay");
+		if (delay != null) {
+			Thread.sleep(Integer.parseInt(delay));
+			execution.nativeResponse.sendRedirect(execution.encodeURL("~./zul/font/inter-latin-variable.woff2"));
+			execution.setVoided(true);
+		}
+	</zscript>
+	<label multiline="true">
+		The headers use a web font that arrives two seconds after the page opens, and it is wider than the one
+		shown before it. After it has arrived, each hflex="min" header must still show its whole text and
+		icon inside its box, with no clipped text. The second listbox and grid have text-only headers.
+		"load another font" loads a font no header uses: the header widths must not change.
+		Firefox before version 161 keeps the narrow columns.
+	</label>
+	<style><![CDATA[
+		@font-face { font-family: 'ZK6424Font'; src: url(?ZK6424Font=true&delay=2000); size-adjust: 150%; }
+		.z-listheader-content, .z-column-content { font-family: 'ZK6424Font', sans-serif; }
+	]]></style>
+	<script>
+	window.zk6424Fired = 0;
+	(function (fire) {
+		zWatch.fire = function (name) {
+			if (name == '_onFontsLoaded') window.zk6424Fired++;
+			return fire.apply(this, arguments);
+		};
+	})(zWatch.fire);
+	window.zk6424Faces = function () {
+		return Array.prototype.slice.call(arguments).map(function (family) {
+			return Array.from(document.fonts).find(function (face) {
+				return face.family.indexOf(family) >= 0;
+			});
+		});
+	};
+	zk.afterMount(function () {
+		setTimeout(function () {
+			window.zk6424Before = jq('.z-listheader, .z-column').toArray().map(function (n) {
+				return jq(n).outerWidth();
+			}).join();
+			var faces = zk6424Faces('ZK6424Font');
+			window.zk6424AtMount = faces.map(function (face) {
+				return face.status;
+			}).join();
+			Promise.all(faces.map(function (face) {
+				return face.loaded;
+			})).then(function () {
+				window.zk6424Loaded = true;
+			});
+		}, 100);
+	});
+	window.zk6424LoadOther = function () {
+		var face = new FontFace('ZK6424Other',
+			'url(' + zk.ajaxURI('/web/zul/font/inter-latin-variable.woff2', {resource: true}) + ')');
+		document.fonts.add(face);
+		face.load().then(function () {
+			window.zk6424OtherLoaded = true;
+		});
+	};
+	</script>
+	<button label="load another font" xmlns:w="client" w:onClick="zk6424LoadOther()"/>
+	<listbox width="400px">
+		<listhead>
+			<listheader hflex="min" iconSclass="z-icon-home" label="col-home"/>
+			<listheader hflex="min" label="col-bbb"/>
+		</listhead>
+		<listitem><listcell label="1"/><listcell label="1"/></listitem>
+	</listbox>
+	<grid width="400px">
+		<columns>
+			<column hflex="min" label="col-ccc"/>
+			<column hflex="min" label="col-ddd"/>
+		</columns>
+		<rows>
+			<row><label value="1"/><label value="1"/></row>
+		</rows>
+	</grid>
+	<listbox width="400px">
+		<listhead>
+			<listheader hflex="min" label="col-eee"/>
+			<listheader hflex="min" label="col-fff"/>
+		</listhead>
+		<listitem><listcell label="1"/><listcell label="1"/></listitem>
+	</listbox>
+	<grid width="400px">
+		<columns>
+			<column hflex="min" label="col-ggg"/>
+			<column hflex="min" label="col-hhh"/>
+		</columns>
+		<rows>
+			<row><label value="1"/><label value="1"/></row>
+		</rows>
+	</grid>
+</zk>

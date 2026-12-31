@@ -361,6 +361,7 @@ function mtBL1(): void {
 	zk.mounting = false;
 	_mountFailures.clear();
 	doAfterMount(mtBL1);
+	_watchFonts();
 	if (_paci) ++_paci.s;
 	if (!zk.clientinfo) {// if existed, the endProcessing() will be invoked after onResponse()
 		zk.endProcessing();
@@ -436,6 +437,51 @@ function mtAU0(): void {
 
 	zAu._doCmds(); //server-push (w/ afterLoad) and _pfdone
 	doAfterMount(mtAU0);
+	// ZK-6424: WebKit flushes style on each scan of document.fonts, so scan once after all the mounts of a response
+	clearTimeout(_scanTimer);
+	_scanTimer = setTimeout(_watchFonts);
+}
+
+let _fontTimer: ReturnType<typeof setTimeout> | undefined,
+	_scanTimer: ReturnType<typeof setTimeout> | undefined;
+const _watchedFonts = new WeakMap<FontFace, boolean>(); // true once the font has loaded or failed
+
+function _fontsLoaded(): void {
+	if (zk.mounting || zk.loading || zk.animating() || zk.dragging) { // a drag, e.g. of a column edge, relies on the sizes it started with
+		_fontTimer = setTimeout(_fontsLoaded, 10);
+		return;
+	}
+	_fontTimer = undefined;
+	if (zk.Desktop._dt)
+		zWatch.fire('_onFontsLoaded', zk.Desktop._dt);
+}
+
+// every mesh may be measured again, so do it once for fonts that load one after another, but wait 3 seconds at most
+function _fontDone(face: FontFace): void {
+	_watchedFonts.set(face, true);
+	const loading = _watchFonts(); // 'loading' does not fire for a font added while this one was loading
+	if (!loading || !_fontTimer) {
+		clearTimeout(_fontTimer);
+		_fontTimer = setTimeout(_fontsLoaded, loading ? 3000 : 50);
+	}
+}
+
+// ZK-6424: Safari fires neither loadingdone nor a ready that waits for a CSS face, but FontFace.loaded resolves
+function _watchFonts(): boolean {
+	let loading = false;
+	document.fonts?.forEach(function (face) {
+		loading ||= face.status != 'unloaded' && !_watchedFonts.get(face); // Safari: 'error' while the fallback is shown
+		if (_watchedFonts.has(face))
+			return;
+		_watchedFonts.set(face, false);
+		face.loaded.then(function () {
+			zjq._clearTextSizeCache();
+			_fontDone(face);
+		}, function () {
+			_fontDone(face);
+		});
+	});
+	return loading;
 }
 
 function doAfterMount(fnext: CallableFunction): boolean {
@@ -1010,21 +1056,7 @@ jq(function () {
 		jq(window).resize(_sizeHandler);
 	}
 
-	var _fontTimer: ReturnType<typeof setTimeout> | undefined;
-	/** @internal */
-	function _fontsLoaded(): void {
-		if (zk.mounting || zk.loading || zk.animating()) {
-			_fontTimer = setTimeout(_fontsLoaded, 10);
-			return;
-		}
-		_fontTimer = undefined;
-		if (zk.Desktop._dt)
-			zWatch.fire('_onFontsLoaded', zk.Desktop._dt);
-	}
-	document.fonts?.addEventListener('loadingdone', function () {
-		clearTimeout(_fontTimer);
-		_fontTimer = setTimeout(_fontsLoaded, 50);
-	});
+	document.fonts?.addEventListener('loading', _watchFonts);
 
 	jq(window).scroll(function () {
 		zWatch.fire('onScroll', zk.Desktop._dt!);

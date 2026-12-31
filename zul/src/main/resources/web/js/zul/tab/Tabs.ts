@@ -37,6 +37,8 @@ export class Tabs extends zul.Widget {
 	_pendingScrollcheck?: string;
 	/** @internal */
 	_checkedTabsSize?: number;
+	/** @internal */
+	_checkedToolbarWidth?: number;
 
 	/**
 	 * Returns the tabbox that owns this component, i.e., its parent.
@@ -73,8 +75,9 @@ export class Tabs extends zul.Widget {
 	/** @internal */
 	_onFontsLoaded(): void {
 		const vertical = this.getTabbox()!.isVertical();
-		// ZK-6216: a font that does not resize the tabs must not move a strip the user has scrolled
-		if (this._tabsSize(vertical) == this._checkedTabsSize)
+		// ZK-6216: a font that resizes neither the tabs nor the toolbar must not move a strip the user has scrolled
+		if (this._tabsSize(vertical) == this._checkedTabsSize
+				&& (vertical || this._toolbarWidth() == this._checkedToolbarWidth))
 			return;
 		this._fixSize();
 
@@ -104,6 +107,12 @@ export class Tabs extends zul.Widget {
 			size += vertical ? this.offsetHeight : this.offsetWidth;
 		});
 		return size;
+	}
+
+	/** @internal */
+	_toolbarWidth(): number {
+		const toolbar = this.getTabbox()!.toolbar;
+		return toolbar && toolbar.desktop ? toolbar.$n_().offsetWidth : 0;
 	}
 
 	/**
@@ -257,12 +266,9 @@ export class Tabs extends zul.Widget {
 				tabsOffsetWidth = tabs.offsetWidth,
 				tabsScrollLeft = this._tabsScrollLeft,
 				childWidth = this._tabsSize(false),
-				toolbar = tabbox.toolbar,
-				toolbarWidth = 0;
+				toolbarWidth = this._toolbarWidth();
 			this._checkedTabsSize = childWidth;
-
-			if (toolbar && toolbar.desktop)
-				toolbarWidth = toolbar.$n_().offsetWidth;
+			this._checkedToolbarWidth = toolbarWidth;
 
 			if (tabbox._scrolling) {
 				var btnsize = this._getArrowSize();
