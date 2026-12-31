@@ -3019,7 +3019,7 @@ new zul.wnd.Window({
 	 */
 	// eslint-disable-next-line zk/javaStyleSetterSignature
 	setFloatZIndex_(node: HTMLElement, zi: number): void {
-		if (node != this.$n()) node.style.zIndex = zi as unknown as string; //only a portion
+		if (node != this.$n()) node.style.zIndex = String(zi); //only a portion
 		else this.setZIndex(zi, {fire: true, floatZIndex: true});
 	}
 

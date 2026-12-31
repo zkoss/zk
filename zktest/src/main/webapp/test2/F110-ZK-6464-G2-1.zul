@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-1.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 14:26:01 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<zscript>
+		import java.util.Date;
+
+		Date tbTime = new Date(70, 0, 1, 10, 20, 30);
+	</zscript>
+	<vlayout>
+		<label id="outside" multiline="true">
+The spin buttons step the value; with za11y they step once on release, without it they keep stepping while held,
+until the mouse button is released, over the spin button or elsewhere.
+Up and Down step it too. A disabled widget ignores both; a read-only one ignores typing and the keys, but its buttons still step it.
+An empty spinner with min 3 starts at 3; an empty doublespinner with min 2.5 steps to 3.0.
+		</label>
+		<hlayout>
+			<div id="spBox"><spinner id="sp" value="5"/></div>
+			<div id="dspBox"><doublespinner id="dsp" value="1.5" step="0.5"/></div>
+			<div id="tbBox"><timebox id="tb" format="HH:mm:ss" value="${tbTime}"/></div>
+		</hlayout>
+		<hlayout>
+			<spinner id="spMin" constraint="min 3 max 10"/>
+			<doublespinner id="dspMin" step="0.5" constraint="min 2.5 max 10"/>
+		</hlayout>
+		<hlayout>
+			<spinner id="spDis" value="5" disabled="true"/>
+			<doublespinner id="dspDis" value="1.5" step="0.5" disabled="true"/>
+			<timebox id="tbDis" format="HH:mm:ss" value="${tbTime}" disabled="true"/>
+		</hlayout>
+		<hlayout>
+			<spinner id="spRo" value="5" readonly="true"/>
+			<doublespinner id="dspRo" value="1.5" step="0.5" readonly="true"/>
+			<timebox id="tbRo" format="HH:mm:ss" value="${tbTime}" readonly="true"/>
+		</hlayout>
+	</vlayout>
+</zk>

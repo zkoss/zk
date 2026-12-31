@@ -249,9 +249,9 @@ export var Renderer = {
 					'" aria-label="', /*safe*/ localizedSymbols.FDOW![j], '">', /*safe*/ localizedSymbols.S2DOW![j], '</th>');
 		out.push('</tr></thead><tbody>');
 		for (var j = 0; j < 6; ++j) {
-			out.push('<tr id="', uuidHTML, '-w', j as unknown as string, '">');
+			out.push('<tr id="', uuidHTML, '-w', /*safe*/ String(j), '">');
 			for (var k = 0; k < 7; ++k)
-				out.push('<td id="', uuidHTML, '-w', j as unknown as string, '-p', k as unknown as string, '" class="', /*safe*/ cell, ' ', (k == sun || k == sat) ? /*safe*/ wkend : /*safe*/ wkday,
+				out.push('<td id="', uuidHTML, '-w', /*safe*/ String(j), '-p', /*safe*/ String(k), '" class="', /*safe*/ cell, ' ', (k == sun || k == sat) ? /*safe*/ wkend : /*safe*/ wkday,
 						'"></td>');
 			out.push('</tr>');
 		}
@@ -272,7 +272,7 @@ export var Renderer = {
 		for (var j = 0; j < 12; ++j) {
 			if (!(j % 4)) out.push('<tr>');
 			out.push('<td class="', /*safe*/ cell, '" id="', /*safe*/ uuid, '-m',
-				j as unknown as string, '" data-value="', j as unknown as string,
+				/*safe*/ String(j), '" data-value="', /*safe*/ String(j),
 				'" aria-label="', /*safe*/ localizedSymbols.FMON![j], '">',
 				/*safe*/ localizedSymbols.SMON![j], '</td>');
 			if (!((j + 1) % 4)) out.push('</tr>');
@@ -310,7 +310,7 @@ export var Renderer = {
 				continue;
 			}
 			var date = new Date(yofs, 0);
-			out.push('<td class="', /*safe*/ cell, '" data-value="', yofs as unknown as string, '" id="', /*safe*/ uuid, '-y', j as unknown as string, '" >',
+			out.push('<td class="', /*safe*/ cell, '" data-value="', /*safe*/ String(yofs), '" id="', /*safe*/ uuid, '-y', /*safe*/ String(j), '" >',
 				/*safe*/ this._getDisplayYear(date, localizedSymbols, localeDateTimeFormat, endYearLength), '</td>');
 			if (!((j + 1) % 4)) out.push('</tr>');
 			yofs++;
@@ -355,7 +355,7 @@ export var Renderer = {
 
 			var startDate = new Date(temp < minyear ? minyear : temp, 0),
 				endDate = new Date(temp + 9 > maxyear ? maxyear : temp + 9, 11);
-			out.push('<td data-value="', temp as unknown as string, '" id="', /*safe*/ uuid, '-de', j as unknown as string, '" class="',
+			out.push('<td data-value="', /*safe*/ String(temp), '" id="', /*safe*/ uuid, '-de', /*safe*/ String(j), '" class="',
 				/*safe*/ cell, (y >= temp && y <= (temp + 9)) ? ' ' + /*safe*/ selected : '', '" >',
 				/*safe*/ this._getDisplayYear(startDate, localizedSymbols, localeDateTimeFormat, endYearLength) + ' -<br aria-hidden="true" />'
 							+ /*safe*/ this._getDisplayYear(endDate, localizedSymbols, localeDateTimeFormat, endYearLength) + '</td>');

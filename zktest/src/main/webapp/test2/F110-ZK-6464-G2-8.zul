@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-8.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 17:46:02 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label id="outside" multiline="true">
+Upload a file with the button, and drop two files on the dropupload: each shows a progress panel listing the file names,
+the progress and the size.
+The panel opens below the button or the drop area, stays open when you click elsewhere, and clicking the cross of the last file closes the panel.
+	</label>
+	<button id="btn" label="Upload" upload="true" onUpload=""/>
+	<dropupload id="drop" content="Drop files here" detection="none" onUpload=""/>
+</zk>

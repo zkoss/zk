@@ -115,13 +115,7 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
-		const o = this._buttonVisible;
-		this._buttonVisible = buttonVisible;
-
-		if (o !== buttonVisible || opts?.force) {
-			zul.inp.RoundUtl.buttonVisible(this, buttonVisible);
-		}
-
+		zul.inp.SpinUtl.setButtonVisible(this, buttonVisible, opts);
 		return this;
 	}
 
@@ -692,14 +686,6 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 		return 'z-icon-calendar';
 	}
 
-	/**
-	 * Returns whether the datebox is rendered in the rounded mold.
-	 * @returns `true`
-	 */
-	override inRoundedMold(): boolean {
-		return true;
-	}
-
 	/** @internal */
 	_setTimeZonesIndex(): this {
 		var select = this.$n<HTMLSelectElement>('dtzones');
@@ -943,9 +929,7 @@ export class Datebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @returns `true` if the event has been processed
 	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
-		if (!simulated && this._inplace)
-			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
-
+		this._toggleInplaceOnKey(evt, simulated);
 		return super.afterKeyDown_(evt, simulated);
 	}
 
@@ -1261,7 +1245,7 @@ export class CalendarPop extends zul.db.Calendar {
 
 		pp.style.width = 'auto';
 		pp.style.display = 'block';
-		pp.style.zIndex = (topZIndex > 0 ? topZIndex : 1) as unknown as string;
+		pp.style.zIndex = String(topZIndex > 0 ? topZIndex : 1);
 		this.setDomVisible_(pp, true, { visibility: true });
 
 		//FF: Bug 1486840

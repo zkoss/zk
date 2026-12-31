@@ -548,7 +548,7 @@ export class Paging extends zul.Widget {
 			cls += ' ' + this.$s('selected');
 
 		out.push('<li', navCls, '><a name="', this.uuid, '-button" class="', /*safe*/ cls,
-			'" href="javascript:;" data-paging="', val as unknown as string, '"', seld ? ' aria-current="page"' : '', '>', label as string, '</a></li>');
+			'" href="javascript:;" data-paging="', /*safe*/ String(val), '"', seld ? ' aria-current="page"' : '', '>', label as string, '</a></li>');
 	}
 
 	override domClass_(no?: zk.DomClassOptions): string {

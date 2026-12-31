@@ -24,6 +24,25 @@ export interface MeshWidth {
 }
 
 var _shallFocusBack: boolean;
+// Saves the inline width of each node in saved and clears it; _restoreWidths puts them back.
+function _clearWidths(saved: [HTMLElement, string][], ...nodes: ChildNode[]): void {
+	for (const n of nodes as HTMLElement[]) {
+		saved.push([n, n.style.width]);
+		n.style.width = '';
+	}
+}
+function _restoreWidths(saved: [HTMLElement, string][]): void {
+	for (const [n, width] of saved)
+		n.style.width = width;
+}
+// Writes the width of one column to its head, body and foot fakers; there is no foot faker without a foot.
+function _setColWidth(hdcol: ChildNode['nextSibling'] | undefined, bdcol: ChildNode['nextSibling'] | undefined,
+	ftcol: ChildNode['nextSibling'] | undefined, width: string): void {
+	(hdcol as HTMLElement).style.width = width;
+	(bdcol as HTMLElement).style.width = width;
+	if (ftcol)
+		(ftcol as HTMLElement).style.width = width;
+}
 function _calcMinWd(wgt: MeshWidget): MeshWidth {
 	var wgtn = wgt.$n(),
 		ws = wgtn ? wgtn.style.whiteSpace : ''; //bug#3106514: sizedByContent with not visible columns
@@ -41,11 +60,9 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		ftfaker = wgt.eftfaker,
 		head = wgt.head,
 		headn = head ? head.$n() : undefined,
-		hdfakerws: string[] = [],
-		bdfakerws: string[] = [],
-		ftfakerws: string[] = [],
-		hdws: string[] = [],
-		hdcavews: string[] = [];
+		hdws: [HTMLElement, string][] = [],
+		bdws: [HTMLElement, string][] = [],
+		ftws: [HTMLElement, string][] = [];
 
 	if (wgt.eheadtbl && headn) {
 		eheadtblw = wgt.getInnerWidth() || '';
@@ -57,16 +74,11 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 			wgt.ebodytbl!.style.display = 'block';
 		var headcol = hdfaker!.firstChild,
 			headcell = headn.firstChild;
-		for (var i = 0; headcol; headcol = headcol.nextSibling, i++) {
+		for (; headcol; headcol = headcol.nextSibling) {
 			var headcave = headcell ? headcell.firstChild : undefined;
 			if (!headcave)
 				continue;
-			hdfakerws[i] = (headcol as HTMLElement).style.width;
-			(headcol as HTMLElement).style.width = '';
-			hdws[i] = (headcell as HTMLElement).style.width;
-			(headcell as HTMLElement).style.width = '';
-			hdcavews[i] = (headcave as HTMLElement).style.width;
-			(headcave as HTMLElement).style.width = '';
+			_clearWidths(hdws, headcol, headcell!, headcave);
 
 			headcell = headcell!.nextSibling;
 		}
@@ -85,12 +97,11 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 			var footcol = ftfaker.firstChild,
 				ftrows = wgt.efootrows,
 				ftcells = ftrows ? ftrows.rows[0].cells : undefined;
-			for (var i = 0; footcol; footcol = footcol.nextSibling) {
+			for (var i = 0; footcol; footcol = footcol.nextSibling, i++) {
 				if (ftcells?.[i])
 					ftcells[i].style.width = '';
 
-				ftfakerws[i++] = (footcol as HTMLElement).style.width;
-				(footcol as HTMLElement).style.width = '';
+				_clearWidths(ftws, footcol);
 			}
 		}
 	}
@@ -103,11 +114,8 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		if (zk.chrome)
 			wgt.ebodytbl.style.display = 'block';
 		if (bdfaker) {
-			var bodycol = bdfaker.firstChild;
-			for (var i = 0; bodycol; bodycol = bodycol.nextSibling) {
-				bdfakerws[i++] = (bodycol as HTMLElement).style.width;
-				(bodycol as HTMLElement).style.width = '';
-			}
+			for (var bodycol = bdfaker.firstChild; bodycol; bodycol = bodycol.nextSibling)
+				_clearWidths(bdws, bodycol);
 		}
 	}
 
@@ -178,40 +186,23 @@ function _calcMinWd(wgt: MeshWidget): MeshWidth {
 		wgt.eheadtbl.style.tableLayout = eheadtblfix ?? '';
 		if (zk.chrome)
 			wgt.eheadtbl.style.display = '';
-		var headcol = hdfaker!.firstChild,
-			headcell = headn.firstChild;
-		for (var i = 0; headcol; headcol = headcol.nextSibling, i++) {
-			var headcave = headcell ? headcell.firstChild : undefined;
-			if (!headcave)
-				continue;
-			(headcol as HTMLElement).style.width = hdfakerws[i];
-			(headcell as HTMLElement).style.width = hdws[i];
-			(headcave as HTMLElement).style.width = hdcavews[i];
-
-			headcell = headcell!.nextSibling;
-		}
+		_restoreWidths(hdws);
 	}
 	if (wgt.efoottbl) {
 		wgt.efoottbl.width = efoottblw ?? '';
 		wgt.efoottbl.style.tableLayout = efoottblfix ?? '';
 		if (zk.chrome)
 			wgt.efoottbl.style.display = '';
-		if (ftfaker) {
-			var footcol = ftfaker.firstChild;
-			for (var i = 0; footcol; footcol = footcol.nextSibling)
-				(footcol as HTMLElement).style.width = ftfakerws[i++];
-		}
+		if (ftfaker)
+			_restoreWidths(ftws);
 	}
 	if (wgt.ebodytbl) {
 		wgt.ebodytbl.width = ebodytblw ?? '';
 		wgt.ebodytbl.style.tableLayout = ebodytblfix ?? '';
 		if (zk.chrome)
 			wgt.ebodytbl.style.display = '';
-		if (bdfaker) {
-			var bodycol = bdfaker.firstChild;
-			for (var i = 0; bodycol; bodycol = bodycol.nextSibling)
-				(bodycol as HTMLElement).style.width = bdfakerws[i++];
-		}
+		if (bdfaker)
+			_restoreWidths(bdws);
 	}
 
 	if (wgtn)
@@ -400,7 +391,7 @@ function _cpCellWd(wgt: MeshWidget): void {
 		var d = dst.cells[j], s = src!.cells[j];
 		if (zk.opera) {
 			sum += s.offsetWidth;
-			d.style.width = zk(s).contentWidth() as unknown as string;
+			d.style.width = String(zk(s).contentWidth());
 		} else {
 			d.style.width = `${s.offsetWidth}px`;
 			if (maxnc > 1) { //don't handle single cell case (bug 1729739)
@@ -905,9 +896,7 @@ export abstract class MeshWidget extends zul.Widget {
 
 		if (o !== innerWidth || opts?.force) {
 			if (innerWidth == null) this._innerWidth = innerWidth = '100%';
-			if (this.eheadtbl) this.eheadtbl.style.width = innerWidth;
-			if (this.ebodytbl) this.ebodytbl.style.width = innerWidth;
-			if (this.efoottbl) this.efoottbl.style.width = innerWidth;
+			this._setTableWidths(innerWidth);
 		}
 
 		return this;
@@ -1241,17 +1230,20 @@ export abstract class MeshWidget extends zul.Widget {
 
 	/** @internal */
 	_clearTableWidth(): void {
-		if (this.desktop) {
-			var hdtbl = this.eheadtbl,
-				bdtbl = this.ebodytbl,
-				fttbl = this.efoottbl;
-			if (hdtbl)
-				hdtbl.style.width = '';
-			if (bdtbl)
-				bdtbl.style.width = '';
-			if (fttbl)
-				fttbl.style.width = '';
-		}
+		if (this.desktop)
+			this._setTableWidths('');
+	}
+
+	/**
+	 * Writes a width to each of the head, body and foot tables that exists.
+	 * @param width - the width of the body and foot tables
+	 * @param headWidth - the width of the head table, by default the same
+	 * @internal
+	 */
+	_setTableWidths(width: string, headWidth = width): void {
+		if (this.eheadtbl) this.eheadtbl.style.width = headWidth;
+		if (this.ebodytbl) this.ebodytbl.style.width = width;
+		if (this.efoottbl) this.efoottbl.style.width = width;
 	}
 
 	/** @internal */
@@ -1359,10 +1351,7 @@ export abstract class MeshWidget extends zul.Widget {
 							revisedWidthPx = jq.px0(revisedWidth);
 						//B70-ZK-2509: w.$n().offsetWidth is small when there are many columns at beginning, so save revised width if any
 						w._origWd = revisedWidthPx;
-						(bdcol as HTMLElement).style.width = revisedWidthPx;
-						(hdcol as HTMLElement).style.width = revisedWidthPx;
-						if (ftcol)
-							(ftcol as HTMLElement).style.width = revisedWidthPx;
+						_setColWidth(hdcol, bdcol, ftcol, revisedWidthPx);
 
 						//B70-ZK-2394: store total bdcol width
 						tblWidth += revisedWidth;
@@ -1375,21 +1364,8 @@ export abstract class MeshWidget extends zul.Widget {
 			}
 
 			//B70-ZK-2394: sync width from colgroup to hdtbl, bdtbl, fttbl
-			var allWidths = this._isAllWidths();
-			if (allWidths) {
-				var hdtbl = this.eheadtbl,
-					bdtbl = this.ebodytbl,
-					fttbl = this.efoottbl;
-
-				if (hdtbl) {
-					var tblWidthPx = jq.px0(tblWidth);
-					hdtbl.style.width = tblWidthPx;
-					if (bdtbl)
-						bdtbl.style.width = tblWidthPx;
-					if (fttbl)
-						fttbl.style.width = tblWidthPx;
-				}
-			}
+			if (this._isAllWidths() && this.eheadtbl)
+				this._setTableWidths(jq.px0(tblWidth));
 
 			_adjMinWd(this);
 			this._afterCalcSize();
@@ -1873,11 +1849,8 @@ export abstract class MeshWidget extends zul.Widget {
 				}
 				if (wd > 0) { //ZK-2772, ZK-2903: only when hdfaker has width, set back to table
 					//ZK-3938: only adjust width in Chrome (ZK-4219: and safari), but zk.chrome returns true in Edge, we need to check !zk.edge
-					hdtbl.style.width = (hdfakerbar && hasVScroll && (zk.chrome || zk.safari) && !zk.edge_legacy) ? `${wd + scrollbarWidth}px` : `${wd}px`;
-					if (bdtbl)
-						bdtbl.style.width = `${wd}px`;
-					if (fttbl)
-						fttbl.style.width = `${wd}px`;
+					this._setTableWidths(`${wd}px`,
+						(hdfakerbar && hasVScroll && (zk.chrome || zk.safari) && !zk.edge_legacy) ? `${wd + scrollbarWidth}px` : `${wd}px`);
 				} else {
 					var hideTable = false;
 					for (var header = this.head!.firstChild; header; header = header.nextSibling) {
@@ -2174,15 +2147,11 @@ export abstract class MeshWidget extends zul.Widget {
 					count -= wd;
 					visj = i;
 
-					(hdcol as HTMLElement).style.width = stylew;
-					(bdcol as HTMLElement).style.width = stylew;
+					_setColWidth(hdcol, bdcol, ftcol, stylew);
 					tblWidth += wd; //refix B70-ZK-2394: store each col's width
 					bdcol = bdcol!.nextSibling;
-
-					if (ftcol) {
-						(ftcol as HTMLElement).style.width = stylew;
+					if (ftcol)
 						ftcol = ftcol.nextSibling;
-					}
 				}
 			}
 			//compensate calc error but excluding scrolled frozen column
@@ -2193,13 +2162,8 @@ export abstract class MeshWidget extends zul.Widget {
 
 				tblWidth += wd; //refix B70-ZK-2394: and add new wd
 
-				if (!hasFrozenScrolled) {
-					(bdfaker.childNodes[visj] as HTMLElement).style.width = stylew;
-					(hdfaker.childNodes[visj] as HTMLElement).style.width = stylew;
-
-					if (ftfaker)
-						(ftfaker.childNodes[visj] as HTMLElement).style.width = stylew;
-				}
+				if (!hasFrozenScrolled)
+					_setColWidth(hdfaker.childNodes[visj], bdfaker.childNodes[visj], ftfaker?.childNodes[visj], stylew);
 			}
 		} else { //feature#3184415: span to a specific column
 			visj = this._nspan! - 1;
@@ -2212,33 +2176,18 @@ export abstract class MeshWidget extends zul.Widget {
 				} else {
 					wd = visj == i && extSum > 0 ? (wds[visj] + extSum) : wds[i];
 					var stylew = jq.px0(wd);
-					(hdcol as HTMLElement).style.width = stylew;
-					(bdcol as HTMLElement).style.width = stylew;
+					_setColWidth(hdcol, bdcol, ftcol, stylew);
 					tblWidth += wd; //refix B70-ZK-2394: store each col's width
 					bdcol = bdcol!.nextSibling;
-					if (ftcol) {
-						(ftcol as HTMLElement).style.width = stylew;
+					if (ftcol)
 						ftcol = ftcol.nextSibling;
-					}
 				}
 			}
 		}
 
 		//refix B70-ZK-2394: sync colgroup width with (head, body, foot)table width
-		var allWidths = this._isAllWidths();
-		if (allWidths) {
-			var hdtbl = this.eheadtbl,
-				bdtbl = this.ebodytbl,
-				fttbl = this.efoottbl;
-
-			if (hdtbl) {
-				hdtbl.style.width = `${tblWidth}px`;
-				if (bdtbl)
-					bdtbl.style.width = `${tblWidth}px`;
-				if (fttbl)
-					fttbl.style.width = `${tblWidth}px`;
-			}
-		}
+		if (this._isAllWidths() && this.eheadtbl)
+			this._setTableWidths(`${tblWidth}px`);
 
 		//bug 3188738: Opera only. Grid/Listbox/Tree span="x" not working
 		if (zk.opera)
@@ -2283,35 +2232,25 @@ export abstract class MeshWidget extends zul.Widget {
 			if (hwgt.isVisible()) {
 				// sizedByContent shall not override column width
 				if (hwgt._width || wds[i] == 0) {
-					if (wds[i] == 0) {
-						(hdcol as HTMLElement).style.width = notVisibleWidth;
-						(bdcol as HTMLElement).style.width = notVisibleWidth;
-						if (ftcol)
-							(ftcol as HTMLElement).style.width = notVisibleWidth;
-					}
+					if (wds[i] == 0)
+						_setColWidth(hdcol, bdcol, ftcol, notVisibleWidth);
 					hdcol = hdcol!.nextSibling;
 					bdcol = bdcol!.nextSibling;
 					if (ftcol)
 						ftcol = ftcol.nextSibling;
 				} else if (!this.frozen || !this.frozen.getStart() || (hdcol as HTMLElement).style.width === '') {
-					var wd = jq.px(wds[i]);
-					(hdcol as HTMLElement).style.width = (bdcol as HTMLElement).style.width = wd;
+					_setColWidth(hdcol, bdcol, ftcol, jq.px(wds[i]));
 					hdcol = hdcol!.nextSibling;
 					bdcol = bdcol!.nextSibling;
-					if (ftcol) {
-						(ftcol as HTMLElement).style.width = wd;
+					if (ftcol)
 						ftcol = ftcol.nextSibling;
-					}
 				}
 			} else {
-				(hdcol as HTMLElement).style.width = notVisibleWidth;
-				(bdcol as HTMLElement).style.width = notVisibleWidth;
+				_setColWidth(hdcol, bdcol, ftcol, notVisibleWidth);
 				hdcol = hdcol!.nextSibling;
 				bdcol = bdcol!.nextSibling;
-				if (ftcol) {
-					(ftcol as HTMLElement).style.width = notVisibleWidth;
+				if (ftcol)
 					ftcol = ftcol.nextSibling;
-				}
 			}
 		}
 
@@ -2367,6 +2306,15 @@ export abstract class MeshWidget extends zul.Widget {
 		if (tbody)
 			jq('#' + tbody.id + '-fakeRow').remove();
 	} // for Grid.js and Listbox.js
+
+	/** @internal */
+	destroyBar_(): void {
+		var bar = this._scrollbar;
+		if (bar) {
+			bar.destroy();
+			bar = this._scrollbar = undefined;
+		}
+	}
 
 	/**
 	 * Synchronizes the embedded scrollbar with the content and restores its

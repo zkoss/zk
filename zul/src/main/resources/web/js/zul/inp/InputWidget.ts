@@ -468,18 +468,9 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 		this._inputAttributes = inputAttributes;
 
 		if (o !== inputAttributes || opts?.force) {
-			if (this.desktop) {
-				var inpNode = this.getInputNode()!;
-				for (var key in this._lastinputAttributes) {
-					inpNode.removeAttribute(key);
-				}
-				for (var key in this._inputAttributes) {
-					var val = this._inputAttributes[key];
-					inpNode.setAttribute(key, val);
-				}
-				if (this.shallHtmlAutocompleteOff_())
-					inpNode.setAttribute('autocomplete', 'off');
-			}
+			if (this.desktop)
+				InputWidget._replaceInputAttributes([this.getInputNode()!], this._lastinputAttributes,
+					this._inputAttributes, this.shallHtmlAutocompleteOff_());
 			this._lastinputAttributes = inputAttributes;
 		}
 
@@ -560,6 +551,18 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	 */
 	getInplaceCSS(): string {
 		return this._inplace ? this.$s('inplace') : '';
+	}
+
+	/**
+	 * For an inplace widget, gives its root node the inplace look on Enter and takes it away on
+	 * any other key; a simulated key does nothing.
+	 * @param rootOptional - whether a root node that is not found is skipped (`$n`) instead of
+	 * thrown (`$n_`), as Doublespinner does
+	 * @internal
+	 */
+	_toggleInplaceOnKey(evt: zk.Event, simulated?: boolean, rootOptional?: boolean): void {
+		if (!simulated && this._inplace)
+			jq(rootOptional ? this.$n() : this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
 	}
 
 	/**
@@ -1522,6 +1525,25 @@ export class InputWidget<ValueType = unknown> extends zul.Widget<HTMLInputElemen
 	/** @internal */
 	static _clearOnChanging<T>(wgt: InputWidget<T>): void {
 		wgt.valueEnter_ = wgt.valueSel_ = undefined;
+	}
+
+	/**
+	 * Removes from each input the attributes of the previous map and sets those of the new one, then
+	 * `autocomplete="off"` if asked; the `setInputAttributes` of a widget with one input or more calls it.
+	 * @param inputs - the inputs; the caller leaves out an input it may not have
+	 * @param autocompleteOff - whether to set `autocomplete="off"` after the new attributes
+	 * @internal
+	 */
+	static _replaceInputAttributes(inputs: HTMLElement[], previous: Record<string, string> | undefined,
+		attributes: Record<string, string> | undefined, autocompleteOff: boolean): void {
+		for (const inp of inputs) {
+			for (const key in previous)
+				inp.removeAttribute(key);
+			for (const key in attributes)
+				inp.setAttribute(key, attributes[key]);
+			if (autocompleteOff)
+				inp.setAttribute('autocomplete', 'off');
+		}
 	}
 
 	/** @internal */

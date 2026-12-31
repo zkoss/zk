@@ -108,15 +108,6 @@ export class Tree extends zul.sel.SelectWidget {
 		}
 	}
 
-	/** @internal */
-	destroyBar_(): void {
-		var bar = this._scrollbar;
-		if (bar) {
-			bar.destroy();
-			bar = this._scrollbar = undefined;
-		}
-	}
-
 	/**
 	 * Detaches all the top-level items of the tree.
 	 */

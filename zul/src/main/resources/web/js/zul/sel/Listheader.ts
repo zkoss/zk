@@ -119,100 +119,31 @@ export class Listheader extends zul.mesh.SortWidget {
 	 * @since 6.5.0
 	 */
 	group(ascending: boolean, evt: zk.Event): boolean {
-		var dir = this.getSortDirection();
-		if (ascending) {
-			if ('ascending' == dir) return false;
-		} else {
-			if ('descending' == dir) return false;
-		}
-
-		var sorter = ascending ? this._sortAscending : this._sortDescending;
-		if (sorter == 'fromServer')
-			return false;
-		else if (sorter == 'none') {
-			evt.stop();
-			return false;
-		}
-
-		var mesh = this.getMeshWidget();
-		if (!mesh || mesh.isModel() || !zk.feature.pe || !zk.isLoaded('zkex.sel')) return false;
-			// if in model, the sort should be done by server
-
-		var	body = this.getMeshBody();
-		if (!body) return false;
-		evt.stop();
-
-		var desktop = body.desktop,
-			node = body.$n_();
-		try {
-			body.unbind();
-			if (body.hasGroup()) {
-				for (var gs = body.getGroups(), len = gs.length; --len >= 0;)
-					body.removeChild(gs[len]);
-			}
-
-			interface Data {
-				wgt: zk.Widget;
-				index: number;
-			}
-			var d: Data[] = [],
-				col = this.getChildIndex();
-			for (var i = 0, z = 0, it = mesh.getBodyWidgetIterator(), w: zk.Widget | undefined; (w = it.next()); z++)
-				for (var k = 0, cell: zk.Widget | undefined = w.firstChild; cell; cell = cell.nextSibling, k++)
-					if (k == col) {
-						d[i++] = {
-							wgt: cell,
-							index: z
-						};
-					}
-
-			var dsc = dir == 'ascending' ? -1 : 1,
-				fn = this.sorting,
-				isNumber = sorter == 'client(number)';
-			d.sort(function (a, b) {
-				var v = fn(a.wgt, b.wgt, isNumber) * dsc;
-				if (v == 0) {
-					v = (a.index < b.index ? -1 : 1);
-				}
-				return v;
-			});
-
+		return this._groupRows(ascending, evt, 'zkex.sel', (body: zul.sel.Listbox) => {
 			for (var item = body.firstItem; item; item = body.nextItem(item))
 				body.removeChild(item);
-
-			for (var previous: Data | undefined, row: Data, index = this.getChildIndex(), i = 0, k = d.length; i < k; i++) {
-				row = d[i];
-				if (!previous || fn(previous.wgt, row.wgt, isNumber) != 0) {
-					let group!: zkex.sel.Listgroup,
-						cell = row.wgt.parent!.getChildAt<zul.sel.Listcell>(index);
-					if (cell) {
-						if (cell.getLabel()) {
-							group = new zkex.sel.Listgroup({
-								label: cell.getLabel()
-							});
-						} else {
-							var cc = cell.firstChild;
-							if (cc && cc instanceof zul.wgt.Label) {
-								group = new zkex.sel.Listgroup({
-									label: cc.getValue()
-								});
-							} else {
-								group = new zkex.sel.Listgroup({
-									label: msgzul.GRID_OTHER
-								});
-							}
-						}
+		}, (cell: zul.sel.Listcell | undefined) => {
+			let group!: zkex.sel.Listgroup;
+			if (cell) {
+				if (cell.getLabel()) {
+					group = new zkex.sel.Listgroup({
+						label: cell.getLabel()
+					});
+				} else {
+					var cc = cell.firstChild;
+					if (cc && cc instanceof zul.wgt.Label) {
+						group = new zkex.sel.Listgroup({
+							label: cc.getValue()
+						});
+					} else {
+						group = new zkex.sel.Listgroup({
+							label: msgzul.GRID_OTHER
+						});
 					}
-					body.appendChild(group);
 				}
-				body.appendChild(row.wgt.parent!);
-				previous = row;
 			}
-			this._fixDirection(ascending);
-		} finally {
-			body.replaceHTML(node, desktop);
-		}
-		return true;
+			return group;
+		});
 	}
 
 	/**
@@ -222,13 +153,7 @@ export class Listheader extends zul.mesh.SortWidget {
 	 * @since 6.5.0
 	 */
 	onGroup(evt: zk.Event): void {
-		var dir = this.getSortDirection();
-		if ('ascending' == dir)
-			this.group(false, evt);
-		else if ('descending' == dir)
-			this.group(true, evt);
-		else if (!this.group(true, evt))
-			this.group(false, evt);
+		this._groupNext(evt, (ascending, e) => this.group(ascending, e));
 	}
 
 	/**

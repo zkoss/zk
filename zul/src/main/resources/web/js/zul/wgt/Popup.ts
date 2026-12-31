@@ -508,7 +508,7 @@ export class Popup extends zul.Widget {
 	override setFloatZIndex_(floatZIndex: HTMLElement, zi: number): void {
 		super.setFloatZIndex_(floatZIndex, zi);
 		if (this._stackup) {
-			this._stackup.style.zIndex = zi as unknown as string;
+			this._stackup.style.zIndex = String(zi);
 		}
 	}
 

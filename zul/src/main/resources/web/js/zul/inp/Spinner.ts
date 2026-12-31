@@ -66,7 +66,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @defaultValue `true`.
 	 */
 	isButtonVisible(): boolean {
-		return this._buttonVisible;
+		return zul.inp.SpinUtl.isButtonVisible(this);
 	}
 
 	/**
@@ -77,22 +77,8 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
-		const o = this._buttonVisible;
-		this._buttonVisible = buttonVisible;
-
-		if (o !== buttonVisible || opts?.force) {
-			zul.inp.RoundUtl.buttonVisible(this, buttonVisible);
-		}
-
+		zul.inp.SpinUtl.setButtonVisible(this, buttonVisible, opts);
 		return this;
-	}
-
-	/**
-	 * Returns whether the widget is in the rounded mold.
-	 * @returns always `true`.
-	 */
-	override inRoundedMold(): boolean {
-		return true;
 	}
 
 	/**
@@ -180,40 +166,12 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 
 	/** @internal */
 	_ondropbtnup(evt: zk.Event): void {
-		this.domUnlisten_(document.body, 'onZMouseup', '_ondropbtnup')
-			.domUnlisten_(document.body, 'onTouchCancel', '_ondropbtnup');
-		this._stopAutoIncProc();
-		this._currentbtn = undefined;
-		this._stepUp = undefined;
+		zul.inp.SpinUtl._ondropbtnup(this);
 	}
 
 	/** @internal */
 	_btnDown(evt: zk.Event): void {
-		if (!this._buttonVisible || this._disabled) return;
-
-		var btn = this.$n_('btn');
-
-		if (!zk.dragging) {
-			if (this._currentbtn) // just in case
-				this._ondropbtnup(evt);
-
-			this.domListen_(document.body, 'onZMouseup', '_ondropbtnup')
-				.domListen_(document.body, 'onTouchCancel', '_ondropbtnup');
-			this._currentbtn = btn;
-		}
-
-		var isOverUpBtn = this._isUpHalf(btn, evt);
-
-		if (this.shallStepOnRelease_())
-			this._stepUp = isOverUpBtn; // _btnUp does the work
-		else {
-			this._btnStep(isOverUpBtn);
-			if (this._currentbtn) // an onChanging listener may have detached, moved or redrawn this widget
-				this._startAutoIncProc(isOverUpBtn);
-		}
-
-		// disable browser's text selection
-		evt.stop();
+		zul.inp.SpinUtl._btnDown(this, evt);
 	}
 
 	/**
@@ -225,7 +183,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @protected
 	 */
 	shallStepOnRelease_(): boolean {
-		return false;
+		return zul.inp.SpinUtl.shallStepOnRelease_();
 	}
 
 	/**
@@ -236,13 +194,12 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @internal
 	 */
 	_btnStep(isUp: boolean): void {
-		this.checkValue();
-		this._increase(isUp);
+		zul.inp.SpinUtl._btnStep(this, isUp);
 	}
 
 	/** @internal */
 	_isUpHalf(btn: HTMLElement, evt: zk.Event): boolean {
-		return (evt.pageY - zk(btn).revisedOffset()[1]) < btn.offsetHeight / 2;
+		return zul.inp.SpinUtl._isUpHalf(btn, evt);
 	}
 
 	/**
@@ -259,30 +216,19 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 
 		if (!inp.value) {
 			if (min && max)
-				inp.value = ((min <= 0 && 0 <= max) ? 0 : min) as unknown as string;
+				inp.value = String((min <= 0 && 0 <= max) ? 0 : min);
 			else if (min)
-				inp.value = (min <= 0 ? 0 : min) as unknown as string;
+				inp.value = String(min <= 0 ? 0 : min);
 			else if (max)
-				inp.value = (0 <= max ? 0 : max) as unknown as string;
+				inp.value = String(0 <= max ? 0 : max);
 			else
-				inp.value = (0) as unknown as string;
+				inp.value = String(0);
 		}
 	}
 
 	/** @internal */
 	_btnUp(evt: zk.Event): void {
-		if (!this._buttonVisible || this._disabled || zk.dragging) return;
-
-		if (this.shallStepOnRelease_()) {
-			const btn = this._currentbtn;
-			if (btn && jq.isAncestor(btn, evt.domTarget) && this._isUpHalf(btn, evt) === this._stepUp)
-				this._btnStep(!!this._stepUp); // _increase fires _onChanging itself
-		} else
-			this._onChanging();
-		this._stopAutoIncProc();
-
-		var inp = this.getInputNode()!;
-		inp.focus();
+		zul.inp.SpinUtl._btnUp(this, evt);
 	}
 
 	/** @internal */
@@ -318,27 +264,17 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 
 	/** @internal */
 	_clearValue(): boolean {
-		this.getInputNode()!.value = this._defRawVal = '';
-		return true;
+		return zul.inp.SpinUtl._clearValue(this);
 	}
 
 	/** @internal */
 	_startAutoIncProc(isup: boolean): void {
-		var widget = this;
-		if (this.timerId)
-			clearInterval(this.timerId);
-
-		this.timerId = setInterval(function () {widget._increase(isup);}, 200);
-		jq(this.$n_('btn-' + (isup ? 'up' : 'down'))).addClass(this.$s('active'));
+		zul.inp.SpinUtl._startAutoIncProc(this, isup, true);
 	}
 
 	/** @internal */
 	_stopAutoIncProc(): void {
-		if (this.timerId)
-			clearInterval(this.timerId);
-
-		this.timerId = undefined;
-		jq('.' + this.$s('icon'), this.$n_('btn')).removeClass(this.$s('active'));
+		zul.inp.SpinUtl._stopAutoIncProc(this, true);
 	}
 
 	override doFocus_(evt: zk.Event): void {
@@ -353,9 +289,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	}
 
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
-		if (!simulated && this._inplace)
-			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
-
+		this._toggleInplaceOnKey(evt, simulated);
 		return super.afterKeyDown_(evt, simulated);
 	}
 
@@ -398,7 +332,7 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @protected
 	 */
 	getBtnUpIconClass_(): string {
-		return 'z-icon-angle-up';
+		return zul.inp.SpinUtl.getBtnUpIconClass_();
 	}
 
 	/**
@@ -408,10 +342,10 @@ export class Spinner extends zul.inp.NumberInputWidget<number> {
 	 * @protected
 	 */
 	getBtnDownIconClass_(): string {
-		return 'z-icon-angle-down';
+		return zul.inp.SpinUtl.getBtnDownIconClass_();
 	}
 
 	override shallHtmlAutocompleteOff_(): boolean {
-		return !this.hasCustomHtmlAutocomplete_();
+		return zul.inp.SpinUtl.shallHtmlAutocompleteOff_(this);
 	}
 }

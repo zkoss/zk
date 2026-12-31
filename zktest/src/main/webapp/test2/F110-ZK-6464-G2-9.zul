@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-9.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 18:04:43 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label id="outside" multiline="true">
+On Firefox, hover a cell of the draggable list item and of the draggable tree row: it gets the class
+z-draggable-over, which is removed when the pointer leaves, and is not added over the textbox.
+In the second row of each, only the draggable cell gets the class.
+	</label>
+	<listbox width="600px">
+		<listitem draggable="true">
+			<listcell id="listcell" label="list cell"/>
+			<listcell id="listinputcell">
+				<textbox id="listinput"/>
+			</listcell>
+		</listitem>
+		<listitem>
+			<listcell id="listowncell" label="draggable cell" draggable="true"/>
+			<listcell id="listplaincell" label="plain cell"/>
+		</listitem>
+	</listbox>
+	<tree width="600px">
+		<treechildren>
+			<treeitem>
+				<treerow draggable="true">
+					<treecell id="treecell" label="tree cell"/>
+					<treecell id="treeinputcell">
+						<textbox id="treeinput"/>
+					</treecell>
+				</treerow>
+			</treeitem>
+			<treeitem>
+				<treerow>
+					<treecell id="treeowncell" label="draggable cell" draggable="true"/>
+					<treecell id="treeplaincell" label="plain cell"/>
+				</treerow>
+			</treeitem>
+		</treechildren>
+	</tree>
+</zk>

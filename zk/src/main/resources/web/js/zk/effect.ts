@@ -130,7 +130,7 @@ export namespace eff {
 				st.top = jq.px(t);
 				st.width = jq.px0(w);
 				st.height = jq.px0(h);
-				st.zIndex = zk.parseInt($node.css('zIndex')) as unknown as string;
+				st.zIndex = String(zk.parseInt($node.css('zIndex')));
 				st.display = 'block';
 			}
 			return true;
@@ -166,7 +166,7 @@ export namespace eff {
 				if (opts.anchor)
 					opts.anchor.parentNode?.insertBefore(mask, opts.anchor);
 				if (opts.id) mask.id = opts.id;
-				if (opts.zIndex != null) mask.style.zIndex = opts.zIndex as unknown as string;
+				if (opts.zIndex != null) mask.style.zIndex = String(opts.zIndex);
 				if (opts.visible == false) mask.style.display = 'none';
 			} else {
 				var maskId = opts.id || 'z_mask',

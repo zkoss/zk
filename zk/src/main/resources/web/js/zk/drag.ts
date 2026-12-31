@@ -785,7 +785,7 @@ export class Draggable extends zk.Object {
 		}
 
 		if (this.orgZ != -1)
-			node.style.zIndex = this.orgZ as unknown as string;
+			node.style.zIndex = String(this.orgZ);
 
 		if (this.opts.endeffect)
 			this.opts.endeffect(this, evt);

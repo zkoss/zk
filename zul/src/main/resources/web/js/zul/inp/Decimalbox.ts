@@ -78,10 +78,7 @@ export class Decimalbox extends zul.inp.NumberInputWidget<zk.BigDecimal> {
 	}
 
 	override coerceToString_(value?: zk.BigDecimal | string): string {
-		var fmt = this._format;
-		return value != null ? typeof value == 'string' ? value :
-			fmt ? zk.fmt.Number.format(fmt, value.$toString(), this._rounding!, this._localizedSymbols)
-			: value.$toLocaleString() : '';
+		return this.formatBigNumber_(value);
 	}
 
 	override marshall_(val: zk.BigDecimal | undefined): string | undefined {

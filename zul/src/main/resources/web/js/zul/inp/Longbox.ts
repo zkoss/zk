@@ -46,10 +46,7 @@ export class Longbox extends zul.inp.NumberInputWidget<zk.Long> {
 	}
 
 	override coerceToString_(value?: zk.Long | string): string {
-		var fmt = this._format;
-		return value != null ? typeof value == 'string' ? value :
-			fmt ? zk.fmt.Number.format(fmt, value.$toString(), this._rounding!, this._localizedSymbols)
-				 : value.$toLocaleString() : '';
+		return this.formatBigNumber_(value);
 	}
 
 	/** @internal */

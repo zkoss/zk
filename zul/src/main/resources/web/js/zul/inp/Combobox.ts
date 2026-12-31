@@ -367,12 +367,9 @@ export class Combobox extends zul.inp.ComboWidget {
 		if (opts.sendOnSelect && this._lastsel != sel) {
 			if (sel) { //set back since _findItem ignores cases
 				var inp = this.getInputNode()!,
-					val = sel.getLabel(),
-					selectionRange: [number, number] | undefined;
+					val = sel.getLabel();
 
 				this.valueEnter_ = inp.value = val;
-				if (selectionRange)
-					inp.setSelectionRange(selectionRange[0], selectionRange[1]);
 				//Bug 3058028
 				// ZK-518
 				if (!opts.noSelectRange) {

@@ -138,7 +138,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @see {@link setButtonVisible}
 	 */
 	isButtonVisible(): boolean {
-		return this._buttonVisible;
+		return zul.inp.SpinUtl.isButtonVisible(this);
 	}
 
 	/**
@@ -148,13 +148,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @see {@link isButtonVisible}
 	 */
 	setButtonVisible(buttonVisible: boolean, opts?: Record<string, boolean>): this {
-		const o = this._buttonVisible;
-		this._buttonVisible = buttonVisible;
-
-		if (o !== buttonVisible || opts?.force) {
-			zul.inp.RoundUtl.buttonVisible(this, buttonVisible);
-		}
-
+		zul.inp.SpinUtl.setButtonVisible(this, buttonVisible, opts);
 		return this;
 	}
 
@@ -333,14 +327,6 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 */
 	getTimezone(): string | undefined {
 		return this._timeZone;
-	}
-
-	/**
-	 * Returns whether the time box is rendered in the rounded mold.
-	 * @returns `true`
-	 */
-	override inRoundedMold(): boolean {
-		return true;
 	}
 
 	/**
@@ -606,11 +592,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/** @internal */
 	_ondropbtnup(evt: zk.Event): void {
-		this.domUnlisten_(document.body, 'onZMouseup', '_ondropbtnup')
-			.domUnlisten_(document.body, 'onTouchCancel', '_ondropbtnup');
-		this._stopAutoIncProc();
-		this._currentbtn = undefined;
-		this._stepUp = undefined;
+		zul.inp.SpinUtl._ondropbtnup(this);
 	}
 
 	/** @internal */
@@ -659,7 +641,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @protected
 	 */
 	shallStepOnRelease_(): boolean {
-		return false;
+		return zul.inp.SpinUtl.shallStepOnRelease_();
 	}
 
 	/**
@@ -697,7 +679,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/** @internal */
 	_isUpHalf(btn: HTMLElement, evt: zk.Event): boolean {
-		return (evt.pageY - zk(btn).revisedOffset()[1]) < btn.offsetHeight / 2;
+		return zul.inp.SpinUtl._isUpHalf(btn, evt);
 	}
 
 	/** @internal */
@@ -817,11 +799,8 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 
 	/** @internal */
 	_stopAutoIncProc(): void {
-		if (this.timerId)
-			clearTimeout(this.timerId);
 		// this.currentStep = this.defaultStep; // FIXME: both properties are not initialized
-		this.timerId = undefined;
-		jq('.' + this.$s('icon'), this.$n('btn')).removeClass(this.$s('active'));
+		zul.inp.SpinUtl._stopAutoIncProc(this);
 	}
 
 	/**
@@ -871,9 +850,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @returns `true` if the event has been processed
 	 */
 	override afterKeyDown_(evt: zk.Event, simulated?: boolean): boolean {
-		if (!simulated && this._inplace)
-			jq(this.$n_()).toggleClass(this.getInplaceCSS(), evt.keyCode == 13);
-
+		this._toggleInplaceOnKey(evt, simulated);
 		return super.afterKeyDown_(evt, simulated);
 	}
 
@@ -926,7 +903,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @internal
 	 */
 	getBtnUpIconClass_(): string {
-		return 'z-icon-angle-up';
+		return zul.inp.SpinUtl.getBtnUpIconClass_();
 	}
 
 	/**
@@ -935,7 +912,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @internal
 	 */
 	getBtnDownIconClass_(): string {
-		return 'z-icon-angle-down';
+		return zul.inp.SpinUtl.getBtnDownIconClass_();
 	}
 
 	/**
@@ -943,7 +920,7 @@ export class Timebox extends zul.inp.FormatWidget<DateImpl> {
 	 * @returns `true` unless a custom HTML autocomplete is specified
 	 */
 	override shallHtmlAutocompleteOff_(): boolean {
-		return !this.hasCustomHtmlAutocomplete_();
+		return zul.inp.SpinUtl.shallHtmlAutocompleteOff_(this);
 	}
 
 	/** @internal */

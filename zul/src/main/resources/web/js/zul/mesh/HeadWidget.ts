@@ -385,17 +385,8 @@ export class HeadWidget extends zul.Widget<HTMLTableRowElement> {
 						emptyHead = false;
 				}
 
-				var hdtbl = wgt.eheadtbl,
-					bdtbl = wgt.ebodytbl,
-					fttbl = wgt.efoottbl,
-					tblWidthPx = jq.px0(tblWidth);
-				if (hdtbl) {
-					hdtbl.style.width = isFlex ? '100%' : tblWidthPx;
-					if (bdtbl)
-						bdtbl.style.width = isFlex ? '100%' : tblWidthPx;
-					if (fttbl)
-						fttbl.style.width = isFlex ? '100%' : tblWidthPx;
-				}
+				if (wgt.eheadtbl)
+					wgt._setTableWidths(isFlex ? '100%' : jq.px0(tblWidth));
 
 				var bdfaker = wgt.ebdfaker!,
 					ftfaker = wgt.eftfaker,

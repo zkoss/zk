@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G2-3.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:40:29 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<vlayout>
+		<label multiline="true">
+The number boxes below have nothing to check by hand: the test calls their coerce methods on the client.
+Rows: no format, a format, roundingMode UNNECESSARY (doublebox only); then the same with locale="de".
+		</label>
+		<hlayout>
+			<doublebox id="db"/>
+			<doublebox id="dbF" format="#,##0.##"/>
+			<doublebox id="dbR" format="#,##0.#" roundingMode="UNNECESSARY"/>
+			<doublespinner id="dsp"/>
+			<doublespinner id="dspF" format="#,##0.##"/>
+			<longbox id="lb"/>
+			<longbox id="lbF" format="#,##0.##"/>
+			<decimalbox id="dc"/>
+			<decimalbox id="dcF" format="#,##0.##"/>
+		</hlayout>
+		<hlayout>
+			<doublebox id="dbDe" locale="de"/>
+			<doublebox id="dbFDe" locale="de" format="#,##0.##"/>
+			<doublebox id="dbRDe" locale="de" format="#,##0.#" roundingMode="UNNECESSARY"/>
+			<doublespinner id="dspDe" locale="de"/>
+			<doublespinner id="dspFDe" locale="de" format="#,##0.##"/>
+			<longbox id="lbDe" locale="de"/>
+			<longbox id="lbFDe" locale="de" format="#,##0.##"/>
+			<decimalbox id="dcDe" locale="de"/>
+			<decimalbox id="dcFDe" locale="de" format="#,##0.##"/>
+		</hlayout>
+	</vlayout>
+</zk>

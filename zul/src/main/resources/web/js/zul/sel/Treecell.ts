@@ -146,24 +146,12 @@ export class Treecell extends zul.LabelImageWidget<HTMLTableCellElement> {
 	}
 
 	override doMouseOver_(evt: zk.Event): void {
-		var n = this.$n();
-
-		// ZK-2136: all children should apply -moz-user-select: none
-		if (n && zk.gecko && (this._draggable || this.parent!._draggable)
-				&& !jq.nodeName(evt.domTarget, 'input', 'textarea')) {
-			jq(n).addClass('z-draggable-over');
-		}
+		zul.sel.DragOverUtl.toggle(this, evt, true);
 		super.doMouseOver_(evt);
 	}
 
 	override doMouseOut_(evt: zk.Event): void {
-		var n = this.$n();
-
-		// ZK-2136: all children should apply -moz-user-select: none
-		if (n && zk.gecko && (this._draggable || this.parent!._draggable)
-				&& !jq.nodeName(evt.domTarget, 'input', 'textarea')) {
-			jq(n).removeClass('z-draggable-over'); // Bug ZK-580
-		}
+		zul.sel.DragOverUtl.toggle(this, evt, false);
 		super.doMouseOut_(evt);
 	}
 

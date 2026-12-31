@@ -729,9 +729,9 @@ export class Slider extends zul.Widget {
 		if (this._name) {
 			val = val || 0;
 			if (!this.efield)
-				this.efield = jq.newHidden(this._name, val as unknown as string, this.$n_());
+				this.efield = jq.newHidden(this._name, String(val), this.$n_());
 			else
-				this.efield.value = val as unknown as string;
+				this.efield.value = String(val);
 		}
 	}
 
@@ -810,7 +810,7 @@ export class Slider extends zul.Widget {
 			curpos = wgt._curpos,
 			isDecimal = wgt.isDecimal();
 	
-		btn.title = isDecimal ? curpos.toFixed(Slider._getPosDigits(wgt)) : curpos as unknown as string;
+		btn.title = isDecimal ? curpos.toFixed(Slider._getPosDigits(wgt)) : String(curpos);
 		wgt.updateFormData(curpos);
 	
 		var isVertical = wgt.isVertical(),
