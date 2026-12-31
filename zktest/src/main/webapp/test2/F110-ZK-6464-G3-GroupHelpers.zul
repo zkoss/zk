@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G3-GroupHelpers.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 17:00:00 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. In each grid and listbox, the second column is hidden; the last cell of every group and group foot reaches the right edge.
+		2. Close and open group A and group B: only their own rows hide and show; the group foot stays.
+		3. Close group B and remove C, then close group A and remove A: no error appears.
+		4. In the last grid, open group M: its rows m1 and m2 show; close it again.
+	</label>
+	<zscript><![CDATA[
+		org.zkoss.zul.SimpleGroupsModel groups = new org.zkoss.zul.SimpleGroupsModel(
+			new Object[][] {new Object[] {"m1", "m2"}, new Object[] {"n1"}}, new Object[] {"group M", "group N"});
+		groups.removeOpenGroup(0);
+	]]></zscript>
+	<grid id="gs" width="600px">
+		<columns><column label="h1"/><column label="h2" visible="false"/><column label="h3"/><column label="h4"/></columns>
+		<rows>
+			<group id="gsA" label="group A"/>
+			<row><label value="a1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<row><label value="a2"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<groupfoot><label value="foot A"/><label value="sum"/></groupfoot>
+			<group id="gsB" label="group B"/>
+			<row><label value="b1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<row><label value="b2"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<group id="gsC" label="group C"/>
+			<row><label value="c1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<groupfoot><label value="foot C"/><label value="sum"/></groupfoot>
+		</rows>
+	</grid>
+	<button id="gsRemoveC" label="remove C of gs" onClick="gsC.detach()"/>
+	<button id="gsRemoveA" label="remove A of gs" onClick="gsA.detach()"/>
+	<grid id="gp" mold="paging" pageSize="20" width="600px">
+		<columns><column label="h1"/><column label="h2" visible="false"/><column label="h3"/><column label="h4"/></columns>
+		<rows>
+			<group id="gpA" label="group A"/>
+			<row><label value="a1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<row><label value="a2"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<groupfoot><label value="foot A"/><label value="sum"/></groupfoot>
+			<group id="gpB" label="group B"/>
+			<row><label value="b1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<row><label value="b2"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<group id="gpC" label="group C"/>
+			<row><label value="c1"/><label value="x"/><label value="y"/><label value="z"/></row>
+			<groupfoot><label value="foot C"/><label value="sum"/></groupfoot>
+		</rows>
+	</grid>
+	<button id="gpRemoveC" label="remove C of gp" onClick="gpC.detach()"/>
+	<button id="gpRemoveA" label="remove A of gp" onClick="gpA.detach()"/>
+	<listbox id="ls" width="600px">
+		<listhead><listheader label="h1"/><listheader label="h2" visible="false"/><listheader label="h3"/><listheader label="h4"/></listhead>
+		<listgroup id="lsA" label="group A"/>
+		<listitem><listcell label="a1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listitem><listcell label="a2"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroupfoot><listcell label="foot A"/><listcell label="sum"/></listgroupfoot>
+		<listgroup id="lsB" label="group B"/>
+		<listitem><listcell label="b1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listitem><listcell label="b2"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroup id="lsC" label="group C"/>
+		<listitem><listcell label="c1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroupfoot><listcell label="foot C"/><listcell label="sum"/></listgroupfoot>
+	</listbox>
+	<button id="lsRemoveC" label="remove C of ls" onClick="lsC.detach()"/>
+	<button id="lsRemoveA" label="remove A of ls" onClick="lsA.detach()"/>
+	<listbox id="lp" mold="paging" pageSize="20" width="600px">
+		<listhead><listheader label="h1"/><listheader label="h2" visible="false"/><listheader label="h3"/><listheader label="h4"/></listhead>
+		<listgroup id="lpA" label="group A"/>
+		<listitem><listcell label="a1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listitem><listcell label="a2"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroupfoot><listcell label="foot A"/><listcell label="sum"/></listgroupfoot>
+		<listgroup id="lpB" label="group B"/>
+		<listitem><listcell label="b1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listitem><listcell label="b2"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroup id="lpC" label="group C"/>
+		<listitem><listcell label="c1"/><listcell label="x"/><listcell label="y"/><listcell label="z"/></listitem>
+		<listgroupfoot><listcell label="foot C"/><listcell label="sum"/></listgroupfoot>
+	</listbox>
+	<button id="lpRemoveC" label="remove C of lp" onClick="lpC.detach()"/>
+	<button id="lpRemoveA" label="remove A of lp" onClick="lpA.detach()"/>
+	<grid id="gm" width="600px" height="200px" model="${groups}">
+		<custom-attributes org.zkoss.zul.grid.rod="true"/>
+	</grid>
+	<button id="check" label="is group M open?" onClick='open.setValue("" + groups.isGroupOpened(0))'/>
+	<label id="open"/>
+</zk>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+F110-ZK-6464-G3-SliderMarks.zul
+
+		Purpose:
+
+		Description:
+
+		History:
+				Wed Dec 30 15:47:09 CST 2026, Created by peakerlee
+
+Copyright (C) 2026 Potix Corporation. All Rights Reserved.
+-->
+<zk>
+	<label multiline="true">
+		1. Each mark of the upper slider has a dot; no mark of the lower slider has one.
+		2. Click "mark scale 50", then "max 200": both sliders draw the new marks the same way.
+		3. A screen reader reads no mark label of either slider.
+	</label>
+	<rangeslider id="range" width="400px" markScale="25" startValue="20" endValue="60"/>
+	<separator height="40px"/>
+	<multislider id="multi" width="400px" markScale="25">
+		<sliderbuttons startValue="20" endValue="60"/>
+	</multislider>
+	<separator height="40px"/>
+	<button id="scale" label="mark scale 50" onClick="range.setMarkScale(50); multi.setMarkScale(50);"/>
+	<button id="max" label="max 200" onClick="range.setMax(200); multi.setMax(200);"/>
+</zk>
