@@ -34,8 +34,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 	/** @internal */
 	_adbs?: boolean;
 	/** @internal */
-	_adbsBlurOff?: boolean;
-	/** @internal */
 	_autodisable?: string;
 
 	/**
@@ -71,7 +69,6 @@ export class A extends zul.LabelImageWidget<HTMLAnchorElement> implements zul.La
 			var doDisable = (): void => {
 					if (this.desktop) {
 						jq(this.$n()).attr('disabled', value ? 'disabled' : null); // use jQuery's attr() instead of dom.disabled for non-button element. Bug ZK-2146
-						if (!value && this._adbsBlurOff) zul.wgt.ADBS._listenBlur(this);
 					}
 				};
 			doDisable();
