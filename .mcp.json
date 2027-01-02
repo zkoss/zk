@@ -3,7 +3,7 @@
     "casefoundry": {
       "command": "npx",
       "args": [
-        "mcp-remote@latest",
+        "mcp-remote@0.21.4",
         "${CASEFOUNDRY_URL}",
         "--header",
         "Authorization: Bearer ${CASEFOUNDRY_API_KEY}",
