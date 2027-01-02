@@ -21,7 +21,8 @@
     "check:comments": "node scripts/check-comments.js",
     "check:tsc": "node scripts/check-tsc.js",
     "check:suppressions": "node scripts/check-suppressions.js",
-    "build:icon-catalog": "node scripts/build-css.js --module zul --icon-catalog"
+    "build:icon-catalog": "node scripts/build-css.js --module zul --icon-catalog",
+    "audit:mcp": "npx --yes agent-config-guard@0.1.2 scan .mcp.json --fail-on warning"
   },
   "author": "Potix",
   "license": "LGPL-2.1-only",
